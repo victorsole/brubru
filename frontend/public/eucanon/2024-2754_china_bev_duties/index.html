@@ -8,21 +8,21 @@
   <meta property="og:title" content="EU Anti-Subsidy Duties on Chinese Battery Electric Vehicles (Reg 2024/2754) | Brubru">
   <meta property="og:locale" content="en_GB">
   <meta property="og:description" content="Definitive countervailing duties on Chinese BEVs: BYD 17.0%, Geely 18.8%, SAIC 35.3%, Tesla 7.8%. Subsidy categories, threat of injury finding, five undertaking offers rejected.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/index.html">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/32387173/pexels-photo-32387173.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="EU Anti-Subsidy Duties on Chinese BEVs | Brubru EU Canon">
   <meta name="twitter:description" content="BYD 17.0%, Geely 18.8%, SAIC 35.3%, Tesla 7.8%. The EU's definitive countervailing duties on Chinese battery electric vehicles explained.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/32387173/pexels-photo-32387173.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/index.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -689,7 +689,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -703,11 +718,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -843,7 +858,7 @@
     <p>Rates are <strong>additional</strong> duties imposed on top of the standard customs duty of 6.5%. A BEV from SAIC therefore faces a combined maximum burden of 35.3% + 6.5% = <strong>41.8%</strong>. The lowest combined burden (Tesla) is 7.8% + 6.5% = <strong>14.3%</strong>. All duties are ad valorem on the CIF (cost, insurance and freight) value at the EU border.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>TARIC additional code</th>
@@ -897,7 +912,7 @@
         <td><span class="rate-red">41.8%</span></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box--green info-box">
     <h3><i class="mdi mdi-information-outline"></i> Why no lesser-duty rule?</h3>
@@ -1044,7 +1059,7 @@
   <div class="info-box">
     <h3><i class="mdi mdi-scale-balance"></i> Subsidy rate totals by group</h3>
     <p>The aggregate countervailable subsidy rates established through the investigation form the direct basis for the definitive duty rates. Because no lesser-duty rule applies in EU CVD law, duty rate equals subsidy rate in every case.</p>
-    <table class="duty-table" style="margin-top:0.75rem; margin-bottom:0;">
+    <div class="canon-table-scroll"><table class="duty-table" style="margin-top:0.75rem; margin-bottom:0;">
       <thead>
         <tr>
           <th>Producer group</th>
@@ -1061,7 +1076,7 @@
         <tr><td>Non-sampled cooperating</td><td class="rate-amber">20.7%</td><td class="rate-amber">20.7%</td><td style="font-size:0.82rem; color:var(--color-secondary);">Weighted average of sampled rates (Art 15(3))</td></tr>
         <tr class="residual-row"><td>All others</td><td class="rate-red">35.3%</td><td class="rate-red">35.3%</td><td style="font-size:0.82rem; color:var(--color-secondary);">Highest sampled rate applied as adverse inference</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1215,7 +1230,7 @@
   <p class="section__subtitle">Every cited instrument and its role in this Regulation</p>
 
   <div class="card">
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr>
           <th>Instrument</th>
@@ -1260,7 +1275,7 @@
           <td>Implementation of Union Customs Code; customs procedures applicable to the collection of CVDs.</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 

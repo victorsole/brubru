@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Comment l'UE a reconfiguré la surveillance financière : l'ABE comme centre LBC/FT, les pouvoirs directs de l'AEMF, des outils de convergence renforcés pour les trois autorités de surveillance.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/33293568/pexels-photo-33293568.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/fr.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -677,7 +677,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -691,11 +706,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Langue">
     <option value="index.html">English</option>
-    <option value="fr.html" selected>Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html" selected>Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Essayez Brubru gratuitement</a>
 </header>
@@ -1093,7 +1108,7 @@
   </div>
   <p class="section__subtitle">Chaque article du règlement (UE) 2019/2175 modifie un règlement existant</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Article</th>
@@ -1146,7 +1161,7 @@
         <td class="rate-green">30 décembre 2019</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">

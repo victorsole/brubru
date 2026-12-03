@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MiFID II (Directiva 2014/65/UE): Marc regulador dels mercats financers de la UE explicat | Brubru</title>
-  <meta name="description" content="Guia completa de MiFID II (Directiva 2014/65/UE): taxonomia de venues (mercat regulat, MTF, OTF), autorització de firms d'inversió, negociació algorítmica Art 17, protecció de l'inversor (adequació, millor execució), límits de posicions en mercats de derivatives sobre matèries primeres, serveis de comunicació de dades, i la revisió 2024.">
-  <meta property="og:title" content="MiFID II (Directiva 2014/65/UE): Mercats en Instruments Financers | Brubru EU Canon">
+  <title>MiFID II explicada: Directiva 2014/65/UE sobre mercats d'instruments financers | Brubru</title>
+  <meta name="description" content="Guia completa de MiFID II (Directiva 2014/65/UE): els centres de negociació (mercat regulat, SMN, SOC), l'autorització de les empreses d'inversió, la negociació algorítmica, la protecció de l'inversor, els límits de posició i la revisió del 2024.">
+  <meta property="og:title" content="MiFID II explicada: Directiva 2014/65/UE sobre mercats d'instruments financers">
   <meta property="og:locale" content="ca_ES">
-  <meta property="og:description" content="97 articles, 4 annexos. El marc regulador principal dels serveis d'inversió i negociació financera organitzada en la UE: taxonomia de tres venues, controls de negociació algorítmica, protecció de l'inversor, límits de posicions en mercats de derivatives sobre matèries primeres i serveis de comunicació de dades.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2014-65_mifid2/">
+  <meta property="og:description" content="Guia completa de MiFID II (Directiva 2014/65/UE): els centres de negociació (mercat regulat, SMN, SOC), l'autorització de les empreses d'inversió, la negociació algorítmica, la protecció de l'inversor, els límits de posició i la revisió del 2024.">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2014-65_mifid2/ca.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/6801874/pexels-photo-6801874.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MiFID II (Directiva 2014/65/UE): el reglament dels mercats financers de la UE | Brubru EU Canon">
-  <meta name="twitter:description" content="97 articles, 63 definicions, OTF com la nova categoria de venue, Art 17 negociació algorítmica, millor execució, adequació, límits de posicions en mercats de derivatives sobre matèries primeres, APAs, CTPs i ARMs. La revisió completa de MiFID II.">
+  <meta name="twitter:title" content="MiFID II explicada: Directiva 2014/65/UE sobre mercats d'instruments financers">
+  <meta name="twitter:description" content="Guia completa de MiFID II (Directiva 2014/65/UE): els centres de negociació (mercat regulat, SMN, SOC), l'autorització de les empreses d'inversió, la negociació algorítmica, la protecció de l'inversor, els límits de posició i la revisió del 2024.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/6801874/pexels-photo-6801874.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/ca.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2014-65_mifid2/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -525,25 +525,40 @@
       .cta-strip__title { font-size: 1.5rem; }
       .transp-map { height: 420px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Inici de Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Intelligència en política europea</div>
+    <div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html" selected>Catala</option>
+    <option value="ca.html" selected>Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratis</a>
 </header>
@@ -553,12 +568,10 @@
 <!-- Hero -->
 <section class="hero">
   <div class="hero__tag">
-    <a href="../index.html">EU Canon</a> / Mercats Financers de la UE
+    <a href="../index.html">Cànon de la UE</a> / Mercats Financers de la UE
   </div>
-  <h1 class="hero__title"><span>MiFID II</span>: Mercats en Instruments Financers</h1>
-  <p class="hero__subtitle">
-    La Directiva 2014/65/UE és el marc regulador principal que governa qui pot proporcionar serveis d'inversió a la UE i com ha de funcionar la negociació financera organitzada. Va introduir l'OTF com a nova categoria de venue, va imposar controls exhaustius sobre la negociació algorítmica i va reformular les normes de protecció de l'inversor per a 27 Estats membres a partir del 3 de gener de 2018.
-  </p>
+  <h1 class="hero__title"><span>MiFID II</span>: mercats d'instruments financers</h1>
+  <p class="hero__subtitle">La Directiva 2014/65/UE és el marc principal que determina qui pot prestar serveis d'inversió a la UE i com ha de funcionar la negociació financera organitzada. Va introduir el sistema organitzat de contractació (SOC, OTF en anglès) com a nou tipus de centre de negociació, va imposar controls exhaustius a la negociació algorítmica i va reformar les normes de protecció de l'inversor. S'aplica des del 3 de gener del 2018.</p>
   <div class="hero__meta">
     <span><i class="mdi mdi-calendar"></i> Adoptada el 15 de maig de 2014</span>
     <span><i class="mdi mdi-book-open-outline"></i> DO L 173, 12.6.2014, pàg. 349</span>
@@ -609,7 +622,7 @@
 <nav class="toc">
   <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
   <div class="toc__grid">
-    <a href="#overview" class="toc__link"><i class="mdi mdi-information-outline"></i> Resum</a>
+    <a href="#overview" class="toc__link"><i class="mdi mdi-information-outline"></i> Visió general</a>
     <a href="#mifid-mifir-split" class="toc__link"><i class="mdi mdi-scale-balance"></i> Divisió MiFID II / MiFIR</a>
     <a href="#title1" class="toc__link"><i class="mdi mdi-alphabetical-variant"></i> Títol I: Àmbit i definicions</a>
     <a href="#title2-auth" class="toc__link"><i class="mdi mdi-certificate-outline"></i> Títol II: Autorització</a>
@@ -622,13 +635,13 @@
     <a href="#title5-data" class="toc__link"><i class="mdi mdi-database-outline"></i> Títol V: Serveis de comunicació de dades</a>
     <a href="#title6-authorities" class="toc__link"><i class="mdi mdi-shield-outline"></i> Títol VI: Autoritats competents</a>
     <a href="#definitions-box" class="toc__link"><i class="mdi mdi-book-alphabet"></i> Definicions clau</a>
-    <a href="#at-a-glance" class="toc__link"><i class="mdi mdi-compare"></i> Taula de d'una ullada</a>
+    <a href="#at-a-glance" class="toc__link"><i class="mdi mdi-compare"></i> Taula resum</a>
     <a href="#timeline-section" class="toc__link"><i class="mdi mdi-timeline-outline"></i> Cronologia legislativa</a>
     <a href="#transposition" class="toc__link"><i class="mdi mdi-map-outline"></i> Transposició</a>
     <a href="#glossary" class="toc__link"><i class="mdi mdi-alphabetical"></i> Glossari</a>
     <a href="#sources" class="toc__link"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-    <a href="#related" class="toc__link"><i class="mdi mdi-link"></i> Entries canon relacionades</a>
-    <a href="#brubru" class="toc__link"><i class="mdi mdi-robot-outline"></i> Explorar amb Brubru</a>
+    <a href="#related" class="toc__link"><i class="mdi mdi-link"></i> Altres lleis del Cànon</a>
+    <a href="#brubru" class="toc__link"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
   </div>
 </nav>
 
@@ -638,7 +651,7 @@
 <section class="section" id="overview">
   <div class="section__header">
     <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-    <h2 class="section__title">Resum</h2>
+    <h2 class="section__title">Visió general</h2>
   </div>
   <p class="section__subtitle">El marc regulador principal de la UE per als serveis d'inversió i negociació financera organitzada</p>
 
@@ -661,7 +674,7 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-view-list-outline" style="color: var(--color-purple);"></i> Estructura d'una ullada</div>
+    <div class="card__title"><i class="mdi mdi-view-list-outline" style="color: var(--color-purple);"></i> L'estructura d'un cop d'ull</div>
     <p>La directiva està estructurada en <strong>170 considerands</strong> i <strong>97 articles</strong> en set Títols:</p>
     <ul>
       <li><strong>Títol I</strong> (Arts 1-4): Àmbit d'aplicació i definicions</li>
@@ -691,7 +704,7 @@
 
   <div class="info-box info-box--green">
     <h3><i class="mdi mdi-information-outline" style="color: var(--color-green);"></i> Per què una directiva I un reglament?</h3>
-    <p>L'opció de dividir la reforma de 2014 en una directiva (MiFID II) i un reglament directament aplicable (MiFIR, Reglament (UE) nº 600/2014, CELEX 32014R0600) va ser deliberada. El <strong>marc d'autorització, requisits organitzatius i normes de conducta en relació amb la clientela</strong> necessitaven flexibilitat perquè els sistemes legals nacionals els implementessin dins de les seves tradicions legals existents -- per tant una directiva. Però les <strong>obligacions de transparència pre i post-negociació i requisits de comunicació de transaccions</strong> han de funcionar idènticament en cada Estat membre per a crear una competència justa -- per tant un reglament, directament aplicable sense transposició.</p>
+    <p>L'opció de dividir la reforma de 2014 en una directiva (MiFID II) i un reglament directament aplicable (MiFIR, Reglament (UE) nº 600/2014, CELEX 32014R0600) va ser deliberada. El <strong>marc d'autorització, requisits organitzatius i normes de conducta en relació amb la clientela</strong> necessitaven flexibilitat perquè els sistemes legals nacionals els implementessin dins de les seves tradicions legals existents: per tant una directiva. Però les <strong>obligacions de transparència pre i post-negociació i requisits de comunicació de transaccions</strong> han de funcionar idènticament en cada Estat membre per a crear una competència justa: per tant un reglament, directament aplicable sense transposició.</p>
     <p>El considerand 7 de la directiva fa la relació explícita: "Aquesta Directiva ha de llegir-se juntament amb aquest Reglament." Els dos instruments es publiquen en el mateix número del Diari Oficial (DO L 173, 12 de juny de 2014).</p>
   </div>
 
@@ -707,7 +720,7 @@
         <li>Condicions de funcionament de MTF i OTF (Arts 18-20)</li>
         <li>Conducta en relació amb la clientela: conflictes d'interès (Art 23), principis generals i induïments (Art 24), adequació i pertinència (Art 25), millor execució (Art 27), maneig d'ordres (Art 28)</li>
         <li>Règim de contrapart elegible (Art 30)</li>
-        <li>Mercats de creixement per a PIMES (Art 33)</li>
+        <li>Mercats de creixement per a pimes (Art 33)</li>
         <li>Autorització i governança de mercats regulats (Arts 44-56)</li>
         <li>Límits de posicions en derivatives sobre matèries primeres i gestió (Arts 57-58)</li>
         <li>Autorització de serveis de comunicació de dades (Arts 59-66)</li>
@@ -768,10 +781,10 @@
       <li><strong>Negociació algorítmica</strong> (nº 39): negociació on un algoritme informàtic determina automàticament paràmetres individuals d'ordres amb intervencció humana limitada o nul·la. El processament post-negociació està exclòs.</li>
       <li><strong>Tècnica de negociació algorítmica d'alta freqüència</strong> (nº 40): caracteritzada per tots tres de: (a) infraestructura de minimització de latència (coubicació, allotjament de proximitat, DEA d'alta velocitat); (b) determinació de sistemes d'ordres sense intervenció humana; (c) alts índexs de missatges intradiaris d'ordres, cometes o cancel·lacions.</li>
       <li><strong>Accés electrònic directe (DEA)</strong> (nº 41): disposició mitjançant la qual un membre d'un venue permet a un tercerper usar el seu codi de negociació per transmetre ordres directament al venue de negociació.</li>
-      <li><strong>Client professional</strong> (nº 10): un client que compleix els criteris de l'Annex II (per se: institucions de crèdit, firms d'inversió, grans corporacions; electiu: clients que opten per dins del compliment de dos de tres proves -- balanç superior a EUR 500.000, cartera superior a EUR 500.000, o un any d'experiència en el sector financer).</li>
+      <li><strong>Client professional</strong> (nº 10): un client que compleix els criteris de l'Annex II (per se: institucions de crèdit, firms d'inversió, grans corporacions; electiu: clients que opten per dins del compliment de dos de tres proves: balanç superior a EUR 500.000, cartera superior a EUR 500.000, o un any d'experiència en el sector financer).</li>
       <li><strong>Client de retail</strong> (nº 11): qualsevol client que no és un client professional.</li>
-      <li><strong>Contrapart elegible</strong> (nº 18): firms d'inversió, institucions de crèdit, empreses d'assegurances, UCITS, fons de pensions i altres institucions financeres autoritzades -- les transaccions amb ells gaudeixen d'obligacions de conducta en relació amb la clientela reduïdes.</li>
-      <li><strong>PIME</strong> (nº 13): per a aquesta directiva, empreses amb capitalització de mercat mitjana inferior a EUR 200 milions durant els tres anys de calendari anteriors.</li>
+      <li><strong>Contrapart elegible</strong> (nº 18): firms d'inversió, institucions de crèdit, empreses d'assegurances, UCITS, fons de pensions i altres institucions financeres autoritzades: les transaccions amb ells gaudeixen d'obligacions de conducta en relació amb la clientela reduïdes.</li>
+      <li><strong>pimes</strong> (nº 13): per a aquesta directiva, empreses amb capitalització de mercat mitjana inferior a EUR 200 milions durant els tres anys de calendari anteriors.</li>
     </ul>
   </div>
 </section>
@@ -821,7 +834,7 @@
       <div class="scope-card__letter" style="background: var(--color-purple);">10</div>
       <div class="scope-card__content">
         <div class="scope-card__title">Arts 10-13 - Participacions qualificades</div>
-        <div class="scope-card__desc">Les adquisicions proposades superiors al 10%, i augments al 20%, 30% o 50%, han de ser notificades. Període d'avaluació: 60 dies laborals des de l'acknowledgement escrit, ampliables per 20 dies per a una sol·licitud d'informació. Cinc criteris d'avaluació (Art 13): reputació del comprador; reputació i experiència dels directors proposats; solidesa financera del comprador; conformitat prudencial continuada; risc de blanqueig de capitals.</div>
+        <div class="scope-card__desc">Les adquisicions proposades superiors al 10 %, i augments al 20 %, 30 % o 50 %, han de ser notificades. Període d'avaluació: 60 dies laborals des de l'acknowledgement escrit, ampliables per 20 dies per a una sol·licitud d'informació. Cinc criteris d'avaluació (Art 13): reputació del comprador; reputació i experiència dels directors proposats; solidesa financera del comprador; conformitat prudencial continuada; risc de blanqueig de capitals.</div>
       </div>
     </div>
     <div class="scope-card">
@@ -850,7 +863,7 @@
     <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-cog-outline"></i></div>
     <h2 class="section__title">Títol II, Capítol II: Condicions de funcionament (Arts 16-38)</h2>
   </div>
-  <p class="section__subtitle">L'article 16 estableix l'estructura organitzativa principal. La governança de productes, enregistrament de trucades, salvaguarda de béns dels clients i mercats de creixement per a PIMES viuen aquí.</p>
+  <p class="section__subtitle">L'article 16 estableix l'estructura organitzativa principal. La governança de productes, enregistrament de trucades, salvaguarda de béns dels clients i mercats de creixement per a pimes viuen aquí.</p>
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-office-building-outline" style="color: var(--color-blue);"></i> Article 16: Requisits organitzatius</div>
@@ -868,9 +881,9 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-chart-sankey-variant" style="color: var(--color-purple);"></i> Article 33: Mercats de creixement per a PIMES</div>
-    <p>Un operadora d'MTF pot sol·licitar a l'autoritat competent de l'Estat membre d'origen ser registrada com a mercat de creixement per a PIMES. Condicions: almenys el 50% dels emissors en el mercat han de ser PIMES en el moment del registre i, avaluat anualment, per a cada any de calendari subsegüent; criteris d'admissió apropriats; informació pública suficient en l'admissió; informació financera periòdica contínua; conformitat amb la regulació d'abús de mercat; i sistemes efectius per a la prevenció d'abusos de mercat.</p>
-    <p>L'ESMA publica i manté la llista de mercats de creixement per a PIMES registrats. El registre no altera l'autorització de l'MTF però proporciona una designació de màrqueting i un tractament més lleuger sota diverses normes de la UE, particularment per a emissors més petits que busquen accedir a mercats de capitals.</p>
+    <div class="card__title"><i class="mdi mdi-chart-sankey-variant" style="color: var(--color-purple);"></i> Article 33: Mercats de creixement per a pimes</div>
+    <p>Un operadora d'MTF pot sol·licitar a l'autoritat competent de l'Estat membre d'origen ser registrada com a mercat de creixement per a pimes. Condicions: almenys el 50 % dels emissors en el mercat han de ser pimes en el moment del registre i, avaluat anualment, per a cada any de calendari subsegüent; criteris d'admissió apropriats; informació pública suficient en l'admissió; informació financera periòdica contínua; conformitat amb la regulació d'abús de mercat; i sistemes efectius per a la prevenció d'abusos de mercat.</p>
+    <p>L'ESMA publica i manté la llista de mercats de creixement per a pimes registrats. El registre no altera l'autorització de l'MTF però proporciona una designació de màrqueting i un tractament més lleuger sota diverses normes de la UE, particularment per a emissors més petits que busquen accedir a mercats de capitals.</p>
   </div>
 </section>
 
@@ -937,7 +950,7 @@
     <div class="card">
       <div class="card__title"><i class="mdi mdi-swap-horizontal" style="color: var(--color-green);"></i> Instal·lació de Negociació Multilateral (MTF)</div>
       <p><strong>Títol II, Arts 18-19.</strong> Un sistema multilateral operat per una firma d'inversió o operadora de mercats sota el Títol II. Com els mercats regulats, l'execució no és discrecional: les regles determinen quines ordres interactuen i com es conclouen els contractes. Els MTFs no poden executar ordres de clients contra capital de propietat o enganxar negociació de principal emparellada (Art 19(5)).</p>
-      <p>Els MTFs han de tenir almenys tres membres o usuaris materialment actius (Art 18(7)). Es poden registrar com a mercats de creixement per a PIMES (Art 33). Les obligacions de transparència (pre i post-negociació) per a MTFs es estableixen en MiFIR, no en la directiva.</p>
+      <p>Els MTFs han de tenir almenys tres membres o usuaris materialment actius (Art 18(7)). Es poden registrar com a mercats de creixement per a pimes (Art 33). Les obligacions de transparència (pre i post-negociació) per a MTFs es estableixen en MiFIR, no en la directiva.</p>
     </div>
     <div class="card">
       <div class="card__title"><i class="mdi mdi-tune-variant" style="color: var(--color-purple);"></i> Instal·lació de Negociació Organitzada (OTF) -- Nova</div>
@@ -950,7 +963,7 @@
     <table class="duty-table">
       <thead>
         <tr>
-          <th>Característica</th>
+          <th>Funció</th>
           <th>Mercat Regulat (RM)</th>
           <th>MTF</th>
           <th>OTF</th>
@@ -963,7 +976,7 @@
           <td>Títol III</td>
           <td>Títol II</td>
           <td>Títol II</td>
-          <td>N/A (bilateral -- cap autorització de venue)</td>
+          <td>N/A (bilateral: cap autorització de venue)</td>
         </tr>
         <tr>
           <td>Instruments coberts</td>
@@ -1025,9 +1038,9 @@
   <p class="section__subtitle">Adequació i pertinença (Art 25), millor execució (Art 27), governança de productes, règim de conflictes i induïments</p>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-account-heart-outline" style="color: var(--color-blue);"></i> Art 24: Principis generals -- la norma de conducta principal</div>
+    <div class="card__title"><i class="mdi mdi-account-heart-outline" style="color: var(--color-blue);"></i> Art 24: Principis generals: la norma de conducta principal</div>
     <p>L'article 24(1) estableix l'obligació general: les firms d'inversió han d'actuar de manera honest, justa i professional en el <strong>millor interès dels clients</strong>. L'article 24(2) imposa obligacions de governança de productes tant als fabricants (dissenyar instruments per a un mercat objectiu identificat) com als distribuïdors (assegurar que les recomanacions estan en el millor interès dels clients i romanen dins del mercat objectiu).</p>
-    <p>Tota la informació, incloent comunicacions de màrqueting, ha de ser <strong>justa, clara i no enganyosa</strong> (Art 24(3)). Els requisits de divulgació pre-servei cobreixen: la naturalesa i independència de la recomanació; instruments financers i estratègies proposades; venues d'execució; i -- críticament -- <strong>tots els costos i càrregues incloent pagaments de tercers</strong>, agregats per mostrar l'efecte commulatiu sobre el retorn, amb un desglossament itemitzat disponible a sol·licitud (Art 24(4)).</p>
+    <p>Tota la informació, incloent comunicacions de màrqueting, ha de ser <strong>justa, clara i no enganyosa</strong> (Art 24(3)). Els requisits de divulgació pre-servei cobreixen: la naturalesa i independència de la recomanació; instruments financers i estratègies proposades; venues d'execució; i: críticament -- <strong>tots els costos i càrregues incloent pagaments de tercers</strong>, agregats per mostrar l'efecte commulatiu sobre el retorn, amb un desglossament itemitzat disponible a sol·licitud (Art 24(4)).</p>
     <p>El règim de induïments (Art 24(9)) permet a una firma rebre o pagar una comissió o fee d'un tercera part només si es compleixen tres condicions: (a) el pagament millora la qualitat del servei; (b) no perjudica el deure d'actuar en el millor interès del client; (c) es divulga. Per a <strong>recomanació independent</strong> i gestió de cartera, la firma ha d'avaluar addicionalment una gamma suficientment diversa de productes no limitada a productes de grup, i no ha d'acceptar o retenir cap fee o comissió de tercera part (Arts 24(7)-(8)).</p>
   </div>
 
@@ -1047,7 +1060,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-account-group-outline" style="color: var(--color-purple);"></i> Categorització de client: retail, professional i contrapart elegible</div>
-    <p>La categorització de client de tres nivells de MiFID II determina el nivell de protecció que rebem cada client. Els <strong>clients de retail</strong> (qualsevol client que no és un client professional) reben la protecció més alt: obligacions completes de adequació/pertinença, tots els requisits de divulgació, només execució amb consentiment exprés del seu. Els <strong>clients professionals</strong> (per Annex II: institucions de crèdit, firms d'inversió, grans corporacions amb balanç superior a EUR 20 milions o volada neta superior a EUR 40 milions o fons propis superior a EUR 2 milions, i altres inversors institucionals; els professionals electius que compleixen dues de tres proves -- balanç EUR 500.000+, cartera EUR 500.000+, un any d'experiència en el sector financer) té protecció reduïda en certs disposicions. Les <strong>contaparts elegibles</strong> (firms d'inversió, institucions de crèdit, empreses d'assegurances, UCITS, fons de pensions, governs nacionals, bancs centrals i altres institucions financeres autoritzades -- Art 30) estan exemptes dels Arts 24 (excepte paràgrafs 4 i 5), 25 (excepte paràgraf 6), 27 i 28(1). L'obligació bàsica d'actuar de manera honest, justa i professional i comunicar de manera clara roman.</p>
+    <p>La categorització de client de tres nivells de MiFID II determina el nivell de protecció que rebem cada client. Els <strong>clients de retail</strong> (qualsevol client que no és un client professional) reben la protecció més alt: obligacions completes de adequació/pertinença, tots els requisits de divulgació, només execució amb consentiment exprés del seu. Els <strong>clients professionals</strong> (per Annex II: institucions de crèdit, firms d'inversió, grans corporacions amb balanç superior a EUR 20 milions o volada neta superior a EUR 40 milions o fons propis superior a EUR 2 milions, i altres inversors institucionals; els professionals electius que compleixen dues de tres proves: balanç EUR 500.000+, cartera EUR 500.000+, un any d'experiència en el sector financer) té protecció reduïda en certs disposicions. Les <strong>contaparts elegibles</strong> (firms d'inversió, institucions de crèdit, empreses d'assegurances, UCITS, fons de pensions, governs nacionals, bancs centrals i altres institucions financeres autoritzades: Art 30) estan exemptes dels Arts 24 (excepte paràgrafs 4 i 5), 25 (excepte paràgraf 6), 27 i 28(1). L'obligació bàsica d'actuar de manera honest, justa i professional i comunicar de manera clara roman.</p>
   </div>
 
   <div class="card">
@@ -1158,15 +1171,15 @@
   <p class="section__subtitle">Designació, poders de supervisió, multes màximes mínimes, publicació de noms i vergonya, denunciació d'abuses i cooperació transfronterera</p>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-magnify" style="color: var(--color-blue);"></i> Art 69: Poders de supervisió -- llista mínima</div>
+    <div class="card__title"><i class="mdi mdi-magnify" style="color: var(--color-blue);"></i> Art 69: Poders de supervisió: llista mínima</div>
     <p>L'article 69(2) estableix els poders de supervisió mínims que les autoritats competents han de posseir. La llista inclou: accés a documents i registres; poder de convocar i interrogar persones; conducció d'inspeccions in situ; requisició de gravacions de comunicacions telefòniques i electròniques; congelació o seqüestre d'actius; prohibició temporal d'activitat professional; remissió a procesament criminal; requisició de provisió de informació de posicions en derivatives sobre matèries primeres; requisició de cessació de pràctiques; suspensió o eliminació d'instruments financers de la negociació; requisició de reducció de posicions; límit de posicions de derivatives sobre matèries primeres (Art 69(2)(p)); emissió d'avís públic; suspensió de màrqueting o venda d'instruments financers o dipòsits estructurats; eliminació d'una persona natural d'un consell de govern (Art 69(2)(u)).</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-gavel" style="color: var(--color-red);"></i> Art 70: Sancions administratives -- nivells máxims mínims</div>
+    <div class="card__title"><i class="mdi mdi-gavel" style="color: var(--color-red);"></i> Art 70: Sancions administratives: nivells máxims mínims</div>
     <p>Els Estats membres han d'assegurar que les sancions administratives són efectives, proporcionals i dissuasives per a tots els infringiments. Per als infringiments més seriosos els nivells de multes máximes mínimes són:</p>
     <ul>
-      <li><strong>Persones jurídiques</strong>: multes máximes d'almenys <strong>EUR 5.000.000</strong> o <strong>10% del volum anual total</strong> (el que sigui més alt)</li>
+      <li><strong>Persones jurídiques</strong>: multes máximes d'almenys <strong>EUR 5.000.000</strong> o <strong>10 % del volum anual total</strong> (el que sigui més alt)</li>
       <li><strong>Persones naturals</strong>: multes máximes d'almenys <strong>EUR 5.000.000</strong></li>
       <li><strong>Basada en benefici</strong>: multes máximes d'almenys el doble del benefici derivat</li>
     </ul>
@@ -1239,8 +1252,8 @@
       <div class="glossary-card__def">Empreses d'inversió, institucions de crèdit, companyies d'assegurança, OICVM, fons de pensió, governs nacionals i bancs centrals. S'apliquen normes de conducta reduïdes: exempts dels Arts 24 (excepte pàrrafs 4-5), 25 (excepte pàrraf 6), 27 i 28(1) (Art 30).</div>
     </div>
     <div class="glossary-card">
-      <div class="glossary-card__term">PIME (per a aquesta directiva)</div>
-      <div class="glossary-card__def">Empreses amb capitalització de mercat mitjana per sota d'EUR 200 milions basada en cotitzacions de finals d'any dels tres anys de calendari anteriors. Rellevant per a l'elegibilitat del mercat de creixement PIME (Art 4(1)(13)).</div>
+      <div class="glossary-card__term">pimes (per a aquesta directiva)</div>
+      <div class="glossary-card__def">Empreses amb capitalització de mercat mitjana per sota d'EUR 200 milions basada en cotitzacions de finals d'any dels tres anys de calendari anteriors. Rellevant per a l'elegibilitat del mercat de creixement pimes (Art 4(1)(13)).</div>
     </div>
   </div>
 </section>
@@ -1270,12 +1283,12 @@
         <tr class="highlight-row">
           <td>Data d'aplicació</td>
           <td class="rate-blue">3 de gener de 2018 (ajornada del 3 de gener de 2017 per la Directiva (UE) 2016/1034)</td>
-          <td>Art 93; Dir 2016/1034</td>
+          <td>Art 93; Directiva 2016/1034</td>
         </tr>
         <tr>
           <td>Termini de transposició</td>
           <td>3 de juliol de 2017 (ajornat del 3 de juliol de 2016)</td>
-          <td>Art 93; Dir 2016/1034</td>
+          <td>Art 93; Directiva 2016/1034</td>
         </tr>
         <tr>
           <td>Cinta consolidada no accionista</td>
@@ -1299,7 +1312,7 @@
         </tr>
         <tr>
           <td>Llindes de notificació de participació qualificada</td>
-          <td>10% (definició); notificar en 20%, 30%, 50%</td>
+          <td>10 % (definició); notificar en 20 %, 30 %, 50 %</td>
           <td>Arts 10-11</td>
         </tr>
         <tr>
@@ -1318,7 +1331,7 @@
           <td>Art 18(7)</td>
         </tr>
         <tr>
-          <td>Llindar de capitalització de mercat PIME</td>
+          <td>Llindar de capitalització de mercat pimes</td>
           <td class="rate-purple">EUR 200 milions (mitjana de 3 anys)</td>
           <td>Art 4(1)(13)</td>
         </tr>
@@ -1328,12 +1341,12 @@
           <td>Annex II, Secció II</td>
         </tr>
         <tr>
-          <td>Multa mínima -- persones jurídiques</td>
-          <td class="rate-red">EUR 5.000.000 o 10% de la facturació anual (s'aplica la més alta)</td>
+          <td>Multa mínima: persones jurídiques</td>
+          <td class="rate-red">EUR 5.000.000 o 10 % de la facturació anual (s'aplica la més alta)</td>
           <td>Art 70(6)(d)</td>
         </tr>
         <tr>
-          <td>Multa mínima -- persones físiques</td>
+          <td>Multa mínima: persones físiques</td>
           <td class="rate-red">EUR 5.000.000</td>
           <td>Art 70(6)(e)</td>
         </tr>
@@ -1360,7 +1373,7 @@
         <tr class="highlight-row">
           <td>Termini de transposició de revisió 2024</td>
           <td class="rate-amber">29 de setembre de 2025 (Directiva (UE) 2024/790)</td>
-          <td>Dir 2024/790</td>
+          <td>Directiva 2024/790</td>
         </tr>
       </tbody>
     </table>
@@ -1418,7 +1431,7 @@
     </div>
     <div class="timeline__item">
       <div class="timeline__date">7 de març de 2022</div>
-      <div class="timeline__text"><strong>La Comissió proposa paquet de revisió MiFID II / MiFIR</strong> com a part del pla d'acció de la Unió de mercats de capitals. Propostes clau: cinta consolidada obligatòria; prohibició de pagament per flux d'ordres; transparència d'accions revistada; règim intermediari sistemàtic actualitzat; re-agrupació parcial de recerca per a PIME.</div>
+      <div class="timeline__text"><strong>La Comissió proposa paquet de revisió MiFID II / MiFIR</strong> com a part del pla d'acció de la Unió de mercats de capitals. Propostes clau: cinta consolidada obligatòria; prohibició de pagament per flux d'ordres; transparència d'accions revistada; règim intermediari sistemàtic actualitzat; re-agrupació parcial de recerca per a pimes.</div>
     </div>
     <div class="timeline__item">
       <div class="timeline__date">28 de març de 2024</div>
@@ -1433,7 +1446,7 @@
   <section class="section transposition" id="transposition">
     <div class="section__head">
       <span class="section__num">Transposició</span>
-      <h2 class="section__title">Com els Estats membres la van transposar</h2>
+      <h2 class="section__title">Com l'han transposada els Estats membres</h2>
     </div>
     <p class="lede">
       Una directiva no és directament aplicable: cada Estat membre ha de redactar-la en la seva pròpia llei nacional dins el termini de transposició. Per a MiFID II (Directiva 2014/65/UE) el termini de transposició de la UE va ser <strong>2017-07-03</strong>.
@@ -1462,7 +1475,7 @@
   <script>
   (function () {
     if (typeof maplibregl === "undefined") return;
-    var data = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [14.1, 47.6]}, "properties": {"name": "Austria", "law": "BMF: Umsetzung von Art. 92 mit Bundesgesetz über die Sanierung und Abwicklung von Banken sowie Änderung des Bankwesengesetzes, des Finanzmarktaufsichtsbehördeng", "date": "2014-12-29", "status": "Transposed", "count": 3}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [4.7, 50.6]}, "properties": {"name": "Belgium", "law": "FEDERALE OVERHEIDSDIENST FINANCIEN - 27 JUNI 2016. - Wet tot wijziging, met het oog op de omzetting van richtlijn 2013/50/EU en de tenuitvoerlegging van verorde", "date": "2016-07-01", "status": "Transposed", "count": 9}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.3, 42.7]}, "properties": {"name": "Bulgaria", "law": "Закон за пазарите на финансови инструменти", "date": "2018-02-16", "status": "Transposed", "count": 3}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [16.0, 45.1]}, "properties": {"name": "Croatia", "law": "Zakon o alternativnim investicijskim fondovima", "date": "1001-01-01", "status": "Transposed", "count": 2}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [33.2, 35.0]}, "properties": {"name": "Cyprus", "law": "Ο Περί Διαχειριστών Οργανισμών Εναλλακτικών Επενδύσεων (Τροποιητικός) (αρ. 2) Νόμος του 2015.", "date": "2015-07-03", "status": "Transposed", "count": 4}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [15.5, 49.8]}, "properties": {"name": "Czechia", "law": "Zákon č. 563/1991 Sb., o účetnictví", "date": "1991-12-31", "status": "Transposed", "count": 96}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [10.0, 56.0]}, "properties": {"name": "Denmark", "law": "LFF - Bekendtgørelse af lov om forsikringsformidling (LBK nr. 1065 af 22. august 2013)", "date": "2013-09-04", "status": "Transposed", "count": 24}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.5, 58.7]}, "properties": {"name": "Estonia", "law": "Väärtpaberituru seaduse muutmise ja sellega seonduvalt teiste seaduste muutmise seadus", "date": "1001-01-01", "status": "Transposed", "count": 16}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [26.0, 62.5]}, "properties": {"name": "Finland", "law": "Laki sijoitusrahastolain muuttamisesta / Lag om ändring av lagen om placeringsfonder (1077/2017) 28/12/2017", "date": "2017-12-30", "status": "Transposed", "count": 12}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.5, 46.6]}, "properties": {"name": "France", "law": "art 28 de la Loi n°2014-1662 du 30 décembre 2014 portant diverses dispositions d'adaptation de la législation au droit de l'Union européenne en matière économiq", "date": "2014-12-31", "status": "Transposed", "count": 6}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [10.4, 51.2]}, "properties": {"name": "Germany", "law": "Zweites Gesetz zur Novellierung von Finanzmarktvorschriften auf Grund europäischer Rechtsakte (Zweites Finanzmarktnovellierungsgesetz - 2. FiMaNoG)", "date": "2017-06-24", "status": "Transposed", "count": 1}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [22.5, 39.0]}, "properties": {"name": "Greece", "law": "Αγορές χρηματοπιστωτικών μέσων και άλλες διατάξεις.", "date": "2018-01-30", "status": "Transposed", "count": 3}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [19.5, 47.2]}, "properties": {"name": "Hungary", "law": "2001. évi CXX. törvény a tőkepiacról", "date": "2001-12-18", "status": "Transposed", "count": 14}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-8.0, 53.2]}, "properties": {"name": "Ireland", "law": "EUROPEAN UNION (MARKETS IN FINANCIAL INSTRUMENTS) REGULATIONS 2017", "date": "2017-08-18", "status": "Transposed", "count": 1}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [12.8, 42.8]}, "properties": {"name": "Italy", "law": "Attuazione della Direttiva 2014/65/UE del Parlamento europeo e del Consiglio, del 15.5.2014, relativa ai mercati degli strumenti finanziari e che modifica la di", "date": "2017-08-25", "status": "Transposed", "count": 1}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [24.6, 56.9]}, "properties": {"name": "Latvia", "law": "Ieguldtāju aizsardzības likums", "date": "2001-11-23", "status": "Transposed", "count": 9}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [23.9, 55.2]}, "properties": {"name": "Lithuania", "law": "Lietuvos Respublikos Lietuvos banko įstatymas Nr. I-678 (galiojanti suvestinė redakcija nuo 2017-07-15)", "date": "1994-12-23", "status": "Transposed", "count": 6}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [6.1, 49.8]}, "properties": {"name": "Luxembourg", "law": "Loi du 10 mai 2016 – portant transposition de la directive 2014/91/UE du Parlement européen et du Conseil du 23 juillet 2014 modifiant la directive 2009/65/CE p", "date": "2016-05-12", "status": "Transposed", "count": 2}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [14.4, 35.9]}, "properties": {"name": "Malta", "law": "CONDUCT OF BUSINESS RULEBOOK", "date": "2017-12-20", "status": "Transposed", "count": 22}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [5.5, 52.2]}, "properties": {"name": "Netherlands", "law": "Besluit van 20 december 2017 tot vaststelling van het tijdstip van inwerkingtreding van de Wet implementatie richtlijn markten voor financiële instrumenten 2014", "date": "2017-12-28", "status": "Transposed", "count": 4}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [19.3, 52.0]}, "properties": {"name": "Poland", "law": "Rozporządzenie Ministra Finansów z dnia 24 września 2012 r. w sprawie trybu i warunków postępowania firm inwestycyjnych, banków, o których mowa w art. 70 ust. 2", "date": "2015-06-25", "status": "Transposed", "count": 12}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-8.0, 39.5]}, "properties": {"name": "Portugal", "law": "DECRETO-LEI N.º 124/2015 - DIÁRIO DA REPÚBALICA N.º 130/2015, SÉRIE I DE 2015-07-07 Ministério das Finanças Consagra medidas nacionais para a transposição da Dir", "date": "2015-07-07", "status": "Transposed", "count": 45}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.0, 45.9]}, "properties": {"name": "Romania", "law": "Lege nr.126/2018 privind pieţele de instrumente financiare", "date": "2018-06-26", "status": "Transposed", "count": 2}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [19.5, 48.7]}, "properties": {"name": "Slovakia", "law": "Zákon č. 483/2001 Z. z. o bankách a o zmene a dopl\u00união niektorých zákonov", "date": "2001-11-29", "status": "Transposed", "count": 13}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [14.8, 46.1]}, "properties": {"name": "Slovenia", "law": "Zakon o trgu finančnih instrumentov", "date": "2007-07-27", "status": "Transposed", "count": 12}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-3.7, 40.2]}, "properties": {"name": "Spain", "law": "Ley 11/2015, de 18 de junio, de recuperación y resolución de entidades de crédito y empresas de servicios de inversión", "date": "2015-06-19", "status": "Transposed", "count": 6}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [15.6, 62.0]}, "properties": {"name": "Sweden", "law": "Lag om ändring i lagen (2007:528) om värdepappersmarknaden", "date": "1001-01-01", "status": "Transposed", "count": 9}}]};
+    var data = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [14.1, 47.6]}, "properties": {"name": "Austria", "law": "BMF: Umsetzung von Art. 92 mit Bundesgesetz über die Sanierung und Abwicklung von Banken sowie Änderung des Bankwesengesetzes, des Finanzmarktaufsichtsbehördeng", "date": "2014-12-29", "status": "Transposed", "count": 3}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [4.7, 50.6]}, "properties": {"name": "Belgium", "law": "FEDERALE OVERHEIDSDIENST FINANCIEN - 27 JUNI 2016. - Wet tot wijziging, met het oog op de omzetting van richtlijn 2013/50/EU en de tenuitvoerlegging van verorde", "date": "2016-07-01", "status": "Transposed", "count": 9}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.3, 42.7]}, "properties": {"name": "Bulgaria", "law": "Закон за пазарите на финансови инструменти", "date": "2018-02-16", "status": "Transposed", "count": 3}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [16.0, 45.1]}, "properties": {"name": "Croatia", "law": "Zakon o alternativnim investicijskim fondovima", "date": "1001-01-01", "status": "Transposed", "count": 2}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [33.2, 35.0]}, "properties": {"name": "Cyprus", "law": "Ο Περί Διαχειριστών Οργανισμών Εναλλακτικών Επενδύσεων (Τροποιητικός) (αρ. 2) Νόμος του 2015.", "date": "2015-07-03", "status": "Transposed", "count": 4}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [15.5, 49.8]}, "properties": {"name": "Czechia", "law": "Zákon č. 563/1991 Sb., o účetnictví", "date": "1991-12-31", "status": "Transposed", "count": 96}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [10.0, 56.0]}, "properties": {"name": "Denmark", "law": "LFF - Bekendtgørelse af lov om forsikringsformidling (LBK nr. 1065 af 22. august 2013)", "date": "2013-09-04", "status": "Transposed", "count": 24}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.5, 58.7]}, "properties": {"name": "Estonia", "law": "Väärtpaberituru seaduse muutmise ja sellega seonduvalt teiste seaduste muutmise seadus", "date": "1001-01-01", "status": "Transposed", "count": 16}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [26.0, 62.5]}, "properties": {"name": "Finland", "law": "Laki sijoitusrahastolain muuttamisesta / Lag om ändring av lagen om placeringsfonder (1077/2017) 28/12/2017", "date": "2017-12-30", "status": "Transposed", "count": 12}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.5, 46.6]}, "properties": {"name": "France", "law": "art 28 de la Loi n°2014-1662 du 30 décembre 2014 portant diverses dispositions d'adaptation de la législation au droit de l'Union européenne en matière économiq", "date": "2014-12-31", "status": "Transposed", "count": 6}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [10.4, 51.2]}, "properties": {"name": "Germany", "law": "Zweites Gesetz zur Novellierung von Finanzmarktvorschriften auf Grund europäischer Rechtsakte (Zweites Finanzmarktnovellierungsgesetz - 2. FiMaNoG)", "date": "2017-06-24", "status": "Transposed", "count": 1}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [22.5, 39.0]}, "properties": {"name": "Greece", "law": "Αγορές χρηματοπιστωτικών μέσων και άλλες διατάξεις.", "date": "2018-01-30", "status": "Transposed", "count": 3}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [19.5, 47.2]}, "properties": {"name": "Hungary", "law": "2001. évi CXX. törvény a tőkepiacról", "date": "2001-12-18", "status": "Transposed", "count": 14}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-8.0, 53.2]}, "properties": {"name": "Ireland", "law": "EUROPEAN UNION (MARKETS IN FINANCIAL INSTRUMENTS) REGULATIONS 2017", "date": "2017-08-18", "status": "Transposed", "count": 1}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [12.8, 42.8]}, "properties": {"name": "Italy", "law": "Attuazione della Direttiva 2014/65/UE del Parlamento europeo e del Consiglio, del 15.5.2014, relativa ai mercati degli strumenti finanziari e che modifica la di", "date": "2017-08-25", "status": "Transposed", "count": 1}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [24.6, 56.9]}, "properties": {"name": "Latvia", "law": "Ieguldtāju aizsardzības likums", "date": "2001-11-23", "status": "Transposed", "count": 9}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [23.9, 55.2]}, "properties": {"name": "Lithuania", "law": "Lietuvos Respublikos Lietuvos banko įstatymas Nr. I-678 (galiojanti suvestinė redakcija nuo 2017-07-15)", "date": "1994-12-23", "status": "Transposed", "count": 6}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [6.1, 49.8]}, "properties": {"name": "Luxembourg", "law": "Loi du 10 mai 2016 – portant transposition de la directive 2014/91/UE du Parlement européen et du Conseil du 23 juillet 2014 modifiant la directive 2009/65/CE p", "date": "2016-05-12", "status": "Transposed", "count": 2}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [14.4, 35.9]}, "properties": {"name": "Malta", "law": "CONDUCT OF BUSINESS RULEBOOK", "date": "2017-12-20", "status": "Transposed", "count": 22}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [5.5, 52.2]}, "properties": {"name": "Netherlands", "law": "Besluit van 20 december 2017 tot vaststelling van het tijdstip van inwerkingtreding van de Wet implementatie richtlijn markten voor financiële instrumenten 2014", "date": "2017-12-28", "status": "Transposed", "count": 4}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [19.3, 52.0]}, "properties": {"name": "Poland", "law": "Rozporządzenie Ministra Finansów z dnia 24 września 2012 r. w sprawie trybu i warunków postępowania firm inwestycyjnych, banków, o których mowa w art. 70 ust. 2", "date": "2015-06-25", "status": "Transposed", "count": 12}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-8.0, 39.5]}, "properties": {"name": "Portugal", "law": "DECRETO-LEI N.º 124/2015 - DIÁRIO DA REPÚBALICA N.º 130/2015, SÉRIE I DE 2015-07-07 Ministério das Finanças Consagra medidas nacionais para a transposição da Dir", "date": "2015-07-07", "status": "Transposed", "count": 45}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.0, 45.9]}, "properties": {"name": "Romania", "law": "Lege nr.126/2018 privind pieţele de instrumente financiare", "date": "2018-06-26", "status": "Transposed", "count": 2}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [19.5, 48.7]}, "properties": {"name": "Slovakia", "law": "Zákon č. 483/2001 Z. z. o bankách a o zmene a doplunião niektorých zákonov", "date": "2001-11-29", "status": "Transposed", "count": 13}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [14.8, 46.1]}, "properties": {"name": "Slovenia", "law": "Zakon o trgu finančnih instrumentov", "date": "2007-07-27", "status": "Transposed", "count": 12}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-3.7, 40.2]}, "properties": {"name": "Spain", "law": "Ley 11/2015, de 18 de junio, de recuperación y resolución de entidades de crédito y empresas de servicios de inversión", "date": "2015-06-19", "status": "Transposed", "count": 6}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [15.6, 62.0]}, "properties": {"name": "Sweden", "law": "Lag om ändring i lagen (2007:528) om värdepappersmarknaden", "date": "1001-01-01", "status": "Transposed", "count": 9}}]};
     var map = new maplibregl.Map({
       container: "transp-map-32014L0065",
       style: "https://demotiles.maplibre.org/style.json",
@@ -1595,9 +1608,9 @@
 <section class="section" id="related">
   <div class="section__header">
     <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-link"></i></div>
-    <h2 class="section__title">Entrades de canon relacionades</h2>
+    <h2 class="section__title">Altres lleis del Cànon</h2>
   </div>
-  <p class="section__subtitle">Les famílies eu_financial_markets i eu_insurance en el Canon UE de Brubru</p>
+  <p class="section__subtitle">Les famílies eu_financial_markets i eu_insurance en el Cànon de la UE de Brubru</p>
 
   <div class="canon-related-grid">
     <div class="canon-related">
@@ -1637,39 +1650,39 @@
   <div class="features-grid">
     <div class="feature-card">
       <i class="mdi mdi-chat-outline"></i>
-      <div class="feature-card__title">Xat Brubru</div>
+      <div class="feature-card__title">Xat de Brubru</div>
       <div class="feature-card__desc">Fem qualsevol pregunta sobre MiFID II: la taxonomia de llocs, obligacions de negociació algorítmica, idoneïtat versus adequació, requisits de política de millor execució, límits de posició de matèries primeres, la distinció APA/CTP/ARM, els canvis de revisió 2024, o la divisió MiFID II/MiFIR. Les respostes es basen en el text oficial d'EUR-Lex.</div>
-      <a href="https://brubru.beresol.eu/main" class="feature-card__btn">Obrir Xat</a>
+      <a href="https://brubru.beresol.eu/main" class="feature-card__btn">Obre el xat</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-file-edit-outline"></i>
       <div class="feature-card__title">Amendator</div>
       <div class="feature-card__desc">Carregui la Directiva 2014/65/UE o la Directiva (UE) 2024/790 (l'esmena MiFID II 2024) a l'Amendator i redacti el llenguatge de l'esmena directament contra el text oficial d'EUR-Lex. Ideal per a associacions del sector financer, assessors de conformitat i equips de política que treballen en transposició o consultes del Nivell 2.</div>
-      <a href="https://brubru.beresol.eu/amendator" class="feature-card__btn">Obrir Amendator</a>
+      <a href="https://brubru.beresol.eu/amendator" class="feature-card__btn">Obre l'Amendator</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-view-dashboard-outline"></i>
-      <div class="feature-card__title">La Meva Bombolla UE</div>
+      <div class="feature-card__title">My EU Bubble</div>
       <div class="feature-card__desc">Seguir papers de consulta de l'AESFEM i normes tècniques sobre MiFID II, monitoritzar desenvolupaments de la comissió PE ECON sobre la transposició de revisió 2024, seguir publicacions de mercats de capitals de DG FISMA, i rebre alertes en temps real sobre canvis en el registre de mercats regulats i empreses d'inversió.</div>
-      <a href="https://brubru.beresol.eu/my-eu-bubble" class="feature-card__btn">Obrir La Meva Bombolla UE</a>
+      <a href="https://brubru.beresol.eu/my-eu-bubble" class="feature-card__btn">Obre My EU Bubble</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-clipboard-check-outline"></i>
-      <div class="feature-card__title">Conformitat de la Llei de la UE</div>
+      <div class="feature-card__title">EU Law Comply</div>
       <div class="feature-card__desc">Realitzar análisi de buits de conformitat per a la vostra organització contra obligacions de MiFID II: condicions d'autorització, requisits organitzatius de l'Art 16, definició del mercat objectiu de governança de productes, obligacions de gravació de trucades, procés d'avaluació d'idoneïtat, política de millor execució, i marc de divulgació d'inducements.</div>
-      <a href="https://brubru.beresol.eu/eulawcomply" class="feature-card__btn">Obrir Conformitat de la Llei de la UE</a>
+      <a href="https://brubru.beresol.eu/eulawcomply" class="feature-card__btn">Obre EU Law Comply</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-hammer-wrench"></i>
       <div class="feature-card__title">Tenderator</div>
       <div class="feature-card__desc">Trobar oportunitats de compra pública de la UE relacionades amb supervisió de mercats financers, sistemes de vigilància de negociació, infraestructura de presentació de transaccions de MiFID II, serveis de dades de l'AESFEM, projectes d'IT d'autoritat competent nacional, i contractes de tecnologia APA/ARM en els Estats membres de la UE.</div>
-      <a href="https://brubru.beresol.eu/tenderator" class="feature-card__btn">Obrir Tenderator</a>
+      <a href="https://brubru.beresol.eu/tenderator" class="feature-card__btn">Obre el Tenderator</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-api"></i>
-      <div class="feature-card__title">API Brubru</div>
+      <div class="feature-card__title">API de Brubru</div>
       <div class="feature-card__desc">Accés programàtic a dades de legislació de la UE, seguiment de procediments i events del calendari institucional. Construir fluxos de treball de monitorització de conformitat de MiFID II, rastreador de consultacions de l'AESFEM, alertes de registre de llocs de negociació i aliments de cronologia regulatòria en la part superior de l'API REST v1 de Brubru.</div>
-      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Veure Docs API</a>
+      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Consulta la documentació de l'API</a>
     </div>
   </div>
 </section>
@@ -1678,9 +1691,9 @@
 
 <!-- CTA Strip -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.82) 0%, rgba(155,81,224,0.82) 100%), url('https://images.pexels.com/photos/259027/pexels-photo-259027.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Obtenir la plataforma Brubru completa</h2>
-  <p class="cta-strip__sub">Prova gratuïta de 14 dies. Sense targeta necessària.</p>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Comença prova gratuïta</a>
+  <h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+  <p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Comença la prova gratuïta</a>
 </div>
 
 <!-- Footer -->
@@ -1691,29 +1704,29 @@
         <img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="footer__logo-brubru">
       </div>
       <div class="footer__text">
-        <p>Brubru és l'assistent d'intel·ligència de política de la UE impulsat per IA de <a href="https://beresol.eu">Beresol BV</a>.</p>
-        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la teva prova gratuïta de 14 dies</a> - sense targeta requerida.</p>
+        <p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a> : sense targeta.</p>
         <p style="margin-top:0.4rem;">
           <a href="https://brubru.beresol.eu/main">Xat</a> &nbsp;|&nbsp;
           <a href="https://brubru.beresol.eu/amendator">Amendator</a> &nbsp;|&nbsp;
-          <a href="https://brubru.beresol.eu/my-eu-bubble">La Meva Bombolla UE</a> &nbsp;|&nbsp;
-          <a href="https://brubru.beresol.eu/eulawcomply">Conformitat de la Llei de la UE</a>
+          <a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a> &nbsp;|&nbsp;
+          <a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a>
         </p>
       </div>
     </div>
     <div class="footer__col">
       <div class="footer__text">
-        <p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca de canon UE</p>
+        <p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
         <ul class="footer__nav">
-          <li><a href="../index.html">Totes les entrades de canon</a></li>
-          <li><a href="index.html">MiFID II Dir 2014/65 (aquesta pàgina)</a></li>
-          <li><a href="../2009-138_solvency2/index.html">Solvència II Dir 2009/138</a></li>
-          <li><a href="../2018-1972_eecc/index.html">EECC Dir 2018/1972</a></li>
-          <li><a href="../2001-83_community_code/index.html">Codi Comunitari Dir 2001/83</a></li>
+          <li><a href="../index.html">Totes les lleis del Cànon</a></li>
+          <li><a href="index.html">MiFID II Directiva 2014/65 (aquesta pàgina)</a></li>
+          <li><a href="../2009-138_solvency2/index.html">Solvència II Directiva 2009/138</a></li>
+          <li><a href="../2018-1972_eecc/index.html">EECC Directiva 2018/1972</a></li>
+          <li><a href="../2001-83_community_code/index.html">Codi Comunitari Directiva 2001/83</a></li>
         </ul>
         <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fonts oficials</p>
         <ul class="footer__nav">
-          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014L0065" target="_blank" rel="noopener">Dir 2014/65 en EUR-Lex</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014L0065" target="_blank" rel="noopener">Directiva 2014/65 en EUR-Lex</a></li>
           <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0600" target="_blank" rel="noopener">Reglament MiFIR 600/2014</a></li>
           <li><a href="https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mifid-ii" target="_blank" rel="noopener">Compendi Interactiu Únic AESFEM</a></li>
         </ul>
@@ -1722,7 +1735,7 @@
     <div class="footer__col" style="text-align:right;">
       <img src="../../assets/beresol-logo.png" alt="Beresol" class="footer__logo-beresol" style="display:block; margin-left:auto; margin-bottom:0.75rem;">
       <div class="footer__text">
-        <p style="font-weight:700;">Construït per Beresol BV</p>
+        <p style="font-weight:700;">Creat per Beresol BV</p>
         <p>Apeldoorn, Països Baixos</p>
         <p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
         <p style="margin-top:0.5rem; font-size:0.78rem;">Aquesta és una anàlisi independent i no és un document oficial de la UE. Tots els fets es traçen a la Directiva 2014/65/UE i fonts oficials d'EUR-Lex.</p>
@@ -1731,12 +1744,12 @@
   </div>
   <div class="footer__bottom">
     <p>Copyright Beresol BV 2026. Tots els drets reservats. Textos jur&iacute;dics de la UE &copy; Uni&oacute; Europea, EUR-Lex, reutilitzats segons la Decisi&oacute; 2011/833/UE. &nbsp;|&nbsp; <a href="https://brubru.beresol.eu">brubru.beresol.eu</a> &nbsp;|&nbsp; <a href="https://beresol.eu">beresol.eu</a></p>
-    <p style="margin-top:0.35rem;">Fotografia: <a href="https://www.pexels.com/@tima-miroshnichenko" target="_blank" rel="noopener">Tima Miroshnichenko</a> i <a href="https://www.pexels.com/photo/259027/" target="_blank" rel="noopener">Pixabay</a> via Pexels.</p>
+    <p style="margin-top:0.35rem;">Foto: <a href="https://www.pexels.com/@tima-miroshnichenko" target="_blank" rel="noopener">Tima Miroshnichenko</a> i <a href="https://www.pexels.com/photo/259027/" target="_blank" rel="noopener">Pixabay</a> via Pexels.</p>
   </div>
 </footer>
 
 <!-- Back to top button -->
-<a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="mdi mdi-chevron-up"></i></a>
+<a href="#top" class="back-to-top" id="backToTop" aria-label="Tornar a dalt"><i class="mdi mdi-chevron-up"></i></a>
 
 <script>
   const btn = document.getElementById('backToTop');

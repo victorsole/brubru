@@ -9,21 +9,21 @@
 <meta content="Il regolamento sulla progettazione ecocompatibile dei prodotti sostenibili (ESPR) spiegato | Brubru" property="og:title"/>
 <meta content="it_IT" property="og:locale"/>
 <meta content="Il regolamento (UE) 2024/1781 è la legge fondamentale dietro i prodotti sostenibili nell'UE: autorizza la Commissione a fissare i requisiti di progettazione ecocompatibile categoria per categoria, e crea direttamente il passaporto digitale di prodotto, un divieto di distruzione della merce invenduta, gli appalti pubblici verdi obbligatori e un piano di lavoro statutario." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2024-1781_espr/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2024-1781_espr/it.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/4406824/pexels-photo-4406824.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="ESPR spiegato | Brubru EU Canon" name="twitter:title"/>
 <meta content="Il passaporto digitale di prodotto. Un divieto di binning della merce invenduta. Appalti pubblici verdi obbligatori. Undici settori prioritari. Regolamento (UE) 2024/1781, completamente spiegato." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/4406824/pexels-photo-4406824.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/it.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligenza artificiale politica dell'UE</div>
+<div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html" selected>Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Avvia la tua prova gratuita di Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Avvia la prova gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html" selected>Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Inizia la prova gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -725,7 +740,7 @@
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32024R1781 · GU L, 2024/1781, 28.6.2024</span>
 <span><i class="mdi mdi-calendar"></i> Entrata in vigore 18 luglio 2024</span>
 <span><i class="mdi mdi-calendar-check"></i> Primo atto delegato possibile dal 19 luglio 2025</span>
-<span><i class="mdi mdi-gavel"></i> Art 114 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 114 TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -942,7 +957,7 @@
 <p class="section__subtitle">L'architettura dell'atto delegato che fa la regolamentazione effettiva</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-gavel" style="color: var(--color-blue);"></i> L'autorizzazione dell'articolo 4</div>
-<p>L'articolo 4 autorizza la Commissione ad adottare atti delegati secondo l'articolo 290 TFEU che integrano l'ESPR con obblighi vincolanti di progettazione ecocompatibile per una categoria di prodotti specifica, o, ove le somiglianze tecniche lo consentono, obblighi orizzontali che coprano diverse categorie di prodotti. La data di applicazione di un atto delegato non può essere anteriore a <strong>18 mesi</strong> dalla sua entrata in vigore, salvo in casi debitamente giustificati.</p>
+<p>L'articolo 4 autorizza la Commissione ad adottare atti delegati secondo l'articolo 290 TFUE che integrano l'ESPR con obblighi vincolanti di progettazione ecocompatibile per una categoria di prodotti specifica, o, ove le somiglianze tecniche lo consentono, obblighi orizzontali che coprano diverse categorie di prodotti. La data di applicazione di un atto delegato non può essere anteriore a <strong>18 mesi</strong> dalla sua entrata in vigore, salvo in casi debitamente giustificati.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-format-list-bulleted" style="color: var(--color-purple);"></i> Aspetti del prodotto e i due tipi di requisiti (articoli 5-7)</div>
@@ -1000,7 +1015,7 @@
 <div class="card">
 <div class="card__title"><i class="mdi mdi-calendar-text-outline" style="color: var(--color-blue);"></i> Il piano di lavoro e i suoi 11 prioritari statutari (articolo 18)</div>
 <p>Il piano di lavoro è il documento di prioritizzazione mobile della Commissione, che copre almeno tre anni ed è aggiornato regolarmente, presentato in bozza al Parlamento prima. Il <strong>primo piano di lavoro era statutariamente dovuto entro il 19 aprile 2025</strong> e doveva prioritizzare queste categorie di prodotti, o giustificare qualsiasi deviazione:</p>
-<table aria-label="Statutory first-wave priority product groups" class="comp-table">
+<div class="canon-table-scroll"><table aria-label="Statutory first-wave priority product groups" class="comp-table">
 <thead><tr><th>Punto</th><th>Categoria di prodotti</th></tr></thead>
 <tbody>
 <tr><td class="col-label">(a)</td><td>Ferro e acciaio</td></tr>
@@ -1015,7 +1030,7 @@
 <tr><td class="col-label">(j)</td><td>Prodotti correlati all'energia, nuovi requisiti o una revisione delle misure derivate dalla direttiva 2009/125/CE</td></tr>
 <tr><td class="col-label">(k)</td><td>Prodotti di tecnologia dell'informazione e della comunicazione e altri articoli elettronici</td></tr>
 </tbody>
-</table>
+</table></div>
 <p style="margin-top:0.5rem;">Un obbligo separato e a data successiva si applica al cemento: se il regolamento sui prodotti da costruzione ancora manca di adeguati requisiti di impronta di carbonio e ambientale per il cemento, la Commissione deve fissare requisiti di progettazione ecocompatibile per esso mediante atto delegato non prima del 31 dicembre 2028 e non più tardi del 1º gennaio 2030 (articolo 18(6)).</p>
 </div>
 <div class="card">
@@ -1157,7 +1172,7 @@
 <div class="section__icon" style="background: var(--color-purple);"><i class="mdi mdi-file-cog-outline"></i></div>
 <h2 class="section__title">Capitolo XIII: poteri delegati e procedura del comitato (articoli 72-73)</h2>
 </div>
-<p class="section__subtitle">Una delega di cinque anni, tacitamente rinnovabile, esercitata secondo l'articolo 290 TFEU</p>
+<p class="section__subtitle">Una delega di cinque anni, tacitamente rinnovabile, esercitata secondo l'articolo 290 TFUE</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-timer-sand" style="color: var(--color-purple);"></i> Cinque anni, tacitamente rinnovabili</div>
 <p>Il potere di adottare atti delegati secondo gli articoli 4, 10(1), 11, 12(4) e 25(3)/(5) è conferito alla Commissione per <strong>5 anni dal 18 luglio 2024</strong>, tacitamente rinnovabile a meno che il Parlamento o il Consiglio non si oppongano almeno tre mesi prima della scadenza; una delle due istituzioni può revocare in qualsiasi momento, e una delle due può opporsi entro due mesi, prorogabili di altri due, dalla notifica di qualsiasi singolo atto delegato. Gli atti di attuazione della comitologia, gli accordi del registro, le specifiche comuni, il formato di divulgazione, i requisiti degli appalti pubblici verdi, seguono la procedura di esame standard (articolo 73(3)) o, per l'elencazione e l'esclusione della lista delle misure di autoregolamentazione, la procedura consultiva (articolo 73(2)).</p>
@@ -1223,7 +1238,7 @@
 </div>
 <p class="section__subtitle">Regolamento (UE) 2024/1781 contro la direttiva 2009/125/CE che abroga</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Caratteristica</th>
@@ -1258,7 +1273,7 @@
 <td class="col-old">Applicazione variata dalla trasposizione nazionale dello stato membro, le misure di attuazione specifiche del prodotto fissano il percorso di conformità applicabile</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Stesso meccanismo dell'atto delegato, portata molto più ampia</h3>
@@ -1357,7 +1372,7 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Atto delegato</div>
-<div class="glossary-card__def">Lo strumento dell'articolo 290 TFEU attraverso il quale la Commissione integra l'ESPR con obblighi vincolanti di progettazione ecocompatibile specifici della categoria di prodotto (articolo 4).</div>
+<div class="glossary-card__def">Lo strumento dell'articolo 290 TFUE attraverso il quale la Commissione integra l'ESPR con obblighi vincolanti di progettazione ecocompatibile specifici della categoria di prodotto (articolo 4).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Piano di lavoro</div>
@@ -1514,9 +1529,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/5505699/pexels-photo-5505699.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Ottieni la piattaforma Brubru completa</h2>
-<p class="cta-strip__sub">Prova di 14 giorni. Nessuna carta richiesta.</p>
-<a aria-label="Avvia la tua prova gratuita di Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Avvia la prova gratuita</a>
+<h2 class="cta-strip__title">Accedi alla piattaforma Brubru completa</h2>
+<p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta richiesta.</p>
+<a aria-label="Inizia la prova gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </div>
 <div class="container">
 <!-- =====================================================
@@ -1562,7 +1577,7 @@
 <img alt="Brubru" class="footer__logo-brubru" src="../../assets/brubru_mainlogo.png"/>
 </div>
 <div class="footer__text">
-<p>Brubru è l'assistente di intelligenza artificiale politica dell'UE di <a href="https://beresol.eu">Beresol BV</a>.</p>
+<p>Brubru è l'assistente di intelligence sulle politiche dell'UE basato sull'IA di <a href="https://beresol.eu">Beresol BV</a>.</p>
 <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Avvia la tua prova gratuita di 14 giorni</a>, nessuna carta richiesta.</p>
 <p style="margin-top:0.4rem;">
 <a href="https://brubru.beresol.eu/main">Chat</a>  | 

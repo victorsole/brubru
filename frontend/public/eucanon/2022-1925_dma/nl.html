@@ -6,23 +6,23 @@
 <title>De Digital Markets Act uitgelegd: Regulering (EU) 2022/1925 | Brubru</title>
 <meta content="Uitgebreide handleiding tot de Digital Markets Act (DMA), Verordening (EU) 2022/1925: definitie van ‘poortwachter’, de 10 kern categorieën van platformdiensten, de verplichtingen zoals beschreven in artikel 5/6/7, handhaving door de Commissie, en wat dit betekent voor bedrijven en consumenten." name="description"/>
 <meta content="Digitale Marktenwet (DMA): Regulering (EU) 2022/1925 | Brubru EU Canon" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
+<meta content="nl_NL" property="og:locale"/>
 <meta content="Het EU-kader voor *ex ante* – concurrerende en eerlijke digitale markten: drempels voor dominante spelers, verplichtingen zoals in Artikel 5/6/7, een boeteplafond van 10%, interoperabiliteit van berichten, en de eerste handhavingstaken (2023-2026)." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2022-1925_dma/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2022-1925_dma/nl.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Digitale Marktenwet (Regeling 2022/1925) | Brubru EU Canon" name="twitter:title"/>
 <meta content="DMA uitgelegd: tolk, drempel van 45 miljoen eindgebruikers, verplichtingen uit Artikel 5/6/7, maximale boete van 10%, interoperabiliteit van berichten. Eerste verplichtingen gelden vanaf maart 2024." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/nl.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -519,7 +519,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -528,17 +543,17 @@
 <a aria-label="Brubru huis" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">EU-beleidsanalyse</div>
+<div class="header__subtitle">EU-beleidsintelligentie</div>
 </div>
 <select aria-label="Taal" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option value="fr.html">Francais</option>
-<option value="es.html">Espanol</option>
-<option value="it.html">Italiano</option>
-<option selected value="nl.html">Nederlands</option>
-<option value="ca.html">Catala</option>
-</select>
-<a class="header__cta" href="https://brubru.beresol.eu/signup">Probeer. Brubru gratis</a>
+    <option value="index.html">English</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
+    <option value="it.html">Italiano</option>
+    <option value="nl.html" selected>Nederlands</option>
+    <option value="ca.html">Català</option>
+  </select>
+<a class="header__cta" href="https://brubru.beresol.eu/signup">Probeer Brubru gratis</a>
 </header>
 <div class="container">
 <!-- Hero -->
@@ -552,7 +567,7 @@
   </p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Aangenomen op 14 september 2022</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 265, 12.10.2022</span>
+<span><i class="mdi mdi-book-open-outline"></i> PB L 265, 12.10.2022</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32022R1925</span>
 <span><i class="mdi mdi-gavel"></i> Artikel 114 VWE.</span>
 </div>
@@ -744,7 +759,7 @@
 <div class="card">
 <div class="card__title"><i class="mdi mdi-chart-bar" style="color: var(--color-blue);"></i> De kwantitatieve aanname (Artikel 3(2)).</div>
 <p>Een onderneming is… <strong>Verondersteld</strong> Om aan de drie kwalitatieve criteria te voldoen, indien het alle volgende drempelwaarden in de relevante periode overschrijdt:</p>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr><th>Criterium</th><th>Drempel</th><th>Periode</th></tr>
 </thead>
@@ -775,7 +790,7 @@
 <td>Huidig</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>De aanname is <strong>tegemoetkomend</strong>Een onderneming die aan alle kwantitatieve drempelwaarden voldoet, kan onderbouwd argumenten aanleveren, die aantonen dat, in de specifieke omstandigheden van haar dienstverlening, deze daadwerkelijk aan de kwalitatieve criteria voldoet. De Commissie moet onvoldoende onderbouwde argumenten binnen 45 werkdagen afwijzen; indien de argumenten voldoende onderbouwd zijn, volgt een volledige marktonderzoek.</p>
 </div>
 <div class="card">
@@ -904,7 +919,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-timeline-clock-outline" style="color: var(--color-blue);"></i> Gefaseerd implementatieschema (Artikel 7(2))</div>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr><th>Tijdslijn</th><th>Vereiste functionaliteit</th></tr>
 </thead>
@@ -922,7 +937,7 @@
 <td>Persoonlijke telefoengesprekken; persoonlijke video-oproepen; groepsgesprekken; groepsvideo-oproepen</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>De poortwachter moet voldoen aan een redelijke verzoek tot interoperabiliteit binnen. <strong>Drie maanden</strong> of het ontvangen ervan (artikel 7(5)). Zij moeten binnen 6 maanden na aanwijzing een referentie-aanbod publiceren, waarin technische details en algemene voorwaarden worden vermeld (artikel 7(4)).</p>
 </div>
 <div class="card">
@@ -950,7 +965,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-currency-eur" style="color: var(--color-blue);"></i> Specifieke details (Artikel 30)</div>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr><th>Soort overtreding</th><th>Maximale boete</th></tr>
 </thead>
@@ -968,7 +983,7 @@
 <td class="rate-amber">1% van de totale jaaromzet wereldwijd</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-timer-outline" style="color: var(--color-purple);"></i> Regelmatige boetevorderingen (Artikel 31) en structurele maatregelen (Artikel 18)</div>
@@ -1047,7 +1062,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">12 oktober 2022</div>
-<div class="timeline__text">Gepubliceerd in OJ L 265, pp. 1-66. De regelgeving treedt in werking op 1 november 2022.</div>
+<div class="timeline__text">Gepubliceerd in PB L 265, pp. 1-66. De regelgeving treedt in werking op 1 november 2022.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">2 mei 2023</div>
@@ -1355,7 +1370,7 @@
 <span style="margin: 0 0.5rem;">|</span>
 <a href="https://brubru.beresol.eu/terms">Definities</a>
 <span style="margin: 0 0.5rem;">|</span>
-    Analyse gebaseerd op de EUR-Lex/Cellar tekst van Verordening (EU) 2022/1925 (CELEX 32022R1925Zoals gepubliceerd in OJ L 265, 12.10.2022. Actualisering van handhaving, stand 30 juni 2026.
+    Analyse gebaseerd op de EUR-Lex/Cellar tekst van Verordening (EU) 2022/1925 (CELEX 32022R1925Zoals gepubliceerd in PB L 265, 12.10.2022. Actualisering van handhaving, stand 30 juni 2026.
   </div>
 </footer>
 <!-- Back to top -->

@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Seis sectores. Dos fases. Un certificado por tonelada CO2e. El Mecanismo de Ajuste en Frontera por Carbono de la UE, completamente explicado.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/16191930/pexels-photo-16191930.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/es.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -694,7 +694,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -708,7 +723,7 @@
   </a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Inteligencia en políticas de la UE</div>
+    <div class="header__subtitle">Inteligencia política de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Selector de idioma">
     <option value="./index.html">English</option>
@@ -1015,7 +1030,7 @@
   <p class="section__subtitle">Las cifras clave del Reglamento (UE) 2023/956 de un vistazo</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Métrica</th>
@@ -1041,7 +1056,7 @@
         <tr><td class="col-label">Objetivo de ampliación de alcance</td><td>Todos los sectores del RCDE UE antes de <strong>2030</strong></td><td>Art 30</td></tr>
         <tr><td class="col-label">Base legal</td><td>Artículo 192(1) TFUE (medio ambiente)</td><td>Preámbulo</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1087,7 +1102,7 @@
   <p class="section__subtitle">Dos instrumentos, un precio del carbono: las diferencias de diseño clave</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Característica</th>
@@ -1142,7 +1157,7 @@
           <td class="col-cbam">Refleja sanción del RCDE UE; 3-5x para importador no declarante (Art 26)</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1279,7 +1294,7 @@
     </div>
     <div class="timeline__item">
       <div class="timeline__date">16-17 de mayo de 2023</div>
-      <div class="timeline__text">Publicado en el Diario Oficial como <a href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32023R0956" target="_blank" rel="noopener">OJ L 130/52</a> (38 páginas). Entró en vigor el 17 de mayo de 2023.</div>
+      <div class="timeline__text">Publicado en el Diario Oficial como <a href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32023R0956" target="_blank" rel="noopener">DO L 130/52</a> (38 páginas). Entró en vigor el 17 de mayo de 2023.</div>
     </div>
     <div class="timeline__item">
       <div class="timeline__date">1 de octubre de 2023</div>
@@ -1322,7 +1337,7 @@
     <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: acto base</div>
     <p>Texto completo del Reglamento (UE) 2023/956 de 10 de mayo de 2023 (36 artículos, 116 considerandos, 6 anexos):</p>
     <p><a href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32023R0956" target="_blank" rel="noopener">https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32023R0956</a></p>
-    <p style="margin-top:0.5rem;">Número CELEX: <strong>32023R0956</strong> | Referencia OJ: OJ L 130/52 de 16 de mayo de 2023</p>
+    <p style="margin-top:0.5rem;">Número CELEX: <strong>32023R0956</strong> | Referencia OJ: DO L 130/52 de 16 de mayo de 2023</p>
   </div>
 
   <div class="card">
@@ -1402,9 +1417,9 @@
      CTA STRIP
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/21234960/pexels-photo-21234960.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Obtén la plataforma completa de Brubru</h2>
-  <p class="cta-strip__sub">Prueba de 14 días. Sin tarjeta necesaria.</p>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Comienza la prueba gratuita</a>
+  <h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
+  <p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Iniciar prueba gratuita</a>
 </div>
 
 <div class="container">

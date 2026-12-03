@@ -686,7 +686,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -695,7 +710,7 @@
      STICKY HEADER
      ===================================================== -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home">
+  <a href="https://brubru.beresol.eu" aria-label="Brubru-startpagina">
     <img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo">
   </a>
   <div class="header__text">
@@ -704,13 +719,13 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language selector">
     <option value="./index.html">English</option>
-    <option value="./es.html">Espanol</option>
-    <option value="./fr.html">Francais</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
     <option value="./it.html">Italiano</option>
     <option value="./nl.html" selected>Nederlands</option>
-    <option value="./ca.html">Catala</option>
+    <option value="./ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta" aria-label="Start your free Brubru trial">Start gratis proefperiode</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta" aria-label="Gratis proefperiode starten">Gratis proefperiode starten</a>
 </header>
 
 <div class="container">
@@ -1292,7 +1307,7 @@
   <p class="section__subtitle">Waar de PPWR een harde doelstelling stelt, en waar niet</p>
 
   <div class="card">
-    <table class="comp-table" aria-label="Hergebruikdoelstellingen per sector">
+    <div class="canon-table-scroll"><table class="comp-table" aria-label="Hergebruikdoelstellingen per sector">
       <thead>
         <tr>
           <th>Sector</th>
@@ -1339,7 +1354,7 @@
           <td>Wijn, gearomatiseerde wijnproducten, gedistilleerde dranken en melk/melkproducten vrijgesteld; eindverkopers met minder dan 100 m2 verkoopoppervlakte kunnen worden vrijgesteld (art. 29, leden 6-7)</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1354,7 +1369,7 @@
   <p class="section__subtitle">Verordening (EU) 2025/40 versus Richtlijn 94/62/EG die zij intrekt</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Kenmerk</th>
@@ -1384,7 +1399,7 @@
           <td class="col-old">Handhaving varieerde per nationale omzetting, zonder EU-brede conformiteitsbeoordelingsmodule of vereiste van één conformiteitsverklaring</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box--green info-box">
@@ -1666,8 +1681,8 @@
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/18799752/pexels-photo-18799752.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
   <h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
-  <p class="cta-strip__sub">14 dagen gratis proberen. Geen kaart nodig.</p>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn" aria-label="Start your free Brubru trial">Start gratis proefperiode</a>
+  <p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn" aria-label="Gratis proefperiode starten">Gratis proefperiode starten</a>
 </div>
 
 <div class="container">
@@ -1749,7 +1764,7 @@
 </footer>
 
 <!-- Back to top button -->
-<a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="mdi mdi-chevron-up"></i></a>
+<a href="#top" class="back-to-top" id="backToTop" aria-label="Terug naar boven"><i class="mdi mdi-chevron-up"></i></a>
 
 <script>
   const btn = document.getElementById('backToTop');

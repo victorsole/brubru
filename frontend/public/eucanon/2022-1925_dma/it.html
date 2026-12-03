@@ -6,23 +6,23 @@
 <title>Digital Markets Act spiegato: Regolamento (UE) 2022/1925 | Brubru</title>
 <meta content="Guida completa al Digital Markets Act (DMA), Regolamento (UE) 2022/1925: designazione delle piattaforme gatekeeper, le 10 categorie principali di servizi delle piattaforme, gli obblighi previsti dagli articoli 5/6/7, l'applicazione da parte unicamente della Commissione, e le implicazioni per le imprese e i consumatori." name="description"/>
 <meta content="Digital Markets Act (DMA): Regolamento (UE) 2022/1925 | Brubru UE Canon" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
+<meta content="it_IT" property="og:locale"/>
 <meta content="Il quadro preventivo dell'UE per mercati digitali contestabili e trasparenti: soglie per le aziende collegate, obblighi previsti dall'articolo 5/6/7, limite di sanzione del 10%, interoperabilità dei messaggi e le prime azioni di controllo (2023-2026)." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2022-1925_dma/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2022-1925_dma/it.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Digital Markets Act (Regolamento 2022/1925) Brubru UE Canon" name="twitter:title"/>
 <meta content="DMA spiegato: ruolo dei gatekeeper, soglia di 45 milioni di utenti finali, obblighi previsti dall'articolo 5/6/7, limite di sanzione del 10%, interoperabilità dei messaggi. I primi obblighi si applicheranno a partire da marzo 2024." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/it.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -519,26 +519,41 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 <!-- Sticky header -->
 <header class="header" id="top">
-<a aria-label="Brubru casa" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
+<a aria-label="Home di Brubru" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligenza strategica dell'Unione Europea</div>
+<div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
 </div>
 <select aria-label="Lingua" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option value="fr.html">Francais</option>
-<option value="es.html">Espanol</option>
-<option selected value="it.html">Italiano</option>
-<option value="nl.html">Nederlands</option>
-<option value="ca.html">Catala</option>
-</select>
-<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova. Brubru gratuito</a>
+    <option value="index.html">English</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
+    <option value="it.html" selected>Italiano</option>
+    <option value="nl.html">Nederlands</option>
+    <option value="ca.html">Català</option>
+  </select>
+<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova Brubru gratis</a>
 </header>
 <div class="container">
 <!-- Hero -->
@@ -552,7 +567,7 @@
   </p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Approvato il 14 settembre 2022</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 265, 12.10.2022</span>
+<span><i class="mdi mdi-book-open-outline"></i> GU L 265, 12.10.2022</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32022R1925</span>
 <span><i class="mdi mdi-gavel"></i> Articolo 114 del TFUE</span>
 </div>
@@ -744,7 +759,7 @@
 <div class="card">
 <div class="card__title"><i class="mdi mdi-chart-bar" style="color: var(--color-blue);"></i> La presunzione quantitativa (Articolo 3(2))</div>
 <p>Un'iniziativa. <strong>presunto</strong> Per soddisfare i tre criteri qualitativi qualora superi tutti i seguenti limiti nel periodo pertinente:</p>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr><th>Criterio</th><th>Soglia</th><th>Periodo</th></tr>
 </thead>
@@ -775,7 +790,7 @@
 <td>Attuale</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>L'assunzione è <strong>soggetta a confutazione</strong>Un’iniziativa che soddisfi tutti i criteri quantitativi può presentare argomentazioni supportate dimostrando che, nelle specifiche circostanze del suo operato, non soddisfa effettivamente i criteri qualitativi. La Commissione dovrà respingere le argomentazioni insufficientemente supportate entro 45 giorni lavorativi; qualora le argomentazioni siano adeguatamente supportate, si procederà a un’indagine di mercato completa.</p>
 </div>
 <div class="card">
@@ -904,7 +919,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-timeline-clock-outline" style="color: var(--color-blue);"></i> Programma di implementazione graduale (Articolo 7(2))</div>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr><th>Cronologia</th><th>Funzionalità richiesta</th></tr>
 </thead>
@@ -922,7 +937,7 @@
 <td>Chiamate vocali individuali; chiamate video individuali; chiamate vocali di gruppo; chiamate video di gruppo</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Il custode deve adempiere a una richiesta ragionevole di interoperabilità entro <strong>Tre mesi</strong> Ricevendo la designazione (Articolo 7(5)). Deve pubblicare un’offerta di riferimento che specifichi i dettagli tecnici e i termini generali entro 6 mesi dalla designazione (Articolo 7(4)).</p>
 </div>
 <div class="card">
@@ -950,7 +965,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-currency-eur" style="color: var(--color-blue);"></i> Livelli minimi (Articolo 30)</div>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr><th>Tipo di violazione</th><th>Massima sanzione</th></tr>
 </thead>
@@ -968,7 +983,7 @@
 <td class="rate-amber">1% del fatturato totale annuale mondiale</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-timer-outline" style="color: var(--color-purple);"></i> Pagamenti periodici previsti dall'articolo 31 e misure correttive strutturali (articolo 18).</div>
@@ -1047,7 +1062,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">12 ottobre 2022</div>
-<div class="timeline__text">Pubblicato in OJ L 265, pp. 1-66. Il regolamento entra in vigore il 1° novembre 2022.</div>
+<div class="timeline__text">Pubblicato in GU L 265, pp. 1-66. Il regolamento entra in vigore il 1° novembre 2022.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">2 maggio 2023</div>
@@ -1333,7 +1348,7 @@ Se potessi fornire il contesto in cui è stato utilizzato "fauxels", potrei offr
 </div>
 <div class="footer__col">
 <ul class="footer__nav">
-<li><a href="https://brubru.beresol.eu">Brubru casa</a></li>
+<li><a href="https://brubru.beresol.eu">Home di Brubru</a></li>
 <li><a href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a></li>
 <li><a href="https://brubru.beresol.eu/main">Brubru Chat</a></li>
 <li><a href="https://brubru.beresol.eu/amendator">Modificatore</a></li>
@@ -1359,7 +1374,7 @@ Se potessi fornire il contesto in cui è stato utilizzato "fauxels", potrei offr
 <span style="margin: 0 0.5rem;">|</span>
 <a href="https://brubru.beresol.eu/terms">Termini</a>
 <span style="margin: 0 0.5rem;">|</span>
-    Analisi basata sul testo di EUR-Lex/Cellar della Regolamento (UE) 2022/1925 (CELEX) 32022R1925Come pubblicato in OJ L 265, 12.10.2022. Aggiornamenti relativi all'applicazione al 30 giugno 2026.
+    Analisi basata sul testo di EUR-Lex/Cellar della Regolamento (UE) 2022/1925 (CELEX) 32022R1925Come pubblicato in GU L 265, 12.10.2022. Aggiornamenti relativi all'applicazione al 30 giugno 2026.
   </div>
 </footer>
 <!-- Back to top -->

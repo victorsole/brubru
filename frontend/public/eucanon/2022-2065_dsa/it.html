@@ -6,9 +6,9 @@
 <title>Digital Services Act: Spiegazione – Regolamento (UE) 2022/2065 | Brubru</title>
 <meta content="Guida completa al Digital Services Act (DSA): obblighi di due diligence differenziati per tutti i servizi intermedi, sistema di segnalazione e azione, divieto di “dark patterns”, regime di rischio sistemico per VLOP/VLOSE, audit indipendenti e applicazione da parte della Commissione con sanzioni fino al 6% del fatturato globale." name="description"/>
 <meta content="Digital Services Act (DSA): Regolamento (UE) 2022/2065 | Brubru UE Canon" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
+<meta content="it_IT" property="og:locale"/>
 <meta content="Il quadro a quattro livelli del DSA: esenzioni di responsabilità per gli intermediari, “notice and action” per i servizi di hosting, divieto di pratiche ingannevoli e trasparenza pubblicitaria per le piattaforme online, e valutazione annuale del rischio sistemico per i VLOP e i VLOSE con più di 45 milioni di utenti europei." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2022-2065_dsa/it.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/5417837/pexels-photo-5417837.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
@@ -17,14 +17,14 @@
 Digital Services Act (DSA) Brubru UE Canon" name="twitter:title"/>
 <meta content="Obblighi quadriplici per intermedi online, VLOP e VLOSE. Multe del 6% sul fatturato globale. Si applica a tutti i fornitori a partire dal 17 febbraio 2024." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/5417837/pexels-photo-5417837.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/it.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -521,26 +521,41 @@ Digital Services Act (DSA) Brubru UE Canon" name="twitter:title"/>
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 <!-- Sticky header -->
 <header class="header" id="top">
-<a aria-label="Brubru casa" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
+<a aria-label="Home di Brubru" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligenza strategica dell'Unione Europea</div>
+<div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
 </div>
 <select aria-label="Lingua" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option value="fr.html">Francais</option>
-<option value="es.html">Espanol</option>
-<option selected value="it.html">Italiano</option>
-<option value="nl.html">Nederlands</option>
-<option value="ca.html">Catala</option>
-</select>
-<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova. Brubru gratuito</a>
+    <option value="index.html">English</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
+    <option value="it.html" selected>Italiano</option>
+    <option value="nl.html">Nederlands</option>
+    <option value="ca.html">Català</option>
+  </select>
+<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova Brubru gratis</a>
 </header>
 <div class="container">
 <!-- Hero -->
@@ -554,7 +569,7 @@ Digital Services Act (DSA) Brubru UE Canon" name="twitter:title"/>
   </p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Approvato il 19 ottobre 2022</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 277, 27.10.2022</span>
+<span><i class="mdi mdi-book-open-outline"></i> GU L 277, 27.10.2022</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32022R2065</span>
 <span><i class="mdi mdi-gavel"></i> Articolo 114 del TFUE</span>
 </div>
@@ -840,7 +855,7 @@ Digital Services Act (DSA) Brubru UE Canon" name="twitter:title"/>
 <h2 class="section__title">Applicazione delle regole e sanzioni</h2>
 </div>
 <p class="section__subtitle">Coordinatori per servizi digitali per tutti gli intermediari; la Commissione esercita un controllo diretto sulle VLOP e sulle VLOSE.</p>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr>
 <th>Attore</th>
@@ -865,7 +880,7 @@ Digital Services Act (DSA) Brubru UE Canon" name="twitter:title"/>
 <td class="rate-red">Fino al 6% del fatturato totale annuale mondiale (Art 74(1)); fino all'1% per violazioni procedurali (Art 74(2)); sanzioni periodiche fino al 5% del fatturato medio giornaliero mondiale annuale (Art 76)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-scale-unbalanced" style="color: var(--color-red);"></i> Poteri investigativi e di vigilanza (Articoli 65-85)</div>
 <p>La Commissione può: richiedere informazioni da VLOPs/VLOSEs e da qualsiasi altro soggetto naturale o giuridico che possa disporre di informazioni pertinenti; effettuare interviste; condurre ispezioni in loco (inclusi i sistemi algoritmici, le pratiche di gestione dei dati e la condotta aziendale); nominare esperti esterni indipendenti e revisori; e imporre misure provvisorie in caso di urgenza, qualora vi sia il rischio di danni gravi agli utenti. Prima di adottare una decisione relativa alla non conformità, la Commissione deve comunicare i risultati preliminari e fornire al fornitore almeno 14 giorni per presentare osservazioni. Tutte le decisioni della Commissione sono soggette a revisione da parte della Corte di Giustizia dell'Unione Europea, che ha giurisdizione illimitata per annullare, ridurre o aumentare le sanzioni (Art 81).</p>
@@ -918,7 +933,7 @@ Digital Services Act (DSA) Brubru UE Canon" name="twitter:title"/>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">27 ottobre 2022</div>
-<div class="timeline__text">Pubblicazione nel Giornale Ufficiale dell'Unione Europea, OJ L 277, pp. 1-102.</div>
+<div class="timeline__text">Pubblicazione nel Giornale Ufficiale dell'Unione Europea, GU L 277, pp. 1-102.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">16 novembre 2022</div>
@@ -1041,7 +1056,7 @@ Digital Services Act (DSA) Brubru UE Canon" name="twitter:title"/>
 <div class="card__title"><i class="mdi mdi-file-pdf-box" style="color: var(--color-red);"></i> Testo completo e EUR-Lex</div>
 <ul>
 <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065" rel="noopener" style="color: var(--color-blue);" target="_blank">Regolamento (UE) 2022/2065 in merito a EUR-Lex (CELEX) 32022R2065</a></li>
-<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:2022:277:TOC" rel="noopener" style="color: var(--color-blue);" target="_blank">OJ L 277, 27 ottobre 2022</a></li>
+<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:2022:277:TOC" rel="noopener" style="color: var(--color-blue);" target="_blank">GU L 277, 27 ottobre 2022</a></li>
 </ul>
 </div>
 <div class="card">
@@ -1108,7 +1123,7 @@ Digital Services Act (DSA) Brubru UE Canon" name="twitter:title"/>
 </div>
 <div class="footer__col">
 <ul class="footer__nav">
-<li><a href="https://brubru.beresol.eu">Brubru casa</a></li>
+<li><a href="https://brubru.beresol.eu">Home di Brubru</a></li>
 <li><a href="../index.html">Biblioteca Canonica dell'UE</a></li>
 <li><a href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a></li>
 <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065" rel="noopener" target="_blank">Testo completo DSA disponibile su EUR-Lex</a></li>
@@ -1120,7 +1135,7 @@ Digital Services Act (DSA) Brubru UE Canon" name="twitter:title"/>
 <li><a href="fr.html">Francese</a></li>
 <li><a href="it.html">Italiano</a></li>
 <li><a href="nl.html">Nederlands</a></li>
-<li><a href="ca.html">Catala</a></li>
+<li><a href="ca.html">Català</a></li>
 </ul>
 </div>
 </div>

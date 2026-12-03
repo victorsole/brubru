@@ -9,14 +9,14 @@
 <meta content="Direttiva sulla rendicontazione della sostenibilità aziendale (CSRD): Direttiva (UE) 2022/2464 - Brubru" property="og:title"/>
 <meta content="it_IT" property="og:locale"/>
 <meta content="La Direttiva (UE) 2022/2464 modifica quattro strumenti per richiedere a circa 50.000 imprese di rapportare informazioni sulla sostenibilità a doppia materialità standardizzate secondo gli ESRS obbligatori, assicurate da una terza parte indipendente e contrassegnate digitalmente." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2022-2464_csrd/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2022-2464_csrd/it.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/6949395/pexels-photo-6949395.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="CSRD spiegato | Canone dell'UE Brubru" name="twitter:title"/>
 <meta content="Doppia materialità, ESRS obbligatorio, attestazione, contrassegnatura digitale e quattro onde di applicazione graduale. La Direttiva (UE) 2022/2464, completamente spiegata." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/6949395/pexels-photo-6949395.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/index.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/it.html" rel="canonical"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/fr.html" hreflang="fr" rel="alternate"/>
@@ -699,7 +699,22 @@
       .hero-image img { height: 220px; }
       .transp-map { height: 420px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -712,17 +727,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligenza politica dell'UE</div>
+<div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html" selected>Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Avvia la tua prova gratuita di Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Avvia una prova gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html" selected>Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Inizia la prova gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -756,7 +771,7 @@
      ===================================================== -->
 <div class="figures">
 <div class="figure-card fc-blue">
-<div class="figure-card__number">50,000</div>
+<div class="figure-card__number">50.000</div>
 <div class="figure-card__label">imprese in ambito di applicazione</div>
 <div class="figure-card__context">Così come originariamente progettato, pre-Omnibus, un aumento da circa 11.700 secondo la NFRD</div>
 </div>
@@ -886,7 +901,7 @@
 <p class="section__subtitle">I dati chiave della Direttiva (UE) 2022/2464</p>
 <div class="ratio-grid">
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-blue);">50,000</div>
+<div class="ratio-card__value" style="color: var(--color-blue);">50.000</div>
 <div class="ratio-card__label">imprese in ambito di applicazione, così come originariamente progettato</div>
 <div class="ratio-card__ref">Considerando 3; pre-Omnibus</div>
 </div>
@@ -972,7 +987,7 @@
 </div>
 <p class="section__subtitle">Quattro onde, e due di esse rinviate di due anni dall'Omnibus stop-the-clock</p>
 <div class="card">
-<table aria-label="CSRD application waves" class="comp-table">
+<div class="canon-table-scroll"><table aria-label="CSRD application waves" class="comp-table">
 <thead>
 <tr>
 <th>Onda</th>
@@ -1012,7 +1027,7 @@
 <td><span class="pill pill--green">Invariato</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box info-box--amber">
 <h3><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> Non confondere i due percorsi Omnibus</h3>
@@ -1030,7 +1045,7 @@
 </div>
 <p class="section__subtitle">Cosa è cambiato quando la Direttiva sulla rendicontazione della sostenibilità aziendale ha sostituito la Direttiva sulla rendicontazione non finanziaria</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Caratteristica</th>
@@ -1070,7 +1085,7 @@
 <td class="col-old">Nessun obbligo esplicito di rendicontazione della catena del valore</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <!-- =====================================================
@@ -1422,9 +1437,9 @@
      CTA STRIP (Pexels background - different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/2908977/pexels-photo-2908977.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Ottieni la piattaforma Brubru completa</h2>
-<p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta necessaria.</p>
-<a aria-label="Avvia la tua prova gratuita di Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Avvia una prova gratuita</a>
+<h2 class="cta-strip__title">Accedi alla piattaforma Brubru completa</h2>
+<p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta richiesta.</p>
+<a aria-label="Inizia la prova gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </div>
 <!-- =====================================================
      FOOTER

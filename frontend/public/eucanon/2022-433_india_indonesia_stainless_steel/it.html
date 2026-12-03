@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Chromeni 7,5%, IRNC 21,4%, combinati fino al 42,8%. Dazi compensativi definitivi sui prodotti piani laminati a freddo di acciaio inossidabile, inclusa la dottrina dell'attribuzione transfrontaliera delle sovvenzioni di Morowali.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8940223/pexels-photo-8940223.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/it.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -700,25 +700,40 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Home di Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Intelligenza politica UE</div>
+    <div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Lingua">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html" selected>Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratis</a>
 </header>
@@ -1069,7 +1084,7 @@
   </div>
 
   <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Margini di sovvenzione, India (considerando 302-303)</h3>
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Società</th>
@@ -1103,7 +1118,7 @@
         <td>7,56%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted); margin-top: -0.75rem; margin-bottom: 1.5rem;">Fonte: considerando 302-303. Data la cooperazione al 100%, il margine residuale è stato fissato all'importo individuale più elevato (7,56%).</p>
 
   <div class="info-box info-box--green">
@@ -1161,7 +1176,7 @@
   </div>
 
   <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Margini di sovvenzione, Indonesia (considerando 1332)</h3>
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Società</th>
@@ -1191,7 +1206,7 @@
         <td>Residuale, codice TARIC C999</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted); margin-top: -0.75rem;">Fonte: considerando 1332 e articolo 1, paragrafo 2. Il margine dello 0,02% di Jindal Indonesia è al di sotto della soglia de minimis; l'articolo 14, paragrafo 5, del regolamento di base non prevede l'imposizione di alcun dazio.</p>
 </section>
 
@@ -1206,7 +1221,7 @@
   </div>
   <p class="section__subtitle">Aliquote dei dazi compensativi stabilite all'articolo 1, paragrafo 2, applicate al prezzo netto franco frontiera dell'Unione, prima del dazio</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Paese</th>
@@ -1265,7 +1280,7 @@
         <td class="taric-code">C999</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Fonte: articolo 1, paragrafo 2, del regolamento. Jindal Indonesia 0% poiché il suo margine di sovvenzione dello 0,02% è inferiore alla soglia de minimis prevista dall'articolo 14, paragrafo 5, del Reg (UE) 2016/1037. Il dazio residuale del 20,5% applicabile a tutte le altre società indonesiane si applica alle società indonesiane non cooperanti e sconosciute.</p>
 </section>
 
@@ -1285,7 +1300,7 @@
     <p>Il presente regolamento si applica congiuntamente al regolamento di esecuzione (UE) 2021/2012 della Commissione, che ha istituito dazi antidumping definitivi sullo stesso prodotto proveniente dagli stessi paesi. Ai sensi dell'articolo 24, paragrafo 1, del regolamento di base sulle sovvenzioni, nessun prodotto può essere soggetto contemporaneamente a dazi antidumping e a dazi compensativi per rimediare alla stessa situazione di dumping o di sovvenzione all'esportazione (considerando 1063). La Commissione ha dapprima istituito il dazio compensativo nella sua integralità, quindi ha fissato il dazio antidumping residuo pari al margine di dumping diminuito dell'importo delle sovvenzioni all'esportazione, con un massimale pari al margine di eliminazione del pregiudizio.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Paese</th>
@@ -1371,7 +1386,7 @@
         <td>40,7%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Fonte: considerando 1067 e articolo 1, paragrafo 2, del presente regolamento; articoli 1 e 2 del Reg. (UE) 2021/2012 come modificato. Meccanismo (considerando 1063): il dazio compensativo è fissato all'intero importo della sovvenzione; il dazio antidumping è fissato al margine di dumping diminuito dell'importo delle sovvenzioni all'esportazione, con un massimale pari al margine di pregiudizio. Il massimo combinato è pari al 42,8% per Chromeni (India) e al 30,7% per IRNC (Indonesia).</p>
 </section>
 
@@ -1660,7 +1675,7 @@
 </div><!-- /container -->
 
 <!-- CTA Strip --><div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/6542371/pexels-photo-6542371.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Ottieni la piattaforma Brubru completa</h2>
+  <h2 class="cta-strip__title">Accedi alla piattaforma Brubru completa</h2>
   <p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta richiesta.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Inizia la prova gratuita</a>
 </div>

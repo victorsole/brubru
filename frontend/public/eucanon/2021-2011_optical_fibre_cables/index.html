@@ -8,21 +8,21 @@
   <meta property="og:title" content="Optical fibre cables from China: the EU anti-dumping duties explained | Brubru">
   <meta property="og:locale" content="en_GB">
   <meta property="og:description" content="Definitive anti-dumping duties on Chinese optical fibre cables: FTT/FiberHome 44.0%, ZTT 19.7%. Normal value constructed from Argentine costs under Article 2(6a). The first anti-dumping entry in the Brubru EU Canon.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/4864249/pexels-photo-4864249.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="EU anti-dumping duties on Chinese optical fibre cables | Brubru EU Canon">
   <meta name="twitter:description" content="FTT/FiberHome 44.0%, ZTT 19.7%. Article 2(6a) significant-distortions methodology with Argentina as representative country. Lesser-duty rule applied: duties capped at dumping margins.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/4864249/pexels-photo-4864249.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -656,7 +656,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -670,11 +685,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -802,7 +817,7 @@
     <p>The rates below are the definitive anti-dumping duties, imposed as an ad valorem percentage of the CIF (cost, insurance, freight) customs value at the EU border. These duties apply in addition to the standard customs duty. Because the lesser-duty rule applies in anti-dumping, each rate equals the dumping margin (not the injury elimination level, which was higher in every case). The TARIC additional code identifies the specific exporting group at EU customs for the purpose of applying the correct rate.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>TARIC additional code</th>
@@ -842,7 +857,7 @@
         <td><span class="rate-red">44.0%</span></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box--green info-box">
     <h3><i class="mdi mdi-information-outline"></i> New-exporter review mechanism (Article 2)</h3>
@@ -1129,7 +1144,7 @@
   <p class="section__subtitle">Primary sources; all links verified against official EUR-Lex and data.europa.eu</p>
 
   <div class="card">
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr>
           <th>Instrument</th>
@@ -1164,7 +1179,7 @@
           <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021R0548" target="_blank" rel="noopener" style="color: var(--color-blue); font-size: 0.85rem;">EUR-Lex: CELEX 32021R0548</a></td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 

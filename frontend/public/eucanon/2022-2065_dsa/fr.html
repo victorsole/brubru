@@ -6,23 +6,23 @@
 <title>Loi sur les services numériques : Explication – Règlement (UE) 2022/2065 | Brubru</title>
 <meta content="Guide complet sur le règlement des services numériques (DSN) : obligations de diligence raisonnable différenciées pour tous les services d'intermédiation, système de signalement et d'action, interdiction des &quot;dark patterns&quot;, régime de gestion des risques systémiques pour les VLOP/VLOSE, audits indépendants et application par la Commission avec des amendes pouvant atteindre 6% du chiffre d'affaires mondial." name="description"/>
 <meta content="Loi sur les services numériques (LSN) : Règlement (UE) 2022/2065 | Brubru UE Canon" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
+<meta content="fr_FR" property="og:locale"/>
 <meta content="Le cadre en quatre niveaux de la DSA : exonération de responsabilité pour les intermédiaires, approche &quot;notification et action&quot; pour les services d'hébergement, interdiction des pratiques trompeuses et transparence des publicités pour les plateformes en ligne, et évaluation annuelle des risques systémiques pour les VLOP et les VLOSE, avec plus de 45 millions d'utilisateurs de l'UE." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2022-2065_dsa/fr.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/5417837/pexels-photo-5417837.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Loi sur les services numériques (LSN) Brubru UE Canon" name="twitter:title"/>
 <meta content="Obligations en quatre niveaux pour les intermédiaires en ligne, les VLOP et les VLOSE. Amendes de 6% sur le chiffre d'affaires mondial. S'applique à tous les fournisseurs à partir du 17 février 2024." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/5417837/pexels-photo-5417837.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/fr.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -519,7 +519,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -531,14 +546,14 @@
 <div class="header__subtitle">Intelligence politique de l'UE</div>
 </div>
 <select aria-label="Langue" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option selected value="fr.html">Francais</option>
-<option value="es.html">Espanol</option>
-<option value="it.html">Italiano</option>
-<option value="nl.html">Nederlands</option>
-<option value="ca.html">Catala</option>
-</select>
-<a class="header__cta" href="https://brubru.beresol.eu/signup">Essayez. Brubru gratuit</a>
+    <option value="index.html">English</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html" selected>Français</option>
+    <option value="it.html">Italiano</option>
+    <option value="nl.html">Nederlands</option>
+    <option value="ca.html">Català</option>
+  </select>
+<a class="header__cta" href="https://brubru.beresol.eu/signup">Essayez Brubru gratuitement</a>
 </header>
 <div class="container">
 <!-- Hero -->
@@ -552,7 +567,7 @@
   </p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Adopté le 19 octobre 2022</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 277, 27.10.2022</span>
+<span><i class="mdi mdi-book-open-outline"></i> JO L 277, 27.10.2022</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32022R2065</span>
 <span><i class="mdi mdi-gavel"></i> Article 114 du TFUE</span>
 </div>
@@ -838,7 +853,7 @@
 <h2 class="section__title">Application des règles et sanctions financières.</h2>
 </div>
 <p class="section__subtitle">Coordonnateurs de services numériques pour tous les intermédiaires ; la Commission exerce un contrôle direct sur les VLOP et les VLOSE.</p>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr>
 <th>Acteur</th>
@@ -863,7 +878,7 @@
 <td class="rate-red">Jusqu à 6 % du chiffre d'affaires annuel mondial total (Article 74(1)) ; jusqu'à 1 % pour les violations de procédure (Article 74(2)) ; pénalités périodiques pouvant atteindre 5 % du chiffre d'affaires quotidien moyen mondial annuel (Article 76)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-scale-unbalanced" style="color: var(--color-red);"></i> Pouvoirs d'enquête et d'application de la loi des commissions (Arts 65-85)</div>
 <p>La Commission peut : demander des informations à VLOPs/VLOSEs et à toute autre personne physique ou morale susceptible de détenir des informations pertinentes ; mener des entretiens ; réaliser des inspections sur site (y compris des systèmes algorithmiques, des pratiques de gestion des données et les pratiques commerciales) ; nommer des experts externes et auditeurs indépendants ; et imposer des mesures provisoires dans les cas d'urgence, lorsque des dommages graves aux utilisateurs sont à craindre. Avant d'adopter une décision de non-conformité, la Commission doit communiquer ses conclusions préliminaires et donner au fournisseur au moins 14 jours pour soumettre ses observations. Toutes les décisions de la Commission sont soumises à révision par la Cour de Justice de l'Union Européenne, qui dispose d'une compétence illimitée pour annuler, réduire ou augmenter les amendes (Art 81).</p>
@@ -1118,7 +1133,7 @@
 <li><a href="fr.html">Français</a></li>
 <li><a href="it.html">Italiano</a></li>
 <li><a href="nl.html">Nederlands</a></li>
-<li><a href="ca.html">Catala</a></li>
+<li><a href="ca.html">Català</a></li>
 </ul>
 </div>
 </div>

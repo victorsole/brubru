@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="EU Commission found Amazon's Luxembourg tax ruling conferred illegal State aid of approx. EUR 250 million. Recovery ordered 2017, annulled 2021, confirmed annulment 2023.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/7289717/pexels-photo-7289717.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2018-859_amazon_state_aid/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -532,7 +532,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -546,11 +561,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Fran&ccedil;ais</option>
-    <option value="es.html">Espa&ntilde;ol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catal&agrave;</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -1123,7 +1138,7 @@
       </div>
       <div class="footer__text">
         <strong>Brubru</strong> is an EU policy intelligence platform by <a href="https://beresol.eu" target="_blank" rel="noopener">Beresol BV</a>, Apeldoorn, Netherlands.<br>
-        This page is part of the <a href="../index.html">EU Canon library</a> &mdash; free public analysis of landmark EU legal acts and decisions.<br><br>
+        This page is part of the <a href="../index.html">EU Canon library</a> -- free public analysis of landmark EU legal acts and decisions.<br><br>
         Photography: <a href="https://www.pexels.com/@kindelmedia" target="_blank" rel="noopener">Kindel Media</a> (hero) and <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a> contributors (CTA strip) via <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.
       </div>
     </div>

@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="The 8-step due diligence process, chain of activities, climate transition plan, penalties and civil liability. Directive (EU) 2024/1760, fully explained.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/21234960/pexels-photo-21234960.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=900&w=1600">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -701,7 +701,22 @@
       .hero-image img { height: 220px; }
       .transp-map { height: 420px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -1031,7 +1046,7 @@
   <p class="section__subtitle">Three waves, all postponed one year by the Stop-the-clock Directive</p>
 
   <div class="card">
-    <table class="comp-table" aria-label="CSDDD application waves">
+    <div class="canon-table-scroll"><table class="comp-table" aria-label="CSDDD application waves">
       <thead>
         <tr>
           <th>Wave</th>
@@ -1071,7 +1086,7 @@
           <td><span class="pill pill--amber">Postponed 1 year by Dir (EU) 2025/794</span></td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box info-box--blue">
@@ -1091,7 +1106,7 @@
   <p class="section__subtitle">Two sister instruments, one demands action, the other demands disclosure</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Feature</th>
@@ -1131,7 +1146,7 @@
           <td class="col-old">6 July 2024, unaffected by the transposition postponement; only CSRD's waves 2 and 3 shifted</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 

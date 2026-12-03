@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="La legge UE sulla salute animale: 283 articoli che sostituiscono circa 40 vecchie direttive. One Health, categorie di malattie A-E, tracciabilità TRACES, obblighi di biosicurezza, passaporto UE per animali da compagnia. Applicata dal 21 aprile 2021.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8637749/pexels-photo-8637749.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/it.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -677,27 +677,42 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Home di Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Informazioni di politica UE</div>
+    <div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Lingua">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html" selected>Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratuitamente</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratis</a>
 </header>
 
 <div class="container">
@@ -1001,7 +1016,7 @@
     <p>L'articolo 9 suddivide le malattie elencate in cinque classi di gestione. L'assegnazione dettagliata delle malattie alle categorie è stabilita dalle norme di esecuzione della Commissione. È fondamentale notare che <strong>una singola malattia può rientrare in più categorie contemporaneamente</strong>; le categorie determinano quali disposizioni della AHL si applicano, non uno stato definitivo univoco.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Categoria</th>
@@ -1042,7 +1057,7 @@
         <td>Programmi di sorveglianza; raccolta e comunicazione dei dati tramite ADIS</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box info-box--amber">
     <h3><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> Malattie emergenti: articolo 6</h3>
@@ -1458,7 +1473,7 @@
   <div class="canon-related">
     <div class="canon-related__label">Voce correlata</div>
     <div class="canon-related__title"><a href="../2017-625_official_controls/it.html">Il regolamento sui controlli ufficiali</a></div>
-    <div class="canon-related__desc">Il quadro attraverso cui gli stati membri applicano la normativa sulla sanita animale e il resto della legislazione della filiera agroalimentare (Regolamento (UE) 2017/625).</div>
+    <div class="canon-related__desc">Il quadro attraverso cui gli stati membri applicano la normativa sulla sanità animale e il resto della legislazione della filiera agroalimentare (Regolamento (UE) 2017/625).</div>
   </div>
 </section>
 

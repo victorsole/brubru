@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="How the EU used incremental profitability analysis to find unlawful State aid in airport-airline deals at Nimes-Garons. Recovery ordered from Ryanair and AMS.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/358319/pexels-photo-358319.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/fr.html">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/es.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-633_nimes_airport/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -536,7 +536,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -550,11 +565,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Fran&#231;ais</option>
-    <option value="es.html">Espa&#241;ol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catal&#224;</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -681,7 +696,7 @@
     <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-handshake-outline"></i></div>
     <h2 class="section__title">The airport and the airline deals</h2>
   </div>
-  <p class="section__subtitle">Nine transactions over ten years &#8212; and the one that was not State aid</p>
+  <p class="section__subtitle">Nine transactions over ten years -- and the one that was not State aid</p>
 
   <div class="info-box--green info-box">
     <h3>The 2000 agreement: a rare clean bill of health</h3>
@@ -691,7 +706,7 @@
 
   <p style="color: var(--color-secondary); margin-bottom: 1.5rem;">The agreements that <em>were</em> found to constitute State aid began with the 2001/2002 correspondence, which amended the original 2000 deal by adding higher marketing payments that tipped the incremental balance negative. From that point on, every successive agreement deepened the problem.</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Agreement</th>
@@ -752,7 +767,7 @@
         <td><span class="pill pill--red">Yes</span></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="two-col-grid">
     <div class="card">
@@ -761,7 +776,7 @@
     </div>
     <div class="card">
       <div class="card__title"><i class="mdi mdi-bullhorn-outline" style="color: var(--color-purple);"></i> Marketing services agreements (AMS)</div>
-      <p>In parallel with each airport services agreement, AMS &#8212; a Ryanair subsidiary registered in Ireland &#8212; signed a marketing services agreement under which it agreed to place advertising for the airport on Ryanair's website. In exchange, the airport operator paid AMS a lump sum or per-flight fee.</p>
+      <p>In parallel with each airport services agreement, AMS -- a Ryanair subsidiary registered in Ireland -- signed a marketing services agreement under which it agreed to place advertising for the airport on Ryanair's website. In exchange, the airport operator paid AMS a lump sum or per-flight fee.</p>
       <p>The Commission assessed whether these services had genuine market value. It found the payments to AMS for website advertising were not priced at arm's length and formed part of the overall financial package given to Ryanair for operating routes from Nimes.</p>
     </div>
   </div>
@@ -794,7 +809,7 @@
   <div class="two-col-grid">
     <div class="card">
       <div class="card__title"><i class="mdi mdi-bank-outline" style="color: var(--color-blue);"></i> State resources and imputability</div>
-      <p><strong>CCI period:</strong> The CCI is a public authority under French law &#8212; an intermediate state body with elected management, public service functions and state supervision. The Commission held that all CCI decisions are automatically imputable to the state. The standard Stardust Marine test (which asks whether a public undertaking's commercial decision would have been taken without state influence) does not apply to bodies that are themselves part of the public administration.</p>
+      <p><strong>CCI period:</strong> The CCI is a public authority under French law -- an intermediate state body with elected management, public service functions and state supervision. The Commission held that all CCI decisions are automatically imputable to the state. The standard Stardust Marine test (which asks whether a public undertaking's commercial decision would have been taken without state influence) does not apply to bodies that are themselves part of the public administration.</p>
       <p><strong>VTAN period:</strong> VTAN is privately owned, so state imputability was not automatic. The Commission found imputability through the structure of the CDSP: the SMAN set the traffic-development objective, funded the operating deficit through the flat-rate contribution, and framed the commercial environment in which VTAN dealt with Ryanair. VTAN's own tender documents acknowledged that the Ryanair relationship generated a net cost to the airport. A genuinely independent private operator would not have signed the same agreements.</p>
     </div>
     <div class="card">
@@ -809,7 +824,7 @@
     <p>The central question in every airport-airline State aid case is whether a hypothetical airport operator, motivated by profit and not by public policy goals, would have agreed to the same terms. This is the <strong>Market Economy Operator (MEO) test</strong>.</p>
     <p>For airport-airline agreements the Commission applies the MEO test through an <strong>ex-ante incremental profitability analysis</strong>: it reconstructs what a profit-motivated operator would have calculated at the time of signing, using only the incremental revenues and costs generated by the specific airline relationship.</p>
     <ul>
-      <li><strong>Incremental revenues:</strong> aeronautical charges (landing fees, passenger charges, ground handling) plus all non-aeronautical commercial income attributable to the airline's passengers (retail, parking, food and beverage, advertising). This is the <em>single-till</em> approach &#8212; commercial income is credited to the revenue side of the analysis, not excluded from it.</li>
+      <li><strong>Incremental revenues:</strong> aeronautical charges (landing fees, passenger charges, ground handling) plus all non-aeronautical commercial income attributable to the airline's passengers (retail, parking, food and beverage, advertising). This is the <em>single-till</em> approach -- commercial income is credited to the revenue side of the analysis, not excluded from it.</li>
       <li><strong>Incremental costs:</strong> variable operating costs directly linked to serving the flights, plus all marketing payments and financial incentives paid to the airline or AMS. Sunk fixed costs (infrastructure depreciation, runway maintenance) are excluded because they would be incurred regardless of whether Ryanair operated.</li>
       <li><strong>Benefits beyond the agreement term</strong> are excluded unless specifically quantified by the operator at the time of signing. General claims about brand value, tourism spending multipliers or network externalities do not count.</li>
     </ul>
@@ -841,28 +856,28 @@
     <div class="scope-card">
       <div class="scope-card__letter" style="background: var(--color-green);">C</div>
       <div>
-        <div class="scope-card__title">Aid to airport operators &#8212; Compatible</div>
+        <div class="scope-card__title">Aid to airport operators -- Compatible</div>
         <div class="scope-card__desc">All operating subsidies and advances granted to CCI-Airport and VTAN declared compatible with the internal market under Article 107(3)(c) TFEU and the 2014 Aviation Guidelines. Airports under 700,000 passengers per year may receive operating support where genuinely necessary and proportionate. No recovery ordered.</div>
       </div>
     </div>
     <div class="scope-card">
       <div class="scope-card__letter" style="background: var(--color-red);">I</div>
       <div>
-        <div class="scope-card__title">Aid to Ryanair and AMS &#8212; Incompatible</div>
+        <div class="scope-card__title">Aid to Ryanair and AMS -- Incompatible</div>
         <div class="scope-card__desc">All airport services and marketing agreements from 2001/2002 onwards declared incompatible. The 2005 Guidelines and 2014 Aviation Guidelines do not permit operating aid to airlines for existing routes, and none of the start-up aid criteria (degressiveness, business plan, transparent tender, net traffic link) were satisfied.</div>
       </div>
     </div>
     <div class="scope-card">
       <div class="scope-card__letter" style="background: var(--color-blue);">S</div>
       <div>
-        <div class="scope-card__title">Sovereign task financing &#8212; Not State aid</div>
+        <div class="scope-card__title">Sovereign task financing -- Not State aid</div>
         <div class="scope-card__desc">Payments for aircraft rescue and firefighting, security screening, border control, wildlife hazard prevention and environmental monitoring through the national airport tax system do not constitute State aid. The system is non-discriminatory, applies uniformly to all French civil airports and contains strict anti-overcompensation controls.</div>
       </div>
     </div>
     <div class="scope-card">
       <div class="scope-card__letter" style="background: var(--color-blue);">N</div>
       <div>
-        <div class="scope-card__title">2000 Ryanair agreement &#8212; Not State aid</div>
+        <div class="scope-card__title">2000 Ryanair agreement -- Not State aid</div>
         <div class="scope-card__desc">The original April 2000 airport services agreement produced positive incremental flows. A market-rational operator would have signed it. No State aid and no recovery for the 2000 deal.</div>
       </div>
     </div>
@@ -891,7 +906,7 @@
       <li><strong>Common interest objective:</strong> local economic development, tourism (EUR 100 million annual tourist spending attributed to Nimes airport in 2006 data), 2,200 jobs linked to the airbase, and aviation industry presence.</li>
       <li><strong>Necessity:</strong> without public support the airport would have significantly reduced or ceased operations; small airports under 700,000 passengers typically cannot cover operating costs.</li>
       <li><strong>Proportionality:</strong> aid limited to the verified operating funding gap; French budgetary supervision mechanisms for CCIs prevent overcompensation.</li>
-      <li><strong>Incentive effect:</strong> established by the counterfactual &#8212; the airport would have contracted without the subsidies.</li>
+      <li><strong>Incentive effect:</strong> established by the counterfactual -- the airport would have contracted without the subsidies.</li>
       <li><strong>Limited competition distortion:</strong> Nimes-Garons handled at most 320,000 passengers; the adjacent Montpellier airport (six times larger) was not materially disadvantaged; no adverse effect on trade contrary to common interest.</li>
     </ul>
   </div>
@@ -939,7 +954,7 @@
   </div>
 
   <div class="info-box">
-    <h3>What counts in the MEO analysis &#8212; and what does not</h3>
+    <h3>What counts in the MEO analysis -- and what does not</h3>
     <ul>
       <li><strong>Counts:</strong> aeronautical charges, non-aeronautical commercial revenues (single-till), incremental variable operating costs, marketing payments, financial incentives per rotation or passenger.</li>
       <li><strong>Does not count:</strong> sunk fixed costs; tourism multiplier effects not quantified ex ante; brand value; route renewal probability; repeat visitor spending; SGEI compensation where the SGEI definition is not properly established.</li>
@@ -949,7 +964,7 @@
 
   <div class="info-box--green info-box">
     <h3>Small airports can receive compatible operating support</h3>
-    <p>The Nimes decision confirms that airports handling under 700,000 passengers per year &#8212; which cannot typically cover operating costs on commercial terms &#8212; may receive compatible operating support from public authorities. The aid must be: (1) necessary (the airport genuinely cannot cover costs); (2) proportionate (limited to the verified funding gap, no overcompensation); (3) linked to a genuine common interest objective such as connectivity or regional economic development; and (4) limited in competitive distortion (considering the catchment area and proximity of other airports). This derogation applies to support for the airport operator &#8212; it does not extend to the operator's below-cost agreements with its airline customers.</p>
+    <p>The Nimes decision confirms that airports handling under 700,000 passengers per year -- which cannot typically cover operating costs on commercial terms -- may receive compatible operating support from public authorities. The aid must be: (1) necessary (the airport genuinely cannot cover costs); (2) proportionate (limited to the verified funding gap, no overcompensation); (3) linked to a genuine common interest objective such as connectivity or regional economic development; and (4) limited in competitive distortion (considering the catchment area and proximity of other airports). This derogation applies to support for the airport operator -- it does not extend to the operator's below-cost agreements with its airline customers.</p>
   </div>
 </section>
 
@@ -1146,7 +1161,7 @@
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">Single-till</div>
-      <div class="glossary-card__def">The approach of counting all airport revenues &#8212; both aeronautical and non-aeronautical commercial &#8212; as part of the same economic pot. In the incremental analysis, non-aeronautical revenue attributable to an airline&#8217;s passengers counts on the revenue side of the MEO test.</div>
+      <div class="glossary-card__def">The approach of counting all airport revenues -- both aeronautical and non-aeronautical commercial -- as part of the same economic pot. In the incremental analysis, non-aeronautical revenue attributable to an airline&#8217;s passengers counts on the revenue side of the MEO test.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">Imputability</div>

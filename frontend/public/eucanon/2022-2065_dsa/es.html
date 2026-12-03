@@ -6,23 +6,23 @@
 <title>El Reglamento Digital (UE) 2022/2065: Explicación. Brubru</title>
 <meta content="Guía completa sobre el Reglamento de Servicios Digitales (DSA): obligaciones de diligencia escalonadas para todos los servicios de intermediación, sistema de notificación y acción, prohibición de patrones oscuros, régimen de riesgo sistémico para VLOP/VLOSE, auditorías independientes y aplicación por parte de la Comisión con multas de hasta el 6% de la facturación global." name="description"/>
 <meta content="Regulación (UE) 2022/2065: Ley de Servicios Digitales (DSA) Brubru Canon de la UE" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
+<meta content="es_ES" property="og:locale"/>
 <meta content="El marco de cuatro niveles del DSA: exenciones de responsabilidad para intermediarios, notificación y acción para servicios de alojamiento, prohibición de patrones engañosos y transparencia publicitaria para plataformas online, y evaluación anual de riesgos sistémicos para las empresas VLOP y VLOSE con más de 45 millones de usuarios de la UE." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2022-2065_dsa/es.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/5417837/pexels-photo-5417837.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Reglamento de Servicios Digitales (DSA) | Brubru Canon de la UE" name="twitter:title"/>
 <meta content="Obligaciones de cuatro niveles para intermediarios en línea, Proveedores de VLOP y VLOSE. Multas del 6% sobre el volumen de ventas mundial. Aplica a todos los proveedores a partir del 17 de febrero de 2024." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/5417837/pexels-photo-5417837.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/es.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -519,26 +519,41 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 <!-- Sticky header -->
 <header class="header" id="top">
-<a aria-label="Brubru casa" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
+<a aria-label="Inicio de Brubru" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Inteligencia de políticas de la UE</div>
+<div class="header__subtitle">Inteligencia política de la UE</div>
 </div>
 <select aria-label="Lenguaje" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option value="fr.html">Francais</option>
-<option selected value="es.html">Espanol</option>
-<option value="it.html">Italiano</option>
-<option value="nl.html">Nederlands</option>
-<option value="ca.html">Catala</option>
-</select>
-<a class="header__cta" href="https://brubru.beresol.eu/signup">Intenta. Brubru gratis</a>
+    <option value="index.html">English</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
+    <option value="it.html">Italiano</option>
+    <option value="nl.html">Nederlands</option>
+    <option value="ca.html">Català</option>
+  </select>
+<a class="header__cta" href="https://brubru.beresol.eu/signup">Prueba Brubru gratis</a>
 </header>
 <div class="container">
 <!-- Hero -->
@@ -552,7 +567,7 @@
   </p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Adoptado el 19 de octubre de 2022</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 277, 27.10.2022</span>
+<span><i class="mdi mdi-book-open-outline"></i> DO L 277, 27.10.2022</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32022R2065</span>
 <span><i class="mdi mdi-gavel"></i> Artículo 114 del TFUE</span>
 </div>
@@ -838,7 +853,7 @@
 <h2 class="section__title">Cumplimiento y multas</h2>
 </div>
 <p class="section__subtitle">Coordinadores de Servicios Digitales para todos los intermediarios; la Comisión supervisa directamente a los VLOPs y VLOSEs.</p>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr>
 <th>Actor</th>
@@ -863,7 +878,7 @@
 <td class="rate-red">Hasta el 6% del volumen total anual mundial; hasta el 1% por infracciones procedimentales; sanciones periódicas de hasta el 5% del volumen diario promedio mundial anual (Art. 76).</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-scale-unbalanced" style="color: var(--color-red);"></i> Poderes de investigación y de aplicación de la ley (Arts 65-85)</div>
 <p>La Comisión puede: solicitar información de los VLOPs/VLOSEs y de cualquier otra persona física o jurídica que pueda poseer información relevante; llevar a cabo entrevistas; realizar inspecciones in situ (incluyendo sistemas algorítmicos, prácticas de gestión de datos y conducta empresarial); designar expertos externos e independientes y auditores; e imponer medidas provisionales en casos de urgencia cuando exista riesgo de daños graves a los usuarios. Antes de adoptar una decisión de incumplimiento, la Comisión debe comunicar los hallazgos preliminares y dar al proveedor al menos 14 días para presentar observaciones. Todas las decisiones de la Comisión están sujetas a revisión por el Tribunal de Justicia de la Unión Europea, que tiene jurisdicción ilimitada para anular, reducir o aumentar las multas (Art. 81).</p>
@@ -1039,7 +1054,7 @@
 <div class="card__title"><i class="mdi mdi-file-pdf-box" style="color: var(--color-red);"></i> Texto completo y EUR-Lex</div>
 <ul>
 <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065" rel="noopener" style="color: var(--color-blue);" target="_blank">Reglamento (UE) 2022/2065 sobre EUR-Lex (CELEX) 32022R2065</a></li>
-<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:2022:277:TOC" rel="noopener" style="color: var(--color-blue);" target="_blank">OJ L 277, 27 de octubre de 2022</a></li>
+<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:2022:277:TOC" rel="noopener" style="color: var(--color-blue);" target="_blank">DO L 277, 27 de octubre de 2022</a></li>
 </ul>
 </div>
 <div class="card">
@@ -1106,7 +1121,7 @@
 </div>
 <div class="footer__col">
 <ul class="footer__nav">
-<li><a href="https://brubru.beresol.eu">Brubru casa</a></li>
+<li><a href="https://brubru.beresol.eu">Inicio de Brubru</a></li>
 <li><a href="../index.html">Biblioteca de Canon de la UE</a></li>
 <li><a href="https://brubru.beresol.eu/signup">Comienza la prueba gratuita</a></li>
 <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065" rel="noopener" target="_blank">Texto completo de la DSA en EUR-Lex.</a></li>
@@ -1118,7 +1133,7 @@
 <li><a href="fr.html">Francés</a></li>
 <li><a href="it.html">Italiano</a></li>
 <li><a href="nl.html">Nederlands</a></li>
-<li><a href="ca.html">Catala</a></li>
+<li><a href="ca.html">Català</a></li>
 </ul>
 </div>
 </div>

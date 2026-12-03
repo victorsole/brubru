@@ -8,21 +8,21 @@
   <meta property="og:title" content="Solvabilité II (Directive 2009/138/CE) | Brubru EU Canon">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:description" content="Le cadre prudentiel fondé sur le risque pour les assureurs de l'UE : Pilier 1 (SCR à 99,5 % VaR), MCR à 85 % VaR, tiering des fonds propres, ORSA, RSSF, et supervision de groupe par collèges de superviseurs.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2009-138_solvency2/fr.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Solvabilité II (Dir 2009/138) : Trois piliers, VaR SCR 99,5 %, ORSA, RSSF | Brubru EU Canon">
   <meta name="twitter:description" content="312 articles, 14 directives refondues, VaR SCR 99,5 %, corridor MCR 25-45 % du SCR, tiering des fonds propres, ORSA, RSSF, supervision de groupe. Le cadre prudentiel fondé sur le risque pour les assurances dans l'UE.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/fr.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -515,7 +515,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -525,15 +540,15 @@
   <a href="https://brubru.beresol.eu" aria-label="Brubru accueil"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Intelligence politique européenne</div>
+    <div class="header__subtitle">Intelligence politique de l'UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Langue">
     <option value="index.html">English</option>
-    <option value="fr.html" selected>Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html" selected>Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Essayez Brubru gratuitement</a>
 </header>
@@ -823,7 +838,7 @@
     <p><strong>Fonds propres de base</strong> (Article 88) : (1) l'excédent des actifs sur les passifs tous deux évalués selon l'article 75 ; et (2) les passifs subordonnés. <strong>Fonds propres auxiliaires</strong> sont les éléments appelables pour absorber les pertes qui ne sont pas des fonds propres de base, y compris le capital-actions non versé, les lettres de crédit et les garanties (article 89). Ceux-ci nécessitent l'approbation préalable du superviseur (article 90). <strong>Surplus de fonds</strong> (bénéfices accumulés non destinés à la distribution) sont réputés Tier 1 s'ils répondent aux critères de permanence (articles 91 et 96).</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Tier</th>
@@ -852,7 +867,7 @@
         <td class="rate-red">Non éligible pour couvrir le MCR</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1234,7 +1249,7 @@
   </div>
   <p class="section__subtitle">Les références d'articles les plus critiques sur le plan opérationnel</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Sujet</th>
@@ -1334,7 +1349,7 @@
         <td>13 directives prédécesseurs abrogées à partir du 1er novembre 2012.</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1668,8 +1683,8 @@
 <!-- CTA Strip -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/6801649/pexels-photo-6801649.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
   <h2 class="cta-strip__title">Accédez à la plateforme Brubru complète</h2>
-  <p class="cta-strip__sub">Essai gratuit de 14 jours. Aucune carte requise.</p>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Commencer votre essai gratuit</a>
+  <p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Commencer l'essai gratuit</a>
 </div>
 
 <!-- Footer -->

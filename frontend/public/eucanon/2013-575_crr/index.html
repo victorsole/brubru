@@ -8,21 +8,21 @@
   <meta property="og:title" content="CRR Explained: EU Capital Requirements Regulation 575/2013 | Brubru">
   <meta property="og:locale" content="en_GB">
   <meta property="og:description" content="The EU's Basel III framework in plain language: capital ratios (CET1 4.5%, Tier 1 6%, Total 8%), own funds, large exposures, liquidity (LCR/NSFR), leverage, and Pillar 3 disclosure.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2013-575_crr/index.html">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2013-575_crr/">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/19995590/pexels-photo-19995590.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CRR Explained: EU Capital Requirements Regulation | Brubru">
   <meta name="twitter:description" content="Basel III in the EU: CET1 4.5%, Tier 1 6%, Total capital 8%. Own funds, IRB, LCR, leverage and Pillar 3 explained in plain language.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/19995590/pexels-photo-19995590.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2013-575_crr/index.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2013-575_crr/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2013-575_crr/">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2013-575_crr/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2013-575_crr/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2013-575_crr/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2013-575_crr/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2013-575_crr/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2013-575_crr/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2013-575_crr/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2013-575_crr/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -656,7 +656,22 @@
       border-top: 1px solid var(--color-border);
       margin: 2.5rem 0;
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -670,8 +685,8 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Français</option>
     <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
     <option value="ca.html">Català</option>
@@ -870,7 +885,7 @@
   </div>
   <p class="section__subtitle">Three tiers of capital, with different loss-absorption qualities</p>
 
-  <table>
+  <div class="canon-table-scroll"><table>
     <thead>
       <tr>
         <th>Tier</th>
@@ -907,7 +922,7 @@
         <td>Linear amortisation in final 5 years (Art 64); no step-ups (Art 63)</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box">
     <h3><i class="mdi mdi-minus-circle-outline"></i> Key deductions from CET1 (Article 36)</h3>

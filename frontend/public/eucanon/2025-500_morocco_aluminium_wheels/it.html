@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="DMA 31,4%, Hands 8 5,6%. Dottrina delle sovvenzioni transfrontaliere applicata al finanziamento cinese della Belt and Road Initiative in Marocco. Prima azione antisovvenzioni dell'UE contro il Marocco spiegata.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/244553/pexels-photo-244553.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/it.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2025-500_morocco_aluminium_wheels/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -657,26 +657,41 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head><body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Home di Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Intelligenza politica UE</div>
+    <div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Lingua">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html" selected>Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratuitamente</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratis</a>
 </header>
 
 <div class="container">
@@ -714,12 +729,12 @@
 <!-- Key figures strip -->
 <div class="figures">
   <div class="figure-card fc-red">
-    <div class="figure-card__number">31.4%</div>
+    <div class="figure-card__number">31,4%</div>
     <div class="figure-card__label">Dazio compensativo DMA (CITIC Dicastal)</div>
     <div class="figure-card__context">Codice addizionale TARIC C897; si cumula con il dazio antidumping vigente dal 9,0% al 17,5%</div>
   </div>
   <div class="figure-card fc-amber">
-    <div class="figure-card__number">5.6%</div>
+    <div class="figure-card__number">5,6%</div>
     <div class="figure-card__label">Dazio compensativo residuale e Hands 8</div>
     <div class="figure-card__context">Codici addizionali TARIC C873 (Hands 8) e C999 (tutte le altre importazioni dal Marocco)</div>
   </div>
@@ -729,7 +744,7 @@
     <div class="figure-card__context">uno degli strumenti di difesa commerciale più dettagliati finora adottati, che tratta ampiamente l'attribuzione, il nesso di causalità e l'interesse dell'Unione</div>
   </div>
   <div class="figure-card fc-purple">
-    <div class="figure-card__number">15.65%</div>
+    <div class="figure-card__number">15,65%</div>
     <div class="figure-card__label">Elemento di sovvenzione più elevato per DMA</div>
     <div class="figure-card__context">prezzo preferenziale degli input: alluminio fornito al di sotto del prezzo di mercato da fornitori cinesi collegati, il principale fattore determinante del tasso complessivo</div>
   </div>
@@ -801,7 +816,7 @@
     <p>Le aliquote seguenti sono dazi compensativi <strong>aggiuntivi</strong>. Si sommano ai dazi antidumping vigenti stabiliti dal Reg. (UE) 2023/99 (da 9,0% a 17,5%), nonché al dazio doganale ordinario. L'esposizione massima complessiva di DMA, sommando il dazio compensativo del 31,4% all'aliquota antidumping massima del 17,5%, è pari a circa <strong>48,9%</strong> prima del dazio ordinario. Tutti i dazi sono ad valorem sul valore CIF alla frontiera dell'UE. L'entrata in vigore avviene il giorno successivo alla pubblicazione del presente regolamento nella Gazzetta ufficiale.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Codice addizionale TARIC</th>
@@ -830,7 +845,7 @@
         <td><span class="rate-amber">5,6%</span></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box--green info-box">
     <h3><i class="mdi mdi-information-outline"></i> Dazi antidumping paralleli stabiliti dal Reg. (UE) 2023/99</h3>
@@ -1122,7 +1137,7 @@
   <p class="section__subtitle">Fonti primarie; tutti i collegamenti verificati tramite EUR-Lex e data.europa.eu ufficiali</p>
 
   <div class="card">
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr>
           <th>Strumento</th>
@@ -1157,7 +1172,7 @@
           <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023CJ0269" target="_blank" rel="noopener" style="color: var(--color-blue); font-size: 0.85rem;">EUR-Lex: C-269/23 P</a></td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1243,7 +1258,7 @@
 </div><!-- /container -->
 
 <!-- CTA Strip (Pexels photo 5982898 by Tom Fisk, car factory) --><div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/5982898/pexels-photo-5982898.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Accedi alla piattaforma completa Brubru</h2>
+  <h2 class="cta-strip__title">Accedi alla piattaforma Brubru completa</h2>
   <p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta richiesta.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Inizia la prova gratuita</a>
 </div>

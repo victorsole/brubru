@@ -8,21 +8,21 @@
   <meta property="og:title" content="EU Carbon Border Adjustment Mechanism (CBAM) explained | Brubru EU Canon">
   <meta property="og:locale" content="en_GB">
   <meta property="og:description" content="CBAM puts a carbon price on imported goods from cement to steel to aluminium. Not a tax: importers buy certificates priced at the weekly EU ETS auction average. Definitive regime from 1 January 2026.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/16191930/pexels-photo-16191930.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="EU CBAM explained | Brubru EU Canon">
   <meta name="twitter:description" content="Six sectors. Two phases. One certificate per tonne CO2e. The EU Carbon Border Adjustment Mechanism, fully explained.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/16191930/pexels-photo-16191930.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -694,7 +694,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -712,11 +727,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language selector">
     <option value="./index.html" selected>English</option>
-    <option value="./es.html">Espanol</option>
-    <option value="./fr.html">Francais</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
     <option value="./it.html">Italiano</option>
     <option value="./nl.html">Nederlands</option>
-    <option value="./ca.html">Catala</option>
+    <option value="./ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -1015,7 +1030,7 @@
   <p class="section__subtitle">The key figures from Regulation (EU) 2023/956 at a glance</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Metric</th>
@@ -1041,7 +1056,7 @@
         <tr><td class="col-label">Scope expansion target</td><td>All EU ETS sectors by <strong>2030</strong></td><td>Art 30</td></tr>
         <tr><td class="col-label">Legal basis</td><td>Article 192(1) TFEU (environment)</td><td>Preamble</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1087,7 +1102,7 @@
   <p class="section__subtitle">Two instruments, one carbon price: the key design differences</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Feature</th>
@@ -1142,7 +1157,7 @@
           <td class="col-cbam">Mirror ETS penalty; 3-5x for non-declarant importer (Art 26)</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 

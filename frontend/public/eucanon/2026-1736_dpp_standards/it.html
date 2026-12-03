@@ -9,21 +9,21 @@
 <meta content="Norme armonizzate del PDP | EU Canon | Brubru" property="og:title"/>
 <meta content="it_IT" property="og:locale"/>
 <meta content="La decisione di esecuzione (UE) 2026/1736 della Commissione pubblica sei norme EN, identificatori, supporti di dati, protocolli di scambio dati, conservazione e persistenza, API e interoperabilità dei sistemi, per i passaporti digitali di prodotto. La conformità a esse conferisce una presunzione di conformità agli articoli 10 e 11 dell'ESPR." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/it.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Norme armonizzate del PDP (2026) spiegate | Brubru EU Canon" name="twitter:title"/>
 <meta content="Sei norme EN, una presunzione di conformità. La spina dorsale tecnica alla base del passaporto digitale di prodotto dell'ESPR, spiegata in ogni dettaglio." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/it.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligence sulle politiche UE</div>
+<div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html" selected>Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Inizia la tua prova gratuita di Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html" selected>Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Inizia la prova gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -722,7 +737,7 @@
     La decisione di esecuzione (UE) 2026/1736 della Commissione pubblica, nella Gazzetta ufficiale, i riferimenti di sei norme armonizzate che CEN, Cenelec ed ETSI hanno elaborato per i passaporti digitali di prodotto su richiesta della Commissione. La conformità a queste norme, relative a identificatori, supporti di dati, protocolli di scambio dati, conservazione e persistenza, API e interoperabilità dei sistemi, conferisce ai fabbricanti una presunzione legale di conformità agli articoli 10 e 11 dell'ESPR, il regolamento (UE) 2024/1781. Si tratta di una decisione breve, di due soli articoli, ma è lo strato tecnico che rende il passaporto digitale di prodotto realizzabile concretamente e non solo astratto.
   </p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32026D1736 · OJ L, 2026/1736, 15.7.2026</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32026D1736 · GU L, 2026/1736, 15.7.2026</span>
 <span><i class="mdi mdi-calendar"></i> Adottata il 14 luglio 2026</span>
 <span><i class="mdi mdi-calendar-check-outline"></i> In vigore dal 15 luglio 2026 (giorno della pubblicazione)</span>
 <span><i class="mdi mdi-gavel"></i> Art. 41(2) ESPR · Art. 10(6) Reg. 1025/2012</span>
@@ -795,7 +810,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-gavel" style="color: var(--color-purple);"></i> Un atto della Commissione, adottato ai sensi del regolamento sulla normazione</div>
-<p>Si tratta di una decisione di esecuzione della Commissione, adottata dalla sola Commissione a Bruxelles il 14 luglio 2026 e firmata dalla presidente della Commissione Ursula von der Leyen, pubblicata nella OJ L, 2026/1736 il 15 luglio 2026. La sua base giuridica è l'articolo 10, paragrafo 6, del regolamento (UE) n. 1025/2012, il regolamento sulla normazione, letto congiuntamente all'articolo 41, paragrafo 2, dell'ESPR, il regolamento (UE) 2024/1781.</p>
+<p>Si tratta di una decisione di esecuzione della Commissione, adottata dalla sola Commissione a Bruxelles il 14 luglio 2026 e firmata dalla presidente della Commissione Ursula von der Leyen, pubblicata nella GU L, 2026/1736 il 15 luglio 2026. La sua base giuridica è l'articolo 10, paragrafo 6, del regolamento (UE) n. 1025/2012, il regolamento sulla normazione, letto congiuntamente all'articolo 41, paragrafo 2, dell'ESPR, il regolamento (UE) 2024/1781.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-calendar-check-outline" style="color: var(--color-blue);"></i> Una data, non due: adozione ed entrata in vigore sono vicine ma distinte</h3>
@@ -849,7 +864,7 @@
 </div>
 <p class="section__subtitle">Elaborate da CEN, Cenelec ed ETSI, e pubblicate integralmente nell'allegato di questa decisione</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>N.</th><th>Riferimento EN</th><th>Titolo</th></tr>
 </thead>
@@ -885,7 +900,7 @@
 <td>Passaporto digitale di prodotto, interoperabilità dei sistemi</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-check-decagram-outline" style="color: var(--color-green);"></i> Una norma per ogni strato funzionale</h3>
@@ -990,7 +1005,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">15 luglio 2026</div>
-<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D1736" rel="noopener" target="_blank"><strong>Pubblicata nella OJ L, 2026/1736,</strong></a> ed entra in vigore lo stesso giorno (articolo 2).</div>
+<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D1736" rel="noopener" target="_blank"><strong>Pubblicata nella GU L, 2026/1736,</strong></a> ed entra in vigore lo stesso giorno (articolo 2).</div>
 </div>
 </div>
 </section>
@@ -1043,7 +1058,7 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: la decisione sulle norme armonizzate del PDP</div>
 <p>Testo integrale della decisione di esecuzione (UE) 2026/1736 della Commissione, del 14 luglio 2026, due articoli, un allegato:</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D1736" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D1736</a></p>
-<p style="margin-top:0.5rem;">Numero CELEX: <strong>32026D1736</strong> | Riferimento OJ: OJ L, 2026/1736, 15.7.2026 | ELI: <a href="http://data.europa.eu/eli/dec_impl/2026/1736/oj" rel="noopener" target="_blank">http://data.europa.eu/eli/dec_impl/2026/1736/oj</a></p>
+<p style="margin-top:0.5rem;">Numero CELEX: <strong>32026D1736</strong> | Riferimento OJ: GU L, 2026/1736, 15.7.2026 | ELI: <a href="http://data.europa.eu/eli/dec_impl/2026/1736/oj" rel="noopener" target="_blank">http://data.europa.eu/eli/dec_impl/2026/1736/oj</a></p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> EUR-Lex: atto principale, l'ESPR</div>
@@ -1112,7 +1127,7 @@
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/163170/board-printed-circuit-board-computer-electronics-163170.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
 <h2 class="cta-strip__title">Accedi alla piattaforma Brubru completa</h2>
 <p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta richiesta.</p>
-<a aria-label="Inizia la tua prova gratuita di Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
+<a aria-label="Inizia la prova gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </div>
 <div class="container">
 <!-- =====================================================

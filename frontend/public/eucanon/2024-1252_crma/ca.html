@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Explica la Critical Raw Materials Act (CRMA) | Brubru</title>
-<meta content="Guia en llenguatge pla del Reglament (UE) 2024/1252: les llistes de matèries primeres estratègiques i crítiques, els referents d'extracció, processament i reciclatge 2030, els projectes estratègics accelerats i les normes de circularitat dels imants permanents." name="description"/>
-<meta content="Explica la Critical Raw Materials Act (CRMA) | Brubru" property="og:title"/>
+<title>El Reglament de matèries primeres crítiques (CRMA) explicat: Reglament (UE) 2024/1252 | Brubru</title>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2024/1252: les llistes de matèries primeres estratègiques i crítiques, els valors de referència per al 2030, els projectes estratègics amb permisos accelerats i les normes sobre imants permanents." name="description"/>
+<meta content="El Reglament de matèries primeres crítiques (CRMA) explicat: Reglament (UE) 2024/1252" property="og:title"/>
 <meta content="ca_ES" property="og:locale"/>
-<meta content="El Reglament (UE) 2024/1252 és la llei marc de la UE per assegurar les matèries primeres que sustenten la transició verda, la transició digital i la defensa: dues llistes, quatre punts de referència 2030, projectes estratègics accelerats, seguiment de riscos de subministrament i nous drets de circularitat per als imants permanents." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2024-1252_crma/" property="og:url"/>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2024/1252: les llistes de matèries primeres estratègiques i crítiques, els valors de referència per al 2030, els projectes estratègics amb permisos accelerats i les normes sobre imants permanents." property="og:description"/>
+<meta content="https://brubru.beresol.eu/eucanon/2024-1252_crma/ca.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/2566850/pexels-photo-2566850.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="CRMA explicat | Brubru Canon UE" name="twitter:title"/>
-<meta content="El Reglament (UE) 2024/1252, d'acord amb el que estableix el Reglament (UE) 2024/1252, s'exposa a continuació:" name="twitter:description"/>
+<meta content="El Reglament de matèries primeres crítiques (CRMA) explicat: Reglament (UE) 2024/1252" name="twitter:title"/>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2024/1252: les llistes de matèries primeres estratègiques i crítiques, els valors de referència per al 2030, els projectes estratègics amb permisos accelerats i les normes sobre imants permanents." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/2566850/pexels-photo-2566850.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/ca.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -683,7 +683,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -691,22 +706,22 @@
      STICKY HEADER
      ===================================================== -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu">
+<a aria-label="Inici de Brubru" href="https://brubru.beresol.eu">
 <img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/>
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intel·ligència política de la UE</div>
+<div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
 </div>
 <select aria-label="Selector d'idioma" class="header__lang" onchange="window.location.href=this.value">
-<option value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html" selected>Català</option>
-</select>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="header__cta" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html" selected>Català</option>
+  </select>
+<a aria-label="Comença la prova gratuïta" class="header__cta" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -714,17 +729,15 @@
      ===================================================== -->
 <section class="hero">
 <div class="hero__tag">
-<a href="../index.html">Canon UE</a> / Economia circular &amp; Materials crus crítics
+<a href="../index.html">Cànon de la UE</a> / Economia circular &amp; Materials crus crítics
   </div>
-<h1 class="hero__title">CRMA: seguiment ràpid de les mines <span>La transició verda i digital d'Europa depèn de</span></h1>
-<p class="hero__subtitle">
-    El Reglament (UE) 2024/1252 és la llei marc de la UE per assegurar un subministrament de matèries primeres crítiques de les quals no en produeix prou, estableix quatre indicadors de 2030 per a l'extracció, el processament, el reciclatge i la diversificació de les importacions, accelera un grapat de projectes estratègics a través del permís, construeix un tauler de control de riscos de subministrament i, inusualment per a un instrument ascendent, arriba als productes directament a través de nous drets de circularitat per als imants permanents.
-  </p>
+<h1 class="hero__title">CRMA: permisos més ràpids per a les mines <span>de què depèn la transició verda i digital d'Europa</span></h1>
+<p class="hero__subtitle">El Reglament (UE) 2024/1252 és la llei marc de la UE per garantir el subministrament de les matèries primeres crítiques que no produeix en prou quantitat. Fixa quatre valors de referència per al 2030 sobre extracció, processament, reciclatge i diversificació de les importacions, accelera els permisos dels projectes estratègics, crea un seguiment dels riscos de subministrament i, cosa poc habitual en una llei sobre matèries primeres, arriba fins als productes amb noves obligacions de circularitat per als imants permanents.</p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32024R1252 · OJ L, 2024/1252, 3.5.2024</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32024R1252 · DO L, 2024/1252, 3.5.2024</span>
 <span><i class="mdi mdi-calendar"></i> Entrada en vigor 23 de maig de 2024</span>
 <span><i class="mdi mdi-calendar-check"></i> Els articles d'homologació s'apliquen a partir del 24 de maig de 2028</span>
-<span><i class="mdi mdi-gavel"></i> Art 114 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 114 TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -766,9 +779,9 @@
 <nav aria-label="Page contents" class="toc">
 <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Vista general</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Visió general</a>
 <a class="toc__link" href="#covers"><i class="mdi mdi-view-grid-outline"></i> Què cobreix el CRMA</a>
-<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Números de capçalera</a>
+<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Xifres clau</a>
 <a class="toc__link" href="#chapter1"><i class="mdi mdi-file-document-outline"></i> Capítol I: disposicions generals</a>
 <a class="toc__link" href="#chapter2"><i class="mdi mdi-format-list-checks"></i> Capítol II: les dues llistes</a>
 <a class="toc__link" href="#chapter3"><i class="mdi mdi-pickaxe"></i> Capítol III: cadena de valor, punts de referència, projectes</a>
@@ -778,14 +791,14 @@
 <a class="toc__link" href="#chapter7"><i class="mdi mdi-file-cog-outline"></i> Capítol VII: poders delegats</a>
 <a class="toc__link" href="#chapter8"><i class="mdi mdi-file-document-edit-outline"></i> Capítol VIII: esmenes</a>
 <a class="toc__link" href="#chapter9"><i class="mdi mdi-calendar-clock-outline"></i> Capítol IX: disposicions finals</a>
-<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions de clau</a>
+<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions clau</a>
 <a class="toc__link" href="#comparison"><i class="mdi mdi-scale-balance"></i> CRMA vs Pla d'Acció 2020</a>
-<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Línies jurídiques i família</a>
+<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Origen i família jurídica</a>
 <a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossari</a>
-<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Línia de temps legislativa</a>
+<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Cronologia legislativa</a>
 <a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
-<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Entrades de cànon relacionades</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
+<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Altres lleis del Cànon</a>
 </div>
 </nav>
 <!-- =====================================================
@@ -794,7 +807,7 @@
 <section class="section" id="overview">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-<h2 class="section__title">Vista general</h2>
+<h2 class="section__title">Visió general</h2>
 </div>
 <p class="section__subtitle">Què és el CRMA, per què existeix, i com s'estructura</p>
 <div class="card">
@@ -805,15 +818,15 @@
 <div class="card">
 <div class="card__title"><i class="mdi mdi-leaf-circle-outline" style="color: var(--color-green);"></i> Del Pla d'Acció 2020 a un Reglament vinculant</div>
 <p>La Comissió va proposar COM(2023) 160 el 16 de març de 2023, OEIL 2023/0079(COD) El Parlament Europeu va adoptar la seva posició el 12 de desembre de 2023, el Consell va prendre la seva decisió el 18 de març de 2024 i el Reglament va ser signat a Brussel·les l'11 d'abril de 2024 pel President Metsola del Parlament i el Ministre Lahbib del Consell.</p>
-<p style="margin-top:0.5rem;">Va ser publicat en el Diari Oficial el 3 de maig de 2024, com a OJ L, 2024/1252 (54 pàgines), i va entrar en vigor el 23 de maig de 2024, vint dies després de la seva publicació, segons l'apartat 1 de l'article 49. És directament aplicable en tots els Estats membres, sense necessitat de transposició nacional, excepte en els articles 40 i 41, les esmenes de l'Annex d'aprovació de tipus, que només s'apliquen a partir del 24 de maig de 2028 (article 49(2)).</p>
+<p style="margin-top:0.5rem;">Va ser publicat en el Diari Oficial el 3 de maig de 2024, com a DO L, 2024/1252 (54 pàgines), i va entrar en vigor el 23 de maig de 2024, vint dies després de la seva publicació, segons l'apartat 1 de l'article 49. És directament aplicable en tots els Estats membres, sense necessitat de transposició nacional, excepte en els articles 40 i 41, les esmenes de l'Annex d'aprovació de tipus, que només s'apliquen a partir del 24 de maig de 2028 (article 49(2)).</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-file-document-edit-outline" style="color: var(--color-blue);"></i> Què modifica el CRMA</h3>
 <p>El CRMA <strong>modifica quatre reglaments existents</strong> A través del seu Capítol VIII: (UE) núm. 168/2013 sobre l'homologació de vehicles de dues/tres rodes i quadricicles (Art 40), (UE) 2018/858 sobre l'homologació de vehicles de motor (Art 41), (UE) 2018/1724, la Passarel·la Digital Única (Art 42) i (UE) 2019/1020 sobre la vigilància del mercat (Art 43), només les dues modificacions d'homologació porten la data de sol·licitud retardada el 24 de maig de 2028; les modificacions de la Passarel·la Digital Única i la vigilància del mercat s'apliquen des de la pròpia entrada en vigor del Reglament.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-purple);"></i> Un dels 13 actes de l'arquitectura de passaports de productes digitals de la UE</div>
-<p>A diferència del Reglament sobre Ecodisseny per a Productes Sostenibles (RSE) o el Reglament sobre Bateries, el CRMA regula la cadena de subministrament ascendent, l'extracció, el processament, el reciclatge, l'emmagatzematge, el seguiment, en lloc de productes finals. Les seves pròpies normes per a l'etiquetatge de la gamma permanent, el contingut reciclat i les declaracions de petjada ambiental bruta crítica, articles 28 a 34, però es troba al costat del Reglament sobre bateries i el RSE com un dels 13 actes de l'arquitectura legal del passaport de productes digitals de la UE: no crea un DPP en si mateix, però les seves dades de contingut reciclat i procedència de les matèries primeres crítiques són l'entrada corrent del passaport de bateria i altres passaports de producte depenen d'ell.</p>
+<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-purple);"></i> Un dels 13 actes que formen el passaport digital de producte de la UE</div>
+<p>A diferència del Reglament sobre Ecodisseny per a Productes Sostenibles (ESPR) o el Reglament sobre Bateries, el CRMA regula la cadena de subministrament ascendent, l'extracció, el processament, el reciclatge, l'emmagatzematge, el seguiment, en lloc de productes finals. Les seves pròpies normes per a l'etiquetatge de la gamma permanent, el contingut reciclat i les declaracions de petjada ambiental bruta crítica, articles 28 a 34, però es troba al costat del Reglament sobre bateries i l'ESPR com un dels 13 actes de l'arquitectura legal del passaport digital de producte la UE: no crea un DPP en si mateix, però les seves dades de contingut reciclat i procedència de les matèries primeres crítiques són l'entrada corrent del passaport de bateria i altres passaports de producte depenen d'ell.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -869,27 +882,27 @@
 <section class="section" id="headline-numbers">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-numeric"></i></div>
-<h2 class="section__title">Números de capçalera</h2>
+<h2 class="section__title">Xifres clau</h2>
 </div>
 <p class="section__subtitle">Les xifres clau del Reglament (UE) 2024/1252</p>
 <div class="ratio-grid">
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-blue);">10%</div>
+<div class="ratio-card__value" style="color: var(--color-blue);">10 %</div>
 <div class="ratio-card__label">quota mínima del consum anual de matèries primeres estratègiques de l'extracció de la Unió, per a 2030</div>
 <div class="ratio-card__ref">Art 5(1)(a)(i)</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-purple);">40%</div>
+<div class="ratio-card__value" style="color: var(--color-purple);">40 %</div>
 <div class="ratio-card__label">quota mínima de la capacitat de processament de la Unió, per a 2030</div>
 <div class="ratio-card__ref">Art 5(1)(a)(ii)</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-red);">25%</div>
+<div class="ratio-card__value" style="color: var(--color-red);">25 %</div>
 <div class="ratio-card__label">quota mínima de la capacitat de reciclatge de la Unió, per a 2030</div>
 <div class="ratio-card__ref">Art 5(1)(a)(iii)</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-green);">65%</div>
+<div class="ratio-card__value" style="color: var(--color-green);">65 %</div>
 <div class="ratio-card__label">quota màxima de consum anual d'un sol país tercer, per a 2030</div>
 <div class="ratio-card__ref">Art 5(1)(b)</div>
 </div>
@@ -957,7 +970,7 @@
 <p class="section__subtitle">Cinc seccions: referents, projectes estratègics, permisos, condicions d'habilitació i exploració</p>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-chart-line" style="color: var(--color-blue);"></i> Secció 1: els punts de referència 2030 (Art 5)</h3>
-<p>L'apartat 1 de l'article 5 estableix els punts de referència de la capacitat de la Unió i de la diversificació de les matèries primeres estratègiques, que han d'abordar-se o aconseguir-se per a 2030: capacitat d'extracció capaç d'extreure almenys <strong>10%</strong> de consum anual; capacitat de processament capaç de produir almenys <strong>40%</strong>; capacitat de reciclatge capaç de produir almenys <strong>25%</strong>; i un límit de diversificació de manera que cap país tercer representi més que <strong>65%</strong> de consum anual de qualsevol matèria primera estratègica en qualsevol fase de transformació rellevant.</p>
+<p>L'apartat 1 de l'article 5 estableix els punts de referència de la capacitat de la Unió i de la diversificació de les matèries primeres estratègiques, que han d'abordar-se o aconseguir-se per a 2030: capacitat d'extracció capaç d'extreure almenys <strong>10 %</strong> de consum anual; capacitat de processament capaç de produir almenys <strong>40 %</strong>; capacitat de reciclatge capaç de produir almenys <strong>25 %</strong>; i un límit de diversificació de manera que cap país tercer representi més que <strong>65 %</strong> de consum anual de qualsevol matèria primera estratègica en qualsevol fase de transformació rellevant.</p>
 <p style="margin-top:0.5rem;">Per a l'1 de gener de 2027, la Comissió ha d'adoptar un acte delegat que complementi aquest fet amb els criteris de referència de la capacitat de reciclatge de la Unió expressats com una part de les matèries primeres estratègiques disponibles en els fluxos de residus específics; juntament amb els indicadors numèrics, la Comissió i els Estats membres han d'incentivar el progrés tecnològic i l'eficiència dels recursos per a moderar el creixement del consum per sota d'una projecció de referència prevista per al 24 de novembre de 2026; el progrés es controla i s'informa a partir del 24 de maig de 2027, almenys cada tres anys.</p>
 </div>
 <div class="card">
@@ -1044,7 +1057,7 @@
 <p class="section__subtitle">La Junta Europea de Materials Raws Crítics i les associacions estratègiques internacionals</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-gavel" style="color: var(--color-purple);"></i> La Junta Europea de Materials Raws Crítics (Arts 35-36)</div>
-<p>El Consell, establert per l'article 35, assessora la Comissió i exerceix les tasques que li són assignades en tot el Reglament, presidit per la Comissió, composta per un representant d'alt nivell per Estat membre, només els Estats membres tenen dret de vot, un vot cadascun, amb el Parlament Europeu convidat com a observador i indústria, PIME, societat civil, acadèmia, sindicats, autoritats locals i regionals, tercers països, països o territoris d'ultramar i agències pertinents de la UE invitables cas per cas.</p>
+<p>El Consell, establert per l'article 35, assessora la Comissió i exerceix les tasques que li són assignades en tot el Reglament, presidit per la Comissió, composta per un representant d'alt nivell per Estat membre, només els Estats membres tenen dret de vot, un vot cadascun, amb el Parlament Europeu convidat com a observador i indústria, pimes, societat civil, acadèmia, sindicats, autoritats locals i regionals, tercers països, països o territoris d'ultramar i agències pertinents de la UE invitables cas per cas.</p>
 <p style="margin-top:0.5rem;">La Junta es reuneix almenys cada tres mesos per avaluar les sol·licituds del Projecte Estratègic, cada sis mesos per desenvolupar el seguiment del Capítol IV, i almenys una vegada a l'any per discutir el progrés de l'exploració i l'obligació, i ha d'establir almenys sis subgrups permanents: finançament de Projectes Estratègics, coneixement públic i acceptació, coordinació nacional del programa d'exploració, circularitat, eficiència de recursos i substitució, seguiment i suport de proves d'estrès, i coordinació estratègica-stock (Art 36).</p>
 </div>
 <div class="card">
@@ -1116,7 +1129,7 @@
 </div>
 <p class="section__subtitle">L'article 2 conté 64 termes definits. Els conceptes de càrrega que impulsen la resta del Reglament:</p>
 <aside class="definition-box">
-<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions val la pena memoritzar</h3>
+<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions que val la pena recordar</h3>
 <dl>
 <dt>Matèria primera estratègica</dt>
 <dd>Una matèria primera de la llista de l'Annex I més estret, seleccionada per la seva importància estratègica per a les tecnologies verdes, digitals, de defensa o aeroespacials, l'elevat creixement de la demanda prevista i la dificultat d'augmentar la producció (Art 3).</dd>
@@ -1143,10 +1156,10 @@
 </div>
 <p class="section__subtitle">Reglament (UE) 2024/1252 versus el document de política no vinculant del qual va sorgir</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
-<th>Característica</th>
+<th>Funció</th>
 <th class="col-crma">CRMA (Reg (EU) 2024/1252)</th>
 <th class="col-old">Pla d'Acció 2020 sobre Materials Raw Crítics</th>
 </tr>
@@ -1159,7 +1172,7 @@
 </tr>
 <tr>
 <td class="col-label">Objectius</td>
-<td class="col-crma">Quatre punts de referència vinculants per a 2030, extracció del 10%, processament del 40%, reciclatge del 25%, límit de dependència del país únic del 65%</td>
+<td class="col-crma">Quatre punts de referència vinculants per a 2030, extracció del 10 %, processament del 40 %, reciclatge del 25 %, límit de dependència del país únic del 65 %</td>
 <td class="col-old">Objectius suaus, aspiracionals sense referències numèriques ni terminis legals</td>
 </tr>
 <tr>
@@ -1183,7 +1196,7 @@
 <td class="col-old">Cap mecanisme d'execució, un full de ruta de política en lloc d'un instrument legal</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> El mateix diagnòstic estratègic, una resposta jurídicament vinculant</h3>
@@ -1196,7 +1209,7 @@
 <section class="section" id="lineage">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-family-tree"></i></div>
-<h2 class="section__title">Línies jurídiques i família</h2>
+<h2 class="section__title">Origen i família jurídica</h2>
 </div>
 <p class="section__subtitle">Des de la Iniciativa de Materials Raw 2008 fins als germans d'economia circular del CRMA</p>
 <div class="timeline">
@@ -1238,7 +1251,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">13 de juny de 2024</div>
-<div class="timeline__text"><strong>RSE, Reglament (UE) 2024/1781</strong>, adoptat, el sibling circular-economy and Digital Product Passport framework els actes delegats es basen en dades de material crític rastrejat CRMA.</div>
+<div class="timeline__text"><strong>ESPR, Reglament (UE) 2024/1781</strong>, adoptat, el sibling circular-economy and Digital Product Passport framework els actes delegats es basen en dades de material crític rastrejat CRMA.</div>
 </div>
 </div>
 </section>
@@ -1308,7 +1321,7 @@
 <section class="section" id="legislative-timeline">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-timeline-outline"></i></div>
-<h2 class="section__title">Línia de temps legislativa</h2>
+<h2 class="section__title">Cronologia legislativa</h2>
 </div>
 <p class="section__subtitle">Del Pla d'Acció 2020 a la data d'aplicació de l'homologació 2028</p>
 <div class="timeline">
@@ -1326,7 +1339,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">3 de maig de 2024</div>
-<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1252" rel="noopener" target="_blank"><strong>Publicat a OJ L, 2024/1252</strong></a> Reglament (UE) 2024/1252.</div>
+<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1252" rel="noopener" target="_blank"><strong>Publicat a DO L, 2024/1252</strong></a> Reglament (UE) 2024/1252.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">23 de maig de 2024</div>
@@ -1346,7 +1359,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">2030</div>
-<div class="timeline__text"><strong>Horitzó per als punts de referència de l'article 5</strong>, extracció del 10%, processament del 40%, reciclatge del 25%, límit de dependència del país únic del 65%.</div>
+<div class="timeline__text"><strong>Horitzó per als punts de referència de l'article 5</strong>, extracció del 10 %, processament del 40 %, reciclatge del 25 %, límit de dependència del país únic del 65 %.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">24 de maig de 2028</div>
@@ -1367,10 +1380,10 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: Acte base CRMA</div>
 <p>Text complet del Reglament (UE) 2024/1252 d'11 d'abril de 2024 (9 capítols, 49 articles, annexos I a V):</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1252" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1252</a></p>
-<p style="margin-top:0.5rem;">Número CELEX: <strong>32024R1252</strong> | Referència OJ: OJ L, 2024/1252, 3.5.2024</p>
+<p style="margin-top:0.5rem;">Número CELEX: <strong>32024R1252</strong> | Referència OJ: DO L, 2024/1252, 3.5.2024</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL: fitxer de procediment legislatiu</div>
+<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL: fitxa del procediment legislatiu</div>
 <p>L'historial complet del procediment de codecisió, inclosos els vots en comissió, les fites del diàleg a tres bandes i el text en cada lectura:</p>
 <p><a href="https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0079(COD)" rel="noopener" target="_blank">https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0079(COD)</a></p>
 <p style="margin-top:0.5rem;">Referència del procediment: <strong>2023/0079(COD)</strong>Proposta de la Comissió: <strong>COM(2023) 160</strong>, 16 de març de 2023.</p>
@@ -1394,39 +1407,39 @@
 <div class="features-grid">
 <div class="feature-card">
 <i class="mdi mdi-chat-outline"></i>
-<div class="feature-card__title">Brubru Xat</div>
+<div class="feature-card__title">Xat de Brubru</div>
 <div class="feature-card__desc">Pregunteu alguna cosa sobre el CRMA: si un material està en la llista estratègica o crítica, com funciona el Projecte Estratègic que permet els taps, o quan s'aplica el deure d'avaluació de riscos de les grans empreses. Respostes basades en fonts oficials.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre un xat</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre el xat</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-clipboard-check-outline"></i>
-<div class="feature-card__title">Compliment de la llei de la UE</div>
+<div class="feature-card__title">EU Law Comply</div>
 <div class="feature-card__desc">Realitza una anàlisi de bretxa de compliment CRMA: obligacions d'avaluació de riscos de grans empreses, terminis d'estudi de recuperació de residus extractius i obligacions d'etiquetatge i divulgació permanent per data escalonada.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre el compliment de la llei de la UE</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre EU Law Comply</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-database-search-outline"></i>
-<div class="feature-card__title">Brubru Bases de dades</div>
+<div class="feature-card__title">Bases de dades de Brubru</div>
 <div class="feature-card__desc">Cerca la targeta CELEX i la targeta deep-dive per al CRMA en un sol encert, juntament amb el Reglament de Bateries, ESPR, i la legislació veïna d'economia circular i d'autonomia oberta.</div>
 <a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre les bases de dades</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-file-edit-outline"></i>
-<div class="feature-card__title">Amendator &amp; Anàlisi de posició</div>
+<div class="feature-card__title">Amendator i anàlisi de posicions</div>
 <div class="feature-card__desc">Carregar el Reglament (UE) 2024/1252 a l'Amendator per redactar un llenguatge d'esmena contra el text oficial EUR-Lex, o fer un seguiment de les posicions de les parts interessades en les sol·licituds del Projecte Estratègic que encara s'estan revisant.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'assistent</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'Amendator</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-radar"></i>
-<div class="feature-card__title">Escaneig regulat</div>
-<div class="feature-card__desc">Escaneja BrubruEl corpus legal de cada llei adoptada rellevant per a un operador de mineria, processament, reciclatge o fabricació, i veure com el CRMA s'ajusta al REACH, el Reglament de Bateries i el ESPR.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Executa un escaneig</a>
+<div class="feature-card__title">Escaneig normatiu</div>
+<div class="feature-card__desc">Escaneja BrubruEl corpus legal de cada llei adoptada rellevant per a un operador de mineria, processament, reciclatge o fabricació, i veure com el CRMA s'ajusta al REACH, el Reglament de Bateries i l'ESPR.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Fes un escaneig</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-magnify"></i>
-<div class="feature-card__title">Cerca al mapa de llocs</div>
+<div class="feature-card__title">Cerca al mapa del web</div>
 <div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al CRMA, als Projectes Estratègics o a les llistes de matèries primeres estratègiques i crítiques de tota la plataforma en una única cerca.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Canon</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Cànon</a>
 </div>
 </div>
 </section>
@@ -1435,9 +1448,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/32507739/pexels-photo-32507739.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Aconsegueix el ple Brubru plataforma</h2>
-<p class="cta-strip__sub">Prova gratuïta de 14 dies. No cal targeta.</p>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+<h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+<p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
+<a aria-label="Comença la prova gratuïta" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </div>
 <div class="container">
 <!-- =====================================================
@@ -1446,18 +1459,18 @@
 <section class="section" id="related">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-book-open-outline"></i></div>
-<h2 class="section__title">Entrades de cànon relacionades</h2>
+<h2 class="section__title">Altres lleis del Cànon</h2>
 </div>
 <p class="section__subtitle">El CRMA assegura el subministrament ascendent del qual depèn l'arquitectura Digital Product Passport</p>
 <div class="related-grid">
 <a class="related-card" href="../digital-product-passport/">
 <i class="mdi mdi-qrcode"></i>
-<div class="related-card__name">Passaport de producte digital</div>
+<div class="related-card__name">Passaport digital de producte</div>
 <div class="related-card__celex">CRMA és un dels 13 actes de DPP</div>
 </a>
 <a class="related-card" href="../2023-1542_batteries/">
 <i class="mdi mdi-battery-charging-outline"></i>
-<div class="related-card__name">Reglament de les bateries</div>
+<div class="related-card__name">Reglament de bateries</div>
 <div class="related-card__celex">CELEX 32023R1542</div>
 </a>
 <a class="related-card" href="../2024-1781_espr/">
@@ -1468,8 +1481,8 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-book-open-outline" style="color: var(--color-blue);"></i> El CRMA assegura les matèries primeres, els seus germans passen les dades aigües avall</div>
-<p>El hub de Passaports de Productes Digitals rastreja com les matèries primeres cobertes per CRMA s'alimenten en passaports a nivell de producte a través de l'arquitectura més àmplia. El Passaport de Producte Digital de la bateria del Reglament de Bateries depèn de la procedència crítica de material brut rastrejat per CRMA i les dades de contingut reciclat. Els actes delegats de ESPR es basen en les mateixes dades de contingut reciclat i origen de CRMA una vegada que un grup de productes, tèxtils, mobles, TIC i electrònica entre ells, obté els seus propis requisits d'ecodisseny. Com Brubru Anàlisi d'actes delegats més específics del sector sota tots dos instruments, apareixeran aquí automàticament.</p>
-<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Navega per totes les entrades Canon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
+<p>El hub de Passaports digitals de producte rastreja com les matèries primeres cobertes per CRMA s'alimenten en passaports a nivell de producte a través de l'arquitectura més àmplia. El Passaport digital de producte de la bateria del Reglament de Bateries depèn de la procedència crítica de material brut rastrejat per CRMA i les dades de contingut reciclat. Els actes delegats de ESPR es basen en les mateixes dades de contingut reciclat i origen de CRMA una vegada que un grup de productes, tèxtils, mobles, TIC i electrònica entre ells, obté els seus propis requisits d'ecodisseny. Com Brubru Anàlisi d'actes delegats més específics del sector sota tots dos instruments, apareixeran aquí automàticament.</p>
+<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Consulta totes les lleis del Cànon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
 </div>
 </section>
 </div><!-- /container -->
@@ -1483,23 +1496,23 @@
 <img alt="Brubru" class="footer__logo-brubru" src="../../assets/brubru_mainlogo.png"/>
 </div>
 <div class="footer__text">
-<p>Brubru és l'assistent d'intel·ligència política de la UE impulsat per la IA <a href="https://beresol.eu">Beresol BV</a>.</p>
-<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la teva prova gratuïta de 14 dies</a>, no cal targeta.</p>
+<p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a>, sense targeta.</p>
 <p style="margin-top:0.4rem;">
 <a href="https://brubru.beresol.eu/main">Xat</a>  | 
           <a href="https://brubru.beresol.eu/amendator">Amendator</a>  | 
-          <a href="https://brubru.beresol.eu/my-eu-bubble">La meva bombolla de la UE</a>  | 
-          <a href="https://brubru.beresol.eu/eulawcomply">Compliment de la llei de la UE</a>
+          <a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a>  | 
+          <a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a>
 </p>
 </div>
 </div>
 <div class="footer__col">
 <div class="footer__text">
-<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca Canon de la UE</p>
+<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
 <ul class="footer__nav">
-<li><a href="../index.html">Totes les entrades canon</a></li>
+<li><a href="../index.html">Totes les lleis del Cànon</a></li>
 <li><a href="../2016-679_gdpr/index.html">RGPD - Reglament (UE) 2016/679</a></li>
-<li><a href="../2024-1781_espr/index.html">RSE - Reglament (UE) 2024/1781</a></li>
+<li><a href="../2024-1781_espr/index.html">ESPR - Reglament (UE) 2024/1781</a></li>
 <li><a href="index.html">CRMA - Reglament (UE) 2024/1252 (aquesta pàgina)</a></li>
 </ul>
 <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fonts oficials</p>
@@ -1512,16 +1525,16 @@
 <div class="footer__col" style="text-align:right;">
 <img alt="Beresol" class="footer__logo-beresol" src="../../assets/beresol-logo.png" style="display:block; margin-left:auto; margin-bottom:0.75rem;"/>
 <div class="footer__text">
-<p style="font-weight:700;">Construït per Beresol BV</p>
+<p style="font-weight:700;">Creat per Beresol BV</p>
 <p>Apeldoorn, Països Baixos</p>
-<p><a href="mailto:hello@beresol.eu">hola@beresol.eu</a></p>
+<p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
 <p style="margin-top:0.5rem; font-size:0.78rem;">Es tracta d'una anàlisi independent i no d'un document oficial de la UE, i tots els fets es remunten al Reglament (UE) 2024/1252 i a les fonts oficials EUR-Lex.</p>
 </div>
 </div>
 </div>
 <div class="footer__bottom">
 <p>© 2026 Beresol · Brubru. Tots els drets reservats. Textos jur&iacute;dics de la UE &copy; Uni&oacute; Europea, EUR-Lex, reutilitzats segons la Decisi&oacute; 2011/833/UE.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
-<p style="margin-top:0.35rem;">Fotografia d'heroi de Johannes Plenio Pexels. Fotografia de fons CTA de Volker Braun Pexels.</p>
+<p style="margin-top:0.35rem;">foto de portada de Johannes Plenio Pexels. Fotografia de fons CTA de Volker Braun Pexels.</p>
 </div>
 </footer>
 <!-- Back to top button -->

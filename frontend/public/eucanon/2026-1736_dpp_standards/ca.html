@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Normes harmonitzades del DPP | Canon UE | Brubru</title>
-<meta content="Guia en llengua plana de la Decisió d'Execució de la Comissió (UE) 2026/1736, que publica sis normes EN harmonitzades per als passaports de productes digitals redactades en suport de la RSE, donant conformitat amb ells una presumpció legal de compliment dels articles 10 i 11 del Reglament (UE) 2024/1781." name="description"/>
-<meta content="Normes harmonitzades del DPP | Canon UE | Brubru" property="og:title"/>
+<title>Les normes harmonitzades del passaport digital explicades: Decisió (UE) 2026/1736 | Brubru</title>
+<meta content="Guia en llenguatge planer de la Decisió d'execució (UE) 2026/1736, que publica sis normes EN harmonitzades per al passaport digital de producte: complir-les dona presumpció de conformitat amb els articles 10 i 11 de l'ESPR." name="description"/>
+<meta content="Les normes harmonitzades del passaport digital explicades: Decisió (UE) 2026/1736" property="og:title"/>
 <meta content="ca_ES" property="og:locale"/>
-<meta content="La Decisió d'Execució de la Comissió (UE) 2026/1736 publica sis normes EN, identificadors, portadors de dades, protocols d'intercanvi, emmagatzematge i persistència, API i interoperabilitat del sistema, per als passaports de productes digitals. La conformitat amb ells dona una presumpció de conformitat amb els articles 10 i 11 de la ESPR." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" property="og:url"/>
+<meta content="Guia en llenguatge planer de la Decisió d'execució (UE) 2026/1736, que publica sis normes EN harmonitzades per al passaport digital de producte: complir-les dona presumpció de conformitat amb els articles 10 i 11 de l'ESPR." property="og:description"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/ca.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Els estàndards harmonitzats del DPP (2026) explicats | Brubru Canon UE" name="twitter:title"/>
-<meta content="Sis normes EN, una presumpció de conformitat. L'espina dorsal tècnica sota el passaport de producte digital de la ESPR, explicat íntegrament." name="twitter:description"/>
+<meta content="Les normes harmonitzades del passaport digital explicades: Decisió (UE) 2026/1736" name="twitter:title"/>
+<meta content="Guia en llenguatge planer de la Decisió d'execució (UE) 2026/1736, que publica sis normes EN harmonitzades per al passaport digital de producte: complir-les dona presumpció de conformitat amb els articles 10 i 11 de l'ESPR." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/ca.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -683,7 +683,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -691,22 +706,22 @@
      STICKY HEADER
      ===================================================== -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu">
+<a aria-label="Inici de Brubru" href="https://brubru.beresol.eu">
 <img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/>
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intel·ligència política de la UE</div>
+<div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
 </div>
 <select aria-label="Selector d'idioma" class="header__lang" onchange="window.location.href=this.value">
-<option value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html" selected>Català</option>
-</select>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="header__cta" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html" selected>Català</option>
+  </select>
+<a aria-label="Comença la prova gratuïta" class="header__cta" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -714,25 +729,22 @@
      ===================================================== -->
 <section class="hero">
 <div class="hero__tag">
-<a href="../index.html">Canon UE</a> / Economia circular &amp; Passaports de Producte Digital
+<a href="../index.html">Cànon de la UE</a> / Economia circular i passaport digital de producte
   </div>
-<h1 class="hero__title">Normes harmonitzades DPP: <span>6 normes EN que converteixen les normes de passaport de la RSE en una especificació provable</span></h1>
-<p class="hero__subtitle">
-    La Decisió d'Execució de la Comissió (UE) 2026/1736 publica, en el Diari Oficial, les referències de sis normes harmonitzades que CEN, Cenelec i ETSI van redactar per als passaports de productes digitals a petició de la Comissió. Conformitat amb aquestes normes, sobre identificadors, portadors de dades, protocols d'intercanvi, emmagatzematge i persistència, API i interoperabilitat del sistema, dona als fabricants una presumpció legal de conformitat amb els articles 10 i 11 del RSE, Reglament (UE) 2024/1781.
-  </p>
+<h1 class="hero__title">Les normes harmonitzades del passaport digital: <span>sis normes EN que converteixen els requisits de l'ESPR en una especificació que es pot comprovar</span></h1>
+<p class="hero__subtitle">La Decisió d'execució (UE) 2026/1736 de la Comissió publica al Diari Oficial les referències de sis normes harmonitzades que el CEN, el Cenelec i l'ETSI han elaborat, a petició de la Comissió, per al passaport digital de producte. Tracten dels identificadors, els suports de dades, els protocols d'intercanvi, l'emmagatzematge i la persistència, les API i la interoperabilitat. Complir-les dona als fabricants una presumpció de conformitat amb els articles 10 i 11 de l'ESPR, el Reglament (UE) 2024/1781.</p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32026D1736 · OJ L, 2026/1736, 15.7.2026</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32026D1736 · DO L, 2026/1736, 15.7.2026</span>
 <span><i class="mdi mdi-calendar"></i> Adoptat el 14 de juliol de 2026</span>
 <span><i class="mdi mdi-calendar-check-outline"></i> En vigor el 15 de juliol de 2026 (dia de publicació)</span>
-<span><i class="mdi mdi-gavel"></i> Art 41(2) ESPR · Art 10(6) Reg 1025/2012</span>
+<span><i class="mdi mdi-gavel"></i> Art 41(2) ESPR · Art 10(6) Reglament 1025/2012</span>
 </div>
 </section>
 <!-- Hero image -->
 <figure class="hero-image">
-<img alt="Tancament d'equips de tecnologia digital, representant els sistemes de dades estandarditzats pel passaport de producte digital" loading="eager" src="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940"/>
+<img alt="Tancament d'equips de tecnologia digital, representant els sistemes de dades estandarditzats pel passaport digital de producte" loading="eager" src="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940"/>
 <figcaption>
-    Foto: <a href="https://www.pexels.com/@brett-sayles" rel="noopener" target="_blank">Brett Sayles</a> via Pexels
-    | Sis normes EN donen al passaport de producte digital una especificació tècnica comprovable per a identificadors, portadors de dades, protocols d'intercanvi, emmagatzematge, API i interoperabilitat
+    Foto: <a href="https://www.pexels.com/@brett-sayles" rel="noopener" target="_blank">Brett Sayles</a> via Pexels | Sis normes EN donen al passaport digital de producte una especificació tècnica comprovable per a identificadors, portadors de dades, protocols d'intercanvi, emmagatzematge, API i interoperabilitat
   </figcaption>
 </figure>
 <!-- =====================================================
@@ -766,7 +778,7 @@
 <nav aria-label="Page contents" class="toc">
 <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Vista general</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Visió general</a>
 <a class="toc__link" href="#covers"><i class="mdi mdi-view-grid-outline"></i> Què cobreix aquesta Decisió</a>
 <a class="toc__link" href="#standards"><i class="mdi mdi-format-list-checks"></i> Les sis normes harmonitzades</a>
 <a class="toc__link" href="#articles"><i class="mdi mdi-file-document-outline"></i> Què fa realment aquesta decisió</a>
@@ -775,8 +787,8 @@
 <a class="toc__link" href="#lineage"><i class="mdi mdi-timeline-outline"></i> Sol·licitud d'estandardització i cronologia</a>
 <a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossari</a>
 <a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
-<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Entrades de cànon relacionades</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
+<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Altres lleis del Cànon</a>
 </div>
 </nav>
 <!-- =====================================================
@@ -785,16 +797,16 @@
 <section class="section" id="overview">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-<h2 class="section__title">Vista general</h2>
+<h2 class="section__title">Visió general</h2>
 </div>
 <p class="section__subtitle">Què és la Decisió sobre normes harmonitzades del DPP, per què existeix i com s'estructura</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-format-list-checks" style="color: var(--color-blue);"></i> Una decisió breu que publica sis normes tècniques</div>
-<p>La Decisió d'Execució de la Comissió (UE) 2026/1736 fa una cosa: publica, en el Diari Oficial, les referències de sis normes EN harmonitzades per als passaports de productes digitals, que no són noves obligacions jurídiques, sinó l'especificació tècnica, redactada pels organismes de normalització d'Europa, que ofereix als fabricants una manera concreta i comprovable de complir els requisits de dades que la RSE ja estableix en els seus articles 10 i 11. La Decisió en si és breu: dos articles, cap capítol, i un únic Annex que enumera les sis normes.</p>
+<p>La Decisió d'Execució de la Comissió (UE) 2026/1736 fa una cosa: publica, en el Diari Oficial, les referències de sis normes EN harmonitzades per als passaports digitals de producte, que no són noves obligacions jurídiques, sinó l'especificació tècnica, redactada pels organismes de normalització d'Europa, que ofereix als fabricants una manera concreta i comprovable de complir els requisits de dades que l'ESPR ja estableix en els seus articles 10 i 11. La Decisió en si és breu: dos articles, cap capítol, i un únic Annex que enumera les sis normes.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-gavel" style="color: var(--color-purple);"></i> Acte de la Comissió, aprovat en virtut del Reglament de Normalització</div>
-<p>Es tracta d'una Decisió d'Execució de la Comissió, aprovada per la Comissió sola a Brussel·les el 14 de juliol de 2026 i signada pel President de la Comissió, Ursula von der Leyen, publicada en OJ L, 2026/1736 el 15 de juliol de 2026; la seva base legal és l'apartat 6 de l'article 10 del Reglament (UE) núm. 1025/2012, el Reglament de Normalització, llegit juntament amb l'article 41, apartat 2, del Reglament (UE) 2024/1781.</p>
+<p>Es tracta d'una Decisió d'Execució de la Comissió, aprovada per la Comissió sola a Brussel·les el 14 de juliol de 2026 i signada pel President de la Comissió, Ursula von der Leyen, publicada en DO L, 2026/1736 el 15 de juliol de 2026; la seva base legal és l'apartat 6 de l'article 10 del Reglament (UE) núm. 1025/2012, el Reglament de Normalització, llegit juntament amb l'article 41, apartat 2, del Reglament (UE) 2024/1781.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-calendar-check-outline" style="color: var(--color-blue);"></i> Una data, no dues: l'adopció i l'entrada en vigor són estretes però diferents</h3>
@@ -802,7 +814,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-green);"></i> La capa tècnica sota l'arquitectura legal DPP</div>
-<p>Brubru El seguiment de 13 actes en l'arquitectura legal del Passaport de Producte Digital de la UE: el propi ESPR, el registre DPP Implementing Regulation, les lleis específiques del producte com el Reglament de Bateries, Productes de la Construcció, Seguretat de les Joguines i Detergents, i ara aquesta Decisió, la capa de normes que s'asseu sota de tots ells per als productes coberts pel ESPR. És la peça que converteix "el passaport ha de portar certes dades" en "aquí és exactament com s'estructuren, transporten, intercanvien, emmagatzemen i fan que les dades siguin consultables".</p>
+<p>Brubru El seguiment de 13 actes en l'arquitectura legal del Passaport digital de producte de la UE: el propi ESPR, el registre DPP Implementing Regulation, les lleis específiques del producte com el Reglament de Bateries, Productes de la Construcció, Seguretat de les Joguines i Detergents, i ara aquesta Decisió, la capa de normes que s'asseu sota de tots ells per als productes coberts pel ESPR. És la peça que converteix "el passaport ha de portar certes dades" en "aquí és exactament com s'estructuren, transporten, intercanvien, emmagatzemen i fan que les dades siguin consultables".</p>
 </div>
 </section>
 <!-- =====================================================
@@ -827,7 +839,7 @@
 <div class="pillar-card__num">Presumpció</div>
 <div class="pillar-card__name">Conformitat amb les normes presumeix conformitat amb la llei</div>
 <div class="pillar-card__chapter">Art 41(2) ESPR; considerant 1</div>
-<div class="pillar-card__desc">Es presumeix que un passaport de producte digital construït d'acord amb aquestes normes compleix les parts corresponents dels articles 10 i 11 de la RSE</div>
+<div class="pillar-card__desc">Es presumeix que un passaport digital de producte construït d'acord amb aquestes normes compleix les parts corresponents dels articles 10 i 11 de l'ESPR</div>
 </div>
 <div class="pillar-card">
 <i class="mdi mdi-calendar-check-outline" style="color: var(--color-green);"></i>
@@ -848,7 +860,7 @@
 </div>
 <p class="section__subtitle">Elaborat pel CEN, el Cenelec i l'ETSI, i publicat íntegrament per l'Annex d'aquesta Decisió</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>No</th><th>referència</th><th>Títol</th></tr>
 </thead>
@@ -856,39 +868,39 @@
 <tr>
 <td class="col-label">1</td>
 <td class="col-crma">EN 18216:2026</td>
-<td>Passaport de producte digital, protocols d'intercanvi de dades</td>
+<td>Passaport digital de producte, protocols d'intercanvi de dades</td>
 </tr>
 <tr>
 <td class="col-label">2</td>
 <td class="col-crma">EN 18219:2026</td>
-<td>Passaport de producte digital, identificadors únics</td>
+<td>Passaport digital de producte, identificadors únics</td>
 </tr>
 <tr>
 <td class="col-label">3</td>
 <td class="col-crma">EN 18220:2026</td>
-<td>Passaport de producte digital, portadors de dades</td>
+<td>Passaport digital de producte, portadors de dades</td>
 </tr>
 <tr>
 <td class="col-label">4</td>
 <td class="col-crma">EN 18221:2026</td>
-<td>Passaport de producte digital, emmagatzematge de dades, arxiu i persistència</td>
+<td>Passaport digital de producte, emmagatzematge de dades, arxiu i persistència</td>
 </tr>
 <tr>
 <td class="col-label">5</td>
 <td class="col-crma">EN 18222:2026</td>
-<td>Passaport de producte digital, Interfícies de Programació d'Aplicacions (APIs) per a la gestió del cicle de vida del passaport de producte i la cerca</td>
+<td>Passaport digital de producte, Interfícies de Programació d'Aplicacions (APIs) per a la gestió del cicle de vida del passaport de producte i la cerca</td>
 </tr>
 <tr>
 <td class="col-label">6</td>
 <td class="col-crma">EN 18223:2026</td>
-<td>Passaport de producte digital, interoperabilitat del sistema</td>
+<td>Passaport digital de producte, interoperabilitat del sistema</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-check-decagram-outline" style="color: var(--color-green);"></i> Un estàndard per capa funcional</h3>
-<p>Llegides juntes, les sis normes cobreixen la pila tècnica completa que necessita un passaport de producte digital: com s'identifica de manera única (EN 18219), com es transporta físicament o digitalment (EN 18220), com s'intercanvien les seves dades entre sistemes (EN 18216), com s'emmagatzemen i es mantenen accessibles en el temps (EN 18221), com es consulta i es gestionen a través d'APIs al llarg del seu cicle de vida (EN 18222) i com els diferents sistemes s'interoperen entre si (EN 18223). El considerant 4 registra que la Comissió, juntament amb CEN, Cenelec i ETSI, va avaluar i va confirmar que tots sis compleixen amb la sol·licitud de normalització original.</p>
+<p>Llegides juntes, les sis normes cobreixen la pila tècnica completa que necessita un passaport digital de producte: com s'identifica de manera única (EN 18219), com es transporta físicament o digitalment (EN 18220), com s'intercanvien les seves dades entre sistemes (EN 18216), com s'emmagatzemen i es mantenen accessibles en el temps (EN 18221), com es consulta i es gestionen a través d'APIs al llarg del seu cicle de vida (EN 18222) i com els diferents sistemes s'interoperen entre si (EN 18223). El considerant 4 registra que la Comissió, juntament amb CEN, Cenelec i ETSI, va avaluar i va confirmar que tots sis compleixen amb la sol·licitud de normalització original.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -902,7 +914,7 @@
 <p class="section__subtitle">Dos articles, res més: aquest és un acte de publicació, no un acte de regulació</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-numeric-1-circle-outline" style="color: var(--color-blue);"></i> Article 1: es publiquen les referències</div>
-<p>L'article 1 estableix que les referències de les sis normes harmonitzades per als passaports de productes digitals, redactades en suport del Reglament (UE) 2024/1781 i enumerades en l'Annex, es publiquen en el Diari Oficial de la Unió Europea, que és tota la substància operativa de la Decisió: no crea noves obligacions, publica les referències que desencadenen la presumpció de mecanisme de conformitat ja incorporat en el RSE.</p>
+<p>L'article 1 estableix que les referències de les sis normes harmonitzades per als passaports digitals de producte, redactades en suport del Reglament (UE) 2024/1781 i enumerades en l'Annex, es publiquen en el Diari Oficial de la Unió Europea, que és tota la substància operativa de la Decisió: no crea noves obligacions, publica les referències que desencadenen la presumpció de mecanisme de conformitat ja incorporat en l'ESPR.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-numeric-2-circle-outline" style="color: var(--color-purple);"></i> Article 2: entrada en vigor el dia de la publicació</div>
@@ -921,18 +933,18 @@
 <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-shield-check-outline"></i></div>
 <h2 class="section__title">La presumpció de mecanisme de conformitat</h2>
 </div>
-<p class="section__subtitle">Per què publicar legalment la referència d'una norma en l'OJ, explicada a través de la RSE i el Reglament de Normalització</p>
+<p class="section__subtitle">Per què publicar legalment la referència d'una norma en l'OJ, explicada a través de l'ESPR i el Reglament de Normalització</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> El mecanisme viu en la RSE, no en aquesta Decisió</div>
-<p>Segons l'apartat 2 de l'article 41 del RSE, el Reglament (UE) 2024/1781, els passaports de productes digitals que s'ajusten a normes harmonitzades, o parts d'ells, les referències dels quals s'han publicat en el Diari Oficial, es presumeixen d'ajustar-se als requisits dels articles 10 i 11 d'aquest Reglament cobert per aquestes normes. Aquesta Decisió no crea aquest mecanisme de presumpció; el RSE ho fa. El que fa aquesta Decisió és desencadenar-la, mitjançant la publicació de les sis referències estàndard que posen a disposició la presumpció per primera vegada.</p>
+<div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> El mecanisme viu en l'ESPR, no en aquesta Decisió</div>
+<p>Segons l'apartat 2 de l'article 41 de l'ESPR, el Reglament (UE) 2024/1781, els passaports digitals de producte que s'ajusten a normes harmonitzades, o parts d'ells, les referències dels quals s'han publicat en el Diari Oficial, es presumeixen d'ajustar-se als requisits dels articles 10 i 11 d'aquest Reglament cobert per aquestes normes. Aquesta Decisió no crea aquest mecanisme de presumpció; l'ESPR ho fa. El que fa aquesta Decisió és desencadenar-la, mitjançant la publicació de les sis referències estàndard que posen a disposició la presumpció per primera vegada.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-book-open-variant-outline" style="color: var(--color-purple);"></i> La sol·licitud de normalització darrere de les sis normes</div>
-<p>La Comissió va emetre una sol·licitud formal de normalització, la Decisió C(2024) 5423, de 31 de juliol de 2024, modificada posteriorment per la Decisió C(2025) 8024, de 28 de novembre de 2025, per la qual es demana a les tres organitzacions europees de normalització que elaborin normes harmonitzades en suport dels requisits de l'article 10 i de l'article 11 de la RSE. El considerant 5 confirma que les sis normes resultants compleixen aquests requisits, raó per la qual la Comissió va considerar oportú publicar les seves referències.</p>
+<p>La Comissió va emetre una sol·licitud formal de normalització, la Decisió C(2024) 5423, de 31 de juliol de 2024, modificada posteriorment per la Decisió C(2025) 8024, de 28 de novembre de 2025, per la qual es demana a les tres organitzacions europees de normalització que elaborin normes harmonitzades en suport dels requisits de l'article 10 i de l'article 11 de l'ESPR. El considerant 5 confirma que les sis normes resultants compleixen aquests requisits, raó per la qual la Comissió va considerar oportú publicar les seves referències.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-fast-forward-outline" style="color: var(--color-blue);"></i> L'efecte pràctic per als fabricants</h3>
-<p>Per a un fabricant, importador o operador econòmic que construeixi un passaport de producte digital per a un producte cobert per la RSE, la construcció d'aquestes sis normes EN és ara el carril ràpid: la conformitat amb elles dona la presumpció legal que es compleixen les parts corresponents dels articles 10 i 11 sense haver de demostrar el requisit de compliment per requisit dels primers principis, aquesta presumpció és refutable, i només cobreix les parts dels articles 10 i 11 que la norma pertinent realment aborda, però redueix materialment la càrrega de compliment per a qualsevol que adopti les normes.</p>
+<p>Per a un fabricant, importador o operador econòmic que construeixi un passaport digital de producte per a un producte cobert per l'ESPR, la construcció d'aquestes sis normes EN és ara el carril ràpid: la conformitat amb elles dona la presumpció legal que es compleixen les parts corresponents dels articles 10 i 11 sense haver de demostrar el requisit de compliment per requisit dels primers principis, aquesta presumpció és refutable, i només cobreix les parts dels articles 10 i 11 que la norma pertinent realment aborda, però redueix materialment la càrrega de compliment per a qualsevol que adopti les normes.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -945,16 +957,16 @@
 </div>
 <p class="section__subtitle">La capa d'estàndards, sota el registre, sota les lleis específiques del producte</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-leaf-circle-outline" style="color: var(--color-blue);"></i> Directament lligat a la RSE, als articles 10 i 11</div>
-<p>Aquestes sis normes estan redactades específicament per a donar suport al Reglament (UE) 2024/1781, la RSE i els requisits de dades que estableix en els articles 10 i 11; s'apliquen als passaports de productes digitals coberts per aquest Reglament; aquesta Decisió no amplia, pel seu propi text, la presumpció de conformitat de les sis normes a altres lleis de productes.</p>
+<div class="card__title"><i class="mdi mdi-leaf-circle-outline" style="color: var(--color-blue);"></i> Directament lligat a l'ESPR, als articles 10 i 11</div>
+<p>Aquestes sis normes estan redactades específicament per a donar suport al Reglament (UE) 2024/1781, l'ESPR i els requisits de dades que estableix en els articles 10 i 11; s'apliquen als passaports digitals de producte coberts per aquest Reglament; aquesta Decisió no amplia, pel seu propi text, la presumpció de conformitat de les sis normes a altres lleis de productes.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-database-outline" style="color: var(--color-purple);"></i> Una peça acompanyant al registre del DPP</div>
-<p>Per separat, el Reglament d'Execució de la Comissió (UE) 2026/1778 operacionalitza el registre únic de passaports de productes digitals de tota la UE, creat en el seu article 13, el sistema en el qual es registra l'identificador únic de cada passaport. Aquest Reglament ja amplia els seus propis acords de registre més enllà dels productes ESPR a bateries, productes de construcció, joguines i detergents i tensioactius d'usuari final. Aquesta decisió, sis normes, i el manual de registre del registre, són dues capes diferents però complementàries de la mateixa arquitectura de passaports de productes digitals: una dona als fabricants una especificació tècnica i una presumpció de conformitat, l'altra dona a cada passaport una infraestructura de registre i identitat compartida.</p>
+<p>Per separat, el Reglament d'Execució de la Comissió (UE) 2026/1778 operacionalitza el registre únic de passaports digitals de producte tota la UE, creat en el seu article 13, el sistema en el qual es registra l'identificador únic de cada passaport. Aquest Reglament ja amplia els seus propis acords de registre més enllà dels productes ESPR a bateries, productes de construcció, joguines i detergents i tensioactius d'usuari final. Aquesta decisió, sis normes, i el manual de registre del registre, són dues capes diferents però complementàries de la mateixa arquitectura de passaports digitals de producte: una dona als fabricants una especificació tècnica i una presumpció de conformitat, l'altra dona a cada passaport una infraestructura de registre i identitat compartida.</p>
 </div>
 <div class="info-box--purple info-box">
 <h3><i class="mdi mdi-family-tree" style="color: var(--color-purple);"></i> Altres lleis sectorials de DPP mantenen les seves pròpies rutes de compliment</h3>
-<p>Les lleis específiques del producte, com el Reglament de Bateries (UE) 2023/1542, el Reglament de Productes de la Construcció (UE) 2024/3110, el Reglament de Seguretat de la Joguina (UE) 2025/2509 i el Reglament de Deetergents (UE) 2026/405, construeixen les seves pròpies obligacions de passaport de producte digital, i cada un connecta els identificadors únics del seu passaport al mateix registre central.</p>
+<p>Les lleis específiques del producte, com el Reglament de Bateries (UE) 2023/1542, el Reglament de Productes de la Construcció (UE) 2024/3110, el Reglament de Seguretat de la Joguina (UE) 2025/2509 i el Reglament de Deetergents (UE) 2026/405, construeixen les seves pròpies obligacions de passaport digital de producte, i cada un connecta els identificadors únics del seu passaport al mateix registre central.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -973,11 +985,11 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">13 de juny de 2024</div>
-<div class="timeline__text"><strong>Aprovat el Reglament (UE) 2024/1781, la RSE</strong>, els articles 10, 11 i 41(2) creant els requisits de dades i la presumpció de mecanisme de conformitat aquesta Decisió s'activa.</div>
+<div class="timeline__text"><strong>S'adopta el Reglament (UE) 2024/1781, l'ESPR</strong>, els articles 10, 11 i 41(2) creant els requisits de dades i la presumpció de mecanisme de conformitat aquesta Decisió s'activa.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">31 de juliol de 2024</div>
-<div class="timeline__text"><strong>Decisió d'execució de la Comissió C(2024) 5423</strong>, la sol·licitud de normalització de la Comissió a CEN, Cenelec i ETSI per a les normes de passaport de productes digitals en suport de la RSE.</div>
+<div class="timeline__text"><strong>Decisió d'execució de la Comissió C(2024) 5423</strong>, la sol·licitud de normalització de la Comissió a CEN, Cenelec i ETSI per a les normes de passaport digital de producte en suport de l'ESPR.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">28 de novembre de 2025</div>
@@ -989,7 +1001,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">15 de juliol de 2026</div>
-<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D1736" rel="noopener" target="_blank"><strong>Publicat a OJ L, 2026/1736,</strong></a> i entra en vigor el mateix dia (article 2).</div>
+<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D1736" rel="noopener" target="_blank"><strong>Publicat a DO L, 2026/1736,</strong></a> i entra en vigor el mateix dia (article 2).</div>
 </div>
 </div>
 </section>
@@ -1009,7 +1021,7 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Presumpció de conformitat</div>
-<div class="glossary-card__def">L'efecte legal, recollit en l'apartat 2 de l'article 41 de la RSE, pel qual es presumeix que un passaport de producte digital que s'ajusti a una norma harmonitzada publicada compleix els requisits corresponents de la RSE que cobreix la norma.</div>
+<div class="glossary-card__def">L'efecte legal, recollit en l'apartat 2 de l'article 41 de l'ESPR, pel qual es presumeix que un passaport digital de producte que s'ajusti a una norma harmonitzada publicada compleix els requisits corresponents de l'ESPR que cobreix la norma.</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Sol·licitud de normalització</div>
@@ -1025,7 +1037,7 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">ESPR</div>
-<div class="glossary-card__def">Reglament (UE) 2024/1781, Reglament d'Ecodisseny per a Productes Sostenibles, que estableix els requisits de les dades del passaport de producte digital en els seus articles 10 i 11 que aquestes sis normes donen una presumpció de conformitat contra.</div>
+<div class="glossary-card__def">Reglament (UE) 2024/1781, Reglament d'Ecodisseny per a Productes Sostenibles, que estableix els requisits de les dades del passaport digital de producte en els seus articles 10 i 11 que aquestes sis normes donen una presumpció de conformitat contra.</div>
 </div>
 </div>
 </section>
@@ -1042,10 +1054,10 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: Decisió sobre normes harmonitzades del DPP</div>
 <p>Text complet de la Decisió d'Execució de la Comissió (UE) 2026/1736 de 14 de juliol de 2026, dos articles, un Annex:</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D1736" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D1736</a></p>
-<p style="margin-top:0.5rem;">Número CELEX: <strong>32026D1736</strong> | Referència OJ: OJ L, 2026/1736, 15.7.2026 | ELI: <a href="http://data.europa.eu/eli/dec_impl/2026/1736/oj" rel="noopener" target="_blank">http://data.europa.eu/eli/dec_impl/2026/1736/oj</a></p>
+<p style="margin-top:0.5rem;">Número CELEX: <strong>32026D1736</strong> | Referència OJ: DO L, 2026/1736, 15.7.2026 | ELI: <a href="http://data.europa.eu/eli/dec_impl/2026/1736/oj" rel="noopener" target="_blank">http://data.europa.eu/eli/dec_impl/2026/1736/oj</a></p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> EUR-Lex: parent act, el ESPR</div>
+<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> EUR-Lex: l'acte principal, l'ESPR</div>
 <p>El Reglament (UE) 2024/1781, el Reglament d'Ecodisseny per a Productes Sostenibles, l'apartat 2 de l'article 41 crea la presumpció de mecanisme de conformitat, i els articles 10 i 11 estableixen els requisits de dades que aquestes normes aborden:</p>
 <p><a href="https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng" rel="noopener" target="_blank">https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng</a></p>
 </div>
@@ -1064,43 +1076,43 @@
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-robot-outline"></i></div>
 <h2 class="section__title">Explora els estàndards harmonitzats del DPP amb Brubru</h2>
 </div>
-<p class="section__subtitle">Sis eines per analitzar, rastrejar i treballar amb els estàndards i la legislació de passaports de productes digitals de la UE més àmplia</p>
+<p class="section__subtitle">Sis eines per analitzar, rastrejar i treballar amb els estàndards i la legislació de passaports digitals de producte la UE més àmplia</p>
 <div class="features-grid">
 <div class="feature-card">
 <i class="mdi mdi-chat-outline"></i>
-<div class="feature-card__title">Brubru Xat</div>
-<div class="feature-card__desc">Preguntar alguna cosa sobre les sis normes: què cobreix cadascuna, com funciona realment la presumpció de conformitat, o com aquesta Decisió es relaciona amb els articles 10 i 11 de la RSE. Respostes basades en fonts oficials.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre un xat</a>
+<div class="feature-card__title">Xat de Brubru</div>
+<div class="feature-card__desc">Preguntar alguna cosa sobre les sis normes: què cobreix cadascuna, com funciona realment la presumpció de conformitat, o com aquesta Decisió es relaciona amb els articles 10 i 11 de l'ESPR. Respostes basades en fonts oficials.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre el xat</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-clipboard-check-outline"></i>
-<div class="feature-card__title">Compliment de la llei de la UE</div>
-<div class="feature-card__desc">Fer una anàlisi de la bretxa de compliment per a les obligacions de passaport de productes digitals ESPR, i veure on la construcció dels sis estàndards harmonitzats dona al seu passaport una presumpció de conformitat.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre el compliment de la llei de la UE</a>
+<div class="feature-card__title">EU Law Comply</div>
+<div class="feature-card__desc">Fer una anàlisi de la bretxa de compliment per a les obligacions de passaport digital de producte ESPR, i veure on la construcció dels sis estàndards harmonitzats dona al seu passaport una presumpció de conformitat.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre EU Law Comply</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-database-search-outline"></i>
-<div class="feature-card__title">Brubru Bases de dades</div>
-<div class="feature-card__desc">Cercar la targeta CELEX i la targeta de busseig profund per a aquesta Decisió en un sol cop, juntament amb la ESPR, el registre DPP Implementing Regulation, i totes les altres lleis que porten DPP.</div>
+<div class="feature-card__title">Bases de dades de Brubru</div>
+<div class="feature-card__desc">Cercar la targeta CELEX i la targeta de busseig profund per a aquesta Decisió en un sol cop, juntament amb l'ESPR, el registre DPP Implementing Regulation, i totes les altres lleis que porten DPP.</div>
 <a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre les bases de dades</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-file-edit-outline"></i>
-<div class="feature-card__title">Amendator &amp; Anàlisi de posició</div>
+<div class="feature-card__title">Amendator i anàlisi de posicions</div>
 <div class="feature-card__desc">Carregar la Decisió d'Execució de la Comissió (UE) 2026/1736 a l'Amendator per treballar en contra del text oficial EUR-Lex, o fer un seguiment de les posicions dels interessats en el procés de normalització.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'assistent</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'Amendator</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-radar"></i>
-<div class="feature-card__title">Escaneig regulat</div>
-<div class="feature-card__desc">Escaneja BrubruEl corpus legal per a cada llei aprovada rellevant per a un fabricant que construeix un passaport de producte digital, i veure com encaixen les normes harmonitzades al costat de la RSE i el manual de registre.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Executa un escaneig</a>
+<div class="feature-card__title">Escaneig normatiu</div>
+<div class="feature-card__desc">Escaneja BrubruEl corpus legal per a cada llei aprovada rellevant per a un fabricant que construeix un passaport digital de producte, i veure com encaixen les normes harmonitzades al costat de l'ESPR i el manual de registre.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Fes un escaneig</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-magnify"></i>
-<div class="feature-card__title">Cerca al mapa de llocs</div>
-<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al passaport de producte digital, als seus estàndards harmonitzats o a la presumpció de mecanisme de conformitat en tota la plataforma en una única cerca.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Canon</a>
+<div class="feature-card__title">Cerca al mapa del web</div>
+<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al passaport digital de producte, als seus estàndards harmonitzats o a la presumpció de mecanisme de conformitat en tota la plataforma en una única cerca.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Cànon</a>
 </div>
 </div>
 </section>
@@ -1109,9 +1121,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/163170/board-printed-circuit-board-computer-electronics-163170.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Aconsegueix el ple Brubru plataforma</h2>
-<p class="cta-strip__sub">Prova gratuïta de 14 dies. No cal targeta.</p>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+<h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+<p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
+<a aria-label="Comença la prova gratuïta" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </div>
 <div class="container">
 <!-- =====================================================
@@ -1120,13 +1132,13 @@
 <section class="section" id="related">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-book-open-outline"></i></div>
-<h2 class="section__title">Entrades de cànon relacionades</h2>
+<h2 class="section__title">Altres lleis del Cànon</h2>
 </div>
-<p class="section__subtitle">La Decisió sobre normes harmonitzades del DPP és un dels 13 actes de l'arquitectura legal del passaport de producte digital de la UE</p>
+<p class="section__subtitle">La Decisió sobre normes harmonitzades del DPP és un dels 13 actes de l'arquitectura legal del passaport digital de producte la UE</p>
 <div class="related-grid">
 <a class="related-card" href="../digital-product-passport/">
 <i class="mdi mdi-qrcode"></i>
-<div class="related-card__name">Passaport de producte digital</div>
+<div class="related-card__name">Passaport digital de producte</div>
 <div class="related-card__celex">Aquesta decisió és un dels 13 actes del DPP</div>
 </a>
 <a class="related-card" href="../2024-1781_espr/">
@@ -1142,8 +1154,8 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-book-open-outline" style="color: var(--color-blue);"></i> La capa d'estàndards sota l'arquitectura del passaport</div>
-<p>El hub de passaports de productes digitals fa un seguiment de com aquesta Decisió de normes sustenta les pròpies obligacions de passaport de la RSE, juntament amb el manual de registre i totes les lleis sectorials que es connecten a la mateixa arquitectura. La RSE és la llei matriu d'aquesta Decisió, el seu article 41(2) és la presumpció de mecanisme de conformitat que aquesta Decisió activa. Com Brubru analitza altres actes delegats i d'execució relacionats amb el DPP, apareixeran aquí automàticament.</p>
-<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Navega per totes les entrades Canon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
+<p>El hub de passaports digitals de producte fa un seguiment de com aquesta Decisió de normes sustenta les pròpies obligacions de passaport de l'ESPR, juntament amb el manual de registre i totes les lleis sectorials que es connecten a la mateixa arquitectura. L'ESPR és la llei matriu d'aquesta Decisió, el seu article 41(2) és la presumpció de mecanisme de conformitat que aquesta Decisió activa. Com Brubru analitza altres actes delegats i d'execució relacionats amb el DPP, apareixeran aquí automàticament.</p>
+<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Consulta totes les lleis del Cànon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
 </div>
 </section>
 </div><!-- /container -->
@@ -1157,46 +1169,46 @@
 <img alt="Brubru" class="footer__logo-brubru" src="../../assets/brubru_mainlogo.png"/>
 </div>
 <div class="footer__text">
-<p>Brubru és l'assistent d'intel·ligència política de la UE impulsat per la IA <a href="https://beresol.eu">Beresol BV</a>.</p>
-<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la teva prova gratuïta de 14 dies</a>, no cal targeta.</p>
+<p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a>, sense targeta.</p>
 <p style="margin-top:0.4rem;">
 <a href="https://brubru.beresol.eu/main">Xat</a>  | 
           <a href="https://brubru.beresol.eu/amendator">Amendator</a>  | 
-          <a href="https://brubru.beresol.eu/my-eu-bubble">La meva bombolla de la UE</a>  | 
-          <a href="https://brubru.beresol.eu/eulawcomply">Compliment de la llei de la UE</a>
+          <a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a>  | 
+          <a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a>
 </p>
 <p style="margin-top:0.5rem; font-weight:700;">Tota la UE, amb IA.</p>
 </div>
 </div>
 <div class="footer__col">
 <div class="footer__text">
-<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca Canon de la UE</p>
+<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
 <ul class="footer__nav">
-<li><a href="../index.html">Totes les entrades canon</a></li>
-<li><a href="../2024-1781_espr/index.html">RSE - Reglament (UE) 2024/1781</a></li>
+<li><a href="../index.html">Totes les lleis del Cànon</a></li>
+<li><a href="../2024-1781_espr/index.html">ESPR - Reglament (UE) 2024/1781</a></li>
 <li><a href="../2026-1778_dpp_registry/index.html">Reglament d'execució del Registre DPP - Reglament (UE) 2026/1778</a></li>
 <li><a href="index.html">DPP estàndards harmonitzats - Decisió (UE) 2026/1736 (aquesta pàgina)</a></li>
 </ul>
 <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fonts oficials</p>
 <ul class="footer__nav">
 <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026D1736" rel="noopener" target="_blank">Decisió sobre normes harmonitzades del DPP sobre EUR-Lex (CELEX 32026D1736)</a></li>
-<li><a href="https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng" rel="noopener" target="_blank">Llei pare: la ESPR sobre EUR-Lex (CELEX 32024R1781)</a></li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng" rel="noopener" target="_blank">Acte principal: l'ESPR a EUR-Lex (CELEX 32024R1781)</a></li>
 </ul>
 </div>
 </div>
 <div class="footer__col" style="text-align:right;">
 <img alt="Beresol" class="footer__logo-beresol" src="../../assets/beresol-logo.png" style="display:block; margin-left:auto; margin-bottom:0.75rem;"/>
 <div class="footer__text">
-<p style="font-weight:700;">Construït per Beresol BV</p>
+<p style="font-weight:700;">Creat per Beresol BV</p>
 <p>Apeldoorn, Països Baixos</p>
-<p><a href="mailto:hello@beresol.eu">hola@beresol.eu</a></p>
+<p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
 <p style="margin-top:0.5rem; font-size:0.78rem;">Es tracta d'una anàlisi independent i no d'un document oficial de la UE. Tots els fets es remunten a la Decisió (UE) 2026/1736 i a les fonts oficials EUR-Lex.</p>
 </div>
 </div>
 </div>
 <div class="footer__bottom">
 <p>© 2026 Beresol · Brubru. Tots els drets reservats. Textos jur&iacute;dics de la UE &copy; Uni&oacute; Europea, EUR-Lex, reutilitzats segons la Decisi&oacute; 2011/833/UE.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
-<p style="margin-top:0.35rem;">Fotografia d'heroi de Brett Sayles Pexels. Fotografia de fons CTA de Pixabay Pexels.</p>
+<p style="margin-top:0.35rem;">foto de portada de Brett Sayles Pexels. Fotografia de fons CTA de Pixabay Pexels.</p>
 </div>
 </footer>
 <!-- Back to top button -->

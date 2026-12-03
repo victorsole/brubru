@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>El Reglament sobre controls oficials explicat: Reglament (UE) 2017/625 | Brubru</title>
-  <meta name="description" content="Guia completa del Reglament (UE) 2017/625 (el Reglament sobre controls oficials): com la UE va crear un marc únic d'execució per a tota la cadena agroalimentària, que abasta la seguretat alimentària, la sanitat animal, la sanitat vegetal, els OGM, els plaguicides, la producció ecològica i les denominacions protegides, aplicat des del 14 de desembre de 2019.">
-  <meta property="og:title" content="El Reglament sobre controls oficials: Reglament (UE) 2017/625 | Brubru EU Canon">
+  <title>El Reglament de controls oficials explicat: Reglament (UE) 2017/625 | Brubru</title>
+  <meta name="description" content="Guia completa del Reglament (UE) 2017/625: el marc únic de control de la cadena agroalimentària, que abasta la seguretat alimentària, la sanitat animal i vegetal, els OGM, els plaguicides, la producció ecològica i les denominacions protegides.">
+  <meta property="og:title" content="El Reglament de controls oficials explicat: Reglament (UE) 2017/625">
   <meta property="og:locale" content="ca_ES">
-  <meta property="og:description" content="Del camp a la taula, sota un sol reglament: el reglament de la UE de 2017 que va consolidar els controls oficials en matèria de seguretat alimentària, sanitat animal, sanitat vegetal, OGM, plaguicides, producció ecològica i sistemes de qualitat en un marc únic d'execució aplicat des del 14 de desembre de 2019.">
+  <meta property="og:description" content="Guia completa del Reglament (UE) 2017/625: el marc únic de control de la cadena agroalimentària, que abasta la seguretat alimentària, la sanitat animal i vegetal, els OGM, els plaguicides, la producció ecològica i les denominacions protegides.">
   <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2017-625_official_controls/ca.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/8533045/pexels-photo-8533045.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Reglament sobre controls oficials (Reg 2017/625) | Brubru EU Canon">
-  <meta name="twitter:description" content="El Reglament (UE) 2017/625 sobre controls oficials: 167 articles per a l'execució de tota la cadena agroalimentària. Controls basats en el risc, punts de control fronterer, CHED, IMSOC, taxes obligatòries, laboratoris de referència de la UE, MANCP. Aplicat el 14 de desembre de 2019.">
+  <meta name="twitter:title" content="El Reglament de controls oficials explicat: Reglament (UE) 2017/625">
+  <meta name="twitter:description" content="Guia completa del Reglament (UE) 2017/625: el marc únic de control de la cadena agroalimentària, que abasta la seguretat alimentària, la sanitat animal i vegetal, els OGM, els plaguicides, la producció ecològica i les denominacions protegides.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8533045/pexels-photo-8533045.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/ca.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -680,7 +680,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head><body>
 
@@ -689,29 +704,27 @@
   <a href="https://brubru.beresol.eu" aria-label="Inici de Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Intel·ligència de política de la UE</div>
+    <div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html" selected>Catala</option>
+    <option value="ca.html" selected>Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta">Proveu Brubru gratuïtament</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratis</a>
 </header>
 
 <div class="container">
 
 <!-- Hero --><section class="hero">
   <div class="hero__tag">
-    <a href="../index.html">EU Canon</a> / Salut Animal i MSF
+    <a href="../index.html">Cànon de la UE</a> / Salut Animal i MSF
   </div>
-  <h1 class="hero__title">El <span>Reglament sobre controls oficials</span></h1>
-  <p class="hero__subtitle">
-    El Reglament (UE) 2017/625 va crear el marc únic d'execució de la UE per a tota la cadena agroalimentària, substituint un conjunt dispers d'instruments anteriors per un únic bloc de normes sobre la manera com les autoritats competents realitzen els controls oficials, de la granja a la taula, aplicat des del 14 de desembre de 2019.
-  </p>
+  <h1 class="hero__title">El <span>Reglament de controls oficials</span></h1>
+  <p class="hero__subtitle">El Reglament (UE) 2017/625 va crear el marc únic de control de la UE per a tota la cadena agroalimentària. Va substituir un conjunt dispers d'instruments per un sol bloc de normes sobre com les autoritats competents fan els controls oficials, de la granja a la taula. S'aplica des del 14 de desembre del 2019.</p>
   <div class="hero__meta">
     <span><i class="mdi mdi-calendar"></i> Adoptat el 15 de març de 2017</span>
     <span><i class="mdi mdi-book-open-outline"></i> DO L 95, 7.4.2017</span>
@@ -775,8 +788,8 @@
     <a href="#glossary" class="toc__link"><i class="mdi mdi-alphabetical"></i> Glossari</a>
     <a href="#timeline-section" class="toc__link"><i class="mdi mdi-timeline-outline"></i> Cronologia</a>
     <a href="#sources" class="toc__link"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-    <a href="#related" class="toc__link"><i class="mdi mdi-link"></i> Entrades relacionades del canon</a>
-    <a href="#brubru" class="toc__link"><i class="mdi mdi-robot-outline"></i> Exploreu amb Brubru</a>
+    <a href="#related" class="toc__link"><i class="mdi mdi-link"></i> Altres lleis del Cànon</a>
+    <a href="#brubru" class="toc__link"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
   </div>
 </nav>
 
@@ -797,7 +810,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-green);"></i> Bases jurídiques: tres pilars de l'habilitació del TFUE</div>
-    <p>El RCO es fonamenta en <strong>tres bases jurídiques del TFUE</strong>, en paral·lel amb la Llei de sanitat animal complementària (Reg. 2016/429):</p>
+    <p>El RCO es fonamenta en <strong>tres bases jurídiques del TFUE</strong>, en paral·lel amb la Llei de sanitat animal complementària (Reglament 2016/429):</p>
     <ul>
       <li><strong>Article 43(2) TFUE</strong> (política agrícola comuna): la base principal per a les normes que regulen la cadena de producció agroalimentària</li>
       <li><strong>Article 114 TFUE</strong> (aproximació del mercat interior): justifica l'execució harmonitzada per evitar distorsions entre estats membres</li>
@@ -848,7 +861,7 @@
       <div class="scope-card__letter" style="background: var(--color-red);">d</div>
       <div class="scope-card__content">
         <div class="scope-card__title">Sanitat animal</div>
-        <div class="scope-card__desc">Requisits en matèria de sanitat animal, incloses les malalties animals transmissibles i el marc de la Llei de sanitat animal (Reg 2016/429).</div>
+        <div class="scope-card__desc">Requisits en matèria de sanitat animal, incloses les malalties animals transmissibles i el marc de la legislació sobre sanitat animal (Reglament 2016/429).</div>
       </div>
     </div>
     <div class="scope-card">
@@ -949,7 +962,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-account-tie-outline" style="color: var(--color-purple);"></i> Cooperació dels operadors i transparència (Article 15)</div>
-    <p>Els operadors han de cooperar amb les autoritats competents: facilitant l'accés a les instal.lacions, l'equipament, els animals i els registres, i proporcionant qualsevol informació sol.licitada. Els Estats membres poden publicar els resultats dels controls oficials, mantenir sistemes de valoració dels operadors i permetre que els consumidors i tercers consultin els resultats de les inspeccions. Aquest requisit de transparència està concebut per crear incentius de mercat per al compliment.</p>
+    <p>Els operadors han de cooperar amb les autoritats competents: facilitant l'accés a les instal·lacions, l'equipament, els animals i els registres, i proporcionant qualsevol informació sol·licitada. Els Estats membres poden publicar els resultats dels controls oficials, mantenir sistemes de valoració dels operadors i permetre que els consumidors i tercers consultin els resultats de les inspeccions. Aquest requisit de transparència està concebut per crear incentius de mercat per al compliment.</p>
   </div>
 
   <div class="card">
@@ -1302,7 +1315,7 @@
       <ul>
         <li><a href="https://food.ec.europa.eu/horizontal-topics/official-controls_en" target="_blank" rel="noopener" style="color: var(--color-blue);">DG SANTE: Controls oficials</a></li>
         <li><a href="https://food.ec.europa.eu/animals/animal-health_en" target="_blank" rel="noopener" style="color: var(--color-blue);">DG SANTE: Sanitat animal</a></li>
-        <li><a href="https://www.efsa.europa.eu" target="_blank" rel="noopener" style="color: var(--color-blue);">EFSA: Autoritat Europea de Seguretat Alimentaria</a></li>
+        <li><a href="https://www.efsa.europa.eu" target="_blank" rel="noopener" style="color: var(--color-blue);">EFSA: Autoritat Europea de Seguretat Alimentària</a></li>
       </ul>
     </div>
   </div>
@@ -1315,14 +1328,14 @@
      ========================================================= --><section class="section" id="related">
   <div class="section__header">
     <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-link"></i></div>
-    <h2 class="section__title">Entrades del cànon relacionades</h2>
+    <h2 class="section__title">Altres lleis del Cànon</h2>
   </div>
-  <p class="section__subtitle">La família <code>eu_animal_health_sps</code> al Cànon UE de Brubru</p>
+  <p class="section__subtitle">La família <code>eu_animal_health_sps</code> al Cànon de la UE de Brubru</p>
 
   <div class="canon-related">
     <div class="canon-related__label">família eu_animal_health_sps</div>
     <div class="canon-related__title">
-      <a href="../2016-429_animal_health_law/index.html">Reglament (UE) 2016/429: la Llei de Sanitat Animal</a>
+      <a href="../2016-429_animal_health_law/index.html">Reglament (UE) 2016/429: la legislació sobre sanitat animal</a>
     </div>
     <div class="canon-related__desc">El marc substantiu de la UE sobre malalties animals transmissibles: categorització de malalties (de la A a la E), obligacions de bioseguretat dels operadors, vigilància, programes d'eradicació, traçabilitat mitjançant TRACES, moviments dins de la Unió i condicions d'entrada de tercers països. El Reglament de Controls Oficials és el marc a través del qual els estats membres l'apliquen. La comprensió conjunta dels dos instruments ofereix una visió completa de com la UE controla les malalties animals des de la porta de l'explotació fins a la frontera.</div>
   </div>
@@ -1347,39 +1360,39 @@
   <div class="features-grid">
     <div class="feature-card">
       <i class="mdi mdi-chat-outline"></i>
-      <div class="feature-card__title">Brubru Chat</div>
+      <div class="feature-card__title">Xat de Brubru</div>
       <div class="feature-card__desc">Formuleu qualsevol pregunta sobre els procediments de controls oficials, els requisits dels BCP, la documentació CHED, la integració a l'IMSOC, les estructures de taxes, les obligacions del MANCP, les disposicions per als denunciants o la relació entre el Reglament de controls oficials i la Llei de sanitat animal. Les respostes es fonamenten en fonts oficials d'EUR-Lex.</div>
-      <a href="https://brubru.beresol.eu/main" class="feature-card__btn">Obrir el xat</a>
+      <a href="https://brubru.beresol.eu/main" class="feature-card__btn">Obre el xat</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-file-edit-outline"></i>
       <div class="feature-card__title">Amendator</div>
       <div class="feature-card__desc">Carregueu el Reglament de controls oficials a l'Amendator i redacteu directament el text de les esmenes sobre el text oficial d'EUR-Lex. Resulta útil per als operadors d'empreses alimentàries, els juristes del sector agroalimentari i els professionals de política que treballen en consultes sobre actes delegats i actes d'execució.</div>
-      <a href="https://brubru.beresol.eu/amendator" class="feature-card__btn">Obrir l'Amendator</a>
+      <a href="https://brubru.beresol.eu/amendator" class="feature-card__btn">Obre l'Amendator</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-view-dashboard-outline"></i>
       <div class="feature-card__title">My EU Bubble</div>
       <div class="feature-card__desc">Feu el seguiment dels procediments legislatius relacionats amb els actes delegats sobre controls oficials, els informes d'auditoria de la Comissió, les designacions de BCP i els desenvolupaments de l'IMSOC. Superviseu en temps real els debats del Parlament Europeu sobre el frau alimentari i l'aplicació de la normativa agroalimentària.</div>
-      <a href="https://brubru.beresol.eu/my-eu-bubble" class="feature-card__btn">Obrir My EU Bubble</a>
+      <a href="https://brubru.beresol.eu/my-eu-bubble" class="feature-card__btn">Obre My EU Bubble</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-clipboard-check-outline"></i>
       <div class="feature-card__title">EU Law Comply</div>
       <div class="feature-card__desc">Realitzeu una anàlisi de les llacunes de conformitat de la vostra organització respecte de les obligacions del Reglament de controls oficials: cooperació amb les autoritats competents, conservació de registres, requisits dels laboratoris oficials, prenotificació CHED, obligacions de pagament de taxes i mecanismes d'informació per als denunciants.</div>
-      <a href="https://brubru.beresol.eu/eulawcomply" class="feature-card__btn">Obrir EU Law Comply</a>
+      <a href="https://brubru.beresol.eu/eulawcomply" class="feature-card__btn">Obre EU Law Comply</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-hammer-wrench"></i>
       <div class="feature-card__title">Tenderator</div>
       <div class="feature-card__desc">Trobeu oportunitats de contractació pública de la UE i dels estats membres relacionades amb l'acreditació de laboratoris oficials, la integració a l'IMSOC, les infraestructures de BCP, els serveis d'anàlisi en matèria de seguretat alimentària i els projectes de tecnologia d'inspecció agroalimentària a tota la Unió.</div>
-      <a href="https://brubru.beresol.eu/tenderator" class="feature-card__btn">Obrir el Tenderator</a>
+      <a href="https://brubru.beresol.eu/tenderator" class="feature-card__btn">Obre el Tenderator</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-api"></i>
-      <div class="feature-card__title">Brubru API</div>
+      <div class="feature-card__title">API de Brubru</div>
       <div class="feature-card__desc">Accés programàtic a dades sobre legislació de la UE, seguiment de procediments i esdeveniments del calendari institucional. Construïu els vostres propis fluxos de treball de seguiment de la conformitat agroalimentària i d'actualitzacions en matèria d'aplicació sobre l'API REST v1 de Brubru.</div>
-      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Consultar la documentació de l'API</a>
+      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Consulta la documentació de l'API</a>
     </div>
   </div>
 </section>
@@ -1387,9 +1400,9 @@
 </div><!-- /container -->
 
 <!-- CTA Strip --><div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/2231744/pexels-photo-2231744.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Obteniu la plataforma Brubru completa</h2>
-  <p class="cta-strip__sub">Prova gratuïta de 14 dies. No cal targeta.</p>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Inicieu la prova gratuïta</a>
+  <h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+  <p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Comença la prova gratuïta</a>
 </div>
 
 <!-- Footer --><footer class="footer" id="footer">
@@ -1399,8 +1412,8 @@
         <img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="footer__logo-brubru">
       </div>
       <div class="footer__text">
-        <p>Brubru és l'assistent d'intel·ligència de política de la UE basat en IA de <a href="https://beresol.eu">Beresol BV</a>.</p>
-        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comenceu la vostra prova gratuïta de 14 dies</a> - sense targeta de crèdit.</p>
+        <p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a> : sense targeta.</p>
         <p style="margin-top:0.4rem;">
           <a href="https://brubru.beresol.eu/main">Xat</a> &nbsp;|&nbsp;
           <a href="https://brubru.beresol.eu/amendator">Amendator</a> &nbsp;|&nbsp;
@@ -1411,16 +1424,16 @@
     </div>
     <div class="footer__col">
       <div class="footer__text">
-        <p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Canon de la UE</p>
+        <p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
         <ul class="footer__nav">
-          <li><a href="../index.html">Totes les entrades del canon</a></li>
-          <li><a href="../2016-429_animal_health_law/index.html">Llei de salut animal - Reg 2016/429</a></li>
-          <li><a href="../2013-575_crr/index.html">CRR - Reglament de requisits de capital</a></li>
-          <li><a href="index.html">Reglament de controls oficials - Reg 2017/625 (aquesta pàgina)</a></li>
+          <li><a href="../index.html">Totes les lleis del Cànon</a></li>
+          <li><a href="../2016-429_animal_health_law/index.html">Llei de salut animal - Reglament 2016/429</a></li>
+          <li><a href="../2013-575_crr/index.html">CRR, Reglament de requisits de capital</a></li>
+          <li><a href="index.html">Reglament de controls oficials - Reglament 2017/625 (aquesta pàgina)</a></li>
         </ul>
         <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fonts oficials</p>
         <ul class="footer__nav">
-          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32017R0625" target="_blank" rel="noopener">Reg 2017/625 a EUR-Lex</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32017R0625" target="_blank" rel="noopener">Reglament 2017/625 a EUR-Lex</a></li>
           <li><a href="https://food.ec.europa.eu/horizontal-topics/official-controls_en" target="_blank" rel="noopener">Controls oficials de la DG SANTE</a></li>
           <li><a href="https://www.efsa.europa.eu" target="_blank" rel="noopener">Lloc web oficial de l'EFSA</a></li>
         </ul>
@@ -1429,7 +1442,7 @@
     <div class="footer__col" style="text-align:right;">
       <img src="../../assets/beresol-logo.png" alt="Beresol" class="footer__logo-beresol" style="display:block; margin-left:auto; margin-bottom:0.75rem;">
       <div class="footer__text">
-        <p style="font-weight:700;">Desenvolupat per Beresol BV</p>
+        <p style="font-weight:700;">Creat per Beresol BV</p>
         <p>Apeldoorn, Països Baixos</p>
         <p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
         <p style="margin-top:0.5rem; font-size:0.78rem;">Aquesta és una anàlisi independent i no constitueix un document oficial de la UE. Tots els fets es fonamenten en el Reglament (UE) 2017/625 i en les fonts oficials d'EUR-Lex.</p>

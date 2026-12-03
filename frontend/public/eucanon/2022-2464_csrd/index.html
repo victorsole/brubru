@@ -700,7 +700,22 @@
       .hero-image img { height: 220px; }
       .transp-map { height: 420px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -1004,7 +1019,7 @@
   <p class="section__subtitle">Four waves, and two of them postponed two years by the Omnibus stop-the-clock</p>
 
   <div class="card">
-    <table class="comp-table" aria-label="CSRD application waves">
+    <div class="canon-table-scroll"><table class="comp-table" aria-label="CSRD application waves">
       <thead>
         <tr>
           <th>Wave</th>
@@ -1044,7 +1059,7 @@
           <td><span class="pill pill--green">Unchanged</span></td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box info-box--amber">
@@ -1065,7 +1080,7 @@
   <p class="section__subtitle">What changed when the Corporate Sustainability Reporting Directive replaced the Non-Financial Reporting Directive</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Feature</th>
@@ -1105,7 +1120,7 @@
           <td class="col-old">No explicit value-chain reporting requirement</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 

@@ -9,21 +9,21 @@
 <meta content="El Reglamento de Ejecución del Registro DPP (2026) explicado | Brubru" property="og:title"/>
 <meta content="es_ES" property="og:locale"/>
 <meta content="El Reglamento de Ejecución (UE) 2026/1778 de la Comisión establece cómo funciona realmente el registro único de pasaporte digital de producto de la UE: 25 artículos, sin capítulos, sin anexos, verificación de identidad para cada usuario, dos vías de registro, y un identificador único de registro que se establece expresamente que no es prueba de conformidad." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/es.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Reglamento de Ejecución del Registro DPP 2026 explicado | Brubru EU Canon" name="twitter:title"/>
 <meta content="25 artículos. Sin capítulos. Sin anexos. El libro de normas de la Comisión para el registro compartido de pasaporte digital de producto de la UE, explicado en su totalidad." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/es.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Inteligencia de políticas de la UE</div>
+<div class="header__subtitle">Inteligencia política de la UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html" selected>Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html" selected>Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Iniciar prueba gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -1027,7 +1042,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> Un sistema de registro de actividad categorizado y escalonado (Art 14)</div>
-<p>La Comisión gestiona un sistema de registro de actividad obligatorio que cubre cuatro categorías de acciones del registro: entradas de acceso y autenticación; modificaciones de datos por parte de todos los usuarios del registro; acciones administrativas, incluida la creación, modificación y eliminación de cuentas, y cambios de configuración; y registros de intercambio de datos. Los periodos de conservación están escalonados según el riesgo: seis meses para los registros de acceso y autenticación, cinco años para los registros de acciones administrativas e intercambio de datos, y durante toda la duración del registro para los registros de modificaciones de datos. Los registros deben ponerse a disposición de las autoridades nacionales competentes y las autoridades aduaneras ante sospechas de incidentes, auditorías y comprobaciones de seguridad aleatorias, y la Comisión debe garantizar como mínimo la inalterabilidad y la confidencialidad de los registros.</p>
+<p>La Comisión gestiona un sistema de registro de actividad obligatorio que cubre cuatro categorías de acciones del registro: entradas de acceso y autenticación; modificaciones de datos por parte de todos los usuarios del registro; acciones administrativas, incluida la creación, modificación y eliminación de cuentas, y cambios de configuración; y registros de intercambio de datos. Los períodos de conservación están escalonados según el riesgo: seis meses para los registros de acceso y autenticación, cinco años para los registros de acciones administrativas e intercambio de datos, y durante toda la duración del registro para los registros de modificaciones de datos. Los registros deben ponerse a disposición de las autoridades nacionales competentes y las autoridades aduaneras ante sospechas de incidentes, auditorías y comprobaciones de seguridad aleatorias, y la Comisión debe garantizar como mínimo la inalterabilidad y la confidencialidad de los registros.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-timer-sand" style="color: var(--color-green);"></i> Disponibilidad y mantenimiento (Art 15)</div>
@@ -1074,7 +1089,7 @@
 </div>
 <p class="section__subtitle">Tres fechas importantes para este acto, que nunca deben confundirse</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Fecha</th><th>Qué marca</th></tr>
 </thead>
@@ -1083,7 +1098,7 @@
 <tr><td class="col-label">20 de julio de 2026</td><td>La fecha en que el registro se puso en marcha en la práctica, cumpliendo ese plazo del ESPR</td></tr>
 <tr><td class="col-label">6 de agosto de 2026</td><td>La fecha en que este Reglamento de Ejecución, 2026/1778, entró formalmente en vigor en virtud del Artículo 24, el vigésimo día tras su publicación en el DO el 17 de julio de 2026</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--purple info-box" style="background: linear-gradient(135deg, rgba(155,81,224,0.08) 0%, rgba(6,147,227,0.05) 100%); border-color: rgba(155,81,224,0.25);">
 <h3><i class="mdi mdi-lightbulb-on-outline" style="color: var(--color-purple);"></i> El efecto práctico</h3>
@@ -1127,7 +1142,7 @@
 </div>
 <p class="section__subtitle">Un punto de partida fragmentado frente al registro único y compartido que ahora rige el Reglamento (UE) 2026/1778</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Característica</th>
@@ -1177,7 +1192,7 @@
 <td class="col-crma">Sistema de registro de actividad categorizado con conservación escalonada, de 6 meses a la duración del registro (Art 14)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Una columna vertebral compartida, no un silo sectorial más</h3>
@@ -1395,9 +1410,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/12935051/pexels-photo-12935051.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Consigue toda la plataforma Brubru</h2>
-<p class="cta-strip__sub">Prueba gratuita de 14 días. Sin necesidad de tarjeta.</p>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
+<h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
+<p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
+<a aria-label="Iniciar prueba gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </div>
 <div class="container">
 <!-- =====================================================

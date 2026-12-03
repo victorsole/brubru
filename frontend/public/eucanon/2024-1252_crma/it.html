@@ -9,21 +9,21 @@
 <meta content="La legge sulle materie prime critiche (CRMA) spiegata | Brubru" property="og:title"/>
 <meta content="it_IT" property="og:locale"/>
 <meta content="Il regolamento (UE) 2024/1252 è la legge quadro dell'UE per assicurare le materie prime che sostengono la transizione verde, la transizione digitale e la difesa: due liste, quattro obiettivi di riferimento 2030, progetti strategici accelerati, monitoraggio del rischio di approvvigionamento e nuovi doveri di circolarità per i magneti permanenti." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2024-1252_crma/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2024-1252_crma/it.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/2566850/pexels-photo-2566850.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="CRMA spiegata | Canon UE di Brubru" name="twitter:title"/>
 <meta content="Due liste. Quattro obiettivi di riferimento 2030. Miniere accelerate. Un cruscotto di rischio di approvvigionamento. Etichettatura dei magneti permanenti. Regolamento (UE) 2024/1252, completamente spiegato." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/2566850/pexels-photo-2566850.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/it.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligence politica UE</div>
+<div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html" selected>Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Avvia la tua prova gratuita di Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Avvia la prova gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html" selected>Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Inizia la prova gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -725,7 +740,7 @@
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32024R1252 · GU L, 2024/1252, 3.5.2024</span>
 <span><i class="mdi mdi-calendar"></i> Entrata in vigore 23 maggio 2024</span>
 <span><i class="mdi mdi-calendar-check"></i> Gli articoli sulla omologazione si applicano a partire dal 24 maggio 2028</span>
-<span><i class="mdi mdi-gavel"></i> Art 114 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 114 TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -1004,7 +1019,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-handshake-outline" style="color: var(--color-green);"></i> Acquisto congiunto (art. 25)</div>
-<p>La Commissione deve istituire e gestire un sistema di aggregazione della domanda, modellato sul precedente dell'acquisto congiunto di gas, che consenta alle imprese interessate dell'Unione di raggruppare la domanda di materie prime strategiche e cercare offerte corrispondenti dai fornitori. Prima di lanciare il sistema per un determinato materiale, la Commissione deve valutare il probabile impatto di mercato dopo aver consultato il consiglio. Le imprese partecipanti possono negoziare congiuntamente prezzi e condizioni, soggetto alla legge sulla concorrenza dell'Unione; le entità mirate dalle misure restrittive dell'articolo 215 TFEU sono escluse.</p>
+<p>La Commissione deve istituire e gestire un sistema di aggregazione della domanda, modellato sul precedente dell'acquisto congiunto di gas, che consenta alle imprese interessate dell'Unione di raggruppare la domanda di materie prime strategiche e cercare offerte corrispondenti dai fornitori. Prima di lanciare il sistema per un determinato materiale, la Commissione deve valutare il probabile impatto di mercato dopo aver consultato il consiglio. Le imprese partecipanti possono negoziare congiuntamente prezzi e condizioni, soggetto alla legge sulla concorrenza dell'Unione; le entità mirate dalle misure restrittive dell'articolo 215 TFUE sono escluse.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1061,7 +1076,7 @@
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-file-cog-outline"></i></div>
 <h2 class="section__title">Capitolo VII: poteri delegati e procedura del comitato (artt. 38-39)</h2>
 </div>
-<p class="section__subtitle">Una delega di otto anni, tacitamente rinnovabile, esercitata secondo l'articolo 290 TFEU</p>
+<p class="section__subtitle">Una delega di otto anni, tacitamente rinnovabile, esercitata secondo l'articolo 290 TFUE</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-timer-sand" style="color: var(--color-blue);"></i> Otto anni, tacitamente rinnovabili</div>
 <p>Il potere di adottare atti delegati secondo gli articoli 3(2), 4(2), 5(3), 6(2), 28(12), 29(2)-(3), 31(1) e (8), e 34(1) è conferito alla Commissione per <strong>8 anni a partire dal 24 giugno 2024</strong>, tacitamente rinnovabili a meno che il Parlamento o il Consiglio si oppongano almeno tre mesi prima della scadenza, entrambe le istituzioni possono revocare in qualsiasi momento, ed entrambe possono opporsi entro due mesi, prorogabili di altri due, dalla notifica di un singolo atto delegato (art. 38). Gli atti di comitato di attuazione, i modelli di domanda a una sola applicazione, i criteri di riconoscimento dello schema di certificazione, i formati di relazione, il formato di etichettatura dei magneti permanenti, passano attraverso la procedura consultiva o di esame a seconda dell'articolo di abilitazione, secondo l'articolo 39 e il regolamento (UE) n. 182/2011.</p>
@@ -1144,7 +1159,7 @@
 </div>
 <p class="section__subtitle">Il regolamento (UE) 2024/1252 rispetto al documento politico non vincolante da cui è cresciuto</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Caratteristica</th>
@@ -1184,7 +1199,7 @@
 <td class="col-old">Nessun meccanismo di applicazione, una tabella di marcia politica piuttosto che uno strumento legale</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Stessa diagnosi strategica, una risposta legalmente vincolante</h3>
@@ -1436,9 +1451,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/32507739/pexels-photo-32507739.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Ottieni la piattaforma Brubru completa</h2>
-<p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta necessaria.</p>
-<a aria-label="Avvia la tua prova gratuita di Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Avvia la prova gratuita</a>
+<h2 class="cta-strip__title">Accedi alla piattaforma Brubru completa</h2>
+<p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta richiesta.</p>
+<a aria-label="Inizia la prova gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </div>
 <div class="container">
 <!-- =====================================================

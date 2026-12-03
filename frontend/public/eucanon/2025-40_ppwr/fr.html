@@ -686,7 +686,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -704,13 +719,13 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Sélecteur de langue">
     <option value="./index.html">English</option>
-    <option value="./es.html">Espanol</option>
-    <option value="./fr.html" selected>Francais</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html" selected>Français</option>
     <option value="./it.html">Italiano</option>
     <option value="./nl.html">Nederlands</option>
-    <option value="./ca.html">Catala</option>
+    <option value="./ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta" aria-label="Commencez votre essai gratuit Brubru">Essai gratuit</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta" aria-label="Commencer l&#x27;essai gratuit">Commencer l'essai gratuit</a>
 </header>
 
 <div class="container">
@@ -1292,7 +1307,7 @@
   <p class="section__subtitle">Là où le PPWR fixe un chiffre précis, et là où il ne le fait pas</p>
 
   <div class="card">
-    <table class="comp-table" aria-label="Objectifs de réemploi par secteur">
+    <div class="canon-table-scroll"><table class="comp-table" aria-label="Objectifs de réemploi par secteur">
       <thead>
         <tr>
           <th>Secteur</th>
@@ -1339,7 +1354,7 @@
           <td>Vin, produits vitivinicoles aromatisés, spiritueux et lait/produits laitiers exemptés ; les distributeurs finaux de moins de 100 m² de surface de vente peuvent être exemptés (art. 29, paragraphes 6-7)</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1354,7 +1369,7 @@
   <p class="section__subtitle">Le règlement (UE) 2025/40 face à la directive 94/62/CE qu'il abroge</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Caractéristique</th>
@@ -1384,7 +1399,7 @@
           <td class="col-old">L'application variait selon la transposition de chaque État membre, sans module d'évaluation de conformité à l'échelle de l'UE ni exigence de déclaration de conformité unique</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box--green info-box">
@@ -1665,9 +1680,9 @@
      CTA STRIP (Pexels background - different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/18799752/pexels-photo-18799752.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Accédez à toute la plateforme Brubru</h2>
-  <p class="cta-strip__sub">Essai gratuit de 14 jours. Aucune carte requise.</p>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn" aria-label="Commencez votre essai gratuit Brubru">Essai gratuit</a>
+  <h2 class="cta-strip__title">Accédez à la plateforme Brubru complète</h2>
+  <p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn" aria-label="Commencer l&#x27;essai gratuit">Commencer l'essai gratuit</a>
 </div>
 
 <div class="container">

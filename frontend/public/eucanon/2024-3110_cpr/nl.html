@@ -9,21 +9,21 @@
 <meta content="De Verordening Bouwproducten (CPR 2024) uitgelegd | Brubru" property="og:title"/>
 <meta content="nl_NL" property="og:locale"/>
 <meta content="Verordening (EU) 2024/3110 herschrijft het regelboek van de EU voor de interne markt in bouwproducten: 96 artikelen, 15 hoofdstukken, een hergeïntroduceerde reeks bindende productvoorschriften, een gefaseerde milieuprestatielaag, en een speciaal digitaal bouwproductenpaspoort onder Hoofdstuk X." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2024-3110_cpr/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2024-3110_cpr/nl.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/33628380/pexels-photo-33628380.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="CPR 2024 uitgelegd | Brubru EU Canon" name="twitter:title"/>
 <meta content="96 artikelen. 15 hoofdstukken. Een hergeïntroduceerde reeks productvoorschriften. Een gefaseerde milieulaag. Een digitaal bouwproductenpaspoort. Verordening (EU) 2024/3110, volledig uitgelegd." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/33628380/pexels-photo-33628380.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/nl.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">EU-beleidsinteligentie</div>
+<div class="header__subtitle">EU-beleidsintelligentie</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html" selected>Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Start uw gratis Brubru-proefversie" class="header__cta" href="https://brubru.beresol.eu/signup">Gratis proefversie starten</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html" selected>Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Gratis proefperiode starten" class="header__cta" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -722,10 +737,10 @@
     Verordening (EU) 2024/3110 is de herziene regelgeving van de EU voor de interne markt in bouwproducten: deuren, isolatie, cement, constructiestaal, bekleding en duizenden andere producten die permanent zijn ingebouwd in gebouwen en werken van utiliteitsbouw. Het vervangt de Verordening Bouwproducten van 2011, voert bindende productvoorschriften in die sinds 1989 niet meer van toepassing waren, zet een nieuwe milieuprestatielaag fase voor fase in, en creëert een speciaal digitaal bouwproductenpaspoort onder Hoofdstuk X.
   </p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32024R3110 · OJ L, 2024/3110, 18.12.2024</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32024R3110 · PB L, 2024/3110, 18.12.2024</span>
 <span><i class="mdi mdi-calendar"></i> Inwerkingtreding 7 januari 2025</span>
 <span><i class="mdi mdi-calendar-check"></i> Algemene toepassing 8 januari 2026</span>
-<span><i class="mdi mdi-gavel"></i> Art 114 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 114 VWEU</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -806,7 +821,7 @@
 <div class="card">
 <div class="card__title"><i class="mdi mdi-leaf-circle-outline" style="color: var(--color-green);"></i> De Verordening 2011 vervangen</div>
 <p>De Verordening trekt in en vervangt Verordening (EU) nr. 305/2011, op zijn beurt de opvolger van de Richtlijn Bouwproducten van 1989, na een evaluatie door de Commissie in 2019 die aantoonde dat de oude Verordening Bouwproducten ondermaats presteerde op het gebied van normaliseeringssnelheid, consistent markttoezicht en juridische duidelijkheid (considerans 3). De Commissie stelde COM(2022) 144 voor op 30 maart 2022, OEIL 2022/0094(COD), onderdeel van hetzelfde duurzame productenpakket als de Verordening Ecodesign voor Duurzame Producten (ESPR). Het Europees Parlement nam zijn standpunt aan op 10 april 2024, de Raad nam haar besluit op 5 november 2024, en de Verordening werd ondertekend te Straatsburg op 27 november 2024.</p>
-<p style="margin-top:0.5rem;">Deze werd op 18 december 2024 in het Publicatieblad gepubliceerd als OJ L, 2024/3110 (77 pagina's) en is op 7 januari 2025 in werking getreden, twintig dagen na publicatie, maar alleen voor een voorgeprogrammeerde set bepalingen. De resterende verplichtingen, inclusief de kernverplichtingen van Hoofdstuk I-III voor marktdeelnemers, zijn van toepassing vanaf 8 januari 2026, en worden per productfamilie ingesteld naarmate elke geharmoniseerde technische specificatie verplicht wordt.</p>
+<p style="margin-top:0.5rem;">Deze werd op 18 december 2024 in het Publicatieblad gepubliceerd als PB L, 2024/3110 (77 pagina's) en is op 7 januari 2025 in werking getreden, twintig dagen na publicatie, maar alleen voor een voorgeprogrammeerde set bepalingen. De resterende verplichtingen, inclusief de kernverplichtingen van Hoofdstuk I-III voor marktdeelnemers, zijn van toepassing vanaf 8 januari 2026, en worden per productfamilie ingesteld naarmate elke geharmoniseerde technische specificatie verplicht wordt.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> Aanvullend op de Verordening Ecodesign voor Duurzame Producten</h3>
@@ -916,7 +931,7 @@
 </div>
 <p class="section__subtitle">96 artikelen over 15 hoofdstukken</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Hoofdstuk</th><th>Titel</th><th>Artikelen</th></tr>
 </thead>
@@ -937,7 +952,7 @@
 <tr><td class="col-label">XIV</td><td>Noodprocedures</td><td>85-88</td></tr>
 <tr><td class="col-label">XV</td><td>Slotbepalingen</td><td>89-96</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <!-- =====================================================
@@ -1159,7 +1174,7 @@
 </div>
 <p class="section__subtitle">Verordening (EU) 2024/3110 versus Verordening (EU) nr. 305/2011, de Verordening die zij intrekt</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Eigenschap</th>
@@ -1209,7 +1224,7 @@
 <td class="col-old">Trok de Richtlijn van 1989 rechtstreeks in bij inwerkingtreding</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Dezelfde architectuur, een zwaarder regelboek</h3>
@@ -1360,7 +1375,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">18 december 2024</div>
-<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R3110" rel="noopener" target="_blank"><strong>Gepubliceerd in OJ L, 2024/3110</strong></a> als Verordening (EU) 2024/3110.</div>
+<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R3110" rel="noopener" target="_blank"><strong>Gepubliceerd in PB L, 2024/3110</strong></a> als Verordening (EU) 2024/3110.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">7 januari 2025</div>
@@ -1393,7 +1408,7 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: wet Verordening Bouwproducten</div>
 <p>Volledige tekst van Verordening (EU) 2024/3110 van 27 november 2024 (15 hoofdstukken, 96 artikelen, Bijlagen I tot XI):</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R3110" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R3110</a></p>
-<p style="margin-top:0.5rem;">CELEX-nummer: <strong>32024R3110</strong> | OJ-referentie: OJ L, 2024/3110, 18.12.2024</p>
+<p style="margin-top:0.5rem;">CELEX-nummer: <strong>32024R3110</strong> | OJ-referentie: PB L, 2024/3110, 18.12.2024</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL: wetgevingsprocedure-bestand</div>
@@ -1461,9 +1476,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/36003986/pexels-photo-36003986.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Krijg het volledige Brubru-platform</h2>
-<p class="cta-strip__sub">Gratis 14-daagse proefversie. Geen kaart nodig.</p>
-<a aria-label="Start uw gratis Brubru-proefversie" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Gratis proefversie starten</a>
+<h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
+<p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
+<a aria-label="Gratis proefperiode starten" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </div>
 <div class="container">
 <!-- =====================================================

@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="DMA explained: gatekeepers, 45M end-user threshold, Article 5/6/7 obligations, 10% fine cap, messaging interoperability. First obligations applied March 2024.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-1925_dma/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -521,7 +521,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -535,11 +550,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -768,7 +783,7 @@
   <div class="card">
     <div class="card__title"><i class="mdi mdi-chart-bar" style="color: var(--color-blue);"></i> The quantitative presumption (Article 3(2))</div>
     <p>An undertaking is <strong>presumed</strong> to satisfy the three qualitative criteria if it crosses all of the following thresholds in the relevant period:</p>
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr><th>Criterion</th><th>Threshold</th><th>Period</th></tr>
       </thead>
@@ -799,7 +814,7 @@
           <td>Current</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
     <p>The presumption is <strong>rebuttable</strong>. An undertaking that meets all quantitative thresholds may submit substantiated arguments demonstrating that, in the specific circumstances of its service, it does not actually satisfy the qualitative criteria. The Commission must reject insufficiently substantiated arguments within 45 working days; if the arguments are sufficiently substantiated, a full market investigation follows.</p>
   </div>
 
@@ -957,7 +972,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-timeline-clock-outline" style="color: var(--color-blue);"></i> Phased implementation schedule (Article 7(2))</div>
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr><th>Timeline</th><th>Functionality required</th></tr>
       </thead>
@@ -975,7 +990,7 @@
           <td>One-to-one voice calls; one-to-one video calls; group voice calls; group video calls</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
     <p>The gatekeeper must comply with a reasonable interoperability request within <strong>3 months</strong> of receiving it (Article 7(5)). It must publish a reference offer setting out technical details and general terms within 6 months of designation (Article 7(4)).</p>
   </div>
 
@@ -1009,7 +1024,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-currency-eur" style="color: var(--color-blue);"></i> Fine levels (Article 30)</div>
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr><th>Type of violation</th><th>Maximum fine</th></tr>
       </thead>
@@ -1027,7 +1042,7 @@
           <td class="rate-amber">1% of total worldwide annual turnover</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card">

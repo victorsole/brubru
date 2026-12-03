@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Explicat el Reglament de Seguretat de les Joguines (2025) | Brubru</title>
-<meta content="Guia en llengua plana del Reglament (UE) 2025/2509, el Reglament de seguretat de les joguines: el passaport del producte digital de les joguines, les noves prohibicions químiques genèriques, les normes d'al·lergen de fragàncies i la ruptura neta 2030 de la Directiva de seguretat de les joguines de 2009." name="description"/>
-<meta content="Explicat el Reglament de Seguretat de les Joguines (2025) | Brubru" property="og:title"/>
+<title>El Reglament de seguretat de les joguines explicat: Reglament (UE) 2025/2509 | Brubru</title>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2025/2509 sobre la seguretat de les joguines: el passaport digital de la joguina, les noves prohibicions de substàncies químiques, les normes sobre fragàncies al·lergèniques i el canvi complet de règim l'agost del 2030." name="description"/>
+<meta content="El Reglament de seguretat de les joguines explicat: Reglament (UE) 2025/2509" property="og:title"/>
 <meta content="ca_ES" property="og:locale"/>
-<meta content="El Reglament (UE) 2025/2509 reescriu el llibre de regles de la UE per a la seguretat de les joguines: 59 articles, 11 capítols, un passaport de producte digital dedicat a les joguines, escombrant noves prohibicions químiques que cobreixen PFAS i bisfenols, i una derogació neta de la Directiva de seguretat de les joguines de 2009 a partir de l'1 d'agost de 2030." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2025-2509_toys/" property="og:url"/>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2025/2509 sobre la seguretat de les joguines: el passaport digital de la joguina, les noves prohibicions de substàncies químiques, les normes sobre fragàncies al·lergèniques i el canvi complet de règim l'agost del 2030." property="og:description"/>
+<meta content="https://brubru.beresol.eu/eucanon/2025-2509_toys/ca.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/10831693/pexels-photo-10831693.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Reglament de seguretat de les joguines 2025 explicat | Brubru Canon UE" name="twitter:title"/>
-<meta content="Un passaport digital per a cada joguina. Normes químiques més estrictes. Una ruptura neta de la Directiva 2009. Reglament (UE) 2025/2509, explicat íntegrament." name="twitter:description"/>
+<meta content="El Reglament de seguretat de les joguines explicat: Reglament (UE) 2025/2509" name="twitter:title"/>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2025/2509 sobre la seguretat de les joguines: el passaport digital de la joguina, les noves prohibicions de substàncies químiques, les normes sobre fragàncies al·lergèniques i el canvi complet de règim l'agost del 2030." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/10831693/pexels-photo-10831693.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/ca.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -683,7 +683,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -691,22 +706,22 @@
      STICKY HEADER
      ===================================================== -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu">
+<a aria-label="Inici de Brubru" href="https://brubru.beresol.eu">
 <img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/>
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intel·ligència política de la UE</div>
+<div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
 </div>
 <select aria-label="Selector d'idioma" class="header__lang" onchange="window.location.href=this.value">
-<option value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html" selected>Català</option>
-</select>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="header__cta" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html" selected>Català</option>
+  </select>
+<a aria-label="Comença la prova gratuïta" class="header__cta" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -714,17 +729,15 @@
      ===================================================== -->
 <section class="hero">
 <div class="hero__tag">
-<a href="../index.html">Canon UE</a> / Economia circular &amp; Passaports de Producte Digital
+<a href="../index.html">Cànon de la UE</a> / Economia circular i passaport digital de producte
   </div>
-<h1 class="hero__title">El Reglament de seguretat de les joguines: <span>Un passaport digital per a cada joguina venuda a Europa</span></h1>
-<p class="hero__subtitle">
-    El Reglament (UE) 2025/2509 és el llibre de regles de la UE per a qualsevol producte dissenyat o destinat a l'ús en el joc per a nens menors de 14 anys. Adoptat el 26 de novembre de 2025, substitueix la Directiva de seguretat de les joguines de 2009, afegeix noves prohibicions de productes químics perillosos, incloent-hi els PFAS i els bisfenols, reforça les normes d'al·lergen de fragàncies i crea un passaport de producte digital dedicat per a les joguines en virtut del Capítol V.
-  </p>
+<h1 class="hero__title">El Reglament de seguretat de les joguines: <span>un passaport digital per a cada joguina que es ven a Europa</span></h1>
+<p class="hero__subtitle">El Reglament (UE) 2025/2509 és la norma de la UE per a tots els productes dissenyats o destinats a ser utilitzats, amb finalitat de joc, per infants de menys de 14 anys. Adoptat el 26 de novembre del 2025, substitueix la Directiva del 2009, afegeix noves prohibicions de substàncies químiques perilloses, com ara els PFAS i els bisfenols, reforça les normes sobre fragàncies al·lergèniques i crea, al capítol V, un passaport digital propi per a les joguines.</p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32025R2509 · OJ L, 2025/2509, 12.12.2025</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32025R2509 · DO L, 2025/2509, 12.12.2025</span>
 <span><i class="mdi mdi-calendar"></i> Entrada en vigor 1 de gener de 2026</span>
 <span><i class="mdi mdi-calendar-check"></i> Aplicació general 1 d'agost de 2030</span>
-<span><i class="mdi mdi-gavel"></i> Art 114 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 114 TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -766,9 +779,9 @@
 <nav aria-label="Page contents" class="toc">
 <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Vista general</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Visió general</a>
 <a class="toc__link" href="#covers"><i class="mdi mdi-view-grid-outline"></i> Què cobreix el Reglament</a>
-<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Números de capçalera</a>
+<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Xifres clau</a>
 <a class="toc__link" href="#chapter-map"><i class="mdi mdi-view-list-outline"></i> Mapa de capítols</a>
 <a class="toc__link" href="#chapter1"><i class="mdi mdi-file-document-outline"></i> Disposicions generals i abast</a>
 <a class="toc__link" href="#chapter2"><i class="mdi mdi-flask-outline"></i> Normes i avisos químics</a>
@@ -777,14 +790,14 @@
 <a class="toc__link" href="#chapter5"><i class="mdi mdi-clipboard-check-outline"></i> Avaluació de conformitat i qualificació CE</a>
 <a class="toc__link" href="#chapter6"><i class="mdi mdi-radar"></i> Notificació i vigilància del mercat</a>
 <a class="toc__link" href="#chapter7"><i class="mdi mdi-calendar-clock-outline"></i> Poders delegats i derogació</a>
-<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions de clau</a>
+<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions clau</a>
 <a class="toc__link" href="#comparison"><i class="mdi mdi-scale-balance"></i> Reglament 2025 vs Directiva 2009</a>
-<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Línies jurídiques i família</a>
+<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Origen i família jurídica</a>
 <a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossari</a>
-<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Línia de temps legislativa</a>
+<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Cronologia legislativa</a>
 <a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
-<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Entrades de cànon relacionades</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
+<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Altres lleis del Cànon</a>
 </div>
 </nav>
 <!-- =====================================================
@@ -793,7 +806,7 @@
 <section class="section" id="overview">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-<h2 class="section__title">Vista general</h2>
+<h2 class="section__title">Visió general</h2>
 </div>
 <p class="section__subtitle">Què és el Reglament de Seguretat de les Joguines, per què existeix i com s'estructura</p>
 <div class="card">
@@ -803,15 +816,15 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-flask-outline" style="color: var(--color-green);"></i> L'estratègia química compleix amb la seguretat infantil</div>
-<p>El Reglament se situa en la intersecció de dues prioritats polítiques de la UE: la protecció del consumidor i de la infància, i l'Estratègia de productes químics per a la sostenibilitat, que el 2020 va demanar l'ampliació de les prohibicions genèriques i preventives sobre els productes químics més nocius per a protegir els consumidors i els grups vulnerables, el considerant 4; així mateix, connecta les joguines a l'arquitectura més àmplia de passaports de productes digitals de la UE, juntament amb els productes de construcció, les bateries i el Reglament horitzontal sobre l'ecodisseny per a productes sostenibles; les joguines adaptatives, modificades per als nens amb limitacions físiques o cognitives, s'inclouen explícitament per primera vegada, el considerant 2.</p>
+<p>El Reglament se situa en la intersecció de dues prioritats polítiques de la UE: la protecció del consumidor i de la infància, i l'Estratègia de productes químics per a la sostenibilitat, que el 2020 va demanar l'ampliació de les prohibicions genèriques i preventives sobre els productes químics més nocius per a protegir els consumidors i els grups vulnerables, el considerant 4; així mateix, connecta les joguines a l'arquitectura més àmplia de passaports digitals de producte la UE, juntament amb els productes de construcció, les bateries i el Reglament horitzontal sobre l'ecodisseny per a productes sostenibles; les joguines adaptatives, modificades per als nens amb limitacions físiques o cognitives, s'inclouen explícitament per primera vegada, el considerant 2.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> Complementa, en lloc de duplicar, una altra llei de seguretat dels consumidors de la UE</h3>
-<p>El Reglament (UE) 2023/988 sobre seguretat general dels productes continua aplicant-se a les joguines per a la due diligence de la venda en línia, el Safety Gate Alert System, el Safety Business Gateway i el dret a la informació i el remei, considerant 6, mentre que el Reglament (UE) 2019/1020 continua regulant la vigilància del mercat i els controls fronterers dels productes que entren a la Unió.</p>
+<p>El Reglament (UE) 2023/988 sobre seguretat general dels productes continua aplicant-se a les joguines per a la diligència deguda de la venda en línia, el Safety Gate Alert System, el Safety Business Gateway i el dret a la informació i el remei, considerant 6, mentre que el Reglament (UE) 2019/1020 continua regulant la vigilància del mercat i els controls fronterers dels productes que entren a la Unió.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-purple);"></i> Un dels 13 actes de l'arquitectura de passaports de productes digitals de la UE</div>
-<p>El capítol V (articles 19 a 24) crea un passaport de producte digital dedicat a les joguines, construït per a ser interoperable amb el sistema de passaport de producte digital de la ESPR i registrat en el mateix registre digital gestionat per la Comissió, amb verificació automatitzada a les fronteres exteriors de la UE a través de la interconnexió entre aquest registre i el sistema d'intercanvi de certificats de finestreta única de la Unió Europea, EU CSW-CERTEX. Això fa que el Reglament de seguretat de les joguines sigui un dels 13 actes en BrubruL'arquitectura legal EU Digital Product Passport, juntament amb els seus reglaments sectorials germans, el Reglament de Productes de la Construcció i el Reglament d'Ecodisseny per a Productes Sostenibles.</p>
+<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-purple);"></i> Un dels 13 actes que formen el passaport digital de producte de la UE</div>
+<p>El capítol V (articles 19 a 24) crea un passaport digital de productedicat a les joguines, construït per a ser interoperable amb el sistema de passaport digital de producte l'ESPR i registrat en el mateix registre digital gestionat per la Comissió, amb verificació automatitzada a les fronteres exteriors de la UE a través de la interconnexió entre aquest registre i el sistema d'intercanvi de certificats de finestreta única de la Unió Europea, EU CSW-CERTEX. Això fa que el Reglament de seguretat de les joguines sigui un dels 13 actes en BrubruL'arquitectura legal EU Digital Product Passport, juntament amb els seus reglaments sectorials germans, el Reglament de Productes de la Construcció i el Reglament d'Ecodisseny per a Productes Sostenibles.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -829,7 +842,7 @@
 <div class="pillar-card__num">Passaport</div>
 <div class="pillar-card__name">Un passaport digital per a cada joguina</div>
 <div class="pillar-card__chapter">Capítol V, Arts 19-24</div>
-<div class="pillar-card__desc">Un passaport de producte digital creat abans que una joguina arribi al mercat, en substitució de la declaració de conformitat de la UE</div>
+<div class="pillar-card__desc">Un passaport digital de producte creat abans que una joguina arribi al mercat, en substitució de la declaració de conformitat de la UE</div>
 </div>
 <div class="pillar-card">
 <i class="mdi mdi-flask-outline" style="color: var(--color-purple);"></i>
@@ -867,7 +880,7 @@
 <section class="section" id="headline-numbers">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-numeric"></i></div>
-<h2 class="section__title">Números de capçalera</h2>
+<h2 class="section__title">Xifres clau</h2>
 </div>
 <p class="section__subtitle">Les xifres clau del Reglament (UE) 2025/2509</p>
 <div class="ratio-grid">
@@ -898,7 +911,7 @@
 </div>
 <div class="ratio-card">
 <div class="ratio-card__value" style="color: var(--color-blue);">1 Aug 2029</div>
-<div class="ratio-card__label">termini d'orientació de la Comissió per a ajudar les PIME a establir un passaport de productes digitals per a les joguines</div>
+<div class="ratio-card__label">termini d'orientació de la Comissió per a ajudar les pimes a establir un passaport digital de producte per a les joguines</div>
 <div class="ratio-card__ref">Art 24</div>
 </div>
 </div>
@@ -913,7 +926,7 @@
 </div>
 <p class="section__subtitle">59 articles en 11 capítols</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Capítol</th><th>Títol</th><th>Articles</th></tr>
 </thead>
@@ -922,19 +935,19 @@
 <tr><td class="col-label">II</td><td>Obligacions dels operadors econòmics</td><td>7-13</td></tr>
 <tr><td class="col-label">III</td><td>Obligacions dels proveïdors de mercats en línia</td><td>14</td></tr>
 <tr><td class="col-label">IV</td><td>Conformitat de les joguines</td><td>15-18</td></tr>
-<tr><td class="col-label">V</td><td>Passaport de producte digital</td><td>19-24</td></tr>
-<tr><td class="col-label">VI</td><td>Avaluació de conformitat</td><td>25-27</td></tr>
+<tr><td class="col-label">V</td><td>Passaport digital de producte</td><td>19-24</td></tr>
+<tr><td class="col-label">VI</td><td>Avaluació de la conformitat</td><td>25-27</td></tr>
 <tr><td class="col-label">VII</td><td>Notificació d'òrgans d'avaluació de conformitat</td><td>28-44</td></tr>
 <tr><td class="col-label">VIII</td><td>Vigilància del mercat</td><td>45-48</td></tr>
 <tr><td class="col-label">IX</td><td>Competències delegades i procediment de comitologia</td><td>49-53</td></tr>
 <tr><td class="col-label">X</td><td>Confidencialitat i sancions</td><td>54-55</td></tr>
 <tr><td class="col-label">XI</td><td>Disposicions finals</td><td>56-59</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--amber info-box">
 <h3><i class="mdi mdi-clock-fast" style="color: var(--color-amber);"></i> Dos capítols s'apliquen quatre anys abans</h3>
-<p>Els capítols VII, notificació d'òrgans d'avaluació de conformitat, els articles 28 a 44, i IX, poders delegats i d'execució, els articles 49 a 55, s'apliquen a partir de l'1 de gener de 2026, quatre anys i mig abans de la resta del Reglament, per la qual cosa els organismes notificats, les normes tècniques del passaport de producte digital de joguina i el procés d'exempció de la CEHA estan operatius molt abans de la data de sol·licitud general de l'1 d'agost de 2030.</p>
+<p>Els capítols VII, notificació d'òrgans d'avaluació de conformitat, els articles 28 a 44, i IX, poders delegats i d'execució, els articles 49 a 55, s'apliquen a partir de l'1 de gener de 2026, quatre anys i mig abans de la resta del Reglament, per la qual cosa els organismes notificats, les normes tècniques del passaport digital de producte joguina i el procés d'exempció de la CEHA estan operatius molt abans de la data de sol·licitud general de l'1 d'agost de 2030.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -984,7 +997,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-flower-tulip-outline" style="color: var(--color-green);"></i> fragàncies al·lergògenes</div>
-<p>Una llista d'al·lèrgens de fragàncies, olis essencials, aldehids i productes químics relacionats, està prohibida per sobre de 10 mg/kg llevat que sigui tècnicament inevitable sota una bona pràctica de fabricació. Una altra llista d'al·lèrgens de fragàncies comunes, limonè, linalool, citronel·lool, benzil benzoat i altres, han de ser nomenats en l'etiqueta, envasat, fulletó o passaport de producte digital si es presenta per sobre del mateix llindar. Les joguines destinades als nens menors de 36 mesos, o destinades a ser col·locats a la boca, no poden contenir les fragàncies de llista prohibida per sobre de 10 mg/kg en absolut. Jocs de taula olfactius i kits cosmètics obtenir una estreta talla condicional, subjecte a un etiquetatge clar i l'avís d'al·lèrgia obligatòria.</p>
+<p>Una llista d'al·lèrgens de fragàncies, olis essencials, aldehids i productes químics relacionats, està prohibida per sobre de 10 mg/kg llevat que sigui tècnicament inevitable sota una bona pràctica de fabricació. Una altra llista d'al·lèrgens de fragàncies comunes, limonè, linalool, citronel·lool, benzil benzoat i altres, han de ser nomenats en l'etiqueta, envasat, fulletó o passaport digital de producte si es presenta per sobre del mateix llindar. Les joguines destinades als nens menors de 36 mesos, o destinades a ser col·locats a la boca, no poden contenir les fragàncies de llista prohibida per sobre de 10 mg/kg en absolut. Jocs de taula olfactius i kits cosmètics obtenir una estreta talla condicional, subjecte a un etiquetatge clar i l'avís d'al·lèrgia obligatòria.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-volume-high" style="color: var(--color-blue);"></i> Altres nous requisits de seguretat</h3>
@@ -1002,7 +1015,7 @@
 <p class="section__subtitle">Obligacions diferenciades per a tots els actors de la cadena de subministrament de joguines, inclosos els mercats en línia</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-factory" style="color: var(--color-blue);"></i> Fabricants (Art 7)</div>
-<p>Els fabricants han d'assegurar que el disseny i la fabricació compleixen els requisits essencials de seguretat, elaborar documentació tècnica i dur a terme el procediment d'avaluació de conformitat aplicable abans de comercialitzar una joguina, crear el passaport de producte digital, fixar el portador de dades i el marcatge CE, i pujar identificadors al registre, mantenir la conformitat de producció en sèrie, i prendre mesures correctives on una joguina presenta un risc, notificant a les autoritats de vigilància del mercat a través de la passarel·la de seguretat empresarial.</p>
+<p>Els fabricants han d'assegurar que el disseny i la fabricació compleixen els requisits essencials de seguretat, elaborar documentació tècnica i dur a terme el procediment d'avaluació de conformitat aplicable abans de comercialitzar una joguina, crear el passaport digital de producte, fixar el portador de dades i el marcatge CE, i pujar identificadors al registre, mantenir la conformitat de producció en sèrie, i prendre mesures correctives on una joguina presenta un risc, notificant a les autoritats de vigilància del mercat a través de la passarel·la de seguretat empresarial.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-truck-delivery-outline" style="color: var(--color-green);"></i> Representants autoritzats, importadors, distribuïdors, proveïdors de compliment (Arts 8-11)</div>
@@ -1028,16 +1041,16 @@
 <p class="section__subtitle">L'element estructuralment més nou del Reglament, totalment absent de la Directiva 2009</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-cube-outline" style="color: var(--color-blue);"></i> Creació i contingut (Art 19, Annex VI)</div>
-<p>El fabricant ha de crear un passaport de producte digital abans de comercialitzar una joguina, corresponent a un model de joguina específic, afirmant que s'ha demostrat el seu compliment, i romandre disponible durant 10 anys, incloent-hi la insolvència, la liquidació o el cessament de l'activitat de l'operador creador, el contingut obligatori inclou l'identificador únic del producte de la joguina, els detalls del fabricant i de l'operador, les referències a tota la legislació de la Unió que compleix la joguina, si el passaport substitueix una declaració de conformitat en virtut d'altres reglaments com la Llei d'IA o la Llei de Resiliència Ciber, les referències a normes harmonitzades aplicades, el marcatge CE i la llista de fragàncies al·lergògenes etiquetades presents.</p>
+<p>El fabricant ha de crear un passaport digital de producte abans de comercialitzar una joguina, corresponent a un model de joguina específic, afirmant que s'ha demostrat el seu compliment, i romandre disponible durant 10 anys, incloent-hi la insolvència, la liquidació o el cessament de l'activitat de l'operador creador, el contingut obligatori inclou l'identificador únic del producte de la joguina, els detalls del fabricant i de l'operador, les referències a tota la legislació de la Unió que compleix la joguina, si el passaport substitueix una declaració de conformitat en virtut d'altres reglaments com el Reglament d'IA o la Llei de Resiliència Ciber, les referències a normes harmonitzades aplicades, el marcatge CE i la llista de fragàncies al·lergògenes etiquetades presents.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-lock-check-outline" style="color: var(--color-blue);"></i> Accés, disseny tècnic i registre (Arts 20, 22-23)</h3>
-<p>El passaport ha de ser lliure d'accés per als consumidors, sense necessitat de registre o contrasenya, totalment interoperable amb altres passaports de productes digitals de la Unió, construïts sobre estàndards oberts, i llegible per màquina, estructurat, cercable i transferible sense el bloqueig del proveïdor. Les dades personals no es poden emmagatzemar sense el consentiment explícit del consumidor sota el GDPR.</p>
-<p style="margin-top:0.5rem;">Abans de comercialitzar una joguina, l'operador econòmic responsable ha de pujar l'identificador únic del producte i l'identificador únic de l'operador al registre digital establert sota la RSE, que emet automàticament un identificador únic de registre. Quan una joguina d'un tercer país entra per al seu alliberament per lliure circulació, l'importador ha de proporcionar aquest identificador a les autoritats duaneres, que només podran alliberar la joguina després de verificar-la contra el registre, un control que s'executa automàticament una vegada que la interconnexió entre el registre i la UE CSW-CERTEX sigui operativa.</p>
+<p>El passaport ha de ser lliure d'accés per als consumidors, sense necessitat de registre o contrasenya, totalment interoperable amb altres passaports digitals de producte la Unió, construïts sobre estàndards oberts, i llegible per màquina, estructurat, cercable i transferible sense el bloqueig del proveïdor. Les dades personals no es poden emmagatzemar sense el consentiment explícit del consumidor sota el GDPR.</p>
+<p style="margin-top:0.5rem;">Abans de comercialitzar una joguina, l'operador econòmic responsable ha de pujar l'identificador únic del producte i l'identificador únic de l'operador al registre digital establert sota l'ESPR, que emet automàticament un identificador únic de registre. Quan una joguina d'un tercer país entra per al seu alliberament per lliure circulació, l'importador ha de proporcionar aquest identificador a les autoritats duaneres, que només podran alliberar la joguina després de verificar-la contra el registre, un control que s'executa automàticament una vegada que la interconnexió entre el registre i la UE CSW-CERTEX sigui operativa.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-account-heart-outline" style="color: var(--color-green);"></i> Assistència a les PIME (Art 24)</div>
-<p>Per a l'1 d'agost de 2029, la Comissió ha de proporcionar directrius per a ajudar a les microempreses, a les petites i mitjanes empreses a establir i operar un passaport de productes digitals per a les joguines, considerant 60 assenyalant que la majoria dels fabricants de joguines subjectes al Reglament són PIME.</p>
+<div class="card__title"><i class="mdi mdi-account-heart-outline" style="color: var(--color-green);"></i> Assistència a les pimes (Art 24)</div>
+<p>Per a l'1 d'agost de 2029, la Comissió ha de proporcionar directrius per a ajudar a les microempreses, a les petites i mitjanes empreses a establir i operar un passaport digital de producte per a les joguines, considerant 60 assenyalant que la majoria dels fabricants de joguines subjectes al Reglament són pimes.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1051,7 +1064,7 @@
 <p class="section__subtitle">L'avaluació de la seguretat, dues vies de conformitat i els requisits de documentació tècnica</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-clipboard-search-outline" style="color: var(--color-green);"></i> Avaluació de la seguretat i les dues rutes (Arts 25-26)</div>
-<p>L'article 25 obliga els fabricants a dur a terme una avaluació de seguretat abans de comercialitzar una joguina, que cobreixi riscos químics, físics, mecànics, elèctrics, d'inflamabilitat, d'higiene i de radioactivitat, inclosos els efectes d'exposició combinada i, per a les joguines habilitades per AI o connectades, les vulnerabilitats particulars dels nens en virtut de la Llei d'IA, la Llei de Resiliència Cibernètica o la Directiva sobre equips de ràdio.</p>
+<p>L'article 25 obliga els fabricants a dur a terme una avaluació de seguretat abans de comercialitzar una joguina, que cobreixi riscos químics, físics, mecànics, elèctrics, d'inflamabilitat, d'higiene i de radioactivitat, inclosos els efectes d'exposició combinada i, per a les joguines habilitades per AI o connectades, les vulnerabilitats particulars dels nens en virtut del Reglament d'IA, la Llei de Resiliència Cibernètica o la Directiva sobre equips de ràdio.</p>
 <p style="margin-top:0.5rem;"><strong>Control intern de producció (Mòdul A)</strong> està disponible quan el fabricant hagi aplicat normes harmonitzades o especificacions comunes que cobreixin tots els requisits de seguretat pertinents. <strong>Examen tipus UE més conformitat amb el tipus (Mòduls B i C)</strong> S'exigeix en els casos en què no existeixi un estàndard harmonitzat, en els quals existeixi un però no s'hagi aplicat, o en els quals el fabricant consideri necessària la verificació de tercers. Un organisme notificat examina el disseny tècnic i emet un certificat, revisat almenys cada cinc anys o quan canviï la fabricació.</p>
 </div>
 <div class="info-box--green info-box">
@@ -1073,7 +1086,7 @@
 </div>
 <p class="section__subtitle">Organismes notificats, execució nacional i procediment de salvaguarda de la Unió</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-shield-star-outline" style="color: var(--color-amber);"></i> Notificació d'òrgans d'avaluació de la conformitat (Capítol VII, Arts 28-44)</div>
+<div class="card__title"><i class="mdi mdi-shield-star-outline" style="color: var(--color-amber);"></i> Notificació d'organismes d'avaluació de la conformitat (Capítol VII, Arts 28-44)</div>
 <p>Un dels dos capítols que s'apliquen a principis de l'1 de gener de 2026, el capítol VII requereix que els Estats membres designin una autoritat de notificació responsable d'avaluar i notificar els organismes d'avaluació de conformitat i els organismes de seguiment notificats. Els organismes d'avaluació de conformitat han d'estar acreditats, amb personal independent i lliure de conflictes d'interessos, amb personal competent i imparcial la remuneració del qual no depèn dels resultats de l'avaluació. La notificació segueix una finestra d'objecció de dos mesos abans que un organisme pugui operar com a organisme notificat. Els organismes notificats han de revisar els certificats sempre que canviï el procés de fabricació, i en qualsevol cas cada cinc anys.</p>
 </div>
 <div class="info-box--amber info-box">
@@ -1092,7 +1105,7 @@
 <p class="section__subtitle">Els poders reguladors de la Comissió, la confidencialitat, les sancions i la derogació escenificada de la Directiva de 2009</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-cog-outline" style="color: var(--color-blue);"></i> Poders delegats i d'execució (Capítol IX, Arts 49-53)</div>
-<p>La Comissió està facultada, des de l'1 de gener de 2026, tàcitament renovable, per a adoptar actes delegats sobre els requisits tècnics del passaport de producte digital, modificar el contingut del passaport de l'Annex VI, modificar la llista d'exempcions de l'Annex II i els valors límit, i modificar els advertiments de l'Annex III per a reflectir el progrés tècnic i científic.</p>
+<p>La Comissió està facultada, des de l'1 de gener de 2026, tàcitament renovable, per a adoptar actes delegats sobre els requisits tècnics del passaport digital de producte, modificar el contingut del passaport de l'Annex VI, modificar la llista d'exempcions de l'Annex II i els valors límit, i modificar els advertiments de l'Annex III per a reflectir el progrés tècnic i científic.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-lock-outline" style="color: var(--color-purple);"></i> Confidencialitat i sancions (Capítol X, Arts 54-55)</div>
@@ -1113,7 +1126,7 @@
 </div>
 <p class="section__subtitle">L'article 3 estableix 42 termes definits. Els conceptes de càrrega que impulsen la resta del Reglament:</p>
 <aside class="definition-box">
-<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions val la pena memoritzar</h3>
+<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions que val la pena recordar</h3>
 <dl>
 <dt>Toy</dt>
 <dd>Qualsevol producte dissenyat o destinat, sigui o no exclusivament, per al seu ús en el joc per a menors de 14 anys (Art 3(1) via Art 2(1)).</dd>
@@ -1121,9 +1134,9 @@
 <dd>El requisit general de seguretat de l'apartat 2 de l'article 5, juntament amb els requisits particulars de seguretat de l'Annex II (art 3, apartat 14).</dd>
 <dt>Substància de la preocupació</dt>
 <dd>Substàncies classificades com CMR categoria 1A, 1B o 2, disruptors endocrins categoria 1 o 2, toxicants específics d'òrgans diana categoria 1, sensibilitzadors respiratoris categoria 1, o sensibilitzadors cutanis categoria 1A (Annex II, Part III, punt 4).</dd>
-<dt>Passaport de producte digital</dt>
+<dt>Passaport digital de producte</dt>
 <dd>Un conjunt de dades específiques d'una joguina, accessibles a través d'un portador de dades, que demostri el compliment del Reglament i, potencialment, d'altres lleis de productes de la Unió, i substitueixi la declaració de conformitat de la UE (Art 3(17), Art 19).</dd>
-<dt>Cos notificat</dt>
+<dt>Organisme notificat</dt>
 <dd>Un òrgan d'avaluació de la conformitat designat i notificat per un Estat membre per dur a terme tasques d'examen de tipus UE de tercers (Art 3(26), Capítol VII).</dd>
 <dt>Operador econòmic</dt>
 <dd>El fabricant, representant autoritzat, importador, distribuïdor i proveïdor de serveis de compliment col·lectivament (Art 3(8)).</dd>
@@ -1140,12 +1153,12 @@
 </div>
 <p class="section__subtitle">Reglament (UE) 2025/2509 versus Directiva 2009/48/CE, la Directiva que deroga</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
-<th>Característica</th>
+<th>Funció</th>
 <th class="col-crma">Reglament 2025 (Reg (UE) 2025/2509)</th>
-<th class="col-old">Directiva 2009 (Dir 2009/48/CE)</th>
+<th class="col-old">Directiva 2009 (Directiva 2009/48/CE)</th>
 </tr>
 </thead>
 <tbody>
@@ -1160,8 +1173,8 @@
 <td class="col-old">Principalment valors límit substància per substància</td>
 </tr>
 <tr>
-<td class="col-label">Passaport de producte digital</td>
-<td class="col-crma">Capítol V, Arts 19-24, crea un passaport de producte digital dedicat a la joguina</td>
+<td class="col-label">Passaport digital de producte</td>
+<td class="col-crma">Capítol V, Arts 19-24, crea un passaport digital de productedicat a la joguina</td>
 <td class="col-old">No existia cap equivalent, sinó que es va utilitzar una declaració de conformitat de la UE</td>
 </tr>
 <tr>
@@ -1171,8 +1184,8 @@
 </tr>
 <tr>
 <td class="col-label">Mercats en línia</td>
-<td class="col-crma">Capítol III, Art 14, obligacions de diligència deguda específiques de la joguina alineades amb la Llei de Serveis Digitals</td>
-<td class="col-old">Ni la Llei de Serveis Digitals ni el Reglament General de Seguretat dels Productes van existir quan es va adoptar</td>
+<td class="col-crma">Capítol III, Art 14, obligacions de diligència deguda específiques de la joguina alineades amb el Reglament de serveis digitals</td>
+<td class="col-old">Ni el Reglament de serveis digitals ni el Reglament General de Seguretat dels Productes van existir quan es va adoptar</td>
 </tr>
 <tr>
 <td class="col-label">Joguines adaptatives</td>
@@ -1190,11 +1203,11 @@
 <td class="col-old">Més enfocament ad hoc</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> El mateix objectiu de protecció, un manual de regles molt més pesat</h3>
-<p>El Reglament de 2025 manté el propòsit protector subjacent de la Directiva de 2009, mantenint les joguines insegures lluny dels nens, però afegeix els elements d'una dècada d'experiència d'execució i l'Estratègia de Substàncies i Preparats Químics per a la Sostenibilitat fet inevitable: prohibicions químiques genèriques, un passaport de producte digital, interconnexió duanera i drets de mercat en línia específics de joguines.</p>
+<p>El Reglament de 2025 manté el propòsit protector subjacent de la Directiva de 2009, mantenint les joguines insegures lluny dels nens, però afegeix els elements d'una dècada d'experiència d'execució i l'Estratègia de Substàncies i Preparats Químics per a la Sostenibilitat fet inevitable: prohibicions químiques genèriques, un passaport digital de producte, interconnexió duanera i drets de mercat en línia específics de joguines.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1203,7 +1216,7 @@
 <section class="section" id="lineage">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-family-tree"></i></div>
-<h2 class="section__title">Línies jurídiques i família</h2>
+<h2 class="section__title">Origen i família jurídica</h2>
 </div>
 <p class="section__subtitle">Des de les normes de seguretat de les joguines de 1988 fins als germans del Reglament de productes digitals i passaports</p>
 <div class="timeline">
@@ -1229,11 +1242,11 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">13 de juny de 2024</div>
-<div class="timeline__text"><strong>RSE, Reglament (UE) 2024/1781</strong>, adoptat, establint el registre de passaports de producte digital i la interconnexió CSW-CERTEX de la UE que el passaport de producte digital de joguina connecta.</div>
+<div class="timeline__text"><strong>ESPR, Reglament (UE) 2024/1781</strong>, adoptat, establint el registre de passaports digitals de producte i la interconnexió CSW-CERTEX de la UE que el passaport digital de producte joguina connecta.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">27 de novembre de 2024</div>
-<div class="timeline__text"><strong>Reglament de Productes de la Construcció (UE) 2024/3110</strong> adoptat, el Reglament sectorial germànic construeix el seu propi passaport de producte digital sota la mateixa arquitectura legal.</div>
+<div class="timeline__text"><strong>Reglament de Productes de la Construcció (UE) 2024/3110</strong> adoptat, el Reglament sectorial germànic construeix el seu propi passaport digital de producte sota la mateixa arquitectura legal.</div>
 </div>
 </div>
 </section>
@@ -1268,15 +1281,15 @@
 <div class="glossary-card__def">Un producte químic anomenat fragància que figura a l'Apèndix de l'Annex II, ja sigui prohibit per sobre de 10 mg/kg o subjecte a un etiquetatge obligatori per sobre de 10 mg/kg.</div>
 </div>
 <div class="glossary-card">
-<div class="glossary-card__term">Passaport de producte digital</div>
+<div class="glossary-card__term">Passaport digital de producte</div>
 <div class="glossary-card__def">Un conjunt de dades específiques d'una joguina, accessible a través d'un portador de dades, que demostra el compliment del Reglament i substitueix la declaració de conformitat de la UE (Art 3(17), Art 19).</div>
 </div>
 <div class="glossary-card">
-<div class="glossary-card__term">Cos notificat</div>
+<div class="glossary-card__term">Organisme notificat</div>
 <div class="glossary-card__def">Un òrgan d'avaluació de la conformitat designat i notificat per un Estat membre per dur a terme tasques d'examen de tipus UE de tercers segons el Reglament (art 3, apartat 26, capítol VII).</div>
 </div>
 <div class="glossary-card">
-<div class="glossary-card__term">Avaluació de conformitat</div>
+<div class="glossary-card__term">Avaluació de la conformitat</div>
 <div class="glossary-card__def">El procés que demostra si s'han complert els requisits essencials de seguretat d'una joguina, mitjançant el control intern de la producció o l'examen de tipus UE més la conformitat amb el tipus (Art 3(25), Art 26).</div>
 </div>
 <div class="glossary-card">
@@ -1285,11 +1298,11 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">EU CSW-CERTEX</div>
-<div class="glossary-card__def">Sistema d'intercanvi de certificats de finestra única de la Unió Europea, interconnectat amb el registre de passaports de productes digitals per a la verificació automàtica de fronteres (Art 3(23), Art 23(4)).</div>
+<div class="glossary-card__def">Sistema d'intercanvi de certificats de finestra única de la Unió Europea, interconnectat amb el registre de passaports digitals de producte per a la verificació automàtica de fronteres (Art 3(23), Art 23(4)).</div>
 </div>
 <div class="glossary-card">
-<div class="glossary-card__term">Identificador de registre únic</div>
-<div class="glossary-card__def">L'identificador es comunica automàticament pel registre de passaports de productes digitals una vegada que un fabricant puja els identificadors de producte i operador únics d'una joguina, utilitzats per les duanes per verificar l'existència d'un passaport (Art 22(2)).</div>
+<div class="glossary-card__term">Identificador únic de registre</div>
+<div class="glossary-card__def">L'identificador es comunica automàticament pel registre de passaports digitals de producte una vegada que un fabricant puja els identificadors de producte i operador únics d'una joguina, utilitzats per les duanes per verificar l'existència d'un passaport (Art 22(2)).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Modificació substancial</div>
@@ -1303,7 +1316,7 @@
 <section class="section" id="legislative-timeline">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-timeline-outline"></i></div>
-<h2 class="section__title">Línia de temps legislativa</h2>
+<h2 class="section__title">Cronologia legislativa</h2>
 </div>
 <p class="section__subtitle">Des de les regles de 1988 fins al tancament de 2031 de la finestra del certificat heretat</p>
 <div class="timeline">
@@ -1329,11 +1342,11 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">12 de desembre de 2025</div>
-<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R2509" rel="noopener" target="_blank"><strong>Publicat a OJ L, 2025/2509.</strong></a></div>
+<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R2509" rel="noopener" target="_blank"><strong>Publicat a DO L, 2025/2509.</strong></a></div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">1 de gener de 2026</div>
-<div class="timeline__text"><strong>Aplicació dels capítols VII i IX</strong>, òrgans notificats i poders delegats/implementants, Arts 28-44, 49-55.</div>
+<div class="timeline__text"><strong>Aplicació dels capítols VII i IX</strong>, organismes notificats i poders delegats/implementants, Arts 28-44, 49-55.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">1 d'agost de 2030</div>
@@ -1358,10 +1371,10 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: Reglament de seguretat de les joguines</div>
 <p>Text complet del Reglament (UE) 2025/2509 de 26 de novembre de 2025, 11 capítols, 59 articles, annexos I a VIII:</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R2509" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R2509</a></p>
-<p style="margin-top:0.5rem;">Número CELEX: <strong>32025R2509</strong> | Referència OJ: OJ L, 2025/2509, 12.12.2025</p>
+<p style="margin-top:0.5rem;">Número CELEX: <strong>32025R2509</strong> | Referència OJ: DO L, 2025/2509, 12.12.2025</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL: fitxer de procediment legislatiu</div>
+<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL: fitxa del procediment legislatiu</div>
 <p>L'historial complet del procediment de codecisió, inclosos els vots en comissió, les fites del diàleg a tres bandes i el text en cada lectura:</p>
 <p><a href="https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0290(COD)" rel="noopener" target="_blank">https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0290(COD)</a></p>
 <p style="margin-top:0.5rem;">Referència del procediment: <strong>2023/0290(COD)</strong>.</p>
@@ -1380,39 +1393,39 @@
 <div class="features-grid">
 <div class="feature-card">
 <i class="mdi mdi-chat-outline"></i>
-<div class="feature-card__title">Brubru Xat</div>
-<div class="feature-card__desc">Pregunteu alguna cosa sobre el Reglament de seguretat de les joguines: quines prohibicions químiques s'apliquen al vostre producte, quan comenci el dret de passaport de producte digital de les joguines, o quins avisos necessita la vostra categoria de joguines. Respostes basades en fonts oficials.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre un xat</a>
+<div class="feature-card__title">Xat de Brubru</div>
+<div class="feature-card__desc">Pregunteu alguna cosa sobre el Reglament de seguretat de les joguines: quines prohibicions químiques s'apliquen al vostre producte, quan comenci el dret de passaport digital de producte les joguines, o quins avisos necessita la vostra categoria de joguines. Respostes basades en fonts oficials.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre el xat</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-clipboard-check-outline"></i>
-<div class="feature-card__title">Compliment de la llei de la UE</div>
-<div class="feature-card__desc">Fer una anàlisi de la bretxa de compliment del Reglament de Seguretat de les Joguines: drets de passaport de producte digital, marcatge CE i documentació tècnica, les prohibicions químiques i l'exposició de sancions per funció d'operador econòmic.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre el compliment de la llei de la UE</a>
+<div class="feature-card__title">EU Law Comply</div>
+<div class="feature-card__desc">Fer una anàlisi de la bretxa de compliment del Reglament de Seguretat de les Joguines: drets de passaport digital de producte, marcatge CE i documentació tècnica, les prohibicions químiques i l'exposició de sancions per funció d'operador econòmic.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre EU Law Comply</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-database-search-outline"></i>
-<div class="feature-card__title">Brubru Bases de dades</div>
-<div class="feature-card__desc">Cercar la targeta CELEX i la targeta de busseig profund per al Reglament de Seguretat de les Joguines en un sol cop, juntament amb la ESPR, el Reglament de Bateries i la legislació veïna d'economia circular i passaport de productes digitals.</div>
+<div class="feature-card__title">Bases de dades de Brubru</div>
+<div class="feature-card__desc">Cercar la targeta CELEX i la targeta de busseig profund per al Reglament de Seguretat de les Joguines en un sol cop, juntament amb l'ESPR, el Reglament de Bateries i la legislació veïna d'economia circular i passaport digital de producte.</div>
 <a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre les bases de dades</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-file-edit-outline"></i>
-<div class="feature-card__title">Amendator &amp; Anàlisi de posició</div>
+<div class="feature-card__title">Amendator i anàlisi de posicions</div>
 <div class="feature-card__desc">Càrrega del Reglament (UE) 2025/2509 a l'Amendator per redactar un llenguatge d'esmena contra el text oficial EUR-Lex, o fer un seguiment de les posicions de les parts interessades sobre els actes delegats pendents en virtut del Capítol V.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'assistent</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'Amendator</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-radar"></i>
-<div class="feature-card__title">Escaneig regulat</div>
+<div class="feature-card__title">Escaneig normatiu</div>
 <div class="feature-card__desc">Escaneja BrubruEl corpus legal per a cada llei aprovada rellevant per a un fabricant, importador o distribuïdor de joguines, i veure com encaixa el Reglament juntament amb REACH, el Reglament de Bateries i ESPR.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Executa un escaneig</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Fes un escaneig</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-magnify"></i>
-<div class="feature-card__title">Cerca al mapa de llocs</div>
-<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al Reglament de seguretat de les joguines, prohibicions químiques o el passaport de producte digital a través de tota la plataforma en una única cerca.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Canon</a>
+<div class="feature-card__title">Cerca al mapa del web</div>
+<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al Reglament de seguretat de les joguines, prohibicions químiques o el passaport digital de producte a través de tota la plataforma en una única cerca.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Cànon</a>
 </div>
 </div>
 </section>
@@ -1421,9 +1434,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/1822568/pexels-photo-1822568.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Aconsegueix el ple Brubru plataforma</h2>
-<p class="cta-strip__sub">Prova gratuïta de 14 dies. No cal targeta.</p>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+<h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+<p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
+<a aria-label="Comença la prova gratuïta" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </div>
 <div class="container">
 <!-- =====================================================
@@ -1432,13 +1445,13 @@
 <section class="section" id="related">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-book-open-outline"></i></div>
-<h2 class="section__title">Entrades de cànon relacionades</h2>
+<h2 class="section__title">Altres lleis del Cànon</h2>
 </div>
-<p class="section__subtitle">El Reglament de Seguretat de les Joguines és un dels 13 actes en l'arquitectura legal del Passaport de Producte Digital de la UE</p>
+<p class="section__subtitle">El Reglament de Seguretat de les Joguines és un dels 13 actes en l'arquitectura legal del Passaport digital de producte de la UE</p>
 <div class="related-grid">
 <a class="related-card" href="../digital-product-passport/">
 <i class="mdi mdi-qrcode"></i>
-<div class="related-card__name">Passaport de producte digital</div>
+<div class="related-card__name">Passaport digital de producte</div>
 <div class="related-card__celex">El Reglament de Seguretat de les Joguines és un dels 13 actes de DPP</div>
 </a>
 <a class="related-card" href="../2024-1781_espr/">
@@ -1454,8 +1467,8 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-book-open-outline" style="color: var(--color-blue);"></i> Una contrapart sectorial, alimentant el mateix registre digital</div>
-<p>El Digital Product Passport hub rastreja com les joguines encaixen en l'arquitectura més àmplia juntament amb els productes de construcció, les bateries i totes les altres famílies de productes que la Comissió porta sota un règim de passaports. ESPR és la contrapart horitzontal del Reglament de Seguretat de les Joguines, proporcionant el registre compartit i la interconnexió duanera UE CSW-CERTEX que el passaport de productes digitals de la joguina s'endoll. El Reglament de Productes de la Construcció és el Reglament sectorial més proper, construint el seu propi passaport de productes digitals sota la mateixa arquitectura legal. As Brubru Anàlisi d'actes delegats més específics del sector en virtut dels tres instruments, apareixeran aquí automàticament.</p>
-<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Navega per totes les entrades Canon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
+<p>El Digital Product Passport hub rastreja com les joguines encaixen en l'arquitectura més àmplia juntament amb els productes de construcció, les bateries i totes les altres famílies de productes que la Comissió porta sota un règim de passaports. ESPR és la contrapart horitzontal del Reglament de Seguretat de les Joguines, proporcionant el registre compartit i la interconnexió duanera UE CSW-CERTEX que el passaport digital de producte la joguina s'endoll. El Reglament de Productes de la Construcció és el Reglament sectorial més proper, construint el seu propi passaport digital de producte sota la mateixa arquitectura legal. As Brubru Anàlisi d'actes delegats més específics del sector en virtut dels tres instruments, apareixeran aquí automàticament.</p>
+<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Consulta totes les lleis del Cànon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
 </div>
 </section>
 </div><!-- /container -->
@@ -1469,23 +1482,23 @@
 <img alt="Brubru" class="footer__logo-brubru" src="../../assets/brubru_mainlogo.png"/>
 </div>
 <div class="footer__text">
-<p>Brubru és l'assistent d'intel·ligència política de la UE impulsat per la IA <a href="https://beresol.eu">Beresol BV</a>.</p>
-<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la teva prova gratuïta de 14 dies</a>, no cal targeta.</p>
+<p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a>, sense targeta.</p>
 <p style="margin-top:0.4rem;">
 <a href="https://brubru.beresol.eu/main">Xat</a>  | 
           <a href="https://brubru.beresol.eu/amendator">Amendator</a>  | 
-          <a href="https://brubru.beresol.eu/my-eu-bubble">La meva bombolla de la UE</a>  | 
-          <a href="https://brubru.beresol.eu/eulawcomply">Compliment de la llei de la UE</a>
+          <a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a>  | 
+          <a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a>
 </p>
 </div>
 </div>
 <div class="footer__col">
 <div class="footer__text">
-<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca Canon de la UE</p>
+<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
 <ul class="footer__nav">
-<li><a href="../index.html">Totes les entrades canon</a></li>
-<li><a href="../2024-1781_espr/index.html">RSE - Reglament (UE) 2024/1781</a></li>
-<li><a href="../2024-3110_cpr/index.html">RCP - Reglament (UE) 2024/3110</a></li>
+<li><a href="../index.html">Totes les lleis del Cànon</a></li>
+<li><a href="../2024-1781_espr/index.html">ESPR - Reglament (UE) 2024/1781</a></li>
+<li><a href="../2024-3110_cpr/index.html">CPR - Reglament (UE) 2024/3110</a></li>
 <li><a href="index.html">Reglament de seguretat de les joguines - Reglament (UE) 2025/2509 (aquesta pàgina)</a></li>
 </ul>
 <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fonts oficials</p>
@@ -1498,9 +1511,9 @@
 <div class="footer__col" style="text-align:right;">
 <img alt="Beresol" class="footer__logo-beresol" src="../../assets/beresol-logo.png" style="display:block; margin-left:auto; margin-bottom:0.75rem;"/>
 <div class="footer__text">
-<p style="font-weight:700;">Construït per Beresol BV</p>
+<p style="font-weight:700;">Creat per Beresol BV</p>
 <p>Apeldoorn, Països Baixos</p>
-<p><a href="mailto:hello@beresol.eu">hola@beresol.eu</a></p>
+<p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
 <p style="margin-top:0.5rem; font-size:0.78rem;">Es tracta d'una anàlisi independent i no d'un document oficial de la UE, i tots els fets es remunten al Reglament (UE) 2025/2509 i a les fonts oficials EUR-Lex.</p>
 </div>
 </div>

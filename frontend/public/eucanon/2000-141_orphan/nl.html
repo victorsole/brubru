@@ -8,21 +8,21 @@
   <meta property="og:title" content="Verordening wezen- en zeldzame geneesmiddelen: Verordening (EG) nr. 141/2000 | Brubru EU Canon">
   <meta property="og:locale" content="nl_NL">
   <meta property="og:description" content="De Europese orphan-drugdeal: stimulering uitwisselen voor onderzoeks- en ontwikkeling van geneesmiddelen voor zeldzame ziekten. Prevalentiegrens van 5 op 10.000, 10-jarige marktexclusiviteit, COMP-aanwijzing, protocolbijstand, vrijstellingen van centralisatieprocedurekosten. Gemodelleerd naar de Amerikaanse Orphan Drug Act van 1983.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2000-141_orphan/nl.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/9574505/pexels-photo-9574505.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Verordening wezen- en zeldzame geneesmiddelen (Verord. 141/2000) | Brubru EU Canon">
   <meta name="twitter:description" content="EU-regeling voor zeldzame ziekten: 11 artikelen, prevalentiegrens 5/10.000, 10-jarige marktexclusiviteit, COMP, protocolbijstand, vrijstellingen van centralisatieprocedurekosten. Hervorming 2023 in voorbereiding.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/9574505/pexels-photo-9574505.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/nl.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -521,27 +521,42 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Brubru-startpagina"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU-beleidsinteli gence</div>
+    <div class="header__subtitle">EU-beleidsintelligentie</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Taal">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html" selected>Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta">Brubru gratis proberen</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta">Probeer Brubru gratis</a>
 </header>
 
 <div class="container">
@@ -1028,7 +1043,7 @@
   </div>
   <p class="section__subtitle">kerngetallen, tijdlijnen en voorwaarden uit de operatieve bepalingen van de verordening</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Element</th>
@@ -1129,7 +1144,7 @@
         <td>Commissie-verslag over ervaring opgedaan in toepassing verordening</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1425,7 +1440,7 @@
     </div>
     <div class="footer__col">
       <ul class="footer__nav">
-        <li><a href="https://brubru.beresol.eu">Brubru home</a></li>
+        <li><a href="https://brubru.beresol.eu">Brubru-startpagina</a></li>
         <li><a href="https://brubru.beresol.eu/signup">Begin gratis proefperiode</a></li>
         <li><a href="https://brubru.beresol.eu/main">Brubru Chat</a></li>
         <li><a href="https://brubru.beresol.eu/amendator">Amendator</a></li>

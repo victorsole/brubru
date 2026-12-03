@@ -8,21 +8,21 @@
   <meta property="og:title" content="Regolamento sui medicinali orfani: Regolamento (CE) n. 141/2000 | Brubru EU Canon">
   <meta property="og:locale" content="it_IT">
   <meta property="og:description" content="L'accordo farmaceutico orfano dell'UE: incentivi in cambio della ricerca e dello sviluppo per malattie rare. Soglia di prevalenza di 5 per 10.000, esclusiva di mercato di 10 anni, procedura di designazione COMP, assistenza ai protocolli, esenzioni dalle tasse della procedura centralizzata. Modellato sul Legge sugli orfani del 1983 degli Stati Uniti.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2000-141_orphan/it.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/9574505/pexels-photo-9574505.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Regolamento sui medicinali orfani (Reg 141/2000) | Brubru EU Canon">
   <meta name="twitter:description" content="Legge dell'UE sui farmaci per le malattie rare: 11 articoli, soglia di prevalenza di 5/10.000, esclusiva di mercato di 10 anni, COMP, assistenza ai protocolli, esenzioni dalle tasse della procedura centralizzata. Riforma dell'UE 2023 in corso.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/9574505/pexels-photo-9574505.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/it.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -521,25 +521,40 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Home di Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU policy intelligence</div>
+    <div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html" selected>Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratis</a>
 </header>
@@ -736,12 +751,12 @@
   <p class="section__subtitle">un regolamento quadro breve: scopo, comitato, procedura, incentivi ed entrata in vigore</p>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-1-circle-outline" style="color: var(--color-blue);"></i> Art. 1 &mdash; Scopo</div>
+    <div class="card__title"><i class="mdi mdi-numeric-1-circle-outline" style="color: var(--color-blue);"></i> Art. 1 -- Scopo</div>
     <p>Il regolamento stabilisce una procedura comunitaria per la designazione di medicinali come medicinali orfani e fornisce incentivi per la loro ricerca, sviluppo e immissione in commercio. Crea il quadro all'interno del quale gli sponsor possono richiedere e mantenere lo status di orfano, e sulla base del quale operano gli incentivi.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-2-circle-outline" style="color: var(--color-blue);"></i> Art. 2 &mdash; Definizioni</div>
+    <div class="card__title"><i class="mdi mdi-numeric-2-circle-outline" style="color: var(--color-blue);"></i> Art. 2 -- Definizioni</div>
     <p>Quattro definizioni chiave sono stabilite:</p>
     <ul>
       <li><strong>Medicinale:</strong> definito per riferimento alla Direttiva 65/65/CEE (la prima direttiva sui medicinali).</li>
@@ -752,17 +767,17 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-3-circle-outline" style="color: var(--color-green);"></i> Art. 3 &mdash; Criteri di designazione</div>
+    <div class="card__title"><i class="mdi mdi-numeric-3-circle-outline" style="color: var(--color-green);"></i> Art. 3 -- Criteri di designazione</div>
     <p>La designazione richiede lo sponsor di dimostrare due elementi:</p>
     <ul>
       <li><strong>Primo presupposto (a):</strong> il prodotto è destinato a una condizione che minaccia la vita o debilitante cronica che colpisce <strong>non più di 5 persone ogni 10.000</strong> nella Comunità (il percorso della prevalenza); OPPURE è destinato a una condizione che minaccia la vita, seriamente debilitante o grave e cronica e <em>senza incentivi non sarebbe probabile che la commercializzazione generasse un ritorno sufficiente</em> (il percorso di ritorno insufficiente).</li>
       <li><strong>Secondo presupposto (b):</strong> non esiste alcun metodo soddisfacente di diagnosi, prevenzione o trattamento della condizione in questione autorizzato nella Comunità; OPPURE, se tale metodo esiste, il prodotto sarà di <em>beneficio significativo</em> per coloro che ne sono affetti.</li>
     </ul>
-    <p>La Commissione è stata incaricata di adottare norme attuative che specifichino i criteri (Art. 3(2)) &mdash; forniti tramite Regolamento della Commissione (CE) n. 847/2000.</p>
+    <p>La Commissione è stata incaricata di adottare norme attuative che specifichino i criteri (Art. 3(2)) -- forniti tramite Regolamento della Commissione (CE) n. 847/2000.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-4-circle-outline" style="color: var(--color-amber);"></i> Art. 4 &mdash; Comitato per i medicinali orfani (COMP)</div>
+    <div class="card__title"><i class="mdi mdi-numeric-4-circle-outline" style="color: var(--color-amber);"></i> Art. 4 -- Comitato per i medicinali orfani (COMP)</div>
     <p>Il COMP è istituito all'interno dell'Agenzia. Sua composizione: un membro per Stato membro, più 3 rappresentanti di organizzazioni di pazienti nominati dalla Commissione, più 3 membri nominati dalla Commissione su raccomandazione dell'Agenzia (portando competenza in aree specifiche). I mandati sono di 3 anni, rinnovabili una volta. Il COMP elegge il suo presidente per un mandato di 3 anni, rinnovabile una volta. L'Agenzia fornisce il segretariato. I membri agiscono nell'interesse pubblico e sono vincolati dal segreto professionale. Il COMP:</p>
     <ul>
       <li>Esamina le domande di designazione e rimozione dal registro.</li>
@@ -772,7 +787,7 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-5-circle-outline" style="color: var(--color-purple);"></i> Art. 5 &mdash; Procedura di designazione e rimozione</div>
+    <div class="card__title"><i class="mdi mdi-numeric-5-circle-outline" style="color: var(--color-purple);"></i> Art. 5 -- Procedura di designazione e rimozione</div>
     <p>L'intero ciclo di vita di una designazione:</p>
     <ul>
       <li>Lo sponsor presenta una domanda all'Agenzia in qualsiasi fase dello sviluppo prima di presentare una domanda di autorizzazione alla commercializzazione.</li>
@@ -788,17 +803,17 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-6-circle-outline" style="color: var(--color-red);"></i> Art. 6 &mdash; Assistenza al protocollo</div>
+    <div class="card__title"><i class="mdi mdi-numeric-6-circle-outline" style="color: var(--color-red);"></i> Art. 6 -- Assistenza al protocollo</div>
     <p>Gli sponsor di prodotti designati possono richiedere consulenza scientifica dall'Agenzia sui test, studi e prove da condurre, nonché gli studi da svolgere, al fine di dimostrare la qualità, la sicurezza e l'efficacia del prodotto. Questa assistenza al protocollo è uno specifico incentivo diretto a ridurre l'incertezza scientifica e normativa dello sviluppo di farmaci orfani. Va oltre la consulenza scientifica ordinaria disponibile per tutti gli sponsor secondo la procedura centralizzata.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-7-circle-outline" style="color: var(--color-blue);"></i> Art. 7 &mdash; Autorizzazione alla commercializzazione comunitaria e esenzioni dalle tasse</div>
+    <div class="card__title"><i class="mdi mdi-numeric-7-circle-outline" style="color: var(--color-blue);"></i> Art. 7 -- Autorizzazione alla commercializzazione comunitaria e esenzioni dalle tasse</div>
     <p>Gli sponsor di medicinali orfani designati che cercano un'autorizzazione alla commercializzazione sono <strong>automaticamente idonei per la procedura centralizzata</strong> senza necessità di dimostrare l'idoneità secondo i criteri del Reg. 2309/93 allora applicabile (ora Reg. 726/2004). Le esenzioni o riduzioni dalle tasse (totalmente o parzialmente) per i servizi della procedura centralizzata sono finanziate da un contributo comunitario speciale al bilancio dell'Agenzia. L'obiettivo è rimuovere le barriere di costo per cercare l'autorizzazione a livello comunitario.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-8-circle-outline" style="color: var(--color-green);"></i> Art. 8 &mdash; Esclusiva di mercato</div>
+    <div class="card__title"><i class="mdi mdi-numeric-8-circle-outline" style="color: var(--color-green);"></i> Art. 8 -- Esclusiva di mercato</div>
     <p>L'incentivo commerciale fondamentale. Una volta concessa un'autorizzazione alla commercializzazione per un medicinale orfano, né la Comunità né gli Stati membri accetteranno, concederanno o manterranno un'autorizzazione alla commercializzazione per un <em>medicinale simile per la stessa indicazione terapeutica</em> per un periodo di <strong>10 anni</strong> (Art. 8(1)).</p>
     <p>Tre eccezioni consentono un prodotto simile concorrente durante il periodo di esclusività (Art. 8(3)):</p>
     <ul>
@@ -806,21 +821,21 @@
       <li><strong>(b)</strong> Il titolare è incapace di fornire quantità sufficienti del prodotto.</li>
       <li><strong>(c)</strong> Il secondo richiedente può stabilire che il suo prodotto è più sicuro, più efficace o in altro modo clinicamente superiore.</li>
     </ul>
-    <p>Il periodo di esclusività è <strong>riducibile a 6 anni</strong> se alla fine dell'anno 5 i criteri di designazione non sono più soddisfatti (Art. 8(2)), incluso quando il prodotto è diventato sufficientemente redditizio. La Commissione è stata incaricata di definire "medicinale simile" e "superiorità clinica" in norme attuative (Art. 8(4)) &mdash; fornite tramite Reg. 847/2000.</p>
+    <p>Il periodo di esclusività è <strong>riducibile a 6 anni</strong> se alla fine dell'anno 5 i criteri di designazione non sono più soddisfatti (Art. 8(2)), incluso quando il prodotto è diventato sufficientemente redditizio. La Commissione è stata incaricata di definire "medicinale simile" e "superiorità clinica" in norme attuative (Art. 8(4)) -- fornite tramite Reg. 847/2000.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-9-circle-outline" style="color: var(--color-amber);"></i> Art. 9 &mdash; Altri incentivi</div>
+    <div class="card__title"><i class="mdi mdi-numeric-9-circle-outline" style="color: var(--color-amber);"></i> Art. 9 -- Altri incentivi</div>
     <p>I prodotti designati come orfani sono idonei agli incentivi comunitari e ai programmi, incluse le misure di assistenza alla ricerca per le PMI. Gli Stati membri possono stabilire incentivi nazionali (crediti d'imposta, sussidi, rimborso accelerato nazionale) e sono obbligati a notificare alla Commissione tali misure. La Commissione pubblica e aggiorna un inventario di tutti gli incentivi nazionali e comunitari.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-10-circle-outline" style="color: var(--color-purple);"></i> Art. 10 &mdash; Relazione generale</div>
+    <div class="card__title"><i class="mdi mdi-numeric-10-circle-outline" style="color: var(--color-purple);"></i> Art. 10 -- Relazione generale</div>
     <p>La Commissione è stata richiesta di pubblicare una relazione generale sull'esperienza acquisita in seguito all'applicazione del regolamento entro il <strong>22 gennaio 2006</strong>, coprendo in particolare il funzionamento del Registro comunitario, l'esperienza con gli incentivi e l'impatto complessivo sullo sviluppo di medicinali orfani. Questo riesame è stato opportunamente completato e ha informato successive discussioni politiche.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-0-circle-outline" style="color: var(--color-red);"></i> Art. 11 &mdash; Entrata in vigore</div>
+    <div class="card__title"><i class="mdi mdi-numeric-0-circle-outline" style="color: var(--color-red);"></i> Art. 11 -- Entrata in vigore</div>
     <p>Il regolamento entra in vigore il giorno della sua pubblicazione nella Gazzetta ufficiale dell'Unione europea (22 gennaio 2000). Tuttavia, si applica solo dalla data di adozione dei regolamenti attuativi secondo l'Art. 3(2) (criteri di designazione) e l'Art. 8(4) (definizione di medicinale simile). Questi regolamenti attuativi sono stati adottati come Regolamento della Commissione (CE) n. 847/2000.</p>
   </div>
 </section>
@@ -842,7 +857,7 @@
     <p>L'articolo 3 fornisce due percorsi indipendenti per qualificarsi al primo presupposto:</p>
     <ul>
       <li><strong>Il percorso della prevalenza</strong> (più comune): la condizione minaccia la vita o è debilitante cronica, e colpisce non più di <strong>5 persone ogni 10.000</strong> nella Comunità. Questa è una soglia fissa definita nel regolamento stesso.</li>
-      <li><strong>Il percorso del ritorno insufficiente</strong>: la condizione minaccia la vita, è seriamente debilitante o seria e cronica, e &mdash; senza incentivi &mdash; la commercializzazione non genererebbe un ritorno sufficiente per giustificare l'investimento. Questo percorso copre condizioni in cui la prevalenza può essere più alta ma la redditività commerciale è ancora assente a causa dell'economia della specifica indicazione.</li>
+      <li><strong>Il percorso del ritorno insufficiente</strong>: la condizione minaccia la vita, è seriamente debilitante o seria e cronica, e -- senza incentivi -- la commercializzazione non genererebbe un ritorno sufficiente per giustificare l'investimento. Questo percorso copre condizioni in cui la prevalenza può essere più alta ma la redditività commerciale è ancora assente a causa dell'economia della specifica indicazione.</li>
     </ul>
     <p>Uno qualsiasi di questi percorsi, quando combinato con il secondo presupposto, soddisfa i criteri per la designazione.</p>
   </div>
@@ -859,7 +874,7 @@
 
   <div class="info-box info-box--amber">
     <h3><i class="mdi mdi-alert-circle-outline" style="color: var(--color-amber);"></i> Designazione vs autorizzazione alla commercializzazione</h3>
-    <p>La designazione orfana è uno <strong>status</strong> conferito dalla Commissione a una combinazione prodotto/indicazione in qualsiasi fase dello sviluppo, prima che la domanda di autorizzazione alla commercializzazione sia depositata. Non è un'autorizzazione alla commercializzazione. Le due procedure sono sequenziali: prima la designazione (via COMP), poi, separatamente, l'autorizzazione alla commercializzazione (via CHMP secondo la procedura centralizzata). La designazione sblocca gli incentivi inclusa l'esclusiva di mercato &mdash; ma l'esclusiva di mercato inizia a decorrere solo dalla concessione dell'autorizzazione alla commercializzazione.</p>
+    <p>La designazione orfana è uno <strong>status</strong> conferito dalla Commissione a una combinazione prodotto/indicazione in qualsiasi fase dello sviluppo, prima che la domanda di autorizzazione alla commercializzazione sia depositata. Non è un'autorizzazione alla commercializzazione. Le due procedure sono sequenziali: prima la designazione (via COMP), poi, separatamente, l'autorizzazione alla commercializzazione (via CHMP secondo la procedura centralizzata). La designazione sblocca gli incentivi inclusa l'esclusiva di mercato -- ma l'esclusiva di mercato inizia a decorrere solo dalla concessione dell'autorizzazione alla commercializzazione.</p>
   </div>
 </section>
 
@@ -912,7 +927,7 @@
   <div class="timeline">
     <div class="timeline__item">
       <div class="timeline__date">Qualsiasi fase dello sviluppo</div>
-      <div class="timeline__text">Lo sponsor presenta una domanda di designazione all'Agenzia. Questo può essere fatto in qualsiasi punto prima che la domanda di autorizzazione alla commercializzazione sia depositata &mdash; incluso alle prime fasi precliniche. L'Agenzia verifica la validità.</div>
+      <div class="timeline__text">Lo sponsor presenta una domanda di designazione all'Agenzia. Questo può essere fatto in qualsiasi punto prima che la domanda di autorizzazione alla commercializzazione sia depositata -- incluso alle prime fasi precliniche. L'Agenzia verifica la validità.</div>
     </div>
     <div class="timeline__item">
       <div class="timeline__date">Poco dopo la presentazione</div>
@@ -964,7 +979,7 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-arrow-up-circle-outline" style="color: var(--color-blue);"></i> Estensione a 12 anni (Reg. 1901/2006 Art. 37 &mdash; come modificato)</div>
+    <div class="card__title"><i class="mdi mdi-arrow-up-circle-outline" style="color: var(--color-blue);"></i> Estensione a 12 anni (Reg. 1901/2006 Art. 37 -- come modificato)</div>
     <p>Secondo il Regolamento pediatrico (CE) n. 1901/2006, articolo 37, un prodotto con designazione orfana che ha anche completato un piano di indagine pediatrica concordato (PIP) riceve un'<strong>estensione di 2 anni</strong> del periodo di esclusiva del mercato orfano. Ciò porta la linea di base da 10 a <strong>12 anni</strong> per i prodotti con un programma pediatrico completato. L'estensione pediatrica è un aggiunta legislativa successiva, non parte del testo originale del Reg. 141/2000.</p>
   </div>
 
@@ -1048,7 +1063,7 @@
   </div>
   <p class="section__subtitle">numeri chiave, scadenze e condizioni dalle disposizioni operative del regolamento</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Elemento</th>
@@ -1149,7 +1164,7 @@
         <td>Relazione della Commissione sull'esperienza acquisita nell'applicazione del regolamento</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1167,7 +1182,7 @@
   <div class="timeline">
     <div class="timeline__item">
       <div class="timeline__date">1983</div>
-      <div class="timeline__text">Gli Stati Uniti emanano il <strong>Legge sugli orfani</strong> &mdash; il modello esplicitamente citato nel considerando 2 del Reg. 141/2000. Il Giappone segue con una legislazione equivalente nel 1993.</div>
+      <div class="timeline__text">Gli Stati Uniti emanano il <strong>Legge sugli orfani</strong> -- il modello esplicitamente citato nel considerando 2 del Reg. 141/2000. Il Giappone segue con una legislazione equivalente nel 1993.</div>
     </div>
     <div class="timeline__item">
       <div class="timeline__date">1993</div>
@@ -1287,7 +1302,7 @@
      ========================================================= -->
 <div class="cta-strip" style="background-image: url('https://images.pexels.com/photos/8770717/pexels-photo-8770717.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'), linear-gradient(135deg, rgba(6,147,227,0.88) 0%, rgba(155,81,224,0.88) 100%); background-size: cover, cover; background-position: center, center; background-blend-mode: overlay;">
   <div class="cta-strip__title">Naviga il diritto farmaceutico dell'UE con Brubru</div>
-  <div class="cta-strip__sub">Chatta con la nostra IA, traccia i procedimenti di medicinali orfani, analizza la riforma del 2023 e ricevi avvisi politici &mdash; tutto in un unico posto.</div>
+  <div class="cta-strip__sub">Chatta con la nostra IA, traccia i procedimenti di medicinali orfani, analizza la riforma del 2023 e ricevi avvisi politici -- tutto in un unico posto.</div>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Inizia la prova gratuita</a>
 </div>
 
@@ -1372,7 +1387,7 @@
     <div class="canon-related" style="margin-bottom: 0;">
       <div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Diritto farmaceutico UE / Medicinali pediatrici</div>
       <div class="canon-related__title"><a href="../2006-1901_paediatric/">Medicinali pediatrici (Regolamento (CE) n. 1901/2006)</a></div>
-      <div class="canon-related__desc">Il Regolamento pediatrico crea il requisito del Piano di indagine pediatrica (PIP) e il Comitato pediatrico (PDCO). L'articolo 37 del Reg. 1901/2006 fornisce l'estensione di 2 anni dell'esclusiva di mercato orfano (da 10 a 12 anni) per i medicinali orfani che completano un PIP concordato &mdash; l'intersezione legislativa più diretta con il Reg. 141/2000.</div>
+      <div class="canon-related__desc">Il Regolamento pediatrico crea il requisito del Piano di indagine pediatrica (PIP) e il Comitato pediatrico (PDCO). L'articolo 37 del Reg. 1901/2006 fornisce l'estensione di 2 anni dell'esclusiva di mercato orfano (da 10 a 12 anni) per i medicinali orfani che completano un PIP concordato -- l'intersezione legislativa più diretta con il Reg. 141/2000.</div>
     </div>
     <div class="canon-related" style="margin-bottom: 0;">
       <div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Diritto farmaceutico UE / Studi clinici</div>
@@ -1427,7 +1442,7 @@
     <div class="feature-card">
       <i class="mdi mdi-book-open-page-variant-outline"></i>
       <div class="feature-card__title">Biblioteca EU Canon</div>
-      <div class="feature-card__desc">Sfoglia tutte le pagine di analisi approfondita nella biblioteca EU Canon &mdash; coprendo i rimedi commerciali, la normativa finanziaria, il diritto farmaceutico, la salute animale, l'IA e altro ancora.</div>
+      <div class="feature-card__desc">Sfoglia tutte le pagine di analisi approfondita nella biblioteca EU Canon -- coprendo i rimedi commerciali, la normativa finanziaria, il diritto farmaceutico, la salute animale, l'IA e altro ancora.</div>
       <a href="../index.html" class="feature-card__btn">Sfoglia Canon</a>
     </div>
     <div class="feature-card">
@@ -1451,7 +1466,7 @@
       </div>
       <div class="footer__text">
         <strong>Brubru</strong> è una piattaforma di intelligenza politica dell'UE da <a href="https://beresol.eu" target="_blank" rel="noopener">Beresol BV</a>, Apeldoorn, Paesi Bassi.<br>
-        Questa pagina fa parte della <a href="../index.html">biblioteca EU Canon</a> &mdash; analisi pubbliche gratuite della legislazione dell'UE storica.<br><br>
+        Questa pagina fa parte della <a href="../index.html">biblioteca EU Canon</a> -- analisi pubbliche gratuite della legislazione dell'UE storica.<br><br>
         Fotografia: <a href="https://www.pexels.com/@tima-miroshnichenko" target="_blank" rel="noopener">Tima Miroshnichenko</a> e <a href="https://www.pexels.com/@gustavo-fring" target="_blank" rel="noopener">Gustavo Fring</a> via <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.
       </div>
     </div>

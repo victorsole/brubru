@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="37 articles. 8 chapters. A digital passport for detergents. Digital labels in the laundry aisle. No CE mark. Regulation (EU) 2026/405, fully explained.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/5217889/pexels-photo-5217889.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=900&w=1600">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2026-405_detergents/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -685,7 +685,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -935,7 +950,7 @@
   <p class="section__subtitle">37 articles across 8 chapters</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr><th>Chapter</th><th>Title</th><th>Articles</th></tr>
       </thead>
@@ -949,7 +964,7 @@
         <tr><td class="col-label">VII</td><td>Delegated powers and committee procedure</td><td>30-32</td></tr>
         <tr><td class="col-label">VIII</td><td>Transitional and final provisions</td><td>33-37</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box--amber info-box">
@@ -1185,7 +1200,7 @@
   <p class="section__subtitle">Regulation (EC) No 648/2004 versus Regulation (EU) 2026/405, the Regulation that repeals it</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Feature</th>
@@ -1235,7 +1250,7 @@
           <td class="col-crma">Same Module A self-declaration route retained, still no CE mark</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box--green info-box">

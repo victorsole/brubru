@@ -8,21 +8,21 @@
   <meta property="og:title" content="Solvencia II (Directiva 2009/138/CE) | Brubru EU Canon">
   <meta property="og:locale" content="es_ES">
   <meta property="og:description" content="El marco regulatorio prudencial basado en riesgos para aseguradoras de la UE: Pilar 1 SCR al 99,5% VaR, MCR al 85% VaR, tiering de fondos propios, ORSA, SFCR y supervisión de grupos a través de colegios de supervisores.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2009-138_solvency2/es.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Solvencia II (Dir 2009/138): Tres pilares, VaR 99,5% SCR, ORSA, SFCR | Brubru EU Canon">
   <meta name="twitter:description" content="312 artículos, 14 directivas refundidas, VaR 99,5% SCR, corridor MCR 25-45% de SCR, tiering de fondos propios, ORSA, SFCR, supervisión de grupos. El marco regulatorio prudencial basado en riesgos para seguros de la UE.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/es.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -515,25 +515,40 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Inicio de Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU policy intelligence</div>
+    <div class="header__subtitle">Inteligencia política de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html" selected>Espanol</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prueba Brubru gratis</a>
 </header>
@@ -823,7 +838,7 @@
     <p><strong>Fondos propios básicos</strong> (Artículo 88): (1) el exceso de activos sobre pasivos ambos valorados conforme al Artículo 75; y (2) pasivos subordinados. <strong>Fondos propios complementarios</strong> son partidas que pueden ser llamadas para absorber pérdidas que no son fondos propios básicos, incluyendo capital no desembolsado, cartas de crédito y garantías (Artículo 89). Estos requieren aprobación supervisiva previa (Artículo 90). <strong>Fondos de excedentes</strong> - beneficios acumulados no disponibles para distribución - se consideran Nivel 1 cuando cumplen los criterios de permanencia (Artículos 91 y 96).</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Nivel</th>
@@ -852,7 +867,7 @@
         <td class="rate-red">No elegible para cobertura MCR</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1234,7 +1249,7 @@
   </div>
   <p class="section__subtitle">Las referencias de artículos operativamente más críticas</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Tema</th>
@@ -1334,7 +1349,7 @@
         <td>13 directivas predecesoras derogadas efectivo 1 de noviembre de 2012.</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1360,7 +1375,7 @@
     </div>
     <div class="timeline__item">
       <div class="timeline__date">25 de noviembre de 2009</div>
-      <div class="timeline__text">Directiva 2009/138/CE adoptada por el Parlamento Europeo y el Consejo. Publicada en <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009L0138" target="_blank" rel="noopener">OJ L 335, 17.12.2009, p. 1</a>. Plazo de transposición original: 31 de octubre de 2012.</div>
+      <div class="timeline__text">Directiva 2009/138/CE adoptada por el Parlamento Europeo y el Consejo. Publicada en <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009L0138" target="_blank" rel="noopener">DO L 335, 17.12.2009, p. 1</a>. Plazo de transposición original: 31 de octubre de 2012.</div>
     </div>
     <div class="timeline__item">
       <div class="timeline__date">16 de abril de 2014</div>
@@ -1667,9 +1682,9 @@
 
 <!-- CTA Strip -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/6801649/pexels-photo-6801649.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Obtenga la plataforma completa de Brubru</h2>
-  <p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta requerida.</p>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Comienza prueba gratuita</a>
+  <h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
+  <p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Iniciar prueba gratuita</a>
 </div>
 
 <!-- Footer -->

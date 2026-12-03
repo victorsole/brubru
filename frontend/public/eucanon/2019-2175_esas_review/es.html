@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Cómo la UE reformó la supervisión financiera: la ABE como centro de lucha contra el blanqueo de capitales, poderes directos de la AEVM y herramientas de convergencia más sólidas en las tres autoridades supervisoras.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/33293568/pexels-photo-33293568.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/es.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2019-2175_esas_review/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -677,7 +677,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -687,15 +702,15 @@
   <a href="https://brubru.beresol.eu" aria-label="Inicio de Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Inteligencia de política de la UE</div>
+    <div class="header__subtitle">Inteligencia política de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html" selected>Espanol</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prueba Brubru gratis</a>
 </header>
@@ -790,19 +805,19 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-history" style="color: var(--color-blue);"></i> Los origenes de de Larosiere y el SESF</div>
-    <p>Tras la crisis financiera de 2008, la UE actuo sobre la base de las recomendaciones del grupo de alto nivel presidido por <strong>Jacques de Larosiere</strong> y creo el <strong>Sistema Europeo de Supervision Financiera (SESF)</strong>: una estructura de dos pilares que combina la supervision microprudencial (coordinada por tres nuevas Autoridades Europeas de Supervision) con la supervision macroprudencial (la Junta Europea de Riesgo Sistemico, JERS). Las tres AES comenzaron a funcionar en <strong>enero de 2011</strong>.</p>
-    <p>Las AES son: <strong>EBA</strong> (Autoridad Bancaria Europea, Reglamento (UE) n.o 1093/2010), responsable de la banca y los servicios de pago; <strong>EIOPA</strong> (Autoridad Europea de Seguros y Pensiones de Jubilacion, Reglamento (UE) n.o 1094/2010), responsable de los seguros y las pensiones; y <strong>ESMA</strong> (Autoridad Europea de Valores y Mercados, Reglamento (UE) n.o 1095/2010), responsable de los mercados de valores. Emiten normas tecnicas vinculantes, directrices, dictamenes y preguntas y respuestas, y llevan a cabo revisiones entre pares de los supervisores nacionales.</p>
+    <p>Tras la crisis financiera de 2008, la UE actuo sobre la base de las recomendaciones del grupo de alto nivel presidido por <strong>Jacques de Larosiere</strong> y creo el <strong>Sistema Europeo de Supervision Financiera (SESF)</strong>: una estructura de dos pilares que combina la supervision microprudencial (coordinada por tres nuevas Autoridades Europeas de Supervision) con la supervision macroprudencial (la Junta Europea de Riesgo Sistémico, JERS). Las tres AES comenzaron a funcionar en <strong>enero de 2011</strong>.</p>
+    <p>Las AES son: <strong>EBA</strong> (Autoridad Bancaria Europea, Reglamento (UE) n.o 1093/2010), responsable de la banca y los servicios de pago; <strong>EIOPA</strong> (Autoridad Europea de Seguros y Pensiones de Jubilacion, Reglamento (UE) n.o 1094/2010), responsable de los seguros y las pensiones; y <strong>ESMA</strong> (Autoridad Europea de Valores y Mercados, Reglamento (UE) n.o 1095/2010), responsable de los mercados de valores. Emiten normas técnicas vinculantes, directrices, dictámenes y preguntas y respuestas, y llevan a cabo revisiones entre pares de los supervisores nacionales.</p>
   </div>
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-refresh" style="color: var(--color-purple);"></i> Por que era necesaria la revision de 2019</div>
-    <p>La revision intermedia del Plan de Accion de la Union de Mercados de Capitales concluyo que el sistema de supervision necesitaba actualizarse para hacer frente a dos fuerzas estructurales: las <strong>finanzas sostenibles</strong> y la <strong>innovacion tecnologica</strong>. Al mismo tiempo, una serie de grandes escandales de blanqueo de capitales en bancos europeos entre 2017 y 2019 puso de manifiesto una laguna critica: la responsabilidad de la supervision en materia de PBC/FT estaba fragmentada entre las tres AES y decenas de autoridades nacionales, sin que ningun organismo de la UE desempenara el papel principal.</p>
-    <p>El Reglamento (UE) 2019/2175, adoptado el <strong>18 de diciembre de 2019</strong>, es el acto modificativo omnibus que resuelve ambas cuestiones. Se trata de un reglamento modificativo (no crea un nuevo regimen, sino que reconfigura seis existentes) y, por tanto, es vinculante y directamente aplicable en todos los Estados miembros sin requisito alguno de transposicion. Dado que modifica los reglamentos fundacionales de las AES en lugar de crearlas de nuevo, se le denomina frecuentemente la <em>Revision de las AES</em>. Constituye el eje central del paquete de revision de las AES, junto con el Reglamento (UE) 2019/2176 (por el que se modifica el Reglamento de la JERS) y la Directiva (UE) 2019/2177.</p>
+    <p>La revision intermedia del Plan de Acción de la Union de Mercados de Capitales concluyó que el sistema de supervision necesitaba actualizarse para hacer frente a dos fuerzas estructurales: las <strong>finanzas sostenibles</strong> y la <strong>innovación tecnologica</strong>. Al mismo tiempo, una serie de grandes escandales de blanqueo de capitales en bancos europeos entre 2017 y 2019 puso de manifiesto una laguna critica: la responsabilidad de la supervision en materia de PBC/FT estaba fragmentada entre las tres AES y decenas de autoridades nacionales, sin que ningún organismo de la UE desempenara el papel principal.</p>
+    <p>El Reglamento (UE) 2019/2175, adoptado el <strong>18 de diciembre de 2019</strong>, es el acto modificativo omnibus que resuelve ambas cuestiones. Se trata de un reglamento modificativo (no crea un nuevo régimen, sino que reconfigura seis existentes) y, por tanto, es vinculante y directamente aplicable en todos los Estados miembros sin requisito alguno de transposición. Dado que modifica los reglamentos fundacionales de las AES en lugar de crearlas de nuevo, se le denomina frecuentemente la <em>Revision de las AES</em>. Constituye el eje central del paquete de revision de las AES, junto con el Reglamento (UE) 2019/2176 (por el que se modifica el Reglamento de la JERS) y la Directiva (UE) 2019/2177.</p>
   </div>
 
   <div class="info-box info-box--green">
     <h3><i class="mdi mdi-check-circle-outline"></i> Estado: en vigor y aplicado</h3>
-    <p>Entrada en vigor: 30 de diciembre de 2019 (tercer dia tras su publicacion en el DO L 334, 27.12.2019). Los articulos 1, 2, 3 y 6 se aplican a partir del 1 de enero de 2020. Los articulos 4 y 5 se aplican a partir del 1 de enero de 2022. El reglamento esta actualmente en vigor sin clausula de extincion.</p>
+    <p>Entrada en vigor: 30 de diciembre de 2019 (tercer dia tras su publicación en el DO L 334, 27.12.2019). Los artículos 1, 2, 3 y 6 se aplican a partir del 1 de enero de 2020. Los artículos 4 y 5 se aplican a partir del 1 de enero de 2022. El reglamento esta actualmente en vigor sin clausula de extincion.</p>
   </div>
 </section>
 
@@ -938,26 +953,26 @@
      ========================================================= --><section class="section" id="aml-hub">
   <div class="section__header">
     <div class="section__icon" style="background: var(--color-red);"><i class="mdi mdi-shield-lock-outline"></i></div>
-    <h2 class="section__title">La ABE como centro de lucha contra el blanqueo de capitales y la financiacion del terrorismo de la UE</h2>
+    <h2 class="section__title">La ABE como centro de lucha contra el blanqueo de capitales y la financiación del terrorismo de la UE</h2>
   </div>
-  <p class="section__subtitle">La reforma central del reglamento: articulo 1, considerandos 13 a 37</p>
+  <p class="section__subtitle">La reforma central del reglamento: artículo 1, considerandos 13 a 37</p>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-database-outline" style="color: var(--color-red);"></i> Articulo 9a: funciones especiales en materia de lucha contra el blanqueo de capitales y la financiacion del terrorismo y base de datos central</div>
-    <p>La ABE asume un "papel rector, de coordinacion y de supervision" en materia de lucha contra el blanqueo de capitales y la financiacion del terrorismo en todo el sector financiero, incluidos los sectores que entran en el ambito de competencia de la AESPJ o de la AEVM. Esta medida fue una respuesta directa a la serie de escandalosnde blanqueo de capitales en bancos europeos de 2017 a 2019, que puso de manifiesto el peligro de una responsabilidad fragmentada.</p>
-    <p>Con arreglo al articulo 9a, la ABE recoge informacion de las autoridades competentes sobre las deficiencias en materia de lucha contra el blanqueo de capitales (incumplimientos, posibles incumplimientos, aplicacion inadecuada o ineficaz), elabora orientaciones comunes y normas tecnicas en dicha materia, supervisa la evolucion del mercado y evalua los riesgos. Debe crear y mantener actualizada una <strong>base de datos central de lucha contra el blanqueo de capitales</strong> con informacion sobre entidades, deficiencias y medidas de ejecucion; las normas tecnicas de regulacion que definen las "deficiencias" y el contenido de la base de datos debian estar listas antes del <strong>31 de diciembre de 2020</strong>. La ABE puede transmitir pruebas a las autoridades judiciales nacionales y a la Fiscalia Europea.</p>
-    <p>Un <strong>comite interno permanente de lucha contra el blanqueo de capitales</strong> (articulo 9a(7) a (9)) esta compuesto por representantes de alto nivel de la autoridad competente en materia de lucha contra el blanqueo de capitales de cada Estado miembro, con un voto por Estado miembro, presidido por un miembro votante elegido. La AESPJ y la AEVM participan sin derecho a voto; la Comision, la JERS y el Consejo de Supervision del BCE asisten en calidad de observadores. Este comite sustityo al antiguo subcomite de lucha contra el blanqueo de capitales del Comite Mixto.</p>
-  </div>
-
-  <div class="card">
-    <div class="card__title"><i class="mdi mdi-magnify" style="color: var(--color-amber);"></i> Articulo 9b: solicitud de investigacion (regla de los 10 dias habiles)</div>
-    <p>Cuando la ABE tenga indicios de un incumplimiento material del derecho en materia de lucha contra el blanqueo de capitales y la financiacion del terrorismo, podra solicitar a una autoridad nacional competente que investigue el posible incumplimiento y que considere la imposicion de sanciones o una decision individual contra el operador del sector financiero. La autoridad debera responder en un plazo de <strong>10 dias habiles</strong>. Si la autoridad no responde o actua de manera manifiestamente incompatible con el derecho de la Union, se activa el procedimiento de incumplimiento del derecho de la Union previsto en el articulo 17. Esto otorga a la ABE una palanca efectiva sobre los supervisores nacionales sin sustituirlos como supervisores en el dia a dia.</p>
+    <div class="card__title"><i class="mdi mdi-database-outline" style="color: var(--color-red);"></i> Artículo 9a: funciones especiales en materia de lucha contra el blanqueo de capitales y la financiación del terrorismo y base de datos central</div>
+    <p>La ABE asume un "papel rector, de coordinación y de supervision" en materia de lucha contra el blanqueo de capitales y la financiación del terrorismo en todo el sector financiero, incluidos los sectores que entran en el ámbito de competencia de la AESPJ o de la AEVM. Esta medida fue una respuesta directa a la serie de escandalosnde blanqueo de capitales en bancos europeos de 2017 a 2019, que puso de manifiesto el peligro de una responsabilidad fragmentada.</p>
+    <p>Con arreglo al artículo 9a, la ABE recoge información de las autoridades competentes sobre las deficiencias en materia de lucha contra el blanqueo de capitales (incumplimientos, posibles incumplimientos, aplicación inadecuada o ineficaz), elabora orientaciones comunes y normas técnicas en dicha materia, supervisa la evolución del mercado y evalúa los riesgos. Debe crear y mantener actualizada una <strong>base de datos central de lucha contra el blanqueo de capitales</strong> con información sobre entidades, deficiencias y medidas de ejecución; las normas técnicas de regulación que definen las "deficiencias" y el contenido de la base de datos debían estar listas antes del <strong>31 de diciembre de 2020</strong>. La ABE puede transmitir pruebas a las autoridades judiciales nacionales y a la Fiscalia Europea.</p>
+    <p>Un <strong>comité interno permanente de lucha contra el blanqueo de capitales</strong> (artículo 9a(7) a (9)) esta compuesto por representantes de alto nivel de la autoridad competente en materia de lucha contra el blanqueo de capitales de cada Estado miembro, con un voto por Estado miembro, presidido por un miembro votante elegido. La AESPJ y la AEVM participan sin derecho a voto; la Comisión, la JERS y el Consejo de Supervision del BCE asisten en calidad de observadores. Este comité sustityo al antiguo subcomite de lucha contra el blanqueo de capitales del Comité Mixto.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-flag-outline" style="color: var(--color-purple);"></i> Articulo 81: el germen de la ALBC</div>
-    <p>El articulo 81(2b) encomienda a la Comision que, en su revision de las competencias de la ABE en materia de lucha contra el blanqueo de capitales (prevista para el <strong>11 de enero de 2022</strong>), "examine a fondo la posibilidad de conferir funciones especificas en relacion con la prevencion y la lucha contra el blanqueo de capitales o la financiacion del terrorismo a una agencia dedicada a escala de la UE, ya existente o de nueva creacion". Este es el germen textual explicito de la posterior Autoridad de Lucha contra el Blanqueo de Capitales de la UE (ALBC), creada mediante legislacion posterior separada y que <strong>no forma parte del presente reglamento</strong>.</p>
-    <p>La concentracion del mandato de lucha contra el blanqueo de capitales en la ABE y el marco provisional de las competencias (considerando 37) establecen conjuntamente la trayectoria institucional que finalmente dio lugar a la ALBC especializada.</p>
+    <div class="card__title"><i class="mdi mdi-magnify" style="color: var(--color-amber);"></i> Artículo 9b: solicitud de investigación (regla de los 10 días hábiles)</div>
+    <p>Cuando la ABE tenga indicios de un incumplimiento material del derecho en materia de lucha contra el blanqueo de capitales y la financiación del terrorismo, podra solicitar a una autoridad nacional competente que investigue el posible incumplimiento y que considere la imposicion de sanciones o una decision individual contra el operador del sector financiero. La autoridad deberá responder en un plazo de <strong>10 días hábiles</strong>. Si la autoridad no responde o actúa de manera manifiestamente incompatible con el derecho de la Union, se activa el procedimiento de incumplimiento del derecho de la Union previsto en el artículo 17. Esto otorga a la ABE una palanca efectiva sobre los supervisores nacionales sin sustituirlos como supervisores en el dia a dia.</p>
+  </div>
+
+  <div class="card">
+    <div class="card__title"><i class="mdi mdi-flag-outline" style="color: var(--color-purple);"></i> Artículo 81: el germen de la ALBC</div>
+    <p>El artículo 81(2b) encomienda a la Comisión que, en su revision de las competencias de la ABE en materia de lucha contra el blanqueo de capitales (prevista para el <strong>11 de enero de 2022</strong>), "examine a fondo la posibilidad de conferir funciones específicas en relación con la prevención y la lucha contra el blanqueo de capitales o la financiación del terrorismo a una agencia dedicada a escala de la UE, ya existente o de nueva creación". Este es el germen textual explícito de la posterior Autoridad de Lucha contra el Blanqueo de Capitales de la UE (ALBC), creada mediante legislación posterior separada y que <strong>no forma parte del presente reglamento</strong>.</p>
+    <p>La concentración del mandato de lucha contra el blanqueo de capitales en la ABE y el marco provisional de las competencias (considerando 37) establecen conjuntamente la trayectoria institucional que finalmente dio lugar a la ALBC especializada.</p>
   </div>
 </section>
 
@@ -1093,7 +1108,7 @@
   </div>
   <p class="section__subtitle">Cada artículo del Reglamento (UE) 2019/2175 modifica un reglamento existente</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Artículo</th>
@@ -1146,7 +1161,7 @@
         <td class="rate-green">30 de diciembre de 2019</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1318,7 +1333,7 @@
       <div class="card__title"><i class="mdi mdi-link-variant" style="color: var(--color-blue);"></i> EUR-Lex y Diario Oficial</div>
       <ul>
         <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R2175" target="_blank" rel="noopener" style="color: var(--color-blue);">Reglamento (UE) 2019/2175 en EUR-Lex (CELEX: 32019R2175)</a></li>
-        <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:2019:334:TOC" target="_blank" rel="noopener" style="color: var(--color-blue);">DO L 334, 27.12.2019 (numero completo)</a></li>
+        <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:2019:334:TOC" target="_blank" rel="noopener" style="color: var(--color-blue);">DO L 334, 27.12.2019 (número completo)</a></li>
         <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32010R1093" target="_blank" rel="noopener" style="color: var(--color-blue);">Reglamento ABE n.o 1093/2010 (en su version modificada)</a></li>
         <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32010R1094" target="_blank" rel="noopener" style="color: var(--color-blue);">Reglamento AESPJ n.o 1094/2010 (en su version modificada)</a></li>
         <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32010R1095" target="_blank" rel="noopener" style="color: var(--color-blue);">Reglamento AEVM n.o 1095/2010 (en su version modificada)</a></li>
@@ -1428,7 +1443,7 @@
       </div>
       <div class="footer__text">
         <p>Brubru es el asistente de inteligencia política de la UE impulsado por IA de <a href="https://beresol.eu">Beresol BV</a>.</p>
-        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comienza tu prueba gratuita de 14 dias</a> - sin tarjeta requerida.</p>
+        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comienza tu prueba gratuita de 14 días</a> - sin tarjeta requerida.</p>
         <p style="margin-top:0.4rem;">
           <a href="https://brubru.beresol.eu/main">Chat</a> &nbsp;|&nbsp;
           <a href="https://brubru.beresol.eu/amendator">Amendator</a> &nbsp;|&nbsp;
@@ -1445,7 +1460,7 @@
           <li><a href="../2013-575_crr/index.html">CRR - Reglamento de Requisitos de Capital</a></li>
           <li><a href="../2024-2754_china_bev_duties/index.html">BEV CVDs - Reg 2024/2754</a></li>
           <li><a href="../2020-776_china_egypt_glass_fibre/index.html">GFF CVDs - Reg 2020/776</a></li>
-          <li><a href="index.html">Revision de las AES - Reg 2019/2175 (esta pagina)</a></li>
+          <li><a href="index.html">Revision de las AES - Reg 2019/2175 (esta página)</a></li>
         </ul>
         <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fuentes oficiales</p>
         <ul class="footer__nav">
@@ -1461,7 +1476,7 @@
         <p style="font-weight:700;">Desarrollado por Beresol BV</p>
         <p>Apeldoorn, Países Bajos</p>
         <p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
-        <p style="margin-top:0.5rem; font-size:0.78rem;">Este es un analisis independiente y no constituye un documento oficial de la UE. Todos los datos estan referenciados al Reglamento (UE) 2019/2175 y a las fuentes oficiales de EUR-Lex.</p>
+        <p style="margin-top:0.5rem; font-size:0.78rem;">Este es un análisis independiente y no constituye un documento oficial de la UE. Todos los datos están referenciados al Reglamento (UE) 2019/2175 y a las fuentes oficiales de EUR-Lex.</p>
       </div>
     </div>
   </div>

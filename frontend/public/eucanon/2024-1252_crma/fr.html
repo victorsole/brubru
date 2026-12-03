@@ -9,21 +9,21 @@
 <meta content="Le Règlement sur les matières premières critiques (CRMA) expliqué | Brubru" property="og:title"/>
 <meta content="fr_FR" property="og:locale"/>
 <meta content="Le Règlement (UE) 2024/1252 est la loi-cadre de l'UE pour sécuriser les matières premières qui soutiennent la transition verte, la transition numérique et la défense : deux listes, quatre repères 2030, Projets stratégiques accélérés, surveillance des risques d'approvisionnement et nouvelles obligations de circularité pour les aimants permanents." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2024-1252_crma/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2024-1252_crma/fr.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/2566850/pexels-photo-2566850.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="CRMA expliqué | Canon de l'UE Brubru" name="twitter:title"/>
 <meta content="Deux listes. Quatre repères 2030. Mines accélérées. Un tableau de bord de surveillance des risques d'approvisionnement. Étiquetage des aimants permanents. Règlement (UE) 2024/1252, entièrement expliqué." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/2566850/pexels-photo-2566850.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/fr.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -700,14 +715,14 @@
 <div class="header__subtitle">Intelligence politique de l'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html" selected>Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Commencez votre essai gratuit Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html" selected>Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Commencer l&#x27;essai gratuit" class="header__cta" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -1144,7 +1159,7 @@
 </div>
 <p class="section__subtitle">Règlement (UE) 2024/1252 par rapport au document politique non contraignant d'où il est issu</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Caractéristique</th>
@@ -1184,7 +1199,7 @@
 <td class="col-old">Aucun mécanisme d'application, une feuille de route politique plutôt qu'un instrument juridique</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Même diagnostic stratégique, une réponse juridiquement contraignante</h3>
@@ -1436,9 +1451,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/32507739/pexels-photo-32507739.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Obtenez la plateforme Brubru complète</h2>
-<p class="cta-strip__sub">Essai gratuit de 14 jours. Aucune carte nécessaire.</p>
-<a aria-label="Commencez votre essai gratuit Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
+<h2 class="cta-strip__title">Accédez à la plateforme Brubru complète</h2>
+<p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
+<a aria-label="Commencer l&#x27;essai gratuit" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </div>
 <div class="container">
 <!-- =====================================================

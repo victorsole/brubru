@@ -9,21 +9,21 @@
 <meta content="El Reglamento de la UE sobre pilas y baterías explicado: Reglamento (UE) 2023/1542 | Brubru" property="og:title"/>
 <meta content="es_ES" property="og:locale"/>
 <meta content="El Reglamento (UE) 2023/1542 rige toda la vida de una pila o batería: sostenibilidad, huella de carbono, contenido reciclado, rendimiento, seguridad, pasaporte digital de la batería, y recogida y reciclado una vez que se convierte en residuo." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2023-1542_batteries/es.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/4678065/pexels-photo-4678065.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="El Reglamento de la UE sobre pilas y baterías explicado | Canon de la UE de Brubru" name="twitter:title"/>
 <meta content="Cinco categorías de pilas y baterías. Mínimos de contenido reciclado. Objetivos de recogida. Un pasaporte digital de la batería. Reglamento (UE) 2023/1542, completamente explicado." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/4678065/pexels-photo-4678065.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/es.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -686,7 +686,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -699,17 +714,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Inteligencia en política de la UE</div>
+<div class="header__subtitle">Inteligencia política de la UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html" selected>Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Comenzar prueba gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html" selected>Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Iniciar prueba gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -1181,7 +1196,7 @@
 </div>
 <p class="section__subtitle">Reglamento (UE) 2023/1542 frente a la Directiva 2006/66/CE, que deroga</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Característica</th>
@@ -1221,7 +1236,7 @@
 <td class="col-old">La ejecución varió por transposición de Estado miembro, sin módulo de evaluación de conformidad armonizado</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Un conjunto de normas en lugar de 27, para un mercado que la antigua Directiva nunca anticipó</h3>
@@ -1477,9 +1492,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/36594160/pexels-photo-36594160.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Obtener la plataforma Brubru completa</h2>
-<p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta de crédito requerida.</p>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comenzar prueba gratuita</a>
+<h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
+<p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
+<a aria-label="Iniciar prueba gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </div>
 <div class="container">
 <!-- =====================================================

@@ -8,21 +8,21 @@
   <meta property="og:title" content="EU Anti-Subsidy Duties on Stainless Steel from India and Indonesia (Reg 2022/433) | Brubru">
   <meta property="og:locale" content="en_GB">
   <meta property="og:description" content="Definitive countervailing duties on SSCR from India and Indonesia: Chromeni 7.5%, IRNC 21.4%, combined up to 42.8%. The Morowali nickel-ore story and the second application of the cross-border subsidy attribution doctrine.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/8940223/pexels-photo-8940223.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="EU Anti-Subsidy Duties on Stainless Steel from India and Indonesia | Brubru EU Canon">
   <meta name="twitter:description" content="Chromeni 7.5%, IRNC 21.4%, combined up to 42.8%. Definitive CVDs on stainless steel cold-rolled flat products, including the Morowali cross-border subsidy doctrine.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8940223/pexels-photo-8940223.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -700,7 +700,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -714,11 +729,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -1076,7 +1091,7 @@
   </div>
 
   <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Subsidy margins, India (recitals 302-303)</h3>
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Company</th>
@@ -1110,7 +1125,7 @@
         <td>7.56%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted); margin-top: -0.75rem; margin-bottom: 1.5rem;">Source: recitals 302-303. Given 100% cooperation, the residual was set at the highest individual amount (7.56%).</p>
 
   <div class="info-box info-box--green">
@@ -1169,7 +1184,7 @@
   </div>
 
   <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Subsidy margins, Indonesia (recital 1332)</h3>
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Company</th>
@@ -1199,7 +1214,7 @@
         <td>Residual, TARIC code C999</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted); margin-top: -0.75rem;">Source: recital 1332 and Article 1(2). Jindal Indonesia's 0.02% margin is below the de minimis threshold; Article 14(5) of the Basic Regulation requires no duty to be imposed.</p>
 </section>
 
@@ -1215,7 +1230,7 @@
   </div>
   <p class="section__subtitle">CVD rates as set out in Article 1(2), applied to the net free-at-Union-frontier price before duty</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Country</th>
@@ -1274,7 +1289,7 @@
         <td class="taric-code">C999</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Source: Article 1(2) of the Regulation. Jindal Indonesia 0% because its subsidy margin of 0.02% is below the de minimis threshold under Article 14(5) of Reg (EU) 2016/1037. The all-other-Indonesian residual of 20.5% applies to non-cooperating and unknown Indonesian companies.</p>
 </section>
 
@@ -1295,7 +1310,7 @@
     <p>This regulation operates alongside Commission Implementing Regulation (EU) 2021/2012, which imposed definitive anti-dumping duties on the same product from the same countries. Under Article 24(1) of the Basic Anti-Subsidy Regulation, no product may be subject to both anti-dumping and countervailing duties to compensate for the same situation of dumping or export subsidisation (recital 1063). The Commission first imposed the full CVD, then set the remaining AD duty equal to the dumping margin minus the export-subsidy amount, capped at the injury elimination margin.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Country</th>
@@ -1381,7 +1396,7 @@
         <td>40.7%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Source: recital 1067 and Article 1(2) of this Regulation; Articles 1-2 of Reg (EU) 2021/2012 as amended. Mechanics (recital 1063): CVD set at full subsidy amount; AD set at dumping margin minus export-subsidy amount, capped at injury margin. Combined maximum is 42.8% for Chromeni (India) and 30.7% for IRNC (Indonesia).</p>
 </section>
 

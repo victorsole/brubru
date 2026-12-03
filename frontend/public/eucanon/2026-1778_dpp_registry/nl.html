@@ -9,21 +9,21 @@
 <meta content="De Uitvoeringsverordening voor het DPP-register (2026) uitgelegd | Brubru" property="og:title"/>
 <meta content="nl_NL" property="og:locale"/>
 <meta content="Uitvoeringsverordening (EU) 2026/1778 van de Commissie legt vast hoe het gezamenlijke digitale-productpaspoortregister van de EU in de praktijk werkt: 25 artikelen, geen hoofdstukken, geen bijlagen, identiteitsverificatie voor elke gebruiker, twee registratieroutes, en een uniek registratie-identificatienummer dat uitdrukkelijk geen bewijs van conformiteit is." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/nl.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Uitvoeringsverordening DPP-register 2026 uitgelegd | Brubru EU Canon" name="twitter:title"/>
 <meta content="25 artikelen. Geen hoofdstukken. Geen bijlagen. Het regelboek van de Commissie voor het gedeelde digitale-productpaspoortregister van de EU, volledig uitgelegd." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/nl.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -692,7 +707,7 @@
      STICKY HEADER
      ===================================================== -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu">
+<a aria-label="Brubru-startpagina" href="https://brubru.beresol.eu">
 <img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/>
 </a>
 <div class="header__text">
@@ -700,14 +715,14 @@
 <div class="header__subtitle">EU-beleidsintelligentie</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html" selected>Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Start uw gratis Brubru-proefperiode" class="header__cta" href="https://brubru.beresol.eu/signup">Start gratis proefperiode</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html" selected>Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Gratis proefperiode starten" class="header__cta" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -1074,7 +1089,7 @@
 </div>
 <p class="section__subtitle">Drie data die voor dit dossier van belang zijn, en die nooit met elkaar mogen worden verward</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Datum</th><th>Wat zij markeert</th></tr>
 </thead>
@@ -1083,7 +1098,7 @@
 <tr><td class="col-label">20 juli 2026</td><td>De datum waarop het register in de praktijk operationeel werd, waarmee die ESPR-termijn werd gehaald</td></tr>
 <tr><td class="col-label">6 augustus 2026</td><td>De datum waarop deze uitvoeringsverordening, 2026/1778, zelf formeel in werking trad krachtens artikel 24, de twintigste dag na de publicatie ervan in het PB op 17 juli 2026</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--purple info-box" style="background: linear-gradient(135deg, rgba(155,81,224,0.08) 0%, rgba(6,147,227,0.05) 100%); border-color: rgba(155,81,224,0.25);">
 <h3><i class="mdi mdi-lightbulb-on-outline" style="color: var(--color-purple);"></i> Het praktische effect</h3>
@@ -1127,7 +1142,7 @@
 </div>
 <p class="section__subtitle">Een gefragmenteerd vertrekpunt tegenover het ene gedeelde register dat Verordening (EU) 2026/1778 nu regelt</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Kenmerk</th>
@@ -1177,7 +1192,7 @@
 <td class="col-crma">Gecategoriseerd logsysteem met getrapte bewaartermijnen, van 6 maanden tot de duur van de registratie (art 14)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Eén gedeelde ruggengraat, niet nog een sectorale silo</h3>
@@ -1396,8 +1411,8 @@
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/12935051/pexels-photo-12935051.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
 <h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
-<p class="cta-strip__sub">14 dagen gratis proefperiode. Geen creditcard nodig.</p>
-<a aria-label="Start uw gratis Brubru-proefperiode" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Start gratis proefperiode</a>
+<p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
+<a aria-label="Gratis proefperiode starten" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </div>
 <div class="container">
 <!-- =====================================================

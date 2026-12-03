@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="La Ley de Sanidad Animal de la UE: 283 artículos que sustituyen cerca de 40 directivas antiguas. Una salud, categorías A-E de enfermedades, trazabilidad TRACES, obligaciones de bioseguridad, pasaporte europeo para animales de compañía. Aplicada el 21 de abril de 2021.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8637749/pexels-photo-8637749.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/es.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -677,7 +677,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -687,15 +702,15 @@
   <a href="https://brubru.beresol.eu" aria-label="Inicio de Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Inteligencia de politica de la UE</div>
+    <div class="header__subtitle">Inteligencia política de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html" selected>Espanol</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prueba Brubru gratis</a>
 </header>
@@ -1001,7 +1016,7 @@
     <p>El artículo 9 clasifica las enfermedades enumeradas en cinco clases de gestión. La asignación detallada de enfermedades a categorías la establecen las normas de aplicación de la Comisión. Es fundamental señalar que <strong>una misma enfermedad puede pertenecer a varias categorías simultáneamente</strong>; las categorías determinan qué disposiciones de la AHL son aplicables, no un estado definitivo único.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Categoría</th>
@@ -1042,7 +1057,7 @@
         <td>Programas de vigilancia; recopilación y notificación de datos a través de ADIS</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box info-box--amber">
     <h3><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> Enfermedades emergentes: artículo 6</h3>
@@ -1376,39 +1391,39 @@
   <div class="glossary-grid">
     <div class="glossary-card">
       <div class="glossary-card__term">AHL</div>
-      <div class="glossary-card__def">La Ley de Sanidad Animal: nombre abreviado del Reglamento (UE) 2016/429. El titulo entre paréntesis aparece en el encabezado del reglamento.</div>
+      <div class="glossary-card__def">La Ley de Sanidad Animal: nombre abreviado del Reglamento (UE) 2016/429. El título entre paréntesis aparece en el encabezado del reglamento.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">ADIS</div>
-      <div class="glossary-card__def">Sistema de Informacion sobre Enfermedades Animales: la plataforma informatizada de la UE para la notificacion de enfermedades, que respalda las obligaciones de notificacion inmediata establecidas en la parte II de la AHL.</div>
+      <div class="glossary-card__def">Sistema de Información sobre Enfermedades Animales: la plataforma informatizada de la UE para la notificación de enfermedades, que respalda las obligaciones de notificación inmediata establecidas en la parte II de la AHL.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">EFSA</div>
-      <div class="glossary-card__def">Autoridad Europea de Seguridad Alimentaria. Proporciona evaluaciones de riesgos independientes que fundamentan las decisiones sobre inclusion en la lista, categorizacion y medidas de gestion de enfermedades en virtud de la AHL (considerando 15).</div>
+      <div class="glossary-card__def">Autoridad Europea de Seguridad Alimentaria. Proporciona evaluaciones de riesgos independientes que fundamentan las decisiones sobre inclusion en la lista, categorización y medidas de gestión de enfermedades en virtud de la AHL (considerando 15).</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">OIE / WOAH</div>
-      <div class="glossary-card__def">Organizacion Mundial de Sanidad Animal (anteriormente OIE). La AHL alinea sus criterios de reconocimiento de ausencia de enfermedades y de inclusion en la lista con las normas de la WOAH para garantizar la compatibilidad con las obligaciones derivadas del Acuerdo MSF de la OMC (considerandos 12, 13).</div>
+      <div class="glossary-card__def">Organización Mundial de Sanidad Animal (anteriormente OIE). La AHL alinea sus criterios de reconocimiento de ausencia de enfermedades y de inclusion en la lista con las normas de la WOAH para garantizar la compatibilidad con las obligaciones derivadas del Acuerdo MSF de la OMC (considerandos 12, 13).</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">SCoPAFF</div>
-      <div class="glossary-card__def">Comite Permanente de Vegetales, Animales, Alimentos y Piensos. Asiste a la Comision en la adopcion de actos de ejecucion en virtud de la AHL, con arreglo al Reglamento (UE) 182/2011 sobre los procedimientos de comitologia.</div>
+      <div class="glossary-card__def">Comité Permanente de Vegetales, Animales, Alimentos y Piensos. Asiste a la Comisión en la adopción de actos de ejecución en virtud de la AHL, con arreglo al Reglamento (UE) 182/2011 sobre los procedimientos de comitología.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">SPS Agreement</div>
-      <div class="glossary-card__def">Acuerdo de la OMC sobre Medidas Sanitarias y Fitosanitarias. Las disposiciones de la AHL relativas a las condiciones de importacion estan disenadas para ser compatibles con el Acuerdo MSF, lo que permite a la UE defender sus restricciones a la importacion por motivos de sanidad animal ante los organos de solucion de diferencias de la OMC.</div>
+      <div class="glossary-card__def">Acuerdo de la OMC sobre Medidas Sanitarias y Fitosanitarias. Las disposiciones de la AHL relativas a las condiciones de importación están disenadas para ser compatibles con el Acuerdo MSF, lo que permite a la UE defender sus restricciones a la importación por motivos de sanidad animal ante los órganos de solución de diferencias de la OMC.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">TRACES</div>
-      <div class="glossary-card__def">Sistema de Control del Comercio y Experticia: el sistema veterinario informatizado integrado de la UE para la prenotificacion, la certificacion y la trazabilidad de los movimientos de animales dentro de la Union y procedentes de terceros paises.</div>
+      <div class="glossary-card__def">Sistema de Control del Comercio y Experticia: el sistema veterinario informatizado integrado de la UE para la prenotificacion, la certificación y la trazabilidad de los movimientos de animales dentro de la Union y procedentes de terceros países.</div>
     </div>
     <div class="glossary-card">
-      <div class="glossary-card__term">TFEU</div>
-      <div class="glossary-card__def">Tratado de Funcionamiento de la Union Europea. La AHL se sustenta en tres bases juridicas del TFEU: el articulo 43, apartado 2 (agricultura), el articulo 114 (mercado interior) y el articulo 168, apartado 4, letra b) (salud publica en los ambitos veterinario y fitosanitario).</div>
+      <div class="glossary-card__term">TFUE</div>
+      <div class="glossary-card__def">Tratado de Funcionamiento de la Union Europea. La AHL se sustenta en tres bases jurídicas del TFUE: el artículo 43, apartado 2 (agricultura), el artículo 114 (mercado interior) y el artículo 168, apartado 4, letra b) (salud publica en los ámbitos veterinario y fitosanitario).</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">One Health</div>
-      <div class="glossary-card__def">El enfoque integrado que reconoce la interconexion entre la salud humana, animal y medioambiental. Anclado en el considerando 9 de la AHL y reflejado en la inclusion del articulo 168, apartado 4, letra b) del TFEU como base juridica junto con las bases agricola y de mercado interior.</div>
+      <div class="glossary-card__def">El enfoque integrado que reconoce la interconexión entre la salud humana, animal y medioambiental. Anclado en el considerando 9 de la AHL y reflejado en la inclusion del artículo 168, apartado 4, letra b) del TFUE como base jurídica junto con las bases agricola y de mercado interior.</div>
     </div>
   </div>
 </section>
@@ -1458,7 +1473,7 @@
   <div class="canon-related">
     <div class="canon-related__label">Entrada relacionada</div>
     <div class="canon-related__title"><a href="../2017-625_official_controls/es.html">El Reglamento sobre controles oficiales</a></div>
-    <div class="canon-related__desc">El marco mediante el cual los Estados miembros aplican la Ley de Sanidad Animal y el resto de la legislacion de la cadena agroalimentaria (Reglamento (UE) 2017/625).</div>
+    <div class="canon-related__desc">El marco mediante el cual los Estados miembros aplican la Ley de Sanidad Animal y el resto de la legislación de la cadena agroalimentaria (Reglamento (UE) 2017/625).</div>
   </div>
 </section>
 
@@ -1501,14 +1516,14 @@
     <div class="feature-card">
       <i class="mdi mdi-hammer-wrench"></i>
       <div class="feature-card__title">Tenderator</div>
-      <div class="feature-card__desc">Encuentre oportunidades de contratacion publica de la UE y de los Estados miembros relacionadas con sistemas de vigilancia de enfermedades animales, integracion con TRACES, capacidad de laboratorios veterinarios y proyectos de infraestructura de bioseguridad en todo el territorio de la Union.</div>
+      <div class="feature-card__desc">Encuentre oportunidades de contratación publica de la UE y de los Estados miembros relacionadas con sistemas de vigilancia de enfermedades animales, integracion con TRACES, capacidad de laboratorios veterinarios y proyectos de infraestructura de bioseguridad en todo el territorio de la Union.</div>
       <a href="https://brubru.beresol.eu/tenderator" class="feature-card__btn">Abrir Tenderator</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-api"></i>
       <div class="feature-card__title">Brubru API</div>
-      <div class="feature-card__desc">Acceso programatico a datos de legislacion de la UE, seguimiento de procedimientos y eventos del calendario institucional. Construya sus propios flujos de trabajo de supervision de sanidad animal y cumplimiento normativo sobre la API REST v1 de Brubru.</div>
-      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Ver documentacion de la API</a>
+      <div class="feature-card__desc">Acceso programático a datos de legislación de la UE, seguimiento de procedimientos y eventos del calendario institucional. Construya sus propios flujos de trabajo de supervision de sanidad animal y cumplimiento normativo sobre la API REST v1 de Brubru.</div>
+      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Ver documentación de la API</a>
     </div>
   </div>
 </section>
@@ -1529,7 +1544,7 @@
       </div>
       <div class="footer__text">
         <p>Brubru es el asistente de inteligencia política de la UE impulsado por IA de <a href="https://beresol.eu">Beresol BV</a>.</p>
-        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comienza tu prueba gratuita de 14 dias</a> - sin tarjeta requerida.</p>
+        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comienza tu prueba gratuita de 14 días</a> - sin tarjeta requerida.</p>
         <p style="margin-top:0.4rem;">
           <a href="https://brubru.beresol.eu/main">Chat</a> &nbsp;|&nbsp;
           <a href="https://brubru.beresol.eu/amendator">Amendator</a> &nbsp;|&nbsp;
@@ -1545,7 +1560,7 @@
           <li><a href="../index.html">Todas las entradas del canon</a></li>
           <li><a href="../2013-575_crr/index.html">CRR - Reglamento de Requisitos de Capital</a></li>
           <li><a href="../2019-2175_esas_review/index.html">Revision de las AES - Reglamento 2019/2175</a></li>
-          <li><a href="index.html">Ley de Sanidad Animal - Reglamento 2016/429 (esta pagina)</a></li>
+          <li><a href="index.html">Ley de Sanidad Animal - Reglamento 2016/429 (esta página)</a></li>
         </ul>
         <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fuentes oficiales</p>
         <ul class="footer__nav">
@@ -1561,7 +1576,7 @@
         <p style="font-weight:700;">Desarrollado por Beresol BV</p>
         <p>Apeldoorn, Países Bajos</p>
         <p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
-        <p style="margin-top:0.5rem; font-size:0.78rem;">Este es un analisis independiente y no constituye un documento oficial de la UE. Todos los datos se basan en el Reglamento (UE) 2016/429 y en las fuentes oficiales de EUR-Lex.</p>
+        <p style="margin-top:0.5rem; font-size:0.78rem;">Este es un análisis independiente y no constituye un documento oficial de la UE. Todos los datos se basan en el Reglamento (UE) 2016/429 y en las fuentes oficiales de EUR-Lex.</p>
       </div>
     </div>
   </div>

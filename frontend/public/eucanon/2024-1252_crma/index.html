@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Two lists. Four 2030 benchmarks. Fast-tracked mines. A supply-risk dashboard. Permanent-magnet labelling. Regulation (EU) 2024/1252, fully explained.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/2566850/pexels-photo-2566850.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=900&w=1600">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2024-1252_crma/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -685,7 +685,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -1203,7 +1218,7 @@
   <p class="section__subtitle">Regulation (EU) 2024/1252 versus the non-binding policy document it grew out of</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Feature</th>
@@ -1243,7 +1258,7 @@
           <td class="col-old">No enforcement mechanism, a policy roadmap rather than a legal instrument</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box--green info-box">

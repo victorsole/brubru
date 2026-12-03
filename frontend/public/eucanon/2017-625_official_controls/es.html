@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="El Reglamento de la UE sobre controles oficiales: 167 articulos que regulan toda la cadena agroalimentaria. Controles basados en riesgos, puestos de control fronterizos, CHED, IMSOC, tasas obligatorias, laboratorios de referencia de la UE, MANCP. Aplicado el 14 de diciembre de 2019.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8533045/pexels-photo-8533045.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/es.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -680,7 +680,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head><body>
 
@@ -689,15 +704,15 @@
   <a href="https://brubru.beresol.eu" aria-label="Inicio de Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Inteligencia sobre politica de la UE</div>
+    <div class="header__subtitle">Inteligencia política de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html" selected>Espanol</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prueba Brubru gratis</a>
 </header>
@@ -785,29 +800,29 @@
      ========================================================= --><section class="section" id="overview">
   <div class="section__header">
     <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-    <h2 class="section__title">Descripcion general</h2>
+    <h2 class="section__title">Descripción general</h2>
   </div>
-  <p class="section__subtitle">el marco unico de control de la UE para toda la cadena agroalimentaria</p>
+  <p class="section__subtitle">el marco único de control de la UE para toda la cadena agroalimentaria</p>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-history" style="color: var(--color-blue);"></i> De un mosaico normativo a un marco unico</div>
-    <p>Antes del Reglamento sobre controles oficiales (RCO), los controles oficiales en la cadena agroalimentaria de la UE estaban fragmentados en un gran numero de instrumentos sectoriales. El Reglamento (CE) n.o 882/2004 abarcaba los controles generales en materia de alimentos y piensos; el Reglamento (CE) n.o 854/2004 se aplicaba especificamente a los productos de origen animal; normas separadas adicionales regulaban los controles fitosanitarios, los controles de residuos y los controles de subproductos animales. Cada sector contaba con sus propios regimenes de inspeccion, documentacion y normas de acreditacion de laboratorios.</p>
-    <p>El RCO integro este mosaico en un unico reglamento, creando un marco armonizado que se aplica a toda la cadena "de la granja a la mesa". No establece las normas sustantivas en si mismas (que siguen recogidas en la legislacion sectorial), sino que armoniza <strong>como</strong> se verifican y aplican dichas normas en todos los Estados miembros, tanto en el territorio nacional como en la frontera, con normas comunes sobre autoridades competentes, financiacion, laboratorios, certificacion, asistencia administrativa transfronteriza, auditorias de la Comision y sanciones.</p>
+    <div class="card__title"><i class="mdi mdi-history" style="color: var(--color-blue);"></i> De un mosaico normativo a un marco único</div>
+    <p>Antes del Reglamento sobre controles oficiales (RCO), los controles oficiales en la cadena agroalimentaria de la UE estaban fragmentados en un gran número de instrumentos sectoriales. El Reglamento (CE) n.o 882/2004 abarcaba los controles generales en materia de alimentos y piensos; el Reglamento (CE) n.o 854/2004 se aplicaba específicamente a los productos de origen animal; normas separadas adicionales regulaban los controles fitosanitarios, los controles de residuos y los controles de subproductos animales. Cada sector contaba con sus propios regímenes de inspección, documentación y normas de acreditacion de laboratorios.</p>
+    <p>El RCO integro este mosaico en un único reglamento, creando un marco armonizado que se aplica a toda la cadena "de la granja a la mesa". No establece las normas sustantivas en si mismas (que siguen recogidas en la legislación sectorial), sino que armoniza <strong>como</strong> se verifican y aplican dichas normas en todos los Estados miembros, tanto en el territorio nacional como en la frontera, con normas comunes sobre autoridades competentes, financiación, laboratorios, certificación, asistencia administrativa transfronteriza, auditorías de la Comisión y sanciones.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-green);"></i> Bases juridicas: tres pilares de habilitacion en el TFUE</div>
-    <p>El RCO se apoya en <strong>tres bases juridicas del TFUE</strong>, en paralelo con la Ley de Sanidad Animal complementaria (Reg 2016/429):</p>
+    <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-green);"></i> Bases jurídicas: tres pilares de habilitación en el TFUE</div>
+    <p>El RCO se apoya en <strong>tres bases jurídicas del TFUE</strong>, en paralelo con la Ley de Sanidad Animal complementaria (Reg 2016/429):</p>
     <ul>
-      <li><strong>Articulo 43, apartado 2, del TFUE</strong> (politica agricola comun): base principal para las normas que rigen la cadena de produccion agroalimentaria</li>
-      <li><strong>Articulo 114 del TFUE</strong> (aproximacion del mercado interior): justifica la armonizacion de la aplicacion para evitar distorsiones entre Estados miembros</li>
-      <li><strong>Articulo 168, apartado 4, letra b), del TFUE</strong> (salud publica, medidas veterinarias y fitosanitarias): ancla la dimension de seguridad alimentaria y de piensos, incluidas las zoonosis y los residuos de plaguicidas</li>
+      <li><strong>Artículo 43, apartado 2, del TFUE</strong> (política agricola común): base principal para las normas que rigen la cadena de producción agroalimentaria</li>
+      <li><strong>Artículo 114 del TFUE</strong> (aproximacion del mercado interior): justifica la armonización de la aplicación para evitar distorsiones entre Estados miembros</li>
+      <li><strong>Artículo 168, apartado 4, letra b), del TFUE</strong> (salud publica, medidas veterinarias y fitosanitarias): ancla la dimension de seguridad alimentaria y de piensos, incluidas las zoonosis y los residuos de plaguicidas</li>
     </ul>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-clock-time-eight-outline" style="color: var(--color-purple);"></i> Entrada en vigor y aplicacion</div>
-    <p>El reglamento fue adoptado el <strong>15 de marzo de 2017</strong> y publicado en el DO L 95 el 7 de abril de 2017. Entro en vigor el vigesimo dia siguiente a su publicacion, a saber, el <strong>27 de abril de 2017</strong>. La fecha general de aplicacion fue el <strong>14 de diciembre de 2019</strong>, lo que dio tiempo a los Estados miembros y a los operadores para adaptarse. Los laboratorios de referencia de la UE comenzaron a aplicar el nuevo marco a partir del <strong>29 de abril de 2018</strong>. Determinadas disposiciones fitosanitarias empezaron a aplicarse unicamente a partir del <strong>29 de abril de 2022</strong> (articulo 167).</p>
+    <div class="card__title"><i class="mdi mdi-clock-time-eight-outline" style="color: var(--color-purple);"></i> Entrada en vigor y aplicación</div>
+    <p>El reglamento fue adoptado el <strong>15 de marzo de 2017</strong> y publicado en el DO L 95 el 7 de abril de 2017. Entró en vigor el vigésimo dia siguiente a su publicación, a saber, el <strong>27 de abril de 2017</strong>. La fecha general de aplicación fue el <strong>14 de diciembre de 2019</strong>, lo que dio tiempo a los Estados miembros y a los operadores para adaptarse. Los laboratorios de referencia de la UE comenzaron a aplicar el nuevo marco a partir del <strong>29 de abril de 2018</strong>. Determinadas disposiciones fitosanitarias empezaron a aplicarse únicamente a partir del <strong>29 de abril de 2022</strong> (artículo 167).</p>
   </div>
 </section>
 
@@ -1081,28 +1096,28 @@
      ========================================================= --><section class="section" id="enforcement">
   <div class="section__header">
     <div class="section__icon" style="background: var(--color-red);"><i class="mdi mdi-gavel"></i></div>
-    <h2 class="section__title">Ejecucion y sanciones</h2>
+    <h2 class="section__title">Ejecución y sanciones</h2>
   </div>
-  <p class="section__subtitle">Titulo VII, articulos 138 a 141: medidas correctoras, sanciones proporcionadas y proteccion de los denunciantes</p>
+  <p class="section__subtitle">Título VII, artículos 138 a 141: medidas correctoras, sanciones proporcionadas y protección de los denunciantes</p>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-alert-circle-outline" style="color: var(--color-red);"></i> Respuesta de la autoridad competente ante el incumplimiento (articulo 138)</div>
-    <p>Cuando las autoridades competentes detecten un incumplimiento, deben investigar su causa y alcance y adoptar todas las medidas necesarias para garantizar que el operador subsana la situacion e impide su recurrencia. Las medidas disponibles van desde ordenes de subsanacion en un plazo determinado (para incumplimientos leves) hasta la suspension inmediata de la actividad, la retirada de la aprobacion o autorizacion, el sacrificio o la eliminacion de animales o productos, y el decomiso, en casos de incumplimiento grave o reiterado. Las medidas adoptadas deben ser proporcionadas a la naturaleza y gravedad del incumplimiento.</p>
+    <div class="card__title"><i class="mdi mdi-alert-circle-outline" style="color: var(--color-red);"></i> Respuesta de la autoridad competente ante el incumplimiento (artículo 138)</div>
+    <p>Cuando las autoridades competentes detecten un incumplimiento, deben investigar su causa y alcance y adoptar todas las medidas necesarias para garantizar que el operador subsana la situacion e impide su recurrencia. Las medidas disponibles van desde órdenes de subsanacion en un plazo determinado (para incumplimientos leves) hasta la suspension inmediata de la actividad, la retirada de la aprobación o autorización, el sacrificio o la eliminación de animales o productos, y el decomiso, en casos de incumplimiento grave o reiterado. Las medidas adoptadas deben ser proporcionadas a la naturaleza y gravedad del incumplimiento.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-amber);"></i> Sanciones: eficaces, proporcionadas y disuasorias (articulo 139)</div>
-    <p>Los Estados miembros deben establecer sanciones por infracciones y adoptar todas las medidas para garantizar su aplicacion. Las sanciones deben ser <strong>eficaces, proporcionadas y disuasorias</strong>. Para las infracciones motivadas por un beneficio economico, incluido el fraude alimentario, las sanciones economicas deben calcularse de modo que reflejen <strong>al menos la ventaja economica</strong> obtenida mediante la infraccion, o como porcentaje del volumen de negocios del operador. Los Estados miembros debieron notificar sus normas sobre sanciones a la Comision antes del <strong>14 de diciembre de 2019</strong>. El Reglamento de Controles Oficiales no establece por si mismo sanciones penales o administrativas; exige que sean los Estados miembros quienes lo hagan.</p>
+    <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-amber);"></i> Sanciones: eficaces, proporcionadas y disuasorias (artículo 139)</div>
+    <p>Los Estados miembros deben establecer sanciones por infracciones y adoptar todas las medidas para garantizar su aplicación. Las sanciones deben ser <strong>eficaces, proporcionadas y disuasorias</strong>. Para las infracciones motivadas por un beneficio económico, incluido el fraude alimentario, las sanciones económicas deben calcularse de modo que reflejen <strong>al menos la ventaja económica</strong> obtenida mediante la infracción, o como porcentaje del volumen de negocios del operador. Los Estados miembros debieron notificar sus normas sobre sanciones a la Comisión antes del <strong>14 de diciembre de 2019</strong>. El Reglamento de Controles Oficiales no establece por si mismo sanciones penales o administrativas; exige que sean los Estados miembros quienes lo hagan.</p>
   </div>
 
   <div class="two-col-grid">
     <div class="card">
-      <div class="card__title"><i class="mdi mdi-account-voice" style="color: var(--color-green);"></i> Proteccion de los denunciantes (articulo 140)</div>
-      <p>Los Estados miembros deben establecer mecanismos de denuncia que permitan a cualquier persona comunicar a las autoridades competentes infracciones reales o potenciales de las normas de la cadena agroalimentaria. Las personas que denuncien de buena fe deben estar protegidas frente a represalias: se prohiben las victimizaciones, discriminaciones o tratos desfavorables en el contexto de la denuncia. Esta disposicion refleja el papel cada vez mayor de los denunciantes internos y de la cadena de suministro en la deteccion del fraude alimentario y de las vulneraciones del bienestar animal.</p>
+      <div class="card__title"><i class="mdi mdi-account-voice" style="color: var(--color-green);"></i> Protección de los denunciantes (artículo 140)</div>
+      <p>Los Estados miembros deben establecer mecanismos de denuncia que permitan a cualquier persona comunicar a las autoridades competentes infracciones reales o potenciales de las normas de la cadena agroalimentaria. Las personas que denuncien de buena fe deben estar protegidas frente a represalias: se prohíben las victimizaciones, discriminaciones o tratos desfavorables en el contexto de la denuncia. Esta disposición refleja el papel cada vez mayor de los denunciantes internos y de la cadena de suministro en la detección del fraude alimentario y de las vulneraciones del bienestar animal.</p>
     </div>
     <div class="card">
-      <div class="card__title"><i class="mdi mdi-shield-alert-outline" style="color: var(--color-blue);"></i> Medidas de salvaguardia de la Comision (articulo 141)</div>
-      <p>Cuando el sistema de control de un Estado miembro sufra una <strong>perturbacion grave</strong> que cree un riesgo para la salud humana, animal o vegetal o para el bienestar animal, la Comision podra adoptar medidas de salvaguardia mediante actos de ejecucion, incluida la orden a ese Estado miembro de suspender determinadas actividades oficiales, la prohibicion de importaciones procedentes de ciertos terceros paises o la exigencia de controles adicionales sobre mercancias originarias de dicho Estado miembro. Esta competencia es excepcional y se reserva para situaciones de fallo sistemico.</p>
+      <div class="card__title"><i class="mdi mdi-shield-alert-outline" style="color: var(--color-blue);"></i> Medidas de salvaguardia de la Comisión (artículo 141)</div>
+      <p>Cuando el sistema de control de un Estado miembro sufra una <strong>perturbacion grave</strong> que cree un riesgo para la salud humana, animal o vegetal o para el bienestar animal, la Comisión podra adoptar medidas de salvaguardia mediante actos de ejecución, incluida la orden a ese Estado miembro de suspender determinadas actividades oficiales, la prohibición de importaciones procedentes de ciertos terceros países o la exigencia de controles adicionales sobre mercancías originarias de dicho Estado miembro. Esta competencia es excepcional y se reserva para situaciones de fallo sistémico.</p>
     </div>
   </div>
 </section>
@@ -1206,39 +1221,39 @@
   <div class="glossary-grid">
     <div class="glossary-card">
       <div class="glossary-card__term">OCR</div>
-      <div class="glossary-card__def">El Reglamento sobre controles oficiales: nombre abreviado del Reglamento (UE) 2017/625, el marco de ejecucion unico de la UE para toda la cadena agroalimentaria.</div>
+      <div class="glossary-card__def">El Reglamento sobre controles oficiales: nombre abreviado del Reglamento (UE) 2017/625, el marco de ejecución único de la UE para toda la cadena agroalimentaria.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">RASFF</div>
-      <div class="glossary-card__def">Sistema de alerta rapida para alimentos y piensos: el sistema de alerta transfronteriza de la UE para los riesgos de seguridad de los alimentos y los piensos, ahora integrado en IMSOC junto con TRACES y los sistemas de notificacion de enfermedades.</div>
+      <div class="glossary-card__def">Sistema de alerta rápida para alimentos y piensos: el sistema de alerta transfronteriza de la UE para los riesgos de seguridad de los alimentos y los piensos, ahora integrado en IMSOC junto con TRACES y los sistemas de notificación de enfermedades.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">TRACES</div>
-      <div class="glossary-card__def">Sistema informatizado integrado de control veterinario de la UE para la notificacion, certificacion y trazabilidad de los movimientos dentro de la Union y las entradas procedentes de terceros paises, que constituye actualmente un componente de IMSOC en el marco del OCR.</div>
+      <div class="glossary-card__def">Sistema informatizado integrado de control veterinario de la UE para la notificación, certificación y trazabilidad de los movimientos dentro de la Union y las entradas procedentes de terceros países, que constituye actualmente un componente de IMSOC en el marco del OCR.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">DOP / IGP / ETG</div>
-      <div class="glossary-card__def">Denominacion de Origen Protegida / Indicacion Geografica Protegida / Especialidad Tradicional Garantizada: las tres categorias de regimenes de calidad establecidas en el Reglamento (UE) n.o 1151/2012, cuyos controles estan comprendidos en el ambito de aplicacion del OCR.</div>
+      <div class="glossary-card__def">Denominación de Origen Protegida / Indicación Geográfica Protegida / Especialidad Tradicional Garantizada: las tres categorías de regímenes de calidad establecidas en el Reglamento (UE) n.o 1151/2012, cuyos controles están comprendidos en el ámbito de aplicación del OCR.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">EFSA</div>
-      <div class="glossary-card__def">Autoridad Europea de Seguridad Alimentaria: proporciona evaluaciones cientificas independientes del riesgo en que se basan las normas de la UE sobre seguridad de los alimentos y los piensos, cuya aplicacion verifican los controles oficiales del OCR.</div>
+      <div class="glossary-card__def">Autoridad Europea de Seguridad Alimentaria: proporciona evaluaciones cientificas independientes del riesgo en que se basan las normas de la UE sobre seguridad de los alimentos y los piensos, cuya aplicación verifican los controles oficiales del OCR.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">SCoPAFF</div>
-      <div class="glossary-card__def">Comite Permanente de Vegetales, Animales, Alimentos y Piensos: el comite de comitologia que asiste a la Comision en la adopcion de actos de ejecucion en virtud del OCR y de gran parte de la legislacion sectorial sobre la cadena agroalimentaria.</div>
+      <div class="glossary-card__def">Comité Permanente de Vegetales, Animales, Alimentos y Piensos: el comité de comitología que asiste a la Comisión en la adopción de actos de ejecución en virtud del OCR y de gran parte de la legislación sectorial sobre la cadena agroalimentaria.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">GMO</div>
-      <div class="glossary-card__def">Organismo modificado geneticamente: la liberacion deliberada de organismos modificados geneticamente para la produccion de alimentos y piensos es una de las diez areas de ambito de aplicacion contempladas en el articulo 1, apartado 2, letra b), del OCR.</div>
+      <div class="glossary-card__def">Organismo modificado geneticamente: la liberación deliberada de organismos modificados geneticamente para la producción de alimentos y piensos es una de las diez areas de ámbito de aplicación contempladas en el artículo 1, apartado 2, letra b), del OCR.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">ISO/IEC 17025</div>
-      <div class="glossary-card__def">La norma internacional sobre la competencia de los laboratorios de ensayo y calibracion. Todos los laboratorios oficiales designados en virtud del OCR deben estar acreditados con arreglo a esta norma para cada metodo que apliquen.</div>
+      <div class="glossary-card__def">La norma internacional sobre la competencia de los laboratorios de ensayo y calibración. Todos los laboratorios oficiales designados en virtud del OCR deben estar acreditados con arreglo a esta norma para cada método que apliquen.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">TFUE</div>
-      <div class="glossary-card__def">Tratado de Funcionamiento de la Union Europea. El OCR se sustenta en tres bases juridicas del TFUE: el articulo 43, apartado 2 (politica agricola comun), el articulo 114 (mercado interior) y el articulo 168, apartado 4, letra b) (salud publica, veterinaria y fitosanitaria).</div>
+      <div class="glossary-card__def">Tratado de Funcionamiento de la Union Europea. El OCR se sustenta en tres bases jurídicas del TFUE: el artículo 43, apartado 2 (política agricola común), el artículo 114 (mercado interior) y el artículo 168, apartado 4, letra b) (salud publica, veterinaria y fitosanitaria).</div>
     </div>
   </div>
 </section>
@@ -1298,7 +1313,7 @@
       </ul>
     </div>
     <div class="card">
-      <div class="card__title"><i class="mdi mdi-domain" style="color: var(--color-purple);"></i> Comision y EFSA</div>
+      <div class="card__title"><i class="mdi mdi-domain" style="color: var(--color-purple);"></i> Comisión y EFSA</div>
       <ul>
         <li><a href="https://food.ec.europa.eu/horizontal-topics/official-controls_en" target="_blank" rel="noopener" style="color: var(--color-blue);">DG SANTE: Controles oficiales</a></li>
         <li><a href="https://food.ec.europa.eu/animals/animal-health_en" target="_blank" rel="noopener" style="color: var(--color-blue);">DG SANTE: Sanidad animal</a></li>
@@ -1342,44 +1357,44 @@
     <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-robot-outline"></i></div>
     <h2 class="section__title">Explore el Reglamento sobre Controles Oficiales con Brubru</h2>
   </div>
-  <p class="section__subtitle">Seis herramientas para analizar, hacer seguimiento y trabajar con la legislacion de la UE sobre control agroalimentario</p>
+  <p class="section__subtitle">Seis herramientas para analizar, hacer seguimiento y trabajar con la legislación de la UE sobre control agroalimentario</p>
 
   <div class="features-grid">
     <div class="feature-card">
       <i class="mdi mdi-chat-outline"></i>
       <div class="feature-card__title">Brubru Chat</div>
-      <div class="feature-card__desc">Formule cualquier pregunta sobre los procedimientos de controles oficiales, los requisitos de los PCF, la documentacion CHED, la integracion en IMSOC, las estructuras de tasas, las obligaciones del MANCP, las disposiciones sobre denunciantes o la relacion entre el OCR y la Ley de Sanidad Animal. Respuestas fundamentadas en fuentes oficiales de EUR-Lex.</div>
+      <div class="feature-card__desc">Formule cualquier pregunta sobre los procedimientos de controles oficiales, los requisitos de los PCF, la documentación CHED, la integracion en IMSOC, las estructuras de tasas, las obligaciones del MANCP, las disposiciones sobre denunciantes o la relación entre el OCR y la Ley de Sanidad Animal. Respuestas fundamentadas en fuentes oficiales de EUR-Lex.</div>
       <a href="https://brubru.beresol.eu/main" class="feature-card__btn">Abrir Chat</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-file-edit-outline"></i>
       <div class="feature-card__title">Amendator</div>
-      <div class="feature-card__desc">Cargue el Reglamento sobre Controles Oficiales en el Amendator y redacte el texto de enmiendas directamente sobre el texto oficial de EUR-Lex. Util para operadores de empresas alimentarias, abogados agroalimentarios y profesionales de politica publica que trabajan en consultas sobre actos delegados y de ejecucion.</div>
+      <div class="feature-card__desc">Cargue el Reglamento sobre Controles Oficiales en el Amendator y redacte el texto de enmiendas directamente sobre el texto oficial de EUR-Lex. Util para operadores de empresas alimentarias, abogados agroalimentarios y profesionales de política publica que trabajan en consultas sobre actos delegados y de ejecución.</div>
       <a href="https://brubru.beresol.eu/amendator" class="feature-card__btn">Abrir Amendator</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-view-dashboard-outline"></i>
       <div class="feature-card__title">My EU Bubble</div>
-      <div class="feature-card__desc">Haga seguimiento de los procedimientos legislativos relacionados con los actos delegados sobre controles oficiales, los informes de auditoria de la Comision, las designaciones de PCF y los desarrollos de IMSOC. Supervise en tiempo real los debates del Parlamento Europeo sobre fraude alimentario y control agroalimentario.</div>
+      <div class="feature-card__desc">Haga seguimiento de los procedimientos legislativos relacionados con los actos delegados sobre controles oficiales, los informes de auditoría de la Comisión, las designaciones de PCF y los desarrollos de IMSOC. Supervise en tiempo real los debates del Parlamento Europeo sobre fraude alimentario y control agroalimentario.</div>
       <a href="https://brubru.beresol.eu/my-eu-bubble" class="feature-card__btn">Abrir My EU Bubble</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-clipboard-check-outline"></i>
       <div class="feature-card__title">EU Law Comply</div>
-      <div class="feature-card__desc">Realice un analisis de brechas de cumplimiento para su organizacion respecto a las obligaciones del OCR: cooperacion con las autoridades competentes, conservacion de registros, requisitos de laboratorios oficiales, prenotificacion CHED, obligaciones de pago de tasas y mecanismos de denuncia.</div>
+      <div class="feature-card__desc">Realice un análisis de brechas de cumplimiento para su organización respecto a las obligaciones del OCR: cooperación con las autoridades competentes, conservación de registros, requisitos de laboratorios oficiales, prenotificacion CHED, obligaciones de pago de tasas y mecanismos de denuncia.</div>
       <a href="https://brubru.beresol.eu/eulawcomply" class="feature-card__btn">Abrir EU Law Comply</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-hammer-wrench"></i>
       <div class="feature-card__title">Tenderator</div>
-      <div class="feature-card__desc">Encuentre oportunidades de contratacion publica de la UE y de los Estados miembros relacionadas con la acreditacion de laboratorios oficiales, la integracion en IMSOC, la infraestructura de PCF, los servicios de analisis de seguridad alimentaria y los proyectos de tecnologia de inspeccion agroalimentaria en toda la Union.</div>
+      <div class="feature-card__desc">Encuentre oportunidades de contratación publica de la UE y de los Estados miembros relacionadas con la acreditacion de laboratorios oficiales, la integracion en IMSOC, la infraestructura de PCF, los servicios de análisis de seguridad alimentaria y los proyectos de tecnología de inspección agroalimentaria en toda la Union.</div>
       <a href="https://brubru.beresol.eu/tenderator" class="feature-card__btn">Abrir Tenderator</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-api"></i>
       <div class="feature-card__title">Brubru API</div>
-      <div class="feature-card__desc">Acceso programatico a datos de legislacion de la UE, seguimiento de procedimientos y eventos del calendario institucional. Cree sus propios flujos de trabajo de supervision del cumplimiento agroalimentario y de actualizaciones sobre control sobre la API REST v1 de Brubru.</div>
-      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Ver documentacion de la API</a>
+      <div class="feature-card__desc">Acceso programático a datos de legislación de la UE, seguimiento de procedimientos y eventos del calendario institucional. Cree sus propios flujos de trabajo de supervision del cumplimiento agroalimentario y de actualizaciones sobre control sobre la API REST v1 de Brubru.</div>
+      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Ver documentación de la API</a>
     </div>
   </div>
 </section>
@@ -1387,8 +1402,8 @@
 </div><!-- /container -->
 
 <!-- CTA Strip --><div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/2231744/pexels-photo-2231744.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Obtenga la plataforma Brubru completa</h2>
-  <p class="cta-strip__sub">Prueba gratuita de 14 dias. Sin tarjeta.</p>
+  <h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
+  <p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Iniciar prueba gratuita</a>
 </div>
 
@@ -1400,7 +1415,7 @@
       </div>
       <div class="footer__text">
         <p>Brubru es el asistente de inteligencia política de la UE impulsado por IA de <a href="https://beresol.eu">Beresol BV</a>.</p>
-        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Inicie su prueba gratuita de 14 dias</a> - sin tarjeta requerida.</p>
+        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Inicie su prueba gratuita de 14 días</a> - sin tarjeta requerida.</p>
         <p style="margin-top:0.4rem;">
           <a href="https://brubru.beresol.eu/main">Chat</a> &nbsp;|&nbsp;
           <a href="https://brubru.beresol.eu/amendator">Amendator</a> &nbsp;|&nbsp;
@@ -1416,7 +1431,7 @@
           <li><a href="../index.html">Todas las entradas del canon</a></li>
           <li><a href="../2016-429_animal_health_law/index.html">Ley de Sanidad Animal - Reg 2016/429</a></li>
           <li><a href="../2013-575_crr/index.html">CRR - Reglamento de Requisitos de Capital</a></li>
-          <li><a href="index.html">Reglamento sobre Controles Oficiales - Reg 2017/625 (esta pagina)</a></li>
+          <li><a href="index.html">Reglamento sobre Controles Oficiales - Reg 2017/625 (esta página)</a></li>
         </ul>
         <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fuentes oficiales</p>
         <ul class="footer__nav">
@@ -1432,7 +1447,7 @@
         <p style="font-weight:700;">Desarrollado por Beresol BV</p>
         <p>Apeldoorn, Países Bajos</p>
         <p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
-        <p style="margin-top:0.5rem; font-size:0.78rem;">Este es un analisis independiente y no constituye un documento oficial de la UE. Todos los datos se remiten al Reglamento (UE) 2017/625 y a las fuentes oficiales de EUR-Lex.</p>
+        <p style="margin-top:0.5rem; font-size:0.78rem;">Este es un análisis independiente y no constituye un documento oficial de la UE. Todos los datos se remiten al Reglamento (UE) 2017/625 y a las fuentes oficiales de EUR-Lex.</p>
       </div>
     </div>
   </div>

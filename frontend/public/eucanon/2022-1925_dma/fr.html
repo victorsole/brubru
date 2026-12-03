@@ -6,23 +6,23 @@
 <title>Loi sur les marchés numériques : Explication : Règlement (UE) 2022/1925 | Brubru</title>
 <meta content="Guide complet sur le Digital Markets Act (DMA), Règlement (UE) 2022/1925 : désignation des acteurs de marché, les 10 catégories de services de plateformes de base, les obligations prévues aux articles 5/6/7, application par la Commission seule, et ce que cela signifie pour les entreprises et les consommateurs." name="description"/>
 <meta content="Loi sur les marchés numériques (DMA) : Règlement (UE) 2022/1925 | Brubru UE Canon" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
+<meta content="fr_FR" property="og:locale"/>
 <meta content="Le cadre prévisionnel de l'UE pour les marchés numériques contestables et équitables : seuils pour les acteurs de marché, obligations prévues par les articles 5/6/7, limite de 10% pour les amendes, interopérabilité des messages, et les premières actions de contrôle (2023-2026)." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2022-1925_dma/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2022-1925_dma/fr.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Loi sur les marchés numériques (Règlement n° 2022/1925) Brubru UE Canon" name="twitter:title"/>
 <meta content="DMA expliqué : acteurs clés, seuil de 45 millions d'utilisateurs, obligations prévues aux articles 5/6/7, limite de 10% de pénalité, interopérabilité des messages. Les premières obligations entrent en vigueur en mars 2024." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/fr.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-1925_dma/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -519,7 +519,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -531,14 +546,14 @@
 <div class="header__subtitle">Intelligence politique de l'UE</div>
 </div>
 <select aria-label="Langue" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option selected value="fr.html">Francais</option>
-<option value="es.html">Espanol</option>
-<option value="it.html">Italiano</option>
-<option value="nl.html">Nederlands</option>
-<option value="ca.html">Catala</option>
-</select>
-<a class="header__cta" href="https://brubru.beresol.eu/signup">Essayez. Brubru gratuit</a>
+    <option value="index.html">English</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html" selected>Français</option>
+    <option value="it.html">Italiano</option>
+    <option value="nl.html">Nederlands</option>
+    <option value="ca.html">Català</option>
+  </select>
+<a class="header__cta" href="https://brubru.beresol.eu/signup">Essayez Brubru gratuitement</a>
 </header>
 <div class="container">
 <!-- Hero -->
@@ -552,7 +567,7 @@
   </p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Adopté le 14 septembre 2022</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 265, 12.10.2022</span>
+<span><i class="mdi mdi-book-open-outline"></i> JO L 265, 12.10.2022</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32022R1925</span>
 <span><i class="mdi mdi-gavel"></i> Article 114 du TFUE</span>
 </div>
@@ -744,7 +759,7 @@
 <div class="card">
 <div class="card__title"><i class="mdi mdi-chart-bar" style="color: var(--color-blue);"></i> La présomption quantitative (Article 3(2)).</div>
 <p>Une entreprise. <strong>Supposé(e)</strong> Pour satisfaire les trois critères de qualité, à condition de dépasser les seuils suivants au cours de la période pertinente :</p>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr><th>Critère</th><th>Seuil</th><th>Période</th></tr>
 </thead>
@@ -775,7 +790,7 @@
 <td>Actuel</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>L'hypothèse est… <strong>susceptible à être contesté</strong>Une initiative qui répond à tous les critères quantitatifs peut soumettre des arguments étayés démontrant qu’elle ne satisfait pas réellement les critères qualitatifs dans les circonstances spécifiques de son activité. La Commission doit rejeter les arguments insuffisamment étayés dans un délai de 45 jours ouvrables ; si les arguments sont suffisamment étayés, une enquête de marché complète suit.</p>
 </div>
 <div class="card">
@@ -904,7 +919,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-timeline-clock-outline" style="color: var(--color-blue);"></i> Calendrier de mise en œuvre progressif (Article 7(2))</div>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr><th>Chronologie</th><th>Fonctionnalités requises</th></tr>
 </thead>
@@ -922,7 +937,7 @@
 <td>Appels vocaux un-à-un ; appels vidéo un-à-un ; appels vocaux de groupe ; appels vidéo de groupe</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Le contrôleur d'accès doit répondre à une demande raisonnable d'interopérabilité dans les… <strong>Trois mois</strong> En cas de réception (Article 7(5)). Elles doivent publier une offre de référence précisant les détails techniques et les conditions générales dans les 6 mois suivant la désignation (Article 7(4)).</p>
 </div>
 <div class="card">
@@ -950,7 +965,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-currency-eur" style="color: var(--color-blue);"></i> Niveaux précis (Article 30)</div>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr><th>Type d'infraction</th><th>Amende maximale</th></tr>
 </thead>
@@ -968,7 +983,7 @@
 <td class="rate-amber">1 % du chiffre d'affaires annuel mondial total.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-timer-outline" style="color: var(--color-purple);"></i> Paiements périodiques de pénalité (Article 31) et mesures correctives structurelles (Article 18).</div>

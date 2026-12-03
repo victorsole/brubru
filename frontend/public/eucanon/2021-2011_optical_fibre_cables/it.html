@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="FTT/FiberHome 44,0%, ZTT 19,7%. Metodologia delle perturbazioni significative ai sensi dell'articolo 2, paragrafo 6 bis, con l'Argentina come paese rappresentativo. Regola del dazio inferiore applicata: dazi limitati ai margini di dumping.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/4864249/pexels-photo-4864249.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/it.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -656,26 +656,41 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head><body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Home di Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Intelligence politica UE</div>
+    <div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Lingua">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html" selected>Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratuitamente</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratis</a>
 </header>
 
 <div class="container">
@@ -798,7 +813,7 @@
     <p>Le aliquote riportate di seguito sono i dazi antidumping definitivi, imposti come percentuale ad valorem sul valore in dogana CIF (costo, assicurazione, nolo) alla frontiera dell'UE. Tali dazi si applicano in aggiunta al dazio doganale ordinario. Poiché la regola del dazio inferiore si applica in materia di antidumping, ciascuna aliquota è pari al margine di dumping (e non al livello di eliminazione del pregiudizio, che era superiore in ogni caso). Il codice addizionale TARIC identifica il gruppo esportatore specifico presso le dogane dell'UE ai fini dell'applicazione dell'aliquota corretta.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Codice addizionale TARIC</th>
@@ -812,33 +827,33 @@
       <tr class="highlight-row">
         <td><span class="taric-code">C696</span></td>
         <td><strong>Gruppo FTT (FiberHome Telecommunication Technologies, Nanjing Wasin Fujikura, Hubei Fiberhome Boxin)</strong> <span class="pill pill--red" style="margin-left:0.4rem;">aliquota più elevata</span></td>
-        <td>44.0%</td>
-        <td>61.3%</td>
-        <td><span class="rate-red">44.0%</span></td>
+        <td>44,0%</td>
+        <td>61,3%</td>
+        <td><span class="rate-red">44,0%</span></td>
       </tr>
       <tr>
         <td><span class="taric-code">C697</span></td>
         <td><strong>Gruppo ZTT (Jiangsu Zhongtian Technology, Zhongtian Power Optical Cable)</strong></td>
-        <td>19.7%</td>
-        <td>42.0%</td>
-        <td><span class="rate-amber">19.7%</span></td>
+        <td>19,7%</td>
+        <td>42,0%</td>
+        <td><span class="rate-amber">19,7%</span></td>
       </tr>
       <tr>
         <td><span style="font-family:monospace; font-size:0.85rem; color: var(--color-secondary);">Annex I</span></td>
         <td><strong>Altre società che hanno collaborato (elencate nell'allegato I del regolamento)</strong></td>
-        <td>31.2%</td>
-        <td>52.7%</td>
-        <td><span class="rate-blue">31.2%</span></td>
+        <td>31,2%</td>
+        <td>52,7%</td>
+        <td><span class="rate-blue">31,2%</span></td>
       </tr>
       <tr class="residual-row">
         <td><span class="taric-code">C999</span></td>
         <td><strong>Tutte le altre società originarie della Cina</strong></td>
-        <td>44.0%</td>
-        <td>61.3%</td>
-        <td><span class="rate-red">44.0%</span></td>
+        <td>44,0%</td>
+        <td>61,3%</td>
+        <td><span class="rate-red">44,0%</span></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box--green info-box">
     <h3><i class="mdi mdi-information-outline"></i> Meccanismo di riesame per i nuovi esportatori (articolo 2)</h3>
@@ -1069,7 +1084,7 @@
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">Gruppo ZTT</div>
-      <div class="glossary-card__def">Il secondo gruppo di produttori esportatori cinesi inclusi nel campione: Jiangsu Zhongtian Technology Co., Ltd. e Zhongtian Power Optical Cable Co., Ltd. Soggetto a un dazio antidumping del 19,7% (codice TARIC C697), il dazio individuale piu basso del presente regolamento.</div>
+      <div class="glossary-card__def">Il secondo gruppo di produttori esportatori cinesi inclusi nel campione: Jiangsu Zhongtian Technology Co., Ltd. e Zhongtian Power Optical Cable Co., Ltd. Soggetto a un dazio antidumping del 19,7% (codice TARIC C697), il dazio individuale più basso del presente regolamento.</div>
     </div>
   </div>
 </section>
@@ -1117,7 +1132,7 @@
   <p class="section__subtitle">Fonti primarie; tutti i collegamenti verificati su EUR-Lex e data.europa.eu ufficiali</p>
 
   <div class="card">
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr>
           <th>Strumento</th>
@@ -1148,11 +1163,11 @@
         </tr>
         <tr>
           <td><strong>Regolamento di esecuzione (UE) 2021/548 della Commissione</strong><br><span style="font-size:0.8rem; color:var(--color-secondary);">Registrazione delle importazioni (29 marzo 2021, abrogata dal presente regolamento)</span></td>
-          <td><span style="font-family: monospace; font-size: 0.82rem;">OJ L 110, 30.3.2021</span></td>
+          <td><span style="font-family: monospace; font-size: 0.82rem;">GU L 110, 30.3.2021</span></td>
           <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021R0548" target="_blank" rel="noopener" style="color: var(--color-blue); font-size: 0.85rem;">EUR-Lex: CELEX 32021R0548</a></td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 

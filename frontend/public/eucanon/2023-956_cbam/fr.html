@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Six secteurs. Deux phases. Un certificat par tonne CO2e. Le mécanisme d'ajustement carbone aux frontières de l'UE, expliqué intégralement.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/16191930/pexels-photo-16191930.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/fr.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -694,7 +694,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -712,13 +727,13 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Sélecteur de langue">
     <option value="./index.html">English</option>
-    <option value="./es.html">Espanol</option>
-    <option value="./fr.html" selected>Francais</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html" selected>Français</option>
     <option value="./it.html">Italiano</option>
     <option value="./nl.html">Nederlands</option>
-    <option value="./ca.html">Catala</option>
+    <option value="./ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta">Essayer Brubru gratuitement</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta">Essayez Brubru gratuitement</a>
 </header>
 
 <div class="container">
@@ -1015,7 +1030,7 @@
   <p class="section__subtitle">Les chiffres clés du Règlement (UE) 2023/956 en un coup d'oeil</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Métrique</th>
@@ -1041,7 +1056,7 @@
         <tr><td class="col-label">Cible d'expansion du champ d'application</td><td>Tous les secteurs du SEQE-UE d'ici <strong>2030</strong></td><td>Art. 30</td></tr>
         <tr><td class="col-label">Base juridique</td><td>Article 192, paragraphe 1 TFUE (environnement)</td><td>Préambule</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1087,7 +1102,7 @@
   <p class="section__subtitle">Deux instruments, un prix du carbone : les principales différences de conception</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Caractéristique</th>
@@ -1142,7 +1157,7 @@
           <td class="col-cbam">Pénalité du SEQE-UE en miroir ; 3-5 fois pour importateur non-déclarant (Art. 26)</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1403,7 +1418,7 @@
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/21234960/pexels-photo-21234960.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
   <h2 class="cta-strip__title">Accédez à la plateforme Brubru complète</h2>
-  <p class="cta-strip__sub">Essai gratuit de 14 jours. Aucune carte de crédit requise.</p>
+  <p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Commencer l'essai gratuit</a>
 </div>
 

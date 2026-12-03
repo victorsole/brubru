@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>El Reglament de Medicaments Pediàtrics explicat: Reglament (CE) núm. 1901/2006 | Brubru</title>
-<meta content="Guia completa del Reglament (CE) núm. 1901/2006 sobre medicaments per a ús pediàtric: com va crear la UE la negociació d'obligacions i recompenses que finalment va portar la recerca de medicaments als nens, cobrint PIPs, exempcions, ajornaments, PUMA, les tres recompenses de patents i el PDCO." name="description"/>
-<meta content="El Reglament de Medicaments Pediàtrics: Reglament (CE) núm. 1901/2006 | Brubru Canon UE" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
-<meta content="El Reglament pediàtric de la UE de 2006 va establir que amb un sistema d'obligacions i recompenses: cada nou medicament ha d'incloure resultats de l'estudi pediàtric o una exempció, a canvi d'una pròrroga de la patent de 6 mesos." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/" property="og:url"/>
+<title>El Reglament de medicaments pediàtrics explicat: Reglament (CE) núm. 1901/2006 | Brubru</title>
+<meta content="Guia completa del Reglament (CE) núm. 1901/2006 sobre medicaments d'ús pediàtric: el pla d'investigació pediàtrica (PIP), les exempcions i els ajornaments, l'autorització PUMA, les tres recompenses i el Comitè Pediàtric (PDCO)." name="description"/>
+<meta content="El Reglament de medicaments pediàtrics explicat: Reglament (CE) núm. 1901/2006" property="og:title"/>
+<meta content="ca_ES" property="og:locale"/>
+<meta content="Guia completa del Reglament (CE) núm. 1901/2006 sobre medicaments d'ús pediàtric: el pla d'investigació pediàtrica (PIP), les exempcions i els ajornaments, l'autorització PUMA, les tres recompenses i el Comitè Pediàtric (PDCO)." property="og:description"/>
+<meta content="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/ca.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/7447002/pexels-photo-7447002.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Reglament sobre medicaments pediàtrics (Reg 1901/2006) | Brubru Canon UE" name="twitter:title"/>
-<meta content="El Reglament de Medicaments Pediàtrics de la UE: l'obligació PIP, tres recompenses de patent (6 mesos de pròrroga SPC, +2 anys orfes, PUMA), opinió PDCO de 60 dies, i la reforma de 2023. Obligació aplicada a partir del 26 de juliol de 2008." name="twitter:description"/>
+<meta content="El Reglament de medicaments pediàtrics explicat: Reglament (CE) núm. 1901/2006" name="twitter:title"/>
+<meta content="Guia completa del Reglament (CE) núm. 1901/2006 sobre medicaments d'ús pediàtric: el pla d'investigació pediàtrica (PIP), les exempcions i els ajornaments, l'autorització PUMA, les tres recompenses i el Comitè Pediàtric (PDCO)." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/7447002/pexels-photo-7447002.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/ca.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -735,40 +735,53 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
 <!-- Sticky header -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
+<a aria-label="Inici de Brubru" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intel·ligència política de la UE</div>
+<div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
 </div>
 <select aria-label="Llengua" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option value="fr.html">Francais</option>
-<option value="es.html">Espanol</option>
-<option value="it.html">Italiano</option>
-<option value="nl.html">Nederlands</option>
-<option selected value="ca.html">Catala</option>
-</select>
-<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova Brubru lliure</a>
+    <option value="index.html">English</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
+    <option value="it.html">Italiano</option>
+    <option value="nl.html">Nederlands</option>
+    <option value="ca.html" selected>Català</option>
+  </select>
+<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova Brubru gratis</a>
 </header>
 <div class="container">
 <!-- Hero -->
 <section class="hero">
 <div class="hero__tag">
-<a href="../index.html">Canon UE</a> / Farmacèutica de la UE
+<a href="../index.html">Cànon de la UE</a> / Dret farmacèutic de la UE
   </div>
 <h1 class="hero__title">El <span>Reglament de medicaments pediàtrics</span></h1>
-<p class="hero__subtitle">
-    El Reglament (CE) núm. 1901/2006 va posar fi a dècades de prescripció fora de l'etiqueta per als nens mitjançant la creació d'una ganga d'obligacions i recompenses: cada nou medicament ha d'estudiar-se en els nens a través d'un Pla d'Investigació Pediàtrica, i les empreses guanyen una pròrroga de la patent de sis mesos a canvi.
-  </p>
+<p class="hero__subtitle">El Reglament (CE) núm. 1901/2006 va posar fi a dècades de receptar als infants medicaments que no s'havien assajat en infants. Ho va fer amb un sistema d'obligacions i recompenses: cada medicament nou s'ha d'estudiar en infants segons un pla d'investigació pediàtrica i, a canvi, l'empresa obté sis mesos més de protecció.</p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Aprovat el 12 de desembre de 2006</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 378, 27.12.2006</span>
+<span><i class="mdi mdi-book-open-outline"></i> DO L 378, 27.12.2006</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32006R1901</span>
 <span><i class="mdi mdi-gavel"></i> Art 95 TEC (mercat interior)</span>
 </div>
@@ -809,7 +822,7 @@
 <nav class="toc">
 <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Vista general</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Visió general</a>
 <a class="toc__link" href="#what-it-covers"><i class="mdi mdi-view-grid-outline"></i> Què cobreix</a>
 <a class="toc__link" href="#title-i"><i class="mdi mdi-domain"></i> Títol I: PDCO</a>
 <a class="toc__link" href="#title-ii"><i class="mdi mdi-clipboard-check-outline"></i> Títol II: MA Requisits</a>
@@ -818,13 +831,13 @@
 <a class="toc__link" href="#rewards"><i class="mdi mdi-trophy-outline"></i> Títol V: Recompenses</a>
 <a class="toc__link" href="#title-vi"><i class="mdi mdi-network-outline"></i> Títol VI: Comunicació</a>
 <a class="toc__link" href="#title-vii"><i class="mdi mdi-cog-outline"></i> Títol VII: General/Final</a>
-<a class="toc__link" href="#definitions"><i class="mdi mdi-book-alphabet"></i> Definicions de clau</a>
-<a class="toc__link" href="#at-a-glance"><i class="mdi mdi-table"></i> Taula d'Adhesió</a>
+<a class="toc__link" href="#definitions"><i class="mdi mdi-book-alphabet"></i> Definicions clau</a>
+<a class="toc__link" href="#at-a-glance"><i class="mdi mdi-table"></i> Taula resum</a>
 <a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossari</a>
-<a class="toc__link" href="#timeline-section"><i class="mdi mdi-timeline-outline"></i> Línia de temps</a>
+<a class="toc__link" href="#timeline-section"><i class="mdi mdi-timeline-outline"></i> Cronologia</a>
 <a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-<a class="toc__link" href="#related"><i class="mdi mdi-link"></i> Entrades de cànon relacionades</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
+<a class="toc__link" href="#related"><i class="mdi mdi-link"></i> Altres lleis del Cànon</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
 </div>
 </nav>
 <!-- =========================================================
@@ -833,18 +846,18 @@
 <section class="section" id="overview">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-<h2 class="section__title">Vista general</h2>
+<h2 class="section__title">Visió general</h2>
 </div>
 <p class="section__subtitle">les forces del mercat per si soles han demostrat ser insuficients - les obligacions-i-rewards negoci que va canviar la medicina pediàtrica</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-history" style="color: var(--color-blue);"></i> El problema: els nens com a orfes terapèutics</div>
-<p>Abans que el Reglament Pediàtric entrés en vigor el 2008, els nens de tota Europa eren tractats rutinàriament amb medicaments que mai havien estat provats en ells. <strong>"Les forces del mercat per si soles han demostrat ser insuficients"</strong> Per tal d'incentivar les empreses farmacèutiques a desenvolupar i provar medicaments específicament per a pacients pediàtrics, les empreses tenien poques raons comercials per dur a terme assajos clínics en nens, els adults eren un mercat més gran i senzill, i el resultat va ser que els prescriptors es van veure obligats a extrapolar dosis a partir de dades d'adults, utilitzar formulacions sense llicència o confiar en medicaments desenvolupats dècades abans.</p>
+<p>Abans que el Reglament Pediàtric entrés en vigor el 2008, els nens de tota Europa eren tractats rutinàriament amb medicaments que mai havien estat provats en ells. <strong>"Les forces del mercat per si soles han demostrat ser insuficients"</strong> Per tal d'incentivar les empreses farmacèutiques a desenvolupar i provar medicaments específicament per a pacients pediàtrics, les empreses tenien poques raons comercials per dur a terme assaigs clínics en nens, els adults eren un mercat més gran i senzill, i el resultat va ser que els prescriptors es van veure obligats a extrapolar dosis a partir de dades d'adults, utilitzar formulacions sense llicència o confiar en medicaments desenvolupats dècades abans.</p>
 <p>La resposta del Reglament no era regular només per prohibició, sinó crear una <strong>sistema d'obligacions aparellat a recompenses</strong> (recital 6): qualsevol empresa que sol·liciti una autorització de comercialització per a un nou medicament ha d'incloure resultats de l'estudi pediàtric o una exempció o ajornament concedits.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-green);"></i> Base jurídica i adopció</div>
-<p>El Reglament es basa en <strong>Article 95 del CE</strong> (Mercat interior, equivalent a l'article 114 del TFUE després de Lisboa), adoptat per codecisió en virtut de l'article 251 del TCE, aprovat a Estrasburg el <strong>12 de desembre de 2006</strong>, signat pel president del PE Josep Borrell Fontelles i el president del Consell Mauri Pekkarinen (presidència finlandesa), i publicat a l'OJ L 378 el 27 de desembre de 2006, va entrar en vigor el trentè dia després de la publicació, amb l'obligació bàsica de comercialització-autorització (article 7) aplicable de <strong>26 de juliol de 2008</strong> i l'obligació de producte existent (article 8) de <strong>26 de gener de 2009</strong>.</p>
-<p>El Reglament va modificar quatre instruments simultàniament: el Reglament (CEE) núm. 1768/92 (codificat posteriorment com a Reglament (CE) núm. 469/2009), la Directiva sobre assajos clínics 2001/20/CE, el Codi comunitari sobre medicaments per a ús humà (Directiva 2001/83/CE) i el Reglament (CE) núm. 726/2004.</p>
+<p>El Reglament es basa en <strong>Article 95 del CE</strong> (Mercat interior, equivalent a l'article 114 del TFUE després de Lisboa), adoptat per codecisió en virtut de l'article 251 del TCE, aprovat a Estrasburg el <strong>12 de desembre de 2006</strong>, signat pel president del PE Josep Borrell Fontelles i el president del Consell Mauri Pekkarinen (presidència finlandesa), i publicat a l'DO L 378 el 27 de desembre de 2006, va entrar en vigor el trentè dia després de la publicació, amb l'obligació bàsica de comercialització-autorització (article 7) aplicable de <strong>26 de juliol de 2008</strong> i l'obligació de producte existent (article 8) de <strong>26 de gener de 2009</strong>.</p>
+<p>El Reglament va modificar quatre instruments simultàniament: el Reglament (CEE) núm. 1768/92 (codificat posteriorment com a Reglament (CE) núm. 469/2009), la Directiva sobre assaigs clínics 2001/20/CE, el Codi comunitari sobre medicaments per a ús humà (Directiva 2001/83/CE) i el Reglament (CE) núm. 726/2004.</p>
 </div>
 <div class="info-box info-box--amber">
 <h3><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> Tal com s'ha modificat: estat actual (bandera)</h3>
@@ -914,7 +927,7 @@
 <div class="scope-card__letter" style="background: var(--color-purple);">VII</div>
 <div class="scope-card__content">
 <div class="scope-card__title">Disposicions generals i finals (Títol VII)</div>
-<div class="scope-card__desc">Tarifes (avaluacions del DPDCO de forma gratuïta, article 47), sancions (article 49), informes (articles 50-51), i les esmenes al Reglament del PCS, Directiva d'Assajos Clínics, Codi comunitari i Reglament de l'EMA (articles 52-56).</div>
+<div class="scope-card__desc">Tarifes (avaluacions del DPDCO de forma gratuïta, article 47), sancions (article 49), informes (articles 50-51), i les esmenes al Reglament del PCS, Directiva d'Assaigs Clínics, Codi comunitari i Reglament de l'EMA (articles 52-56).</div>
 </div>
 </div>
 <div class="scope-card">
@@ -949,7 +962,7 @@
 <div class="card">
 <div class="card__title"><i class="mdi mdi-account-group-outline" style="color: var(--color-purple);"></i> Comitè Pediàtric (PDCO) -- composició (Article 4) i tasques (Article 6)</div>
 <p>El Reglament estableix el <strong>Comitè Pediàtric (PDCO)</strong> Dins de l'Agència Europea de Medicaments (EMA) abans del 26 de juliol de 2007 (article 3), la seva composició està fixada en l'article 4: cinc membres nomenats d'entre els membres i suplents del Comitè de Medicaments per a l'Ús Humà (CHMP), un membre de cada Estat membre no representat, tres representants d'organitzacions professionals de la salut i tres representants d'associacions de pacients per a medicaments pediàtrics, fent-ho explícitament multi-actor.</p>
-<p>Les tasques del PDCO (article 6) inclouen: avaluar les sol·licituds de PIP i concedir o rebutjar l'acord; acordar exempcions (específiques de producte i nivell de classe); acordar ajornaments; comprovar el compliment dels PIP acordats; proporcionar assessorament científic de forma gratuïta (article 26); i mantenir i actualitzar l'inventari de necessitats terapèutiques (article 43). Les opinions del PDCO s'adopten dins <strong>60 dies</strong> de recepció d'una sol·licitud vàlida (articles 13, 17), amb 60 dies més si es demanen modificacions i un procediment de revisió de 30 dies (article 25). Les avaluacions PDCO -- PIPs, exempcions, ajornaments, comprovacions de compliment -- són <strong>gratuït</strong> (Article 47).</p>
+<p>Les tasques del PDCO (article 6) inclouen: avaluar les sol·licituds de PIP i concedir o rebutjar l'acord; acordar exempcions (específiques de producte i nivell de classe); acordar ajornaments; comprovar el compliment dels PIP acordats; proporcionar assessorament científic de forma gratuïta (article 26); i mantenir i actualitzar l'inventari de necessitats terapèutiques (article 43). Les opinions del PDCO s'adopten dins <strong>60 dies</strong> de recepció d'una sol·licitud vàlida (articles 13, 17), amb 60 dies més si es demanen modificacions i un procediment de revisió de 30 dies (article 25). Les avaluacions PDCO -- PIPs, exempcions, ajornaments, comprovacions de compliment: són <strong>gratuït</strong> (Article 47).</p>
 </div>
 </section>
 <hr class="divider"/>
@@ -959,7 +972,7 @@
 <section class="section" id="title-ii">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-clipboard-check-outline"></i></div>
-<h2 class="section__title">Títol II: Requisits d'autorització de màrqueting</h2>
+<h2 class="section__title">Títol II: Requisits d'autorització de comercialització</h2>
 </div>
 <p class="section__subtitle">Articles 7-26: obligació, exempcions, Pla d'Investigació Pediàtrica, ajornaments, compliment i assessorament científic gratuït</p>
 <div class="card">
@@ -981,7 +994,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-clock-outline" style="color: var(--color-purple);"></i> Ajornaments (articles 20-21)</div>
-<p>Un ajornament ajorna la iniciació o finalització d'estudis pediàtrics a un temps després de la finalització de l'autorització d'adults. La seva finalitat és assegurar que la investigació en nens no es retardi simplement perquè els estudis d'adults encara estan en curs - separa la R pediàtrica&amp;Línia temporal D de l'adult sense bloquejar l'autorització d'adults. Els ajornaments són concedits pel PDCO sobre la base del PIP acordat.</p>
+<p>Un ajornament ajorna la iniciació o finalització d'estudis pediàtrics a un temps després de la finalització de l'autorització d'adults. La seva finalitat és assegurar que la investigació en nens no es retardi simplement perquè els estudis d'adults encara estan en curs - separa la R pediàtrica&amp;Cronologia D de l'adult sense bloquejar l'autorització d'adults. Els ajornaments són concedits pel PDCO sobre la base del PIP acordat.</p>
 <p style="margin-top:0.5rem;">El propi PIP s'ha de presentar com a molt tard a la finalització d'estudis farmacocinètics d'adults (article 16), i els procediments de modificació del PIP s'estableixen en l'article 22.</p>
 </div>
 </div>
@@ -1002,7 +1015,7 @@
 <p class="section__subtitle">Articles 27-32: PUMA per a productes fora de patent i el símbol de l'etiquetatge</p>
 <div class="two-col-grid">
 <div class="card">
-<div class="card__title"><i class="mdi mdi-pill" style="color: var(--color-purple);"></i> Autorització de màrqueting d'ús pediàtric (PUMA) (articles 30-31)</div>
+<div class="card__title"><i class="mdi mdi-pill" style="color: var(--color-purple);"></i> Autorització de comercialització d'ús pediàtric (PUMA) (articles 30-31)</div>
 <p>El <strong>PUMA</strong> (apartat 4 de l'article 2) és una autorització de comercialització específica per a <strong>fora del pacient</strong> Els medicaments que es desenvolupen exclusivament per a ús pediàtric omplen el buit deixat per l'obligació principal, que només s'aplica als nous productes i als productes protegits per patents: sense la PUMA, els genèrics fora de patent no tindrien cap incentiu per a invertir en el desenvolupament pediàtric.</p>
 <p style="margin-top:0.5rem;">Un PUMA pot mantenir la mateixa marca que la versió adulta del producte (article 30, apartat 4,), reduint la confusió causada per l'ús d'un nom completament diferent per al que és essencialment la mateixa substància activa en una formulació pediàtrica. El PUMA guanya les dades i la protecció de màrqueting de l'article 14, apartat 11, del Reglament (CE) núm. 726/2004 (el marc d'exclusivitat "8+2+1" aplicable als productes centralment autoritzats), proporcionant un incentiu comercial significatiu per al desenvolupament fora de patent (article 38 -- vegeu el títol V a continuació).</p>
 </div>
@@ -1069,7 +1082,7 @@
 <div class="reward-card__badge">Recompensa 3 -- Article 38</div>
 <div class="reward-card__number">8+2+1</div>
 <div class="reward-card__title">Exclusivitat PUMA</div>
-<div class="reward-card__desc">A <strong>Autorització de màrqueting d'ús pediàtric (PUMA)</strong> Guanya l'exclusivitat de les dades i la protecció de la comercialització de l'apartat 11 de l'article 14 del Reglament (CE) núm. 726/2004: el marc "8+2+1" (8 anys exclusivitat de les dades, 2 anys protecció del mercat, 1 any d'extensió per a nova indicació) Aquesta és la recompensa específicament dissenyada per a productes fora de patent desenvolupats per a nens, on no queda cap termini de patent o SPC per ampliar.</div>
+<div class="reward-card__desc">A <strong>Autorització de comercialització d'ús pediàtric (PUMA)</strong> Guanya l'exclusivitat de les dades i la protecció de la comercialització de l'apartat 11 de l'article 14 del Reglament (CE) núm. 726/2004: el marc "8+2+1" (8 anys exclusivitat de les dades, 2 anys protecció del mercat, 1 any d'extensió per a nova indicació) Aquesta és la recompensa específicament dissenyada per a productes fora de patent desenvolupats per a nens, on no queda cap termini de patent o SPC per ampliar.</div>
 </div>
 </div>
 <div class="info-box info-box--reward">
@@ -1094,7 +1107,7 @@
 <div class="three-col-grid">
 <div class="card">
 <div class="card__title"><i class="mdi mdi-database-outline" style="color: var(--color-blue);"></i> Base de dades d'assaigs clínics pediàtrics (article 41)</div>
-<p>L'EMA manté un <strong>Base de dades europea d'accés públic</strong> Els assajos clínics pediàtrics, inclosos els assajos realitzats amb PIP i els estudis només pediàtrics, independentment de si donen lloc a una autorització de comercialització, garanteixen que la recerca que realment es realitza sobre els nens es registri i sigui accessible, reduint la duplicació i donant suport a l'intercanvi de dades entre els investigadors.</p>
+<p>L'EMA manté un <strong>Base de dades europea d'accés públic</strong> Els assaigs clínics pediàtrics, inclosos els assaigs realitzats amb PIP i els estudis només pediàtrics, independentment de si donen lloc a una autorització de comercialització, garanteixen que la recerca que realment es realitza sobre els nens es registri i sigui accessible, reduint la duplicació i donant suport a l'intercanvi de dades entre els investigadors.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-format-list-checks" style="color: var(--color-green);"></i> Inventari de necessitats terapèutiques (article 43)</div>
@@ -1102,7 +1115,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-flask-outline" style="color: var(--color-purple);"></i> Enpr-EMA (article 44)</div>
-<p>L'article 44 estableix el <strong>Xarxa Europea d'Investigació Pediàtrica a l'EMA</strong>, ara conegut com <strong>Enpr-EMA</strong>Aquesta xarxa connecta centres acadèmics de recerca clínica pediàtrica, xarxes nacionals i altres organismes experts de tot Europa, permetent assajos pediàtrics multicèntrics, compartint dades de referència i posant en comú l'experiència de l'investigador. Enpr-EMA juga un paper clau per fer que els PIP siguin lliurables, especialment per a condicions pediàtriques rares on cap centre pot reclutar suficients pacients sols.</p>
+<p>L'article 44 estableix el <strong>Xarxa Europea d'Investigació Pediàtrica a l'EMA</strong>, ara conegut com <strong>Enpr-EMA</strong>Aquesta xarxa connecta centres acadèmics de recerca clínica pediàtrica, xarxes nacionals i altres organismes experts de tot Europa, permetent assaigs pediàtrics multicèntrics, compartint dades de referència i posant en comú l'experiència de l'investigador. Enpr-EMA juga un paper clau per fer que els PIP siguin lliurables, especialment per a condicions pediàtriques rares on cap centre pot reclutar suficients pacients sols.</p>
 </div>
 </div>
 </section>
@@ -1119,7 +1132,7 @@
 <div class="two-col-grid">
 <div class="card">
 <div class="card__title"><i class="mdi mdi-currency-eur" style="color: var(--color-green);"></i> Tarifes (article 47) -- les avaluacions PDCO són gratuïtes</div>
-<p>Totes les avaluacions PDCO -- Plans d'Investigació Pediàtrica, exempcions, ajornaments, comprovacions de compliment -- són <strong>gratuït</strong>L'assessorament científic en virtut de l'article 26 també és gratuït, ja que es tracta d'una elecció política deliberada: mitjançant l'eliminació de les barreres a la tarifa, el Reglament garanteix que cap empresa pugui utilitzar el cost com a excusa per a no comprometre's amb el PDCO, així com la naturalesa de l'interès públic de la recerca pediàtrica: la UE absorbeix els costos d'avaluació de l'EMA com a part de la negociació d'obligacions i recompenses.</p>
+<p>Totes les avaluacions PDCO -- Plans d'Investigació Pediàtrica, exempcions, ajornaments, comprovacions de compliment: són <strong>gratuït</strong>L'assessorament científic en virtut de l'article 26 també és gratuït, ja que es tracta d'una elecció política deliberada: mitjançant l'eliminació de les barreres a la tarifa, el Reglament garanteix que cap empresa pugui utilitzar el cost com a excusa per a no comprometre's amb el PDCO, així com la naturalesa de l'interès públic de la recerca pediàtrica: la UE absorbeix els costos d'avaluació de l'EMA com a part de la negociació d'obligacions i recompenses.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-gavel" style="color: var(--color-red);"></i> Penalitzacions (article 49)</div>
@@ -1139,7 +1152,7 @@
 <p>Els articles 52-55 van modificar els quatre instruments referenciats simultàniament amb l'adopció del Reglament Pediàtric:</p>
 <ul>
 <li><strong>Article 52:</strong> Es va modificar el Reglament SPC (CEE) núm. 1768/92 per afegir el mecanisme de pròrroga de 6 mesos (ara operat sota la seva codificació com a Reg (CE) núm. 469/2009).</li>
-<li><strong>Article 53:</strong> Modificada la Directiva 2001/20/CE d'Assajos Clínics per alinear les normes pediàtriques d'assaig clínic amb el nou marc PIP.</li>
+<li><strong>Article 53:</strong> Modificada la Directiva 2001/20/CE d'Assaigs Clínics per alinear les normes pediàtriques d'assaig clínic amb el nou marc PIP.</li>
 <li><strong>Article 54:</strong> Modificació de la Directiva 2001/83/CE (codi comunitari de medicaments) per a exigir la inclusió dels resultats de PIP en els expedients d'autorització de comercialització i per a crear la PUMA com una nova categoria de MA.</li>
 <li><strong>Articles 55-56:</strong> Reglament (CE) núm. 726/2004 (Reglament EMA) per afegir el PDCO com a comitè científic permanent de l'EMA, juntament amb el CHMP, COMP i altres.</li>
 </ul>
@@ -1152,7 +1165,7 @@
 <section class="section" id="definitions">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-amber);"><i class="mdi mdi-book-alphabet"></i></div>
-<h2 class="section__title">Definicions de clau</h2>
+<h2 class="section__title">Definicions clau</h2>
 </div>
 <p class="section__subtitle">Termes essencials de l'article 2 del Reglament (CE) núm. 1901/2006</p>
 <div class="three-col-grid">
@@ -1170,7 +1183,7 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">PUMA (Art 2(4))</div>
-<div class="glossary-card__def">Autorització de màrqueting d'ús pediàtric: una autorització de comercialització dedicada per a medicaments fora de patent desenvolupats exclusivament per a ús pediàtric. Pot utilitzar la mateixa marca que el producte adult (Art 30(4)) i guanya l'exclusivitat de dades/màrqueting 8+2+1 (Art 38).</div>
+<div class="glossary-card__def">Autorització de comercialització d'ús pediàtric: una autorització de comercialització dedicada per a medicaments fora de patent desenvolupats exclusivament per a ús pediàtric. Pot utilitzar la mateixa marca que el producte adult (Art 30(4)) i guanya l'exclusivitat de dades/màrqueting 8+2+1 (Art 38).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Renúncia (Arts 11-14)</div>
@@ -1178,7 +1191,7 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Ajornament (Arts 20-21)</div>
-<div class="glossary-card__def">Un ajornament de la iniciació o finalització d'estudis pediàtrics a un temps determinat després de l'autorització d'adults. Acordat pel PDCO com a part del PIP. Separa la R pediàtrica&amp;Línia de temps D de la línia de temps d'adult sense bloquejar l'autorització d'adult.</div>
+<div class="glossary-card__def">Un ajornament de la iniciació o finalització d'estudis pediàtrics a un temps determinat després de l'autorització d'adults. Acordat pel PDCO com a part del PIP. Separa la R pediàtrica&amp;Cronologia D de la cronologia d'adult sense bloquejar l'autorització d'adult.</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Extensió SPC (Art 36)</div>
@@ -1186,11 +1199,11 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Enpr-EMA (Art 44)</div>
-<div class="glossary-card__def">Xarxa Europea de Recerca Pediàtrica a l'EMA: connecta centres acadèmics de recerca clínica pediàtrica de tota Europa per permetre assajos pediàtrics multicèntrics, particularment en malalties rares on el reclutament d'un sol centre és insuficient.</div>
+<div class="glossary-card__def">Xarxa Europea de Recerca Pediàtrica a l'EMA: connecta centres acadèmics de recerca clínica pediàtrica de tota Europa per permetre assaigs pediàtrics multicèntrics, particularment en malalties rares on el reclutament d'un sol centre és insuficient.</div>
 </div>
 <div class="glossary-card">
-<div class="glossary-card__term">SPC (Reg 469/2009)</div>
-<div class="glossary-card__def">Certificat de protecció suplementària: instrument d'extensió a termini de patent que compensa el temps perdut en l'obtenció d'una autorització de comercialització. La pròrroga de 6 mesos del SPC del Reglament Pediàtric se suma a aquest període com a recompensa per la finalització del PIP. El Reglament SPC es va codificar com a Reg 469/2009.</div>
+<div class="glossary-card__term">SPC (Reglament 469/2009)</div>
+<div class="glossary-card__def">Certificat de protecció suplementària: instrument d'extensió a termini de patent que compensa el temps perdut en l'obtenció d'una autorització de comercialització. La pròrroga de 6 mesos del SPC del Reglament Pediàtric se suma a aquest període com a recompensa per la finalització del PIP. El Reglament SPC es va codificar com a Reglament 469/2009.</div>
 </div>
 </div>
 </section>
@@ -1201,10 +1214,10 @@
 <section class="section" id="at-a-glance">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-table"></i></div>
-<h2 class="section__title">At-a-glance: mecanismes clau i línies de temps</h2>
+<h2 class="section__title">Resum: mecanismes clau i terminis</h2>
 </div>
 <p class="section__subtitle">Els principals números de procediment del Reglament</p>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr>
 <th>Mecanisme</th>
@@ -1254,7 +1267,7 @@
 <td><strong>Recompensa 2: exclusivitat orfe</strong></td>
 <td>Art 37</td>
 <td class="rate-purple">10 a 12 anys</td>
-<td>+2 anys apilats en exclusivitat orfe de 10 anys estàndard (Reg 141/2000)</td>
+<td>+2 anys apilats en exclusivitat orfe de 10 anys estàndard (Reglament 141/2000)</td>
 </tr>
 <tr class="highlight-row">
 <td><strong>Recompensa 3: Exclusivitat PUMA</strong></td>
@@ -1287,7 +1300,7 @@
 <td>S'han trobat resultats positius però mancances en oncologia i malalties pediàtriques rares</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </section>
 <hr class="divider"/>
 <!-- =========================================================
@@ -1345,17 +1358,17 @@
 <section class="section" id="timeline-section">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-timeline-outline"></i></div>
-<h2 class="section__title">Línia de temps</h2>
+<h2 class="section__title">Cronologia</h2>
 </div>
 <p class="section__subtitle">De l'adopció el 2006 a l'acord provisional de reforma el 2025</p>
 <div class="timeline">
 <div class="timeline__item">
 <div class="timeline__date">12 de desembre de 2006</div>
-<div class="timeline__text">Reglament (CE) núm. 1901/2006 aprovat a Estrasburg (President del PE, Borrell Fontelles; President del Consell, Pekkarinen, Presidència finlandesa). Publicat a <strong>OJ L 378 el 27 de desembre de 2006</strong>.</div>
+<div class="timeline__text">Reglament (CE) núm. 1901/2006 aprovat a Estrasburg (President del PE, Borrell Fontelles; President del Consell, Pekkarinen, Presidència finlandesa). Publicat a <strong>DO L 378 el 27 de desembre de 2006</strong>.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">26 de gener de 2007</div>
-<div class="timeline__text">El Reglament entra en vigor (tretze dies després de la publicació a l'OJ L 378).</div>
+<div class="timeline__text">El Reglament entra en vigor (tretze dies després de la publicació a l'DO L 378).</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">26 de juliol de 2007</div>
@@ -1415,7 +1428,7 @@
 <ul>
 <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006R1901" rel="noopener" style="color: var(--color-blue);" target="_blank">Reglament (CE) núm. 1901/2006 sobre EUR-Lex (CELEX: 32006R1901)</a></li>
 <li><a href="http://data.europa.eu/eli/reg/2006/1901/oj" rel="noopener" style="color: var(--color-blue);" target="_blank">ELI: data.europa.eu/eli/reg/2006/1901/oj</a></li>
-<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009R0469" rel="noopener" style="color: var(--color-blue);" target="_blank">Reglament SPC (Reglament 469/2009) sobre EUR-Lex -- regula la pròrroga de 6 mesos</a></li>
+<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009R0469" rel="noopener" style="color: var(--color-blue);" target="_blank">Reglament SPC (Reglament 469/2009) sobre EUR-Lex: regula la pròrroga de 6 mesos</a></li>
 </ul>
 </div>
 <div class="card">
@@ -1436,69 +1449,69 @@
 <section class="section" id="related">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-link"></i></div>
-<h2 class="section__title">Entrades de cànon relacionades</h2>
+<h2 class="section__title">Altres lleis del Cànon</h2>
 </div>
-<p class="section__subtitle">El <code>eu_pharmaceutical</code> família en el Brubru Canon UE</p>
+<p class="section__subtitle">El <code>eu_pharmaceutical</code> al Cànon de la UE de Brubru</p>
 <div class="canon-related">
-<div class="canon-related__label">eu_pharmaceutical família</div>
+<div class="canon-related__label">Dret farmacèutic de la UE</div>
 <div class="canon-related__title">
-<a href="../2001-83_community_code/index.html">Codi comunitari (Directiva 2001/83/CE)</a>
+<a href="../2001-83_community_code/index.html">El Codi comunitari (Directiva 2001/83/CE)</a>
 </div>
 <div class="canon-related__desc">La directiva és la meitat de la legislació sobre medicaments de la UE: una codificació d'onze directives anteriors que regulen les rutes nacionals de reconeixement mutu i descentralització de les autoritzacions, fabricació, etiquetatge, classificació, venda a l'engròs, publicitat i farmacovigilància.</div>
 </div>
 <div class="canon-related">
-<div class="canon-related__label">eu_pharmaceutical família</div>
+<div class="canon-related__label">Dret farmacèutic de la UE</div>
 <div class="canon-related__title">
-<a href="../2004-24_herbal/index.html">Medicaments herbals tradicionals (Directiva 2004/24/EC)</a>
+<a href="../2004-24_herbal/index.html">Medicaments tradicionals a base de plantes (Directiva 2004/24/CE)</a>
 </div>
 <div class="canon-related__desc">Crea el registre simplificat d'ús tradicional per a medicaments a base de plantes amb almenys 30 anys d'ús documentat (15 dins de la UE) i el comitè d'herbes de l'EMA, el HMPC.</div>
 </div>
 <div class="canon-related">
-<div class="canon-related__label">eu_pharmaceutical família</div>
+<div class="canon-related__label">Dret farmacèutic de la UE</div>
 <div class="canon-related__title">
-<a href="../2010-84_pharmacovigilance/index.html">Directiva sobre Farmacovigilància (Directiva 2010/84/UE)</a>
+<a href="../2010-84_pharmacovigilance/index.html">Directiva de farmacovigilància (Directiva 2010/84/UE)</a>
 </div>
 <div class="canon-related__desc">La revisió de la farmacovigilància de 2010 (amb el Reglament 1235/2010): el PRAC, els informes únics d'EudraVigilance, els plans de gestió de riscos, el triangle negre i el procediment urgent de la Unió.</div>
 </div>
 <div class="canon-related">
-<div class="canon-related__label">eu_pharmaceutical família</div>
+<div class="canon-related__label">Dret farmacèutic de la UE</div>
 <div class="canon-related__title">
-<a href="../2011-62_falsified_medicines/index.html">Directiva sobre medicaments falsificats (Directiva 2011/62/UE)</a>
+<a href="../2011-62_falsified_medicines/index.html">Directiva de medicaments falsificats (Directiva 2011/62/UE)</a>
 </div>
 <div class="canon-related__desc">Tanca la cadena de subministrament legal als medicaments falsificats amb l'identificador únic i les característiques de seguretat anti-manipulació verificades a través de l'EMVS (en directe des de 2019), a més de controls de substàncies actives i corredors.</div>
 </div>
 <div class="canon-related">
-<div class="canon-related__label">eu_pharmaceutical família</div>
+<div class="canon-related__label">Dret farmacèutic de la UE</div>
 <div class="canon-related__title">
-<a href="../2012-26_pv_amend/index.html">Modificacions de la farmacovigilància (Directiva 2012/26/UE)</a>
+<a href="../2012-26_pv_amend/index.html">Modificacions de farmacovigilància (Directiva 2012/26/UE)</a>
 </div>
 <div class="canon-related__desc">El seguiment posterior als mediadors que va fer que el procediment urgent de seguretat de la Unió es disparés automàticament i obligués a la divulgació de les retirades impulsades per la seguretat, fins i tot en tercers països, i que modifica el Codi comunitari.</div>
 </div>
 <div class="canon-related">
-<div class="canon-related__label">eu_pharmaceutical família</div>
+<div class="canon-related__label">Dret farmacèutic de la UE</div>
 <div class="canon-related__title">
-<a href="../2004-726_ema/index.html">L'EMA i el procediment centralitzat -- Reglament (CE) núm. 726/2004</a>
+<a href="../2004-726_ema/index.html">L'EMA i el procediment centralitzat: Reglament (CE) núm. 726/2004</a>
 </div>
 <div class="canon-related__desc">El Reglament marc que va establir l'Agència Europea del Medicament i el procediment centralitzat d'autorització de comercialització. El Reglament Pediàtric (article 56) va afegir el PDCO com a comitè científic permanent de l'EMA, fent que els dos instruments siguin inseparables. L'exclusivitat del Reward 3 PUMA (article 38) funciona conforme a l'article 14 (11) del Reglament 726/2004.</div>
 </div>
 <div class="canon-related">
-<div class="canon-related__label">eu_pharmaceutical família</div>
+<div class="canon-related__label">Dret farmacèutic de la UE</div>
 <div class="canon-related__title">
-<a href="../2000-141_orphan/index.html">Productes medicinals orfes -- Reglament (CE) núm. 141/2000</a>
+<a href="../2000-141_orphan/index.html">Medicaments orfes: Reglament (CE) núm. 141/2000</a>
 </div>
 <div class="canon-related__desc">El Reglament Orfe proporciona l'exclusivitat de mercat de 10 anys que el Reglament Pediàtric (article 37) s'estén a 12 anys per als medicaments orfes que completen un PIP. Els dos instruments estan estretament interrelacionats: qualsevol producte orfe que també sigui rellevant per als nens ha de navegar simultàniament tant pel procés de designació COMP com pel requisit PDCO PIP. L'avaluació conjunta d'ambdós instruments el 2020 va alimentar directament la reforma de 2023.</div>
 </div>
 <div class="canon-related">
-<div class="canon-related__label">eu_pharmaceutical família</div>
+<div class="canon-related__label">Dret farmacèutic de la UE</div>
 <div class="canon-related__title">
-<a href="../2014-536_ctr/index.html">Reglament d'Assajos Clínics -- Reglament (UE) No 536/2014</a>
+<a href="../2014-536_ctr/index.html">Reglament d'Assaigs Clínics: Reglament (UE) No 536/2014</a>
 </div>
-<div class="canon-related__desc">El Reglament 536/2014 va substituir la Directiva 2001/20/CE sobre assajos clínics modificats originalment pel Reglament pediàtric (article 53). Els assajos clínics pediàtrics duts a terme sota el règim de PIP es regeixen ara pel portal únic i el sistema d'autorització del Reglament sobre assajos clínics de la UE. Els dos instruments interactuen directament: el PDCO revisa els dissenys dels estudis PIP i el Reglament sobre assajos clínics regula com s'autoritzen i es duen a terme aquests estudis.</div>
+<div class="canon-related__desc">El Reglament 536/2014 va substituir la Directiva 2001/20/CE sobre assaigs clínics modificats originalment pel Reglament pediàtric (article 53). Els assaigs clínics pediàtrics duts a terme sota el règim de PIP es regeixen ara pel portal únic i el sistema d'autorització del Reglament sobre assaigs clínics de la UE. Els dos instruments interactuen directament: el PDCO revisa els dissenys dels estudis PIP i el Reglament sobre assaigs clínics regula com s'autoritzen i es duen a terme aquests estudis.</div>
 </div>
 <div class="canon-related">
-<div class="canon-related__label">eu_pharmaceutical família</div>
+<div class="canon-related__label">Dret farmacèutic de la UE</div>
 <div class="canon-related__title">
-<a href="../2007-1394_atmp/index.html">Productes medicinals de teràpia avançada -- Reglament (CE) núm. 1394/2007</a>
+<a href="../2007-1394_atmp/index.html">Medicaments de teràpia avançada: Reglament (CE) núm. 1394/2007</a>
 </div>
 <div class="canon-related__desc">El Comitè de Teràpies Avançades (CAT) de l'EMA treballa juntament amb el PDCO per a productes que entren en ambdós marcs. L'oncologia pediàtrica - una de les llacunes més significatives identificades en COM(2017)626 - sovint implica ATMPs, fent que aquesta relació de germans sigui especialment important per a les discussions de reforma de 2023.</div>
 </div>
@@ -1516,48 +1529,48 @@
 <div class="features-grid">
 <div class="feature-card">
 <i class="mdi mdi-chat-outline"></i>
-<div class="feature-card__title">Brubru Xat</div>
+<div class="feature-card__title">Xat de Brubru</div>
 <div class="feature-card__desc">Fer qualsevol pregunta sobre les obligacions de PIP, les tres recompenses de patents, les categories de renúncia, els procediments de PUMA, els terminis de PDCO, les propostes de reforma de 2023 o la interacció entre la normativa pediàtrica i orfe.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre un xat</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre el xat</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-file-edit-outline"></i>
 <div class="feature-card__title">Amendator</div>
 <div class="feature-card__desc">Carregar el Reglament de Medicaments Pediàtrics a l'Amendator i redactar el llenguatge de modificació directament en contra del text EUR-Lex. Útil per a empreses farmacèutiques, investigadors acadèmics i professionals de les polítiques després de la reforma de 2023.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'assistent</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'Amendator</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-view-dashboard-outline"></i>
-<div class="feature-card__title">La meva bombolla de la UE</div>
+<div class="feature-card__title">My EU Bubble</div>
 <div class="feature-card__desc">Seguiment dels procediments legislatius relacionats amb la reforma farmacèutica de 2023, els dictàmens del PDCO de l'EMA, les esmenes del Reglament del SPC i els debats sobre la política d'oncologia pediàtrica.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre la meva bombolla de la UE</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre My EU Bubble</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-clipboard-check-outline"></i>
-<div class="feature-card__title">Compliment de la llei de la UE</div>
+<div class="feature-card__title">EU Law Comply</div>
 <div class="feature-card__desc">Fer una anàlisi de la bretxa de compliment per a la seva organització contra les obligacions de PIP, l'obligació de comercialització de 2 anys, els requisits de farmacovigilància per a les indicacions pediàtriques i les condicions associades a les tres recompenses de la patent.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre el compliment de la llei de la UE</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre EU Law Comply</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-hammer-wrench"></i>
-<div class="feature-card__title">Tenderitzador</div>
+<div class="feature-card__title">Tenderator</div>
 <div class="feature-card__desc">Trobar oportunitats d'adquisició de la UE i dels Estats membres relacionades amb la infraestructura d'assaigs clínics pediàtrics, la participació de la xarxa Enpr-EMA, els serveis de suport a l'avaluació PDCO i el desenvolupament del sistema de farmacovigilància pediàtrica.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/tenderator">Obre el renderitzador</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/tenderator">Obre el Tenderator</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-api"></i>
-<div class="feature-card__title">Brubru API</div>
+<div class="feature-card__title">API de Brubru</div>
 <div class="feature-card__desc">Accés programàtic a les dades de la legislació de la UE, seguiment de procediments PDCO, esdeveniments legislatius relacionats amb SPC i esdeveniments de calendari institucional. Construir el seguiment de conductes pediàtriques i fluxos de treball d'intel·ligència reguladora a més Brubru's v1 REST API.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/api">Visualitza els documents API</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/api">Consulta la documentació de l'API</a>
 </div>
 </div>
 </section>
 </div><!-- /container -->
 <!-- CTA Strip -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/7653108/pexels-photo-7653108.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Aconsegueix el ple Brubru plataforma</h2>
-<p class="cta-strip__sub">Prova gratuïta de 14 dies. No cal targeta.</p>
-<a class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+<h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+<p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
+<a class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </div>
 <!-- Footer -->
 <footer class="footer" id="footer">
@@ -1567,30 +1580,30 @@
 <img alt="Brubru" class="footer__logo-brubru" src="../../assets/brubru_mainlogo.png"/>
 </div>
 <div class="footer__text">
-<p>Brubru és l'assistent d'intel·ligència política de la UE impulsat per la IA <a href="https://beresol.eu">Beresol BV</a>.</p>
-<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la teva prova gratuïta de 14 dies</a> -- no cal cap targeta.</p>
+<p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a> : sense targeta.</p>
 <p style="margin-top:0.4rem;">
 <a href="https://brubru.beresol.eu/main">Xat</a>  | 
           <a href="https://brubru.beresol.eu/amendator">Amendator</a>  | 
-          <a href="https://brubru.beresol.eu/my-eu-bubble">La meva bombolla de la UE</a>  | 
-          <a href="https://brubru.beresol.eu/eulawcomply">Compliment de la llei de la UE</a>
+          <a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a>  | 
+          <a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a>
 </p>
 </div>
 </div>
 <div class="footer__col">
 <div class="footer__text">
-<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca Canon de la UE</p>
+<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
 <ul class="footer__nav">
-<li><a href="../index.html">Totes les entrades canon</a></li>
-<li><a href="../2004-726_ema/index.html">Reglament EMA -- Reg 726/2004</a></li>
-<li><a href="../2000-141_orphan/index.html">Medicaments orfes -- Reg 141/2000</a></li>
-<li><a href="../2014-536_ctr/index.html">Assajos clínics -- Reg 536/2014</a></li>
-<li><a href="../2007-1394_atmp/index.html">ATMPs -- Reg 1394/2007</a></li>
-<li><a href="index.html">Medicaments pediàtrics -- Reg 1901/2006 (aquesta pàgina)</a></li>
+<li><a href="../index.html">Totes les lleis del Cànon</a></li>
+<li><a href="../2004-726_ema/index.html">Reglament EMA -- Reglament 726/2004</a></li>
+<li><a href="../2000-141_orphan/index.html">Medicaments orfes: Reglament 141/2000</a></li>
+<li><a href="../2014-536_ctr/index.html">Assaigs clínics: Reglament 536/2014</a></li>
+<li><a href="../2007-1394_atmp/index.html">ATMPs: Reglament 1394/2007</a></li>
+<li><a href="index.html">Medicaments pediàtrics: Reglament 1901/2006 (aquesta pàgina)</a></li>
 </ul>
 <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fonts oficials</p>
 <ul class="footer__nav">
-<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006R1901" rel="noopener" target="_blank">Reg 1901/2006 sobre EUR-Lex</a></li>
+<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006R1901" rel="noopener" target="_blank">Reglament 1901/2006 sobre EUR-Lex</a></li>
 <li><a href="https://www.ema.europa.eu/en/committees/pdco" rel="noopener" target="_blank">Comitè Pediàtric de l'EMA (PDCO)</a></li>
 <li><a href="https://health.ec.europa.eu/medicinal-products/paediatric-medicines_en" rel="noopener" target="_blank">DG SANTE: medicaments pediàtrics</a></li>
 </ul>
@@ -1599,9 +1612,9 @@
 <div class="footer__col" style="text-align:right;">
 <img alt="Beresol" class="footer__logo-beresol" src="../../assets/beresol-logo.png" style="display:block; margin-left:auto; margin-bottom:0.75rem;"/>
 <div class="footer__text">
-<p style="font-weight:700;">Construït per Beresol BV</p>
+<p style="font-weight:700;">Creat per Beresol BV</p>
 <p>Apeldoorn, Països Baixos</p>
-<p><a href="mailto:hello@beresol.eu">hola@beresol.eu</a></p>
+<p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
 <p style="margin-top:0.5rem; font-size:0.78rem;">Es tracta d'una anàlisi independent i no d'un document oficial de la UE, i tots els fets es remunten al Reglament (CE) núm. 1901/2006 i a les fonts oficials EUR-Lex.</p>
 <p style="margin-top:0.4rem; font-size:0.78rem;">Fotografia: Gustavo Fring i Pavel Danilyuk via Pexels.</p>
 </div>
@@ -1609,7 +1622,7 @@
 </div>
 <div class="footer__bottom">
 <p>Copyright Beresol BV 2026. Tots els drets reservats. Textos jur&iacute;dics de la UE &copy; Uni&oacute; Europea, EUR-Lex, reutilitzats segons la Decisi&oacute; 2011/833/UE.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
-<p style="margin-top:0.35rem;">Crèdits de la imatge: Fotografia d'heroi <a href="https://www.pexels.com/photo/7447002/" rel="noopener" target="_blank">Gustavo Fring via Pexels</a> (Identificador de fotografia 7447002) | Foto CTA per <a href="https://www.pexels.com/photo/7653108/" rel="noopener" target="_blank">Pavel Danilyuk via Pexels</a> (Foto ID 7653108).</p>
+<p style="margin-top:0.35rem;">Crèdits de les imatges: foto de portada de <a href="https://www.pexels.com/photo/7447002/" rel="noopener" target="_blank">Gustavo Fring via Pexels</a> (Identificador de fotografia 7447002) | Foto CTA per <a href="https://www.pexels.com/photo/7653108/" rel="noopener" target="_blank">Pavel Danilyuk via Pexels</a> (Foto ID 7653108).</p>
 </div>
 </footer>
 <!-- Back to top button -->

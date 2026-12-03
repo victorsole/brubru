@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Four-tier obligations for online intermediaries, VLOPs and VLOSEs. 6% worldwide turnover fines. Applies to all providers from 17 February 2024.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/5417837/pexels-photo-5417837.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-2065_dsa/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -521,7 +521,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -535,11 +550,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -883,7 +898,7 @@
   </div>
   <p class="section__subtitle">Digital Services Coordinators for all intermediaries; the Commission directly supervises VLOPs and VLOSEs</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Actor</th>
@@ -908,7 +923,7 @@
         <td class="rate-red">Up to 6% of total worldwide annual turnover (Art 74(1)); up to 1% for procedural infringements (Art 74(2)); periodic penalties up to 5% of average daily worldwide annual turnover per day (Art 76)</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-scale-unbalanced" style="color: var(--color-red);"></i> Commission investigatory and enforcement powers (Arts 65-85)</div>
@@ -1184,11 +1199,11 @@
     </div>
     <div class="footer__col">
       <ul class="footer__nav">
-        <li><a href="es.html">Espanol</a></li>
-        <li><a href="fr.html">Francais</a></li>
+        <li><a href="es.html">Español</a></li>
+        <li><a href="fr.html">Français</a></li>
         <li><a href="it.html">Italiano</a></li>
         <li><a href="nl.html">Nederlands</a></li>
-        <li><a href="ca.html">Catala</a></li>
+        <li><a href="ca.html">Català</a></li>
       </ul>
     </div>
   </div>

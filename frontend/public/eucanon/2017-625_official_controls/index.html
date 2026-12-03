@@ -8,21 +8,21 @@
   <meta property="og:title" content="The Official Controls Regulation: Regulation (EU) 2017/625 | Brubru EU Canon">
   <meta property="og:locale" content="en_GB">
   <meta property="og:description" content="Farm to fork, under one rulebook: the 2017 EU regulation that consolidated official controls across food safety, animal health, plant health, GMOs, pesticides, organic production and quality schemes into a single enforcement framework applied from 14 December 2019.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2017-625_official_controls/index.html">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2017-625_official_controls/">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/8533045/pexels-photo-8533045.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Official Controls Regulation (Reg 2017/625) | Brubru EU Canon">
   <meta name="twitter:description" content="The EU Official Controls Regulation: 167 articles enforcing the whole agri-food chain. Risk-based controls, border control posts, CHED, IMSOC, mandatory fees, EU reference labs, MANCP. Applied 14 December 2019.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8533045/pexels-photo-8533045.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/index.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2017-625_official_controls/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -680,7 +680,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -694,11 +709,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>

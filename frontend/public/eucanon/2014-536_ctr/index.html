@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="One EU portal (CTIS), coordinated assessment, single decision per Member State. The CTR replaced Dir 2001/20/EC and became applicable 31 January 2022. 99 articles, 85 recitals, 7 Annexes.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/3735782/pexels-photo-3735782.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -678,7 +678,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -692,11 +707,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -1029,7 +1044,7 @@
   <div class="card">
     <div class="card__title"><i class="mdi mdi-hospital-building" style="color: var(--color-red);"></i> The reporting chain and timelines</div>
     <p>Safety events flow through a defined chain from investigator to sponsor to EMA, with strict deadlines at each step. All reporting is through the EudraVigilance database module (Art 40).</p>
-    <table class="duty-table" style="margin-top:0.75rem;">
+    <div class="canon-table-scroll"><table class="duty-table" style="margin-top:0.75rem;">
       <thead>
         <tr>
           <th>Event</th>
@@ -1070,7 +1085,7 @@
           <td class="rate-amber">7 days</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box info-box--green">
@@ -1249,7 +1264,7 @@
   </div>
   <p class="section__subtitle">Every headline number from the CTR's 99 articles in one table</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Deadline / threshold</th>
@@ -1386,7 +1401,7 @@
         <td>From end of trial; electronic audit trail mandatory</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">

@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Zes sectoren. Twee fasen. Eén certificaat per ton CO2e. Het EU mechanisme voor koolstofcorrectie aan de grens, volledig uitgelegd.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/16191930/pexels-photo-16191930.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/nl.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-956_cbam/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -694,7 +694,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -708,15 +723,15 @@
   </a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU-beleidsvoering</div>
+    <div class="header__subtitle">EU-beleidsintelligentie</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Taalkeuze">
     <option value="./index.html">English</option>
-    <option value="./es.html">Espanol</option>
-    <option value="./fr.html">Francais</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
     <option value="./it.html">Italiano</option>
     <option value="./nl.html" selected>Nederlands</option>
-    <option value="./ca.html">Catala</option>
+    <option value="./ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Probeer Brubru gratis</a>
 </header>
@@ -1015,7 +1030,7 @@
   <p class="section__subtitle">De sleuttelcijfers uit Verordening (EU) 2023/956 in een oogopslag</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Maatstaf</th>
@@ -1041,7 +1056,7 @@
         <tr><td class="col-label">Toepassingsbereik-uitbreidingsdoel</td><td>Alle EU-ETS-sectoren tegen <strong>2030</strong></td><td>Art. 30</td></tr>
         <tr><td class="col-label">Rechtsbasis</td><td>Artikel 192 lid 1 VWEU (milieu)</td><td>Preambule</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1087,7 +1102,7 @@
   <p class="section__subtitle">Twee instrumenten, één koolstofprijs: de sleutelverschillen in ontwerp</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Kenmerk</th>
@@ -1142,7 +1157,7 @@
           <td class="col-cbam">Spiegel-ETS-boete; 3-5 keer voor niet-geautoriseerde importeur (Art. 26)</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1402,8 +1417,8 @@
      CTA STRIP
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/21234960/pexels-photo-21234960.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Krijg het volledige Brubru-platform</h2>
-  <p class="cta-strip__sub">14 dagen gratis trial. Geen kaart nodig.</p>
+  <h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
+  <p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Gratis proefperiode starten</a>
 </div>
 

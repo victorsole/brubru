@@ -9,21 +9,21 @@
 <meta content="Het wasmiddelenreglement (2026) uitgelegd | Brubru" property="og:title"/>
 <meta content="nl_NL" property="og:locale"/>
 <meta content="Verordening (EU) 2026/405 herschrijft het regelboek van de EU voor wasmiddelen en oppervlakteactieve stoffen: 37 artikelen, 8 artikelen, een speciaal digitaal productpaspoort en digitale etiketten, de eerste regels van de EU voor wasmiddelen met micro-organismen, en een doelbewuste keuze om geen CE-markering in te voeren, waarbij het wasmiddelenreglement 2004 per 23 september 2029 wordt ingetrokken." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-405_detergents/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-405_detergents/nl.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/5217889/pexels-photo-5217889.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Wasmiddelenreglement 2026 uitgelegd | Brubru EU Canon" name="twitter:title"/>
 <meta content="37 artikelen. 8 artikelen. Een digitaal paspoort voor wasmiddelen. Digitale etiketten in het schoonmakgangpad. Geen CE-markering. Verordening (EU) 2026/405, volledig uitgelegd." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/5217889/pexels-photo-5217889.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/nl.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">EU-beleidsinteligentie</div>
+<div class="header__subtitle">EU-beleidsintelligentie</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html" selected>Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Start uw gratis Brubru-proefperiode" class="header__cta" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html" selected>Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Gratis proefperiode starten" class="header__cta" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -722,7 +737,7 @@
     Verordening (EU) 2026/405 is het regelboek van de EU voor wasmiddelen, de schoonmaakproducten die op textiel, vaatwerk en oppervlakken worden gebruikt, en voor de oppervlakteactieve stoffen die daarvoor worden gebruikt. Ondertekend op 11 februari 2026, vervangt het het wasmiddelenreglement 2004, voegt het de eerste geharmoniseerde veiligheidsregeling van de EU voor wasmiddelen met levende micro-organismen toe, regelt het refillverkoop voor het eerst, en maakt het een speciaal digitaal productpaspoort en digitaal etiket onder artikelen IV en V. In tegenstelling tot zijn verwante sectorale verordeningen, handhaaft het doelbewust de enige, minst rigoureuze zelf-verklaringsroute en voert het nooit een CE-markering in.
   </p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32026R0405 · OJ L, 2026/405, 2.3.2026</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32026R0405 · PB L, 2026/405, 2.3.2026</span>
 <span><i class="mdi mdi-calendar"></i> Inwerkingtreding 22 maart 2026</span>
 <span><i class="mdi mdi-calendar-check"></i> Algemene toepassing 23 september 2029</span>
 <span><i class="mdi mdi-gavel"></i> Artikel 114 VWEU</span>
@@ -882,12 +897,12 @@
 <div class="ratio-card__ref">Bijlage I, Deel A</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-purple);">0.5g / 0.3g</div>
+<div class="ratio-card__value" style="color: var(--color-purple);">0,5g / 0,3g</div>
 <div class="ratio-card__label">fosfaatlimiet per dosis voor consumentenwasmiddelen en consumentenwasmiddelen voor automatische afwasmachines</div>
 <div class="ratio-card__ref">Bijlage III</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-red);">0.01% w/w</div>
+<div class="ratio-card__value" style="color: var(--color-red);">0,01% w/w</div>
 <div class="ratio-card__label">drempel waarboven een genoteerd geurallergen op het etiket of digitale paspoort moet worden benoemd</div>
 <div class="ratio-card__ref">Bijlage V, Deel A, punt 1(h)(iv)</div>
 </div>
@@ -913,7 +928,7 @@
 </div>
 <p class="section__subtitle">37 artikelen over 8 artikelen</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Artikel</th><th>Titel</th><th>Artikelen</th></tr>
 </thead>
@@ -927,7 +942,7 @@
 <tr><td class="col-label">VII</td><td>Gedelegeerde bevoegdheden en comitéprocedure</td><td>30-32</td></tr>
 <tr><td class="col-label">VIII</td><td>Overgangs- en slotbepalingen</td><td>33-37</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--amber info-box">
 <h3><i class="mdi mdi-clock-fast" style="color: var(--color-amber);"></i> Twee bepalingen gelden meer dan drie jaar eerder</h3>
@@ -1129,7 +1144,7 @@
 </div>
 <p class="section__subtitle">Verordening (EG) nr. 648/2004 versus Verordening (EU) 2026/405, het Reglement dat het intrekt</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Kenmerk</th>
@@ -1179,7 +1194,7 @@
 <td class="col-crma">Dezelfde Module A zelf-verklaringsroute behouden, nog steeds geen CE-markering</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Hetzelfde beschermingsdoel, een zwaarder regelboek voor informatie, geen nieuwe conformiteitsbelasting</h3>
@@ -1426,9 +1441,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/11899611/pexels-photo-11899611.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Het volledige Brubru-platform krijgen</h2>
-<p class="cta-strip__sub">14-daagse gratis proefperiode. Geen kaart nodig.</p>
-<a aria-label="Start uw gratis Brubru-proefperiode" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
+<h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
+<p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
+<a aria-label="Gratis proefperiode starten" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </div>
 <div class="container">
 <!-- =====================================================
@@ -1511,7 +1526,7 @@
 </div>
 </div>
 <div class="footer__bottom">
-<p>© 2026 Beresol · Brubru. All rights reserved. EU legal texts &copy; European Union, EUR-Lex, reused under Decision 2011/833/EU.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
+<p>© 2026 Beresol · Brubru. Alle rechten voorbehouden. Juridische teksten van de EU © Europese Unie, EUR-Lex, hergebruikt op grond van Besluit 2011/833/EU.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
 <p style="margin-top:0.35rem;">Helofoto door Anna Shvets op Pexels. CTA-achtergrondfoto door Towfiqu barbhuiya op Pexels.</p>
 </div>
 </footer>

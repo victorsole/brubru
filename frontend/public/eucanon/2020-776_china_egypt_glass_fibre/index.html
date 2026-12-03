@@ -8,21 +8,21 @@
   <meta property="og:title" content="EU Anti-Subsidy Duties on Chinese and Egyptian Glass Fibre Fabrics (Reg 2020/776) | Brubru">
   <meta property="og:locale" content="en_GB">
   <meta property="og:description" content="Definitive countervailing duties on GFF from China and Egypt: CNBM 30.7%, Yuntianhua 17.0%, Egypt 10.9%. Landmark cross-border subsidy attribution via the Suez Economic and Trade Cooperation Zone.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/index.html">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/33708756/pexels-photo-33708756.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="EU Anti-Subsidy Duties on Glass Fibre Fabrics | Brubru EU Canon">
   <meta name="twitter:description" content="CNBM 30.7%, Yuntianhua 17.0%, Egypt 10.9%. The EU's landmark countervailing duties on glass fibre fabrics from China and Egypt, including the SETC-Zone cross-border subsidy doctrine.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/33708756/pexels-photo-33708756.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/index.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2020-776_china_egypt_glass_fibre/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -658,7 +658,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -672,11 +687,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -1013,7 +1028,7 @@
   </div>
 
   <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Aggregate PRC subsidy rates (recital 645)</h3>
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Group or category</th>
@@ -1042,7 +1057,7 @@
         <td>30.73%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted); margin-top: -0.75rem; margin-bottom: 1.5rem;">Source: recital 645 and Article 1(2) of the Regulation.</p>
 </section>
 
@@ -1120,7 +1135,7 @@
     <p>Regulation (EU) 2018/825 removed the obligation to apply the lesser duty rule in anti-subsidy proceedings (i.e. to cap duties at the lower of the subsidy margin and the injury elimination level). Accordingly, CVDs in this case are set at the full subsidy rate without reference to an injury margin (recital 1115).</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Company or group</th>
@@ -1173,7 +1188,7 @@
         <td class="taric-code">C999</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Source: Article 1(2) of the Regulation and recital 645 (China) and recital 934 (Egypt).</p>
 </section>
 
@@ -1194,7 +1209,7 @@
     <p>This Regulation operates alongside Commission Implementing Regulation (EU) 2020/492, which imposed definitive anti-dumping duties on the same product from the same countries. The anti-dumping rates in Regulation (EU) 2020/492 (as amended by Article 2 of this CVD Regulation) already account for the countervailing duties to eliminate any double-counting, as required under Article 24(1) of the Basic Anti-Subsidy Regulation and Article 14(1) of the Basic Anti-Dumping Regulation.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Company or group</th>
@@ -1247,7 +1262,7 @@
         <td>30.9%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Source: Recital 1122, Article 1(2), and Articles 1-2 of Reg. 2020/492 as amended.</p>
 </section>
 

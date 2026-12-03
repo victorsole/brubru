@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="25 articles. No chapters. No annexes. The Commission's rulebook for the EU's shared digital product passport registry, fully explained.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=900&w=1600">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -685,7 +685,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -1123,7 +1138,7 @@
   <p class="section__subtitle">Three dates that matter for this file, and should never be conflated</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr><th>Date</th><th>What it marks</th></tr>
       </thead>
@@ -1132,7 +1147,7 @@
         <tr><td class="col-label">20 July 2026</td><td>The date the registry practically went live, meeting that ESPR deadline</td></tr>
         <tr><td class="col-label">6 August 2026</td><td>The date this Implementing Regulation, 2026/1778, itself formally entered into force under Article 24, the twentieth day after its 17 July 2026 OJ publication</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box--purple info-box" style="background: linear-gradient(135deg, rgba(155,81,224,0.08) 0%, rgba(6,147,227,0.05) 100%); border-color: rgba(155,81,224,0.25);">
@@ -1181,7 +1196,7 @@
   <p class="section__subtitle">A fragmented starting point versus the single, shared registry Regulation (EU) 2026/1778 now governs</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Feature</th>
@@ -1231,7 +1246,7 @@
           <td class="col-crma">Categorised log system with graduated retention, from 6 months to the duration of registration (Art 14)</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box--green info-box">

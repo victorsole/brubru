@@ -8,21 +8,21 @@
   <meta property="og:title" content="Staatsteun La Rochelle Airport (Beslissing 2023/1683) | Brubru EU Canon">
   <meta property="og:locale" content="nl_NL">
   <meta property="og:description" content="Hoe de Commissie heeft getoetst of de marketingovereenkomsten van La Rochelle-luchthaven met Ryanair, AMS en Jet2 de test voor de onderneming die als een marktoperator optreedt hebben doorstaan, waarom zij dit niet hebben gedaan, en wat tot terugvordering werd bevolen.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/nl.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/1093750/pexels-photo-1093750.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Staatsteun La Rochelle Airport Beslissing 2023/1683 | Brubru EU Canon">
   <meta name="twitter:description" content="Test voor de onderneming die als een marktoperator optreedt, incrementele winstgevendheidsanalyse, gezamenlijke terugvordering Ryanair/AMS. Beslissing van de Commissie (EU) 2023/1683, SA.26494.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/1093750/pexels-photo-1093750.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/nl.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -539,25 +539,40 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Brubru-startpagina"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU policy intelligence</div>
+    <div class="header__subtitle">EU-beleidsintelligentie</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html" selected>Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Probeer Brubru gratis</a>
 </header>
@@ -816,7 +831,7 @@
     </ul>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Artikel</th>
@@ -856,7 +871,7 @@
         <td>Frankrijk: 4 maanden vanaf kennisgeving</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1106,7 +1121,7 @@
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.82) 0%, rgba(155,81,224,0.80) 100%), url('https://images.pexels.com/photos/1820770/pexels-photo-1820770.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1200'); background-size: cover; background-position: center;">
   <div class="cta-strip__title">Navigeer EU-staatsteunrecht met AI</div>
   <div class="cta-strip__sub">Vraag Brubru naar luchthavenfianancieringsregels, MEO-test-methodologie, de richtlijnen luchtvaart 2014 en hoe deze Beslissing uw organisatie beïnvloedde.</div>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Start gratis proef</a>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Gratis proefperiode starten</a>
 </div>
 
 <!-- =========================================================
@@ -1119,7 +1134,7 @@
   </div>
   <p class="section__subtitle">primaire EU-juridische teksten en instrumenten</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Document</th>
@@ -1159,7 +1174,7 @@
         <td><a href="https://competition.ec.europa.eu/state-aid/cases/200498" target="_blank" rel="noopener" style="color:var(--color-blue);">DG COMP</a></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1220,7 +1235,7 @@
 <!-- Secondary CTA strip (Pexels background, different from first) -->
 <div style="padding: 5rem 2rem; text-align: center; background-image: linear-gradient(135deg, rgba(5,150,105,0.88) 0%, rgba(6,147,227,0.82) 100%), url('https://images.pexels.com/photos/358319/pexels-photo-358319.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1200'); background-size: cover; background-position: center; margin: 0;">
   <div style="max-width: 700px; margin: 0 auto;">
-    <div style="font-size: 2rem; font-weight: 700; color: white; margin-bottom: 0.75rem; font-family: 'Adobe Caslon Pro', serif;">All the EU, with AI.</div>
+    <div style="font-size: 2rem; font-weight: 700; color: white; margin-bottom: 0.75rem; font-family: 'Adobe Caslon Pro', serif;">Heel de EU, met AI.</div>
     <div style="font-size: 1.1rem; color: rgba(255,255,255,0.85); margin-bottom: 1.5rem;">Brubru geeft beleidsadviseurs direct toegang tot 28.000+ EU-wetten, institutionele monitoring en AI-aangedreven analyse in zes talen.</div>
     <a href="https://brubru.beresol.eu/signup" style="display: inline-block; padding: 0.85rem 2.5rem; border-radius: 10px; font-weight: 700; font-size: 1rem; color: #0693e3; background: white; text-decoration: none; box-shadow: 0 4px 16px rgba(0,0,0,0.15);">Start gratis proef</a>
   </div>
@@ -1273,7 +1288,7 @@
 </footer>
 
 <!-- Back to top -->
-<a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top">
+<a href="#top" class="back-to-top" id="backToTop" aria-label="Terug naar boven">
   <i class="mdi mdi-chevron-up"></i>
 </a>
 

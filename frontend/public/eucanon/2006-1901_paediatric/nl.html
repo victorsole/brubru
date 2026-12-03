@@ -8,21 +8,21 @@
   <meta property="og:title" content="De verordening geneesmiddelen voor kinderen: Verordening (EG) nr. 1901/2006 | Brubru EU Canon">
   <meta property="og:locale" content="nl_NL">
   <meta property="og:description" content="Kinderen werden routinematig behandeld met geneesmiddelen die niet op hen waren getest. De EU-verordening geneesmiddelen voor kinderen van 2006 loste dit op met een systeem van verplichtingen en beloningen: elk nieuw geneesmiddel moet inclusief onderzoeksresultaten voor kinderen of een ontheffing bevatten, in ruil voor een verlenging van het octrooi van 6 maanden.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/nl.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/7447002/pexels-photo-7447002.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Verordening geneesmiddelen voor kinderen (Verordening 1901/2006) | Brubru EU Canon">
   <meta name="twitter:description" content="De EU-verordening geneesmiddelen voor kinderen: de PIP-verplichting, drie octrooibeloningen (verlenging SPC van 6 maanden, +2 orphan jaren, PUMA), PDCO-advies van 60 dagen, en de hervorming van 2023. Verplichting van kracht vanaf 26 juli 2008.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/7447002/pexels-photo-7447002.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/nl.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2006-1901_paediatric/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -737,25 +737,40 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Brubru-startpagina"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU policy intelligence</div>
+    <div class="header__subtitle">EU-beleidsintelligentie</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Taal">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html" selected>Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Probeer Brubru gratis</a>
 </header>
@@ -1258,7 +1273,7 @@
   </div>
   <p class="section__subtitle">De voornaamste procedurele cijfers uit de verordening</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Mechanisme</th>
@@ -1341,7 +1356,7 @@
         <td>Vond positieve resultaten maar hiaten in oncologie en zeldzame kinderziekt</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1629,9 +1644,9 @@
 
 <!-- CTA Strip -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/7653108/pexels-photo-7653108.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Krijg het volledige Brubru-platform</h2>
-  <p class="cta-strip__sub">14-daagse gratis proef. Geen creditcard nodig.</p>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Gratis proef starten</a>
+  <h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
+  <p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Gratis proefperiode starten</a>
 </div>
 
 <!-- Footer -->

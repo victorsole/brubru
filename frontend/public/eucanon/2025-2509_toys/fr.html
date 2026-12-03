@@ -9,21 +9,21 @@
 <meta content="Le Règlement sur la sécurité des jouets (2025) expliqué | Brubru" property="og:title"/>
 <meta content="fr_FR" property="og:locale"/>
 <meta content="Le Règlement (UE) 2025/2509 réécrit le règlement de l'UE pour la sécurité des jouets : 59 articles, 11 chapitres, un passeport numérique de produit dédié aux jouets, des interdictions chimiques novatrices couvrant les substances perfluoroalkylées et les bisphénols, et une abrogation nette de la Directive 2009 sur la sécurité des jouets à partir du 1er août 2030." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2025-2509_toys/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2025-2509_toys/fr.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/10831693/pexels-photo-10831693.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Règlement sur la sécurité des jouets 2025 expliqué | Canon UE Brubru" name="twitter:title"/>
 <meta content="59 articles. 11 chapitres. Un passeport numérique pour chaque jouet. Des règles chimiques plus strictes. Une rupture nette par rapport à la Directive 2009. Règlement (UE) 2025/2509, entièrement expliqué." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/10831693/pexels-photo-10831693.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/fr.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,8 +684,23 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
-<script src="/analytics.js" defer></script>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
+<script defer="" src="/analytics.js"></script>
 </head>
 <body>
 <!-- =====================================================
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligence politique européenne</div>
+<div class="header__subtitle">Intelligence politique de l'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html" selected>Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Commencez votre essai gratuit Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html" selected>Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Commencer l&#x27;essai gratuit" class="header__cta" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -719,13 +734,13 @@
   </div>
 <h1 class="hero__title">Le Règlement sur la sécurité des jouets : <span>un passeport numérique de produit pour chaque jouet vendu en Europe</span></h1>
 <p class="hero__subtitle">
-    Regulation (EU) 2025/2509 is the EU's rulebook for any product designed or intended for use in play by children under 14 years of age. Adopted on 26 November 2025, it replaces the 2009 Toy Safety Directive, adds sweeping new prohibitions on hazardous chemicals including PFAS and named bisphenols, tightens fragrance allergen rules, and creates a dedicated digital product passport for toys under Chapter V.
+    Le règlement (UE) 2025/2509 est le code de l'UE applicable à tout produit conçu ou destiné à être utilisé pour jouer par des enfants de moins de 14 ans. Adopté le 26 novembre 2025, il remplace la directive de 2009 relative à la sécurité des jouets, ajoute de vastes nouvelles interdictions de produits chimiques dangereux, dont les PFAS et certains bisphénols nommément désignés, durcit les règles sur les substances parfumantes allergisantes et crée un passeport numérique de produit propre aux jouets au chapitre V.
   </p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32025R2509 · OJ L, 2025/2509, 12.12.2025</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32025R2509 · JO L, 2025/2509, 12.12.2025</span>
 <span><i class="mdi mdi-calendar"></i> Entrée en vigueur 1er janvier 2026</span>
 <span><i class="mdi mdi-calendar-check"></i> Application générale 1er août 2030</span>
-<span><i class="mdi mdi-gavel"></i> Art. 114 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art. 114 TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -743,17 +758,17 @@
 <div class="figure-card fc-blue">
 <div class="figure-card__number">59</div>
 <div class="figure-card__label">articles</div>
-<div class="figure-card__context">Arts 1-59 rebuild the safety rules for every toy placed on the EU market</div>
+<div class="figure-card__context">Les articles 1 à 59 refondent les règles de sécurité de tout jouet mis sur le marché de l'UE</div>
 </div>
 <div class="figure-card fc-green">
 <div class="figure-card__number">11</div>
 <div class="figure-card__label">chapitres</div>
-<div class="figure-card__context">From general provisions to notification of conformity assessment bodies and market surveillance</div>
+<div class="figure-card__context">Des dispositions générales à la notification des organismes d'évaluation de la conformité et à la surveillance du marché</div>
 </div>
 <div class="figure-card fc-purple">
 <div class="figure-card__number">8</div>
 <div class="figure-card__label">annexes</div>
-<div class="figure-card__context">Annex II carries a substantial Appendix with the chemical substance limit values, verify specifics against EUR-Lex</div>
+<div class="figure-card__context">L'annexe II comporte un appendice substantiel fixant les valeurs limites des substances chimiques ; vérifiez les détails sur EUR-Lex</div>
 </div>
 <div class="figure-card fc-amber">
 <div class="figure-card__number">1er août 2030</div>
@@ -765,27 +780,27 @@
      TABLE OF CONTENTS
      ===================================================== -->
 <nav aria-label="Page contents" class="toc">
-<div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Contents</div>
+<div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Sommaire</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Overview</a>
-<a class="toc__link" href="#covers"><i class="mdi mdi-view-grid-outline"></i> What the Regulation covers</a>
-<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Headline numbers</a>
-<a class="toc__link" href="#chapter-map"><i class="mdi mdi-view-list-outline"></i> Chapter map</a>
-<a class="toc__link" href="#chapter1"><i class="mdi mdi-file-document-outline"></i> General provisions and scope</a>
-<a class="toc__link" href="#chapter2"><i class="mdi mdi-flask-outline"></i> Chemical rules and warnings</a>
-<a class="toc__link" href="#chapter3"><i class="mdi mdi-account-group-outline"></i> Economic operators</a>
-<a class="toc__link" href="#chapter4"><i class="mdi mdi-qrcode"></i> The toy digital product passport</a>
-<a class="toc__link" href="#chapter5"><i class="mdi mdi-clipboard-check-outline"></i> Conformity assessment and CE marking</a>
-<a class="toc__link" href="#chapter6"><i class="mdi mdi-radar"></i> Notification and market surveillance</a>
-<a class="toc__link" href="#chapter7"><i class="mdi mdi-calendar-clock-outline"></i> Delegated powers and repeal</a>
-<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Key definitions</a>
-<a class="toc__link" href="#comparison"><i class="mdi mdi-scale-balance"></i> 2025 Regulation vs the 2009 Directive</a>
-<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Legal lineage and family</a>
-<a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossary</a>
-<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Legislative timeline</a>
-<a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Official sources</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explore with Brubru</a>
-<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Related canon entries</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Aperçu</a>
+<a class="toc__link" href="#covers"><i class="mdi mdi-view-grid-outline"></i> Ce que couvre le règlement</a>
+<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Chiffres clés</a>
+<a class="toc__link" href="#chapter-map"><i class="mdi mdi-view-list-outline"></i> Carte des chapitres</a>
+<a class="toc__link" href="#chapter1"><i class="mdi mdi-file-document-outline"></i> Dispositions générales et champ d'application</a>
+<a class="toc__link" href="#chapter2"><i class="mdi mdi-flask-outline"></i> Règles chimiques et avertissements</a>
+<a class="toc__link" href="#chapter3"><i class="mdi mdi-account-group-outline"></i> Opérateurs économiques</a>
+<a class="toc__link" href="#chapter4"><i class="mdi mdi-qrcode"></i> Le passeport numérique de produit des jouets</a>
+<a class="toc__link" href="#chapter5"><i class="mdi mdi-clipboard-check-outline"></i> Évaluation de la conformité et marquage CE</a>
+<a class="toc__link" href="#chapter6"><i class="mdi mdi-radar"></i> Notification et surveillance du marché</a>
+<a class="toc__link" href="#chapter7"><i class="mdi mdi-calendar-clock-outline"></i> Pouvoirs délégués et abrogation</a>
+<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Définitions clés</a>
+<a class="toc__link" href="#comparison"><i class="mdi mdi-scale-balance"></i> Règlement de 2025 et directive de 2009</a>
+<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Filiation juridique et famille</a>
+<a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossaire</a>
+<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Chronologie législative</a>
+<a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Sources officielles</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explorer avec Brubru</a>
+<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Autres entrées du canon</a>
 </div>
 </nav>
 <!-- =====================================================
@@ -798,21 +813,21 @@
 </div>
 <p class="section__subtitle">Ce qu'est le Règlement sur la sécurité des jouets, pourquoi il existe et comment il est structuré</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-teddy-bear" style="color: var(--color-blue);"></i> A rulebook for anything designed for children's play</div>
-<p>The Toy Safety Regulation is the EU's rulebook for any product designed or intended, whether or not exclusively, for use in play by children under 14 years of age. Adopted on 26 November 2025, it replaces Directive 2009/48/EC, the 2009 Toy Safety Directive that had itself modernised the EU's original 1988 toy safety rules. A Commission evaluation of the 2009 Directive found it relevant and generally effective but identified persistent shortcomings on harmful chemicals and continuing sales of non-compliant, unsafe toys on the EU market, recital 3.</p>
-<p style="margin-top:0.5rem;">Because toy safety rules need uniform application across the Union without divergent national implementation, the Commission chose a directly applicable Regulation over a directive this time, recital 5.</p>
+<div class="card__title"><i class="mdi mdi-teddy-bear" style="color: var(--color-blue);"></i> Un code pour tout ce qui est conçu pour le jeu des enfants</div>
+<p>Le règlement relatif à la sécurité des jouets est le code de l'UE applicable à tout produit conçu ou destiné, exclusivement ou non, à être utilisé pour jouer par des enfants de moins de 14 ans. Adopté le 26 novembre 2025, il remplace la directive 2009/48/CE, la directive de 2009 relative à la sécurité des jouets, qui avait elle-même modernisé les règles initiales de l'UE de 1988 sur la sécurité des jouets. Une évaluation de la directive de 2009 par la Commission l'a jugée pertinente et globalement efficace, mais a relevé des lacunes persistantes concernant les produits chimiques nocifs et la vente continue de jouets non conformes et dangereux sur le marché de l'UE (considérant 3).</p>
+<p style="margin-top:0.5rem;">Parce que les règles de sécurité des jouets doivent s'appliquer de manière uniforme dans toute l'Union, sans divergences de transposition nationale, la Commission a cette fois choisi un règlement directement applicable plutôt qu'une directive (considérant 5).</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-flask-outline" style="color: var(--color-green);"></i> Chemicals Strategy meets child safety</div>
-<p>The Regulation sits at the intersection of two EU policy priorities: consumer and child-safety protection, and the Chemicals Strategy for Sustainability, which in 2020 called for extending generic, preventive prohibitions on the most harmful chemicals to protect consumers and vulnerable groups, recital 4. It also plugs toys into the EU's wider digital product passport architecture, alongside construction products, batteries and the horizontal Ecodesign for Sustainable Products Regulation. Adaptive toys, modified for children with physical or cognitive limitations, are explicitly brought within scope for the first time, recital 2.</p>
+<div class="card__title"><i class="mdi mdi-flask-outline" style="color: var(--color-green);"></i> La stratégie pour les produits chimiques rencontre la sécurité des enfants</div>
+<p>Le règlement se situe à la croisée de deux priorités politiques de l'UE : la protection des consommateurs et de la sécurité des enfants, et la stratégie pour la durabilité dans le domaine des produits chimiques, qui appelait en 2020 à étendre les interdictions génériques et préventives des produits chimiques les plus nocifs pour protéger les consommateurs et les groupes vulnérables (considérant 4). Il raccorde aussi les jouets à l'architecture plus large du passeport numérique de produit de l'UE, aux côtés des produits de construction, des batteries et du règlement horizontal sur l'écoconception des produits durables. Les jouets adaptés, modifiés pour des enfants présentant des limitations physiques ou cognitives, entrent expressément dans le champ d'application pour la première fois (considérant 2).</p>
 </div>
 <div class="info-box--blue info-box">
-<h3><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> Complements, rather than duplicates, other EU consumer-safety law</h3>
-<p>Regulation (EU) 2023/988 on general product safety continues to apply to toys for online-sales due diligence, the Safety Gate Rapid Alert System, the Safety Business Gateway and the right to information and remedy, recital 6, while Regulation (EU) 2019/1020 continues to govern market surveillance and border controls on products entering the Union. Cybersecurity, AI and connected-toy privacy risks are deliberately left to the Cyber Resilience Act, the AI Act and the Radio Equipment Directive rather than being duplicated here, recital 14.</p>
+<h3><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> Complète, sans les dupliquer, les autres textes de l'UE sur la sécurité des consommateurs</h3>
+<p>Le règlement (UE) 2023/988 relatif à la sécurité générale des produits continue de s'appliquer aux jouets pour la diligence raisonnable des ventes en ligne, le système d'alerte rapide Safety Gate, le Safety Business Gateway et le droit à l'information et aux recours (considérant 6), tandis que le règlement (UE) 2019/1020 continue de régir la surveillance du marché et les contrôles aux frontières des produits entrant dans l'Union. Les risques de cybersécurité, d'IA et de protection de la vie privée liés aux jouets connectés sont délibérément laissés au règlement sur la cyberrésilience, au règlement sur l'IA et à la directive sur les équipements radioélectriques plutôt que d'être repris ici (considérant 14).</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-purple);"></i> One of the 13 acts in the EU Digital Product Passport architecture</div>
-<p>Chapter V (Articles 19 to 24) creates a dedicated digital product passport for toys, built to be interoperable with the ESPR's digital product passport system and registered in the same Commission-run digital registry, with automated verification at the EU's external borders via the interconnection between that registry and the European Union Customs Single Window Certificates Exchange System, EU CSW-CERTEX. This makes the Toy Safety Regulation one of the 13 acts in Brubru's EU Digital Product Passport legal architecture, alongside its sibling sectoral Regulations, the Construction Products Regulation and the Ecodesign for Sustainable Products Regulation.</p>
+<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-purple);"></i> L'un des 13 actes de l'architecture du passeport numérique de produit de l'UE</div>
+<p>Le chapitre V (articles 19 à 24) crée un passeport numérique de produit propre aux jouets, conçu pour être interopérable avec le système de passeport numérique de produit de l'ESPR et enregistré dans le même registre numérique géré par la Commission, avec une vérification automatisée aux frontières extérieures de l'UE grâce à l'interconnexion entre ce registre et le système d'échange de certificats du guichet unique de l'Union européenne pour les douanes, EU CSW-CERTEX. Le règlement relatif à la sécurité des jouets devient ainsi l'un des 13 actes de l'architecture juridique du passeport numérique de produit de l'UE selon Brubru, aux côtés de ses règlements sectoriels voisins, le règlement sur les produits de construction et le règlement sur l'écoconception des produits durables.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -829,35 +844,35 @@
 <i class="mdi mdi-qrcode" style="color: var(--color-blue);"></i>
 <div class="pillar-card__num">Passeport</div>
 <div class="pillar-card__name">Un passeport numérique pour chaque jouet</div>
-<div class="pillar-card__chapter">Chapter V, Arts 19-24</div>
+<div class="pillar-card__chapter">Chapitre V, art. 19 à 24</div>
 <div class="pillar-card__desc">Un passeport numérique de produit créé avant qu'un jouet ne soit mis sur le marché, remplaçant la déclaration de conformité UE</div>
 </div>
 <div class="pillar-card">
 <i class="mdi mdi-flask-outline" style="color: var(--color-purple);"></i>
 <div class="pillar-card__num">Produits chimiques</div>
 <div class="pillar-card__name">Des règles chimiques plus strictes</div>
-<div class="pillar-card__chapter">Annex II, Part III</div>
+<div class="pillar-card__chapter">Annexe II, partie III</div>
 <div class="pillar-card__desc">Interdictions génériques sur des classes de risques entières, plus une première interdiction des substances perfluoroalkylées et de dix bisphénols nommés dans les jouets</div>
 </div>
 <div class="pillar-card">
 <i class="mdi mdi-flower-tulip-outline" style="color: var(--color-green);"></i>
 <div class="pillar-card__num">Parfums</div>
 <div class="pillar-card__name">Examen des parfums et des allergènes</div>
-<div class="pillar-card__chapter">Annex II Appendix, Parts A-B</div>
+<div class="pillar-card__chapter">Appendice de l'annexe II, parties A et B</div>
 <div class="pillar-card__desc">Les parfums allergènes nommés sont interdits au-delà de 10 mg/kg, ou doivent être obligatoirement déclarés sur l'étiquette et le passeport numérique</div>
 </div>
 <div class="pillar-card">
 <i class="mdi mdi-account-group-outline" style="color: var(--color-amber);"></i>
 <div class="pillar-card__num">Chaîne d'approvisionnement</div>
 <div class="pillar-card__name">Une chaîne de responsabilité partagée</div>
-<div class="pillar-card__chapter">Chapters II-III, Arts 7-14</div>
+<div class="pillar-card__chapter">Chapitres II et III, art. 7 à 14</div>
 <div class="pillar-card__desc">Des obligations différenciées des fabricants aux places de marché en ligne, comblant les lacunes dans les ventes en ligne transfrontalières</div>
 </div>
 <div class="pillar-card">
 <i class="mdi mdi-calendar-remove-outline" style="color: var(--color-red);"></i>
 <div class="pillar-card__num">Transition</div>
 <div class="pillar-card__name">Une rupture nette en 2030 par rapport à la Directive 2009</div>
-<div class="pillar-card__chapter">Arts 56-57, 59</div>
+<div class="pillar-card__chapter">Art. 56, 57 et 59</div>
 <div class="pillar-card__desc">La Directive 2009/48/CE est abrogée à part entière à partir du 1er août 2030, remplacée par un seul Règlement directement applicable</div>
 </div>
 </div>
@@ -880,17 +895,17 @@
 <div class="ratio-card">
 <div class="ratio-card__value" style="color: var(--color-red);">10 mg/kg</div>
 <div class="ratio-card__label">Seuil d'allergène parfum au-delà duquel un allergène de la liste interdite doit être techniquement inévitable, ou un allergène de la liste d'étiquetage doit être nommé</div>
-<div class="ratio-card__ref">Annex II Appendix, Parts A-B</div>
+<div class="ratio-card__ref">Appendice de l'annexe II, parties A et B</div>
 </div>
 <div class="ratio-card">
 <div class="ratio-card__value" style="color: var(--color-purple);">0,005 mg/l</div>
 <div class="ratio-card__label">Limite de migration du bisphénol A dans le matériau de jouet, en plus de sa couverture par l'interdiction générique des substances CMR</div>
-<div class="ratio-card__ref">Annex II Appendix, Part A, point 3</div>
+<div class="ratio-card__ref">Appendice de l'annexe II, partie A, point 3</div>
 </div>
 <div class="ratio-card">
 <div class="ratio-card__value" style="color: var(--color-green);">24 volts</div>
 <div class="ratio-card__label">Tension nominale maximale pour les jouets électriques et leurs parties accessibles</div>
-<div class="ratio-card__ref">Annex II, Part IV, point 1</div>
+<div class="ratio-card__ref">Annexe II, partie IV, point 1</div>
 </div>
 <div class="ratio-card">
 <div class="ratio-card__value" style="color: var(--color-amber);">1er août 2028</div>
@@ -914,7 +929,7 @@
 </div>
 <p class="section__subtitle">59 articles répartis dans 11 chapitres</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Chapitre</th><th>Titre</th><th>Articles</th></tr>
 </thead>
@@ -931,11 +946,11 @@
 <tr><td class="col-label">X</td><td>Confidentialité et pénalités</td><td>54-55</td></tr>
 <tr><td class="col-label">XI</td><td>Dispositions finales</td><td>56-59</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--amber info-box">
-<h3><i class="mdi mdi-clock-fast" style="color: var(--color-amber);"></i> Two chapters apply four years early</h3>
-<p>Chapter VII, notification of conformity assessment bodies, Articles 28 to 44, and Chapter IX, delegated and implementing powers, Articles 49 to 55, apply from 1 January 2026, four and a half years before the rest of the Regulation, so notified bodies, the toy digital product passport's technical rules, and the ECHA exemption process are operational well ahead of the 1 August 2030 general application date.</p>
+<h3><i class="mdi mdi-clock-fast" style="color: var(--color-amber);"></i> Deux chapitres s'appliquent quatre ans plus tôt</h3>
+<p>Le chapitre VII, sur la notification des organismes d'évaluation de la conformité (articles 28 à 44), et le chapitre IX, sur les pouvoirs délégués et d'exécution (articles 49 à 55), s'appliquent à partir du 1er janvier 2026, quatre ans et demi avant le reste du règlement, afin que les organismes notifiés, les règles techniques du passeport numérique de produit des jouets et la procédure de dérogation de l'ECHA soient opérationnels bien avant la date d'application générale du 1er août 2030.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -948,21 +963,21 @@
 </div>
 <p class="section__subtitle">Ce qui compte comme un jouet, ce qui est exclu, et les exigences essentielles de sécurité</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-target" style="color: var(--color-blue);"></i> Scope: what counts as a toy (Art 2)</div>
-<p>Article 2 applies the Regulation to any product designed or intended, whether or not exclusively, for use in play by children under 14 years of age. A product need not be exclusively a toy: what matters is whether a parent or supervisor can reasonably assume, from its functions, dimensions and characteristics, that it is intended for play by children of the relevant age group. The Commission may adopt implementing acts clarifying borderline cases, generally with a minimum 18-month lead time before application.</p>
+<div class="card__title"><i class="mdi mdi-target" style="color: var(--color-blue);"></i> Champ d'application : ce qui est un jouet (art. 2)</div>
+<p>L'article 2 applique le règlement à tout produit conçu ou destiné, exclusivement ou non, à être utilisé pour jouer par des enfants de moins de 14 ans. Un produit n'a pas besoin d'être exclusivement un jouet : ce qui compte, c'est qu'un parent ou un surveillant puisse raisonnablement supposer, d'après ses fonctions, ses dimensions et ses caractéristiques, qu'il est destiné au jeu d'enfants de la tranche d'âge concernée. La Commission peut adopter des actes d'exécution pour clarifier les cas limites, en règle générale avec un délai minimal de 18 mois avant leur application.</p>
 </div>
 <div class="info-box--blue info-box">
-<h3><i class="mdi mdi-close-circle-outline" style="color: var(--color-blue);"></i> What is excluded from scope (Annex I)</h3>
-<p><strong>Exclus (Partie I) :</strong> playground equipment for public use, coin-operated or free automatic playing machines for public use, toy vehicles with combustion engines, and toy steam engines.</p>
-<p style="margin-top:0.5rem;"><strong>Ne sont pas du tout considérés comme des jouets (Partie II, liste de 21 éléments) :</strong> festivity decorations without play value, collectors' items labelled for over-14s, sports equipment such as skates and skateboards for children over 20 kg, bicycles with a saddle height above 435 mm, deep-water aquatic equipment, puzzles with more than 500 pieces, compressed-gas guns and pistols except water guns, fireworks, functional educational products above 24 volts sold for supervised teaching, general-purpose electronics such as PCs and games consoles unless specifically child-targeted, babies' soothers, and reading and educational books for over-36-months children without play value, among others.</p>
+<h3><i class="mdi mdi-close-circle-outline" style="color: var(--color-blue);"></i> Ce qui est exclu du champ d'application (annexe I)</h3>
+<p><strong>Exclus (Partie I) :</strong> les équipements d'aires de jeux à usage public, les machines de jeu automatiques à usage public, payantes ou non, les véhicules jouets équipés de moteurs à combustion et les machines à vapeur jouets.</p>
+<p style="margin-top:0.5rem;"><strong>Ne sont pas du tout considérés comme des jouets (Partie II, liste de 21 éléments) :</strong> les décorations de fête sans valeur ludique, les objets de collection destinés aux plus de 14 ans, les équipements de sport comme les patins et les planches à roulettes pour enfants de plus de 20 kg, les bicyclettes dont la selle dépasse 435 mm de hauteur, les équipements aquatiques pour eau profonde, les puzzles de plus de 500 pièces, les fusils et pistolets à gaz comprimé à l'exception des pistolets à eau, les feux d'artifice, les produits éducatifs fonctionnels de plus de 24 volts vendus pour un enseignement sous surveillance, l'électronique à usage général comme les ordinateurs et les consoles de jeux sauf s'ils visent spécifiquement les enfants, les sucettes pour bébés, et les livres de lecture et éducatifs sans valeur ludique pour les enfants de plus de 36 mois, entre autres.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-shield-check-outline" style="color: var(--color-green);"></i> Essential safety requirements (Art 5)</div>
-<p>Article 5 sets a general safety requirement, toys must not present a risk to health or safety when used as intended or in a foreseeable way, taking account of children's typical behaviour, alongside the particular safety requirements of Annex II, covering physical and mechanical properties, flammability, chemical properties, electrical properties, hygiene and radioactivity.</p>
+<div class="card__title"><i class="mdi mdi-shield-check-outline" style="color: var(--color-green);"></i> Exigences essentielles de sécurité (art. 5)</div>
+<p>L'article 5 fixe une exigence générale de sécurité, selon laquelle les jouets ne doivent pas présenter de risque pour la santé ou la sécurité lorsqu'ils sont utilisés conformément à leur destination ou d'une manière prévisible, compte tenu du comportement habituel des enfants, ainsi que les exigences particulières de sécurité de l'annexe II, qui couvrent les propriétés physiques et mécaniques, l'inflammabilité, les propriétés chimiques, les propriétés électriques, l'hygiène et la radioactivité.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> Warnings and labelling (Art 6, Annex III)</div>
-<p>Article 6 requires warnings specifying user limitations, minimum age, required abilities, maximum or minimum user weight, adult-supervision need, wherever necessary for safe use. Annex III sets category-specific mandatory warnings with prescribed wording, including "Not suitable for children under 36 months", "Only to be used under the direct supervision of an adult", and an allergy warning for fragrance-containing olfactory games. Warnings must be preceded by the word "Warning" or the prescribed yellow-triangle pictogram, and must be clearly visible before purchase, including in distance and online sales. Warnings cannot override otherwise-applicable safety requirements or disclaim a foreseeable use.</p>
+<div class="card__title"><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> Avertissements et étiquetage (art. 6, annexe III)</div>
+<p>L'article 6 impose des avertissements précisant les limites d'utilisation (âge minimal, aptitudes requises, poids maximal ou minimal de l'utilisateur, nécessité d'une surveillance par un adulte) chaque fois que c'est nécessaire à une utilisation sûre. L'annexe III fixe des avertissements obligatoires propres à certaines catégories, avec une formulation imposée, dont « Ne convient pas aux enfants de moins de 36 mois », « À utiliser sous la surveillance directe d'un adulte » et un avertissement relatif aux allergies pour les jeux olfactifs contenant des substances parfumantes. Les avertissements doivent être précédés du mot « Attention » ou du pictogramme imposé du triangle jaune, et être clairement visibles avant l'achat, y compris dans la vente à distance et en ligne. Ils ne peuvent ni déroger aux exigences de sécurité applicables par ailleurs ni exclure une utilisation prévisible.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -975,21 +990,21 @@
 </div>
 <p class="section__subtitle">Le domaine le plus renforcé du Règlement, lié à la Stratégie chimique pour la durabilité</p>
 <div class="info-box--amber info-box">
-<h3><i class="mdi mdi-atom" style="color: var(--color-amber);"></i> Generic hazard-class prohibitions</h3>
-<p>The presence in toys, toy components or micro-structurally distinct parts of substances classified as CMR category 1A, 1B or 2, carcinogenic, mutagenic or toxic for reproduction, endocrine disruptors category 1 or 2, specific target organ toxicants category 1, respiratory sensitisers category 1, or skin sensitisers category 1A, is prohibited outright. This is a generic, preventive approach replacing the substance-by-substance limit values of the 2009 Directive.</p>
+<h3><i class="mdi mdi-atom" style="color: var(--color-amber);"></i> Interdictions génériques par classe de danger</h3>
+<p>La présence dans les jouets, leurs composants ou leurs parties micro-structurellement distinctes de substances classées CMR de catégorie 1A, 1B ou 2 (cancérogènes, mutagènes ou toxiques pour la reproduction), perturbateurs endocriniens de catégorie 1 ou 2, toxiques spécifiques pour certains organes cibles de catégorie 1, sensibilisants respiratoires de catégorie 1 ou sensibilisants cutanés de catégorie 1A est purement et simplement interdite. Cette approche générique et préventive remplace les valeurs limites substance par substance de la directive de 2009.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-water-off-outline" style="color: var(--color-blue);"></i> PFAS and bisphenols</div>
-<p>The intentional use of per- and polyfluoroalkyl substances, PFAS, "forever chemicals", in toys, toy components or micro-structurally distinct parts is prohibited outright, a first for EU toy law. Ten named bisphenols not already caught by the CMR or endocrine-disruptor prohibition are separately banned, drawn from ECHA's wider assessment of 34 bisphenols of concern. Bisphenol A itself falls under the generic CMR prohibition and separately carries a migration limit of 0.005 mg/l.</p>
-<p style="margin-top:0.5rem;">Technically unavoidable traces from impurities or manufacturing, consistent with good manufacturing practice, remain permitted provided the toy stays safe overall, the ALARA, as low as reasonably achievable, principle. Narrow ECHA-assessed exemptions apply to nickel and cobalt in specified uses, with further exemptions requiring a formal ECHA opinion under Articles 51 to 52.</p>
+<div class="card__title"><i class="mdi mdi-water-off-outline" style="color: var(--color-blue);"></i> PFAS et bisphénols</div>
+<p>L'utilisation intentionnelle de substances alkylées per- et polyfluorées (PFAS), les « polluants éternels », dans les jouets, leurs composants ou leurs parties micro-structurellement distinctes est purement et simplement interdite, une première dans le droit de l'UE sur les jouets. Dix bisphénols nommément désignés qui ne relèvent pas déjà de l'interdiction des CMR ou des perturbateurs endocriniens sont interdits à part, sur la base de l'évaluation plus large par l'ECHA de 34 bisphénols préoccupants. Le bisphénol A lui-même relève de l'interdiction générique des CMR et est en outre soumis à une limite de migration de 0,005 mg/l.</p>
+<p style="margin-top:0.5rem;">Les traces techniquement inévitables provenant d'impuretés ou de la fabrication, conformes aux bonnes pratiques de fabrication, restent autorisées pourvu que le jouet demeure sûr dans son ensemble, selon le principe ALARA (aussi bas que raisonnablement possible). Des dérogations étroites évaluées par l'ECHA s'appliquent au nickel et au cobalt pour certaines utilisations ; toute autre dérogation exige un avis formel de l'ECHA au titre des articles 51 et 52.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-flower-tulip-outline" style="color: var(--color-green);"></i> Allergenic fragrances</div>
-<p>A list of named fragrance allergens, essential oils, aldehydes and related chemicals, is prohibited above 10 mg/kg unless technically unavoidable under good manufacturing practice. A further list of common fragrance allergens, limonene, linalool, citronellol, benzyl benzoate and others, must be named on the label, packaging, leaflet or digital product passport if present above the same threshold. Toys intended for children under 36 months, or meant to be placed in the mouth, may not contain the prohibited-list fragrances above 10 mg/kg at all. Olfactory board games and cosmetic kits get a narrow conditional carve-out, subject to clear labelling and the mandatory allergy warning.</p>
+<div class="card__title"><i class="mdi mdi-flower-tulip-outline" style="color: var(--color-green);"></i> Substances parfumantes allergisantes</div>
+<p>Une liste de substances parfumantes allergisantes nommément désignées (huiles essentielles, aldéhydes et produits chimiques apparentés) est interdite au-delà de 10 mg/kg, sauf si leur présence est techniquement inévitable selon les bonnes pratiques de fabrication. Une autre liste d'allergènes parfumants courants (limonène, linalol, citronellol, benzoate de benzyle et autres) doit être mentionnée sur l'étiquette, l'emballage, la notice ou le passeport numérique de produit s'ils sont présents au-delà du même seuil. Les jouets destinés aux enfants de moins de 36 mois, ou destinés à être mis en bouche, ne peuvent contenir aucune des substances parfumantes de la liste d'interdiction au-delà de 10 mg/kg. Les jeux de société olfactifs et les coffrets cosmétiques bénéficient d'une exception étroite et conditionnelle, sous réserve d'un étiquetage clair et de l'avertissement obligatoire relatif aux allergies.</p>
 </div>
 <div class="info-box--blue info-box">
-<h3><i class="mdi mdi-volume-high" style="color: var(--color-blue);"></i> Other new safety requirements</h3>
-<p>New maximum values for impulse and continuous noise from sound-emitting toys, referenced against the lower exposure action values set for workers in Directive 2003/10/EC. New specific requirements address the choking risk from toys combined with food, and the risk of intestinal perforation or blockage from strong magnets or expanding toy materials, recital 17. Batteries in toys are excluded from these chemical requirements because they are separately regulated under the Batteries Regulation (EU) 2023/1542, though toys containing batteries must be designed so the battery is difficult for a child to access.</p>
+<h3><i class="mdi mdi-volume-high" style="color: var(--color-blue);"></i> Autres nouvelles exigences de sécurité</h3>
+<p>De nouvelles valeurs maximales pour le bruit impulsionnel et continu des jouets sonores, fixées par référence aux valeurs d'exposition inférieures déclenchant l'action prévues pour les travailleurs par la directive 2003/10/CE. De nouvelles exigences particulières visent le risque d'étouffement lié aux jouets associés à des aliments, et le risque de perforation ou d'occlusion intestinale dû aux aimants puissants ou aux matériaux de jouets expansibles (considérant 17). Les batteries des jouets sont exclues de ces exigences chimiques car elles relèvent séparément du règlement (UE) 2023/1542 relatif aux batteries, mais les jouets qui contiennent des batteries doivent être conçus pour qu'un enfant puisse difficilement y accéder.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1002,20 +1017,20 @@
 </div>
 <p class="section__subtitle">Obligations différenciées pour chaque acteur de la chaîne d'approvisionnement des jouets, y compris les places de marché en ligne</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-factory" style="color: var(--color-blue);"></i> Manufacturers (Art 7)</div>
-<p>Manufacturers must ensure design and manufacture meet the essential safety requirements, draw up technical documentation and carry out the applicable conformity assessment procedure before placing a toy on the market, create the digital product passport, affix the data carrier and CE marking, and upload identifiers to the registry, maintain series-production conformity, and take corrective action where a toy presents a risk, notifying market surveillance authorities through the Safety Business Gateway. Technical documentation and the digital product passport must be kept for 10 years.</p>
+<div class="card__title"><i class="mdi mdi-factory" style="color: var(--color-blue);"></i> Fabricants (art. 7)</div>
+<p>Les fabricants doivent veiller à ce que la conception et la fabrication respectent les exigences essentielles de sécurité, établir la documentation technique et appliquer la procédure d'évaluation de la conformité applicable avant de mettre un jouet sur le marché, créer le passeport numérique de produit, apposer le support de données et le marquage CE et téléverser les identifiants dans le registre, maintenir la conformité de la production en série, et prendre des mesures correctives lorsqu'un jouet présente un risque, en informant les autorités de surveillance du marché via le Safety Business Gateway. La documentation technique et le passeport numérique de produit doivent être conservés 10 ans.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-truck-delivery-outline" style="color: var(--color-green);"></i> Authorised representatives, importers, distributors, fulfilment providers (Arts 8-11)</div>
-<p><strong>Représentants autorisés</strong> act only within a written mandate, keeping technical documentation and the digital passport available for 10 years. <strong>Importateurs</strong> place on the market only compliant toys, verifying before doing so that conformity assessment, the digital product passport, the data carrier, registry upload and CE marking are in order. <strong>Distributeurs</strong> verify instructions, warnings, the data carrier and CE marking before making a toy available. <strong>Prestataires de service d'exécution</strong> ensure warehousing, packaging and dispatch conditions do not jeopardise compliance, and refuse to support a suspected non-compliant toy.</p>
+<div class="card__title"><i class="mdi mdi-truck-delivery-outline" style="color: var(--color-green);"></i> Mandataires, importateurs, distributeurs et prestataires de services d'exécution des commandes (art. 8 à 11)</div>
+<p><strong>Mandataires</strong> n'agissent que dans le cadre d'un mandat écrit et tiennent la documentation technique et le passeport numérique à disposition pendant 10 ans. <strong>Importateurs</strong> ne mettent sur le marché que des jouets conformes, après avoir vérifié que l'évaluation de la conformité, le passeport numérique de produit, le support de données, le téléversement dans le registre et le marquage CE sont en ordre. <strong>Distributeurs</strong> vérifient les instructions, les avertissements, le support de données et le marquage CE avant de mettre un jouet à disposition. <strong>Prestataires de services d'exécution des commandes</strong> veillent à ce que les conditions d'entreposage, d'emballage et d'expédition ne compromettent pas la conformité, et refusent de prêter leur concours à un jouet soupçonné de non-conformité.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-account-star-outline" style="color: var(--color-amber);"></i> Manufacturer-equivalent persons and identification (Arts 12-13)</div>
-<p>Anyone placing a toy on the market under their own name or trademark, or carrying out a substantial modification, physical or digital, that creates a new hazard or increases an existing risk, assumes full manufacturer obligations. A consumer who substantially modifies their own toy is explicitly excluded from this. All economic operators must, on request, identify who supplied them and who they supplied, retaining that information for 10 years.</p>
+<div class="card__title"><i class="mdi mdi-account-star-outline" style="color: var(--color-amber);"></i> Personnes assimilées au fabricant et identification (art. 12 et 13)</div>
+<p>Toute personne qui met un jouet sur le marché sous son propre nom ou sa propre marque, ou qui y apporte une modification substantielle, physique ou numérique, créant un nouveau danger ou accroissant un risque existant, assume toutes les obligations du fabricant. Le consommateur qui modifie substantiellement son propre jouet en est expressément exclu. Tous les opérateurs économiques doivent, sur demande, indiquer qui les a approvisionnés et qui ils ont approvisionné, et conserver ces informations pendant 10 ans.</p>
 </div>
 <div class="info-box--blue info-box">
-<h3><i class="mdi mdi-web" style="color: var(--color-blue);"></i> Online marketplaces (Chapter III, Art 14)</h3>
-<p>Offering or promoting non-compliant toys is treated as illegal content under the Digital Services Act, triggering its due-diligence obligations. Marketplaces must comply with Articles 30 to 32 of that Regulation and Article 22 of the General Product Safety Regulation, and must design their interface so economic operators can display the CE marking, any required warning, and the data carrier or weblink to the digital product passport before purchase. Any toy failing the particular safety requirements, or complying with them but still posing a risk, is deemed a dangerous product for General Product Safety Regulation purposes.</p>
+<h3><i class="mdi mdi-web" style="color: var(--color-blue);"></i> Places de marché en ligne (chapitre III, art. 14)</h3>
+<p>Proposer ou promouvoir des jouets non conformes constitue un contenu illicite au sens du règlement sur les services numériques, ce qui déclenche ses obligations de diligence raisonnable. Les places de marché doivent respecter les articles 30 à 32 de ce règlement et l'article 22 du règlement relatif à la sécurité générale des produits, et concevoir leur interface pour que les opérateurs économiques puissent afficher le marquage CE, tout avertissement requis et le support de données ou le lien vers le passeport numérique de produit avant l'achat. Tout jouet qui ne respecte pas les exigences particulières de sécurité, ou qui les respecte mais présente quand même un risque, est réputé produit dangereux au sens du règlement relatif à la sécurité générale des produits.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1028,17 +1043,17 @@
 </div>
 <p class="section__subtitle">L'élément le plus structurellement nouveau du Règlement, entièrement absent de la Directive 2009</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-cube-outline" style="color: var(--color-blue);"></i> Creation and content (Art 19, Annex VI)</div>
-<p>The manufacturer must create a digital product passport before placing a toy on the market, corresponding to a specific toy model, stating that compliance has been demonstrated, and remaining available for 10 years, including through insolvency, liquidation or cessation of the creating operator's activity. Mandatory content includes the toy's unique product identifier, manufacturer and operator details, references to all Union law the toy complies with, whether the passport substitutes for a declaration of conformity under other Regulations such as the AI Act or the Cyber Resilience Act, references to harmonised standards applied, the CE marking, and the list of labelled allergenic fragrances present.</p>
+<div class="card__title"><i class="mdi mdi-cube-outline" style="color: var(--color-blue);"></i> Création et contenu (art. 19, annexe VI)</div>
+<p>Le fabricant doit créer un passeport numérique de produit avant de mettre un jouet sur le marché ; ce passeport correspond à un modèle de jouet déterminé, atteste que la conformité a été démontrée et reste disponible pendant 10 ans, y compris en cas d'insolvabilité, de liquidation ou de cessation d'activité de l'opérateur qui l'a créé. Son contenu obligatoire comprend l'identifiant unique de produit du jouet, les coordonnées du fabricant et des opérateurs, les références de toute la législation de l'Union à laquelle le jouet est conforme, l'indication de ce que le passeport tient lieu ou non de déclaration de conformité au titre d'autres règlements comme le règlement sur l'IA ou le règlement sur la cyberrésilience, les références des normes harmonisées appliquées, le marquage CE et la liste des substances parfumantes allergisantes présentes et étiquetées.</p>
 </div>
 <div class="info-box--blue info-box">
-<h3><i class="mdi mdi-lock-check-outline" style="color: var(--color-blue);"></i> Access, technical design and registry (Arts 20, 22-23)</h3>
-<p>The passport must be free to access for consumers, no registration or password required, fully interoperable with other Union-law digital product passports, built on open standards, and machine-readable, structured, searchable and transferable without vendor lock-in. Personal data cannot be stored without explicit consumer consent under the GDPR.</p>
-<p style="margin-top:0.5rem;">Before placing a toy on the market, the responsible economic operator must upload the unique product identifier and unique operator identifier to the digital registry established under the ESPR, which automatically issues a unique registration identifier. When a toy from a third country enters for release for free circulation, the importer must provide that identifier to customs authorities, who may release the toy only after verifying it against the registry, a control that runs automatically once the interconnection between the registry and EU CSW-CERTEX becomes operational.</p>
+<h3><i class="mdi mdi-lock-check-outline" style="color: var(--color-blue);"></i> Accès, conception technique et registre (art. 20, 22 et 23)</h3>
+<p>Le passeport doit être accessible gratuitement aux consommateurs, sans inscription ni mot de passe, pleinement interopérable avec les autres passeports numériques de produit du droit de l'Union, fondé sur des normes ouvertes, et lisible par machine, structuré, consultable et transférable sans dépendance à un fournisseur. Aucune donnée à caractère personnel ne peut y être stockée sans le consentement explicite du consommateur au sens du RGPD.</p>
+<p style="margin-top:0.5rem;">Avant de mettre un jouet sur le marché, l'opérateur économique responsable doit téléverser l'identifiant unique de produit et l'identifiant unique d'opérateur dans le registre numérique établi au titre de l'ESPR, qui délivre automatiquement un identifiant unique d'enregistrement. Lorsqu'un jouet provenant d'un pays tiers est déclaré pour la mise en libre pratique, l'importateur doit communiquer cet identifiant aux autorités douanières, qui ne peuvent mainlever le jouet qu'après l'avoir vérifié dans le registre, un contrôle qui devient automatique dès que l'interconnexion entre le registre et EU CSW-CERTEX est opérationnelle.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-account-heart-outline" style="color: var(--color-green);"></i> SME assistance (Art 24)</div>
-<p>By 1 August 2029 the Commission must provide guidelines to help micro, small and medium-sized enterprises set up and operate a digital product passport for toys, recital 60 noting that most toy manufacturers subject to the Regulation are SMEs.</p>
+<div class="card__title"><i class="mdi mdi-account-heart-outline" style="color: var(--color-green);"></i> Aide aux PME (art. 24)</div>
+<p>Au plus tard le 1er août 2029, la Commission doit publier des lignes directrices pour aider les micro, petites et moyennes entreprises à mettre en place et à gérer un passeport numérique de produit pour les jouets ; le considérant 60 relève que la plupart des fabricants de jouets soumis au règlement sont des PME.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1051,17 +1066,17 @@
 </div>
 <p class="section__subtitle">L'évaluation de la sécurité, deux voies vers la conformité, et les exigences relatives à la documentation technique</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-clipboard-search-outline" style="color: var(--color-green);"></i> Safety assessment and the two routes (Arts 25-26)</div>
-<p>Article 25 requires manufacturers to carry out a safety assessment before placing a toy on the market, covering chemical, physical, mechanical, electrical, flammability, hygiene and radioactivity hazards, including combined-exposure effects and, for AI-enabled or connected toys, children's particular vulnerabilities under the AI Act, Cyber Resilience Act or Radio Equipment Directive.</p>
-<p style="margin-top:0.5rem;"><strong>Contrôle de la production interne (Module A)</strong> is available where the manufacturer has applied harmonised standards or common specifications covering all relevant safety requirements. <strong>Examen de type UE plus conformité au type (Modules B et C)</strong> is required where no harmonised standard exists, where one exists but was not applied, or where the manufacturer considers third-party verification necessary. A notified body examines the technical design and issues a certificate, reviewed at least every five years or whenever manufacturing changes.</p>
+<div class="card__title"><i class="mdi mdi-clipboard-search-outline" style="color: var(--color-green);"></i> Évaluation de la sécurité et les deux voies (art. 25 et 26)</div>
+<p>L'article 25 impose aux fabricants une évaluation de la sécurité avant la mise sur le marché d'un jouet, couvrant les dangers chimiques, physiques, mécaniques, électriques, d'inflammabilité, d'hygiène et de radioactivité, y compris les effets d'une exposition combinée et, pour les jouets connectés ou dotés d'IA, les vulnérabilités particulières des enfants au regard du règlement sur l'IA, du règlement sur la cyberrésilience ou de la directive sur les équipements radioélectriques.</p>
+<p style="margin-top:0.5rem;"><strong>Contrôle interne de la production (module A)</strong> est possible lorsque le fabricant a appliqué des normes harmonisées ou des spécifications communes couvrant toutes les exigences de sécurité pertinentes. <strong>Examen UE de type suivi de la conformité au type (modules B et C)</strong> est obligatoire lorsqu'il n'existe pas de norme harmonisée, lorsqu'il en existe une mais qu'elle n'a pas été appliquée, ou lorsque le fabricant juge nécessaire une vérification par un tiers. Un organisme notifié examine la conception technique et délivre un certificat, réexaminé au moins tous les cinq ans ou à chaque modification de la fabrication.</p>
 </div>
 <div class="info-box--green info-box">
-<h3><i class="mdi mdi-shield-check-outline" style="color: var(--color-green);"></i> CE marking (Arts 17-18)</h3>
-<p>All toys made available on the market must bear the CE marking, subject to the general principles of Regulation (EC) No 765/2008, affixed visibly, legibly and indelibly on the toy, an affixed label, or, where size or nature does not allow, the packaging or accompanying documentation, before the toy is placed on the market.</p>
+<h3><i class="mdi mdi-shield-check-outline" style="color: var(--color-green);"></i> Marquage CE (art. 17 et 18)</h3>
+<p>Tous les jouets mis à disposition sur le marché doivent porter le marquage CE, soumis aux principes généraux du règlement (CE) n° 765/2008, apposé de manière visible, lisible et indélébile sur le jouet, sur une étiquette fixée ou, lorsque la taille ou la nature du jouet ne le permet pas, sur l'emballage ou les documents d'accompagnement, avant la mise sur le marché du jouet.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> Technical documentation (Art 27, Annex V)</div>
-<p>Technical documentation must include a detailed design and manufacture description, the list of components, materials, substances and mixtures used, the safety assessment, a description of the conformity assessment procedure followed, and test reports or the EU-type examination certificate as relevant. It must be drawn up in an official EU language, with a translation provided to a market surveillance authority within 30 days of a reasoned request, shorter if there is a serious and immediate risk.</p>
+<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> Documentation technique (art. 27, annexe V)</div>
+<p>La documentation technique doit comprendre une description détaillée de la conception et de la fabrication, la liste des composants, matériaux, substances et mélanges utilisés, l'évaluation de la sécurité, une description de la procédure d'évaluation de la conformité suivie, et les rapports d'essai ou l'attestation d'examen UE de type, selon le cas. Elle doit être rédigée dans une langue officielle de l'UE, et une traduction doit être fournie à une autorité de surveillance du marché dans les 30 jours suivant une demande motivée, ou plus tôt en cas de risque grave et immédiat.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1070,16 +1085,16 @@
 <section class="section" id="chapter6">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-amber);"><i class="mdi mdi-radar"></i></div>
-<h2 class="section__title">Notification et surveillance du marché (Chapitres VII-VIII, articles 28 à 48)</h2>
+<h2 class="section__title">Notification et surveillance du marché (chapitres VII et VIII, art. 28 à 48)</h2>
 </div>
 <p class="section__subtitle">Organismes notifiés, application nationale et procédure de sauvegarde de l'Union</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-shield-star-outline" style="color: var(--color-amber);"></i> Notification of conformity assessment bodies (Chapter VII, Arts 28-44)</div>
-<p>One of the two chapters that applies early, from 1 January 2026, Chapter VII requires Member States to designate a notifying authority responsible for assessing and notifying conformity assessment bodies and monitoring notified bodies. Conformity assessment bodies must be accredited, independent third parties free of conflicts of interest, with competent and impartial personnel whose remuneration does not depend on assessment outcomes. Notification follows a two-month objection window before a body can operate as a notified body. Notified bodies must review certificates whenever the manufacturing process changes, and in any case every five years.</p>
+<div class="card__title"><i class="mdi mdi-shield-star-outline" style="color: var(--color-amber);"></i> Notification des organismes d'évaluation de la conformité (chapitre VII, art. 28 à 44)</div>
+<p>L'un des deux chapitres applicables de manière anticipée, dès le 1er janvier 2026 : le chapitre VII impose aux États membres de désigner une autorité notifiante chargée d'évaluer et de notifier les organismes d'évaluation de la conformité et de contrôler les organismes notifiés. Les organismes d'évaluation de la conformité doivent être des tiers accrédités, indépendants et exempts de conflits d'intérêts, dotés d'un personnel compétent et impartial dont la rémunération ne dépend pas du résultat des évaluations. La notification est suivie d'un délai d'objection de deux mois avant qu'un organisme puisse agir en tant qu'organisme notifié. Les organismes notifiés doivent réexaminer les attestations à chaque modification du procédé de fabrication, et en tout état de cause tous les cinq ans.</p>
 </div>
 <div class="info-box--amber info-box">
-<h3><i class="mdi mdi-alert-decagram-outline" style="color: var(--color-amber);"></i> Market surveillance and safeguards (Chapter VIII, Arts 45-48)</h3>
-<p>Where a market surveillance authority has sufficient reason to believe a toy presents a risk, it must evaluate the toy, require corrective action, and, if inadequate, take provisional measures, prohibition, restriction, withdrawal, recall, notifying the Commission and other Member States. A provisional national measure is deemed justified if no Member State or the Commission objects within three months. The Union safeguard procedure lets the Commission determine whether a contested national measure is justified. Notably, market surveillance authorities can act against a toy presenting a risk even where it complies with the particular safety requirements, reflecting experience under the 2009 Directive that compliant-on-paper toys have still posed real risks to children, recital 80.</p>
+<h3><i class="mdi mdi-alert-decagram-outline" style="color: var(--color-amber);"></i> Surveillance du marché et clauses de sauvegarde (chapitre VIII, art. 45 à 48)</h3>
+<p>Lorsqu'une autorité de surveillance du marché a des raisons suffisantes de croire qu'un jouet présente un risque, elle doit l'évaluer, exiger des mesures correctives et, si celles-ci sont insuffisantes, prendre des mesures provisoires (interdiction, restriction, retrait, rappel) en informant la Commission et les autres États membres. Une mesure nationale provisoire est réputée justifiée si aucun État membre ni la Commission ne soulève d'objection dans les trois mois. La procédure de sauvegarde de l'Union permet à la Commission de déterminer si une mesure nationale contestée est justifiée. Fait notable, les autorités de surveillance du marché peuvent agir contre un jouet présentant un risque même s'il respecte les exigences particulières de sécurité, ce qui reflète l'expérience de la directive de 2009 : des jouets conformes sur le papier ont tout de même présenté des risques réels pour les enfants (considérant 80).</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1092,16 +1107,16 @@
 </div>
 <p class="section__subtitle">Les pouvoirs de réglementation de la Commission, la confidentialité, les pénalités et l'abrogation progressive de la Directive 2009</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-cog-outline" style="color: var(--color-blue);"></i> Delegated and implementing powers (Chapter IX, Arts 49-53)</div>
-<p>The Commission is empowered, for five years from 1 January 2026, tacitly renewable, to adopt delegated acts on the digital product passport's technical requirements, amending the Annex VI passport content, amending the Annex II Appendix exemption list and limit values, and amending Annex III's warnings to reflect technical and scientific progress. The Committee on Toy Safety assists the Commission under Regulation (EU) No 182/2011, using the advisory procedure for routine matters and the examination procedure for common specifications and toy-classification decisions. ECHA must publish a substance-exemption request format and guidance before 2 February 2027, and deliver opinions within 12 months of a request, extendable by up to 6 months.</p>
+<div class="card__title"><i class="mdi mdi-file-cog-outline" style="color: var(--color-blue);"></i> Pouvoirs délégués et d'exécution (chapitre IX, art. 49 à 53)</div>
+<p>La Commission est habilitée, pour cinq ans à compter du 1er janvier 2026, avec reconduction tacite, à adopter des actes délégués sur les exigences techniques du passeport numérique de produit, pour modifier le contenu du passeport fixé à l'annexe VI, la liste des dérogations et les valeurs limites de l'appendice de l'annexe II, et les avertissements de l'annexe III afin de tenir compte du progrès technique et scientifique. Le comité de la sécurité des jouets assiste la Commission au titre du règlement (UE) n° 182/2011, selon la procédure consultative pour les questions courantes et la procédure d'examen pour les spécifications communes et les décisions de classement des jouets. L'ECHA doit publier un modèle de demande de dérogation pour substances et des orientations avant le 2 février 2027, et rendre ses avis dans les 12 mois suivant une demande, délai prolongeable de 6 mois au plus.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-lock-outline" style="color: var(--color-purple);"></i> Confidentiality and penalties (Chapter X, Arts 54-55)</div>
-<p>Chapter X sets confidentiality obligations for information exchanged under the Regulation and requires Member States to lay down effective, proportionate and dissuasive penalties for infringements, notified to the Commission by 1 August 2028.</p>
+<div class="card__title"><i class="mdi mdi-lock-outline" style="color: var(--color-purple);"></i> Confidentialité et sanctions (chapitre X, art. 54 et 55)</div>
+<p>Le chapitre X fixe des obligations de confidentialité pour les informations échangées au titre du règlement et impose aux États membres de prévoir des sanctions effectives, proportionnées et dissuasives en cas d'infraction, à notifier à la Commission au plus tard le 1er août 2028.</p>
 </div>
 <div class="info-box--red info-box" style="background: linear-gradient(135deg, rgba(220,38,38,0.08) 0%, rgba(217,119,6,0.05) 100%); border-color: rgba(220,38,38,0.25);">
-<h3><i class="mdi mdi-history" style="color: var(--color-red);"></i> The staged repeal of the 2009 Directive (Arts 56-57, 59)</h3>
-<p>L'article 56 abroge la Directive 2009/48/CE à partir de <strong>1 August 2030</strong>, à la même date que la plupart des nouvelles applications du Règlement commencent ; l'Annexe VIII fournit un tableau de corrélation article par article. L'article 57 établit le pont : les États membres ne doivent pas empêcher les jouets déjà mis sur le marché en conformité avec la Directive 2009 avant le 1er août 2030 de continuer à être mis à disposition, et les certificats d'examen de type CE délivrés en vertu de l'ancienne Directive restent valides jusqu'au <strong>1er février 2031</strong> sauf s'ils expirent plus tôt.</p>
+<h3><i class="mdi mdi-history" style="color: var(--color-red);"></i> L'abrogation progressive de la directive de 2009 (art. 56, 57 et 59)</h3>
+<p>L'article 56 abroge la Directive 2009/48/CE à partir de <strong>1er août 2030</strong>, à la même date que la plupart des nouvelles applications du Règlement commencent ; l'Annexe VIII fournit un tableau de corrélation article par article. L'article 57 établit le pont : les États membres ne doivent pas empêcher les jouets déjà mis sur le marché en conformité avec la Directive 2009 avant le 1er août 2030 de continuer à être mis à disposition, et les certificats d'examen de type CE délivrés en vertu de l'ancienne Directive restent valides jusqu'au <strong>1er février 2031</strong> sauf s'ils expirent plus tôt.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1114,20 +1129,20 @@
 </div>
 <p class="section__subtitle">L'article 3 énonce 42 termes définis. Les concepts clés qui animent le reste du Règlement :</p>
 <aside class="definition-box">
-<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Six definitions worth memorising</h3>
+<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Six définitions à retenir</h3>
 <dl>
 <dt>Jouet</dt>
 <dd>Tout produit conçu ou destiné, que ce soit exclusivement ou non, à être utilisé dans le jeu par des enfants de moins de 14 ans (art. 3(1) par l'art. 2(1)).</dd>
 <dt>Exigences essentielles de sécurité</dt>
 <dd>L'exigence générale de sécurité de l'article 5(2) ainsi que les exigences de sécurité particulières de l'Annexe II (art. 3(14)).</dd>
 <dt>Substance préoccupante</dt>
-<dd>Substances classified as CMR category 1A, 1B or 2, endocrine disruptors category 1 or 2, specific target organ toxicants category 1, respiratory sensitisers category 1, or skin sensitisers category 1A (Annex II, Part III, point 4).</dd>
+<dd>Substances classées CMR de catégorie 1A, 1B ou 2, perturbateurs endocriniens de catégorie 1 ou 2, toxiques spécifiques pour certains organes cibles de catégorie 1, sensibilisants respiratoires de catégorie 1 ou sensibilisants cutanés de catégorie 1A (annexe II, partie III, point 4).</dd>
 <dt>Passeport numérique de produit</dt>
-<dd>A set of data specific to a toy, accessible via a data carrier, that demonstrates compliance with the Regulation and, potentially, other Union product law, and replaces the EU declaration of conformity (Art 3(17), Art 19).</dd>
+<dd>Ensemble de données propres à un jouet, accessible par un support de données, qui démontre la conformité au règlement et, le cas échéant, à d'autres textes de l'Union sur les produits, et qui remplace la déclaration UE de conformité (art. 3, point 17, et art. 19).</dd>
 <dt>Organisme notifié</dt>
 <dd>Un organisme d'évaluation de la conformité désigné et notifié par un État membre pour effectuer des tâches d'examen de type UE par un tiers (art. 3(26), Chapitre VII).</dd>
 <dt>Opérateur économique</dt>
-<dd>Le fabricant, le représentant autorisé, l'importateur, le distributeur et le prestataire de service d'exécution collectivement (art. 3(8)).</dd>
+<dd>Le fabricant, le mandataire, l'importateur, le distributeur et le prestataire de services d'exécution des commandes, collectivement (art. 3, point 8).</dd>
 </dl>
 </aside>
 </section>
@@ -1141,12 +1156,12 @@
 </div>
 <p class="section__subtitle">Règlement (UE) 2025/2509 par rapport à la Directive 2009/48/CE, la Directive qu'il abroge</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Caractéristique</th>
-<th class="col-crma">Règlement 2025 (Rèq. (UE) 2025/2509)</th>
-<th class="col-old">Directive 2009 (Dir 2009/48/CE)</th>
+<th class="col-crma">Règlement de 2025 (règlement (UE) 2025/2509)</th>
+<th class="col-old">Directive de 2009 (directive 2009/48/CE)</th>
 </tr>
 </thead>
 <tbody>
@@ -1162,8 +1177,8 @@
 </tr>
 <tr>
 <td class="col-label">Passeport numérique de produit</td>
-<td class="col-crma">Chapter V, Arts 19-24, creates a dedicated toy digital product passport</td>
-<td class="col-old">No equivalent existed, an EU declaration of conformity was used instead</td>
+<td class="col-crma">Le chapitre V, articles 19 à 24, crée un passeport numérique de produit propre aux jouets</td>
+<td class="col-old">Aucun équivalent : une déclaration UE de conformité était utilisée à la place</td>
 </tr>
 <tr>
 <td class="col-label">Interconnexion douanière</td>
@@ -1187,14 +1202,14 @@
 </tr>
 <tr>
 <td class="col-label">Exemptions de substances</td>
-<td class="col-crma">Procédure de demande et d'avis de l'AESF codifiée, articles 51 à 52</td>
+<td class="col-crma">Procédure codifiée de demande et d'avis de l'ECHA, articles 51 et 52</td>
 <td class="col-old">Approche plus ad hoc</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
-<h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Same protective goal, a much heavier rulebook</h3>
+<h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Même objectif de protection, un code bien plus exigeant</h3>
 <p>Le Règlement 2025 maintient l'objectif protecteur sous-jacent de la Directive 2009, en tenant les jouets dangereux à l'écart des enfants, mais ajoute les éléments qu'une décennie d'expérience de mise en œuvre et la Stratégie chimique pour la durabilité ont rendus inévitables : interdictions chimiques génériques, passeport numérique de produit, interconnexion douanière et obligations spécifiques aux jouets sur les places de marché en ligne.</p>
 </div>
 </section>
@@ -1258,7 +1273,7 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Substance préoccupante</div>
-<div class="glossary-card__def">Substances classified under Regulation (EC) No 1272/2008 as CMR category 1A/1B/2, endocrine disruptors category 1/2, specific target organ toxicants category 1, respiratory sensitisers category 1, or skin sensitisers category 1A (Annex II, Part III, point 4).</div>
+<div class="glossary-card__def">Substances classées au titre du règlement (CE) n° 1272/2008 comme CMR de catégorie 1A/1B/2, perturbateurs endocriniens de catégorie 1/2, toxiques spécifiques pour certains organes cibles de catégorie 1, sensibilisants respiratoires de catégorie 1 ou sensibilisants cutanés de catégorie 1A (annexe II, partie III, point 4).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Perturbateur endocrinien</div>
@@ -1270,11 +1285,11 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Passeport numérique de produit</div>
-<div class="glossary-card__def">A set of data specific to a toy, accessible via a data carrier, that demonstrates compliance with the Regulation and replaces the EU declaration of conformity (Art 3(17), Art 19).</div>
+<div class="glossary-card__def">Ensemble de données propres à un jouet, accessible par un support de données, qui démontre la conformité au règlement et remplace la déclaration UE de conformité (art. 3, point 17, et art. 19).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Organisme notifié</div>
-<div class="glossary-card__def">A conformity assessment body designated and notified by a Member State to carry out third-party EU-type examination tasks under the Regulation (Art 3(26), Chapter VII).</div>
+<div class="glossary-card__def">Organisme d'évaluation de la conformité désigné et notifié par un État membre pour exécuter, en tant que tiers, les tâches d'examen UE de type prévues par le règlement (art. 3, point 26, chapitre VII).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Évaluation de la conformité</div>
@@ -1282,7 +1297,7 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Opérateur économique</div>
-<div class="glossary-card__def">Le fabricant, le représentant autorisé, l'importateur, le distributeur et le prestataire de service d'exécution collectivement (art. 3(8)).</div>
+<div class="glossary-card__def">Le fabricant, le mandataire, l'importateur, le distributeur et le prestataire de services d'exécution des commandes, collectivement (art. 3, point 8).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">EU CSW-CERTEX</div>
@@ -1314,19 +1329,19 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">18 juin 2009</div>
-<div class="timeline__text"><strong>Directive 2009/48/CE</strong>, the Toy Safety Directive.</div>
+<div class="timeline__text"><strong>Directive 2009/48/CE</strong>, la directive relative à la sécurité des jouets.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">14 octobre 2020</div>
-<div class="timeline__text"><strong>Stratégie chimique pour la durabilité</strong> communication.</div>
+<div class="timeline__text"><strong>Stratégie pour la durabilité dans le domaine des produits chimiques</strong> (communication de la Commission).</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">2023</div>
-<div class="timeline__text"><strong>Commission proposal</strong> for a Regulation on the safety of toys.</div>
+<div class="timeline__text"><strong>Proposition de la Commission</strong> de règlement relatif à la sécurité des jouets.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">26 novembre 2025</div>
-<div class="timeline__text"><strong>Regulation (EU) 2025/2509 signed</strong> à Strasbourg par le Parlement européen et le Conseil.</div>
+<div class="timeline__text"><strong>Signature du règlement (UE) 2025/2509</strong> à Strasbourg par le Parlement européen et le Conseil.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">12 décembre 2025</div>
@@ -1337,8 +1352,8 @@
 <div class="timeline__text"><strong>Les Chapitres VII et IX s'appliquent</strong>, organismes notifiés et pouvoirs délégués/d'exécution, articles 28 à 44, 49 à 55.</div>
 </div>
 <div class="timeline__item">
-<div class="timeline__date">1 August 2030</div>
-<div class="timeline__text"><strong>General application</strong> Des dispositions restantes ; Directive 2009/48/CE abrogée, art. 56, art. 59.</div>
+<div class="timeline__date">1er août 2030</div>
+<div class="timeline__text"><strong>Application générale</strong> des autres dispositions ; directive 2009/48/CE abrogée, art. 56 et art. 59.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">1er février 2031</div>
@@ -1356,13 +1371,13 @@
 </div>
 <p class="section__subtitle">Sources primaires pour le Règlement (UE) 2025/2509</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: Toy Safety Regulation base act</div>
-<p>Texte intégral du Règlement (UE) 2025/2509 du 26 novembre 2025, 11 chapitres, 59 articles, Annexes I à VIII :</p>
+<div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex : acte de base du règlement relatif à la sécurité des jouets</div>
+<p>Texte intégral du règlement (UE) 2025/2509 du 26 novembre 2025, 11 chapitres, 59 articles, annexes I à VIII :</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R2509" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R2509</a></p>
 <p style="margin-top:0.5rem;">Numéro CELEX : <strong>32025R2509</strong> | Référence JO : JO L, 2025/2509, 12.12.2025</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL: legislative procedure file</div>
+<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL : dossier de procédure législative</div>
 <p>L'historique complet de la procédure de codecision, y compris les votes au comité, les jalons du trilogue et le texte à chaque lecture :</p>
 <p><a href="https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0290(COD)" rel="noopener" target="_blank">https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0290(COD)</a></p>
 <p style="margin-top:0.5rem;">Référence de procédure : <strong>2023/0290(COD)</strong>.</p>
@@ -1399,7 +1414,7 @@
 </div>
 <div class="feature-card">
 <i class="mdi mdi-file-edit-outline"></i>
-<div class="feature-card__title">Amendator &amp; Analyse de position</div>
+<div class="feature-card__title">Amendator et analyse de position</div>
 <div class="feature-card__desc">Chargez le Règlement (UE) 2025/2509 dans l'Amendator pour rédiger le langage d'amendement par rapport au texte officiel d'EUR-Lex, ou suivez les positions des parties prenantes sur les actes délégués en attente en vertu du Chapitre V.</div>
 <a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Ouvrir Amendator</a>
 </div>
@@ -1423,8 +1438,8 @@
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/1822568/pexels-photo-1822568.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
 <h2 class="cta-strip__title">Accédez à la plateforme Brubru complète</h2>
-<p class="cta-strip__sub">Essai gratuit de 14 jours. Aucune carte requise.</p>
-<a aria-label="Commencez votre essai gratuit Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
+<p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
+<a aria-label="Commencer l&#x27;essai gratuit" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </div>
 <div class="container">
 <!-- =====================================================
@@ -1439,7 +1454,7 @@
 <div class="related-grid">
 <a class="related-card" href="../digital-product-passport/">
 <i class="mdi mdi-qrcode"></i>
-<div class="related-card__name">Digital Product Passport</div>
+<div class="related-card__name">Passeport numérique de produit</div>
 <div class="related-card__celex">Le Règlement sur la sécurité des jouets est l'un des 13 actes de passeport numérique</div>
 </a>
 <a class="related-card" href="../2024-1781_espr/">
@@ -1491,15 +1506,15 @@
 </ul>
 <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Sources officielles</p>
 <ul class="footer__nav">
-<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R2509" rel="noopener" target="_blank">Règlement sur la sécurité des jouets sur EUR-Lex (CELEX 32025R2509)</a></li>
-<li><a href="https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0290(COD)" rel="noopener" target="_blank">Dossier de procédure OEIL 2023/0290(COD)</a></li>
+<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R2509" rel="noopener" target="_blank">Règlement relatif à la sécurité des jouets sur EUR-Lex (CELEX 32025R2509)</a></li>
+<li><a href="https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0290(COD)" rel="noopener" target="_blank">Fiche de procédure OEIL 2023/0290(COD)</a></li>
 </ul>
 </div>
 </div>
 <div class="footer__col" style="text-align:right;">
 <img alt="Beresol" class="footer__logo-beresol" src="../../assets/beresol-logo.png" style="display:block; margin-left:auto; margin-bottom:0.75rem;"/>
 <div class="footer__text">
-<p style="font-weight:700;">Construit par Beresol BV</p>
+<p style="font-weight:700;">Développé par Beresol BV</p>
 <p>Apeldoorn, Pays-Bas</p>
 <p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
 <p style="margin-top:0.5rem; font-size:0.78rem;">Ceci est une analyse indépendante et n'est pas un document officiel de l'UE. Tous les faits sont retracés au Règlement (UE) 2025/2509 et aux sources officielles d'EUR-Lex.</p>
@@ -1507,8 +1522,8 @@
 </div>
 </div>
 <div class="footer__bottom">
-<p>© 2026 Beresol · Brubru. All rights reserved. EU legal texts &copy; European Union, EUR-Lex, reused under Decision 2011/833/EU.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
-<p style="margin-top:0.35rem;">Photo de héros par Bilal Izaddin sur Pexels. Photo de fond CTA par Suzy Hazelwood sur Pexels.</p>
+<p>© 2026 Beresol · Brubru. Tous droits réservés. Textes juridiques de l'UE © Union européenne, EUR-Lex, réutilisés conformément à la décision 2011/833/UE. |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
+<p style="margin-top:0.35rem;">Photo d'en-tête de Bilal Izaddin sur Pexels. Photo de fond du bandeau d'appel de Suzy Hazelwood sur Pexels.</p>
 </div>
 </footer>
 <!-- Back to top button -->

@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="EU data protection law: seven principles, six legal bases, eight data subject rights, 72-hour breach notification, DPO, DPIA, SCCs, EDPB. Fines up to 4% of global turnover.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/60504/security-protection-anti-virus-software-60504.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -521,7 +521,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -535,11 +550,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -731,7 +746,7 @@
 
   <p style="color: var(--color-secondary); margin-bottom: 1.5rem;">Article 5 sets out seven principles that apply to all processing of personal data. Violation of these principles attracts the highest fine tier (up to EUR 20 million or 4% of global turnover). The seventh principle, accountability, requires controllers not just to comply but to be able to prove they comply.</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Principle</th>
@@ -776,7 +791,7 @@
         <td>Art 5(2), Art 24</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -847,7 +862,7 @@
     <p>Controllers must respond to any data subject rights request within one month of receipt, free of charge. The period may be extended by two further months where requests are complex or numerous, but the controller must inform you of the extension within the first month. Where requests are manifestly unfounded or excessive, the controller may charge a reasonable fee or refuse to act, but must bear the burden of demonstrating that character. The controller must also provide a copy of personal data undergoing processing in response to an access request.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Right</th>
@@ -900,7 +915,7 @@
         <td>Exceptions: necessary for contract with you; authorised by law; based on explicit consent. Special-category data requires an additional Art 9(2)(a) or (g) condition.</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-flag-outline" style="color: var(--color-amber);"></i> How to exercise your rights</div>
@@ -1043,7 +1058,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-cash-multiple" style="color: var(--color-amber);"></i> Major fines issued under the GDPR</div>
-    <table class="duty-table" style="margin-bottom: 0;">
+    <div class="canon-table-scroll"><table class="duty-table" style="margin-bottom: 0;">
       <thead>
         <tr>
           <th>Organisation</th>
@@ -1090,7 +1105,7 @@
           <td>Unlawful processing of biometric data (facial images scraped from the internet)</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card">

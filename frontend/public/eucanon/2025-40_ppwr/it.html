@@ -686,7 +686,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -695,22 +710,22 @@
      STICKY HEADER
      ===================================================== -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home">
+  <a href="https://brubru.beresol.eu" aria-label="Home di Brubru">
     <img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo">
   </a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Intelligenza politica UE</div>
+    <div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language selector">
     <option value="./index.html">English</option>
-    <option value="./es.html">Espanol</option>
-    <option value="./fr.html">Francais</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
     <option value="./it.html" selected>Italiano</option>
     <option value="./nl.html">Nederlands</option>
-    <option value="./ca.html">Catala</option>
+    <option value="./ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta" aria-label="Start your free Brubru trial">Prova gratuita</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta" aria-label="Inizia la prova gratuita">Inizia la prova gratuita</a>
 </header>
 
 <div class="container">
@@ -1292,7 +1307,7 @@
   <p class="section__subtitle">Dove il PPWR fissa un numero preciso, e dove non lo fa</p>
 
   <div class="card">
-    <table class="comp-table" aria-label="Sector-by-sector reuse targets">
+    <div class="canon-table-scroll"><table class="comp-table" aria-label="Sector-by-sector reuse targets">
       <thead>
         <tr>
           <th>Settore</th>
@@ -1339,7 +1354,7 @@
           <td>Vino, prodotti vitivinicoli aromatizzati, bevande spiritose e latte/prodotti lattiero-caseari esenti; distributori finali sotto i 100 mq di area di vendita possono essere esenti (art. 29(6)-(7))</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1354,7 +1369,7 @@
   <p class="section__subtitle">Il Regolamento (UE) 2025/40 a confronto con la direttiva 94/62/CE che abroga</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Caratteristica</th>
@@ -1384,7 +1399,7 @@
           <td class="col-old">L'applicazione variava a seconda del recepimento da parte degli Stati membri, senza un modulo di valutazione di conformità a livello UE né un requisito di dichiarazione di conformità unica</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box--green info-box">
@@ -1665,9 +1680,9 @@
      CTA STRIP (Pexels background - different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/18799752/pexels-photo-18799752.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Ottieni la piattaforma Brubru completa</h2>
+  <h2 class="cta-strip__title">Accedi alla piattaforma Brubru completa</h2>
   <p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta richiesta.</p>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn" aria-label="Start your free Brubru trial">Prova gratuita</a>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn" aria-label="Inizia la prova gratuita">Inizia la prova gratuita</a>
 </div>
 
 <div class="container">
@@ -1749,7 +1764,7 @@
 </footer>
 
 <!-- Back to top button -->
-<a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="mdi mdi-chevron-up"></i></a>
+<a href="#top" class="back-to-top" id="backToTop" aria-label="Torna su"><i class="mdi mdi-chevron-up"></i></a>
 
 <script>
   const btn = document.getElementById('backToTop');

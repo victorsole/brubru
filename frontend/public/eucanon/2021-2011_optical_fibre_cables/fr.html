@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="FTT/FiberHome 44,0 %, ZTT 19,7 %. Méthodologie des distorsions significatives de l'article 2, paragraphe 6 bis, avec l'Argentine comme pays représentatif. Règle du droit moindre appliquée : droits plafonnés aux marges de dumping.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/4864249/pexels-photo-4864249.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/fr.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -656,7 +656,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head><body>
 
@@ -669,11 +684,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Langue">
     <option value="index.html">English</option>
-    <option value="fr.html" selected>Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html" selected>Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Essayez Brubru gratuitement</a>
 </header>
@@ -798,7 +813,7 @@
     <p>Les taux ci-dessous sont les droits antidumping définitifs, imposés en tant que pourcentage ad valorem de la valeur en douane CAF (coût, assurance, fret) à la frontière de l'UE. Ces droits s'appliquent en sus du droit de douane ordinaire. La règle du droit moindre s'appliquant en matière antidumping, chaque taux est égal à la marge de dumping (et non au niveau d'élimination du préjudice, qui était supérieur dans chaque cas). Le code additionnel TARIC identifie le groupe exportateur spécifique auprès des douanes de l'UE aux fins de l'application du taux correct.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Code additionnel TARIC</th>
@@ -812,33 +827,33 @@
       <tr class="highlight-row">
         <td><span class="taric-code">C696</span></td>
         <td><strong>Groupe FTT (FiberHome Telecommunication Technologies, Nanjing Wasin Fujikura, Hubei Fiberhome Boxin)</strong> <span class="pill pill--red" style="margin-left:0.4rem;">taux le plus élevé</span></td>
-        <td>44.0%</td>
-        <td>61.3%</td>
-        <td><span class="rate-red">44.0%</span></td>
+        <td>44,0 %</td>
+        <td>61,3 %</td>
+        <td><span class="rate-red">44,0 %</span></td>
       </tr>
       <tr>
         <td><span class="taric-code">C697</span></td>
         <td><strong>Groupe ZTT (Jiangsu Zhongtian Technology, Zhongtian Power Optical Cable)</strong></td>
-        <td>19.7%</td>
-        <td>42.0%</td>
-        <td><span class="rate-amber">19.7%</span></td>
+        <td>19,7 %</td>
+        <td>42,0 %</td>
+        <td><span class="rate-amber">19,7 %</span></td>
       </tr>
       <tr>
         <td><span style="font-family:monospace; font-size:0.85rem; color: var(--color-secondary);">Annex I</span></td>
         <td><strong>Autres sociétés ayant coopéré (énumérées à l'annexe I du règlement)</strong></td>
-        <td>31.2%</td>
-        <td>52.7%</td>
-        <td><span class="rate-blue">31.2%</span></td>
+        <td>31,2 %</td>
+        <td>52,7 %</td>
+        <td><span class="rate-blue">31,2 %</span></td>
       </tr>
       <tr class="residual-row">
         <td><span class="taric-code">C999</span></td>
         <td><strong>Toutes les autres sociétés originaires de Chine</strong></td>
-        <td>44.0%</td>
-        <td>61.3%</td>
-        <td><span class="rate-red">44.0%</span></td>
+        <td>44,0 %</td>
+        <td>61,3 %</td>
+        <td><span class="rate-red">44,0 %</span></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box--green info-box">
     <h3><i class="mdi mdi-information-outline"></i> Mécanisme de réexamen pour les nouveaux exportateurs (article 2)</h3>
@@ -1117,7 +1132,7 @@
   <p class="section__subtitle">Sources primaires ; tous les liens ont été vérifiés sur EUR-Lex et data.europa.eu officiels</p>
 
   <div class="card">
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr>
           <th>Instrument</th>
@@ -1148,11 +1163,11 @@
         </tr>
         <tr>
           <td><strong>Règlement d'exécution (UE) 2021/548 de la Commission</strong><br><span style="font-size:0.8rem; color:var(--color-secondary);">Enregistrement des importations (29 mars 2021, abandonné par le présent règlement)</span></td>
-          <td><span style="font-family: monospace; font-size: 0.82rem;">OJ L 110, 30.3.2021</span></td>
+          <td><span style="font-family: monospace; font-size: 0.82rem;">JO L 110, 30.3.2021</span></td>
           <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021R0548" target="_blank" rel="noopener" style="color: var(--color-blue); font-size: 0.85rem;">EUR-Lex : CELEX 32021R0548</a></td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1245,7 +1260,7 @@
 
 <!-- CTA Strip (Pexels photo 1148820 by panumas nikhomkhai, server room) --><div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/1148820/pexels-photo-1148820.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
   <h2 class="cta-strip__title">Accédez à la plateforme Brubru complète</h2>
-  <p class="cta-strip__sub">Essai gratuit de 14 jours. Aucune carte requise.</p>
+  <p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Commencer l'essai gratuit</a>
 </div>
 

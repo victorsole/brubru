@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Gene therapy, cell therapy, tissue engineering: EU Reg 1394/2007 establishes the ATMP framework, the EMA CAT, mandatory centralised procedure, 30-year traceability, SME incentives and the hospital exemption.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/17485658/pexels-photo-17485658.png?auto=compress&cs=tinysrgb&dpr=2&w=1600">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2007-1394_atmp/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -683,7 +683,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,11 +712,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -991,7 +1006,7 @@
   </div>
   <p class="section__subtitle">Chapter VI, Articles 16 to 19: scientific advice, classification, certification and MA fee reductions (as amended by Reg 2024/568)</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Incentive</th>
@@ -1032,7 +1047,7 @@
         <td><strong>50%</strong> MA fee reduction</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box info-box--green">
     <h3><i class="mdi mdi-information-outline"></i> Fee regime as amended: Regulation (EU) 2024/568</h3>
@@ -1129,7 +1144,7 @@
   </div>
   <p class="section__subtitle">Key numbers and mechanisms from Regulation (EC) No 1394/2007</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Topic</th>
@@ -1219,7 +1234,7 @@
         <td>Arts 16, 19 (as amended)</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">

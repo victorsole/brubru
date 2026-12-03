@@ -8,21 +8,21 @@
   <meta property="og:title" content="Decisión de Ayuda Estatal Cineca (UE) 2025/1963 | Brubru EU Canon">
   <meta property="og:locale" content="es_ES">
   <meta property="og:description" content="Conclusión sin ayuda: la Decisión de la Comisión 2025/1963 determinó que los servicios de TI de Cineca para universidades italianas y el Ministerio de Educación están intrínsecamente vinculados al deber constitucional del Estado de proporcionar educación superior y por lo tanto no son actividades económicas.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2025-1963_cineca/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2025-1963_cineca/es.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/1181675/pexels-photo-1181675.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Decisión Estatal Cineca SA.39639 (UE) 2025/1963 | Brubru EU Canon">
   <meta name="twitter:description" content="Conclusión sin ayuda: la financiación de Italia a Cineca para servicios de TI universitarios e MIUR está intrínsecamente vinculada a la educación superior, no una actividad económica. Investigación de 10 años cerrada el 21 de noviembre de 2024.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/1181675/pexels-photo-1181675.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/es.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2025-1963_cineca/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -532,7 +532,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -546,11 +561,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html" selected>Espanol</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prueba Brubru gratis</a>
 </header>
@@ -843,7 +858,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-purple);"></i> Base legal</div>
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr>
           <th>Disposición</th>
@@ -878,7 +893,7 @@
           <td>SA.34402; considerandos passim</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 

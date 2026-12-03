@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>RGPD EXPLICAT: Reglament (UE) 2016/679  ·  Brubru Canon UE</title>
-<meta content="Guia completa del Reglament General de Protecció de Dades (RGPD): abast, set principis, sis bases jurídiques, drets dels interessats, DPO, DPIA, notificació d'incompliments, transferències internacionals, multes de fins a 20 milions d'euros o el 4% de la facturació global." name="description"/>
-<meta content="GDPR: Reglament (UE) 2016/679  ·  Brubru Canon UE" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
-<meta content="La llei de protecció de dades primària de la UE: 99 articles, 173 considerants, set principis, sis bases jurídiques, vuit drets de l'interessat, notificació d'incompliment de 72 hores, multes de dos nivells de fins a 20 milions d'euros o el 4% de la facturació mundial." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2016-679_gdpr/" property="og:url"/>
+<title>El RGPD explicat: Reglament (UE) 2016/679 de protecció de dades | Brubru</title>
+<meta content="Guia completa del Reglament general de protecció de dades (RGPD): àmbit, set principis, sis bases jurídiques, drets de les persones interessades, delegat de protecció de dades, avaluació d'impacte, violacions de seguretat, transferències internacionals i multes." name="description"/>
+<meta content="El RGPD explicat: Reglament (UE) 2016/679 de protecció de dades" property="og:title"/>
+<meta content="ca_ES" property="og:locale"/>
+<meta content="Guia completa del Reglament general de protecció de dades (RGPD): àmbit, set principis, sis bases jurídiques, drets de les persones interessades, delegat de protecció de dades, avaluació d'impacte, violacions de seguretat, transferències internacionals i multes." property="og:description"/>
+<meta content="https://brubru.beresol.eu/eucanon/2016-679_gdpr/ca.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/60504/security-protection-anti-virus-software-60504.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="RGPD (Reglament (UE) 2016/679)  ·  Brubru Canon UE" name="twitter:title"/>
-<meta content="Dret de protecció de dades de la UE: set principis, sis bases jurídiques, vuit drets de l'interessat, notificació d'incompliment de 72 hores, DPO, DPIA, SCCs, EDPB. multes de fins al 4% de la facturació global." name="twitter:description"/>
+<meta content="El RGPD explicat: Reglament (UE) 2016/679 de protecció de dades" name="twitter:title"/>
+<meta content="Guia completa del Reglament general de protecció de dades (RGPD): àmbit, set principis, sis bases jurídiques, drets de les persones interessades, delegat de protecció de dades, avaluació d'impacte, violacions de seguretat, transferències internacionals i multes." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/60504/security-protection-anti-virus-software-60504.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/ca.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -519,42 +519,55 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 <!-- Sticky header -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
+<a aria-label="Inici de Brubru" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intel·ligència política de la UE</div>
+<div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
 </div>
 <select aria-label="Llengua" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option value="fr.html">Francais</option>
-<option value="es.html">Espanol</option>
-<option value="it.html">Italiano</option>
-<option value="nl.html">Nederlands</option>
-<option selected value="ca.html">Catala</option>
-</select>
-<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova Brubru lliure</a>
+    <option value="index.html">English</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
+    <option value="it.html">Italiano</option>
+    <option value="nl.html">Nederlands</option>
+    <option value="ca.html" selected>Català</option>
+  </select>
+<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova Brubru gratis</a>
 </header>
 <div class="container">
 <!-- Hero -->
 <section class="hero">
 <div class="hero__tag">
-<a href="../index.html">Canon UE</a> / Llei Europea de Protecció de Dades
+<a href="../index.html">Cànon de la UE</a> / Llei Europea de Protecció de Dades
   </div>
-<h1 class="hero__title">El <span>Reglament General de Protecció de Dades</span></h1>
-<p class="hero__subtitle">
-    El Reglament (UE) 2016/679, d'aplicació a partir del 25 de maig de 2018, és el marc principal de la UE per a la protecció de dades personals, que substitueix la Directiva de protecció de dades de 1995, amplia les normes de protecció de dades de la UE a tot el món quan es dirigeix als residents de la UE i introdueix multes que arriben al 4% de la facturació anual mundial.
-  </p>
+<h1 class="hero__title">El <span>Reglament general de protecció de dades</span></h1>
+<p class="hero__subtitle">El Reglament (UE) 2016/679, aplicable des del 25 de maig del 2018, és el marc principal de la UE per a la protecció de les dades personals. Substitueix la Directiva del 1995, s'aplica també a les empreses de fora de la UE que s'adrecen a persones que hi són, i preveu multes de fins al 4 % de la facturació mundial anual.</p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Aprovat el 27 d'abril de 2016</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 119, 4.5.2016, pp. 1-88</span>
+<span><i class="mdi mdi-book-open-outline"></i> DO L 119, 4.5.2016, pp. 1-88</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32016R0679</span>
-<span><i class="mdi mdi-gavel"></i> Art 16 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 16 TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -569,9 +582,9 @@
 <!-- Key figures strip -->
 <div class="figures">
 <div class="figure-card fc-red">
-<div class="figure-card__number">4%</div>
+<div class="figure-card__number">4 %</div>
 <div class="figure-card__label">Màxima fi (Tier 2)</div>
-<div class="figure-card__context">Art 83 (5): fins a 20 milions d'euros o el 4% del total de la facturació anual mundial (qualsevol que sigui superior) per infraccions dels principis bàsics, drets dels subjectes de dades i normes de transferència internacional.</div>
+<div class="figure-card__context">Art 83 (5): fins a 20 milions d'euros o el 4 % del total de la facturació anual mundial (qualsevol que sigui superior) per infraccions dels principis bàsics, drets dels subjectes de dades i normes de transferència internacional.</div>
 </div>
 <div class="figure-card fc-amber">
 <div class="figure-card__number">72 hores</div>
@@ -593,7 +606,7 @@
 <nav class="toc">
 <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Vista general</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Visió general</a>
 <a class="toc__link" href="#scope"><i class="mdi mdi-earth"></i> Àmbit</a>
 <a class="toc__link" href="#principles"><i class="mdi mdi-star-circle-outline"></i> Els 7 principis</a>
 <a class="toc__link" href="#legal-bases"><i class="mdi mdi-scale-balance"></i> Bases jurídiques</a>
@@ -601,12 +614,12 @@
 <a class="toc__link" href="#obligations"><i class="mdi mdi-clipboard-list-outline"></i> Deures de l'organització</a>
 <a class="toc__link" href="#transfers"><i class="mdi mdi-transfer"></i> Transferències internacionals</a>
 <a class="toc__link" href="#enforcement"><i class="mdi mdi-shield-alert-outline"></i> Execució i sancions</a>
-<a class="toc__link" href="#timeline-section"><i class="mdi mdi-timeline-outline"></i> Línia de temps</a>
+<a class="toc__link" href="#timeline-section"><i class="mdi mdi-timeline-outline"></i> Cronologia</a>
 <a class="toc__link" href="#faq"><i class="mdi mdi-frequently-asked-questions"></i> PM</a>
 <a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossari</a>
 <a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
 <a class="toc__link" href="#related"><i class="mdi mdi-link"></i> Cànon relacionat</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
 </div>
 </nav>
 </div><!-- end toc container chunk -->
@@ -615,7 +628,7 @@
 <section class="section" id="overview">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-<h2 class="section__title">Vista general</h2>
+<h2 class="section__title">Visió general</h2>
 </div>
 <p class="section__subtitle">la llei primària de la UE que protegeix el dret fonamental a la privacitat de les dades personals</p>
 <div class="card">
@@ -630,7 +643,7 @@
 <p>La proposta de la Comissió de gener de 2012 es va proposar solucionar aquesta fragmentació. Es van seguir quatre anys de procés legislatiu, impulsat per la insistència del Parlament Europeu en l'enfortiment dels drets individuals i l'aplicació més estricta. El RGPD es va adoptar formalment el 27 d'abril de 2016, va entrar en vigor el 24 de maig de 2016, i es va aplicar a partir del 25 de maig de 2018 després d'un període d'aplicació de dos anys.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-outline" style="color: var(--color-purple);"></i> Estructura a simple vista</div>
+<div class="card__title"><i class="mdi mdi-file-document-outline" style="color: var(--color-purple);"></i> L'estructura d'un cop d'ull</div>
 <p>L'RGPD té 99 articles en 11 capítols, precedits de 173 considerants que expliquen la intenció legislativa i proporcionen orientació interpretativa:</p>
 <ul>
 <li><strong>Capítol I</strong> (Arts 1-4): Matèria, abast i definicions</li>
@@ -704,8 +717,8 @@
 <h2 class="section__title">Els set principis</h2>
 </div>
 <p class="section__subtitle">Article 5: Requisits fundacionals que regeixen tots els tractaments de dades personals</p>
-<p style="color: var(--color-secondary); margin-bottom: 1.5rem;">L'article 5 estableix set principis que s'apliquen a tot el tractament de dades personals. La violació d'aquests principis atreu el nivell fi més alt (fins a 20 milions d'euros o 4% de la facturació global). El setè principi, la rendició de comptes, requereix que els controladors no només compleixin, sinó que puguin demostrar que compleixen.</p>
-<table class="duty-table">
+<p style="color: var(--color-secondary); margin-bottom: 1.5rem;">L'article 5 estableix set principis que s'apliquen a tot el tractament de dades personals. La violació d'aquests principis atreu el nivell fi més alt (fins a 20 milions d'euros o 4 % de la facturació global). El setè principi, la rendició de comptes, requereix que els controladors no només compleixin, sinó que puguin demostrar que compleixen.</p>
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr>
 <th>Principi</th>
@@ -750,7 +763,7 @@
 <td>Art 5(2), Art 24</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </section>
 <hr class="divider"/>
 <!-- SECTION 4: LEGAL BASES -->
@@ -812,7 +825,7 @@
 <h3><i class="mdi mdi-clock-outline" style="color: var(--color-green);"></i> La norma d'un mes (article 12)</h3>
 <p>Les persones interessades tenen dret a accedir a les seves dades personals, així com a sol·licitar la rectificació de les dades inexactes o, si escau, sol·licitar la seva supressió quan, entre d'altres motius, les dades ja no siguin necessàries per a les finalitats per a les quals es van recollir. Les persones interessades tenen dret a accedir a les seves dades personals, així com a sol·licitar la rectificació de les dades inexactes o, si escau, sol·licitar la seva supressió quan, entre d'altres motius, les dades ja no siguin necessàries per a les finalitats que van ser recollides.</p>
 </div>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr>
 <th>Dreta</th>
@@ -865,7 +878,7 @@
 <td>Excepcions: necessàries per a la contractació amb vostè; autoritzades per la llei; basades en el consentiment explícit. Les dades de categoria especial requereixen una condició addicional de l'Art 9(2)(a) o (g).</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-flag-outline" style="color: var(--color-amber);"></i> Com exercir els seus drets</div>
 <p>En determinades circumstàncies, els interessats podran sol·licitar la limitació del tractament de les seves dades, en aquest cas únicament les conservarem per a l'exercici o la defensa de reclamacions. En determinades circumstàncies, els interessats podran sol·licitar la limitació del tractament de les seves dades, en aquest cas únicament les conservarem per a l'exercici o la defensa de reclamacions.</p>
@@ -986,14 +999,14 @@
 <h3><i class="mdi mdi-currency-eur" style="color: var(--color-red);"></i> Sancions administratives de dos nivells (article 83)</h3>
 <p>El règim de multes del GDPR funciona en dos nivells: tots dos utilitzen la mateixa fórmula "qualsevol que sigui més alta" entre el màxim fix i el màxim percentatge de facturació, assegurant que les multes siguin significatives fins i tot per a les empreses globals més grans.</p>
 <ul>
-<li><strong>Tier 1 (Art 83(4)): fins a 10 milions d'euros o el 2% de la facturació anual mundial:</strong> Infraccions d'obligacions de controlador/processador (privacitat per disseny, registres, DPO, seguretat, DPIA, contractes de processadors, organismes de certificació i seguiment).</li>
-<li><strong>Tier 2 (Art 83(5)): fins a 20 milions d'euros o el 4% de la facturació anual mundial:</strong> Infraccions dels principis bàsics (Art 5); condicions de consentiment (Arts 6, 7, 9); drets de l'interessat (Arts 12-22); normes de transferència internacional (Arts 44-49); i incompliment d'una ordre o prohibició d'autoritat de control.</li>
+<li><strong>Tier 1 (Art 83(4)): fins a 10 milions d'euros o el 2 % de la facturació anual mundial:</strong> Infraccions d'obligacions de controlador/processador (privacitat per disseny, registres, DPO, seguretat, DPIA, contractes de processadors, organismes de certificació i seguiment).</li>
+<li><strong>Tier 2 (Art 83(5)): fins a 20 milions d'euros o el 4 % de la facturació anual mundial:</strong> Infraccions dels principis bàsics (Art 5); condicions de consentiment (Arts 6, 7, 9); drets de l'interessat (Arts 12-22); normes de transferència internacional (Arts 44-49); i incompliment d'una ordre o prohibició d'autoritat de control.</li>
 </ul>
 <p>A l'hora de decidir si s'ha d'imposar una multa i la quantitat, els DPA han de tenir en compte: la naturalesa, la gravetat i la durada de la infracció; si ha estat intencionada o negligent; les accions adoptades per mitigar els danys; el grau de responsabilitat; les infraccions anteriors; la cooperació amb el DPA; les categories de dades afectades; i si el DPA es va notificar voluntàriament.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-cash-multiple" style="color: var(--color-amber);"></i> multes importants emeses en virtut del RGPD</div>
-<table class="duty-table" style="margin-bottom: 0;">
+<div class="canon-table-scroll"><table class="duty-table" style="margin-bottom: 0;">
 <thead>
 <tr>
 <th>Organització</th>
@@ -1040,7 +1053,7 @@
 <td>Tractament il·lícit de dades biomètriques (imatges facials desballestades d'internet)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-account-injury-outline" style="color: var(--color-purple);"></i> Compensació (article 82)</div>
@@ -1052,7 +1065,7 @@
 <section class="section" id="timeline-section">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-amber);"><i class="mdi mdi-timeline-outline"></i></div>
-<h2 class="section__title">Línia de temps</h2>
+<h2 class="section__title">Cronologia</h2>
 </div>
 <p class="section__subtitle">de la directiva de 1995 al RGPD i més enllà</p>
 <div class="timeline">
@@ -1078,7 +1091,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">4 maig 2016</div>
-<div class="timeline__text">Publicat al Diari Oficial (OJ L 119, pp. 1-88 per al RGPD; pp. 89-131 per al LED).</div>
+<div class="timeline__text">Publicat al Diari Oficial (DO L 119, pp. 1-88 per al RGPD; pp. 89-131 per al LED).</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">24 maig 2016</div>
@@ -1130,7 +1143,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-help-circle-outline" style="color: var(--color-red);"></i> Com es calculen les sancions?</div>
-<p>Els ADM han d'avaluar les multes caso per cas, tenint en compte els factors enumerats en l'apartat 2 de l'article 83: la naturalesa, la gravetat i la durada de la infracció; el nombre de persones afectades; el nivell de danys; les infraccions anteriors; la cooperació amb l'autoritat; les categories de dades afectades; i com es va donar a conèixer la infracció. El màxim de dos nivells (10 milions d'euros / 2% o 20 milions d'euros / 4%) actua com a sostre, no com a quantitat estàndard o esperada.</p>
+<p>Els ADM han d'avaluar les multes caso per cas, tenint en compte els factors enumerats en l'apartat 2 de l'article 83: la naturalesa, la gravetat i la durada de la infracció; el nombre de persones afectades; el nivell de danys; les infraccions anteriors; la cooperació amb l'autoritat; les categories de dades afectades; i com es va donar a conèixer la infracció. El màxim de dos nivells (10 milions d'euros / 2 % o 20 milions d'euros / 4 %) actua com a sostre, no com a quantitat estàndard o esperada.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-help-circle-outline" style="color: var(--color-blue);"></i> Quina és la diferència entre un controlador i un processador?</div>
@@ -1223,9 +1236,9 @@
 <a class="cta-btn" href="https://edpb.europa.eu/about-edpb/about-edpb/members_en" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.45rem 1rem;background:var(--color-green);color:#fff;border-radius:6px;text-decoration:none;font-size:0.82rem;font-weight:600;" target="_blank">Directori DPA</a>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-outline" style="color: var(--color-amber);"></i> OJ L 119, 4 de maig de 2016</div>
+<div class="card__title"><i class="mdi mdi-file-document-outline" style="color: var(--color-amber);"></i> DO L 119, 4 de maig de 2016</div>
 <p>Les pàgines 1-88 contenen el Reglament; les pàgines 88-102 contenen la Directiva d'aplicació de la llei (2016/680) en el mateix número.</p>
-<a class="cta-btn" href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:2016:119:TOC" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.45rem 1rem;background:var(--color-amber);color:#fff;border-radius:6px;text-decoration:none;font-size:0.82rem;font-weight:600;" target="_blank">OJ L 119</a>
+<a class="cta-btn" href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:2016:119:TOC" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.45rem 1rem;background:var(--color-amber);color:#fff;border-radius:6px;text-decoration:none;font-size:0.82rem;font-weight:600;" target="_blank">DO L 119</a>
 </div>
 </div>
 </section>
@@ -1234,7 +1247,7 @@
 <section class="section" id="related">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-red);"><i class="mdi mdi-scale-balance"></i></div>
-<h2 class="section__title">Entrades canòniques de la UE relacionades</h2>
+<h2 class="section__title">Altres lleis del Cànon</h2>
 </div>
 <p class="section__subtitle">altres lleis digitals i de dades clau en el panorama legal de la UE</p>
 <div class="canon-related">
@@ -1244,14 +1257,14 @@
 <div class="canon-card__desc">Cookies de publicitat comportamental: Són aquelles que permeten la gestió, de la forma més eficaç possible, dels espais publicitaris que, si escau, l'editor hagi inclòs en una pàgina web, aplicació o plataforma des de la qual presta el servei sol·licitat sobre la base de criteris com el contingut editat o la freqüència en què es mostren els anuncis.</div>
 </div>
 <div class="canon-card">
-<div class="canon-card__title">Acte de serveis digitals</div>
+<div class="canon-card__title">Reglament de serveis digitals</div>
 <div class="canon-card__meta">Reglament (UE) 2022/2065 · Responsabilitat Intermèdia i seguretat en línia</div>
 <div class="canon-card__desc">Imposa les obligacions de diligència deguda en intermediaris i plataformes en línia, inclosa la prohibició de la publicitat dirigida basada en l'elaboració de perfils de menors i la prohibició de l'ús de dades de categories especials per a l'orientació. Complements GDPR en l'espai de publicitat digital.</div>
 </div>
 <div class="canon-card">
-<div class="canon-card__title">Acte d'IA</div>
+<div class="canon-card__title">Reglament d'IA</div>
 <div class="canon-card__meta">Reglament (UE) 2024/1689 · Requisits d'intel·ligència artificial</div>
-<div class="canon-card__desc">Els sistemes d'IA d'alt risc han de complir amb els requisits de governança de dades que interactuen directament amb les obligacions del RGPD en matèria d'IA, transparència i perfil. La Llei d'IA reconeix el GDPR com la lex specialis per a les dades personals.</div>
+<div class="canon-card__desc">Els sistemes d'IA d'alt risc han de complir amb els requisits de governança de dades que interactuen directament amb les obligacions del RGPD en matèria d'IA, transparència i perfil. El Reglament d'IA reconeix el GDPR com la lex specialis per a les dades personals.</div>
 </div>
 <div class="canon-card">
 <div class="canon-card__title">Acte de dades</div>
@@ -1259,9 +1272,9 @@
 <div class="canon-card__desc">Els drets d'accés a les dades generades pels productes i serveis connectats, que cobreixen tant les dades personals com les no personals. Quan els drets de la Llei de dades se superposen a l'RGPD, preval la norma més específica. Les organitzacions han d'implementar tots dos règims de manera integrada.</div>
 </div>
 <div class="canon-card">
-<div class="canon-card__title">Llei de Mercats Digitals</div>
-<div class="canon-card__meta">Reglament (UE) 2022/1925 · Obligacions de Gatekeeper</div>
-<div class="canon-card__desc">Les obligacions dels porters designats inclouen els requisits sobre el consentiment de combinació de dades i la portabilitat de dades entre els serveis. L'elaboració de perfils i les obligacions de consentiment dels porters interactuen amb els requisits de consentiment del GDPR, com es confirma en les decisions d'execució anticipada.</div>
+<div class="canon-card__title">Reglament de mercats digitals</div>
+<div class="canon-card__meta">Reglament (UE) 2022/1925 · Obligacions de guardià d'accés</div>
+<div class="canon-card__desc">Les obligacions dels guardians d'accés designats inclouen els requisits sobre el consentiment de combinació de dades i la portabilitat de dades entre els serveis. L'elaboració de perfils i les obligacions de consentiment dels guardians d'accés interactuen amb els requisits de consentiment del GDPR, com es confirma en les decisions d'execució anticipada.</div>
 </div>
 <div class="canon-card">
 <div class="canon-card__title">Directiva NIS2</div>
@@ -1277,13 +1290,13 @@
 <section class="section" id="brubru">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-robot"></i></div>
-<h2 class="section__title">Explora amb Brubru</h2>
+<h2 class="section__title">Explora-ho amb Brubru</h2>
 </div>
 <p class="section__subtitle">Eines amb IA per aprofundir en el compliment del RGPD, les esmenes i l'anàlisi de polítiques</p>
 <div class="features-grid">
 <div class="feature-card">
 <div class="feature-card__icon" style="background: rgba(6,147,227,0.12);"><i class="mdi mdi-chat-outline" style="color: var(--color-blue);"></i></div>
-<div class="feature-card__title">Brubru Xat</div>
+<div class="feature-card__title">Xat de Brubru</div>
 <div class="feature-card__desc">Fer qualsevol pregunta sobre l'RGPD: bases legals, condicions de consentiment, terminis de notificació d'incompliments, mecanisme de finestreta única, directrius EDPB.Acompanyat per la guia de coneixement de l'RGPD i el corpus d'orientació EDPB.</div>
 <a href="https://brubru.beresol.eu/main" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.4rem 0.9rem;background:var(--color-blue);color:#fff;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;" target="_blank">Xat ara</a>
 </div>
@@ -1291,29 +1304,29 @@
 <div class="feature-card__icon" style="background: rgba(155,81,224,0.12);"><i class="mdi mdi-file-edit-outline" style="color: var(--color-purple);"></i></div>
 <div class="feature-card__title">Amendator</div>
 <div class="feature-card__desc">Elaborar, comparar i fer un seguiment de les esmenes als articles del RGPD en Akoma Ntoso XML. Essencial quan es treballa en el Reglament de privacitat electrònica, els actes nacionals d'execució o les propostes sectorials de la llei de dades que fan referència al RGPD.</div>
-<a href="https://brubru.beresol.eu/amendator" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.4rem 0.9rem;background:var(--color-purple);color:#fff;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;" target="_blank">Obre l'assistent</a>
+<a href="https://brubru.beresol.eu/amendator" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.4rem 0.9rem;background:var(--color-purple);color:#fff;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;" target="_blank">Obre l'Amendator</a>
 </div>
 <div class="feature-card">
 <div class="feature-card__icon" style="background: rgba(0,166,81,0.12);"><i class="mdi mdi-newspaper-variant-outline" style="color: var(--color-green);"></i></div>
-<div class="feature-card__title">La meva bombolla de la UE</div>
+<div class="feature-card__title">My EU Bubble</div>
 <div class="feature-card__desc">Seguiment de les notícies d'aplicació del RGPD, la decisió de l'EDPB s'alimenta, les posicions dels eurodiputats sobre la legislació de dades i les properes audiències del comitè sobre la regulació digital en un tauler personalitzat.</div>
-<a href="https://brubru.beresol.eu/my-eu-bubble" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.4rem 0.9rem;background:var(--color-green);color:#fff;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;" target="_blank">Obre la bombolla</a>
+<a href="https://brubru.beresol.eu/my-eu-bubble" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.4rem 0.9rem;background:var(--color-green);color:#fff;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;" target="_blank">Obre My EU Bubble</a>
 </div>
 <div class="feature-card">
 <div class="feature-card__icon" style="background: rgba(230,57,70,0.12);"><i class="mdi mdi-check-decagram-outline" style="color: var(--color-red);"></i></div>
-<div class="feature-card__title">Compliment de la llei de la UE</div>
+<div class="feature-card__title">EU Law Comply</div>
 <div class="feature-card__desc">Realitza una anàlisi de la bretxa de compliment del RGPD contra les activitats de tractament de la teva organització. Consulta 16 obligacions clau des de la documentació de base legal fins a la cita de DPO, els procediments de resposta a incompliments i els mecanismes de transferència internacional.</div>
 <a href="https://brubru.beresol.eu/my-eu-bubble" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.4rem 0.9rem;background:var(--color-red);color:#fff;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;" target="_blank">Comprova el compliment</a>
 </div>
 <div class="feature-card">
 <div class="feature-card__icon" style="background: rgba(247,183,49,0.15);"><i class="mdi mdi-library-shelves" style="color: var(--color-amber);"></i></div>
-<div class="feature-card__title">Biblioteca Canon</div>
-<div class="feature-card__desc">Navega pel Cànon complet de la UE: immersions en llenguatge pla en el dret vinculant de la UE que abasta digital, medi ambient, finances, salut, seguretat alimentària, transport i més, en sis idiomes.</div>
-<a href="https://brubru.beresol.eu/eucanon/" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.4rem 0.9rem;background:var(--color-amber);color:#fff;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;" target="_blank">Navega per Canon</a>
+<div class="feature-card__title">Biblioteca Cànon</div>
+<div class="feature-card__desc">Navega pel Cànon complet de la UE: immersions en llenguatge planer en el dret vinculant de la UE que abasta digital, medi ambient, finances, salut, seguretat alimentària, transport i més, en sis idiomes.</div>
+<a href="https://brubru.beresol.eu/eucanon/" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.4rem 0.9rem;background:var(--color-amber);color:#fff;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;" target="_blank">Consulta el Cànon</a>
 </div>
 <div class="feature-card">
 <div class="feature-card__icon" style="background: rgba(6,147,227,0.1);"><i class="mdi mdi-api" style="color: var(--color-blue);"></i></div>
-<div class="feature-card__title">Brubru API</div>
+<div class="feature-card__title">API de Brubru</div>
 <div class="feature-card__desc">Integrar les dades legislatives de la UE directament en les seves pròpies eines. El Brubru Public Data API proporciona accés estructurat a continguts de la legislació de la UE, fonts de notícies, preguntes parlamentàries, articles de registre del consell i molt més.</div>
 <a href="https://brubru.beresol.eu/main" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.4rem 0.9rem;background:var(--color-blue);color:#fff;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;" target="_blank">Documentació API</a>
 </div>
@@ -1328,7 +1341,7 @@
 <p class="cta-strip__sub">Brubru proporciona als professionals de la política de la UE eines amb capacitat d'intel·ligència artificial per navegar per tot el corpus legal de la UE: xat, controls de compliment, redacció d'esmenes i seguiment legislatiu en els 27 Estats membres.</p>
 <div class="cta-strip__btns">
 <a class="cta-strip__btn cta-strip__btn--primary" href="https://brubru.beresol.eu/main">Comença de forma gratuïta</a>
-<a class="cta-strip__btn cta-strip__btn--secondary" href="https://brubru.beresol.eu/eucanon/">Explora més Canon</a>
+<a class="cta-strip__btn cta-strip__btn--secondary" href="https://brubru.beresol.eu/eucanon/">Explora més Cànon</a>
 </div>
 </div>
 </div>
@@ -1345,9 +1358,9 @@
 </a>
 </div>
 <div class="footer__col">
-<div class="footer__col-title">Canon UE</div>
+<div class="footer__col-title">Cànon de la UE</div>
 <ul class="footer__links">
-<li><a href="../index.html">Biblioteca Canon</a></li>
+<li><a href="../index.html">Biblioteca Cànon</a></li>
 <li><a href="../2016-679_gdpr/">GDPR</a></li>
 <li><a href="https://brubru.beresol.eu/eucanon/">Totes les entrades</a></li>
 </ul>
@@ -1357,7 +1370,7 @@
 <ul class="footer__links">
 <li><a href="https://brubru.beresol.eu/main">Xat</a></li>
 <li><a href="https://brubru.beresol.eu/amendator">Amendator</a></li>
-<li><a href="https://brubru.beresol.eu/my-eu-bubble">La meva bombolla de la UE</a></li>
+<li><a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a></li>
 </ul>
 </div>
 <div class="footer__col">
@@ -1374,7 +1387,7 @@
 </div>
 <div class="footer__bottom">
 <p class="footer__copy"> ·  2026 <a href="https://beresol.eu" rel="noopener" target="_blank">Beresol BV</a>. Brubru És una eina d'investigació en IA i no constitueix assessorament legal. Verifica sempre amb assessorament jurídic qualificat.</p>
-<p class="footer__photo-credit">Foto de fons CTA per <a href="https://www.pexels.com/@fauxels" rel="noopener" target="_blank">fauxels</a> via <a href="https://www.pexels.com/photo/photo-of-people-looking-on-laptop-1181298/" rel="noopener" target="_blank">Pexels</a>Fotografia d'heroi <a href="https://www.pexels.com/@pixabay" rel="noopener" target="_blank">Pixabay</a> via Pexels.</p>
+<p class="footer__photo-credit">Foto de fons CTA per <a href="https://www.pexels.com/@fauxels" rel="noopener" target="_blank">fauxels</a> via <a href="https://www.pexels.com/photo/photo-of-people-looking-on-laptop-1181298/" rel="noopener" target="_blank">Pexels</a>foto de portada <a href="https://www.pexels.com/@pixabay" rel="noopener" target="_blank">Pixabay</a> via Pexels.</p>
 </div>
 <p class="footer__photo-credit">Textos jur&iacute;dics de la UE &copy; Uni&oacute; Europea, EUR-Lex, reutilitzats segons la Decisi&oacute; 2011/833/UE.</p>
 </footer>

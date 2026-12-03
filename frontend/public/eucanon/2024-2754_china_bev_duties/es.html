@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="BYD 17,0%, Geely 18,8%, SAIC 35,3%, Tesla 7,8%. Los derechos compensatorios definitivos de la UE sobre vehículos eléctricos de batería chinos explicados.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/32387173/pexels-photo-32387173.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/es.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2024-2754_china_bev_duties/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -689,7 +689,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -703,11 +718,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html" selected>Espanol</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prueba Brubru gratis</a>
 </header>
@@ -839,7 +854,7 @@
     <p>Los tipos son derechos <strong>adicionales</strong> impuestos además del arancel aduanero estándar del 6,5%. Un VEB de SAIC, por lo tanto, se enfrenta a una carga combinada máxima del 35,3% + 6,5% = <strong>41,8%</strong>. La carga combinada menor (Tesla) es 7,8% + 6,5% = <strong>14,3%</strong>. Todos los derechos son ad valorem sobre el valor CIF (coste, seguro y flete) en la frontera de la Unión.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Código adicional TARIC</th>
@@ -893,7 +908,7 @@
         <td><span class="rate-red">41,8%</span></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box--green info-box">
     <h3><i class="mdi mdi-information-outline"></i> ¿Por qué no hay regla del derecho inferior?</h3>
@@ -1034,7 +1049,7 @@
   <div class="info-box">
     <h3><i class="mdi mdi-scale-balance"></i> Tipos de subvención total por grupo</h3>
     <p>Los tipos de subvención contravencional agregados establecidos a través de la investigación forman la base directa para los tipos de derechos definitivos. Dado que no se aplica ninguna regla del derecho inferior en la ley de CVD de la Unión, el tipo de derecho es igual al tipo de subvención en todos los casos.</p>
-    <table class="duty-table" style="margin-top:0.75rem; margin-bottom:0;">
+    <div class="canon-table-scroll"><table class="duty-table" style="margin-top:0.75rem; margin-bottom:0;">
       <thead>
         <tr>
           <th>Grupo productor</th>
@@ -1051,7 +1066,7 @@
         <tr><td>No muestreados cooperadores</td><td class="rate-amber">20,7%</td><td class="rate-amber">20,7%</td><td style="font-size:0.82rem; color:var(--color-secondary);">Media ponderada de tipos muestreados (Art 15(3))</td></tr>
         <tr class="residual-row"><td>Todos los demás</td><td class="rate-red">35,3%</td><td class="rate-red">35,3%</td><td style="font-size:0.82rem; color:var(--color-secondary);">Tipo muestreado más alto aplicado como conclusión adversa</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1195,7 +1210,7 @@
   <p class="section__subtitle">Cada instrumento citado y su papel en este reglamento</p>
 
   <div class="card">
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr>
           <th>Instrumento</th>
@@ -1221,7 +1236,7 @@
         </tr>
         <tr>
           <td><strong>DO C/2023/160 de 4 de octubre de 2023</strong><br><span style="font-size:0.8rem; color:var(--color-secondary);">Aviso de iniciación</span></td>
-          <td><a href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=OJ:C:2023:160:TOC" target="_blank" rel="noopener" style="font-size:0.82rem;">OJ C/2023/160</a></td>
+          <td><a href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=OJ:C:2023:160:TOC" target="_blank" rel="noopener" style="font-size:0.82rem;">DO C/2023/160</a></td>
           <td>Inicio formal de la investigación antisubvención. Publicado en el Diario Oficial. Base de demanda de EEVB.</td>
         </tr>
         <tr>
@@ -1240,7 +1255,7 @@
           <td>Implementación del código aduanero de la Unión; procedimientos aduaneros aplicables a la recaudación de CVD.</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1337,14 +1352,14 @@
 
     <div class="card">
     <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> Reglamento (UE) 2022/433: derechos compensatorios sobre el acero inoxidable de la India e Indonesia</div>
-    <p><strong>Misma familia juridica.</strong> El caso antisubvenciones de 2022 sobre productos planos de acero inoxidable laminados en frio procedentes de la India e Indonesia. Aplico el mismo Reglamento antisubvenciones de base (Reglamento (UE) 2016/1037) y amplio la doctrina de las subvenciones transfronterizas a la financiacion china canalizada hacia los productores indonesios a traves del parque industrial de Morowali. Los derechos compensatorios oscilan entre el 4,3 % y el 21,4 %, y alcanzan el 42,8 % combinados con el antidumping.</p>
-    <p><a href="../2022-433_india_indonesia_stainless_steel/es.html" style="color: var(--color-blue);"><i class="mdi mdi-arrow-right-circle"></i> Leer el analisis sobre el acero inoxidable</a></p>
+    <p><strong>Misma familia jurídica.</strong> El caso antisubvenciones de 2022 sobre productos planos de acero inoxidable laminados en frio procedentes de la India e Indonesia. Aplico el mismo Reglamento antisubvenciones de base (Reglamento (UE) 2016/1037) y amplio la doctrina de las subvenciones transfronterizas a la financiación china canalizada hacia los productores indonesios a través del parque industrial de Morowali. Los derechos compensatorios oscilan entre el 4,3 % y el 21,4 %, y alcanzan el 42,8 % combinados con el antidumping.</p>
+    <p><a href="../2022-433_india_indonesia_stainless_steel/es.html" style="color: var(--color-blue);"><i class="mdi mdi-arrow-right-circle"></i> Leer el análisis sobre el acero inoxidable</a></p>
   </div>
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> Reglamento (UE) 2025/500: Llantas de aluminio de Marruecos</div>
-    <p><strong>Misma familia legal.</strong> El caso antisubvenciones de 2025 sobre llantas de aluminio originarias de Marruecos. La Comision impuso derechos compensatorios tras establecer que la financiacion de la Iniciativa de la Franja y la Ruta canalizada hacia los productores marroquies constituia subvenciones imputables conforme al Reglamento antisubvenciones de base (Reg. (UE) 2016/1037), ampliando la doctrina de las subvenciones transfronterizas aplicada en los casos de la fibra de vidrio y los VEB al sector de componentes de automocion.</p>
-    <p><a href="../2025-500_morocco_aluminium_wheels/es.html" style="color: var(--color-blue);"><i class="mdi mdi-arrow-right-circle"></i> Leer el analisis sobre las llantas de aluminio marroquies</a></p>
+    <p><strong>Misma familia legal.</strong> El caso antisubvenciones de 2025 sobre llantas de aluminio originarias de Marruecos. La Comisión impuso derechos compensatorios tras establecer que la financiación de la Iniciativa de la Franja y la Ruta canalizada hacia los productores marroquies constituia subvenciones imputables conforme al Reglamento antisubvenciones de base (Reg. (UE) 2016/1037), ampliando la doctrina de las subvenciones transfronterizas aplicada en los casos de la fibra de vidrio y los VEB al sector de componentes de automocion.</p>
+    <p><a href="../2025-500_morocco_aluminium_wheels/es.html" style="color: var(--color-blue);"><i class="mdi mdi-arrow-right-circle"></i> Leer el análisis sobre las llantas de aluminio marroquies</a></p>
   </div>
 
 <div class="card">
@@ -1408,8 +1423,8 @@
 
 <!-- CTA Strip -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/30748601/pexels-photo-30748601.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Obtén la plataforma completa de Brubru</h2>
-  <p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta requerida.</p>
+  <h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
+  <p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Iniciar prueba gratuita</a>
 </div>
 

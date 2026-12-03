@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Ireland's tax rulings, EUR 13bn recovery, General Court annulment and 2024 CJEU reversal: the full story of SA.38373.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2017-1283_apple_state_aid/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -525,7 +525,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -539,11 +554,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -693,7 +708,7 @@
     <p>The revised ruling changed the method for both ASI and AOE to approximately 10-15&nbsp;% of branch operating costs (excluding affiliate charges and material costs). For AOE, it added a supplementary return of approximately 1-5&nbsp;% of branch turnover to reflect IP utilisation. PricewaterhouseCoopers (PwC) submitted a transfer-pricing report in support of the 2007 ruling. The Commission found this report to be flawed: it used the Irish branches as the tested party rather than the head offices, used operating costs as the profit level indicator for a high-turnover distributor, and did not adequately benchmark the returns. The ruling ran until September 2014 when ASI and AOE restructured their Irish residency status following the OECD BEPS process.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Ruling</th>
@@ -719,7 +734,7 @@
         <td class="rate-amber">PwC report (found deficient)</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <div class="container">
@@ -829,7 +844,7 @@
     <p>Ireland placed approximately EUR&nbsp;13.1&nbsp;billion plus interest, totalling approximately EUR&nbsp;14.3&nbsp;billion, into an escrow fund pending resolution of the litigation. This arrangement was agreed between Ireland and the Commission to enable time for the court proceedings while preserving the recoverable amount.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Legal basis</th>
@@ -864,7 +879,7 @@
         <td>EEA mirror provision of Article 107(1) TFEU; applies to EEA market where ASI also traded</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <div class="container">
@@ -1125,7 +1140,7 @@
       </div>
       <div class="footer__text">
         <strong>Brubru</strong> is an EU policy intelligence platform by <a href="https://beresol.eu" target="_blank" rel="noopener">Beresol BV</a>, Apeldoorn, Netherlands.<br>
-        This page is part of the <a href="../index.html">EU Canon library</a> &mdash; free public analysis of landmark EU legal acts and decisions.<br><br>
+        This page is part of the <a href="../index.html">EU Canon library</a> -- free public analysis of landmark EU legal acts and decisions.<br><br>
         Photography: <a href="https://www.pexels.com/@rdne" target="_blank" rel="noopener">RDNE Stock project</a> and <a href="https://www.pexels.com/@mikhail-nilov" target="_blank" rel="noopener">Mikhail Nilov</a> via <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.
       </div>
     </div>

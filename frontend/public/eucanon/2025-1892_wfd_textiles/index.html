@@ -695,7 +695,22 @@
       .hero-image img { height: 220px; }
       .transp-map { height: 420px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -944,7 +959,7 @@
   <p class="section__subtitle">Every operative date in the Directive, in order</p>
 
   <div class="card">
-    <table class="comp-table" aria-label="Full timetable of Directive (EU) 2025/1892">
+    <div class="canon-table-scroll"><table class="comp-table" aria-label="Full timetable of Directive (EU) 2025/1892">
       <thead>
         <tr>
           <th>Date</th>
@@ -965,7 +980,7 @@
         <tr><td class="col-label">31 December 2029</td><td>Commission evaluation of this Directive and of Directive 1999/31/EC on landfill</td><td>Art 41a</td></tr>
         <tr><td class="col-label">31 December 2030</td><td>Food waste reduction targets must be met</td><td>Art 9a(4)</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box--amber info-box">
@@ -1248,7 +1263,7 @@
   <p class="section__subtitle">Two different scopes that are easy, and wrong, to conflate</p>
 
   <div class="card">
-    <table class="comp-table">
+    <div class="canon-table-scroll"><table class="comp-table">
       <thead>
         <tr>
           <th>Feature</th>
@@ -1282,7 +1297,7 @@
           <td class="col-ppwr" colspan="2">A garment can sit inside textile EPR and outside the ESPR destruction ban at the same time. The two scopes are not identical and should never be inferred from one another.</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 

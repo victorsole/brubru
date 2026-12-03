@@ -9,14 +9,14 @@
 <meta content="RAP Textil y Desperdicios Alimentarios: Directiva (UE) 2025/1892 - Brubru" property="og:title"/>
 <meta content="es_ES" property="og:locale"/>
 <meta content="La Directiva (UE) 2025/1892 modifica la Directiva 2008/98/CE para crear el primer régimen de responsabilidad ampliada del productor armonizado de la UE para textiles y calzado, así como los primeros objetivos vinculantes de reducción del desperdicio alimentario de la UE." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2025-1892_wfd_textiles/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2025-1892_wfd_textiles/es.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/30922974/pexels-photo-30922974.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="RAP Textil y desperdicios alimentarios explicados | Canon de la UE de Brubru" name="twitter:title"/>
 <meta content="Quién paga por la ropa que tiramos. Responsabilidad ampliada del productor para textiles, y los primeros objetivos vinculantes de desperdicio alimentario de la UE. Directiva (UE) 2025/1892, completamente explicada." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/30922974/pexels-photo-30922974.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-1892_wfd_textiles/" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-1892_wfd_textiles/es.html" rel="canonical"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-1892_wfd_textiles/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-1892_wfd_textiles/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-1892_wfd_textiles/fr.html" hreflang="fr" rel="alternate"/>
@@ -694,7 +694,22 @@
       .hero-image img { height: 220px; }
       .transp-map { height: 420px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -710,14 +725,14 @@
 <div class="header__subtitle">Inteligencia política de la UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html" selected>Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Comience su prueba gratuita de Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Comenzar prueba gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html" selected>Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Iniciar prueba gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -751,7 +766,7 @@
      ===================================================== -->
 <div class="figures">
 <div class="figure-card fc-blue">
-<div class="figure-card__number">12.6M</div>
+<div class="figure-card__number">12,6M</div>
 <div class="figure-card__label">toneladas de residuos textiles al año</div>
 <div class="figure-card__context">Total estimado de la UE, ropa, calzado, textiles para el hogar y textiles técnicos (considerando 26)</div>
 </div>
@@ -922,7 +937,7 @@
 </div>
 <p class="section__subtitle">Todas las fechas operativas en la Directiva, en orden</p>
 <div class="card">
-<table aria-label="Full timetable of Directive (EU) 2025/1892" class="comp-table">
+<div class="canon-table-scroll"><table aria-label="Full timetable of Directive (EU) 2025/1892" class="comp-table">
 <thead>
 <tr>
 <th>Fecha</th>
@@ -943,7 +958,7 @@
 <tr><td class="col-label">31 de diciembre de 2029</td><td>Evaluación de la Comisión de esta Directiva y de la Directiva 1999/31/CE sobre vertederos</td><td>Art 41a</td></tr>
 <tr><td class="col-label">31 de diciembre de 2030</td><td>Los objetivos de reducción del desperdicio alimentario deben alcanzarse</td><td>Art 9a(4)</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--amber info-box">
 <h3><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> Error común a evitar</h3>
@@ -1197,7 +1212,7 @@
 </div>
 <p class="section__subtitle">Dos alcances diferentes que son fáciles, y equivocados, de confundir</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Característica</th>
@@ -1231,7 +1246,7 @@
 <td class="col-ppwr" colspan="2">Una prenda puede estar dentro de la RAP textil y fuera de la prohibición de destrucción del ESPR simultáneamente. Los dos alcances no son idénticos y nunca deben ser inferidos uno de otro.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <!-- =====================================================
@@ -1490,9 +1505,9 @@
      CTA STRIP (Pexels background - different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/7530782/pexels-photo-7530782.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Obtener la plataforma Brubru completa</h2>
-<p class="cta-strip__sub">Prueba de 14 días gratis. Sin tarjeta requerida.</p>
-<a aria-label="Comience su prueba gratuita de Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comenzar prueba gratuita</a>
+<h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
+<p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
+<a aria-label="Iniciar prueba gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </div>
 <!-- =====================================================
      FOOTER

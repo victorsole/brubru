@@ -9,21 +9,21 @@
 <meta content="De EU-batterijverordening uitgelegd: Verordening (EU) 2023/1542 | Brubru" property="og:title"/>
 <meta content="nl_NL" property="og:locale"/>
 <meta content="Verordening (EU) 2023/1542 regelt het hele leven van een batterij: duurzaamheid, koolstofvoetafdruk, gerecycleerde inhoud, prestaties, veiligheid, de digitale batterijpaspoort en inzameling en recycling zodra het afval wordt." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2023-1542_batteries/nl.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/4678065/pexels-photo-4678065.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="De EU-batterijverordening uitgelegd | Brubru EU Canon" name="twitter:title"/>
 <meta content="Vijf batterijcategorieën. Minimumaandelen gerecycleerde inhoud. Inzamelingsdoelstellingen. Een digitale batterijpaspoort. Verordening (EU) 2023/1542, volledig uitgelegd." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/4678065/pexels-photo-4678065.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/nl.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -686,7 +686,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -699,17 +714,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">EU beleidsintellligentie</div>
+<div class="header__subtitle">EU-beleidsintelligentie</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html" selected>Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Start uw gratis Brubru-proefversie" class="header__cta" href="https://brubru.beresol.eu/signup">Start gratis proefversie</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html" selected>Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Gratis proefperiode starten" class="header__cta" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -1181,7 +1196,7 @@
 </div>
 <p class="section__subtitle">Verordening (EU) 2023/1542 versus Richtlijn 2006/66/EG, die zij intrekt</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Functie</th>
@@ -1221,7 +1236,7 @@
 <td class="col-old">Handhaving varieerde naar lidstaatvaardigheid, zonder geharmoniseerde conformiteitsbeoordeling module</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Één regelboek in plaats van 27, voor een markt die de oude Richtlijn nooit voorzag</h3>
@@ -1477,9 +1492,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/36594160/pexels-photo-36594160.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Krijg het volledige Brubru-platform</h2>
-<p class="cta-strip__sub">14-daagse gratis proefversie. Geen kaart nodig.</p>
-<a aria-label="Start uw gratis Brubru-proefversie" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Start gratis proefversie</a>
+<h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
+<p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
+<a aria-label="Gratis proefperiode starten" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </div>
 <div class="container">
 <!-- =====================================================

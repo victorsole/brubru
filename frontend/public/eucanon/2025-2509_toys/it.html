@@ -9,21 +9,21 @@
 <meta content="Il Regolamento sulla sicurezza dei giocattoli (2025) spiegato | Brubru" property="og:title"/>
 <meta content="it_IT" property="og:locale"/>
 <meta content="Il regolamento (UE) 2025/2509 riscrive il manuale dell'UE per la sicurezza dei giocattoli: 59 articoli, 11 capitoli, un passaporto digitale di prodotto dedicato per giocattoli, divieti chimici ampi che coprono PFAS e bisfenoli, e un netto distacco nel 2030 dalla Direttiva sulla sicurezza dei giocattoli del 2009." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2025-2509_toys/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2025-2509_toys/it.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/10831693/pexels-photo-10831693.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Il Regolamento sulla sicurezza dei giocattoli 2025 spiegato | Brubru Canone dell'UE" name="twitter:title"/>
 <meta content="59 articoli. 11 capitoli. Un passaporto digitale per ogni giocattolo. Regole chimiche più rigorose. Un netto distacco dalla Direttiva 2009. Il regolamento (UE) 2025/2509, completamente spiegato." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/10831693/pexels-photo-10831693.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/it.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2025-2509_toys/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligenza politica UE</div>
+<div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html" selected>Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Inizia la tua prova gratuita di Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Inizia prova gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html" selected>Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Inizia la prova gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -725,7 +740,7 @@
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32025R2509 · GU L, 2025/2509, 12.12.2025</span>
 <span><i class="mdi mdi-calendar"></i> Entrata in vigore 1º gennaio 2026</span>
 <span><i class="mdi mdi-calendar-check"></i> Applicazione generale 1º agosto 2030</span>
-<span><i class="mdi mdi-gavel"></i> Art 114 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 114 TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -914,7 +929,7 @@
 </div>
 <p class="section__subtitle">59 articoli su 11 capitoli</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Capitolo</th><th>Titolo</th><th>Articoli</th></tr>
 </thead>
@@ -931,7 +946,7 @@
 <tr><td class="col-label">X</td><td>Riservatezza e sanzioni</td><td>54-55</td></tr>
 <tr><td class="col-label">XI</td><td>Disposizioni finali</td><td>56-59</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--amber info-box">
 <h3><i class="mdi mdi-clock-fast" style="color: var(--color-amber);"></i> Due capitoli si applicano quattro anni prima</h3>
@@ -1141,7 +1156,7 @@
 </div>
 <p class="section__subtitle">Il regolamento (UE) 2025/2509 rispetto alla Direttiva 2009/48/CE, la Direttiva che abroga</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Caratteristica</th>
@@ -1191,7 +1206,7 @@
 <td class="col-old">Approccio più ad hoc</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Lo stesso obiettivo protettivo, un manuale molto più pesante</h3>
@@ -1422,9 +1437,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/1822568/pexels-photo-1822568.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Ottieni l'intera piattaforma Brubru</h2>
+<h2 class="cta-strip__title">Accedi alla piattaforma Brubru completa</h2>
 <p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta richiesta.</p>
-<a aria-label="Inizia la tua prova gratuita di Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inizia prova gratuita</a>
+<a aria-label="Inizia la prova gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </div>
 <div class="container">
 <!-- =====================================================

@@ -1,28 +1,29 @@
 <!DOCTYPE html>
+
 <html lang="ca">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>El Reglament de Bateries de la UE explicat: Reglament (UE) 2023/1542 | Brubru</title>
-<meta content="Guia en llengua plana del Reglament (UE) 2023/1542: cinc categories de bateria, mínim contingut reciclat, objectius de recollida, passaport de bateria digital i règim de diligència deguda greu." name="description"/>
-<meta content="El Reglament de Bateries de la UE explicat: Reglament (UE) 2023/1542 | Brubru" property="og:title"/>
+<title>El Reglament de bateries de la UE explicat: Reglament (UE) 2023/1542 | Brubru</title>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2023/1542: cinc categories de bateries, contingut reciclat mínim, objectius de recollida, passaport digital de la bateria i diligència deguda a la cadena de subministrament." name="description"/>
+<meta content="El Reglament de bateries de la UE explicat: Reglament (UE) 2023/1542" property="og:title"/>
 <meta content="ca_ES" property="og:locale"/>
-<meta content="El Reglament (UE) 2023/1542 regula tota la vida útil d'una bateria: sostenibilitat, petjada de carboni, contingut reciclat, rendiment, seguretat, passaport de bateria digital i recollida i reciclatge un cop es converteix en residu." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" property="og:url"/>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2023/1542: cinc categories de bateries, contingut reciclat mínim, objectius de recollida, passaport digital de la bateria i diligència deguda a la cadena de subministrament." property="og:description"/>
+<meta content="https://brubru.beresol.eu/eucanon/2023-1542_batteries/ca.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/4678065/pexels-photo-4678065.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Explica el Reglament de Bateries de la UE | Brubru Canon UE" name="twitter:title"/>
-<meta content="5 categories de bateries. Minima de contingut reciclat. Objectius de recollida. Un passaport de bateria digital. Reglament (UE) 2023/1542, explicat íntegrament." name="twitter:description"/>
+<meta content="El Reglament de bateries de la UE explicat: Reglament (UE) 2023/1542" name="twitter:title"/>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2023/1542: cinc categories de bateries, contingut reciclat mínim, objectius de recollida, passaport digital de la bateria i diligència deguda a la cadena de subministrament." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/4678065/pexels-photo-4678065.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/ca.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2023-1542_batteries/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -685,30 +686,45 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
-<script src="/analytics.js" defer></script>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
+<script defer="" src="/analytics.js"></script>
 </head>
 <body>
 <!-- =====================================================
      STICKY HEADER
      ===================================================== -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu">
+<a aria-label="Inici de Brubru" href="https://brubru.beresol.eu">
 <img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/>
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intel·ligència política de la UE</div>
+<div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
 </div>
 <select aria-label="Selector d'idioma" class="header__lang" onchange="window.location.href=this.value">
-<option value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html" selected>Català</option>
-</select>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="header__cta" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html" selected>Català</option>
+  </select>
+<a aria-label="Comença la prova gratuïta" class="header__cta" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -716,17 +732,15 @@
      ===================================================== -->
 <section class="hero">
 <div class="hero__tag">
-<a href="../index.html">Canon UE</a> / Economia circular &amp; Materials crus crítics
+<a href="../index.html">Cànon de la UE</a> / Economia circular &amp; Materials crus crítics
   </div>
-<h1 class="hero__title">El Reglament de Bateries de la UE: regles de bressol a tomba per a cada bateria <span>venut a la UE</span></h1>
-<p class="hero__subtitle">
-    El Reglament (UE) 2023/1542 regula tota la vida útil d'una bateria: sostenibilitat del proveïment de matèries primeres, petjada de carboni, contingut reciclat, rendiment, durabilitat i seguretat, etiquetatge, passaport de bateria digital i, finalment, recollida, tractament, reciclatge i recuperació de materials una vegada que la bateria es converteix en un residu.
-  </p>
+<h1 class="hero__title">El Reglament de bateries de la UE: normes des de la mina fins al reciclatge per a cada bateria <span>que es ven a la UE</span></h1>
+<p class="hero__subtitle">El Reglament (UE) 2023/1542 regula tota la vida d'una bateria: l'aprovisionament sostenible de matèries primeres, la petjada de carboni, el contingut reciclat, el rendiment, la durabilitat i la seguretat, l'etiquetatge, el passaport digital i, quan la bateria esdevé residu, la recollida, el tractament, el reciclatge i la recuperació de materials.</p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32023R1542 · OJ L 191, 28.7.2023</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32023R1542 · DO L 191, 28.7.2023</span>
 <span><i class="mdi mdi-calendar"></i> Entrada en vigor 17 d'agost de 2023</span>
 <span><i class="mdi mdi-calendar-check"></i> Aplicacions del 18 de febrer de 2024</span>
-<span><i class="mdi mdi-gavel"></i> Art 114 &amp; Art 192(1) TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 114 &amp; Art 192(1) TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -768,30 +782,30 @@
 <nav aria-label="Page contents" class="toc">
 <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Vista general</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Visió general</a>
 <a class="toc__link" href="#covers"><i class="mdi mdi-view-grid-outline"></i> Què cobreix</a>
-<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Números de capçalera</a>
+<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Xifres clau</a>
 <a class="toc__link" href="#chapter1"><i class="mdi mdi-file-document-outline"></i> Capítol I: disposicions generals</a>
 <a class="toc__link" href="#chapter2"><i class="mdi mdi-flask-outline"></i> Capítol II: sostenibilitat i seguretat</a>
 <a class="toc__link" href="#chapter3"><i class="mdi mdi-tag-text-outline"></i> Capítol III: etiquetatge</a>
 <a class="toc__link" href="#chapter4"><i class="mdi mdi-certificate-outline"></i> Capítol IV: conformitat</a>
-<a class="toc__link" href="#chapter5"><i class="mdi mdi-clipboard-check-outline"></i> Capítol V: òrgans notificats</a>
+<a class="toc__link" href="#chapter5"><i class="mdi mdi-clipboard-check-outline"></i> Capítol V: organismes notificats</a>
 <a class="toc__link" href="#chapter6"><i class="mdi mdi-account-multiple-outline"></i> Capítol VI: operadors econòmics</a>
 <a class="toc__link" href="#chapter7"><i class="mdi mdi-shield-search"></i> Capítol VII: diligència deguda a la bateria</a>
 <a class="toc__link" href="#chapter8"><i class="mdi mdi-database-cog-outline"></i> Capítol VIII: gestió de residus</a>
-<a class="toc__link" href="#chapter9"><i class="mdi mdi-qrcode"></i> Capítol IX: passaport de bateria digital</a>
+<a class="toc__link" href="#chapter9"><i class="mdi mdi-qrcode"></i> Capítol IX: passaport digital de la bateria</a>
 <a class="toc__link" href="#chapter10"><i class="mdi mdi-radar"></i> Capítol X: vigilància del mercat</a>
 <a class="toc__link" href="#chapter11"><i class="mdi mdi-briefcase-check-outline"></i> Capítol XI: contractació &amp; SUBSTÀNCIES</a>
 <a class="toc__link" href="#chapter12"><i class="mdi mdi-file-cog-outline"></i> Capítol XII: poders delegats</a>
 <a class="toc__link" href="#chapter13"><i class="mdi mdi-file-swap-outline"></i> Capítol XIII: esmenes</a>
 <a class="toc__link" href="#chapter14"><i class="mdi mdi-calendar-clock-outline"></i> Capítol XIV: disposicions finals</a>
 <a class="toc__link" href="#comparison"><i class="mdi mdi-scale-balance"></i> vs l'antiga Directiva</a>
-<a class="toc__link" href="#lineage"><i class="mdi mdi-timeline-outline"></i> Línia de temps legislativa</a>
-<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions de clau</a>
+<a class="toc__link" href="#lineage"><i class="mdi mdi-timeline-outline"></i> Cronologia legislativa</a>
+<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions clau</a>
 <a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossari</a>
 <a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
-<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Entrades de cànon relacionades</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
+<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Altres lleis del Cànon</a>
 </div>
 </nav>
 <!-- =====================================================
@@ -800,18 +814,18 @@
 <section class="section" id="overview">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-<h2 class="section__title">Vista general</h2>
+<h2 class="section__title">Visió general</h2>
 </div>
 <p class="section__subtitle">Què és el Reglament de Bateries, per què existeix i com s'estructura</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-battery-charging-high" style="color: var(--color-blue);"></i> El primer bressol del món a aterrar la llei de la bateria</div>
-<p>El Reglament de Bateries de la UE és el primer bressol del món en un marc regulador greu per a una categoria de producte únic: regeix tot el cicle de vida de cada bateria col·locada en el mercat de la UE, des de la sostenibilitat del proveïment de matèries primeres, passant per la petjada de carboni, el contingut reciclat, el rendiment, la durabilitat i la seguretat, fins a l'etiquetatge, un passaport de bateria digital i, finalment, la recollida, el tractament, el reciclatge i la recuperació de material una vegada que la bateria es converteixi en residus.</p>
+<p>El Reglament de Bateries de la UE és el primer bressol del món en un marc regulador greu per a una categoria de producte únic: regeix tot el cicle de vida de cada bateria col·locada en el mercat de la UE, des de la sostenibilitat del proveïment de matèries primeres, passant per la petjada de carboni, el contingut reciclat, el rendiment, la durabilitat i la seguretat, fins a l'etiquetatge, un passaport digital de la bateria i, finalment, la recollida, el tractament, el reciclatge i la recuperació de material una vegada que la bateria es converteixi en residus.</p>
 <p style="margin-top:0.5rem;">Substitueix a la Directiva 2006/66/CE, que els colegisladors van considerar massa prima (principalment objectius de recollida i un grapat de prohibicions de substàncies) per a un mercat transformat per l'electromobilitat i l'emmagatzematge d'energia a escala de xarxa, ja que una Directiva hauria permès 27 implementacions nacionals diferents i fragmentat el mercat interior, en el seu lloc, els colegisladors van triar un Reglament: normes uniformes s'apliquen directament en tots els Estats membres sense transposició.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-leaf-circle-outline" style="color: var(--color-green);"></i> De l'autonomia estratègica a un reglament vinculant</div>
 <p>El Reglament es remunta al Pla d'Acció Estratègic de Bateries 2018 de la Comissió, destinat a construir una cadena de valor de bateria europea, i a la Comunicació del Pacte Verd Europeu de l'11 de desembre de 2019, que es va comprometre amb la legislació per a una cadena de valor de bateria segura, circular i sostenible. La Comissió va presentar la seva proposta, COM(2020) 798 final, el 10 de desembre de 2020, obrint el procediment OEIL 2020/0353(COD).</p>
-<p style="margin-top:0.5rem;">El Parlament Europeu va adoptar la seva posició el 14 de juny de 2023, el Consell va prendre la seva decisió el 28 de juny de 2023, i el Reglament es va signar a Estrasburg el 12 de juliol de 2023, publicat al Diari Oficial el 28 de juliol de 2023 com a OJ L 191, i va entrar en vigor el 17 d'agost de 2023, i va entrar en vigor el 18 de febrer de 2024, amb tres talls escalonats més que es van estendre fins a 2025 i 2027.</p>
+<p style="margin-top:0.5rem;">El Parlament Europeu va adoptar la seva posició el 14 de juny de 2023, el Consell va prendre la seva decisió el 28 de juny de 2023, i el Reglament es va signar a Estrasburg el 12 de juliol de 2023, publicat al Diari Oficial el 28 de juliol de 2023 com a DO L 191, i va entrar en vigor el 17 d'agost de 2023, i va entrar en vigor el 18 de febrer de 2024, amb tres talls escalonats més que es van estendre fins a 2025 i 2027.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-file-document-edit-outline" style="color: var(--color-blue);"></i> El que el Reglament deroga i modifica</h3>
@@ -864,9 +878,9 @@
 <div class="pillar-card">
 <i class="mdi mdi-truck-delivery-outline" style="color: var(--color-blue);"></i>
 <div class="pillar-card__num">Fi de vida</div>
-<div class="pillar-card__name">Recollida, reciclatge i due diligence</div>
+<div class="pillar-card__name">Recollida, reciclatge i diligència deguda</div>
 <div class="pillar-card__chapter">Capítols VII-VIII, Arts 47-76</div>
-<div class="pillar-card__desc">Due diligence de cadena de subministrament per a operadors més grans, a més de responsabilitat ampliada del productor, objectius de recollida i sòls d'eficiència de reciclatge</div>
+<div class="pillar-card__desc">diligència deguda de cadena de subministrament per a operadors més grans, a més de responsabilitat ampliada del productor, objectius de recollida i sòls d'eficiència de reciclatge</div>
 </div>
 </div>
 </section>
@@ -876,17 +890,17 @@
 <section class="section" id="headline-numbers">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-numeric"></i></div>
-<h2 class="section__title">Números de capçalera</h2>
+<h2 class="section__title">Xifres clau</h2>
 </div>
 <p class="section__subtitle">Les xifres clau del Reglament (UE) 2023/1542</p>
 <div class="ratio-grid">
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-blue);">63% → 73%</div>
+<div class="ratio-card__value" style="color: var(--color-blue);">63 % → 73 %</div>
 <div class="ratio-card__label">objectiu de recollida de bateries portàtils, 2027 a 2030</div>
 <div class="ratio-card__ref">Art 59(3)</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-purple);">51% → 61%</div>
+<div class="ratio-card__value" style="color: var(--color-purple);">51 % → 61 %</div>
 <div class="ratio-card__label">Objectiu de recollida de bateries LMT, 2028 a 2031</div>
 <div class="ratio-card__ref">Art 60(3)</div>
 </div>
@@ -897,16 +911,16 @@
 </div>
 <div class="ratio-card">
 <div class="ratio-card__value" style="color: var(--color-amber);">18/2/2027</div>
-<div class="ratio-card__label">passaport de bateria digital i codi QR universal van en directe</div>
+<div class="ratio-card__label">passaport digital de la bateria i codi QR universal van en directe</div>
 <div class="ratio-card__ref">Arts 13(6), 77(1)</div>
 </div>
 <div class="ratio-card">
 <div class="ratio-card__value" style="color: var(--color-blue);">18/8/2025</div>
-<div class="ratio-card__label">Aplicació RAP, due diligence i Capítol VIII; Directiva 2006/66/CE derogada</div>
+<div class="ratio-card__label">Aplicació RAP, diligència deguda i Capítol VIII; Directiva 2006/66/CE derogada</div>
 <div class="ratio-card__ref">Art 96(2)(c)</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-red);">26%</div>
+<div class="ratio-card__value" style="color: var(--color-red);">26 %</div>
 <div class="ratio-card__label">contingut mínim de cobalt reciclat en bateries EV, industrials i SLI, a partir de 2036</div>
 <div class="ratio-card__ref">Art 8(3)</div>
 </div>
@@ -957,7 +971,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-chart-line" style="color: var(--color-purple);"></i> Contingut reciclat (Art 8)</div>
-<p>A partir del 18 d'agost de 2028, les bateries industrials per sobre de 2 kWh, les bateries EV i les bateries SLI que contenen cobalt, plom, liti o níquel en materials actius han de revelar la part recuperada de cada metall, amb les bateries LMT a partir del 18 d'agost de 2033. Des de <strong>18 d'agost de 2031</strong>, s'apliquen accions mínimes vinculants de contingut reciclat: 16% de cobalt, 85% de plom, 6% de liti, 6% de níquel <strong>18 d'agost de 2036</strong>, s'apliquen accions més altes, estès a les bateries LMT també: 26% de cobalt, 85% de plom, 12% de liti, 15% de níquel. Els residus de fabricació de bateries compten cap a l'objectiu; ferralla reutilitzada en el mateix procés no ho fa.</p>
+<p>A partir del 18 d'agost de 2028, les bateries industrials per sobre de 2 kWh, les bateries EV i les bateries SLI que contenen cobalt, plom, liti o níquel en materials actius han de revelar la part recuperada de cada metall, amb les bateries LMT a partir del 18 d'agost de 2033. Des de <strong>18 d'agost de 2031</strong>, s'apliquen accions mínimes vinculants de contingut reciclat: 16 % de cobalt, 85 % de plom, 6 % de liti, 6 % de níquel <strong>18 d'agost de 2036</strong>, s'apliquen accions més altes, estès a les bateries LMT també: 26 % de cobalt, 85 % de plom, 12 % de liti, 15 % de níquel. Els residus de fabricació de bateries compten cap a l'objectiu; ferralla reutilitzada en el mateix procés no ho fa.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-speedometer" style="color: var(--color-green);"></i> Rendiment i durabilitat (Arts 9-10)</div>
@@ -983,7 +997,7 @@
 <p class="section__subtitle">Etiquetes de pictograma, el símbol de col·lecció separada, símbols de metall pesat i el codi QR universal</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-tag-outline" style="color: var(--color-purple);"></i> Etiquetes (Art 13)</div>
-<p>Totes les bateries han de portar una etiqueta amb informació general, dades de capacitat per a les bateries recarregables i durada mitjana mínima per a les bateries portàtils no recarregables. El símbol de recollida separada s'ha aplicat des de <strong>18 d'agost de 2025</strong>, i els símbols metàl·lics pesats s'apliquen quan el cadmi o el plom superen les concentracions de llindar. Des de <strong>18 de febrer de 2027</strong>, cada bateria també ha de portar un codi QR, que per a les bateries LMT, bateries industrials per sobre de 2 kWh i bateries EV enllaça amb el passaport de bateria digital.</p>
+<p>Totes les bateries han de portar una etiqueta amb informació general, dades de capacitat per a les bateries recarregables i durada mitjana mínima per a les bateries portàtils no recarregables. El símbol de recollida separada s'ha aplicat des de <strong>18 d'agost de 2025</strong>, i els símbols metàl·lics pesats s'apliquen quan el cadmi o el plom superen les concentracions de llindar. Des de <strong>18 de febrer de 2027</strong>, cada bateria també ha de portar un codi QR, que per a les bateries LMT, bateries industrials per sobre de 2 kWh i bateries EV enllaça amb el passaport digital de la bateria.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-database-outline" style="color: var(--color-blue);"></i> Dades del sistema de gestió de bateries (Art 14)</div>
@@ -1010,7 +1024,7 @@
 <section class="section" id="chapter5">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-clipboard-check-outline"></i></div>
-<h2 class="section__title">Capítol V: notificació d'òrgans d'avaluació de la conformitat (Arts 21-37)</h2>
+<h2 class="section__title">Capítol V: notificació d'organismes d'avaluació de la conformitat (Arts 21-37)</h2>
 </div>
 <p class="section__subtitle">El capítol més llarg per recompte d'articles, gairebé completament administratiu</p>
 <div class="card">
@@ -1042,9 +1056,9 @@
 <section class="section" id="chapter7">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-amber);"><i class="mdi mdi-shield-search"></i></div>
-<h2 class="section__title">Capítol VII: due diligence de la bateria (Arts 47-53)</h2>
+<h2 class="section__title">Capítol VII: diligència deguda de la bateria (Arts 47-53)</h2>
 </div>
-<p class="section__subtitle">Un règim de due diligence en cadena de subministrament per al cobalt, el grafit natural, el liti i el níquel</p>
+<p class="section__subtitle">Un règim de diligència deguda en cadena de subministrament per al cobalt, el grafit natural, el liti i el níquel</p>
 <div class="info-box--amber info-box">
 <h3><i class="mdi mdi-shield-alert-outline" style="color: var(--color-amber);"></i> Qui és capturat i què han de fer</h3>
 <p>Operadors econòmics que comercialitzen bateries amb facturació <strong>40 milions d'euros o més</strong>, individualment o com a part d'un grup consolidat, ha de <strong>18 d'agost de 2025</strong>, adoptar una política de diligència deguda de la bateria que cobreixi el cobalt, el grafit natural, el liti, el níquel i els seus compostos (Annex X).</p>
@@ -1066,14 +1080,14 @@
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-recycle" style="color: var(--color-green);"></i> Recull els objectius per categoria</h3>
-<p><strong>Bateries portàtils (Art 59(3)):</strong> 45% el 31 de desembre de 2023, 63% el 31 de desembre de 2027, 73% el 31 de desembre de 2030.</p>
-<p style="margin-top:0.5rem;"><strong>Bateries LMT (Art 60(3)):</strong> 51% el 31 de desembre del 2028, 61% el 31 de desembre del 2031.</p>
+<p><strong>Bateries portàtils (Art 59(3)):</strong> 45 % el 31 de desembre de 2023, 63 % el 31 de desembre de 2027, 73 % el 31 de desembre de 2030.</p>
+<p style="margin-top:0.5rem;"><strong>Bateries LMT (Art 60(3)):</strong> 51 % el 31 de desembre del 2028, 61 % el 31 de desembre del 2031.</p>
 <p style="margin-top:0.5rem;">Les piles de residus recollides no poden abocar-se o incinerar-se per a la recuperació d'energia; han d'anar a una instal·lació permesa per a la preparació per a la reutilització, la preparació per a la reutilització o el reciclatge.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-percent-outline" style="color: var(--color-amber);"></i> Eficiència del reciclatge i recuperació material (Annex XII)</div>
-<p>Objectius d'eficiència del reciclatge: mitjançant <strong>31 de desembre de 2025</strong>, 75% de plom-àcid, 65% a base de liti, 80% de níquel-cadmi, 50% altres bateries; per <strong>31 de desembre de 2030</strong>, 80% de plom àcid, 70% basat en liti.</p>
-<p style="margin-top:0.5rem;">Objectius de recuperació de material: per <strong>31 de desembre de 2027</strong>, 90% cobalt, coure, plom i níquel, i 50% liti; per <strong>31 de desembre de 2031</strong>, 95% cobalt, coure, plom i níquel, i 80% liti.</p>
+<p>Objectius d'eficiència del reciclatge: mitjançant <strong>31 de desembre de 2025</strong>, 75 % de plom-àcid, 65 % a base de liti, 80 % de níquel-cadmi, 50 % altres bateries; per <strong>31 de desembre de 2030</strong>, 80 % de plom àcid, 70 % basat en liti.</p>
+<p style="margin-top:0.5rem;">Objectius de recuperació de material: per <strong>31 de desembre de 2027</strong>, 90 % cobalt, coure, plom i níquel, i 50 % liti; per <strong>31 de desembre de 2031</strong>, 95 % cobalt, coure, plom i níquel, i 80 % liti.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-truck-delivery-outline" style="color: var(--color-blue);"></i> Recuperació de distribuïdors, enviaments i informes</div>
@@ -1086,12 +1100,12 @@
 <section class="section" id="chapter9">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-purple);"><i class="mdi mdi-qrcode"></i></div>
-<h2 class="section__title">Capítol IX: passaport de bateria digital (Arts 77-78)</h2>
+<h2 class="section__title">Capítol IX: passaport digital de la bateria (Arts 77-78)</h2>
 </div>
 <p class="section__subtitle">Un registre electrònic escalonat i enllaçat QR per a cada bateria LMT, industrial i EV</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-passport" style="color: var(--color-purple);"></i> Contingut del passaport i nivells d'accés</div>
-<p>Des de <strong>18 de febrer de 2027</strong>Les bateries LMT, les bateries industrials per sobre de 2 kWh i les bateries EV han de portar un passaport de bateria digital, un registre electrònic que cobreixi el model de bateria i la unitat individual, incloent la petjada de carboni, la composició del material, l'origen de la cadena de subministrament, la reparació, la reutilització i el desmantellament de la informació i, per a l'emmagatzematge estacionari, les bateries LMT i EV amb un sistema de gestió de bateries, dades d'estat de salut en temps real.</p>
+<p>Des de <strong>18 de febrer de 2027</strong>Les bateries LMT, les bateries industrials per sobre de 2 kWh i les bateries EV han de portar un passaport digital de la bateria, un registre electrònic que cobreixi el model de bateria i la unitat individual, incloent la petjada de carboni, la composició del material, l'origen de la cadena de subministrament, la reparació, la reutilització i el desmantellament de la informació i, per a l'emmagatzematge estacionari, les bateries LMT i EV amb un sistema de gestió de bateries, dades d'estat de salut en temps real.</p>
 <p style="margin-top:0.5rem;">L'accés és escalonat: algunes informacions són públiques, algunes restringides a organismes notificats, autoritats de vigilància del mercat i la Comissió, i algunes restringides a parts amb interès legítim, reparadors, remanufacturadors, recicladors i compradors El passaport ha de ser interoperable, utilitzar l'emmagatzematge descentralitzat i complir amb els requisits bàsics de ciberseguretat.</p>
 </div>
 </section>
@@ -1180,10 +1194,10 @@
 </div>
 <p class="section__subtitle">Reglament (UE) 2023/1542 versus Directiva 2006/66/CE, que deroga</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
-<th>Característica</th>
+<th>Funció</th>
 <th class="col-ppwr">Reglament (UE) 2023/1542</th>
 <th class="col-old">Directiva 2006/66/CE</th>
 </tr>
@@ -1220,7 +1234,7 @@
 <td class="col-old">L'execució varia segons la transposició dels Estats membres, sense un mòdul harmonitzat d'avaluació de la conformitat</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Un llibre de regles en lloc de 27, per a un mercat, l'antiga Directiva mai es va anticipar</h3>
@@ -1233,7 +1247,7 @@
 <section class="section" id="lineage">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-timeline-outline"></i></div>
-<h2 class="section__title">Línia temporal legislativa i família jurídica</h2>
+<h2 class="section__title">Cronologia legislativa i família jurídica</h2>
 </div>
 <p class="section__subtitle">De la Directiva de bateria de 2006 al mínim de contingut reciclat de 2036</p>
 <div class="timeline">
@@ -1267,7 +1281,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">28 juliol 2023</div>
-<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1542" rel="noopener" target="_blank"><strong>Publicat com OJ L 191, p. 1</strong></a>, Reglament (UE) 2023/1542.</div>
+<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1542" rel="noopener" target="_blank"><strong>Publicat com DO L 191, p. 1</strong></a>, Reglament (UE) 2023/1542.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">17 d'agost de 2023</div>
@@ -1287,7 +1301,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">31 de desembre de 2027 / 2031</div>
-<div class="timeline__text"><strong>Terminis de recuperació de material</strong> Segons l'Annex XII: 90% i 95% per a cobalt, coure, plom i níquel; 50% i 80% per a liti.</div>
+<div class="timeline__text"><strong>Terminis de recuperació de material</strong> Segons l'Annex XII: 90 % i 95 % per a cobalt, coure, plom i níquel; 50 % i 80 % per a liti.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">18 d'agost de 2031 / 2036</div>
@@ -1296,7 +1310,7 @@
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-sitemap-outline" style="color: var(--color-blue);"></i> Família jurídica</h3>
-<p>El Reglament se situa al costat de <strong>Llei de materials crus crítics</strong> (Reglament (UE) 2024/1252), ambdós responent a la mateixa dependència estratègica-autonomia, el cobalt, el liti, el níquel i el grafit natural, amb la capacitat d'extracció i processament del CRMA i amb aquest Reglament que aborda el contingut reciclat i la recuperació al final de la seva vida útil dels mateixos materials. També complementa el <strong>Reglament d'Ecodisseny per a Productes Sostenibles</strong> i el <strong>Marc de vehicles de final de vida</strong> (Directiva 2000/53/EC), que regula l'eliminació de bateries SLI i EV dels vehicles desballestats.</p>
+<p>El Reglament se situa al costat de <strong>Llei de materials crus crítics</strong> (Reglament (UE) 2024/1252), ambdós responent a la mateixa dependència estratègica-autonomia, el cobalt, el liti, el níquel i el grafit natural, amb la capacitat d'extracció i processament del CRMA i amb aquest Reglament que aborda el contingut reciclat i la recuperació al final de la seva vida útil dels mateixos materials. També complementa el <strong>Reglament d'Ecodisseny per a Productes Sostenibles</strong> i el <strong>Marc de vehicles de final de vida</strong> (Directiva 2000/53/CE), que regula l'eliminació de bateries SLI i EV dels vehicles desballestats.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1309,7 +1323,7 @@
 </div>
 <p class="section__subtitle">L'article 3 defineix cada categoria de bateria i els conceptes de càrrega que impulsen la resta del Reglament:</p>
 <aside class="definition-box">
-<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions val la pena memoritzar</h3>
+<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions que val la pena recordar</h3>
 <dl>
 <dt>Bateria portàtil</dt>
 <dd>Una bateria segellada de 5 kg o menys, no dissenyada per a ús industrial, i no una bateria EV, LMT o SLI. Inclou formats d'ús general estandarditzats com AA, AAA, D, C, cel·la de botó i 9V.</dd>
@@ -1346,7 +1360,7 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Bateria LMT</div>
-<div class="glossary-card__def">Bateria lleugera de transport: segellada, 25 kg o menys, e-bikes, e-scooters i vehicles de categoria L.Una nova categoria amb objectius de recollida propis, el 51% el 2028 pujant al 61% el 2031 (Art 60(3)).</div>
+<div class="glossary-card__def">Bateria lleugera de transport: segellada, 25 kg o menys, e-bikes, e-scooters i vehicles de categoria L.Una nova categoria amb objectius de recollida propis, el 51 % el 2028 pujant al 61 % el 2031 (Art 60(3)).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Bateria SLI</div>
@@ -1354,7 +1368,7 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Bateria portàtil</div>
-<div class="glossary-card__def">Bateria segellada de 5 kg o menys que no sigui industrial, LMT, SLI o EV, amb un objectiu de recollida del 63% el 2027 que puja al 73% el 2030 (Art 59(3)).</div>
+<div class="glossary-card__def">Bateria segellada de 5 kg o menys que no sigui industrial, LMT, SLI o EV, amb un objectiu de recollida del 63 % el 2027 que puja al 73 % el 2030 (Art 59(3)).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Diligència de venciment de bateria</div>
@@ -1362,11 +1376,11 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Eficiència del reciclatge</div>
-<div class="glossary-card__def">La proporció de la massa d'una bateria de residus recuperada a través del reciclatge, dirigida al 75% de plom-àcid, al 65% de liti, al 80% de níquel-cadmi i al 50% d'altres bateries per a finals de 2025, augmentant per a 2030 (Annex XII Part B).</div>
+<div class="glossary-card__def">La proporció de la massa d'una bateria de residus recuperada a través del reciclatge, dirigida al 75 % de plom-àcid, al 65 % de liti, al 80 % de níquel-cadmi i al 50 % d'altres bateries per a finals de 2025, augmentant per a 2030 (Annex XII Part B).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Recuperació de material</div>
-<div class="glossary-card__def">La proporció d'un metall específic, cobalt, coure, plom, níquel o liti, recuperat de les bateries de residus durant el reciclatge, dirigit al 90 al 95% per als quatre primers metalls i al 50 al 80% per al liti el 2027 i 2031 (Annex XII Part C).</div>
+<div class="glossary-card__def">La proporció d'un metall específic, cobalt, coure, plom, níquel o liti, recuperat de les bateries de residus durant el reciclatge, dirigit al 90 al 95 % per als quatre primers metalls i al 50 al 80 % per al liti el 2027 i 2031 (Annex XII Part C).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Remanufactura</div>
@@ -1396,10 +1410,10 @@
 </div>
 <p class="section__subtitle">Fonts primàries del Reglament (UE) 2023/1542</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: base act</div>
+<div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: acte de base</div>
 <p>Text complet del Reglament (UE) 2023/1542, de 12 de juliol de 2023 (14 capítols, 96 articles, 14 annexos):</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1542" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1542</a></p>
-<p style="margin-top:0.5rem;">Número CELEX: <strong>32023R1542</strong> | Referència OJ: OJ L 191, 28.7.2023, p. 1</p>
+<p style="margin-top:0.5rem;">Número CELEX: <strong>32023R1542</strong> | Referència OJ: DO L 191, 28.7.2023, p. 1</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-identifier" style="color: var(--color-purple);"></i> ELI (Identificador Europeu de Legislació)</div>
@@ -1407,7 +1421,7 @@
 <p><a href="https://eur-lex.europa.eu/eli/reg/2023/1542/oj/eng" rel="noopener" target="_blank">https://eur-lex.europa.eu/eli/reg/2023/1542/oj/eng</a></p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-cabinet" style="color: var(--color-amber);"></i> Fitxer de procediment OEIL</div>
+<div class="card__title"><i class="mdi mdi-file-cabinet" style="color: var(--color-amber);"></i> Fitxa del procediment a l'OEIL</div>
 <p>La història legislativa completa, de la proposta de la Comissió a la signatura, procediment OEIL 2020/0353(COD):</p>
 <p><a href="https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2020/0353(COD)" rel="noopener" target="_blank">https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2020/0353(COD)</a></p>
 </div>
@@ -1435,39 +1449,39 @@
 <div class="features-grid">
 <div class="feature-card">
 <i class="mdi mdi-chat-outline"></i>
-<div class="feature-card__title">Brubru Xat</div>
+<div class="feature-card__title">Xat de Brubru</div>
 <div class="feature-card__desc">Pregunteu alguna cosa sobre el Reglament de Bateries: mínims de contingut reciclat, objectius de recollida, llindars de diligència deguda, o quina norma de passaport s'aplica al vostre producte. Respostes basades en fonts oficials.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre un xat</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre el xat</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-clipboard-check-outline"></i>
-<div class="feature-card__title">Compliment de la llei de la UE</div>
+<div class="feature-card__title">EU Law Comply</div>
 <div class="feature-card__desc">Executeu una anàlisi de buits de compliment de la normativa de bateries: exposició de diligència deguda, registre RAP, preparació de declaració de petjada de carboni i obligacions per data escalonada.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre el compliment de la llei de la UE</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre EU Law Comply</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-database-search-outline"></i>
-<div class="feature-card__title">Brubru Bases de dades</div>
+<div class="feature-card__title">Bases de dades de Brubru</div>
 <div class="feature-card__desc">Cercar la targeta CELEX i la targeta de busseig profund per al Reglament de Bateries en un sol cop, juntament amb la Llei de Materials Raws Crítics, la Directiva Marc de Residus i la legislació d'economia circular veïna.</div>
 <a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre les bases de dades</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-file-edit-outline"></i>
-<div class="feature-card__title">Amendator &amp; Anàlisi de posició</div>
+<div class="feature-card__title">Amendator i anàlisi de posicions</div>
 <div class="feature-card__desc">Carregar el Reglament (UE) 2023/1542 a l'Amendator per redactar un llenguatge de modificació contra el text oficial d'EUR-Lex, o fer un seguiment de les posicions de les parts interessades sobre els actes delegats i d'execució que encara estan per venir.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'assistent</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'Amendator</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-radar"></i>
-<div class="feature-card__title">Escaneig regulat</div>
+<div class="feature-card__title">Escaneig normatiu</div>
 <div class="feature-card__desc">Escaneja BrubruEl corpus legal de cada llei adoptada rellevant per a un fabricant de bateries, importador o distribuïdor, i veure com aquest Reglament s'ajusta al CRMA, REACH i el Reglament d'Ecodisseny.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Executa un escaneig</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Fes un escaneig</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-magnify"></i>
-<div class="feature-card__title">Cerca al mapa de llocs</div>
-<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al Reglament de Bateries, la responsabilitat ampliada del productor o el passaport de bateria digital a tota la plataforma en una única cerca.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Canon</a>
+<div class="feature-card__title">Cerca al mapa del web</div>
+<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al Reglament de Bateries, la responsabilitat ampliada del productor o el passaport digital de la bateria a tota la plataforma en una única cerca.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Cànon</a>
 </div>
 </div>
 </section>
@@ -1476,9 +1490,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/36594160/pexels-photo-36594160.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Aconsegueix el ple Brubru plataforma</h2>
-<p class="cta-strip__sub">Prova gratuïta de 14 dies. No cal targeta.</p>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+<h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+<p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
+<a aria-label="Comença la prova gratuïta" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </div>
 <div class="container">
 <!-- =====================================================
@@ -1487,7 +1501,7 @@
 <section class="section" id="related">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-book-open-outline"></i></div>
-<h2 class="section__title">Entrades de cànon relacionades</h2>
+<h2 class="section__title">Altres lleis del Cànon</h2>
 </div>
 <p class="section__subtitle">El lloc del Reglament de les bateries BrubruLa creixent família d'economia circular de la UE</p>
 <div class="card">
@@ -1495,9 +1509,9 @@
 <p>Aquesta és la primera entrada a Brubru's <strong>eu_circular_economy_and_critical_raw_materials</strong> família canònica. Com Brubru Analitza la normativa de producte germànic i economia circular, la Llei de Materials Raws Crítics, la Directiva Marc de Residus i el marc de Vehicles al final de la vida, apareixeran aquí automàticament.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-book-open-outline" style="color: var(--color-blue);"></i> Biblioteca Canon de la UE</div>
-<p>El Canon de la UE és BrubruCada entrada analitza les disposicions operatives, el context jurídic i la importància pràctica d'una llei fonamental de la UE, amb tots els fets que es remunten al text oficial de la font EUR-Lex.</p>
-<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Navega per totes les entrades Canon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, PPWR, i un creixent conjunt d'instruments farmacèutics, de defensa comercial, financers i mediambientals.</p>
+<div class="card__title"><i class="mdi mdi-book-open-outline" style="color: var(--color-blue);"></i> Biblioteca del Cànon de la UE</div>
+<p>El Cànon de la UE és BrubruCada entrada analitza les disposicions operatives, el context jurídic i la importància pràctica d'una llei fonamental de la UE, amb tots els fets que es remunten al text oficial de la font EUR-Lex.</p>
+<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Consulta totes les lleis del Cànon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, PPWR, i un creixent conjunt d'instruments farmacèutics, de defensa comercial, financers i mediambientals.</p>
 </div>
 </section>
 </div><!-- /container -->
@@ -1511,21 +1525,21 @@
 <img alt="Brubru" class="footer__logo-brubru" src="../../assets/brubru_mainlogo.png"/>
 </div>
 <div class="footer__text">
-<p>Brubru és l'assistent d'intel·ligència política de la UE impulsat per la IA <a href="https://beresol.eu">Beresol BV</a>.</p>
-<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la teva prova gratuïta de 14 dies</a>, no cal targeta.</p>
+<p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a>, sense targeta.</p>
 <p style="margin-top:0.4rem;">
 <a href="https://brubru.beresol.eu/main">Xat</a>  | 
           <a href="https://brubru.beresol.eu/amendator">Amendator</a>  | 
-          <a href="https://brubru.beresol.eu/my-eu-bubble">La meva bombolla de la UE</a>  | 
-          <a href="https://brubru.beresol.eu/eulawcomply">Compliment de la llei de la UE</a>
+          <a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a>  | 
+          <a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a>
 </p>
 </div>
 </div>
 <div class="footer__col">
 <div class="footer__text">
-<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca Canon de la UE</p>
+<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
 <ul class="footer__nav">
-<li><a href="../index.html">Totes les entrades canon</a></li>
+<li><a href="../index.html">Totes les lleis del Cànon</a></li>
 <li><a href="../2016-679_gdpr/index.html">RGPD - Reglament (UE) 2016/679</a></li>
 <li><a href="../2025-327_ehds/index.html">EHDS - Reglament (UE) 2025/327</a></li>
 <li><a href="../2025-40_ppwr/index.html">PPWR - Reglament (UE) 2025/40</a></li>
@@ -1541,16 +1555,16 @@
 <div class="footer__col" style="text-align:right;">
 <img alt="Beresol" class="footer__logo-beresol" src="../../assets/beresol-logo.png" style="display:block; margin-left:auto; margin-bottom:0.75rem;"/>
 <div class="footer__text">
-<p style="font-weight:700;">Construït per Beresol BV</p>
+<p style="font-weight:700;">Creat per Beresol BV</p>
 <p>Apeldoorn, Països Baixos</p>
-<p><a href="mailto:hello@beresol.eu">hola@beresol.eu</a></p>
+<p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
 <p style="margin-top:0.5rem; font-size:0.78rem;">Es tracta d'una anàlisi independent i no d'un document oficial de la UE, i tots els fets es remunten al Reglament (UE) 2023/1542 i a les fonts oficials EUR-Lex.</p>
 </div>
 </div>
 </div>
 <div class="footer__bottom">
-<p>© 2026 Beresol · Brubru. Tots els drets reservats. Textos jur&iacute;dics de la UE &copy; Uni&oacute; Europea, EUR-Lex, reutilitzats segons la Decisi&oacute; 2011/833/UE.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
-<p style="margin-top:0.35rem;">Fotografia d'heroi de Reinhard Bruckner Pexels. Fotografia de fons CTA de Heru Dharma Pexels.</p>
+<p>© 2026 Beresol · Brubru. Tots els drets reservats. Textos jurídics de la UE © Unió Europea, EUR-Lex, reutilitzats segons la Decisió 2011/833/UE.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
+<p style="margin-top:0.35rem;">foto de portada de Reinhard Bruckner Pexels. Fotografia de fons CTA de Heru Dharma Pexels.</p>
 </div>
 </footer>
 <!-- Back to top button -->

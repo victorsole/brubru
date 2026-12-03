@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Directiva 2009/138/CE: Solvència II explicada | Brubru EU Canon</title>
-  <meta name="description" content="Guia completa de Solvència II (Directiva 2009/138/CE): el marc prudencial supervisori de la UE per a assegurances i reassegurances. Tres Pilars, 312 articles, VaR SCR del 99,5%, interval MCR, ORSA, SFCR, supervisió de grup i cronologia de transposició d'Òmnibus II.">
-  <meta property="og:title" content="Solvència II (Directiva 2009/138/CE) | Brubru EU Canon">
+  <title>Solvència II explicada: Directiva 2009/138/CE | Brubru</title>
+  <meta name="description" content="Guia completa de Solvència II (Directiva 2009/138/CE), el marc prudencial de la UE per a les assegurances i les reassegurances: els tres pilars, el capital de solvència al 99,5 %, el capital mínim, l'ORSA, l'informe SFCR i la supervisió de grups.">
+  <meta property="og:title" content="Solvència II explicada: Directiva 2009/138/CE">
   <meta property="og:locale" content="ca_ES">
-  <meta property="og:description" content="El marc prudencial basat en riscos per a asseguradores de la UE: Pilar 1 SCR al 99,5% VaR, MCR al 85% VaR, tiers de fons propis, ORSA, SFCR i supervisió de grup a través de col·legis de supervisors.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
+  <meta property="og:description" content="Guia completa de Solvència II (Directiva 2009/138/CE), el marc prudencial de la UE per a les assegurances i les reassegurances: els tres pilars, el capital de solvència al 99,5 %, el capital mínim, l'ORSA, l'informe SFCR i la supervisió de grups.">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2009-138_solvency2/ca.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Solvència II (Dir 2009/138): Tres Pilars, VaR SCR del 99,5%, ORSA, SFCR | Brubru EU Canon">
-  <meta name="twitter:description" content="312 articles, 14 directives refoses, VaR SCR del 99,5%, interval MCR 25-45% de SCR, tiers de fons propis, ORSA, SFCR, supervisió de grup. El marc prudencial d'assegurances basat en riscos de la UE.">
+  <meta name="twitter:title" content="Solvència II explicada: Directiva 2009/138/CE">
+  <meta name="twitter:description" content="Guia completa de Solvència II (Directiva 2009/138/CE), el marc prudencial de la UE per a les assegurances i les reassegurances: els tres pilars, el capital de solvència al 99,5 %, el capital mínim, l'ORSA, l'informe SFCR i la supervisió de grups.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/ca.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2009-138_solvency2/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -515,27 +515,42 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Inici de Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Informació sobre política de la UE</div>
+    <div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
-    <option value="index.html">Anglès</option>
-    <option value="fr.html">Francés</option>
-    <option value="es.html">Espanyol</option>
-    <option value="it.html">Italià</option>
-    <option value="nl.html">Neerlandès</option>
+    <option value="index.html">English</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
+    <option value="it.html">Italiano</option>
+    <option value="nl.html">Nederlands</option>
     <option value="ca.html" selected>Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratuïtament</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta">Prova Brubru gratis</a>
 </header>
 
 <div class="container">
@@ -543,12 +558,10 @@
 <!-- Hero -->
 <section class="hero">
   <div class="hero__tag">
-    <a href="../index.html">EU Canon</a> / Assegurança i Finances de la UE
+    <a href="../index.html">Cànon de la UE</a> / Assegurança i Finances de la UE
   </div>
-  <h1 class="hero__title"><span>Solvència II</span>: el marc prudencial de la UE per a assegurances</h1>
-  <p class="hero__subtitle">
-    La Directiva 2009/138/CE és el manual prudencial basat en riscos per a assegurances i reassegurances de la UE. Una refosa de 14 directives anteriors, va introduir una arquitectura de tres pilars: requisits de capital quantitatius ancorats a un Valor-en-Risc del 99,5%, un pilar de govern i supervisió que inclou l'ORSA, i un pilar de transparència basat en l'SFCR i els informes de supervisió.
-  </p>
+  <h1 class="hero__title"><span>Solvència II</span>: el marc prudencial de la UE per a les assegurances</h1>
+  <p class="hero__subtitle">La Directiva 2009/138/CE és el marc prudencial, basat en el risc, de les asseguradores i les reasseguradores de la UE. Refon 14 directives anteriors i introdueix una estructura de tres pilars: requisits quantitatius de capital ancorats en un valor en risc del 99,5 %, un pilar de governança i supervisió que inclou l'ORSA, i un pilar de transparència basat en l'informe SFCR i la informació al supervisor.</p>
   <div class="hero__meta">
     <span><i class="mdi mdi-calendar"></i> Adoptada 25 de novembre de 2009</span>
     <span><i class="mdi mdi-book-open-outline"></i> DO L 335, 17.12.2009</span>
@@ -566,7 +579,7 @@
     loading="lazy"
   >
   <figcaption>
-    Fotografia: <a href="https://www.pexels.com/@karolina-grabowska" target="_blank" rel="noopener">Karolina Grabowska</a>
+    Foto: <a href="https://www.pexels.com/@karolina-grabowska" target="_blank" rel="noopener">Karolina Grabowska</a>
     via <a href="https://www.pexels.com/photo/6801648/" target="_blank" rel="noopener">Pexels</a>
     | Solvència II va reemplaçar 14 directives més antigues amb un manual prudencial únic basat en riscos
   </figcaption>
@@ -580,9 +593,9 @@
     <div class="figure-card__context">Títol I normes generals; Títol II disposicions específiques; Títol III supervisió de grup; Títol IV reorganització i liquidació; Títol V altres disposicions; Títol VI transitòries i finals. Plus 7 Annexes que cobreixen classes d'assegurança, estructura de fórmula estàndard i directives derogades.</div>
   </div>
   <div class="figure-card fc-green">
-    <div class="figure-card__number">99,5%</div>
+    <div class="figure-card__number">99,5 %</div>
     <div class="figure-card__label">Confiança VaR: SCR</div>
-    <div class="figure-card__context">Art 101(3): el Requisit de Capital de Solvència està calibrat al Valor-en-Risc dels fons propis bàsics amb un nivell de confiança del 99,5% sobre un any. De manera equivalent, la ruïna hauria de produir-se no més d'una vegada cada 200 anys (Considerant 64).</div>
+    <div class="figure-card__context">Art 101(3): el Requisit de Capital de Solvència està calibrat al Valor-en-Risc dels fons propis bàsics amb un nivell de confiança del 99,5 % sobre un any. De manera equivalent, la ruïna hauria de produir-se no més d'una vegada cada 200 anys (Considerant 64).</div>
   </div>
   <div class="figure-card fc-purple">
     <div class="figure-card__number">14</div>
@@ -613,13 +626,13 @@
     <a href="#title-walkthrough" class="toc__link"><i class="mdi mdi-layers-outline"></i> Recorregut títol per títol</a>
     <a href="#group" class="toc__link"><i class="mdi mdi-sitemap-outline"></i> Supervisió de grup</a>
     <a href="#definitions" class="toc__link"><i class="mdi mdi-book-alphabet"></i> Definicions clau</a>
-    <a href="#atagglance" class="toc__link"><i class="mdi mdi-compare"></i> Taula de cop d'ull</a>
+    <a href="#atagglance" class="toc__link"><i class="mdi mdi-compare"></i> Taula resum</a>
     <a href="#timeline-section" class="toc__link"><i class="mdi mdi-timeline-outline"></i> Cronologia legislativa</a>
     <a href="#transposition" class="toc__link"><i class="mdi mdi-map-outline"></i> Transposició</a>
     <a href="#glossary" class="toc__link"><i class="mdi mdi-alphabetical"></i> Glossari</a>
     <a href="#sources" class="toc__link"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-    <a href="#related" class="toc__link"><i class="mdi mdi-link"></i> Entrades de canon relacionades</a>
-    <a href="#brubru" class="toc__link"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
+    <a href="#related" class="toc__link"><i class="mdi mdi-link"></i> Altres lleis del Cànon</a>
+    <a href="#brubru" class="toc__link"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
   </div>
 </nav>
 
@@ -636,7 +649,7 @@
   <div class="card">
     <div class="card__title"><i class="mdi mdi-history" style="color: var(--color-blue);"></i> De Solvència I a Solvència II</div>
     <p>Solvència II va reemplaçar un mosaic de régims supervisors nacionals d'assegurança i directives de la UE d'harmonització mínima que dataven de 1973. El sistema més antic, anomenat informalment Solvència I, es basava en càrrecs de capital fixos sense relació directa amb el perfil de risc real d'una empresa. Els ingressos de primes i les reserves de sinistres s'utilitzaven com a substituts simples del capital requerit. A mitjan dels anys 2000, aquest sistema era àmpliament reconegut com inadequat per capturar els riscos dels grups moderns d'assegurança que es dediquen a la gestió actiu-passiu complexa, ús de derivats i reassegurança transfronterera.</p>
-    <p>El projecte de Solvència II, llançat sota el procés de Lamfalussy, es va basar en el marc Basel II/III utilitzat en banca i en els treballs de l'Associació Internacional de Supervisors d'Assegurances. La seva innovació central és una valoració econòmica, mark-to-market, de tot el balanç -- actius i passius -- i un Requisit de Capital de Solvència calibrat segons el risc. La directiva va ser adoptada el 25 de novembre de 2009 i publicada en DO L 335 el 17 de desembre de 2009.</p>
+    <p>El projecte de Solvència II, llançat sota el procés de Lamfalussy, es va basar en el marc Basilea II/III utilitzat en banca i en els treballs de l'Associació Internacional de Supervisors d'Assegurances. La seva innovació central és una valoració econòmica, mark-to-market, de tot el balanç: actius i passius: i un Requisit de Capital de Solvència calibrat segons el risc. La directiva va ser adoptada el 25 de novembre de 2009 i publicada en DO L 335 el 17 de desembre de 2009.</p>
   </div>
 
   <div class="card">
@@ -649,7 +662,7 @@
     <div class="card__title"><i class="mdi mdi-view-dashboard-outline" style="color: var(--color-purple);"></i> L'arquitectura de tres pilars</div>
     <p>Solvència II està estructurada al voltant de tres pilars interdependents que junts formen un sistema supervisori integral:</p>
     <ul>
-      <li><strong>Pilar 1</strong> cobreix requisits financers quantitatius: valoració consistent amb el mercat de les disposicions tècniques, un règim de fons propis de tiers, el Requisit de Capital de Solvència (SCR) calibrat al Valor-en-Risc del 99,5% sobre un any, el Requisit Mínim de Capital (MCR) com a pis absolut d'intervenció, i el principi d'inversió prudent.</li>
+      <li><strong>Pilar 1</strong> cobreix requisits financers quantitatius: valoració consistent amb el mercat de les disposicions tècniques, un règim de fons propis de tiers, el Requisit de Capital de Solvència (SCR) calibrat al Valor-en-Risc del 99,5 % sobre un any, el Requisit Mínim de Capital (MCR) com a pis absolut d'intervenció, i el principi d'inversió prudent.</li>
       <li><strong>Pilar 2</strong> cobreix requisits qualitatiu de govern i supervisió: el sistema obligatori de govern incloent quatre funcions clau, l'Avaluació de Riscos Pròpia i Solvència (ORSA), requisits adequats i apropiat pels responsables de funcions clau, el procés de revisió supervisora i la capacitat de sobre-capital.</li>
       <li><strong>Pilar 3</strong> cobreix la transparència pública i supervisora: l'Informe Anual de Solvència i Situació Financera (SFCR) i l'Informe Supervisori Regular (RSR) que cobreixen govern, valoració, riscos, gestió de riscos i estructura de capital.</li>
     </ul>
@@ -768,7 +781,7 @@
 
   <div class="info-box">
     <h3><i class="mdi mdi-information-outline" style="color: var(--color-blue);"></i> El balanç econòmic (Article 75)</h3>
-    <p>Tot el marc quantitatiu de Solvència II es basa en un balanç econòmic consistent amb el mercat. Els actius es mesuren per la quantitat per la qual podrien ser intercanviats entre les parts coneixedores disposades en una transacció a distància -- essencialment valor just. Els passius es mesuren per la quantitat per la qual podrien ser transferits o liquidats entre les parts coneixedores disposades, sense ajust per la pròpia posició creditícia. Els fons propis són el residual dels actius consistent amb el mercat sobre els passius consistent amb el mercat, i l'SCR protegeix aquest residual contra pèrdues inesperades sobre un horitzó d'un any.</p>
+    <p>Tot el marc quantitatiu de Solvència II es basa en un balanç econòmic consistent amb el mercat. Els actius es mesuren per la quantitat per la qual podrien ser intercanviats entre les parts coneixedores disposades en una transacció a distància: essencialment valor just. Els passius es mesuren per la quantitat per la qual podrien ser transferits o liquidats entre les parts coneixedores disposades, sense ajust per la pròpia posició creditícia. Els fons propis són el residual dels actius consistent amb el mercat sobre els passius consistent amb el mercat, i l'SCR protegeix aquest residual contra pèrdues inesperades sobre un horitzó d'un any.</p>
   </div>
 </section>
 
@@ -796,7 +809,7 @@
     </div>
     <div class="card">
       <div class="card__title"><i class="mdi mdi-numeric-2-circle-outline" style="color: var(--color-purple);"></i> Marge de risc (Art 77(3) i (5))</div>
-      <p>L'enfocament del Cost del Capital (CoC): el cost de proporcionar fons propis elegibles igual al SCR necessari per suportar les obligacions d'assegurança i reassegurança durant la seva vida. La taxa de CoC ha de reflectir la taxa addicional per sobre la taxa sense risc que una empresa hauria d'incórrer mantenint fons propis elegibles, i és idèntica per a totes les empreses (establerta al 6% en la Directiva delegada de la Comissió 2015/35, article 39).</p>
+      <p>L'enfocament del Cost del Capital (CoC): el cost de proporcionar fons propis elegibles igual al SCR necessari per suportar les obligacions d'assegurança i reassegurança durant la seva vida. La taxa de CoC ha de reflectir la taxa addicional per sobre la taxa sense risc que una empresa hauria d'incórrer mantenint fons propis elegibles, i és idèntica per a totes les empreses (establerta al 6 % en la Directiva delegada de la Comissió 2015/35, article 39).</p>
     </div>
   </div>
 
@@ -820,10 +833,10 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-layers-triple-outline" style="color: var(--color-amber);"></i> Estructura dels fons propis (Arts 87-91)</div>
-    <p><strong>Fons propis bàsics</strong> (article 88): (1) excés d'actius sobre passius ambdós valorats segons l'article 75; i (2) passius subordinats. <strong>Fons propis auxiliars</strong> són elements exigibles per absorbir pèrdues que no són fons propis bàsics -- incloent capital social no pagat, cartes de crèdit i garanties (article 89). Aquests requereixen aprovació supervisora prèvia (article 90). <strong>Fons excedentaris</strong> -- beneficis acumulats no posats a disposició per a distribució -- es consideren Tier 1 quan compleixin els criteris de permanència (articles 91 i 96).</p>
+    <p><strong>Fons propis bàsics</strong> (article 88): (1) excés d'actius sobre passius ambdós valorats segons l'article 75; i (2) passius subordinats. <strong>Fons propis auxiliars</strong> són elements exigibles per absorbir pèrdues que no són fons propis bàsics: incloent capital social no pagat, cartes de crèdit i garanties (article 89). Aquests requereixen aprovació supervisora prèvia (article 90). <strong>Fons excedentaris</strong> -- beneficis acumulats no posats a disposició per a distribució: es consideren Tier 1 quan compleixin els criteris de permanència (articles 91 i 96).</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Tier</th>
@@ -852,7 +865,7 @@
         <td class="rate-red">No elegant per a cobertura MCR</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -865,11 +878,11 @@
     <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-shield-check-outline"></i></div>
     <h2 class="section__title">Requisit de Capital de Solvència (Arts 100-127)</h2>
   </div>
-  <p class="section__subtitle">El requisit de capital central VaR del 99,5%: fórmula estàndard i models interns</p>
+  <p class="section__subtitle">El requisit de capital central VaR del 99,5 %: fórmula estàndard i models interns</p>
 
   <div class="info-box info-box--green">
     <h3><i class="mdi mdi-percent-outline" style="color: var(--color-green);"></i> La calibració del SCR (Art 101(3))</h3>
-    <p>L'SCR correspon al Valor-en-Risc dels fons propis bàsics d'una empresa d'assegurança o reassegurança subjecte a un <strong>nivell de confiança del 99,5% sobre un període d'un any</strong>. Aquest és el requisit literal de l'article 101(3). Com explica el Considerant 64, la ruïna hauria de produir-se no més d'una vegada cada 200 casos -- és a dir, l'empresa hauria de ser capaç de complir les seves obligacions durant els pròxims 12 mesos amb almenys probabilitat del 99,5%. Totes les empreses han de mantenir fons propis elegibles que cobreixin el SCR en tot moment (article 100). La falta de conformitat amb el SCR declenxa notificació immediata i un pla de recuperació dins de dos mesos; restauració dins de sis mesos, extensible a nou mesos en condicions de mercat excepcionals (article 138).</p>
+    <p>L'SCR correspon al Valor-en-Risc dels fons propis bàsics d'una empresa d'assegurança o reassegurança subjecte a un <strong>nivell de confiança del 99,5 % sobre un període d'un any</strong>. Aquest és el requisit literal de l'article 101(3). Com explica el Considerant 64, la ruïna hauria de produir-se no més d'una vegada cada 200 casos: és a dir, l'empresa hauria de ser capaç de complir les seves obligacions durant els pròxims 12 mesos amb almenys probabilitat del 99,5 %. Totes les empreses han de mantenir fons propis elegibles que cobreixin el SCR en tot moment (article 100). La falta de conformitat amb el SCR declenxa notificació immediata i un pla de recuperació dins de dos mesos; restauració dins de sis mesos, extensible a nou mesos en condicions de mercat excepcionals (article 138).</p>
   </div>
 
   <div class="card">
@@ -881,13 +894,13 @@
       <li>Risc de subscripció salut</li>
       <li>Risc de mercat</li>
       <li>Risc de crèdit (risc d'incompliment de la contrapart)</li>
-      <li>Risc operacional -- inclou risc legal però exclou riscos estratègics i reputacionals</li>
+      <li>Risc operacional: inclou risc legal però exclou riscos estratègics i reputacionals</li>
     </ul>
   </div>
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-math-compass" style="color: var(--color-green);"></i> Estructura de fórmula estàndard (Arts 103-111)</div>
-    <p>SCR de fórmula estàndard = SCR bàsic + càrrec de capital de risc operacional + ajust per la capacitat d'absorbir pèrdues de les disposicions tècniques i impostos diferits (article 103). El <strong>SCR bàsic</strong> (article 104) agrega cinc mòduls de risc utilitzant una matriu de correlació, cadascun calibrat al Valor-en-Risc del 99,5% d'un any (article 104(4)):</p>
+    <p>SCR de fórmula estàndard = SCR bàsic + càrrec de capital de risc operacional + ajust per la capacitat d'absorbir pèrdues de les disposicions tècniques i impostos diferits (article 103). El <strong>SCR bàsic</strong> (article 104) agrega cinc mòduls de risc utilitzant una matriu de correlació, cadascun calibrat al Valor-en-Risc del 99,5 % d'un any (article 104(4)):</p>
     <ul>
       <li><strong>Mòdul de risc de subscripció no-vida</strong> (Art 105(2)): sub-mòduls per a risc de prima i reserva i risc de catàstrofe.</li>
       <li><strong>Mòdul de risc de subscripció vida</strong> (Art 105(3)): sub-mòduls per a mortalitat, longevitat, incapacitat/morbiditat, despesa de vida, revisió, lapse i catàstrofe de vida.</li>
@@ -895,7 +908,7 @@
       <li><strong>Mòdul de risc de mercat</strong> (Art 105(5)): sub-mòduls per a taxa d'interès, renda variable, immoble, propagació, moneda i concentracions de risc de mercat.</li>
       <li><strong>Mòdul de risc d'incompliment de contrapart</strong> (Art 105(6)): cobreix acords de reassegurança, titulitzacions, derivats i crèdits d'intermediaris.</li>
     </ul>
-    <p>Restriccions de calibració clau: el càrrec de risc operacional està limitat al <strong>30% del SCR bàsic</strong> per a negoci no-vida (Art 107(3)); l'ajust simètric de renda variable pot no desviar-se de la taxa estàndard per més de <strong>més o menys 10 punts percentuals</strong> (Art 106(3)).</p>
+    <p>Restriccions de calibració clau: el càrrec de risc operacional està limitat al <strong>30 % del SCR bàsic</strong> per a negoci no-vida (Art 107(3)); l'ajust simètric de renda variable pot no desviar-se de la taxa estàndard per més de <strong>més o menys 10 punts percentuals</strong> (Art 106(3)).</p>
     <p>Les empreses poden reemplaçar un subconjunt de paràmetres de fórmula estàndard amb paràmetres específics de l'empresa derivats de les seves dades pròpies, subjecte a aprovació supervisora (Art 104(7)).</p>
   </div>
 
@@ -905,7 +918,7 @@
     <ul>
       <li><strong>Test d'ús (Art 120):</strong> El model ha de ser àmpliament utilitzat en la gestió de riscos i la presa de decisions i jugar un paper important en el sistema de govern.</li>
       <li><strong>Estàndards de qualitat estadística (Art 121):</strong> Mètodes actuarialament i estadísticament sòlids; dades exactes, completes i actualitzades almenys anualment.</li>
-      <li><strong>Estàndards de calibració (Art 122):</strong> Els resultats són equivalents a la mesura del Valor-en-Risc del 99,5% d'un any; les mesures alternatives es permeten només on el capital resultant proporciona protecció equivalent als assegurats.</li>
+      <li><strong>Estàndards de calibració (Art 122):</strong> Els resultats són equivalents a la mesura del Valor-en-Risc del 99,5 % d'un any; les mesures alternatives es permeten només on el capital resultant proporciona protecció equivalent als assegurats.</li>
       <li><strong>Estàndards de validació (Art 124):</strong> Cicle de validació regular incloent backtesting, test estadístic i anàlisi de sensibilitat.</li>
       <li><strong>Estàndards de documentació (Art 125):</strong> Documentació completa de la teoria, supòsits i limitacions conegudes.</li>
     </ul>
@@ -923,7 +936,7 @@
     <div class="section__icon" style="background: var(--color-red);"><i class="mdi mdi-alert-outline"></i></div>
     <h2 class="section__title">Requisit mínim de capital (Arts 128-131)</h2>
   </div>
-  <p class="section__subtitle">El pis absolut per sota del qual l'autorització ha de ser retirada: la funció lineal de VaR del 85%</p>
+  <p class="section__subtitle">El pis absolut per sota del qual l'autorització ha de ser retirada: la funció lineal de VaR del 85 %</p>
 
   <div class="info-box info-box--red">
     <h3><i class="mdi mdi-alert-circle-outline" style="color: var(--color-red);"></i> Escala d'intervenció</h3>
@@ -933,8 +946,8 @@
   <div class="two-col-grid">
     <div class="card">
       <div class="card__title"><i class="mdi mdi-math-cos" style="color: var(--color-red);"></i> Calibració i càlcul del MCR (Art 129)</div>
-      <p>L'MCR està calibrat a un <strong>Valor-en-Risc de confiança del 85% sobre un any</strong> -- un llindar més baix que l'SCR reflectint el punt d'intervenció final (article 129(1)(c)). Es calcula com una funció lineal simple i auditable de disposicions tècniques, premis escrits, capital en risc, impostos diferits i despeses administratives (article 129(2)). Ha de ser calculat trimestralment (article 129(4)).</p>
-      <p><strong>Interval MCR (Art 129(3)):</strong> L'MCR ha de no caure per sota del <strong>25%</strong> ni superar el <strong>45%</strong> de l'SCR. Aquest interval manté l'escala d'intervenció: l'MCR no pot superar l'SCR, i la bretxa entre ells no pot esdevenir triviallement petita.</p>
+      <p>L'MCR està calibrat a un <strong>Valor-en-Risc de confiança del 85 % sobre un any</strong> -- un llindar més baix que l'SCR reflectint el punt d'intervenció final (article 129(1)(c)). Es calcula com una funció lineal simple i auditable de disposicions tècniques, premis escrits, capital en risc, impostos diferits i despeses administratives (article 129(2)). Ha de ser calculat trimestralment (article 129(4)).</p>
+      <p><strong>Interval MCR (Art 129(3)):</strong> L'MCR ha de no caure per sota del <strong>25 %</strong> ni superar el <strong>45 %</strong> de l'SCR. Aquest interval manté l'escala d'intervenció: l'MCR no pot superar l'SCR, i la bretxa entre ells no pot esdevenir triviallement petita.</p>
     </div>
     <div class="card">
       <div class="card__title"><i class="mdi mdi-currency-eur" style="color: var(--color-amber);"></i> Pisos absoluts del MCR (Art 129(1)(d))</div>
@@ -960,7 +973,7 @@
     <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-chart-areaspline"></i></div>
     <h2 class="section__title">Principi d'inversió prudent (Arts 132-135)</h2>
   </div>
-  <p class="section__subtitle">Gestió d'actius: seguretat, qualitat, liquiditat i rendibilitat -- sense assignacions obligatòries</p>
+  <p class="section__subtitle">Gestió d'actius: seguretat, qualitat, liquiditat i rendibilitat: sense assignacions obligatòries</p>
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> Article 132: l'estàndard de persona prudent</div>
@@ -1012,7 +1025,7 @@
   <div class="card">
     <div class="card__title"><i class="mdi mdi-calculator" style="color: var(--color-purple);"></i> Funció actuarial (Art 48)</div>
     <p>Coordina el càlcul de les disposicions tècniques; assegura l'adequació de les metodologies, models i supòsits subjacents; valora la suficiència i qualitat de les dades; compara les millors estimacions contra l'experiència; informa el cos de govern i els supervisors de la fiabilitat i adequació del càlcul de les disposicions tècniques; expressa una opinió sobre la política global de subscripció general i sobre l'adequació dels acords de reassegurança.</p>
-    <p>Múltiples funcions de govern poden ser combinades en empreses més petites -- excepte la funció d'auditoria interna, que ha de mantenir-se independent en tot moment (Considerant 32).</p>
+    <p>Múltiples funcions de govern poden ser combinades en empreses més petites: excepte la funció d'auditoria interna, que ha de mantenir-se independent en tot moment (Considerant 32).</p>
   </div>
 
   <div class="card">
@@ -1042,8 +1055,8 @@
     <h3><i class="mdi mdi-eye-outline" style="color: var(--color-purple);"></i> Què ha de cobrir l'ORSA</h3>
     <p>Com a part integral del sistema de gestió de riscos, cada empresa ha de conduir la seva avaluació de riscos i solvència cobrint tres elements (article 45(1)):</p>
     <ul>
-      <li>(a) <strong>Necessitats de solvència generals</strong> respecte al seu perfil de risc específic, límits de tolerància al risc aprovats i estratègia de negoci -- l'avaluació cap al futur del capital que l'empresa necessita donats els seus riscos.</li>
-      <li>(b) <strong>Conformitat contínua</strong> amb requisits de SCR, MCR i disposicions tècniques -- com l'empresa romandrà solvible al llarg del seu horitzó de planificació.</li>
+      <li>(a) <strong>Necessitats de solvència generals</strong> respecte al seu perfil de risc específic, límits de tolerància al risc aprovats i estratègia de negoci: l'avaluació cap al futur del capital que l'empresa necessita donats els seus riscos.</li>
+      <li>(b) <strong>Conformitat contínua</strong> amb requisits de SCR, MCR i disposicions tècniques: com l'empresa romandrà solvible al llarg del seu horitzó de planificació.</li>
       <li>(c) <strong>Grau de desviació</strong> del perfil de risc de l'empresa dels supòsits de l'SCR -- quins supòsits de fórmula estàndard o model intern no reflecteixen els riscos reals de l'empresa, i per què.</li>
     </ul>
     <p>L'ORSA ha de ser conduïda almenys anualment i seguint qualsevol canvi significatiu en el perfil de risc (article 45(5)). Els resultats són reportats a l'autoritat supervisora com a part de l'informe supervisori. <strong>Críticament, l'ORSA no serveix per calcular un requisit de capital diferent del SCR o MCR (article 45(7)).</strong> És una eina de govern i estratègia, no un pis de capital addicional.</p>
@@ -1098,7 +1111,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-roman-numeral-1" style="color: var(--color-blue);"></i> Títol I -- Normes generals sobre presa i execució (el Títol principal operatiu)</div>
-    <p><strong>Capítol I (Arts 1-13): Matèria, àmbit d'aplicació, definicions.</strong> L'article 2 defineix l'àmbit d'aplicació com totes les empreses d'assegurança directa de vida i no-vida i reassegurança establertes a la UE. L'article 3 exclou esquemes de seguretat social estatutaris. L'article 4 exclou empreses petites amb ingressos bruts de premis per sota d'EUR 5 milions, disposicions tècniques per sota d'EUR 25 milions, sense negoci de responsabilitat civil/crèdit/suretat, i reassegurança per sota d'EUR 0,5 milions o 10% de premis bruts -- però només on cap llindar ha estat superat durant tres anys consecutius. L'article 13 proporciona 39 definicions, incloent participació qualificada (10% o més de capital o drets de vot).</p>
+    <p><strong>Capítol I (Arts 1-13): Matèria, àmbit d'aplicació, definicions.</strong> L'article 2 defineix l'àmbit d'aplicació com totes les empreses d'assegurança directa de vida i no-vida i reassegurança establertes a la UE. L'article 3 exclou esquemes de seguretat social estatutaris. L'article 4 exclou empreses petites amb ingressos bruts de premis per sota d'EUR 5 milions, disposicions tècniques per sota d'EUR 25 milions, sense negoci de responsabilitat civil/crèdit/suretat, i reassegurança per sota d'EUR 0,5 milions o 10 % de premis bruts: però només on cap llindar ha estat superat durant tres anys consecutius. L'article 13 proporciona 39 definicions, incloent participació qualificada (10 % o més de capital o drets de vot).</p>
     <p><strong>Capítol II (Arts 14-26): Presa de negoci.</strong> L'autorització és requerida abans que qualsevol negoci d'assegurança o reassegurança pot començar (article 14). Una autorització única de la UE cobreix tant la llibertat d'establiment com la llibertat de prestació de serveis en tots els Estats membres (article 15). Les condicions d'autorització inclouen: limitació de l'objecte; esquema d'operacions que demostra solidesa financera; fons propis bàsics elegibles almenys iguals al pis absolut del MCR; conformitat del sistema de govern.</p>
     <p><strong>Capítol III (Arts 27-39): Autoritats supervisores.</strong> Objectiu primari de la supervisió: protecció dels assegurats i beneficiaris (Art 27). L'estat membre d'origen porta la responsabilitat única de supervisió financera de tot el negoci (Art 30). Els poders supervisors generals inclouen mesures preventives i correctives, inspeccions in situ i sol·licituds d'informació estenant-se als proveïdors de serveis externalizats (Art 34). El poder de sobre-capital (Art 37) és un últim recurs seguint el procés de revisió supervisora.</p>
     <p><strong>Capítol IV (Arts 40-74): Condicions que governen el negoci.</strong> El pilar de govern (Arts 41-50), pilar de divulgació pública (Arts 51-56), participacions qualificades (Arts 57-63), secret professional i intercanvi d'informació (Arts 64-71) i deures dels auditors (Art 72). Els auditors han de reportar prontament la falta de conformitat del MCR/SCR i rebuig de certificar comptes als supervisors.</p>
@@ -1113,7 +1126,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-roman-numeral-4" style="color: var(--color-red);"></i> Títol IV -- Reorganització i liquidació (Arts 267-296)</div>
-    <p>Només les autoritats competents de l'<strong>estat membre d'origen</strong> poden prendre decisions de reorganització o obrir procediments de liquidació (Arts 269, 273). Ambdós són automàticament reconeguts i efectius a tota la UE sense formalitats. Els sinistres d'assegurança tienen prioritat sobre altres reclamacions en la liquidació (Art 275). Les autoritats supervisores de tots els altres Estats membres han de ser informades urgentment de les decisions de reorganització. El Títol es construeix sobre el principi de reconeixement mutu establert per Dir 2001/17/CE, que Solvència II reacciona.</p>
+    <p>Només les autoritats competents de l'<strong>estat membre d'origen</strong> poden prendre decisions de reorganització o obrir procediments de liquidació (Arts 269, 273). Ambdós són automàticament reconeguts i efectius a tota la UE sense formalitats. Els sinistres d'assegurança tienen prioritat sobre altres reclamacions en la liquidació (Art 275). Les autoritats supervisores de tots els altres Estats membres han de ser informades urgentment de les decisions de reorganització. El Títol es construeix sobre el principi de reconeixement mutu establert per Directiva 2001/17/CE, que Solvència II reacciona.</p>
   </div>
 </section>
 
@@ -1131,13 +1144,13 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-account-group-outline" style="color: var(--color-blue);"></i> Abast i solvència de grup</div>
-    <p>La supervisió de grup sota Títol III aplica a més de la supervisió individual -- no la reemplaça (article 213). Les empreses participants en un grup d'assegurança o reassegurança han de assegurar que els fons propis elegibles dins del grup són sempre almenys iguals al SCR de grup (article 218(1)). L'SCR de grup ha de ser calculat almenys anualment; el monitoratge continu és requerit.</p>
+    <p>La supervisió de grup sota Títol III aplica a més de la supervisió individual: no la reemplaça (article 213). Les empreses participants en un grup d'assegurança o reassegurança han de assegurar que els fons propis elegibles dins del grup són sempre almenys iguals al SCR de grup (article 218(1)). L'SCR de grup ha de ser calculat almenys anualment; el monitoratge continu és requerit.</p>
     <p>Dos mètodes de càlcul estan disponibles:</p>
     <ul>
-      <li><strong>Mètode 1 (per defecte, Arts 230-232):</strong> Consolidació comptable. L'SCR de grup es calcula sobre la base de comptes consolidats. L'SCR de grup consolidat ha de ser almenys igual a la suma de MCRs individuals -- no pot ser més baix que el pis del pitjor cas.</li>
+      <li><strong>Mètode 1 (per defecte, Arts 230-232):</strong> Consolidació comptable. L'SCR de grup es calcula sobre la base de comptes consolidats. L'SCR de grup consolidat ha de ser almenys igual a la suma de MCRs individuals: no pot ser més baix que el pis del pitjor cas.</li>
       <li><strong>Mètode 2 (alternatiu, Arts 233-234):</strong> Deducció i agregació. L'SCR de grup és la suma de SCRs individuals en accions proporcionals. Utilitzat on el Mètode 1 no és apropiat.</li>
     </ul>
-    <p>El doble comptatge de fons propis a través d'entitats de grup está prohibit (Arts 222-223). El finançament recíproc -- creació de fons propis intra-grup -- està exclòs.</p>
+    <p>El doble comptatge de fons propis a través d'entitats de grup está prohibit (Arts 222-223). El finançament recíproc: creació de fons propis intra-grup: està exclòs.</p>
   </div>
 
   <div class="two-col-grid">
@@ -1153,7 +1166,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-earth" style="color: var(--color-amber);"></i> Equivalència de país tercers (Arts 260-264)</div>
-    <p>On un grup és encapçalat per una empresa mare de país tercers, les autoritats supervisores verifiquen si la supervisió de grup de país tercers és equivalent a Títol III. La Comissió pot avaluar formalment l'equivalència. On equivalent, els supervisors depenen del règim de país tercers. On no equivalent, l'article 218-258 aplica mutatis mutandis -- és a dir, el marc de supervisió de grup de la UE s'aplica com si l'autoritat supervisora de la UE fos el supervisor de grup.</p>
+    <p>On un grup és encapçalat per una empresa mare de país tercers, les autoritats supervisores verifiquen si la supervisió de grup de país tercers és equivalent a Títol III. La Comissió pot avaluar formalment l'equivalència. On equivalent, els supervisors depenen del règim de país tercers. On no equivalent, l'article 218-258 aplica mutatis mutandis: és a dir, el marc de supervisió de grup de la UE s'aplica com si l'autoritat supervisora de la UE fos el supervisor de grup.</p>
     <p>Les decisions d'equivalència han estat adoptades per a Suïssa, Bermuda, Japó i diverses altres jurisdiccions, habilitant deferència substancial als seus règims per a grups headquartered allà.</p>
   </div>
 </section>
@@ -1173,11 +1186,11 @@
   <div class="glossary-grid">
     <div class="glossary-card">
       <div class="glossary-card__term">SCR</div>
-      <div class="glossary-card__def">Requisit de Capital de Solvència. L'estàndard de capital principal: el Value-at-Risk dels fons propis bàsics a un nivell de confiança del 99,5% durant un any (Art 101(3)). Els fons propis elegibles han de cobrir-lo en tot moment.</div>
+      <div class="glossary-card__def">Requisit de Capital de Solvència. L'estàndard de capital principal: el Value-at-Risk dels fons propis bàsics a un nivell de confiança del 99,5 % durant un any (Art 101(3)). Els fons propis elegibles han de cobrir-lo en tot moment.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">MCR</div>
-      <div class="glossary-card__def">Requisit de Capital Mínim. El límit mínim absolut: una funció lineal simple calibrada al 85% del VaR durant un any (Art 129). Ha de mantenir-se entre el 25% i el 45% del SCR. L'incompliment obliga a la retirada obligatòria de l'autorització si no es restaura en tres mesos.</div>
+      <div class="glossary-card__def">Requisit de Capital Mínim. El límit mínim absolut: una funció lineal simple calibrada al 85 % del VaR durant un any (Art 129). Ha de mantenir-se entre el 25 % i el 45 % del SCR. L'incompliment obliga a la retirada obligatòria de l'autorització si no es restaura en tres mesos.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">ORSA</div>
@@ -1193,7 +1206,7 @@
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">Marge de risc</div>
-      <div class="glossary-card__def">Art 77(3). El component Costos de Capital de les provisions tècniques: el cost de mantenir fons propis elegibles igual al SCR necessari per suportar les obligacions al llarg de la seva vida. El tipus CoC s'estableix al 6% segons el Reglament delegat 2015/35.</div>
+      <div class="glossary-card__def">Art 77(3). El component Costos de Capital de les provisions tècniques: el cost de mantenir fons propis elegibles igual al SCR necessari per suportar les obligacions al llarg de la seva vida. El tipus CoC s'estableix al 6 % segons el Reglament delegat 2015/35.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">Fons propis bàsics</div>
@@ -1201,7 +1214,7 @@
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">Participació significativa</div>
-      <div class="glossary-card__def">Art 13(21). Una participació directa o indirecta en una empresa que representa el 10% o més del capital o drets de vot, o que permet exercir una influència significant sobre la gestió. L'adquisició al 20%, 30% i 50% de llindar requereix notificació supervisora.</div>
+      <div class="glossary-card__def">Art 13(21). Una participació directa o indirecta en una empresa que representa el 10 % o més del capital o drets de vot, o que permet exercir una influència significant sobre la gestió. L'adquisició al 20 %, 30 % i 50 % de llindar requereix notificació supervisora.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">EIOPA</div>
@@ -1234,7 +1247,7 @@
   </div>
   <p class="section__subtitle">Les referències d'articles més operacionalment crítics</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Tema</th>
@@ -1246,17 +1259,17 @@
       <tr class="highlight-row">
         <td><strong>Calibratge SCR</strong></td>
         <td class="rate-green">Art 101(3)</td>
-        <td>Value-at-Risk del 99,5% durant un any. Ruïna no més d'una vegada cada 200 anys.</td>
+        <td>Value-at-Risk del 99,5 % durant un any. Ruïna no més d'una vegada cada 200 anys.</td>
       </tr>
       <tr>
         <td><strong>Calibratge MCR</strong></td>
         <td class="rate-amber">Art 129(1)(c)</td>
-        <td>Value-at-Risk del 85% durant un any. Funció lineal simple.</td>
+        <td>Value-at-Risk del 85 % durant un any. Funció lineal simple.</td>
       </tr>
       <tr class="highlight-row">
         <td><strong>Rang MCR</strong></td>
         <td class="rate-blue">Art 129(3)</td>
-        <td>El MCR ha de ser almenys el 25% i com a màxim el 45% del SCR.</td>
+        <td>El MCR ha de ser almenys el 25 % i com a màxim el 45 % del SCR.</td>
       </tr>
       <tr>
         <td><strong>Provisions tècniques</strong></td>
@@ -1286,7 +1299,7 @@
       <tr>
         <td><strong>Límit RiscsOp</strong></td>
         <td>Art 107(3)</td>
-        <td>La càrrega de capital de risc operacional no ha de superar el 30% del SCR bàsic per al negoci no-vida.</td>
+        <td>La càrrega de capital de risc operacional no ha de superar el 30 % del SCR bàsic per al negoci no-vida.</td>
       </tr>
       <tr>
         <td><strong>Període de recuperació SCR</strong></td>
@@ -1314,7 +1327,7 @@
         <td>Un supervisor designat únic per al grup; presideix el col·legi de supervisors.</td>
       </tr>
       <tr>
-        <td><strong>Solvència del grup -- Mètode 1</strong></td>
+        <td><strong>Solvència del grup: Mètode 1</strong></td>
         <td>Arts 230-232</td>
         <td>Consolidació comptable; SCR de grup consolidat almenys igual a la suma de MCRs en solitari.</td>
       </tr>
@@ -1334,7 +1347,7 @@
         <td>13 directivas predecessores derogades a partir del 1 de novembre de 2012.</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1352,7 +1365,7 @@
   <div class="timeline">
     <div class="timeline__item">
       <div class="timeline__date">1973-2005</div>
-      <div class="timeline__text">Era de Solvència I: les directivas nacionals de mitjana harmonització governen els requisits de prudència asseguradora de la UE. Els requisits de capital utilitzen factors fixes aplicats a primes i reserves de sinistres, sense enllaç directe amb el perfil de risc real. El mosaic inclou Dir 73/239 (Primera No-Vida), Dir 2002/83 (Assegurança de Vida), Dir 2005/68 (Reassegurança), i nou més.</div>
+      <div class="timeline__text">Era de Solvència I: les directivas nacionals de mitjana harmonització governen els requisits de prudència asseguradora de la UE. Els requisits de capital utilitzen factors fixes aplicats a primes i reserves de sinistres, sense enllaç directe amb el perfil de risc real. El mosaic inclou Dir 73/239 (Primera No-Vida), Directiva 2002/83 (Assegurança de Vida), Directiva 2005/68 (Reassegurança), i nou més.</div>
     </div>
     <div class="timeline__item">
       <div class="timeline__date">2001-2009</div>
@@ -1360,7 +1373,7 @@
     </div>
     <div class="timeline__item">
       <div class="timeline__date">25 de novembre de 2009</div>
-      <div class="timeline__text">Directiva 2009/138/CE adoptada pel Parlament Europeu i el Consell. Publicada a <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009L0138" target="_blank" rel="noopener">OJ L 335, 17.12.2009, p. 1</a>. Data límit de transposició original: 31 d'octubre de 2012.</div>
+      <div class="timeline__text">Directiva 2009/138/CE adoptada pel Parlament Europeu i el Consell. Publicada a <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009L0138" target="_blank" rel="noopener">DO L 335, 17.12.2009, p. 1</a>. Data límit de transposició original: 31 d'octubre de 2012.</div>
     </div>
     <div class="timeline__item">
       <div class="timeline__date">16 d'abril de 2014</div>
@@ -1391,7 +1404,7 @@
   <section class="section transposition" id="transposition">
     <div class="section__head">
       <span class="section__num">Transposició</span>
-      <h2 class="section__title">Com ho van transposar els Estats membres</h2>
+      <h2 class="section__title">Com l'han transposada els Estats membres</h2>
     </div>
     <p class="lede">
       Una directiva no és directament aplicable: cada Estat membre ha d'escriure-la a la seva pròpia legislació nacional per una
@@ -1402,7 +1415,7 @@
       <a href="https://eur-lex.europa.eu/legal-content/EN/NIM/?uri=CELEX:32009L0138" target="_blank" rel="noopener">EUR-Lex (National transposition measures)</a>.
     </p>
     <div id="transp-map-32009L0138" class="transp-map" role="img"
-         aria-label="Map of EU Member State transposition of Solvency II (Directive 2009/138/EC)"></div>
+         aria-label="Map of EU Member State transposition of Solvency II (Directiva 2009/138/CE)"></div>
     <p class="transp-note">
       Feu clic a un marcador d'Estat membre per a la llei nacional transposada i la seva data de publicació. Font: EUR-Lex
       National Implementing Measures, recuperat el maig de 2026. Quan un marcador
@@ -1476,7 +1489,7 @@
   <div class="glossary-grid">
     <div class="glossary-card">
       <div class="glossary-card__term">VaR (Value-at-Risk)</div>
-      <div class="glossary-card__def">Value-at-Risk. La pèrdua màxima que no serà superada amb una probabilitat donada (nivell de confiança) durant un període de temps definit. Sota Solvència II, el SCR es fixa al VaR del 99,5% durant un any: la pèrdua de fons propis que es produeix amb una probabilitat màxima del 0,5% durant els pròxims 12 mesos.</div>
+      <div class="glossary-card__def">Value-at-Risk. La pèrdua màxima que no serà superada amb una probabilitat donada (nivell de confiança) durant un període de temps definit. Sota Solvència II, el SCR es fixa al VaR del 99,5 % durant un any: la pèrdua de fons propis que es produeix amb una probabilitat màxima del 0,5 % durant els pròxims 12 mesos.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">Provisions tècniques</div>
@@ -1484,11 +1497,11 @@
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">Costos de Capital (CoC)</div>
-      <div class="glossary-card__def">El tipus utilitzat per computar el marge de risc en provisions tècniques. Representa la rendibilitat addicional per sobre del tipus sense risc que un adquirent requeriria per mantenir els fons propis de nivell SCR necessaris per executar la cartera. Fixat al 6% segons el Reglament delegat 2015/35 de la Comissió, Article 39.</div>
+      <div class="glossary-card__def">El tipus utilitzat per computar el marge de risc en provisions tècniques. Representa la rendibilitat addicional per sobre del tipus sense risc que un adquirent requeriria per mantenir els fons propis de nivell SCR necessaris per executar la cartera. Fixat al 6 % segons el Reglament delegat 2015/35 de la Comissió, Article 39.</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">SCR bàsic (BSCR)</div>
-      <div class="glossary-card__def">L'agregat dels cinc mòduls de risc de fórmula estàndard -- subscriplació de no-vida, subscriplació de vida, subscriplació de salut, risc de mercat i risc de fallida de contrapartida -- utilitzant una matriu de correlació. La càrrega de risc operacional i l'ajustament de capacitat d'absorció de pèrdues s'afegeixen al BSCR per donar el SCR global (Art 103).</div>
+      <div class="glossary-card__def">L'agregat dels cinc mòduls de risc de fórmula estàndard: subscriplació de no-vida, subscriplació de vida, subscriplació de salut, risc de mercat i risc de fallida de contrapartida: utilitzant una matriu de correlació. La càrrega de risc operacional i l'ajustament de capacitat d'absorció de pèrdues s'afegeixen al BSCR per donar el SCR global (Art 103).</div>
     </div>
     <div class="glossary-card">
       <div class="glossary-card__term">Ajustament de coincidència</div>
@@ -1569,7 +1582,7 @@
 <section class="section" id="related">
   <div class="section__header">
     <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-link"></i></div>
-    <h2 class="section__title">Entrades de canonatge relacionades</h2>
+    <h2 class="section__title">Altres lleis del Cànon</h2>
   </div>
   <p class="section__subtitle">La família de regulació financera de la UE al Canonatge de la UE de Brubru</p>
 
@@ -1584,19 +1597,19 @@
     <div class="canon-related">
       <div class="canon-related__label">Família de regulació financera de la UE</div>
       <div class="canon-related__title">
-        <a href="../2018-1972_eecc/index.html">Codi Europeu de Comunicacions Electròniques (Dir 2018/1972)</a>
+        <a href="../2018-1972_eecc/index.html">Codi Europeu de Comunicacions Electròniques (Directiva 2018/1972)</a>
       </div>
       <div class="canon-related__desc">El marc regulador horitzontal per a xarxes i serveis de comunicacions electròniques: espectre, obligacions d'accés, serveis universals i poders de l'ARN. Rellevant pels assegurants com a operadors d'infraestructura digital depenent de telecomunicacions.</div>
     </div>
     <div class="canon-related">
       <div class="canon-related__label">Família de regulació financera de la UE</div>
       <div class="canon-related__title">Directiva de Distribució d'Assegurança (Directiva 2016/97/UE)</div>
-      <div class="canon-related__desc">Les regles de conducta comercial i distribució per a intermediaris d'assegurança i assegurants directes. Solvència II governa la solidesa prudencial de l'empresa; IDD governa el procés de distribució -- les dues directivas són pilars complementaris del dret d'assegurança de la UE.</div>
+      <div class="canon-related__desc">Les regles de conducta comercial i distribució per a intermediaris d'assegurança i assegurants directes. Solvència II governa la solidesa prudencial de l'empresa; IDD governa el procés de distribució: les dues directivas són pilars complementaris del dret d'assegurança de la UE.</div>
     </div>
     <div class="canon-related">
       <div class="canon-related__label">Paral·lel bancari</div>
       <div class="canon-related__title">Reglament de Requisits de Capital (CRR) i Directiva (CRD)</div>
-      <div class="canon-related__desc">La contrapart prudencial bancària de Solvència II: el marc CRR/CRD IV i CRR2/CRD V implementa Basel III per a institucions de crèdit de la UE i empreses d'inversió. Solvència II es va basar en metodologia Basel II/III (particularment l'enfocament VaR i capital estratificat) i es va desenvolupar en paral·lel amb reforma bancària. Els supervisors de grups de conglomerats financers mixtos han de coordinar-se a través d'ambdós marcs.</div>
+      <div class="canon-related__desc">La contrapart prudencial bancària de Solvència II: el marc CRR/CRD IV i CRR2/CRD V implementa Basilea III per a institucions de crèdit de la UE i empreses d'inversió. Solvència II es va basar en metodologia Basilea II/III (particularment l'enfocament VaR i capital estratificat) i es va desenvolupar en paral·lel amb reforma bancària. Els supervisors de grups de conglomerats financers mixtos han de coordinar-se a través d'ambdós marcs.</div>
     </div>
     <div class="canon-related">
       <div class="canon-related__label">Supervisió Financera de la UE</div>
@@ -1626,39 +1639,39 @@
   <div class="features-grid">
     <div class="feature-card">
       <i class="mdi mdi-chat-outline"></i>
-      <div class="feature-card__title">Chat de Brubru</div>
+      <div class="feature-card__title">Xat de Brubru</div>
       <div class="feature-card__desc">Pregunta qualsevol qüestió sobre l'arquitectura de tres pilars, calibratge del SCR, estratificació de fons propis, requisits ORSA, obligacions de divulgació SFCR, procediments de supervisió de grup, o les mesures de garantia a llarg termini d'Omnibus II. Respostes fonamentades en el text oficial EUR-Lex i els estàndards tècnics d'EIOPA.</div>
-      <a href="https://brubru.beresol.eu/main" class="feature-card__btn">Obrir Chat</a>
+      <a href="https://brubru.beresol.eu/main" class="feature-card__btn">Obre el xat</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-file-edit-outline"></i>
-      <div class="feature-card__title">Amendador</div>
+      <div class="feature-card__title">Amendator</div>
       <div class="feature-card__desc">Carrega la Directiva 2009/138/CE o el Reglament delegat 2015/35 de la Comissió a l'Amendador i redacta llenguatge d'esmena directament contra el text oficial EUR-Lex. Ideal per a advocats d'assegurança, supervisors i associacions industrials que treballen en la implementació de la Revisió de Solvència II 2020.</div>
-      <a href="https://brubru.beresol.eu/amendator" class="feature-card__btn">Obrir Amendador</a>
+      <a href="https://brubru.beresol.eu/amendator" class="feature-card__btn">Obre l'Amendator</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-view-dashboard-outline"></i>
-      <div class="feature-card__title">La Meva Bombolla de la UE</div>
+      <div class="feature-card__title">My EU Bubble</div>
       <div class="feature-card__desc">Rastreig de la Revisió de Solvència II 2020, monitorització de consultes d'estàndards tècnics reguladors d'EIOPA, desenvolupaments del comitè ECON de l'EP, progressió del grup de treball de serveis financers del Consell i publicacions de DG FISMA en temps real.</div>
-      <a href="https://brubru.beresol.eu/my-eu-bubble" class="feature-card__btn">Obrir La Meva Bombolla de la UE</a>
+      <a href="https://brubru.beresol.eu/my-eu-bubble" class="feature-card__btn">Obre My EU Bubble</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-clipboard-check-outline"></i>
-      <div class="feature-card__title">Conformitat amb la Llei de la UE</div>
+      <div class="feature-card__title">EU Law Comply</div>
       <div class="feature-card__desc">Realitza una anàlisi de bretxa de conformitat contra les obligacions de Solvència II: cobertura de SCR i MCR, conformitat de l'estratificació de fons propis, requisits del sistema de govern, adequació del procés ORSA, completesa de la divulgació SFCR i obligacions de notificació fitness-and-proper.</div>
-      <a href="https://brubru.beresol.eu/eulawcomply" class="feature-card__btn">Obrir Conformitat amb la Llei de la UE</a>
+      <a href="https://brubru.beresol.eu/eulawcomply" class="feature-card__btn">Obre EU Law Comply</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-hammer-wrench"></i>
-      <div class="feature-card__title">Tenderador</div>
+      <div class="feature-card__title">Tenderator</div>
       <div class="feature-card__desc">Localitza oportunitats de contractació pública de la UE relacionades amb sistemes de TI de l'autoritat supervisora nacional, plataformes de dades i reportatge de Solvència II, serveis de modelatge actuarial, validació del model intern i projectes d'assistència tècnica d'EIOPA en tots els Estats membres de la UE.</div>
-      <a href="https://brubru.beresol.eu/tenderator" class="feature-card__btn">Obrir Tenderador</a>
+      <a href="https://brubru.beresol.eu/tenderator" class="feature-card__btn">Obre el Tenderator</a>
     </div>
     <div class="feature-card">
       <i class="mdi mdi-api"></i>
       <div class="feature-card__title">API de Brubru</div>
       <div class="feature-card__desc">Accés programàtic a dades de legislació de la UE, rastreig de procediments i esdeveniments del calendari institucional. Construeix fluxos de monitoratge de SCR de Solvència II, rastreig de publicació SFCR, alertes de canvi d'estàndards tècnics d'EIOPA i activitat de col·legi de supervisió de grup a sobre de l'API REST v1 de Brubru.</div>
-      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Veure Docs de l'API</a>
+      <a href="https://brubru.beresol.eu/api" class="feature-card__btn">Consulta la documentació de l'API</a>
     </div>
   </div>
 </section>
@@ -1667,8 +1680,8 @@
 
 <!-- CTA Strip -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/6801649/pexels-photo-6801649.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Obté la plataforma completa de Brubru</h2>
-  <p class="cta-strip__sub">Prova gratuïta de 14 dies. Cap targeta necessària.</p>
+  <h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+  <p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Comença la prova gratuïta</a>
 </div>
 
@@ -1680,29 +1693,29 @@
         <img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="footer__logo-brubru">
       </div>
       <div class="footer__text">
-        <p>Brubru és l'assistent d'intel·ligència de política de la UE amb IA de <a href="https://beresol.eu">Beresol BV</a>.</p>
-        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la teva prova gratuïta de 14 dies</a> -- cap targeta requerida.</p>
+        <p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a> : sense targeta.</p>
         <p style="margin-top:0.4rem;">
-          <a href="https://brubru.beresol.eu/main">Chat</a> &nbsp;|&nbsp;
-          <a href="https://brubru.beresol.eu/amendator">Amendador</a> &nbsp;|&nbsp;
-          <a href="https://brubru.beresol.eu/my-eu-bubble">La Meva Bombolla de la UE</a> &nbsp;|&nbsp;
-          <a href="https://brubru.beresol.eu/eulawcomply">Conformitat amb la Llei de la UE</a>
+          <a href="https://brubru.beresol.eu/main">Xat</a> &nbsp;|&nbsp;
+          <a href="https://brubru.beresol.eu/amendator">Amendator</a> &nbsp;|&nbsp;
+          <a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a> &nbsp;|&nbsp;
+          <a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a>
         </p>
       </div>
     </div>
     <div class="footer__col">
       <div class="footer__text">
-        <p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del canonatge de la UE</p>
+        <p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
         <ul class="footer__nav">
-          <li><a href="../index.html">Totes les entrades de canonatge</a></li>
-          <li><a href="index.html">Solvència II Dir 2009/138 (aquesta pàgina)</a></li>
+          <li><a href="../index.html">Totes les lleis del Cànon</a></li>
+          <li><a href="index.html">Solvència II Directiva 2009/138 (aquesta pàgina)</a></li>
           <li><a href="../2014-65_mifid2/index.html">Directiva MiFID II 2014/65</a></li>
           <li><a href="../2018-1972_eecc/index.html">Directiva EECC 2018/1972</a></li>
-          <li><a href="../2001-83_community_code/index.html">Codi Comunitari Dir 2001/83</a></li>
+          <li><a href="../2001-83_community_code/index.html">Codi Comunitari Directiva 2001/83</a></li>
         </ul>
         <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fonts oficials</p>
         <ul class="footer__nav">
-          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009L0138" target="_blank" rel="noopener">Dir 2009/138 a EUR-Lex</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009L0138" target="_blank" rel="noopener">Directiva 2009/138 a EUR-Lex</a></li>
           <li><a href="https://www.eiopa.europa.eu/insurance/solvency-ii_en" target="_blank" rel="noopener">EIOPA: Solvència II</a></li>
           <li><a href="https://finance.ec.europa.eu/regulation-and-supervision/financial-services-legislation/implementing-and-delegated-acts/solvency-ii-directive_en" target="_blank" rel="noopener">DG FISMA: Actes de Solvència II</a></li>
         </ul>
@@ -1711,7 +1724,7 @@
     <div class="footer__col" style="text-align:right;">
       <img src="../../assets/beresol-logo.png" alt="Beresol" class="footer__logo-beresol" style="display:block; margin-left:auto; margin-bottom:0.75rem;">
       <div class="footer__text">
-        <p style="font-weight:700;">Construït per Beresol BV</p>
+        <p style="font-weight:700;">Creat per Beresol BV</p>
         <p>Apeldoorn, Països Baixos</p>
         <p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
         <p style="margin-top:0.5rem; font-size:0.78rem;">Aquesta és una anàlisi independent i no és un document oficial de la UE. Tots els fets es rastreja a la Directiva 2009/138/CE i a les fonts oficials EUR-Lex.</p>
@@ -1720,12 +1733,12 @@
   </div>
   <div class="footer__bottom">
     <p>Copyright Beresol BV 2026. Tots els drets reservats. Textos jur&iacute;dics de la UE &copy; Uni&oacute; Europea, EUR-Lex, reutilitzats segons la Decisi&oacute; 2011/833/UE. &nbsp;|&nbsp; <a href="https://brubru.beresol.eu">brubru.beresol.eu</a> &nbsp;|&nbsp; <a href="https://beresol.eu">beresol.eu</a></p>
-    <p style="margin-top:0.35rem;">Fotografia: <a href="https://www.pexels.com/@karolina-grabowska" target="_blank" rel="noopener">Karolina Grabowska</a> via <a href="https://www.pexels.com/photo/6801648/" target="_blank" rel="noopener">Pexels</a>.</p>
+    <p style="margin-top:0.35rem;">Foto: <a href="https://www.pexels.com/@karolina-grabowska" target="_blank" rel="noopener">Karolina Grabowska</a> via <a href="https://www.pexels.com/photo/6801648/" target="_blank" rel="noopener">Pexels</a>.</p>
   </div>
 </footer>
 
 <!-- Back to top button -->
-<a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="mdi mdi-chevron-up"></i></a>
+<a href="#top" class="back-to-top" id="backToTop" aria-label="Tornar a dalt"><i class="mdi mdi-chevron-up"></i></a>
 
 <script>
   const btn = document.getElementById('backToTop');

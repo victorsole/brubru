@@ -8,21 +8,21 @@
   <meta property="og:title" content="The Animal Health Law: Regulation (EU) 2016/429 | Brubru EU Canon">
   <meta property="og:locale" content="en_GB">
   <meta property="og:description" content="One Health in action: the 2016 EU regulation that replaced around 40 old animal-disease laws with a single rulebook, sorting every listed disease from foot-and-mouth to bird flu into five action categories and making farmers and vets the first line of defence.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/index.html">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/8637749/pexels-photo-8637749.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Animal Health Law (Reg 2016/429) | Brubru EU Canon">
   <meta name="twitter:description" content="The EU Animal Health Law: 283 articles replacing around 40 old directives. One Health, A-E disease categories, TRACES traceability, biosecurity obligations, EU pet passport. Applied 21 April 2021.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8637749/pexels-photo-8637749.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/index.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-429_animal_health_law/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -677,7 +677,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -691,11 +706,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -1008,7 +1023,7 @@
     <p>Article 9 categorises listed diseases into five management classes. The detailed assignment of diseases to categories is set by Commission implementing rules. Critically, <strong>a single disease can fall into several categories simultaneously</strong>; the categories determine which provisions of the AHL apply, not a single definitive status.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Category</th>
@@ -1049,7 +1064,7 @@
         <td>Surveillance programmes; data collection and reporting via ADIS</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box info-box--amber">
     <h3><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> Emerging diseases: Article 6</h3>

@@ -9,14 +9,14 @@
 <meta content="Directive sur la communication d'informations en matière de durabilité au niveau de l'entreprise (CSRD) : Directive (UE) 2022/2464 - Brubru" property="og:title"/>
 <meta content="fr_FR" property="og:locale"/>
 <meta content="La Directive (UE) 2022/2464 modifie quatre instruments pour exiger qu'environ 50 000 entreprises communiquent des informations sur la durabilité normalisées et à double matérialité selon les ESRS obligatoires, assurées par un tiers indépendant et étiquetées numériquement." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2022-2464_csrd/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2022-2464_csrd/fr.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/6949395/pexels-photo-6949395.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="CSRD expliquée | Brubru Canon UE" name="twitter:title"/>
 <meta content="Double matérialité, ESRS obligatoire, assurance, étiquetage numérique et quatre phases d'application progressives. Directive (UE) 2022/2464, entièrement expliquée." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/6949395/pexels-photo-6949395.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/index.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/fr.html" rel="canonical"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/fr.html" hreflang="fr" rel="alternate"/>
@@ -699,7 +699,22 @@
       .hero-image img { height: 220px; }
       .transp-map { height: 420px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -712,17 +727,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligence politique européenne</div>
+<div class="header__subtitle">Intelligence politique de l'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html" selected>Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Commencez votre essai Brubru gratuit" class="header__cta" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html" selected>Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Commencer l&#x27;essai gratuit" class="header__cta" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -737,7 +752,7 @@
     La Directive (UE) 2022/2464, la Directive sur la communication d'informations en matière de durabilité au niveau de l'entreprise, modifie quatre instruments distincts pour exiger que les grandes entreprises, les PME cotées et les grands groupes non-européens ayant des activités dans l'UE divulguent des informations sur la durabilité normalisées et à double matérialité, préparées selon les Normes obligatoires de communication d'informations en matière de durabilité en Europe, vérifiées par un prestataire d'assurance indépendant et étiquetées numériquement pour la lisibilité par une machine.
   </p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32022L2464 · OJ L 322, 16.12.2022, p. 15</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32022L2464 · JO L 322, 16.12.2022, p. 15</span>
 <span><i class="mdi mdi-calendar"></i> Entrée en vigueur 5 janvier 2023</span>
 <span><i class="mdi mdi-calendar-check"></i> Délai de transposition 6 juillet 2024</span>
 <span><i class="mdi mdi-gavel"></i> Arts 50 et 114 TFUE</span>
@@ -756,7 +771,7 @@
      ===================================================== -->
 <div class="figures">
 <div class="figure-card fc-blue">
-<div class="figure-card__number">50,000</div>
+<div class="figure-card__number">50 000</div>
 <div class="figure-card__label">entreprises concernées</div>
 <div class="figure-card__context">Telles que conçues à l'origine, avant l'Omnibus, contre environ 11 700 en vertu de la Directive sur le devoir de vigilance</div>
 </div>
@@ -807,7 +822,7 @@
 <p class="section__subtitle">Ce que fait la Directive, pourquoi elle existe et comment elle est structurée</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-blue);"></i> Une Directive, quatre instruments modifiés</div>
-<p>La Directive (UE) 2022/2464 du 14 décembre 2022, la CSRD, modifie quatre instruments distincts en un seul acte : la Directive 2013/34/UE (la Directive comptable), la Directive 2004/109/CE (la Directive transparence), la Directive 2006/43/CE (la Directive audit légal) et le Règlement (UE) n° 537/2014 (Audit des entités d'intérêt public). Elle comprend 8 articles et s'étend sur 66 pages du Journal officiel (OJ L 322, 16.12.2022, p. 15-80).</p>
+<p>La Directive (UE) 2022/2464 du 14 décembre 2022, la CSRD, modifie quatre instruments distincts en un seul acte : la Directive 2013/34/UE (la Directive comptable), la Directive 2004/109/CE (la Directive transparence), la Directive 2006/43/CE (la Directive audit légal) et le Règlement (UE) n° 537/2014 (Audit des entités d'intérêt public). Elle comprend 8 articles et s'étend sur 66 pages du Journal officiel (JO L 322, 16.12.2022, p. 15-80).</p>
 <p style="margin-top:0.5rem;">L'essentiel du contenu se trouve à l'article 1, qui insère les nouveaux articles 19a, 29a à 29d et 40a à 40d dans la Directive comptable, et modifie ses articles 34 et 49 relatifs à l'assurance et aux pouvoirs délégués.</p>
 </div>
 <div class="card">
@@ -886,7 +901,7 @@
 <p class="section__subtitle">Les chiffres clés de la Directive (UE) 2022/2464</p>
 <div class="ratio-grid">
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-blue);">50,000</div>
+<div class="ratio-card__value" style="color: var(--color-blue);">50 000</div>
 <div class="ratio-card__label">entreprises concernées, conception originale</div>
 <div class="ratio-card__ref">Considérant 3 ; avant l'Omnibus</div>
 </div>
@@ -913,7 +928,7 @@
 <div class="ratio-card">
 <div class="ratio-card__value" style="color: var(--color-blue);">66 pages</div>
 <div class="ratio-card__label">longueur de la publication au Journal officiel</div>
-<div class="ratio-card__ref">OJ L 322, p. 15-80</div>
+<div class="ratio-card__ref">JO L 322, p. 15-80</div>
 </div>
 </div>
 </section>
@@ -972,7 +987,7 @@
 </div>
 <p class="section__subtitle">Quatre phases, dont deux reportées de deux ans par l'Omnibus gel de l'horloge</p>
 <div class="card">
-<table aria-label="CSRD application waves" class="comp-table">
+<div class="canon-table-scroll"><table aria-label="CSRD application waves" class="comp-table">
 <thead>
 <tr>
 <th>Phase</th>
@@ -1012,7 +1027,7 @@
 <td><span class="pill pill--green">Inchangé</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box info-box--amber">
 <h3><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> Ne confondez pas les deux voies d'Omnibus</h3>
@@ -1030,7 +1045,7 @@
 </div>
 <p class="section__subtitle">Ce qui a changé quand la Directive sur la communication d'informations en matière de durabilité au niveau de l'entreprise a remplacé la Directive sur la communication d'informations non financières</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Fonctionnalité</th>
@@ -1070,7 +1085,7 @@
 <td class="col-old">Pas d'obligation explicite de communication sur la chaîne de valeur</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <!-- =====================================================
@@ -1324,7 +1339,7 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex : acte de base</div>
 <p>Texte complet de la Directive (UE) 2022/2464 du 14 décembre 2022, modifiant quatre instruments en ce qui concerne la communication d'informations en matière de durabilité au niveau de l'entreprise :</p>
 <p><a href="https://eur-lex.europa.eu/eli/dir/2022/2464/oj/eng" rel="noopener" target="_blank">https://eur-lex.europa.eu/eli/dir/2022/2464/oj/eng</a></p>
-<p style="margin-top:0.5rem;">Numéro CELEX : <strong>32022L2464</strong> | Référence JO : OJ L 322, 16.12.2022, p. 15</p>
+<p style="margin-top:0.5rem;">Numéro CELEX : <strong>32022L2464</strong> | Référence JO : JO L 322, 16.12.2022, p. 15</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> Dossier de procédure OEIL</div>
@@ -1422,9 +1437,9 @@
      CTA STRIP (Pexels background - different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/2908977/pexels-photo-2908977.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Obtenir la plate-forme Brubru complète</h2>
-<p class="cta-strip__sub">Essai gratuit de 14 jours. Pas de carte requise.</p>
-<a aria-label="Commencez votre essai Brubru gratuit" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
+<h2 class="cta-strip__title">Accédez à la plateforme Brubru complète</h2>
+<p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
+<a aria-label="Commencer l&#x27;essai gratuit" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </div>
 <!-- =====================================================
      FOOTER

@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="FTT/FiberHome 44,0%, ZTT 19,7%. Methode van artikel 2, lid 6 bis, voor significante verstoringen met Argentinie als referentieland. Regel van het laagste recht toegepast: rechten beperkt tot de dumpingmarges.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/4864249/pexels-photo-4864249.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/nl.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2021-2011_optical_fibre_cables/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -656,24 +656,39 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head><body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Brubru-startpagina"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU-beleidsinformatie</div>
+    <div class="header__subtitle">EU-beleidsintelligentie</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Taal">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html" selected>Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Probeer Brubru gratis</a>
 </header>
@@ -798,7 +813,7 @@
     <p>De onderstaande tarieven zijn de definitieve antidumpingrechten, opgelegd als een ad-valorempercentage van de CIF-douanewaarde (kosten, verzekering, vracht) aan de EU-grens. Deze rechten zijn verschuldigd bovenop het standaarddouanerecht. Omdat de regel van het lagere recht van toepassing is bij antidumping, is elk tarief gelijk aan de dumpingmarge (niet aan het schadeniveaueringsmarge, dat in elk geval hoger was). De TARIC-aanvullende code identificeert de specifieke uitvoerende groep bij de EU-douane met het oog op de toepassing van het juiste tarief.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>TARIC-aanvullende code</th>
@@ -812,33 +827,33 @@
       <tr class="highlight-row">
         <td><span class="taric-code">C696</span></td>
         <td><strong>FTT-groep (FiberHome Telecommunication Technologies, Nanjing Wasin Fujikura, Hubei Fiberhome Boxin)</strong> <span class="pill pill--red" style="margin-left:0.4rem;">hoogste tarief</span></td>
-        <td>44.0%</td>
-        <td>61.3%</td>
-        <td><span class="rate-red">44.0%</span></td>
+        <td>44,0%</td>
+        <td>61,3%</td>
+        <td><span class="rate-red">44,0%</span></td>
       </tr>
       <tr>
         <td><span class="taric-code">C697</span></td>
         <td><strong>ZTT-groep (Jiangsu Zhongtian Technology, Zhongtian Power Optical Cable)</strong></td>
-        <td>19.7%</td>
-        <td>42.0%</td>
-        <td><span class="rate-amber">19.7%</span></td>
+        <td>19,7%</td>
+        <td>42,0%</td>
+        <td><span class="rate-amber">19,7%</span></td>
       </tr>
       <tr>
         <td><span style="font-family:monospace; font-size:0.85rem; color: var(--color-secondary);">Annex I</span></td>
         <td><strong>Andere medewerkende ondernemingen (opgenomen in bijlage I bij de verordening)</strong></td>
-        <td>31.2%</td>
-        <td>52.7%</td>
-        <td><span class="rate-blue">31.2%</span></td>
+        <td>31,2%</td>
+        <td>52,7%</td>
+        <td><span class="rate-blue">31,2%</span></td>
       </tr>
       <tr class="residual-row">
         <td><span class="taric-code">C999</span></td>
         <td><strong>Alle andere ondernemingen van oorsprong uit China</strong></td>
-        <td>44.0%</td>
-        <td>61.3%</td>
-        <td><span class="rate-red">44.0%</span></td>
+        <td>44,0%</td>
+        <td>61,3%</td>
+        <td><span class="rate-red">44,0%</span></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="info-box--green info-box">
     <h3><i class="mdi mdi-information-outline"></i> Mechanisme voor nieuwe exporteurs (artikel 2)</h3>
@@ -1117,7 +1132,7 @@
   <p class="section__subtitle">Primaire bronnen; alle links geverifieerd tegen officiële EUR-Lex en data.europa.eu</p>
 
   <div class="card">
-    <table class="duty-table">
+    <div class="canon-table-scroll"><table class="duty-table">
       <thead>
         <tr>
           <th>Instrument</th>
@@ -1148,11 +1163,11 @@
         </tr>
         <tr>
           <td><strong>Uitvoeringsverordening (EU) 2021/548 van de Commissie</strong><br><span style="font-size:0.8rem; color:var(--color-secondary);">Registratie van invoer (29 maart 2021, beëindigd bij deze verordening)</span></td>
-          <td><span style="font-family: monospace; font-size: 0.82rem;">OJ L 110, 30.3.2021</span></td>
+          <td><span style="font-family: monospace; font-size: 0.82rem;">PB L 110, 30.3.2021</span></td>
           <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021R0548" target="_blank" rel="noopener" style="color: var(--color-blue); font-size: 0.85rem;">EUR-Lex: CELEX 32021R0548</a></td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -1244,8 +1259,8 @@
 </div><!-- /container -->
 
 <!-- CTA Strip (Pexels photo 1148820 by panumas nikhomkhai, server room) --><div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/1148820/pexels-photo-1148820.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Krijg het volledige Brubru-platform</h2>
-  <p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard vereist.</p>
+  <h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
+  <p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Gratis proefperiode starten</a>
 </div>
 

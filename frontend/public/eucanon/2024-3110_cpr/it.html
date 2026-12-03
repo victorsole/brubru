@@ -9,21 +9,21 @@
 <meta content="Il Regolamento sui prodotti da costruzione (CPR 2024) spiegato | Brubru" property="og:title"/>
 <meta content="it_IT" property="og:locale"/>
 <meta content="Il Regolamento (UE) 2024/3110 riscrive il codice normativo dell'UE per il mercato interno dei prodotti da costruzione: 96 articoli, 15 capitoli, un insieme reintrodotto di requisiti vincolanti di prodotto, un strato di prestazioni ambientali introdotto gradualmente e un passaporto digitale dedicato per i prodotti da costruzione secondo il Capitolo X." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2024-3110_cpr/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2024-3110_cpr/it.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/33628380/pexels-photo-33628380.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="CPR 2024 spiegato | Brubru EU Canon" name="twitter:title"/>
 <meta content="96 articoli. 15 capitoli. Un insieme reintrodotto di requisiti di prodotto. Uno strato ambientale introdotto gradualmente. Un passaporto digitale per i prodotti da costruzione. Il Regolamento (UE) 2024/3110, completamente spiegato." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/33628380/pexels-photo-33628380.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/it.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-3110_cpr/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intelligence strategica dell'UE</div>
+<div class="header__subtitle">Intelligence sulle politiche dell'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html" selected>Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Avvia la tua prova gratuita di Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Avvia la prova gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html" selected>Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Inizia la prova gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -722,10 +737,10 @@
     Il Regolamento (UE) 2024/3110 è il codice normativo revisionato dell'UE per il mercato interno dei prodotti da costruzione: porte, isolamenti, cemento, acciaio strutturale, rivestimenti e migliaia di altri articoli incorporati permanentemente in edifici e opere di ingegneria civile. Sostituisce il Regolamento sui prodotti da costruzione del 2011, reintroduce i requisiti vincolanti di prodotto eliminati dal 1989, introduce gradualmente un nuovo strato di prestazione ambientale e crea un passaporto digitale dedicato per i prodotti da costruzione secondo il Capitolo X.
   </p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32024R3110 · OJ L, 2024/3110, 18.12.2024</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32024R3110 · GU L, 2024/3110, 18.12.2024</span>
 <span><i class="mdi mdi-calendar"></i> Entrata in vigore il 7 gennaio 2025</span>
 <span><i class="mdi mdi-calendar-check"></i> Applicazione generale l'8 gennaio 2026</span>
-<span><i class="mdi mdi-gavel"></i> Art 114 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 114 TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -806,7 +821,7 @@
 <div class="card">
 <div class="card__title"><i class="mdi mdi-leaf-circle-outline" style="color: var(--color-green);"></i> Sostituzione del Regolamento del 2011</div>
 <p>Il Regolamento abroga e sostituisce il Regolamento (UE) n. 305/2011, successore della Direttiva sui prodotti da costruzione del 1989, a seguito di una valutazione della Commissione del 2019 che ha rilevato il CPR del 2011 carente sulla velocità della standardizzazione, la coerenza della vigilanza del mercato e la chiarezza normativa (considerando 3). La Commissione ha proposto COM(2022) 144 il 30 marzo 2022, OEIL 2022/0094(COD), parte dello stesso pacchetto normativo sui prodotti sostenibili della Decisione per la progettazione ecocompatibile (ESPR). Il Parlamento europeo ha adottato la sua posizione il 10 aprile 2024, il Consiglio ha preso la sua decisione il 5 novembre 2024, e il Regolamento è stato firmato a Strasburgo il 27 novembre 2024.</p>
-<p style="margin-top:0.5rem;">È stato pubblicato sulla Gazzetta ufficiale il 18 dicembre 2024, come OJ L, 2024/3110 (77 pagine), ed è entrato in vigore il 7 gennaio 2025, venti giorni dopo la pubblicazione, ma solo per un insieme di disposizioni anticipate. Gli obblighi rimanenti, inclusi gli obblighi fondamentali dei Capitoli I-III a carico degli operatori economici, si applicano dall'8 gennaio 2026, introducendo ulteriormente, famiglia di prodotti per famiglia di prodotti, man mano che ogni specifica tecnica armonizzata diventa obbligatoria.</p>
+<p style="margin-top:0.5rem;">È stato pubblicato sulla Gazzetta ufficiale il 18 dicembre 2024, come GU L, 2024/3110 (77 pagine), ed è entrato in vigore il 7 gennaio 2025, venti giorni dopo la pubblicazione, ma solo per un insieme di disposizioni anticipate. Gli obblighi rimanenti, inclusi gli obblighi fondamentali dei Capitoli I-III a carico degli operatori economici, si applicano dall'8 gennaio 2026, introducendo ulteriormente, famiglia di prodotti per famiglia di prodotti, man mano che ogni specifica tecnica armonizzata diventa obbligatoria.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> Complemento della Decisione per la progettazione ecocompatibile di prodotti sostenibili</h3>
@@ -916,7 +931,7 @@
 </div>
 <p class="section__subtitle">96 articoli su 15 capitoli</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Capitolo</th><th>Titolo</th><th>Articoli</th></tr>
 </thead>
@@ -937,7 +952,7 @@
 <tr><td class="col-label">XIV</td><td>Procedure di emergenza</td><td>85-88</td></tr>
 <tr><td class="col-label">XV</td><td>Disposizioni finali</td><td>89-96</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <!-- =====================================================
@@ -1159,7 +1174,7 @@
 </div>
 <p class="section__subtitle">Regolamento (UE) 2024/3110 rispetto a Regolamento (UE) n. 305/2011, il Regolamento che abroga</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Caratteristica</th>
@@ -1209,7 +1224,7 @@
 <td class="col-old">Ha abrogato la Direttiva del 1989 direttamente all'entrata in vigore</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Stessa architettura, un codice più pesante</h3>
@@ -1360,7 +1375,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">18 dicembre 2024</div>
-<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R3110" rel="noopener" target="_blank"><strong>Pubblicato in OJ L, 2024/3110</strong></a> come Regolamento (UE) 2024/3110.</div>
+<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R3110" rel="noopener" target="_blank"><strong>Pubblicato in GU L, 2024/3110</strong></a> come Regolamento (UE) 2024/3110.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">7 gennaio 2025</div>
@@ -1393,7 +1408,7 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: atto base del CPR</div>
 <p>Testo completo del Regolamento (UE) 2024/3110 del 27 novembre 2024 (15 capitoli, 96 articoli, Allegati I-XI):</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R3110" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R3110</a></p>
-<p style="margin-top:0.5rem;">Numero CELEX: <strong>32024R3110</strong> | Riferimento OJ: OJ L, 2024/3110, 18.12.2024</p>
+<p style="margin-top:0.5rem;">Numero CELEX: <strong>32024R3110</strong> | Riferimento OJ: GU L, 2024/3110, 18.12.2024</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL: file della procedura normativa</div>
@@ -1461,9 +1476,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/36003986/pexels-photo-36003986.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Ottieni la piattaforma Brubru completa</h2>
-<p class="cta-strip__sub">Prova di 14 giorni. Nessuna carta richiesta.</p>
-<a aria-label="Avvia la tua prova gratuita di Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Avvia la prova gratuita</a>
+<h2 class="cta-strip__title">Accedi alla piattaforma Brubru completa</h2>
+<p class="cta-strip__sub">Prova gratuita di 14 giorni. Nessuna carta richiesta.</p>
+<a aria-label="Inizia la prova gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inizia la prova gratuita</a>
 </div>
 <div class="container">
 <!-- =====================================================

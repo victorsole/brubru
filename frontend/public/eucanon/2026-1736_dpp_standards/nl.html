@@ -9,21 +9,21 @@
 <meta content="Geharmoniseerde DPP-normen | EU Canon | Brubru" property="og:title"/>
 <meta content="nl_NL" property="og:locale"/>
 <meta content="Uitvoeringsbesluit (EU) 2026/1736 van de Commissie publiceert zes EN-normen, unieke identificaties, gegevensdragers, uitwisselingsprotocollen, opslag en persistentie, API's en systeeminteroperabiliteit, voor digitale productpaspoorten. Conformiteit ermee geeft een vermoeden van conformiteit met de artikelen 10 en 11 van de ESPR." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/nl.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Geharmoniseerde DPP-normen (2026) uitgelegd | Brubru EU Canon" name="twitter:title"/>
 <meta content="Zes EN-normen, één vermoeden van conformiteit. De technische ruggengraat onder het digitaal productpaspoort van de ESPR, volledig uitgelegd." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/nl.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -700,14 +715,14 @@
 <div class="header__subtitle">EU-beleidsintelligentie</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html" selected>Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Start uw gratis Brubru-proefperiode" class="header__cta" href="https://brubru.beresol.eu/signup">Start gratis proefperiode</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html" selected>Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Gratis proefperiode starten" class="header__cta" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -849,7 +864,7 @@
 </div>
 <p class="section__subtitle">Opgesteld door CEN, Cenelec en ETSI, en volledig gepubliceerd in de bijlage bij dit besluit</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Nr.</th><th>EN-referentie</th><th>Titel</th></tr>
 </thead>
@@ -885,7 +900,7 @@
 <td>Digitaal productpaspoort, systeeminteroperabiliteit</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-check-decagram-outline" style="color: var(--color-green);"></i> Eén norm per functionele laag</h3>
@@ -1111,8 +1126,8 @@
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/163170/board-printed-circuit-board-computer-electronics-163170.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
 <h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
-<p class="cta-strip__sub">14 dagen gratis proefperiode. Geen kaart nodig.</p>
-<a aria-label="Start uw gratis Brubru-proefperiode" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Start gratis proefperiode</a>
+<p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
+<a aria-label="Gratis proefperiode starten" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </div>
 <div class="container">
 <!-- =====================================================

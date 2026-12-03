@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Explica el Reglament de Detergents (2026) | Brubru</title>
-<meta content="Guia en llengua plana del Reglament (UE) 2026/405, el Reglament de Detergents: el passaport de productes digitals detergents, les etiquetes digitals, la biodegradabilitat i les normes de microorganismes, i per què no hi ha marca CE." name="description"/>
-<meta content="Explica el Reglament de Detergents (2026) | Brubru" property="og:title"/>
+<title>El Reglament de detergents explicat: Reglament (UE) 2026/405 | Brubru</title>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2026/405 sobre detergents i tensioactius: el passaport digital, les etiquetes digitals, la biodegradabilitat, les normes sobre microorganismes i per què no hi ha marcatge CE." name="description"/>
+<meta content="El Reglament de detergents explicat: Reglament (UE) 2026/405" property="og:title"/>
 <meta content="ca_ES" property="og:locale"/>
-<meta content="El Reglament (UE) 2026/405 reescriu el llibre de regles de la UE per a detergents i tensioactius: 37 articles, 8 capítols, un passaport de producte digital dedicat i etiquetes digitals, les primeres normes de la UE per als detergents de microorganismes, i una elecció deliberada de no introduir una marca CE, derogant el Reglament de Detergents de 2004 del 23 de setembre de 2029." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-405_detergents/" property="og:url"/>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2026/405 sobre detergents i tensioactius: el passaport digital, les etiquetes digitals, la biodegradabilitat, les normes sobre microorganismes i per què no hi ha marcatge CE." property="og:description"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-405_detergents/ca.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/5217889/pexels-photo-5217889.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Detergents Reglament 2026 explicat | Brubru Canon UE" name="twitter:title"/>
-<meta content="No hi ha marca CE. Reglament (UE) 2026/405, del qual s'ha parlat a fons." name="twitter:description"/>
+<meta content="El Reglament de detergents explicat: Reglament (UE) 2026/405" name="twitter:title"/>
+<meta content="Guia en llenguatge planer del Reglament (UE) 2026/405 sobre detergents i tensioactius: el passaport digital, les etiquetes digitals, la biodegradabilitat, les normes sobre microorganismes i per què no hi ha marcatge CE." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/5217889/pexels-photo-5217889.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/ca.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-405_detergents/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -683,7 +683,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -691,22 +706,22 @@
      STICKY HEADER
      ===================================================== -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu">
+<a aria-label="Inici de Brubru" href="https://brubru.beresol.eu">
 <img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/>
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intel·ligència política de la UE</div>
+<div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
 </div>
 <select aria-label="Selector d'idioma" class="header__lang" onchange="window.location.href=this.value">
-<option value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html" selected>Català</option>
-</select>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="header__cta" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html" selected>Català</option>
+  </select>
+<a aria-label="Comença la prova gratuïta" class="header__cta" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -714,17 +729,15 @@
      ===================================================== -->
 <section class="hero">
 <div class="hero__tag">
-<a href="../index.html">Canon UE</a> / Economia circular &amp; Passaports de Producte Digital
+<a href="../index.html">Cànon de la UE</a> / Economia circular i passaport digital de producte
   </div>
-<h1 class="hero__title">El Reglament de Detergents: <span>un passaport digital per al que es neteja, sense marca CE adjunta</span></h1>
-<p class="hero__subtitle">
-    El Reglament (UE) 2026/405 és el reglament de la UE per als detergents, els productes de neteja utilitzats en teixits, plats i superfícies, i per als tensioactius utilitzats per fabricar-los. Signat l'11 de febrer de 2026, substitueix el Reglament de Detergents de 2004, afegeix el primer règim de seguretat harmonitzat de la UE per als detergents que contenen microorganismes vius, regula les vendes de reomplir per primera vegada, i crea un passaport de producte digital dedicat i una etiqueta digital en virtut dels Capítols IV i V. A diferència dels seus reglaments sectorials germans, manté deliberadament la ruta d'autodeclaració única i menys resistent i mai introdueix una marca CE.
-  </p>
+<h1 class="hero__title">El Reglament de detergents: <span>un passaport digital per a allò que neteja, sense marcatge CE</span></h1>
+<p class="hero__subtitle">El Reglament (UE) 2026/405 és la norma de la UE per als detergents, els productes per netejar teixits, vaixelles i superfícies, i per als tensioactius amb què es fabriquen. Signat l'11 de febrer del 2026, substitueix el Reglament del 2004, crea el primer règim harmonitzat de seguretat per als detergents que contenen microorganismes vius, regula per primera vegada la venda de recàrregues i crea, als capítols IV i V, una etiqueta digital i un passaport digital propis. A diferència d'altres reglaments sectorials, manté la via menys exigent, l'autodeclaració, i no introdueix el marcatge CE.</p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32026R0405 · OJ L, 2026/405, 2.3.2026</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32026R0405 · DO L, 2026/405, 2.3.2026</span>
 <span><i class="mdi mdi-calendar"></i> Entrada en vigor 22 de març de 2026</span>
 <span><i class="mdi mdi-calendar-check"></i> Sol·licitud general 23 de setembre de 2029</span>
-<span><i class="mdi mdi-gavel"></i> Art 114 TFEU</span>
+<span><i class="mdi mdi-gavel"></i> Art 114 TFUE</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -766,25 +779,25 @@
 <nav aria-label="Page contents" class="toc">
 <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Vista general</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Visió general</a>
 <a class="toc__link" href="#covers"><i class="mdi mdi-view-grid-outline"></i> Què cobreix el Reglament</a>
-<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Números de capçalera</a>
+<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Xifres clau</a>
 <a class="toc__link" href="#chapter-map"><i class="mdi mdi-view-list-outline"></i> Mapa de capítols</a>
 <a class="toc__link" href="#chapter1"><i class="mdi mdi-file-document-outline"></i> Disposicions generals i requisits del producte</a>
 <a class="toc__link" href="#chapter2"><i class="mdi mdi-account-group-outline"></i> Operadors econòmics</a>
 <a class="toc__link" href="#chapter3"><i class="mdi mdi-tag-text-outline"></i> Etiquetatge i etiquetes digitals</a>
-<a class="toc__link" href="#chapter4"><i class="mdi mdi-qrcode"></i> El passaport de productes digitals dels detergents</a>
+<a class="toc__link" href="#chapter4"><i class="mdi mdi-qrcode"></i> El passaport digital de productels detergents</a>
 <a class="toc__link" href="#chapter5"><i class="mdi mdi-shield-off-outline"></i> Sense marca CE, conformitat autodeclarada</a>
 <a class="toc__link" href="#chapter6"><i class="mdi mdi-radar"></i> Vigilància del mercat</a>
 <a class="toc__link" href="#chapter7"><i class="mdi mdi-calendar-clock-outline"></i> Poders delegats i derogació</a>
-<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions de clau</a>
+<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions clau</a>
 <a class="toc__link" href="#comparison"><i class="mdi mdi-scale-balance"></i> 2004 vs 2026 Reglament de Detergents</a>
-<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Línies jurídiques i família</a>
+<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Origen i família jurídica</a>
 <a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossari</a>
-<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Línia de temps legislativa</a>
+<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Cronologia legislativa</a>
 <a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
-<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Entrades de cànon relacionades</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
+<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Altres lleis del Cànon</a>
 </div>
 </nav>
 <!-- =====================================================
@@ -793,7 +806,7 @@
 <section class="section" id="overview">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-<h2 class="section__title">Vista general</h2>
+<h2 class="section__title">Visió general</h2>
 </div>
 <p class="section__subtitle">Què és el Reglament de Detergents, per què existeix i com s'estructura</p>
 <div class="card">
@@ -802,15 +815,15 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-recycle-variant" style="color: var(--color-green);"></i> La regulació química compleix amb l'agenda d'economia circular</div>
-<p>El Reglament se situa en la intersecció de la regulació de productes químics, la informació al consumidor i l'agenda de l'economia circular de la UE, complementa en lloc de duplicar una altra llei de productes químics de la UE: s'aplica sense perjudici de REACH, el Reglament CLP i el Reglament sobre productes biocides (article 1(2), considerant 9), i també connecta els detergents i els tensioactius d'usuari final a l'arquitectura de passaports de productes digitals més àmplia de la UE, juntament amb joguines, productes de construcció i bateries, i preveu explícitament que una futura ampliació del Reglament sobre l'Ecodisseny horitzontal per a productes sostenibles podria portar als detergents dins del seu propi àmbit d'aplicació, i en aquest cas un passaport de productes digitals únic i compartit serviria a tots dos instruments (recital 47).</p>
+<p>El Reglament se situa en la intersecció de la regulació de productes químics, la informació al consumidor i l'agenda de l'economia circular de la UE, complementa en lloc de duplicar una altra llei de productes químics de la UE: s'aplica sense perjudici de REACH, el Reglament CLP i el Reglament sobre productes biocides (article 1(2), considerant 9), i també connecta els detergents i els tensioactius d'usuari final a l'arquitectura de passaports digitals de producte més àmplia de la UE, juntament amb joguines, productes de construcció i bateries, i preveu explícitament que una futura ampliació del Reglament sobre l'Ecodisseny horitzontal per a productes sostenibles podria portar als detergents dins del seu propi àmbit d'aplicació, i en aquest cas un passaport digital de producte únic i compartit serviria a tots dos instruments (recital 47).</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-shield-off-outline" style="color: var(--color-blue);"></i> El reglament manté deliberadament la via de conformitat menys estricta</h3>
 <p>En segon lloc, a diferència del Reglament de Seguretat de les Joguines o del Reglament de Productes de la Construcció, no introdueix el marcatge CE o l'avaluació de la conformitat de tercers notificats: els fabricants s'autodeclaren conformes a la via única d'avaluació de la conformitat, el Mòdul A de la Decisió núm. 768/2008/CE (apartat 19, Annex IV).</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-purple);"></i> Un dels 13 actes de l'arquitectura de passaports de productes digitals de la UE</div>
-<p>El capítol V (articles 21 a 25) crea un passaport de producte digital dedicat per a detergents i tensioactius d'usuari final, construït per a ser interoperable amb el sistema de passaport de producte digital de la ESPR i registrat en el mateix registre digital gestionat per la Comissió, amb verificació automatitzada a les fronteres exteriors de la UE a través de la interconnexió entre aquest registre i el Sistema d'Intercanvi de Certificats de Finestra Única de Duanes de la Unió Europea, EU CSW-CERTEX. Això fa que el Reglament de Detergents sigui un dels 13 actes en BrubruL'arquitectura legal EU Digital Product Passport, juntament amb els seus reglaments sectorials germans, el Reglament de Seguretat de les Joguines i el Reglament de Productes de la Construcció, i el Reglament horitzontal d'Ecodisseny per a Productes Sostenibles.</p>
+<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-purple);"></i> Un dels 13 actes que formen el passaport digital de producte de la UE</div>
+<p>El capítol V (articles 21 a 25) crea un passaport digital de productedicat per a detergents i tensioactius d'usuari final, construït per a ser interoperable amb el sistema de passaport digital de producte l'ESPR i registrat en el mateix registre digital gestionat per la Comissió, amb verificació automatitzada a les fronteres exteriors de la UE a través de la interconnexió entre aquest registre i el Sistema d'Intercanvi de Certificats de Finestra Única de Duanes de la Unió Europea, EU CSW-CERTEX. Això fa que el Reglament de Detergents sigui un dels 13 actes en BrubruL'arquitectura legal EU Digital Product Passport, juntament amb els seus reglaments sectorials germans, el Reglament de Seguretat de les Joguines i el Reglament de Productes de la Construcció, i el Reglament horitzontal d'Ecodisseny per a Productes Sostenibles.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -828,7 +841,7 @@
 <div class="pillar-card__num">Passaport</div>
 <div class="pillar-card__name">Un passaport digital per a detergents</div>
 <div class="pillar-card__chapter">Capítol V, Arts 21-25</div>
-<div class="pillar-card__desc">Un passaport de producte digital creat abans que un detergent o usuari final surfactant arribi al mercat, pujat a un registre a nivell de la UE</div>
+<div class="pillar-card__desc">Un passaport digital de producte creat abans que un detergent o usuari final surfactant arribi al mercat, pujat a un registre a nivell de la UE</div>
 </div>
 <div class="pillar-card">
 <i class="mdi mdi-cellphone-text" style="color: var(--color-purple);"></i>
@@ -866,7 +879,7 @@
 <section class="section" id="headline-numbers">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-numeric"></i></div>
-<h2 class="section__title">Números de capçalera</h2>
+<h2 class="section__title">Xifres clau</h2>
 </div>
 <p class="section__subtitle">Les xifres clau del Reglament (UE) 2026/405</p>
 <div class="ratio-grid">
@@ -876,17 +889,17 @@
 <div class="ratio-card__ref">Arts 8(3), 9(3)(b), 10(10), 15(2)</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-green);">60% / 70%</div>
+<div class="ratio-card__value" style="color: var(--color-green);">60 % / 70 %</div>
 <div class="ratio-card__label">Biodegradació aeròbica definitiva en 28 dies per a tensioactius, depenent de quin dels sis mètodes de prova s'utilitza</div>
 <div class="ratio-card__ref">Annex I, part A</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-purple);">0.5g / 0.3g</div>
+<div class="ratio-card__value" style="color: var(--color-purple);">0,5g / 0,3g</div>
 <div class="ratio-card__label">límit de fòsfor per dosi per a detergents de bugaderia de consum i detergents de rentavaixelles automàtiques de consum</div>
 <div class="ratio-card__ref">Annex III</div>
 </div>
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-red);">0,01% w/w</div>
+<div class="ratio-card__value" style="color: var(--color-red);">0,01 % w/w</div>
 <div class="ratio-card__label">llindar per sobre del qual s'ha de nomenar un al·lergen de fragància llistat a l'etiqueta o al passaport digital</div>
 <div class="ratio-card__ref">Annex V, Part A, punt 1(h)(iv)</div>
 </div>
@@ -912,7 +925,7 @@
 </div>
 <p class="section__subtitle">37 articles en 8 capítols</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Capítol</th><th>Títol</th><th>Articles</th></tr>
 </thead>
@@ -921,16 +934,16 @@
 <tr><td class="col-label">II</td><td>Requisits del producte</td><td>3-7</td></tr>
 <tr><td class="col-label">III</td><td>Obligacions dels operadors econòmics</td><td>8-16</td></tr>
 <tr><td class="col-label">IV</td><td>Etiquetatge</td><td>17-20</td></tr>
-<tr><td class="col-label">V</td><td>Passaport de producte digital</td><td>21-25</td></tr>
+<tr><td class="col-label">V</td><td>Passaport digital de producte</td><td>21-25</td></tr>
 <tr><td class="col-label">VI</td><td>Vigilància del mercat</td><td>26-29</td></tr>
 <tr><td class="col-label">VII</td><td>Competències delegades i procediment de comitologia</td><td>30-32</td></tr>
 <tr><td class="col-label">VIII</td><td>Disposicions transitòries i finals</td><td>33-37</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--amber info-box">
 <h3><i class="mdi mdi-clock-fast" style="color: var(--color-amber);"></i> Dues disposicions s'apliquen amb més de tres anys d'antelació</h3>
-<p>Gairebé tot el Reglament s'aplica a partir del 23 de setembre de 2029, però dues excepcions esmentades s'apliquen a partir de l'entrada en vigor, el 22 de març de 2026, en lloc d'això: la prohibició dels assajos amb animals de l'article 7, i la facultat de la Comissió de fixar futurs criteris de biodegradabilitat per a les pel·lícules de detergent-càpsula i per als ingredients orgànics d'alta concentració, criteris que s'apliquen a partir del 23 de març de 2032 i el 23 de març de 2034, respectivament (apartat segon de l'article 37).</p>
+<p>Gairebé tot el Reglament s'aplica a partir del 23 de setembre de 2029, però dues excepcions esmentades s'apliquen a partir de l'entrada en vigor, el 22 de març de 2026, en lloc d'això: la prohibició dels assaigs amb animals de l'article 7, i la facultat de la Comissió de fixar futurs criteris de biodegradabilitat per a les pel·lícules de detergent-càpsula i per als ingredients orgànics d'alta concentració, criteris que s'apliquen a partir del 23 de març de 2032 i el 23 de març de 2034, respectivament (apartat segon de l'article 37).</p>
 </div>
 </section>
 <!-- =====================================================
@@ -944,7 +957,7 @@
 <p class="section__subtitle">El que compta com un detergent i un tensioactiu, i els llindars de seguretat darrere d'ells</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-target" style="color: var(--color-blue);"></i> Àmbit: detergents, tensioactius i tensioactius d'usuari final (Art 2)</div>
-<p>Un detergent és una substància, mescla o microorganismes, o una combinació d'aquests, destinats a netejar, remullar, esbandir o blanquejar teixits, plats o superfícies, per modificar la sensació o olor del teixit, o per donar suport al procés de neteja juntament amb un detergent de bugaderia o rentavaixelles (article 2(1)). Un surfactant d'usuari final és un surfactant posat a disposició directament dels professionals o consumidors (article 2(12)); ja que la majoria dels surfactants es venen d'empresa a empresa, només se'ls apliquen normes mínimes, mentre que l'obligació de passaport de producte digital només s'adjunta als detergents i surfactants d'usuari final (recital 7).</p>
+<p>Un detergent és una substància, mescla o microorganismes, o una combinació d'aquests, destinats a netejar, remullar, esbandir o blanquejar teixits, plats o superfícies, per modificar la sensació o olor del teixit, o per donar suport al procés de neteja juntament amb un detergent de bugaderia o rentavaixelles (article 2(1)). Un surfactant d'usuari final és un surfactant posat a disposició directament dels professionals o consumidors (article 2(12)); ja que la majoria dels surfactants es venen d'empresa a empresa, només se'ls apliquen normes mínimes, mentre que l'obligació de passaport digital de producte només s'adjunta als detergents i surfactants d'usuari final (recital 7).</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-water-percent" style="color: var(--color-green);"></i> Biodegradabilitat dels tensioactius (Art 4, Annex I Part A)</div>
@@ -970,7 +983,7 @@
 <p class="section__subtitle">Obligacions diferenciades per a cada actor de la cadena de subministrament detergent i tensioactiva</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-factory" style="color: var(--color-blue);"></i> Fabricants (Art 8)</div>
-<p>Els fabricants han d'assegurar que el disseny i la producció compleixen els requisits del Reglament, elaborar documentació tècnica i dur a terme l'avaluació de conformitat del Mòdul A, crear el passaport de producte digital i pujar identificadors al registre, tot això abans de comercialitzar un detergent o tensioactiu, mantenir la conformitat de la producció en sèrie, realitzar proves de mostra adequades al risc, complir amb els requisits d'etiquetatge, presentar la fitxa d'ingredients als organismes designats pels Estats membres per a mescles no notificades en virtut de l'article 45 del CLP i mantenir la documentació tècnica i el passaport de producte digital durant 10 anys.</p>
+<p>Els fabricants han d'assegurar que el disseny i la producció compleixen els requisits del Reglament, elaborar documentació tècnica i dur a terme l'avaluació de conformitat del Mòdul A, crear el passaport digital de producte i pujar identificadors al registre, tot això abans de comercialitzar un detergent o tensioactiu, mantenir la conformitat de la producció en sèrie, realitzar proves de mostra adequades al risc, complir amb els requisits d'etiquetatge, presentar la fitxa d'ingredients als organismes designats pels Estats membres per a mescles no notificades en virtut de l'article 45 del CLP i mantenir la documentació tècnica i el passaport digital de producte durant 10 anys.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-truck-delivery-outline" style="color: var(--color-green);"></i> Representants autoritzats, importadors, distribuïdors (Arts 9-11)</div>
@@ -1004,7 +1017,7 @@
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-eye-check-outline" style="color: var(--color-blue);"></i> Requisits d'etiquetes digitals i vendes a distància (Arts 19-20)</h3>
-<p>L'etiqueta digital ha de ser consultable, accessible en tota la UE, vinculada a través del mateix portador de dades que el passaport de productes digitals, dissenyat pensant en usuaris vulnerables, compatible amb els principals navegadors i sistemes operatius, i disponible durant 10 anys, fins i tot a través de la insolvència o el cessament d'activitat de l'operador creador, i no ha de fer un seguiment o anàlisi de l'ús més enllà de l'estrictament necessari, i ha de proporcionar la mateixa informació gratuïtament sota petició o sempre que l'etiqueta digital no estigui disponible temporalment, fins i tot en el moment de la compra.</p>
+<p>L'etiqueta digital ha de ser consultable, accessible en tota la UE, vinculada a través del mateix portador de dades que el passaport digital de producte, dissenyat pensant en usuaris vulnerables, compatible amb els principals navegadors i sistemes operatius, i disponible durant 10 anys, fins i tot a través de la insolvència o el cessament d'activitat de l'operador creador, i no ha de fer un seguiment o anàlisi de l'ús més enllà de l'estrictament necessari, i ha de proporcionar la mateixa informació gratuïtament sota petició o sempre que l'etiqueta digital no estigui disponible temporalment, fins i tot en el moment de la compra.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1013,20 +1026,20 @@
 <section class="section" id="chapter4">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-qrcode"></i></div>
-<h2 class="section__title">El passaport de productes digitals detergents (Capítol V, Arts 21-25)</h2>
+<h2 class="section__title">El passaport digital de productetergents (Capítol V, Arts 21-25)</h2>
 </div>
 <p class="section__subtitle">El nou element estructural del Reglament, totalment absent del Reglament de 2004</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-cube-outline" style="color: var(--color-blue);"></i> Creació i contingut (Art 21, Annex VI)</div>
-<p>Abans de comercialitzar un detergent o surfactant d'usuari final, el fabricant ha de crear un passaport de producte digital corresponent a un model específic, declarant que s'ha demostrat el seu compliment, i que roman disponible durant 10 anys, incloent-hi el nom comercial, l'identificador únic del producte, una imatge en color, les dades de contacte del fabricant i de l'importador, l'identificador únic de l'operador del fabricant, el proveïdor de serveis de passaports que allotja la còpia de seguretat, la informació de traçabilitat, els codis de matèries primeres aplicables, les referències a la legislació de la Unió, la llista completa de substàncies afegides intencionadament i, si escau, la llista taxonòmica de microorganismes afegits intencionadament.</p>
+<p>Abans de comercialitzar un detergent o surfactant d'usuari final, el fabricant ha de crear un passaport digital de producte corresponent a un model específic, declarant que s'ha demostrat el seu compliment, i que roman disponible durant 10 anys, incloent-hi el nom comercial, l'identificador únic del producte, una imatge en color, les dades de contacte del fabricant i de l'importador, l'identificador únic de l'operador del fabricant, el proveïdor de serveis de passaports que allotja la còpia de seguretat, la informació de traçabilitat, els codis de matèries primeres aplicables, les referències a la legislació de la Unió, la llista completa de substàncies afegides intencionadament i, si escau, la llista taxonòmica de microorganismes afegits intencionadament.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-lock-check-outline" style="color: var(--color-blue);"></i> Interconnexió de portadors de dades, registre i duanes (Arts 21(4), 24-25)</h3>
-<p>L'operador de dades que es connecta al passaport de producte digital ha d'estar físicament present a l'etiqueta, l'embalatge o els documents d'acompanyament, indelebles, processables, presents a les estacions d'emplenament, i portar una declaració d'escaneig per a més informació visible abans de la compra, fins i tot en les vendes a distància. Abans de comercialitzar un producte, l'operador econòmic responsable carrega al registre establert a la RSE l'identificador únic de producte i l'identificador únic d'operador, que automàticament emet un identificador únic de registre, en si mateix no prova de compliment. Quan aquest producte entra a la Unió per al seu llançament per lliure circulació, les autoritats duaneres només podran alliberar-lo després de verificar aquest identificador contra el registre, un control que s'executa automàticament a través de la interconnexió amb la UE CSW-CERTEX, aplicant-se a partir del 23 de setembre de 2029 o quan aquesta interconnexió es faci operativa, sigui el que sigui.</p>
+<p>L'operador de dades que es connecta al passaport digital de producte ha d'estar físicament present a l'etiqueta, l'embalatge o els documents d'acompanyament, indelebles, processables, presents a les estacions d'emplenament, i portar una declaració d'escaneig per a més informació visible abans de la compra, fins i tot en les vendes a distància. Abans de comercialitzar un producte, l'operador econòmic responsable carrega al registre establert a l'ESPR l'identificador únic de producte i l'identificador únic d'operador, que automàticament emet un identificador únic de registre, en si mateix no prova de compliment. Quan aquest producte entra a la Unió per al seu llançament per lliure circulació, les autoritats duaneres només podran alliberar-lo després de verificar aquest identificador contra el registre, un control que s'executa automàticament a través de la interconnexió amb la UE CSW-CERTEX, aplicant-se a partir del 23 de setembre de 2029 o quan aquesta interconnexió es faci operativa, sigui el que sigui.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-source-branch" style="color: var(--color-purple);"></i> Un passaport compartit si es prorroga la RSE (Art 21(6))</div>
-<p>Quan un detergent o un surfactant d'usuari final ja es troba sota l'obligació d'un passaport de producte digital en una altra legislació de la Unió, en particular si el Reglament sobre l'Ecodisseny per als Productes Sostenibles s'amplia més tard per a cobrir els detergents, ha d'utilitzar-se un passaport de producte digital únic i compartit en lloc de dos separats (apartat 6 de l'article 21, considerants 46 a 48).</p>
+<div class="card__title"><i class="mdi mdi-source-branch" style="color: var(--color-purple);"></i> Un passaport compartit si es prorroga l'ESPR (Art 21(6))</div>
+<p>Quan un detergent o un surfactant d'usuari final ja es troba sota l'obligació d'un passaport digital de producte en una altra legislació de la Unió, en particular si el Reglament sobre l'Ecodisseny per als Productes Sostenibles s'amplia més tard per a cobrir els detergents, ha d'utilitzar-se un passaport digital de producte únic i compartit en lloc de dos separats (apartat 6 de l'article 21, considerants 46 a 48).</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1040,7 +1053,7 @@
 <p class="section__subtitle">La divergència més clara del Reglament respecte als seus germans familiars de productes digitals</p>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-alert-circle-outline" style="color: var(--color-green);"></i> No hi ha marca CE en virtut d'aquest Reglament</h3>
-<p>A diferència del Reglament de Seguretat de les Joguines i del Reglament de Productes de la Construcció, el Reglament de Detergents no introdueix una marca CE i no té una avaluació de conformitat amb el cos notificat. El compliment es demostra exclusivament a través de l'autodeclaració d'un fabricant, la documentació tècnica i el passaport del producte digital. Només hi ha una via d'avaluació de conformitat: el mòdul A, el control intern de la producció, el menys estricte dels mòduls establerts en la Decisió núm. 768/2008/CE (recital 19, Annex IV punt 1). no descriuen els detergents com a portadors d'una marca CE; no ho fan.</p>
+<p>A diferència del Reglament de Seguretat de les Joguines i del Reglament de Productes de la Construcció, el Reglament de Detergents no introdueix una marca CE i no té una avaluació de conformitat amb el organisme notificat. El compliment es demostra exclusivament a través de l'autodeclaració d'un fabricant, la documentació tècnica i el passaport del producte digital. Només hi ha una via d'avaluació de conformitat: el mòdul A, el control intern de la producció, el menys estricte dels mòduls establerts en la Decisió núm. 768/2008/CE (recital 19, Annex IV punt 1). no descriuen els detergents com a portadors d'una marca CE; no ho fan.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-blue);"></i> Documentació tècnica i fitxa d'ingredients (Annex IV, punt 2)</div>
@@ -1048,7 +1061,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-check-outline" style="color: var(--color-purple);"></i> La responsabilitat segueix el passaport (Art 21(9), Annex IV punt 4)</div>
-<p>En crear el passaport de producte digital per a un model, un fabricant assumeix la responsabilitat del compliment d'aquest producte amb el Reglament. La documentació tècnica i el passaport de producte digital han de romandre disponibles durant 10 anys després que el detergent o tensioactiu es posi al mercat, el mateix període de retenció utilitzat en tots els altres reglaments de la família DPP.</p>
+<p>En crear el passaport digital de producte per a un model, un fabricant assumeix la responsabilitat del compliment d'aquest producte amb el Reglament. La documentació tècnica i el passaport digital de producte han de romandre disponibles durant 10 anys després que el detergent o tensioactiu es posi al mercat, el mateix període de retenció utilitzat en tots els altres reglaments de la família DPP.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1080,7 +1093,7 @@
 <p class="section__subtitle">Els poders reguladors de la Comissió, les sancions i la derogació escenificada del Reglament de 2004</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-cog-outline" style="color: var(--color-purple);"></i> Els poders delegats i el Comitè de Detergents (Capítol VII, Arts 30-32)</div>
-<p>La Comissió està facultada, des del 22 de març de 2026, tàcitament renovable, per adoptar actes delegats sobre els annexos, sobre els requisits tècnics del passaport de productes digitals i sobre la resta de criteris de biodegradabilitat per a pel·lícules i altres substàncies orgàniques.</p>
+<p>La Comissió està facultada, des del 22 de març de 2026, tàcitament renovable, per adoptar actes delegats sobre els annexos, sobre els requisits tècnics del passaport digital de producte i sobre la resta de criteris de biodegradabilitat per a pel·lícules i altres substàncies orgàniques.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-gavel" style="color: var(--color-blue);"></i> Sancions i informe de revisió (Arts 33-34)</div>
@@ -1101,7 +1114,7 @@
 </div>
 <p class="section__subtitle">L'article 2 estableix 40 termes definits. Els conceptes de càrrega que impulsen la resta del Reglament:</p>
 <aside class="definition-box">
-<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions val la pena memoritzar</h3>
+<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions que val la pena recordar</h3>
 <dl>
 <dt>Detergent</dt>
 <dd>Una substància, mescla o microorganismes, o una combinació d'aquests, destinats a netejar, remullar, esbandir o blanquejar teixits, plats o superfícies, o a modificar la sensació o olor del teixit, o a donar suport al procés de neteja (Art 2(1)).</dd>
@@ -1111,7 +1124,7 @@
 <dd>Un tensioactiu disponible al mercat per a usuaris professionals o consumidors, diferent d'un negoci venut per a detergents de fabricació (Art 2(12)).</dd>
 <dt>Biodegradació aeròbica final</dt>
 <dd>El nivell de biodegradació assolit quan una substància és completament utilitzada pels microorganismes en presència d'oxigen, descomponent-se a diòxid de carboni, aigua, sals minerals i nova biomassa microbiana (Art 2(13).</dd>
-<dt>Passaport de producte digital</dt>
+<dt>Passaport digital de producte</dt>
 <dd>Un conjunt de dades específiques d'un model de detergent o d'usuari final tensioactiu, accessible a través d'un portador de dades, que demostra el compliment d'aquest Reglament (Art 2(32), Art 21).</dd>
 <dt>Torna a omplir l'estació</dt>
 <dd>El lloc, manual, automàtic o semiautomàtic, on un detergent o tensioactiu s'omple en packaging per a un usuari final (Art 2(37)-(38)).</dd>
@@ -1128,10 +1141,10 @@
 </div>
 <p class="section__subtitle">Reglament (CE) núm. 648/2004 versus Reglament (UE) 2026/405, el Reglament que el deroga</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
-<th>Característica</th>
+<th>Funció</th>
 <th class="col-old">2004 Reglament (Reg (CE) núm. 648/2004)</th>
 <th class="col-crma">2026 Reglament (Reg (UE) 2026/405)</th>
 </tr>
@@ -1148,9 +1161,9 @@
 <td class="col-crma">El capítol II, l'article 5 i l'Annex II creen el primer règim harmonitzat de seguretat de la UE</td>
 </tr>
 <tr>
-<td class="col-label">Passaport de producte digital</td>
+<td class="col-label">Passaport digital de producte</td>
 <td class="col-old">No existeix cap equivalent</td>
-<td class="col-crma">Capítol V, Arts 21-25, crea un passaport de producte digital dedicat</td>
+<td class="col-crma">Capítol V, Arts 21-25, crea un passaport digital de productedicat</td>
 </tr>
 <tr>
 <td class="col-label">Etiquetatge</td>
@@ -1173,16 +1186,16 @@
 <td class="col-crma">L'article 7 la prohibeix totalment, amb una clàusula de l'avi per a les dades anteriors a 2026</td>
 </tr>
 <tr>
-<td class="col-label">Avaluació de conformitat</td>
+<td class="col-label">Avaluació de la conformitat</td>
 <td class="col-old">Autodeclaració, sense marca CE</td>
 <td class="col-crma">Mateix mòdul Una ruta d'autodeclaració retinguda, encara sense marca CE</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> El mateix objectiu de protecció, un llibre de regles d'informació més pesat, cap nova càrrega de conformitat</h3>
-<p>El Reglament 2026 manté el propòsit protector subjacent del Reglament de 2004 i, en particular, manté la mateixa via de conformitat d'autodeclaració sense afegir una marca CE.El que canvia és la capa d'informació: un passaport de producte digital, etiquetatge digital i normes harmonitzades per a dos desenvolupaments del mercat que el Reglament de 2004 mai va preveure, detergents que contenen microorganismes i reomplen les vendes.</p>
+<p>El Reglament 2026 manté el propòsit protector subjacent del Reglament de 2004 i, en particular, manté la mateixa via de conformitat d'autodeclaració sense afegir una marca CE.El que canvia és la capa d'informació: un passaport digital de producte, etiquetatge digital i normes harmonitzades per a dos desenvolupaments del mercat que el Reglament de 2004 mai va preveure, detergents que contenen microorganismes i reomplen les vendes.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1191,7 +1204,7 @@
 <section class="section" id="lineage">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-family-tree"></i></div>
-<h2 class="section__title">Línies jurídiques i família</h2>
+<h2 class="section__title">Origen i família jurídica</h2>
 </div>
 <p class="section__subtitle">Des de les primeres normes detergents de la UE fins als germans del Reglament de productes digitals i passaports</p>
 <div class="timeline">
@@ -1217,11 +1230,11 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">13 de juny de 2024</div>
-<div class="timeline__text"><strong>RSE, Reglament (UE) 2024/1781</strong>, adoptat, establint el registre de passaports de productes digitals i la interconnexió CSW-CERTEX de la UE que els detergents del passaport de productes digitals endollen.</div>
+<div class="timeline__text"><strong>ESPR, Reglament (UE) 2024/1781</strong>, adoptat, establint el registre de passaports digitals de producte i la interconnexió CSW-CERTEX de la UE que els detergents del passaport digital de producte endollen.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">27 novembre 2024 / 26 novembre 2025</div>
-<div class="timeline__text"><strong>Normativa de productes de construcció</strong> i <strong>Reglament de seguretat de les joguines</strong> aprovats, els dos anteriors Reglaments sectorials germans construeixen els seus propis passaports de productes digitals sota la mateixa arquitectura legal.</div>
+<div class="timeline__text"><strong>Normativa de productes de construcció</strong> i <strong>Reglament de seguretat de les joguines</strong> aprovats, els dos anteriors Reglaments sectorials germans construeixen els seus propis passaports digitals de producte sota la mateixa arquitectura legal.</div>
 </div>
 </div>
 </section>
@@ -1260,7 +1273,7 @@
 <div class="glossary-card__def">El funcionament in situ d'omplir un detergent o tensioactiu en embalatge per a un usuari final, i el lloc, manual, automàtic o semiautomàtic, on això succeeix (Art 2(37)-(38)).</div>
 </div>
 <div class="glossary-card">
-<div class="glossary-card__term">Passaport de producte digital</div>
+<div class="glossary-card__term">Passaport digital de producte</div>
 <div class="glossary-card__def">Un conjunt de dades específiques d'un model de detergent o d'usuari final tensioactiu, accessible a través d'un portador de dades, demostrant el compliment d'aquest Reglament i, potencialment, d'altres lleis de la Unió (Art 2(32), Art 21).</div>
 </div>
 <div class="glossary-card">
@@ -1272,8 +1285,8 @@
 <div class="glossary-card__def">Els fabricants de documents confidencials se sotmeten als organismes designats pels Estats membres per a la resposta sanitària d'emergència per als detergents o els tensioactius d'usuari final que no hagin de notificar-ho d'una altra manera en virtut de l'article 45 del CLP (apartat 6 de l'article 8 de l'Annex IV, punt 2,2 e)).</div>
 </div>
 <div class="glossary-card">
-<div class="glossary-card__term">Identificador de registre únic</div>
-<div class="glossary-card__def">L'identificador emès automàticament pel registre de passaports de productes digitals una vegada que un operador econòmic puja el producte únic d'un producte i els identificadors d'operadors, utilitzats per les duanes per verificar l'existència d'un passaport (Art 24(2)).</div>
+<div class="glossary-card__term">Identificador únic de registre</div>
+<div class="glossary-card__def">L'identificador emès automàticament pel registre de passaports digitals de producte una vegada que un operador econòmic puja el producte únic d'un producte i els identificadors d'operadors, utilitzats per les duanes per verificar l'existència d'un passaport (Art 24(2)).</div>
 </div>
 </div>
 </section>
@@ -1283,7 +1296,7 @@
 <section class="section" id="legislative-timeline">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-timeline-outline"></i></div>
-<h2 class="section__title">Línia de temps legislativa</h2>
+<h2 class="section__title">Cronologia legislativa</h2>
 </div>
 <p class="section__subtitle">Des de les normes de 1973 fins al tancament de 2034 de l'últim acte delegat de biodegradabilitat</p>
 <div class="timeline">
@@ -1309,11 +1322,11 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">2 de març de 2026</div>
-<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R0405" rel="noopener" target="_blank"><strong>Publicat a OJ L, 2026/405.</strong></a></div>
+<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R0405" rel="noopener" target="_blank"><strong>Publicat a DO L, 2026/405.</strong></a></div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">22 de març de 2026</div>
-<div class="timeline__text"><strong>Entrada en vigor</strong>; la prohibició dels assajos amb animals s'aplica a partir d'aquesta data, molt abans de l'aplicació general.</div>
+<div class="timeline__text"><strong>Entrada en vigor</strong>; la prohibició dels assaigs amb animals s'aplica a partir d'aquesta data, molt abans de l'aplicació general.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">23 de setembre de 2028</div>
@@ -1362,10 +1375,10 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: Llei de base del Reglament de detergents</div>
 <p>Text complet del Reglament (UE) 2026/405 d'11 de febrer de 2026, 8 capítols, 37 articles, annexos I a VIII:</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R0405" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R0405</a></p>
-<p style="margin-top:0.5rem;">Número CELEX: <strong>32026R0405</strong> | Referència OJ: OJ L, 2026/405, 2.3.2026</p>
+<p style="margin-top:0.5rem;">Número CELEX: <strong>32026R0405</strong> | Referència OJ: DO L, 2026/405, 2.3.2026</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL: fitxer de procediment legislatiu</div>
+<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> OEIL: fitxa del procediment legislatiu</div>
 <p>La història completa del procediment legislatiu ordinari, incloses les votacions en comissió, les fites del diàleg a tres bandes i el text en cada lectura:</p>
 <p><a href="https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0208(COD)" rel="noopener" target="_blank">https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0208(COD)</a></p>
 <p style="margin-top:0.5rem;">Referència del procediment: <strong>2023/0208(COD)</strong>.</p>
@@ -1384,39 +1397,39 @@
 <div class="features-grid">
 <div class="feature-card">
 <i class="mdi mdi-chat-outline"></i>
-<div class="feature-card__title">Brubru Xat</div>
-<div class="feature-card__desc">Pregunteu alguna cosa sobre el Reglament de Detergents: quin llindar de biodegradabilitat ha de complir el vostre tensioactiu, quan s'iniciï el dret de passaport de producte digital, o per què no hi ha marca CE. Respostes basades en fonts oficials.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre un xat</a>
+<div class="feature-card__title">Xat de Brubru</div>
+<div class="feature-card__desc">Pregunteu alguna cosa sobre el Reglament de Detergents: quin llindar de biodegradabilitat ha de complir el vostre tensioactiu, quan s'iniciï el dret de passaport digital de producte, o per què no hi ha marca CE. Respostes basades en fonts oficials.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre el xat</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-clipboard-check-outline"></i>
-<div class="feature-card__title">Compliment de la llei de la UE</div>
-<div class="feature-card__desc">Fer una anàlisi de la bretxa de compliment de la normativa de Detergents: drets de passaport de productes digitals, documentació tècnica, les normes de biodegradabilitat i microorganismes i l'exposició de sancions per funció d'operador econòmic.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre el compliment de la llei de la UE</a>
+<div class="feature-card__title">EU Law Comply</div>
+<div class="feature-card__desc">Fer una anàlisi de la bretxa de compliment de la normativa de Detergents: drets de passaport digital de producte, documentació tècnica, les normes de biodegradabilitat i microorganismes i l'exposició de sancions per funció d'operador econòmic.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre EU Law Comply</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-database-search-outline"></i>
-<div class="feature-card__title">Brubru Bases de dades</div>
-<div class="feature-card__desc">Cercar la targeta CELEX i la targeta deep-dive per al Reglament de Deetergents en un sol cop, juntament amb la ESPR, el Reglament de Seguretat de les Joguines i la legislació veïna en matèria d'economia circular i passaport de productes digitals.</div>
+<div class="feature-card__title">Bases de dades de Brubru</div>
+<div class="feature-card__desc">Cercar la targeta CELEX i la targeta deep-dive per al Reglament de Deetergents en un sol cop, juntament amb l'ESPR, el Reglament de Seguretat de les Joguines i la legislació veïna en matèria d'economia circular i passaport digital de producte.</div>
 <a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre les bases de dades</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-file-edit-outline"></i>
-<div class="feature-card__title">Amendator &amp; Anàlisi de posició</div>
+<div class="feature-card__title">Amendator i anàlisi de posicions</div>
 <div class="feature-card__desc">Carregar el Reglament (UE) 2026/405 a l'Amendator per redactar un llenguatge d'esmena contra el text oficial EUR-Lex, o fer un seguiment de les posicions de les parts interessades sobre els actes delegats pendents en virtut del Capítol VII.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'assistent</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'Amendator</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-radar"></i>
-<div class="feature-card__title">Escaneig regulat</div>
+<div class="feature-card__title">Escaneig normatiu</div>
 <div class="feature-card__desc">Escaneja BrubruEl corpus legal de cada llei adoptada rellevant per a un fabricant, importador o distribuïdor de detergents i tensioactius, i veure com encaixa el Reglament al costat de REACH, CLP i el Reglament de Productes Biocides.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Executa un escaneig</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Fes un escaneig</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-magnify"></i>
-<div class="feature-card__title">Cerca al mapa de llocs</div>
-<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al Reglament de Detergents, les normes de biodegradabilitat o el passaport de producte digital a través de tota la plataforma en una única cerca.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Canon</a>
+<div class="feature-card__title">Cerca al mapa del web</div>
+<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al Reglament de Detergents, les normes de biodegradabilitat o el passaport digital de producte a través de tota la plataforma en una única cerca.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Cànon</a>
 </div>
 </div>
 </section>
@@ -1425,9 +1438,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/11899611/pexels-photo-11899611.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Aconsegueix el ple Brubru plataforma</h2>
-<p class="cta-strip__sub">Prova gratuïta de 14 dies. No cal targeta.</p>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+<h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+<p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
+<a aria-label="Comença la prova gratuïta" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </div>
 <div class="container">
 <!-- =====================================================
@@ -1436,13 +1449,13 @@
 <section class="section" id="related">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-book-open-outline"></i></div>
-<h2 class="section__title">Entrades de cànon relacionades</h2>
+<h2 class="section__title">Altres lleis del Cànon</h2>
 </div>
-<p class="section__subtitle">El Reglament de Detergents és un dels 13 actes de l'arquitectura legal del Passaport de Producte Digital de la UE</p>
+<p class="section__subtitle">El Reglament de Detergents és un dels 13 actes de l'arquitectura legal del Passaport digital de producte de la UE</p>
 <div class="related-grid">
 <a class="related-card" href="../digital-product-passport/">
 <i class="mdi mdi-qrcode"></i>
-<div class="related-card__name">Passaport de producte digital</div>
+<div class="related-card__name">Passaport digital de producte</div>
 <div class="related-card__celex">El Reglament de Detergents és un dels 13 actes del DPP</div>
 </a>
 <a class="related-card" href="../2024-1781_espr/">
@@ -1458,8 +1471,8 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-book-open-outline" style="color: var(--color-blue);"></i> Una contrapart sectorial, alimentant el mateix registre digital</div>
-<p>El Digital Product Passport hub rastreja com els detergents encaixen en l'arquitectura més àmplia juntament amb les joguines, els productes de construcció, les bateries i qualsevol altra família de productes que la Comissió posa sota un règim de passaports. ESPR és la contrapartida horitzontal del Reglament de Detergents, que proporciona el registre compartit i la interconnexió duanera dels detergents de la UE CSW-CERTEX que connecta el passaport de productes digitals. El Reglament de seguretat de les joguines és el Reglament sectorial més proper, encara que a diferència d'aquest Reglament també introdueix el marcatge CE i l'avaluació de la conformitat amb el cos notificat. As Brubru Anàlisi d'actes delegats més específics del sector en virtut dels tres instruments, apareixeran aquí automàticament.</p>
-<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Navega per totes les entrades Canon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
+<p>El Digital Product Passport hub rastreja com els detergents encaixen en l'arquitectura més àmplia juntament amb les joguines, els productes de construcció, les bateries i qualsevol altra família de productes que la Comissió posa sota un règim de passaports. ESPR és la contrapartida horitzontal del Reglament de Detergents, que proporciona el registre compartit i la interconnexió duanera dels detergents de la UE CSW-CERTEX que connecta el passaport digital de producte. El Reglament de seguretat de les joguines és el Reglament sectorial més proper, encara que a diferència d'aquest Reglament també introdueix el marcatge CE i l'avaluació de la conformitat amb el organisme notificat. As Brubru Anàlisi d'actes delegats més específics del sector en virtut dels tres instruments, apareixeran aquí automàticament.</p>
+<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Consulta totes les lleis del Cànon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
 </div>
 </section>
 </div><!-- /container -->
@@ -1473,22 +1486,22 @@
 <img alt="Brubru" class="footer__logo-brubru" src="../../assets/brubru_mainlogo.png"/>
 </div>
 <div class="footer__text">
-<p>Brubru és l'assistent d'intel·ligència política de la UE impulsat per la IA <a href="https://beresol.eu">Beresol BV</a>.</p>
-<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la teva prova gratuïta de 14 dies</a>, no cal targeta.</p>
+<p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a>, sense targeta.</p>
 <p style="margin-top:0.4rem;">
 <a href="https://brubru.beresol.eu/main">Xat</a>  | 
           <a href="https://brubru.beresol.eu/amendator">Amendator</a>  | 
-          <a href="https://brubru.beresol.eu/my-eu-bubble">La meva bombolla de la UE</a>  | 
-          <a href="https://brubru.beresol.eu/eulawcomply">Compliment de la llei de la UE</a>
+          <a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a>  | 
+          <a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a>
 </p>
 </div>
 </div>
 <div class="footer__col">
 <div class="footer__text">
-<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca Canon de la UE</p>
+<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
 <ul class="footer__nav">
-<li><a href="../index.html">Totes les entrades canon</a></li>
-<li><a href="../2024-1781_espr/index.html">RSE - Reglament (UE) 2024/1781</a></li>
+<li><a href="../index.html">Totes les lleis del Cànon</a></li>
+<li><a href="../2024-1781_espr/index.html">ESPR - Reglament (UE) 2024/1781</a></li>
 <li><a href="../2025-2509_toys/index.html">Reglament de seguretat de les joguines - Reglament (UE) 2025/2509</a></li>
 <li><a href="index.html">Detergents Reglament - Reglament (UE) 2026/405 (aquesta pàgina)</a></li>
 </ul>
@@ -1502,16 +1515,16 @@
 <div class="footer__col" style="text-align:right;">
 <img alt="Beresol" class="footer__logo-beresol" src="../../assets/beresol-logo.png" style="display:block; margin-left:auto; margin-bottom:0.75rem;"/>
 <div class="footer__text">
-<p style="font-weight:700;">Construït per Beresol BV</p>
+<p style="font-weight:700;">Creat per Beresol BV</p>
 <p>Apeldoorn, Països Baixos</p>
-<p><a href="mailto:hello@beresol.eu">hola@beresol.eu</a></p>
+<p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
 <p style="margin-top:0.5rem; font-size:0.78rem;">Es tracta d'una anàlisi independent i no d'un document oficial de la UE, i tots els fets es remunten al Reglament (UE) 2026/405 i a les fonts oficials EUR-Lex.</p>
 </div>
 </div>
 </div>
 <div class="footer__bottom">
 <p>© 2026 Beresol · Brubru. Tots els drets reservats. Textos jur&iacute;dics de la UE &copy; Uni&oacute; Europea, EUR-Lex, reutilitzats segons la Decisi&oacute; 2011/833/UE.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
-<p style="margin-top:0.35rem;">Fotografia d'heroi d'Anna Shvets a PexelsFotografia de fons CTA de Towfiqu barbhuiya Pexels.</p>
+<p style="margin-top:0.35rem;">foto de portada d'Anna Shvets a PexelsFotografia de fons CTA de Towfiqu barbhuiya Pexels.</p>
 </div>
 </footer>
 <!-- Back to top button -->

@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Chromeni 7,5%, IRNC 21,4%, combinados hasta el 42,8%. Derechos compensatorios definitivos sobre productos planos de acero inoxidable laminados en frio, incluida la doctrina de subvenciones transfronterizas de Morowali.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8940223/pexels-photo-8940223.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/es.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -700,7 +700,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -710,15 +725,15 @@
   <a href="https://brubru.beresol.eu" aria-label="Inicio de Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Inteligencia de politica de la UE</div>
+    <div class="header__subtitle">Inteligencia política de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html" selected>Espanol</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prueba Brubru gratis</a>
 </header>
@@ -731,7 +746,7 @@
   </div>
   <h1 class="hero__title">Los <span>derechos compensatorios</span> de la UE sobre el acero inoxidable de India e Indonesia</h1>
   <p class="hero__subtitle">
-    El Reglamento de Ejecucion (UE) 2022/433 de la Comision impone derechos compensatorios definitivos sobre los productos planos laminados en frio de acero inoxidable procedentes de India e Indonesia, concluyendo que Chromeni recibio un margen de subvencion del 7,56% e IRNC un margen del 21,4% mediante la prohibicion indonesia de exportacion de mineral de niquel y la financiacion estatal china en el Parque Industrial Morowali. Es el segundo caso de la UE en aplicar la doctrina de atribucion de subvenciones transfronterizas establecida en el caso de los tejidos de fibra de vidrio.
+    El Reglamento de Ejecución (UE) 2022/433 de la Comisión impone derechos compensatorios definitivos sobre los productos planos laminados en frio de acero inoxidable procedentes de India e Indonesia, concluyendo que Chromeni recibió un margen de subvención del 7,56% e IRNC un margen del 21,4% mediante la prohibición indonesia de exportación de mineral de níquel y la financiación estatal china en el Parque Industrial Morowali. Es el segundo caso de la UE en aplicar la doctrina de atribución de subvenciones transfronterizas establecida en el caso de los tejidos de fibra de vidrio.
   </p>
   <div class="hero__meta">
     <span><i class="mdi mdi-calendar"></i> 15 de marzo de 2022</span>
@@ -760,22 +775,22 @@
   <div class="figure-card fc-red">
     <div class="figure-card__number">4,3%&ndash;21,4%</div>
     <div class="figure-card__label">Horquilla del derecho compensatorio (solo derecho compensatorio)</div>
-    <div class="figure-card__context">Jindal Group India 4,3%, Chromeni y todas las demas empresas indias 7,5%, IRNC Indonesia 21,4%; Jindal Indonesia 0% (de minimis)</div>
+    <div class="figure-card__context">Jindal Group India 4,3%, Chromeni y todas las demás empresas indias 7,5%, IRNC Indonesia 21,4%; Jindal Indonesia 0% (de minimis)</div>
   </div>
   <div class="figure-card fc-amber">
     <div class="figure-card__number">42,8%</div>
-    <div class="figure-card__label">Combinacion mas alta de derecho compensatorio y derecho antidumping</div>
-    <div class="figure-card__context">Chromeni Steels y todas las demas empresas indias: 7,5% de derecho compensatorio mas 35,3% de derecho antidumping, tras la deduccion por doble computo segun el Art 24(1)</div>
+    <div class="figure-card__label">Combinación mas alta de derecho compensatorio y derecho antidumping</div>
+    <div class="figure-card__context">Chromeni Steels y todas las demás empresas indias: 7,5% de derecho compensatorio mas 35,3% de derecho antidumping, tras la deduccion por doble computo según el Art 24(1)</div>
   </div>
   <div class="figure-card fc-blue">
-    <div class="figure-card__number">2 paises</div>
+    <div class="figure-card__number">2 países</div>
     <div class="figure-card__label">India e Indonesia investigadas</div>
-    <div class="figure-card__context">Cuota de mercado de India en el periodo de investigacion 3,4%, Indonesia 2,8%; importaciones evaluadas acumulativamente; volumen de importaciones subvencionadas con un aumento aproximado del 55%</div>
+    <div class="figure-card__context">Cuota de mercado de India en el periodo de investigación 3,4%, Indonesia 2,8%; importaciones evaluadas acumulativamente; volumen de importaciones subvencionadas con un aumento aproximado del 55%</div>
   </div>
   <div class="figure-card fc-green">
     <div class="figure-card__number">15 Mar 2022</div>
     <div class="figure-card__label">Adoptado por Ursula von der Leyen</div>
-    <div class="figure-card__context">DO L 88, 15.3.2022, p. 24; investigacion de 13 meses; base juridica Reg (EU) 2016/1037, articulos 15 y 24(1)</div>
+    <div class="figure-card__context">DO L 88, 15.3.2022, p. 24; investigación de 13 meses; base jurídica Reg (EU) 2016/1037, artículos 15 y 24(1)</div>
   </div>
 </div>
 
@@ -785,15 +800,15 @@
   <div class="toc__grid">
     <a href="#what-it-does" class="toc__link"><i class="mdi mdi-information-outline"></i> Que hace</a>
     <a href="#at-a-glance" class="toc__link"><i class="mdi mdi-chart-bar"></i> De un vistazo</a>
-    <a href="#procedure" class="toc__link"><i class="mdi mdi-timeline-outline"></i> Cronologia del procedimiento</a>
-    <a href="#product-scope" class="toc__link"><i class="mdi mdi-package-variant"></i> Ambito del producto</a>
+    <a href="#procedure" class="toc__link"><i class="mdi mdi-timeline-outline"></i> Cronología del procedimiento</a>
+    <a href="#product-scope" class="toc__link"><i class="mdi mdi-package-variant"></i> Ámbito del producto</a>
     <a href="#companies" class="toc__link"><i class="mdi mdi-domain"></i> Empresas incluidas en la muestra</a>
     <a href="#subsidies-india" class="toc__link"><i class="mdi mdi-bank-outline"></i> Subvenciones: India</a>
     <a href="#subsidies-indonesia" class="toc__link"><i class="mdi mdi-map-marker-outline"></i> Subvenciones: Indonesia</a>
     <a href="#duty-table" class="toc__link"><i class="mdi mdi-percent"></i> Tabla de derechos definitivos</a>
     <a href="#combined-effect" class="toc__link"><i class="mdi mdi-plus-box-outline"></i> Efecto combinado: derecho compensatorio y antidumping</a>
     <a href="#injury" class="toc__link"><i class="mdi mdi-alert-outline"></i> Perjuicio y causalidad</a>
-    <a href="#safeguard" class="toc__link"><i class="mdi mdi-shield-outline"></i> Interaccion con las medidas de salvaguardia</a>
+    <a href="#safeguard" class="toc__link"><i class="mdi mdi-shield-outline"></i> Interacción con las medidas de salvaguardia</a>
     <a href="#definitions" class="toc__link"><i class="mdi mdi-book-outline"></i> Definiciones clave</a>
     <a href="#related" class="toc__link"><i class="mdi mdi-link"></i> Entradas relacionadas del canon</a>
     <a href="#glossary" class="toc__link"><i class="mdi mdi-alphabetical"></i> Glosario</a>
@@ -1011,7 +1026,7 @@
       <div class="card__title"><i class="mdi mdi-domain" style="color: var(--color-red);"></i> Indonesia: muestra de dos grupos (71% de las exportaciones)</div>
       <p>Se selecciono una muestra de dos grupos que representan el 71% de las exportaciones indonesias de SSCR a la UE (considerandos 35-37):</p>
       <ul>
-        <li><strong>IRNC Group</strong>: PT. Indonesia Ruipu Nickel and Chrome Alloy y cuatro proveedores de insumos vinculados (GCNS, ITSS, SMI, TSI), todos ubicados en el Parque Industrial Morowali, parte del complejo vinculado a Tsingshan; integrado verticalmente desde mineral de niquel.</li>
+        <li><strong>IRNC Group</strong>: PT. Indonesia Ruipu Nickel and Chrome Alloy y cuatro proveedores de insumos vinculados (GCNS, ITSS, SMI, TSI), todos ubicados en el Parque Industrial Morowali, parte del complejo vinculado a Tsingshan; integrado verticalmente desde mineral de níquel.</li>
         <li><strong>PT. Jindal Stainless Indonesia</strong>: no integrada verticalmente; parte de bobinas de acero inoxidable.</li>
       </ul>
     </div>
@@ -1020,11 +1035,11 @@
   <div class="two-col-grid">
     <div class="card">
       <div class="card__title"><i class="mdi mdi-shield-account-outline" style="color: var(--color-purple);"></i> Gobierno de China: parte interesada</div>
-      <p>El Gobierno de China (GOC) se registro como parte interesada (considerandos 10-19) porque parte de las subvenciones indonesias alegadas tenia su origen en financiacion estatal china canalizada a traves del marco de cooperacion bilateral sino-indonesio en Morowali. Esto es directamente analogo a su papel en el asunto GFF relativo a la SETC-Zone.</p>
+      <p>El Gobierno de China (GOC) se registro como parte interesada (considerandos 10-19) porque parte de las subvenciones indonesias alegadas tenía su origen en financiación estatal china canalizada a través del marco de cooperación bilateral sino-indonesio en Morowali. Esto es directamente analogo a su papel en el asunto GFF relativo a la SETC-Zone.</p>
     </div>
     <div class="card">
       <div class="card__title"><i class="mdi mdi-factory" style="color: var(--color-amber);"></i> Industria de la Union: 13 productores conocidos</div>
-      <p>La industria de la Union comprendia 13 productores conocidos con una produccion total de aproximadamente 3,1 millones de toneladas durante el periodo de investigacion (considerandos 945-947). Se seleccionaron tres en la muestra (que representan mas del 60% de la produccion): <strong>Acciai Speciali Terni S.p.A.</strong> (Italia), <strong>Aperam Stainless Europe</strong> y <strong>Outokumpu Stainless OY</strong> (considerando 26).</p>
+      <p>La industria de la Union comprendia 13 productores conocidos con una producción total de aproximadamente 3,1 millones de toneladas durante el periodo de investigación (considerandos 945-947). Se seleccionaron tres en la muestra (que representan mas del 60% de la producción): <strong>Acciai Speciali Terni S.p.A.</strong> (Italia), <strong>Aperam Stainless Europe</strong> y <strong>Outokumpu Stainless OY</strong> (considerando 26).</p>
     </div>
   </div>
 </section>
@@ -1069,7 +1084,7 @@
   </div>
 
   <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Márgenes de subvención, India (considerandos 302-303)</h3>
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Empresa</th>
@@ -1103,12 +1118,12 @@
         <td>7,56%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted); margin-top: -0.75rem; margin-bottom: 1.5rem;">Fuente: considerandos 302-303. Dada la cooperación del 100%, el residual se fijó en el importe individual más elevado (7,56%).</p>
 
   <div class="info-box info-box--green">
     <h3><i class="mdi mdi-information-outline"></i> Sin derecho menor: tipo de subvención íntegro</h3>
-    <p>El Reglamento de Ejecucion (UE) 2018/825 suprimió la obligación de aplicar la regla del derecho menor en los procedimientos antisubvenciones que implican distorsiones de materias primas. En consecuencia, los derechos compensatorios se fijan al nivel íntegro de las subvenciones compensables, sin referencia a un límite de margen de perjuicio (considerandos 1057-1059). El resultado para India: Chromeni y todos los demás productores indios se enfrentan a un derecho compensatorio del 7,5%, y el Grupo Jindal del 4,3%.</p>
+    <p>El Reglamento de Ejecución (UE) 2018/825 suprimió la obligación de aplicar la regla del derecho menor en los procedimientos antisubvenciones que implican distorsiones de materias primas. En consecuencia, los derechos compensatorios se fijan al nivel íntegro de las subvenciones compensables, sin referencia a un límite de margen de perjuicio (considerandos 1057-1059). El resultado para India: Chromeni y todos los demás productores indios se enfrentan a un derecho compensatorio del 7,5%, y el Grupo Jindal del 4,3%.</p>
   </div>
 </section>
 
@@ -1161,7 +1176,7 @@
   </div>
 
   <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Márgenes de subvención, Indonesia (considerando 1332)</h3>
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Empresa</th>
@@ -1191,7 +1206,7 @@
         <td>Residual, código TARIC C999</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted); margin-top: -0.75rem;">Fuente: considerando 1332 y artículo 1, apartado 2. El margen del 0,02% de Jindal Indonesia se sitúa por debajo del umbral de minimis; el artículo 14, apartado 5, del Reglamento de base exige que no se impongan derechos.</p>
 </section>
 
@@ -1206,7 +1221,7 @@
   </div>
   <p class="section__subtitle">Tipos de derechos compensatorios establecidos en el artículo 1, apartado 2, aplicados al precio neto franco frontera de la Unión, antes del despacho de aduana</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>País</th>
@@ -1265,7 +1280,7 @@
         <td class="taric-code">C999</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Fuente: artículo 1, apartado 2, del Reglamento. Jindal Indonesia obtiene un tipo del 0% porque su margen de subvención del 0,02% es inferior al umbral de minimis establecido en el artículo 14, apartado 5, del Reglamento (UE) 2016/1037. El tipo residual del 20,5% aplicable a todas las demás empresas indonesias se aplica a las empresas indonesias no cooperantes y desconocidas.</p>
 </section>
 
@@ -1285,7 +1300,7 @@
     <p>El presente Reglamento actúa conjuntamente con el Reglamento de Ejecución (UE) 2021/2012 de la Comisión, por el que se impusieron derechos antidumping definitivos sobre el mismo producto procedente de los mismos países. Con arreglo al artículo 24, apartado 1, del Reglamento de base antisubvenciones, ningún producto puede estar sujeto simultáneamente a derechos antidumping y a derechos compensatorios para compensar la misma situación de dumping o de subvención a la exportación (considerando 1063). La Comisión impuso primero el derecho compensatorio íntegro y fijó a continuación el derecho antidumping restante en un importe igual al margen de dumping menos el importe de la subvención a la exportación, limitado al margen de eliminación del perjuicio.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>País</th>
@@ -1371,7 +1386,7 @@
         <td>40,7%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Fuente: considerando 1067 y artículo 1, apartado 2, del presente Reglamento; artículos 1 y 2 del Reglamento (UE) 2021/2012, en su versión modificada. Mecanismo (considerando 1063): el derecho compensatorio se fija en el importe íntegro de la subvención; el derecho antidumping se fija en el margen de dumping menos el importe de la subvención a la exportación, limitado al margen de perjuicio. El máximo combinado es del 42,8% para Chromeni (India) y del 30,7% para IRNC (Indonesia).</p>
 </section>
 
@@ -1498,9 +1513,9 @@
 
   <div class="canon-related">
     <div class="canon-related__label"><i class="mdi mdi-family-tree"></i> Caso sucesor -- anti_subsidy_trade_remedies</div>
-    <div class="canon-related__title"><a href="../2025-500_morocco_aluminium_wheels/es.html">Reglamento de Ejecución (UE) 2025/500 de la Comision: Derechos compensatorios sobre llantas de aluminio de Marruecos</a></div>
+    <div class="canon-related__title"><a href="../2025-500_morocco_aluminium_wheels/es.html">Reglamento de Ejecución (UE) 2025/500 de la Comisión: Derechos compensatorios sobre llantas de aluminio de Marruecos</a></div>
     <div class="canon-related__desc">
-      <p>Derechos compensatorios sobre llantas de aluminio marroquies; la doctrina de la subvencion transfronteriza aplicada a la financiacion china. El Reglamento de 2025 extiende el marco de atribucion utilizado en el caso de Morowali (Reglamento 2022/433) al sector de componentes automotrices, aplicando el mismo Reglamento antisubvenciones de base (Reglamento (UE) 2016/1037) a la financiacion estatal china canalizada a productores en Marruecos.</p>
+      <p>Derechos compensatorios sobre llantas de aluminio marroquies; la doctrina de la subvención transfronteriza aplicada a la financiación china. El Reglamento de 2025 extiende el marco de atribución utilizado en el caso de Morowali (Reglamento 2022/433) al sector de componentes automotrices, aplicando el mismo Reglamento antisubvenciones de base (Reglamento (UE) 2016/1037) a la financiación estatal china canalizada a productores en Marruecos.</p>
     </div>
   </div>
 
@@ -1600,7 +1615,7 @@
       <ul>
         <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32020R0776" target="_blank" rel="noopener" style="color: var(--color-blue);">Caso precedente GFF: Reg (UE) 2020/776 (doctrina transfronteriza)</a></li>
         <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R0159" target="_blank" rel="noopener" style="color: var(--color-blue);">Reglamento de salvaguardia del acero de la UE (UE) 2019/159</a></li>
-        <li><a href="https://trade.ec.europa.eu/access-to-markets/en/statistics/anti-subsidy" target="_blank" rel="noopener" style="color: var(--color-blue);">Pagina de medidas antisubvenciones de la DG TRADE</a></li>
+        <li><a href="https://trade.ec.europa.eu/access-to-markets/en/statistics/anti-subsidy" target="_blank" rel="noopener" style="color: var(--color-blue);">Página de medidas antisubvenciones de la DG TRADE</a></li>
       </ul>
     </div>
   </div>
@@ -1661,7 +1676,7 @@
 
 <!-- CTA Strip --><div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/6542371/pexels-photo-6542371.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
   <h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
-  <p class="cta-strip__sub">Prueba gratuita de 14 dias. Sin tarjeta.</p>
+  <p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Iniciar prueba gratuita</a>
 </div>
 
@@ -1672,8 +1687,8 @@
         <img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="footer__logo-brubru">
       </div>
       <div class="footer__text">
-        <p>Brubru es el asistente de inteligencia de politica de la UE impulsado por IA de <a href="https://beresol.eu">Beresol BV</a>.</p>
-        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comience su prueba gratuita de 14 dias</a> - sin tarjeta requerida.</p>
+        <p>Brubru es el asistente de inteligencia de política de la UE impulsado por IA de <a href="https://beresol.eu">Beresol BV</a>.</p>
+        <p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comience su prueba gratuita de 14 días</a> - sin tarjeta requerida.</p>
         <p style="margin-top:0.4rem;">
           <a href="https://brubru.beresol.eu/main">Chat</a> &nbsp;|&nbsp;
           <a href="https://brubru.beresol.eu/amendator">Amendator</a> &nbsp;|&nbsp;
@@ -1690,7 +1705,7 @@
           <li><a href="../2013-575_crr/index.html">CRR - Reglamento de Requisitos de Capital</a></li>
           <li><a href="../2024-2754_china_bev_duties/index.html">BEV CVDs - Reg 2024/2754</a></li>
           <li><a href="../2020-776_china_egypt_glass_fibre/index.html">GFF CVDs - Reg 2020/776</a></li>
-          <li><a href="index.html">SSCR CVDs - Reg 2022/433 (esta pagina)</a></li>
+          <li><a href="index.html">SSCR CVDs - Reg 2022/433 (esta página)</a></li>
         </ul>
         <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fuentes oficiales</p>
         <ul class="footer__nav">
@@ -1706,7 +1721,7 @@
         <p style="font-weight:700;">Desarrollado por Beresol BV</p>
         <p>Apeldoorn, Países Bajos</p>
         <p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
-        <p style="margin-top:0.5rem; font-size:0.78rem;">Este es un analisis independiente y no constituye un documento oficial de la UE. Todos los datos estan referenciados en el Reglamento de Ejecucion (UE) 2022/433 de la Comision y en fuentes oficiales de EUR-Lex.</p>
+        <p style="margin-top:0.5rem; font-size:0.78rem;">Este es un análisis independiente y no constituye un documento oficial de la UE. Todos los datos están referenciados en el Reglamento de Ejecución (UE) 2022/433 de la Comisión y en fuentes oficiales de EUR-Lex.</p>
       </div>
     </div>
   </div>

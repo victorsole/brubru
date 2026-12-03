@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>El Reglament sobre medicaments orfes explicat: Reglament (CE) núm. 141/2000 | Brubru</title>
-<meta content="Guia completa del Reglament (CE) núm. 141/2000 sobre els productes medicinals orfes: com la UE va crear un procediment de designació i un marc d'incentius per als medicaments de malalties rares, inclosa l'exclusivitat del mercat a 10 anys, l'assistència al protocol i les exempcions de taxes per procediment centralitzat." name="description"/>
-<meta content="Reglament sobre medicaments orfes: Reglament (CE) núm. 141/2000 | Brubru Canon UE" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
-<meta content="La ganga de drogues orfes de la UE: incentius a canvi de malalties rares R&amp;D. Llindar de prevalença de 5 per 10.000, exclusivitat de mercat de 10 anys, procediment de designació COMP, assistència al protocol, exempcions de tarifes de procediment centralitzat. Modelat en la Llei de Drogues Orfes de 1983 dels Estats Units." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2000-141_orphan/" property="og:url"/>
+<title>El Reglament de medicaments orfes explicat: Reglament (CE) núm. 141/2000 | Brubru</title>
+<meta content="Guia completa del Reglament (CE) núm. 141/2000 sobre els medicaments orfes: la designació, els deu anys d'exclusivitat comercial, l'assistència en l'elaboració de protocols i les exempcions de taxes que fan viables els medicaments per a malalties minoritàries." name="description"/>
+<meta content="El Reglament de medicaments orfes explicat: Reglament (CE) núm. 141/2000" property="og:title"/>
+<meta content="ca_ES" property="og:locale"/>
+<meta content="Guia completa del Reglament (CE) núm. 141/2000 sobre els medicaments orfes: la designació, els deu anys d'exclusivitat comercial, l'assistència en l'elaboració de protocols i les exempcions de taxes que fan viables els medicaments per a malalties minoritàries." property="og:description"/>
+<meta content="https://brubru.beresol.eu/eucanon/2000-141_orphan/ca.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/9574505/pexels-photo-9574505.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Reglament sobre productes medicinals orfes (Reg 141/2000) | Brubru Canon UE" name="twitter:title"/>
-<meta content="Llei d'incentius a les malalties rares de la UE: 11 articles, llindar de prevalença 5/10.000, exclusivitat del mercat a 10 anys, COMP, assistència al protocol, exempcions de taxes de procediment centralitzat." name="twitter:description"/>
+<meta content="El Reglament de medicaments orfes explicat: Reglament (CE) núm. 141/2000" name="twitter:title"/>
+<meta content="Guia completa del Reglament (CE) núm. 141/2000 sobre els medicaments orfes: la designació, els deu anys d'exclusivitat comercial, l'assistència en l'elaboració de protocols i les exempcions de taxes que fan viables els medicaments per a malalties minoritàries." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/9574505/pexels-photo-9574505.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/ca.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2000-141_orphan/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -519,42 +519,55 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
 <!-- Sticky header -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
+<a aria-label="Inici de Brubru" href="https://brubru.beresol.eu"><img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/></a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intel·ligència política de la UE</div>
+<div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
 </div>
 <select aria-label="Llengua" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option value="fr.html">Francais</option>
-<option value="es.html">Espanol</option>
-<option value="it.html">Italiano</option>
-<option value="nl.html">Nederlands</option>
-<option selected value="ca.html">Catala</option>
-</select>
-<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova Brubru lliure</a>
+    <option value="index.html">English</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
+    <option value="it.html">Italiano</option>
+    <option value="nl.html">Nederlands</option>
+    <option value="ca.html" selected>Català</option>
+  </select>
+<a class="header__cta" href="https://brubru.beresol.eu/signup">Prova Brubru gratis</a>
 </header>
 <div class="container">
 <!-- Hero -->
 <section class="hero">
 <div class="hero__tag">
-<a href="../index.html">Canon UE</a> / Dret Farmacèutic de la UE
+<a href="../index.html">Cànon de la UE</a> / Dret farmacèutic de la UE
   </div>
-<h1 class="hero__title">El <span>Reglament de productes medicinals orfes</span></h1>
-<p class="hero__subtitle">
-    El Reglament (CE) núm. 141/2000 va aconseguir el compromís fundacional de la UE amb els medicaments de malalties rares: un procediment de designació comunitària i un conjunt d'incentius a canvi de desenvolupar productes per a condicions tan rares que la indústria no recuperaria R&amp;Costos de D en condicions normals de mercat. Modelat en la Llei de Drogues Orfes dels Estats Units de 1983.
-  </p>
+<h1 class="hero__title">El <span>Reglament de medicaments orfes</span></h1>
+<p class="hero__subtitle">El Reglament (CE) núm. 141/2000 és el compromís fundacional de la UE amb els medicaments per a malalties minoritàries: un procediment de designació comunitari i un conjunt d'incentius a canvi de desenvolupar productes per a malalties tan poc freqüents que, en condicions normals de mercat, la indústria no recuperaria la inversió en recerca i desenvolupament. S'inspira en la llei de medicaments orfes dels Estats Units, del 1983.</p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Adoptat el 16 de desembre de 1999</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 18, 22.1.2000, pp. 1-5</span>
+<span><i class="mdi mdi-book-open-outline"></i> DO L 18, 22.1.2000, pp. 1-5</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32000R0141</span>
-<span><i class="mdi mdi-gavel"></i> Art 95 TEC (ara Art 114 TFEU)</span>
+<span><i class="mdi mdi-gavel"></i> Art 95 TEC (ara Art 114 TFUE)</span>
 </div>
 </section>
 <!-- Hero image -->
@@ -593,7 +606,7 @@
 <nav class="toc">
 <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Vista general</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Visió general</a>
 <a class="toc__link" href="#what-it-covers"><i class="mdi mdi-view-grid-outline"></i> El paquet d'incentius</a>
 <a class="toc__link" href="#articles"><i class="mdi mdi-file-document-outline"></i> Els 11 articles</a>
 <a class="toc__link" href="#criteria"><i class="mdi mdi-check-decagram-outline"></i> Criteris de designació</a>
@@ -602,12 +615,12 @@
 <a class="toc__link" href="#exclusivity"><i class="mdi mdi-lock-outline"></i> Exclusivitat del mercat</a>
 <a class="toc__link" href="#other-incentives"><i class="mdi mdi-star-outline"></i> Altres incentius</a>
 <a class="toc__link" href="#definitions"><i class="mdi mdi-book-alphabet"></i> Definicions</a>
-<a class="toc__link" href="#at-a-glance"><i class="mdi mdi-table"></i> Taula d'Adhesió</a>
-<a class="toc__link" href="#timeline-section"><i class="mdi mdi-timeline-outline"></i> Línia de temps</a>
+<a class="toc__link" href="#at-a-glance"><i class="mdi mdi-table"></i> Taula resum</a>
+<a class="toc__link" href="#timeline-section"><i class="mdi mdi-timeline-outline"></i> Cronologia</a>
 <a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossari</a>
 <a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-<a class="toc__link" href="#related"><i class="mdi mdi-link"></i> Entrades de cànon relacionades</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
+<a class="toc__link" href="#related"><i class="mdi mdi-link"></i> Altres lleis del Cànon</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
 </div>
 </nav>
 <!-- =========================================================
@@ -616,14 +629,14 @@
 <section class="section" id="overview">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-<h2 class="section__title">Vista general</h2>
+<h2 class="section__title">Visió general</h2>
 </div>
 <p class="section__subtitle">El marc d'incentius fundacionals de la UE per al desenvolupament de medicaments de malalties rares</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-handshake-outline" style="color: var(--color-blue);"></i> La ganga de drogues orfes</div>
+<div class="card__title"><i class="mdi mdi-handshake-outline" style="color: var(--color-blue);"></i> La ganga de medicaments orfes</div>
 <p>Les malalties rares afecten tan pocs pacients que els costos de recerca i desenvolupament d'un medicament dirigit normalment no poden recuperar-se en el mercat comercial. El considerant 1 del Reglament (CE) núm. 141/2000 el reconeix directament: els pacients amb malalties rares mereixen la mateixa qualitat de tractament que els altres, però la raresa de la malaltia és en si mateix l'obstacle econòmic per al desenvolupament.</p>
 <p>La resposta de la UE era oferir una negociació estructurada: els patrocinadors que desenvolupen medicaments per a qualificar condicions rares reben un paquet d'incentius que milloren la viabilitat comercial del projecte.A canvi, la Comunitat guanya tractaments que el mercat no produiria d'una altra manera.L'acord opera a nivell comunitari en lloc d'a nivell dels Estats membres, utilitzant tota l'amplitud del mercat únic de la UE per a maximitzar la població de pacients efectiva i per a evitar distorsions entre els sistemes orfes nacionals (recitals 2 i 3).</p>
-<p>El model es va manllevar explícitament de la Llei de Drogues Orfes dels Estats Units de 1983 i de l'equivalent del Japó de 1993, citades en el considerant 2. Aquesta va ser la primera vegada que la UE va legislar un ampli marc comunitari d'incentius per als medicaments de malalties rares.</p>
+<p>El model es va manllevar explícitament de la llei de medicaments orfes dels Estats Units de 1983 i de l'equivalent del Japó de 1993, citades en el considerant 2. Aquesta va ser la primera vegada que la UE va legislar un ampli marc comunitari d'incentius per als medicaments de malalties rares.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-green);"></i> Base jurídica i procediment</div>
@@ -639,7 +652,7 @@
 <li>L'Agència és ara <strong>Agència Europea de Medicaments (EMA)</strong>, reubicat a <strong>Amsterdam</strong> Després del Brexit.</li>
 <li>La base del procés centralitzat és ara <strong>Reglament (CE) núm. 726/2004</strong>, substituint el Reg original 2309/93.</li>
 <li>Sota <strong>Reglament (CE) núm. 1901/2006</strong> L'art 37, un medicament orfe que completa un pla d'investigació pediàtrica acordat, rep <strong>Extensió de 2 anys</strong>, portant l'exclusivitat del mercat a 12 anys.</li>
-<li>El <strong>Reforma farmacèutica de la UE 2023</strong> (acord provisional 11 de desembre de 2025) proposa substituir el Reg 141/2000 per un nou Reglament que moduli l'exclusivitat, estrenyent la prova no satisfeta, i creant bonificacions per als orfes d'alta necessitat. Relators: Dolors Montserrat (Directiva) i Tiemo Wölken (Reglament).</li>
+<li>El <strong>Reforma farmacèutica de la UE 2023</strong> (acord provisional 11 de desembre de 2025) proposa substituir el Reglament 141/2000 per un nou Reglament que moduli l'exclusivitat, estrenyent la prova no satisfeta, i creant bonificacions per als orfes d'alta necessitat. Relators: Dolors Montserrat (Directiva) i Tiemo Wölken (Reglament).</li>
 </ul>
 </div>
 </section>
@@ -665,28 +678,28 @@
 <div class="scope-card__letter" style="background: var(--color-green);">2</div>
 <div class="scope-card__content">
 <div class="scope-card__title">Exclusivitat del mercat</div>
-<div class="scope-card__desc">Art 8: 10 anys d'exclusivitat del mercat després de l'autorització de comercialització (reduïble a 6 anys; prorrogable a 12 amb un Pla d'Investigació Pediàtrica finalitzat en virtut del Reg 1901/2006 en la seva versió modificada). No es podrà autoritzar cap producte competidor similar per a la mateixa indicació durant el període.</div>
+<div class="scope-card__desc">Art 8: 10 anys d'exclusivitat del mercat després de l'autorització de comercialització (reduïble a 6 anys; prorrogable a 12 amb un Pla d'Investigació Pediàtrica finalitzat en virtut del Reglament 1901/2006 en la seva versió modificada). No es podrà autoritzar cap producte competidor similar per a la mateixa indicació durant el període.</div>
 </div>
 </div>
 <div class="scope-card">
 <div class="scope-card__letter" style="background: var(--color-purple);">3</div>
 <div class="scope-card__content">
 <div class="scope-card__title">Assistència del protocol</div>
-<div class="scope-card__desc">Art 6: assessorament científic de l'Agència sobre les proves i assajos de qualitat, seguretat i eficàcia necessaris per demostrar el compliment dels requisits, un incentiu distintiu específic per als medicaments orfes, reduint la incertesa en el desenvolupament.</div>
+<div class="scope-card__desc">Art 6: assessorament científic de l'Agència sobre les proves i assaigs de qualitat, seguretat i eficàcia necessaris per demostrar el compliment dels requisits, un incentiu distintiu específic per als medicaments orfes, reduint la incertesa en el desenvolupament.</div>
 </div>
 </div>
 <div class="scope-card">
 <div class="scope-card__letter" style="background: var(--color-amber);">4</div>
 <div class="scope-card__content">
 <div class="scope-card__title">Procediment centralitzat &amp; exempcions de taxes</div>
-<div class="scope-card__desc">Art 7: els patrocinadors orfes poden accedir al procediment d'autorització de comercialització centralitzada (ara en virtut del Reg. 726/2004) sense haver de justificar l'elegibilitat.Les exempcions o reduccions de tarifes es financen mitjançant una contribució comunitària especial a l'Agència, reduint el cost de la sol·licitud d'autorització.</div>
+<div class="scope-card__desc">Art 7: els patrocinadors orfes poden accedir al procediment d'autorització de comercialització centralitzada (ara en virtut del Reglament 726/2004) sense haver de justificar l'elegibilitat.Les exempcions o reduccions de tarifes es financen mitjançant una contribució comunitària especial a l'Agència, reduint el cost de la sol·licitud d'autorització.</div>
 </div>
 </div>
 <div class="scope-card">
 <div class="scope-card__letter" style="background: var(--color-red);">5</div>
 <div class="scope-card__content">
 <div class="scope-card__title">Incentius nacionals i comunitaris</div>
-<div class="scope-card__desc">Art 9: els productes designats per orfes són elegibles per a l'ajuda comunitària a la recerca (inclosa l'ajuda a la recerca de les PIME) i per als incentius dels Estats membres.</div>
+<div class="scope-card__desc">Art 9: els productes designats per orfes són elegibles per a l'ajuda comunitària a la recerca (inclosa l'ajuda a la recerca de les pimes) i per als incentius dels Estats membres.</div>
 </div>
 </div>
 <div class="scope-card">
@@ -720,7 +733,7 @@
 <div class="card__title"><i class="mdi mdi-numeric-2-circle-outline" style="color: var(--color-blue);"></i> Art 2, Definicions</div>
 <p>S'estableixen quatre definicions clau:</p>
 <ul>
-<li><strong>Producte medicinal:</strong> definida per referència a la Directiva 65/65/CEE (la primera directiva sobre medicaments).</li>
+<li><strong>Medicament:</strong> definida per referència a la Directiva 65/65/CEE (la primera directiva sobre medicaments).</li>
 <li><strong>Medicament orfe:</strong> Un medicament designat sota els criteris de l'Art 3 i per al qual s'ha presentat una sol·licitud de designació en virtut de l'Art 5.</li>
 <li><strong>Patrocinador:</strong> Qualsevol persona jurídica o física establerta en la Comunitat que pretenga obtenir la designació o ostentació d'aquesta.</li>
 <li><strong>Agència:</strong> L'Agència Europea per a l'Avaluació de Medicaments (EMEA, ara Agència Europea de Medicaments, EMA), l'organisme que acull la secretaria de la COMP.</li>
@@ -761,11 +774,11 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-numeric-6-circle-outline" style="color: var(--color-red);"></i> Art 6, Assistència al protocol</div>
-<p>Els patrocinadors dels productes designats poden sol·licitar assessorament científic a l'Agència sobre les proves i els assajos a realitzar, i els estudis a realitzar, amb la finalitat de demostrar la qualitat, la seguretat i l'eficàcia del producte. Aquesta assistència de protocol és un incentiu específic destinat a reduir la incertesa científica i reguladora del desenvolupament de fàrmacs orfes, que va més enllà de l'assessorament científic ordinari disponible per a tots els patrocinadors en virtut del procediment centralitzat.</p>
+<p>Els patrocinadors dels productes designats poden sol·licitar assessorament científic a l'Agència sobre les proves i els assaigs a realitzar, i els estudis a realitzar, amb la finalitat de demostrar la qualitat, la seguretat i l'eficàcia del producte. Aquesta assistència de protocol és un incentiu específic destinat a reduir la incertesa científica i reguladora del desenvolupament de fàrmacs orfes, que va més enllà de l'assessorament científic ordinari disponible per a tots els patrocinadors en virtut del procediment centralitzat.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-numeric-7-circle-outline" style="color: var(--color-blue);"></i> Art 7, Autorització de comercialització comunitària i exempcions de taxes</div>
-<p>Patrocinadors de medicaments orfes designats que busquen una autorització de comercialització són <strong>Elegibles automàticament per al procediment centralitzat</strong> Sense necessitat de demostrar l'elegibilitat sota els criteris del llavors aplicable Reg 2309/93 (ara Reg 726/2004), les exempcions o reduccions de tarifes (total o parcialment) per als serveis de contractació centralitzada es financen amb una contribució comunitària especial al pressupost de l'Agència, amb l'objectiu d'eliminar les barreres de cost per a sol·licitar l'autorització a escala comunitària.</p>
+<p>Patrocinadors de medicaments orfes designats que busquen una autorització de comercialització són <strong>Elegibles automàticament per al procediment centralitzat</strong> Sense necessitat de demostrar l'elegibilitat sota els criteris del llavors aplicable Reg 2309/93 (ara Reglament 726/2004), les exempcions o reduccions de tarifes (total o parcialment) per als serveis de contractació centralitzada es financen amb una contribució comunitària especial al pressupost de l'Agència, amb l'objectiu d'eliminar les barreres de cost per a sol·licitar l'autorització a escala comunitària.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-numeric-8-circle-outline" style="color: var(--color-green);"></i> Art 8, Exclusivitat del mercat</div>
@@ -776,11 +789,11 @@
 <li><strong>(b)</strong> El titular no pot subministrar quantitats suficients del producte.</li>
 <li><strong>(c)</strong> El segon sol·licitant pot establir que el seu producte és més segur, més eficaç, o d'una altra manera clínicament superior.</li>
 </ul>
-<p>El període d'exclusivitat és <strong>reduïble a 6 anys</strong> Si al final de l'any 5 ja no es compleixen els criteris de designació (art 8(2)), inclòs el cas en què el producte s'hagi fet prou rendible, la Comissió es va dirigir a definir "productes medicinals similars" i "superioritat clínica" en les normes d'aplicació (art 8(4)), lliurades a través del Reg 847/2000.</p>
+<p>El període d'exclusivitat és <strong>reduïble a 6 anys</strong> Si al final de l'any 5 ja no es compleixen els criteris de designació (art 8(2)), inclòs el cas en què el producte s'hagi fet prou rendible, la Comissió es va dirigir a definir "medicaments similars" i "superioritat clínica" en les normes d'aplicació (art 8(4)), lliurades a través del Reglament 847/2000.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-numeric-9-circle-outline" style="color: var(--color-amber);"></i> Art 9, Altres incentius</div>
-<p>Els productes designats per orfes són elegibles per als incentius i programes comunitaris, incloses les mesures d'ajuda a la recerca de les PIME. Els Estats membres poden establir incentius nacionals (crèdits fiscals, subvencions, reemborsament nacional accelerat) i estan obligats a notificar a la Comissió aquestes mesures. La Comissió publica i actualitza un inventari de tots els incentius nacionals i comunitaris.</p>
+<p>Els productes designats per orfes són elegibles per als incentius i programes comunitaris, incloses les mesures d'ajuda a la recerca de les pimes. Els Estats membres poden establir incentius nacionals (crèdits fiscals, subvencions, reemborsament nacional accelerat) i estan obligats a notificar a la Comissió aquestes mesures. La Comissió publica i actualitza un inventari de tots els incentius nacionals i comunitaris.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-numeric-10-circle-outline" style="color: var(--color-purple);"></i> Art 10, Informe general</div>
@@ -820,7 +833,7 @@
 <p>El concepte de "benefici significatiu" és fonamental per a la pràctica: cobreix una millor eficàcia, un millor perfil de seguretat/tolerabilitat, o una via d'administració més convenient que es tradueix en una diferència clínica significativa. El Reglament d'execució (Reglament 847/2000) defineix "benefici significatiu" i "superioritat clínica" en detall.</p>
 </div>
 <div class="info-box info-box--amber">
-<h3><i class="mdi mdi-alert-circle-outline" style="color: var(--color-amber);"></i> Designació vs autorització de màrqueting</h3>
+<h3><i class="mdi mdi-alert-circle-outline" style="color: var(--color-amber);"></i> Designació vs autorització de comercialització</h3>
 <p>La designació orfe és <strong>estat</strong> Atribuïda per la Comissió a una combinació producte/indicació en qualsevol fase del desenvolupament, abans que es presenti la sol·licitud d'autorització de comercialització. Els dos procediments són seqüencials: primera designació (a través de COMP), després per separat, autorització de comercialització (a través de CHMP sota el procediment centralitzat). La designació desbloqueja els incentius, inclosa l'exclusivitat del mercat, però l'exclusivitat del mercat només comença a partir de la concessió de l'autorització de comercialització.</p>
 </div>
 </section>
@@ -923,7 +936,7 @@
 <ul>
 <li><strong>Consentiment:</strong> el titular de l'autorització de comercialització del primer producte orfe dona el seu consentiment.</li>
 <li><strong>Escassió de subministrament:</strong> El titular no pot subministrar quantitats suficients del producte per satisfer la demanda del pacient.</li>
-<li><strong>Superioritat clínica:</strong> El segon sol·licitant pot demostrar que el seu producte és més segur, més eficaç, o d'una altra manera clínicament superior al primer producte. "La superioritat clínica" es defineix en el Reg 847/2000.</li>
+<li><strong>Superioritat clínica:</strong> El segon sol·licitant pot demostrar que el seu producte és més segur, més eficaç, o d'una altra manera clínicament superior al primer producte. "La superioritat clínica" es defineix en el Reglament 847/2000.</li>
 </ul>
 <p>Aquestes excepcions estan dissenyades per a evitar que l'exclusivitat es converteixi en un monopoli absolut que podria perjudicar els pacients a través de restriccions de subministrament o la supressió de tractaments realment millors.</p>
 </div>
@@ -941,7 +954,7 @@
 <div class="two-col-grid">
 <div class="card" style="margin-bottom: 0;">
 <div class="card__title"><i class="mdi mdi-flask-outline" style="color: var(--color-blue);"></i> Incentius comunitaris a la recerca (Art 9)</div>
-<p>Els productes designats per orfes són elegibles per a programes de recerca comunitaris, inclosa l'ajuda financera per a la recerca de les petites i mitjanes empreses (ajuda a la recerca de les PIME) El Reglament no va crear nous programes propis, sinó que va obrir l'accés als instruments de recerca comunitaris existents i futurs per als productes designats i els seus patrocinadors.</p>
+<p>Els productes designats per orfes són elegibles per a programes de recerca comunitaris, inclosa l'ajuda financera per a la recerca de les petites i mitjanes empreses (ajuda a la recerca de les pimes) El Reglament no va crear nous programes propis, sinó que va obrir l'accés als instruments de recerca comunitaris existents i futurs per als productes designats i els seus patrocinadors.</p>
 </div>
 <div class="card" style="margin-bottom: 0;">
 <div class="card__title"><i class="mdi mdi-map-marker-outline" style="color: var(--color-green);"></i> Incentius nacionals (Art 9)</div>
@@ -961,7 +974,7 @@
 <p class="section__subtitle">els quatre termes definits sobre els quals giren les disposicions operatives</p>
 <div class="two-col-grid">
 <div class="card" style="margin-bottom: 0;">
-<div class="card__title"><i class="mdi mdi-pill" style="color: var(--color-blue);"></i> Producte medicinal</div>
+<div class="card__title"><i class="mdi mdi-pill" style="color: var(--color-blue);"></i> Medicament</div>
 <p>Definit per referència creuada a la Directiva 65/65/CEE (Directiva de medicaments fundacionals de la UE, substituïda posteriorment per la Directiva 2001/83/CE), el terme abasta qualsevol substància o combinació de substàncies destinades a tractar, prevenir o diagnosticar malalties en humans, o a restaurar, corregir o modificar les funcions fisiològiques.</p>
 </div>
 <div class="card" style="margin-bottom: 0;">
@@ -969,7 +982,7 @@
 <p>Un medicament que compleix els criteris de designació de l'Art 3 i per al qual s'ha presentat una sol·licitud de designació vàlida en virtut de l'Art 5 (i aprovat). L'estat està lligat a un parell de productes/indicació específic: la mateixa molècula podria, en principi, tenir designacions múltiples per a diferents indicacions rares.</p>
 </div>
 <div class="card" style="margin-bottom: 0;">
-<div class="card__title"><i class="mdi mdi-account-tie-outline" style="color: var(--color-purple);"></i> Patrocinador</div>
+<div class="card__title"><i class="mdi mdi-account-tie-outline" style="color: var(--color-purple);"></i> Promotor</div>
 <p>Qualsevol persona jurídica o física establerta a la Comunitat que presenti una sol·licitud de designació o que posseeixi una designació, és a dir, l'establiment comunitari, és a dir, les entitats no comunitàries que desitgin obtenir una designació òrfena, han de fer-ho a través d'una entitat comunitària (una filial, un llicenciatari o un agent).</p>
 </div>
 <div class="card" style="margin-bottom: 0;">
@@ -985,10 +998,10 @@
 <section class="section" id="at-a-glance">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-table"></i></div>
-<h2 class="section__title">Taula de referència At-a-glance</h2>
+<h2 class="section__title">Taula de referència Resum: </h2>
 </div>
-<p class="section__subtitle">números clau, terminis i condicions de les disposicions operatives del reglament</p>
-<table class="duty-table">
+<p class="section__subtitle">Xifres clau, terminis i condicions de les disposicions operatives del reglament</p>
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr>
 <th>Element</th>
@@ -1037,7 +1050,7 @@
 <tr>
 <td>Exclusivitat del mercat: ampliada (modificada)</td>
 <td class="rate-blue">12 anys</td>
-<td>Reg 1901/2006 Art 37</td>
+<td>Reglament 1901/2006 Art 37</td>
 <td>Si el patrocinador orfe completa un Pla d'Investigació Pediàtrica acordat (+2 anys)</td>
 </tr>
 <tr>
@@ -1056,7 +1069,7 @@
 <td>Derogació: superioritat clínica</td>
 <td class="rate-purple">Permès</td>
 <td>Art 8(3)(c)</td>
-<td>Segon producte és més segur, més eficaç, o d'una altra manera clínicament superior; definit en Reg 847/2000</td>
+<td>Segon producte és més segur, més eficaç, o d'una altra manera clínicament superior; definit en Reglament 847/2000</td>
 </tr>
 <tr>
 <td>Composició COMP: Membres dels Estats membres</td>
@@ -1089,7 +1102,7 @@
 <td>Informe de la Comissió sobre l'experiència adquirida en l'aplicació del Reglament</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </section>
 <hr class="divider"/>
 <!-- =========================================================
@@ -1098,13 +1111,13 @@
 <section class="section" id="timeline-section">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-purple);"><i class="mdi mdi-timeline-outline"></i></div>
-<h2 class="section__title">Línia temporal legislativa i familiar</h2>
+<h2 class="section__title">Cronologia legislativa i família jurídica</h2>
 </div>
 <p class="section__subtitle">del precedent nord-americà de 1983 a la proposta de reforma de 2023</p>
 <div class="timeline">
 <div class="timeline__item">
 <div class="timeline__date">1983</div>
-<div class="timeline__text">Estats Units promulga el <strong>Acte de la droga orfe</strong>, El model citat explícitament al considerant 2 del Reg 141/2000. El Japó segueix amb una legislació equivalent el 1993.</div>
+<div class="timeline__text">Estats Units promulga el <strong>Acte de la droga orfe</strong>, El model citat explícitament al considerant 2 del Reglament 141/2000. El Japó segueix amb una legislació equivalent el 1993.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">1993</div>
@@ -1116,7 +1129,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">22 de gener de 2000</div>
-<div class="timeline__text">Publicat a OJ L 18, pp. 1-5. Entra en vigor. Aplica des de l'adopció de la normativa d'aplicació.</div>
+<div class="timeline__text">Publicat a DO L 18, pp. 1-5. Entra en vigor. Aplica des de l'adopció de la normativa d'aplicació.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">2000</div>
@@ -1144,11 +1157,11 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">Abril 2023</div>
-<div class="timeline__text">La Comissió publica la seva <strong>Paquet de reforma farmacèutica</strong>, incloent una proposta per reemplaçar el Reg 141/2000 per un nou Reglament orfe. Canvis clau proposats: exclusivitat modulada amb un període base reduït més bonificacions per orfes d'alta necessitat no resolta; "benefici significatiu" endurit i proves no satisfetes. Relators: Dolors Montserrat (Directiva), Tiemo Wölken (Reglament).</div>
+<div class="timeline__text">La Comissió publica la seva <strong>Paquet de reforma farmacèutica</strong>, incloent una proposta per reemplaçar el Reglament 141/2000 per un nou Reglament orfe. Canvis clau proposats: exclusivitat modulada amb un període base reduït més bonificacions per orfes d'alta necessitat no resolta; "benefici significatiu" endurit i proves no satisfetes. Relators: Dolors Montserrat (Directiva), Tiemo Wölken (Reglament).</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">11 de desembre de 2025</div>
-<div class="timeline__text">Acord polític provisional sobre el paquet de reforma farmacèutica 2023 aconseguit entre el Parlament Europeu i el Consell L'acord, quan s'aprovi i es publiqui, substituirà al Reg 141/2000 i el Reg 141/2000 continuarà vigent fins que entri en vigor la legislació de substitució.</div>
+<div class="timeline__text">Acord polític provisional sobre el paquet de reforma farmacèutica 2023 aconseguit entre el Parlament Europeu i el Consell L'acord, quan s'aprovi i es publiqui, substituirà al Reglament 141/2000 i el Reglament 141/2000 continuarà vigent fins que entri en vigor la legislació de substitució.</div>
 </div>
 </div>
 </section>
@@ -1165,7 +1178,7 @@
 <div class="glossary-grid">
 <div class="glossary-card">
 <div class="glossary-card__term">Medicament orfe</div>
-<div class="glossary-card__def">Un medicament designat en virtut de l'art 3 del Reg 141/2000. L'estatus està lligat a un parell producte/indicació i confereix accés al paquet d'incentius. No implica autorització de comercialització.</div>
+<div class="glossary-card__def">Un medicament designat en virtut de l'art 3 del Reglament 141/2000. L'estatus està lligat a un parell producte/indicació i confereix accés al paquet d'incentius. No implica autorització de comercialització.</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Malalties rares</div>
@@ -1189,11 +1202,11 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Superioritat clínica</div>
-<div class="glossary-card__def">La base per a la derogació en l'Art 8(3)(c): un segon producte és més segur, més eficaç, o d'una altra manera clínicament superior al primer producte orfe. També definit en el Reg 847/2000.</div>
+<div class="glossary-card__def">La base per a la derogació en l'Art 8(3)(c): un segon producte és més segur, més eficaç, o d'una altra manera clínicament superior al primer producte orfe. També definit en el Reglament 847/2000.</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Assistència del protocol</div>
-<div class="glossary-card__def">Assessorament científic de l'EMA en virtut de l'art 6 sobre les proves, assajos i estudis necessaris per demostrar la qualitat, seguretat i eficàcia d'un producte orfe. Més intensiu que l'assessorament científic ordinari; un incentiu dedicat als patrocinadors orfes.</div>
+<div class="glossary-card__def">Assessorament científic de l'EMA en virtut de l'art 6 sobre les proves, assaigs i estudis necessaris per demostrar la qualitat, seguretat i eficàcia d'un producte orfe. Més intensiu que l'assessorament científic ordinari; un incentiu dedicat als patrocinadors orfes.</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Registre comunitari</div>
@@ -1204,7 +1217,7 @@
 <div class="glossary-card__def">La via d'autorització de comercialització a escala de la UE administrada per l'EMA en virtut del Reg (CE) 726/2004 (reemplaçant el Reg 2309/93). Els productes orfes poden utilitzar aquest procediment sense justificar l'elegibilitat (Art 7).</div>
 </div>
 <div class="glossary-card">
-<div class="glossary-card__term">Patrocinador</div>
+<div class="glossary-card__term">Promotor</div>
 <div class="glossary-card__def">Qualsevol persona jurídica o física establerta a la Comunitat que presenti una sol·licitud de designació o tingui una designació (Art 2). L'establiment comunitari és un requisit formal.</div>
 </div>
 <div class="glossary-card">
@@ -1220,7 +1233,7 @@
 <div class="cta-strip" style="background-image: url('https://images.pexels.com/photos/8770717/pexels-photo-8770717.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'), linear-gradient(135deg, rgba(6,147,227,0.88) 0%, rgba(155,81,224,0.88) 100%); background-size: cover, cover; background-position: center, center; background-blend-mode: overlay;">
 <div class="cta-strip__title">Navegar pel dret farmacèutic de la UE amb Brubru</div>
 <div class="cta-strip__sub">Xateja amb la nostra IA, fa un seguiment dels procediments de medicina orfe, analitza la reforma de 2023 i aconsegueix alertes polítiques, tot en un sol lloc.</div>
-<a class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inicia un judici lliure</a>
+<a class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </div>
 <!-- =========================================================
      SECTION 13: OFFICIAL SOURCES
@@ -1243,14 +1256,14 @@
 <p style="margin-top: 0.75rem;"><a href="https://www.ema.europa.eu/en/human-regulatory-overview/rare-disease-designations" rel="noopener" style="color: var(--color-blue); text-decoration: none; font-weight: 600;" target="_blank"><i class="mdi mdi-open-in-new"></i> Designacions orfes d'EMA</a></p>
 </div>
 <div class="card" style="margin-bottom: 0;">
-<div class="card__title"><i class="mdi mdi-file-document-outline" style="color: var(--color-purple);"></i> Normes d'aplicació: Reg 847/2000</div>
+<div class="card__title"><i class="mdi mdi-file-document-outline" style="color: var(--color-purple);"></i> Normes d'aplicació: Reglament 847/2000</div>
 <p>El Reglament (CE) núm. 847/2000 de la Comissió estableix normes d'aplicació sobre els criteris de designació i definició de "medicament similar" i "superioritat clínica". CELEX 32000R0847.</p>
-<p style="margin-top: 0.75rem;"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32000R0847" rel="noopener" style="color: var(--color-blue); text-decoration: none; font-weight: 600;" target="_blank"><i class="mdi mdi-open-in-new"></i> Reg 847/2000 sobre EUR-Lex</a></p>
+<p style="margin-top: 0.75rem;"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32000R0847" rel="noopener" style="color: var(--color-blue); text-decoration: none; font-weight: 600;" target="_blank"><i class="mdi mdi-open-in-new"></i> Reglament 847/2000 sobre EUR-Lex</a></p>
 </div>
 <div class="card" style="margin-bottom: 0;">
 <div class="card__title"><i class="mdi mdi-chart-timeline-variant" style="color: var(--color-amber);"></i> Reforma farmacèutica 2023 (OEIL)</div>
-<p>Els expedients del procediment OEIL per al paquet de reforma farmacèutica de la UE de 2023, que proposa substituir el Reg 141/2000 per un nou Reglament que moduli l'exclusivitat òrfena.</p>
-<p style="margin-top: 0.75rem;"><a href="https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0131%28COD%29" rel="noopener" style="color: var(--color-blue); text-decoration: none; font-weight: 600;" target="_blank"><i class="mdi mdi-open-in-new"></i> Fitxer de procediment OEIL</a></p>
+<p>Els expedients del procediment OEIL per al paquet de reforma farmacèutica de la UE de 2023, que proposa substituir el Reglament 141/2000 per un nou Reglament que moduli l'exclusivitat òrfena.</p>
+<p style="margin-top: 0.75rem;"><a href="https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0131%28COD%29" rel="noopener" style="color: var(--color-blue); text-decoration: none; font-weight: 600;" target="_blank"><i class="mdi mdi-open-in-new"></i> Fitxa del procediment a l'OEIL</a></p>
 </div>
 </div>
 </section>
@@ -1261,49 +1274,49 @@
 <section class="section" id="related">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-purple);"><i class="mdi mdi-link"></i></div>
-<h2 class="section__title">Entrades canòniques de la UE relacionades</h2>
+<h2 class="section__title">Altres lleis del Cànon</h2>
 </div>
 <p class="section__subtitle">el eu_pharmaceutical família: la normativa dels quatre germans</p>
 <div class="two-col-grid" style="grid-template-columns:repeat(3,1fr)">
 <div class="canon-related" style="margin-bottom: 0;">
-<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> UE Farmacèutica / Directiva</div>
-<div class="canon-related__title"><a href="../2001-83_community_code/">Codi comunitari (Directiva 2001/83/CE)</a></div>
+<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Dret farmacèutic de la UE / Directiva</div>
+<div class="canon-related__title"><a href="../2001-83_community_code/">El Codi comunitari (Directiva 2001/83/CE)</a></div>
 <div class="canon-related__desc">La directiva és la meitat de la legislació sobre medicaments de la UE: una codificació d'onze directives anteriors que regulen les rutes nacionals de reconeixement mutu i descentralització de les autoritzacions, fabricació, etiquetatge, classificació, venda a l'engròs, publicitat i farmacovigilància.</div>
 </div>
 <div class="canon-related" style="margin-bottom: 0;">
-<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> UE Farmacèutica / Directiva</div>
-<div class="canon-related__title"><a href="../2004-24_herbal/">Medicaments herbals tradicionals (Directiva 2004/24/EC)</a></div>
+<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Dret farmacèutic de la UE / Directiva</div>
+<div class="canon-related__title"><a href="../2004-24_herbal/">Medicaments tradicionals a base de plantes (Directiva 2004/24/CE)</a></div>
 <div class="canon-related__desc">Crea el registre simplificat d'ús tradicional per a medicaments a base de plantes amb almenys 30 anys d'ús documentat (15 dins de la UE) i el comitè d'herbes de l'EMA, el HMPC.</div>
 </div>
 <div class="canon-related" style="margin-bottom: 0;">
-<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> UE Farmacèutica / Directiva</div>
-<div class="canon-related__title"><a href="../2010-84_pharmacovigilance/">Directiva sobre Farmacovigilància (Directiva 2010/84/UE)</a></div>
+<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Dret farmacèutic de la UE / Directiva</div>
+<div class="canon-related__title"><a href="../2010-84_pharmacovigilance/">Directiva de farmacovigilància (Directiva 2010/84/UE)</a></div>
 <div class="canon-related__desc">La revisió de la farmacovigilància de 2010 (amb el Reglament 1235/2010): el PRAC, els informes únics d'EudraVigilance, els plans de gestió de riscos, el triangle negre i el procediment urgent de la Unió.</div>
 </div>
 <div class="canon-related" style="margin-bottom: 0;">
-<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> UE Farmacèutica / Directiva</div>
-<div class="canon-related__title"><a href="../2011-62_falsified_medicines/">Directiva sobre medicaments falsificats (Directiva 2011/62/UE)</a></div>
+<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Dret farmacèutic de la UE / Directiva</div>
+<div class="canon-related__title"><a href="../2011-62_falsified_medicines/">Directiva de medicaments falsificats (Directiva 2011/62/UE)</a></div>
 <div class="canon-related__desc">Tanca la cadena de subministrament legal als medicaments falsificats amb l'identificador únic i les característiques de seguretat anti-manipulació verificades a través de l'EMVS (en directe des de 2019), a més de controls de substàncies actives i corredors.</div>
 </div>
 <div class="canon-related" style="margin-bottom: 0;">
-<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> UE Farmacèutica / Directiva</div>
-<div class="canon-related__title"><a href="../2012-26_pv_amend/">Modificacions de la farmacovigilància (Directiva 2012/26/UE)</a></div>
+<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Dret farmacèutic de la UE / Directiva</div>
+<div class="canon-related__title"><a href="../2012-26_pv_amend/">Modificacions de farmacovigilància (Directiva 2012/26/UE)</a></div>
 <div class="canon-related__desc">El seguiment posterior als mediadors que va fer que el procediment urgent de seguretat de la Unió es disparés automàticament i obligués a la divulgació de les retirades impulsades per la seguretat, fins i tot en tercers països, i que modifica el Codi comunitari.</div>
 </div>
 <div class="canon-related" style="margin-bottom: 0;">
 <div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Procediment farmacèutic / centralitzat de la UE</div>
 <div class="canon-related__title"><a href="../2004-726_ema/">EMA &amp; Procediment centralitzat (Reglament (CE) núm. 726/2004)</a></div>
-<div class="canon-related__desc">El Reglament que estableix la moderna EMA i el procediment centralitzat d'autorització de comercialització. Els medicaments orfes patrocinats en virtut del Reg 141/2000 utilitzen el procediment centralitzat automàticament en virtut de l'Art 7. El Reg 726/2004 també regula el CHMP, que concedeix l'autorització real de comercialització.</div>
+<div class="canon-related__desc">El Reglament que estableix la moderna EMA i el procediment centralitzat d'autorització de comercialització. Els medicaments orfes patrocinats en virtut del Reglament 141/2000 utilitzen el procediment centralitzat automàticament en virtut de l'Art 7. El Reglament 726/2004 també regula el CHMP, que concedeix l'autorització real de comercialització.</div>
 </div>
 <div class="canon-related" style="margin-bottom: 0;">
 <div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Medicaments farmacèutics / pediàtrics de la UE</div>
 <div class="canon-related__title"><a href="../2006-1901_paediatric/">Medicaments pediàtrics (Reglament (CE) núm. 1901/2006)</a></div>
-<div class="canon-related__desc">El Reglament Pediàtric crea el requisit del Pla d'Investigació Pediàtrica (PIP) i el Comitè Pediàtric (PDCO) L'article 37 del Reglament 1901/2006 preveu l'extensió de dos anys de l'exclusivitat del mercat orfe (10 a 12 anys) per als medicaments orfes que completen un PIP acordat, la intersecció legislativa més directa amb el Reg 141/2000.</div>
+<div class="canon-related__desc">El Reglament Pediàtric crea el requisit del Pla d'Investigació Pediàtrica (PIP) i el Comitè Pediàtric (PDCO) L'article 37 del Reglament 1901/2006 preveu l'extensió de dos anys de l'exclusivitat del mercat orfe (10 a 12 anys) per als medicaments orfes que completen un PIP acordat, la intersecció legislativa més directa amb el Reglament 141/2000.</div>
 </div>
 <div class="canon-related" style="margin-bottom: 0;">
-<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Assajos farmacèutics / clínics de la UE</div>
-<div class="canon-related__title"><a href="../2014-536_ctr/">Reglament d'Assajos Clínics (Reglament (UE) núm. 536/2014)</a></div>
-<div class="canon-related__desc">El Reglament d'Assajos Clínics regula l'autorització i la realització d'assajos clínics a la UE, inclosos assajos per a productes d'indicació orfe. L'assistència protocol·lari de l'EMA en virtut de l'art 6 del Reg 141/2000 està estretament relacionada amb el disseny d'assaigs clínics i la base de proves per a sol·licituds d'autorització de comercialització.</div>
+<div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Assaigs farmacèutics / clínics de la UE</div>
+<div class="canon-related__title"><a href="../2014-536_ctr/">Reglament d'Assaigs Clínics (Reglament (UE) núm. 536/2014)</a></div>
+<div class="canon-related__desc">El Reglament d'Assaigs Clínics regula l'autorització i la realització d'assaigs clínics a la UE, inclosos assaigs per a productes d'indicació orfe. L'assistència protocol·lari de l'EMA en virtut de l'art 6 del Reglament 141/2000 està estretament relacionada amb el disseny d'assaigs clínics i la base de proves per a sol·licituds d'autorització de comercialització.</div>
 </div>
 <div class="canon-related" style="margin-bottom: 0;">
 <div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> Farmacèutica de la UE / Teràpies avançades</div>
@@ -1319,45 +1332,45 @@
 <section class="section" id="brubru">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-robot-outline"></i></div>
-<h2 class="section__title">Explora amb Brubru</h2>
+<h2 class="section__title">Explora-ho amb Brubru</h2>
 </div>
 <p class="section__subtitle">usa BrubruEines amb IA per navegar pel dret farmacèutic de la UE i fer un seguiment de la reforma de 2023</p>
 <div class="features-grid">
 <div class="feature-card">
 <i class="mdi mdi-chat-outline"></i>
-<div class="feature-card__title">Pregunta Brubru Xat</div>
+<div class="feature-card__title">Pregunta al xat</div>
 <div class="feature-card__desc">Fer preguntes sobre els criteris de designació orfes, les derogacions d'exclusivitat del mercat, el procediment COMP, la reforma de 2023 o qualsevol aspecte del dret farmacèutic de la UE.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre un xat</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre el xat</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-file-edit-outline"></i>
 <div class="feature-card__title">Amendator</div>
 <div class="feature-card__desc">Redactar i analitzar les esmenes legislatives al reglament de substitució proposat per al Reglament 141/2000, o al paquet de reforma farmacèutica a mesura que avanci a través del diàleg a tres bandes.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'assistent</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'Amendator</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-newspaper-variant-outline"></i>
-<div class="feature-card__title">La meva bombolla de la UE</div>
+<div class="feature-card__title">My EU Bubble</div>
 <div class="feature-card__desc">Fes un seguiment de la reforma farmacèutica de 2023, de les opinions de l'EMA COMP i de les notícies de la política de malalties rares de la UE en un únic aliment personalitzat.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre la bombolla</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre My EU Bubble</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-shield-check-outline"></i>
-<div class="feature-card__title">Compliment de la llei de la UE</div>
+<div class="feature-card__title">EU Law Comply</div>
 <div class="feature-card__desc">Realitzar una anàlisi de la bretxa de compliment contra el Reglament 141/2000 i la legislació farmacèutica relacionada. Identificar les obligacions per als patrocinadors, les autoritats competents i els Estats membres.</div>
 <a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Comprova el compliment</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-book-open-page-variant-outline"></i>
-<div class="feature-card__title">Biblioteca Canon de la UE</div>
+<div class="feature-card__title">Biblioteca del Cànon de la UE</div>
 <div class="feature-card__desc">Navega per totes les pàgines d'anàlisi d'immersió profunda a través de la biblioteca canònica de la UE - que cobreix els remeis comercials, la regulació financera, el dret farmacèutic, la salut animal, la IA i molt més.</div>
-<a class="feature-card__btn" href="../index.html">Navega per Canon</a>
+<a class="feature-card__btn" href="../index.html">Consulta el Cànon</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-api"></i>
-<div class="feature-card__title">Brubru API</div>
+<div class="feature-card__title">API de Brubru</div>
 <div class="feature-card__desc">Accedir a dades estructurades sobre els procediments legislatius de la UE, els esdeveniments del calendari i la intel·ligència política a través de Brubru API. Integra el seguiment del dret farmacèutic en les teves pròpies eines.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/api/docs">Visualitza els documents API</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/api/docs">Consulta la documentació de l'API</a>
 </div>
 </div>
 </section>
@@ -1371,24 +1384,24 @@
 <img alt="Beresol" class="footer__logo-beresol" src="../../assets/beresol-logo.png"/>
 </div>
 <div class="footer__text">
-<strong>Brubru</strong> és una plataforma d'intel·ligència política de la UE <a href="https://beresol.eu" rel="noopener" target="_blank">Beresol BV</a>Apeldoorn, Països Baixos.<br/>
-        Aquesta pàgina forma part de <a href="../index.html">Biblioteca Canon de la UE</a>, anàlisi pública gratuïta de la legislació de referència de la UE.<br/><br/>
-        Fotografia: <a href="https://www.pexels.com/@tima-miroshnichenko" rel="noopener" target="_blank">Tima Miroshnichenko</a> i <a href="https://www.pexels.com/@gustavo-fring" rel="noopener" target="_blank">Gustavo Fring</a> via <a href="https://www.pexels.com" rel="noopener" target="_blank">Pexels</a>.
+<strong>Brubru</strong> és una plataforma d'intel·ligència sobre polítiques de la UE, creada per <a href="https://beresol.eu" rel="noopener" target="_blank">Beresol BV</a>Apeldoorn, Països Baixos.<br/>
+        Aquesta pàgina forma part de <a href="../index.html">Biblioteca del Cànon de la UE</a>, anàlisi pública gratuïta de la legislació de referència de la UE.<br/><br/>
+        Foto: <a href="https://www.pexels.com/@tima-miroshnichenko" rel="noopener" target="_blank">Tima Miroshnichenko</a> i <a href="https://www.pexels.com/@gustavo-fring" rel="noopener" target="_blank">Gustavo Fring</a> via <a href="https://www.pexels.com" rel="noopener" target="_blank">Pexels</a>.
       </div>
 </div>
 <div class="footer__col">
 <ul class="footer__nav">
-<li><a href="https://brubru.beresol.eu">Brubru home</a></li>
-<li><a href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a></li>
-<li><a href="https://brubru.beresol.eu/main">Brubru Xat</a></li>
+<li><a href="https://brubru.beresol.eu">Inici de Brubru</a></li>
+<li><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a></li>
+<li><a href="https://brubru.beresol.eu/main">Xat de Brubru</a></li>
 <li><a href="https://brubru.beresol.eu/amendator">Amendator</a></li>
-<li><a href="https://brubru.beresol.eu/my-eu-bubble">La meva bombolla de la UE</a></li>
-<li><a href="https://brubru.beresol.eu/eulawcomply">Compliment de la llei de la UE</a></li>
+<li><a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a></li>
+<li><a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a></li>
 </ul>
 </div>
 <div class="footer__col">
 <ul class="footer__nav">
-<li><a href="../index.html">Biblioteca Canon de la UE</a></li>
+<li><a href="../index.html">Biblioteca del Cànon de la UE</a></li>
 <li><a href="../2004-726_ema/">Procediment centralitzat de l'EMA</a></li>
 <li><a href="../2006-1901_paediatric/">Medicaments pediàtrics</a></li>
 <li><a href="../2014-536_ctr/">Reglament d'assaigs clínics</a></li>
@@ -1402,9 +1415,9 @@
     <span style="margin: 0 0.5rem;">|</span>
 <a href="https://brubru.beresol.eu/privacy">Privacitat</a>
 <span style="margin: 0 0.5rem;">|</span>
-<a href="https://brubru.beresol.eu/terms">Termes</a>
+<a href="https://brubru.beresol.eu/terms">Condicions</a>
 <span style="margin: 0 0.5rem;">|</span>
-    Anàlisi basada en el text EUR-Lex/Cellar del Reglament (CE) núm. 141/2000 (CELEX 32000R0141Notes d'estat actual (EMA Amsterdam, Reg 726/2004, Reg 847/2000, Reg 1901/2006 Art 37, Reforma 2023) marcats per separat.
+    Anàlisi basada en el text EUR-Lex/Cellar del Reglament (CE) núm. 141/2000 (CELEX 32000R0141Notes d'estat actual (EMA Amsterdam, Reglament 726/2004, Reglament 847/2000, Reglament 1901/2006 Art 37, Reforma 2023) marcats per separat.
   </div>
 </footer>
 <!-- Back to top -->

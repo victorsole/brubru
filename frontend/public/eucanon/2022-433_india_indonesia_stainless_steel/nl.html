@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="Chromeni 7,5%, IRNC 21,4%, gecombineerd tot 42,8%. Definitieve compenserende rechten op koudgewalste platte producten van roestvrij staal, inclusief de grensoverschrijdende subsiditoerekeningsdoctrine van Morowali.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/8940223/pexels-photo-8940223.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/nl.html">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2022-433_india_indonesia_stainless_steel/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -700,25 +700,40 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Brubru-startpagina"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU-beleidsinformatie</div>
+    <div class="header__subtitle">EU-beleidsintelligentie</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Taal">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html" selected>Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Probeer Brubru gratis</a>
 </header>
@@ -1069,7 +1084,7 @@
   </div>
 
   <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Subsidiemarges, India (overwegingen 302-303)</h3>
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Onderneming</th>
@@ -1103,7 +1118,7 @@
         <td>7,56%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted); margin-top: -0.75rem; margin-bottom: 1.5rem;">Bron: overwegingen 302-303. Gezien de medewerking van 100% werd het residueel vastgesteld op het hoogste individuele bedrag (7,56%).</p>
 
   <div class="info-box info-box--green">
@@ -1161,7 +1176,7 @@
   </div>
 
   <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Subsidiemarges, Indonesia (overweging 1332)</h3>
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Onderneming</th>
@@ -1191,7 +1206,7 @@
         <td>Residueel, TARIC-code C999</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted); margin-top: -0.75rem;">Bron: overweging 1332 en artikel 1, lid 2. De marge van 0,02% voor Jindal Indonesia ligt onder de de-minimisdrempel; artikel 14, lid 5, van de basisverordening vereist dat geen recht wordt opgelegd.</p>
 </section>
 
@@ -1206,7 +1221,7 @@
   </div>
   <p class="section__subtitle">Compenserende rechten zoals vastgesteld in artikel 1, lid 2, toegepast op de nettoprijs franco grens van de Unie, vóór inklaring</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Land</th>
@@ -1265,7 +1280,7 @@
         <td class="taric-code">C999</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Bron: artikel 1, lid 2, van de verordening. Jindal Indonesia 0% omdat de subsidiemarge van 0,02% onder de de-minimisdrempel valt krachtens artikel 14, lid 5, van Verordening (EU) 2016/1037. Het residuele recht van 20,5% voor alle overige Indonesische ondernemingen is van toepassing op niet-medewerkende en onbekende Indonesische ondernemingen.</p>
 </section>
 
@@ -1285,7 +1300,7 @@
     <p>Deze verordening werkt samen met uitvoeringsverordening (EU) 2021/2012 van de Commissie, waarbij definitieve antidumpingrechten werden ingesteld op hetzelfde product uit dezelfde landen. Op grond van artikel 24, lid 1, van de basisverordening antisubsidies mag op geen enkel product tegelijkertijd een antidumpingrecht en een compenserend recht worden toegepast ter compensatie van eenzelfde situatie van dumping of exportsubsidiëring (overweging 1063). De Commissie heeft eerst het volledige CVD ingesteld en vervolgens het resterende antidumpingrecht gelijkgesteld aan de dumpingmarge verminderd met het bedrag van de exportsubsidie, met een maximum van de marge ter opheffing van de schade.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Land</th>
@@ -1371,7 +1386,7 @@
         <td>40,7%</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="font-size: 0.82rem; color: var(--color-muted);">Bron: overweging 1067 en artikel 1, lid 2, van deze verordening; artikelen 1 en 2 van Verordening (EU) 2021/2012, zoals gewijzigd. Berekeningswijze (overweging 1063): CVD vastgesteld op het volledige subsidiebedrag; antidumpingrecht vastgesteld op de dumpingmarge verminderd met het bedrag van de exportsubsidie, met een maximum van de schademarge. Het gecombineerde maximum bedraagt 42,8% voor Chromeni (India) en 30,7% voor IRNC (Indonesia).</p>
 </section>
 
@@ -1660,8 +1675,8 @@
 </div><!-- /container -->
 
 <!-- CTA Strip --><div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/6542371/pexels-photo-6542371.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Ontvang het volledige Brubru-platform</h2>
-  <p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard vereist.</p>
+  <h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
+  <p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Gratis proefperiode starten</a>
 </div>
 

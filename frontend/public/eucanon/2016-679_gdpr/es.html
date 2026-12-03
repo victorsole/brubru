@@ -6,23 +6,23 @@
 <title>El RGPD explicado: Reglamento (UE) 2016/679 | Brubru Canon de la UE</title>
 <meta content="Guía completa del Reglamento General de Protección de Datos (RGPD): alcance, siete principios, seis bases legales, derechos de los interesados, DPO, DPIA, notificación de infracción, transferencias internacionales, multas de hasta 20 millones de euros o 4% del volumen de negocios mundial." name="description"/>
 <meta content="GDPR: Reglamento (UE) 2016/679 Brubru Canon de la UE" property="og:title"/>
-<meta content="en_GB" property="og:locale"/>
+<meta content="es_ES" property="og:locale"/>
 <meta content="La ley primaria de protección de datos de la UE: 99 artículos, 173 considerandos, siete principios, seis bases jurídicas, ocho derechos de los interesados, notificación de violación de 72 horas, multas de dos niveles de hasta 20 millones de euros o 4% del volumen de negocios mundial." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2016-679_gdpr/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2016-679_gdpr/es.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/60504/security-protection-anti-virus-software-60504.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="RGPD (Reglamento (UE) 2016/679) Brubru Canon de la UE" name="twitter:title"/>
 <meta content="Derecho de la UE en materia de protección de datos: siete principios, seis bases jurídicas, ocho derechos de los interesados, notificación de violación en 72 horas, DPO, DPIA, SCC, EDPB." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/60504/security-protection-anti-virus-software-60504.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/es.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -519,7 +519,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -531,13 +546,13 @@
 <div class="header__subtitle">Inteligencia política de la UE</div>
 </div>
 <select aria-label="Idioma" class="header__lang" onchange="window.location.href=this.value">
-<option value="index.html">English</option>
-<option value="fr.html">Francais</option>
-<option selected value="es.html">Espanol</option>
-<option value="it.html">Italiano</option>
-<option value="nl.html">Nederlands</option>
-<option value="ca.html">Catala</option>
-</select>
+    <option value="index.html">English</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
+    <option value="it.html">Italiano</option>
+    <option value="nl.html">Nederlands</option>
+    <option value="ca.html">Català</option>
+  </select>
 <a class="header__cta" href="https://brubru.beresol.eu/signup">Prueba Brubru gratis</a>
 </header>
 <div class="container">
@@ -552,7 +567,7 @@
   </p>
 <div class="hero__meta">
 <span><i class="mdi mdi-calendar"></i> Adoptado el 27 de abril de 2016</span>
-<span><i class="mdi mdi-book-open-outline"></i> OJ L 119, 4.5.2016, p. 1-88</span>
+<span><i class="mdi mdi-book-open-outline"></i> DO L 119, 4.5.2016, p. 1-88</span>
 <span><i class="mdi mdi-tag-outline"></i> CELEX 32016R0679</span>
 <span><i class="mdi mdi-gavel"></i> Artículo 16 TFUE</span>
 </div>
@@ -705,7 +720,7 @@
 </div>
 <p class="section__subtitle">Artículo 5: los requisitos fundamentales que rigen todo el tratamiento de datos personales</p>
 <p style="color: var(--color-secondary); margin-bottom: 1.5rem;">El artículo 5 establece siete principios que se aplican a todo tratamiento de datos personales. La infracción de estos principios conlleva el nivel de multa más alto (hasta 20 millones de euros o el 4% del volumen de negocios mundial). El séptimo principio, la rendición de cuentas, requiere que los responsables del tratamiento no solo cumplan sino que puedan demostrar su cumplimiento.</p>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr>
 <th>Principio</th>
@@ -750,7 +765,7 @@
 <td>Artículo 5(2), Artículo 24</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </section>
 <hr class="divider"/>
 <!-- SECTION 4: LEGAL BASES -->
@@ -812,7 +827,7 @@
 <h3><i class="mdi mdi-clock-outline" style="color: var(--color-green);"></i> La regla de un mes (artículo 12)</h3>
 <p>Los responsables del tratamiento deben responder a cualquier solicitud de derechos de los interesados en el plazo de un mes a partir de la recepción, de forma gratuita. El plazo puede prorrogarse otros dos meses si las solicitudes son complejas o numerosas, pero el responsable del tratamiento debe informarle de la prórroga dentro del primer mes. Cuando las solicitudes sean manifestamente infundadas o excesivas, el responsable del tratamiento puede cobrar una tarifa razonable o negarse a actuar, pero debe soportar la carga de demostrar ese carácter. El responsable del tratamiento también debe proporcionar una copia de los datos personales que se están procesando en respuesta a una solicitud de acceso.</p>
 </div>
-<table class="duty-table">
+<div class="canon-table-scroll"><table class="duty-table">
 <thead>
 <tr>
 <th>Derecho</th>
@@ -865,7 +880,7 @@
 <td>Excepciones: necesario para el contrato con usted; autorizado por la ley; basado en el consentimiento explícito. Los datos de categoría especial exigen una condición adicional del artículo 9(2)(a) o (g).</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-flag-outline" style="color: var(--color-amber);"></i> Cómo ejercer sus derechos</div>
 <p>Puede ejercer cualquiera de los derechos anteriores poniéndose en contacto directamente con el responsable del tratamiento. El responsable del tratamiento debe facilitar sus solicitudes y no puede exigir que utilice un formato específico, aunque puede solicitar información adicional para verificar su identidad (artículo 12(6)). Si el responsable del tratamiento no atiende su solicitud, puede presentar una reclamación ante su autoridad nacional de protección de datos o solicitar una tutela judicial ante los tribunales del Estado miembro donde el responsable del tratamiento esté establecido o donde usted resida (artículo 79).</p>
@@ -993,7 +1008,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-cash-multiple" style="color: var(--color-amber);"></i> Grandes multas impuestas en virtud del RGPD</div>
-<table class="duty-table" style="margin-bottom: 0;">
+<div class="canon-table-scroll"><table class="duty-table" style="margin-bottom: 0;">
 <thead>
 <tr>
 <th>Organización</th>
@@ -1040,7 +1055,7 @@
 <td>Tratamiento ilícito de datos biométricos (imágenes faciales extraídas de Internet)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-account-injury-outline" style="color: var(--color-purple);"></i> Compensación (artículo 82)</div>
@@ -1223,7 +1238,7 @@
 <a class="cta-btn" href="https://edpb.europa.eu/about-edpb/about-edpb/members_en" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.45rem 1rem;background:var(--color-green);color:#fff;border-radius:6px;text-decoration:none;font-size:0.82rem;font-weight:600;" target="_blank">Directorio de DPA</a>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-outline" style="color: var(--color-amber);"></i> OJ L 119, 4 de mayo de 2016</div>
+<div class="card__title"><i class="mdi mdi-file-document-outline" style="color: var(--color-amber);"></i> DO L 119, 4 de mayo de 2016</div>
 <p>La publicación original del Diario Oficial del RGPD. Las páginas 1-88 contienen el Reglamento; las páginas 88-102 contienen la Directiva de aplicación de la ley (2016/680) en el mismo número.</p>
 <a class="cta-btn" href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:2016:119:TOC" rel="noopener" style="display:inline-block;margin-top:0.75rem;padding:0.45rem 1rem;background:var(--color-amber);color:#fff;border-radius:6px;text-decoration:none;font-size:0.82rem;font-weight:600;" target="_blank">DO L 119</a>
 </div>

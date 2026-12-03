@@ -9,21 +9,21 @@
 <meta content="Directiva de Diligencia Debida en Sostenibilidad Corporativa (CSDDD): Directiva (UE) 2024/1760 - Brubru" property="og:title"/>
 <meta content="es_ES" property="og:locale"/>
 <meta content="La Directiva (UE) 2024/1760 requiere que las grandes empresas identifiquen, prevengan, mitiguen y remedien el daño a los derechos humanos y el medio ambiente en sus propias operaciones, filiales y cadena de actividades, respaldado por sanciones de hasta el 5 % de la facturación y un régimen de responsabilidad civil armonizado." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2024-1760_csddd/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2024-1760_csddd/es.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/21234960/pexels-photo-21234960.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="CSDDD explicada | Canon de la UE de Brubru" name="twitter:title"/>
 <meta content="El proceso de diligencia debida de 8 pasos, cadena de actividades, plan de transición climática, sanciones y responsabilidad civil. Directiva (UE) 2024/1760, completamente explicada." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/21234960/pexels-photo-21234960.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/es.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1760_csddd/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -700,7 +700,22 @@
       .hero-image img { height: 220px; }
       .transp-map { height: 420px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -716,14 +731,14 @@
 <div class="header__subtitle">Inteligencia política de la UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html" selected>Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Empezar prueba gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html" selected>Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Iniciar prueba gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -757,7 +772,7 @@
      ===================================================== -->
 <div class="figures">
 <div class="figure-card fc-blue">
-<div class="figure-card__number">€450m + 1,000</div>
+<div class="figure-card__number">€450m + 1.000</div>
 <div class="figure-card__label">umbral de facturación y personal</div>
 <div class="figure-card__context">Empresas de la UE: más de 1.000 empleados y más de 450 millones de euros de facturación mundial neta (artículo 2)</div>
 </div>
@@ -890,7 +905,7 @@
 <p class="section__subtitle">Las cifras clave de la Directiva (UE) 2024/1760</p>
 <div class="ratio-grid">
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-blue);">&gt;1,000</div>
+<div class="ratio-card__value" style="color: var(--color-blue);">&gt;1.000</div>
 <div class="ratio-card__label">empleados, el umbral del alcance de la empresa de la UE</div>
 <div class="ratio-card__ref">Art 2(1)(a)</div>
 </div>
@@ -999,7 +1014,7 @@
 </div>
 <p class="section__subtitle">Tres ondas, todas prorrogadas un año por la Directiva de Parada del Reloj</p>
 <div class="card">
-<table aria-label="CSDDD application waves" class="comp-table">
+<div class="canon-table-scroll"><table aria-label="CSDDD application waves" class="comp-table">
 <thead>
 <tr>
 <th>Onda</th>
@@ -1039,7 +1054,7 @@
 <td><span class="pill pill--amber">Prorrogado 1 año por Dir (UE) 2025/794</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box info-box--blue">
 <h3><i class="mdi mdi-account-multiple-outline" style="color: var(--color-blue);"></i> Aproximadamente 6.000 empresas dentro del alcance, antes de cualquier limitación de Omnibus</h3>
@@ -1056,7 +1071,7 @@
 </div>
 <p class="section__subtitle">Dos instrumentos hermanos, uno exige acción, el otro exige divulgación</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Característica</th>
@@ -1096,7 +1111,7 @@
 <td class="col-old">6 de julio de 2024, no afectado por la prórroga de transposición; solo las ondas 2 y 3 de la CSRD se desplazaron</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <!-- =====================================================
@@ -1446,9 +1461,9 @@
      CTA STRIP (Pexels background - different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/19708669/pexels-photo-19708669.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Obtén la plataforma completa de Brubru</h2>
-<p class="cta-strip__sub">Prueba gratuita de 14 días. No requiere tarjeta.</p>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Empezar prueba gratuita</a>
+<h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
+<p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
+<a aria-label="Iniciar prueba gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </div>
 <!-- =====================================================
      FOOTER

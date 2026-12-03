@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Explica el Reglament d'Execució del Registre de DPP (2026) | Brubru</title>
-<meta content="Guia en llengua plana del Reglament d'Execució de la Comissió (UE) 2026/1778, el llibre de normes per al registre central de passaports de productes digitals de la UE: verificació d'identitat, itineraris de registre, el repositori semàntic i la diferència entre la vida del registre i la pròpia entrada en vigor d'aquest Reglament." name="description"/>
-<meta content="Explica el Reglament d'Execució del Registre de DPP (2026) | Brubru" property="og:title"/>
+<title>El registre del passaport digital de producte explicat: Reglament (UE) 2026/1778 | Brubru</title>
+<meta content="Guia en llenguatge planer del Reglament d'execució (UE) 2026/1778, sobre el registre central del passaport digital de producte: verificació de la identitat, vies de registre, repositori semàntic i dates d'entrada en funcionament." name="description"/>
+<meta content="El registre del passaport digital de producte explicat: Reglament (UE) 2026/1778" property="og:title"/>
 <meta content="ca_ES" property="og:locale"/>
-<meta content="El Reglament d'execució de la Comissió (UE) 2026/1778 estableix com funciona el registre únic de passaports de productes digitals de la UE: 25 articles, cap capítol, cap annex, verificació d'identitat per a cada usuari, dues vies de registre i un identificador de registre únic que explícitament no és prova de compliment." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" property="og:url"/>
+<meta content="Guia en llenguatge planer del Reglament d'execució (UE) 2026/1778, sobre el registre central del passaport digital de producte: verificació de la identitat, vies de registre, repositori semàntic i dates d'entrada en funcionament." property="og:description"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/ca.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Explica el Reglament d'Execució del Registre DPP 2026 | Brubru Canon UE" name="twitter:title"/>
-<meta content="25 articles, cap capítol, cap annex. El llibre de normes de la Comissió per al registre de passaports de productes digitals compartits de la UE, explicat íntegrament." name="twitter:description"/>
+<meta content="El registre del passaport digital de producte explicat: Reglament (UE) 2026/1778" name="twitter:title"/>
+<meta content="Guia en llenguatge planer del Reglament d'execució (UE) 2026/1778, sobre el registre central del passaport digital de producte: verificació de la identitat, vies de registre, repositori semàntic i dates d'entrada en funcionament." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/ca.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -683,7 +683,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -691,22 +706,22 @@
      STICKY HEADER
      ===================================================== -->
 <header class="header" id="top">
-<a aria-label="Brubru home" href="https://brubru.beresol.eu">
+<a aria-label="Inici de Brubru" href="https://brubru.beresol.eu">
 <img alt="Brubru" class="header__logo" src="../../assets/brubru_mainlogo.png"/>
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Intel·ligència política de la UE</div>
+<div class="header__subtitle">Intel·ligència sobre polítiques de la UE</div>
 </div>
 <select aria-label="Selector d'idioma" class="header__lang" onchange="window.location.href=this.value">
-<option value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html" selected>Català</option>
-</select>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="header__cta" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html" selected>Català</option>
+  </select>
+<a aria-label="Comença la prova gratuïta" class="header__cta" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -714,14 +729,12 @@
      ===================================================== -->
 <section class="hero">
 <div class="hero__tag">
-<a href="../index.html">Canon UE</a> / Economia circular &amp; Passaports de Producte Digital
+<a href="../index.html">Cànon de la UE</a> / Economia circular i passaport digital de producte
   </div>
-<h1 class="hero__title">El Reglament d'Execució del Registre DPP: <span>Llibre de normes de la Comissió per a una base de dades de passaports compartits</span></h1>
-<p class="hero__subtitle">
-    El Reglament d'execució de la Comissió (UE) 2026/1778 estableix com funciona realment el registre únic de passaports de productes digitals de la UE: qui pot utilitzar-lo, com demostren qui són, com es registra un passaport, què passa amb les dades al llarg del temps, i qui és responsable de què. Adoptat per la Comissió només el 16 de juliol de 2026 sota les seves competències d'execució, no a través del procediment legislatiu ordinari, és la norma operativa per al registre de la RSE creada en l'article 13, i ja s'estén més enllà dels productes de la RSE a les bateries, productes de construcció, joguines i detergents i tensioactius d'usuari final.
-  </p>
+<h1 class="hero__title">El registre del passaport digital de producte: <span>les normes de la Comissió per a una sola base de dades compartida</span></h1>
+<p class="hero__subtitle">El Reglament d'execució (UE) 2026/1778 de la Comissió estableix com funciona el registre únic dels passaports digitals de producte de la UE: qui el pot utilitzar, com s'acredita la identitat, com es registra un passaport, què passa amb les dades amb el temps i qui és responsable de cada cosa. Adoptat per la Comissió el 16 de juliol del 2026 en exercici de les seves competències d'execució, i no pel procediment legislatiu ordinari, desplega el registre que crea l'article 13 de l'ESPR i ja s'estén a les bateries, els productes de construcció, les joguines, els detergents i els tensioactius per a l'usuari final.</p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32026R1778 · OJ L, 2026/1778, 17.7.2026</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32026R1778 · DO L, 2026/1778, 17.7.2026</span>
 <span><i class="mdi mdi-calendar"></i> Entrada en vigor 6 d'agost de 2026</span>
 <span><i class="mdi mdi-database-check-outline"></i> Registre en viu des del 20 de juliol de 2026</span>
 <span><i class="mdi mdi-gavel"></i> Art 13(5) ESPR</span>
@@ -732,7 +745,7 @@
 <img alt="Tancament d'un servidor il·luminat blau en un centre de dades" loading="eager" src="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940"/>
 <figcaption>
     Foto: panumas nikhomkhai via <a href="https://www.pexels.com/photo/close-up-of-a-blue-server-rack-in-datacenter-37730211/" rel="noopener" target="_blank">Pexels</a>
-    | El registre emmagatzema identificadors i metadades de forma centralitzada, però les dades subjacents del passaport en si continuen vivint amb els proveïdors de serveis de passaports de productes digitals, no dins del registre (recital 3)
+    | El registre emmagatzema identificadors i metadades de forma centralitzada, però les dades subjacents del passaport en si continuen vivint amb els proveïdors de serveis de passaports digitals de producte, no dins del registre (recital 3)
   </figcaption>
 </figure>
 <!-- =====================================================
@@ -747,7 +760,7 @@
 <div class="figure-card fc-green">
 <div class="figure-card__number">20 Jul 2026</div>
 <div class="figure-card__label">registre en viu</div>
-<div class="figure-card__context">El termini de l'apartat 1 de l'article 13 de la RSE es va complir abans de l'entrada en vigor d'aquest Reglament</div>
+<div class="figure-card__context">El termini de l'apartat 1 de l'article 13 de l'ESPR es va complir abans de l'entrada en vigor d'aquest Reglament</div>
 </div>
 <div class="figure-card fc-purple">
 <div class="figure-card__number">0</div>
@@ -766,9 +779,9 @@
 <nav aria-label="Page contents" class="toc">
 <div class="toc__title"><i class="mdi mdi-format-list-numbered"></i> Continguts</div>
 <div class="toc__grid">
-<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Vista general</a>
+<a class="toc__link" href="#overview"><i class="mdi mdi-information-outline"></i> Visió general</a>
 <a class="toc__link" href="#covers"><i class="mdi mdi-view-grid-outline"></i> Què cobreix el Reglament</a>
-<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Números de capçalera</a>
+<a class="toc__link" href="#headline-numbers"><i class="mdi mdi-numeric"></i> Xifres clau</a>
 <a class="toc__link" href="#scope"><i class="mdi mdi-file-document-outline"></i> Àmbit, definicions i arquitectura registral</a>
 <a class="toc__link" href="#identity"><i class="mdi mdi-account-key-outline"></i> Verificació d'identitat i gestió d'usuaris</a>
 <a class="toc__link" href="#national"><i class="mdi mdi-bank-outline"></i> Autoritats nacionals</a>
@@ -777,14 +790,14 @@
 <a class="toc__link" href="#support"><i class="mdi mdi-shield-lock-outline"></i> Suport, registre, disponibilitat i seguretat</a>
 <a class="toc__link" href="#governance"><i class="mdi mdi-scale-balance"></i> Responsabilitats i governança</a>
 <a class="toc__link" href="#entry-into-force"><i class="mdi mdi-calendar-check-outline"></i> Entrada en vigor</a>
-<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions de clau</a>
+<a class="toc__link" href="#definitions"><i class="mdi mdi-book-outline"></i> Definicions clau</a>
 <a class="toc__link" href="#comparison"><i class="mdi mdi-compare-horizontal"></i> Abans i després del registre</a>
-<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Línies jurídiques i família</a>
+<a class="toc__link" href="#lineage"><i class="mdi mdi-family-tree"></i> Origen i família jurídica</a>
 <a class="toc__link" href="#glossary"><i class="mdi mdi-alphabetical"></i> Glossari</a>
-<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Línia de temps legislativa</a>
+<a class="toc__link" href="#legislative-timeline"><i class="mdi mdi-timeline-outline"></i> Cronologia legislativa</a>
 <a class="toc__link" href="#sources"><i class="mdi mdi-link-variant"></i> Fonts oficials</a>
-<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora amb Brubru</a>
-<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Entrades de cànon relacionades</a>
+<a class="toc__link" href="#brubru"><i class="mdi mdi-robot-outline"></i> Explora-ho amb Brubru</a>
+<a class="toc__link" href="#related"><i class="mdi mdi-book-open-outline"></i> Altres lleis del Cànon</a>
 </div>
 </nav>
 <!-- =====================================================
@@ -793,24 +806,24 @@
 <section class="section" id="overview">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-information-outline"></i></div>
-<h2 class="section__title">Vista general</h2>
+<h2 class="section__title">Visió general</h2>
 </div>
 <p class="section__subtitle">Què és el Reglament d'Execució del Registre de DPP, per què existeix i com s'estructura</p>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-database-outline" style="color: var(--color-blue);"></i> El manual del registre compartit darrere de cada passaport de producte digital</div>
-<p>Aquest Reglament és la norma de la Comissió per al registre únic de passaports de productes digitals de la UE, el sistema central que emmagatzema els identificadors darrere de cada passaport de productes digitals emès en tota la creixent família de lleis de passaports de productes de la UE. Reglament (UE) 2024/1781, el Reglament d'Ecodisseny per a Productes Sostenibles, el PRSE, va crear l'obligació legal per a aquest registre en el seu article 13(1). Aquest Reglament d'execució, aprovat poc més de dos anys després, és on la Comissió explica com funciona el registre: qui pot utilitzar-lo, com demostren qui són, com es registra un passaport, què passa amb les dades en el temps, i qui és responsable de què.</p>
+<div class="card__title"><i class="mdi mdi-database-outline" style="color: var(--color-blue);"></i> El manual del registre compartit darrere de cada passaport digital de producte</div>
+<p>Aquest Reglament és la norma de la Comissió per al registre únic de passaports digitals de producte la UE, el sistema central que emmagatzema els identificadors darrere de cada passaport digital de producte emès en tota la creixent família de lleis de passaports de productes de la UE. Reglament (UE) 2024/1781, el Reglament d'Ecodisseny per a Productes Sostenibles, el PRSE, va crear l'obligació legal per a aquest registre en el seu article 13(1). Aquest Reglament d'execució, aprovat poc més de dos anys després, és on la Comissió explica com funciona el registre: qui pot utilitzar-lo, com demostren qui són, com es registra un passaport, què passa amb les dades en el temps, i qui és responsable de què.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-gavel" style="color: var(--color-purple);"></i> Acte d'execució de la Comissió, adoptat únicament en virtut de l'apartat 5 de l'article 13 del PEV</div>
-<p>A diferència del procediment legislatiu ordinari que va produir el propi RSE, es tracta d'un Reglament d'execució de la Comissió: aprovat per la Comissió sola, signat només pel President de la Comissió, seguint el procediment d'examen del Comitè establert en virtut de l'article 73 RSE. El seu fonament jurídic és l'apartat 5 de l'article 13, el segon i el tercer paràgrafs, del RSE. Adoptat a Brussel·les el 16 de juliol de 2026 i publicat en OJ L, 2026/1778 l'endemà, s'estén a 25 articles, els articles 1 a 24 amb un article 6 A inserit entre els articles 6 i 7, sense capítols ni annexos.</p>
+<p>A diferència del procediment legislatiu ordinari que va produir el propi ESPR, es tracta d'un Reglament d'execució de la Comissió: aprovat per la Comissió sola, signat només pel President de la Comissió, seguint el procediment d'examen del Comitè establert en virtut de l'article 73 ESPR. El seu fonament jurídic és l'apartat 5 de l'article 13, el segon i el tercer paràgrafs, de l'ESPR. Adoptat a Brussel·les el 16 de juliol de 2026 i publicat en DO L, 2026/1778 l'endemà, s'estén a 25 articles, els articles 1 a 24 amb un article 6 A inserit entre els articles 6 i 7, sense capítols ni annexos.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-calendar-alert-outline" style="color: var(--color-blue);"></i> Dues dates, no una: vigília registral enfront de la pròpia entrada en vigor d'aquest Reglament</h3>
-<p>El mateix registre va entrar en funcionament <strong>20 de juliol de 2026</strong>, complint amb el propi termini de l'apartat 1 de l'article 13 de la RSE del 19 de juliol de 2026 perquè la Comissió estableixi el registre; les pròpies normes d'aquest Reglament d'execució, en canvi, van entrar formalment en vigor <strong>6 d'agost de 2026</strong>, el vintè dia després de la seva publicació del 17 de juliol de 2026 OJ (article 24). En resum, el registre llançat sota el mandat directe de la RSE aproximadament dues setmanes abans que les normes de governança detallades d'aquest Reglament tinguessin efecte legal. Sempre s'especifica quina data s'entén quan es cita "entrada en vigor" per a aquest fitxer.</p>
+<p>El mateix registre va entrar en funcionament <strong>20 de juliol de 2026</strong>, complint amb el propi termini de l'apartat 1 de l'article 13 de l'ESPR del 19 de juliol de 2026 perquè la Comissió estableixi el registre; les pròpies normes d'aquest Reglament d'execució, en canvi, van entrar formalment en vigor <strong>6 d'agost de 2026</strong>, el vintè dia després de la seva publicació del 17 de juliol de 2026 OJ (article 24). En resum, el registre llançat sota el mandat directe de l'ESPR aproximadament dues setmanes abans que les normes de governança detallades d'aquest Reglament tinguessin efecte legal. Sempre s'especifica quina data s'entén quan es cita "entrada en vigor" per a aquest fitxer.</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-green);"></i> Un dels 13 actes de l'arquitectura de passaports de productes digitals de la UE</div>
-<p>El registre no és exclusiu dels productes ESPR. L'article 1(1) amplia aquestes disposicions d'execució a qualsevol producte la legislació comunitària habilitadora del qual requereixi un passaport de producte digital inscrit en el registre de ESPR: productes en virtut dels actes delegats de ESPR, bateries en virtut de l'article 77 del Reglament de Bateries (UE) 2023/1542, productes de construcció en virtut de l'article 76 del Reglament de Productes de la Construcció (UE) 2024/3110, joguines en virtut de l'article 19 del Reglament de Seguretat de la Joguina (UE) 2025/2509, i detergents i tensioactius d'usuari final en virtut de l'article 21 del Reglament de Detergents (UE) 2026/405, que fa d'aquest Reglament un dels 13 actes en BrubruL'arquitectura jurídica del passaport de productes digitals de la UE, la que operacionalitza el propi registre central en lloc d'un passaport sectorial.</p>
+<div class="card__title"><i class="mdi mdi-sitemap-outline" style="color: var(--color-green);"></i> Un dels 13 actes que formen el passaport digital de producte de la UE</div>
+<p>El registre no és exclusiu dels productes ESPR. L'article 1(1) amplia aquestes disposicions d'execució a qualsevol producte la legislació comunitària habilitadora del qual requereixi un passaport digital de producte inscrit en el registre de ESPR: productes en virtut dels actes delegats de ESPR, bateries en virtut de l'article 77 del Reglament de Bateries (UE) 2023/1542, productes de construcció en virtut de l'article 76 del Reglament de Productes de la Construcció (UE) 2024/3110, joguines en virtut de l'article 19 del Reglament de Seguretat de la Joguina (UE) 2025/2509, i detergents i tensioactius d'usuari final en virtut de l'article 21 del Reglament de Detergents (UE) 2026/405, que fa d'aquest Reglament un dels 13 actes en BrubruL'arquitectura jurídica del passaport digital de producte la UE, la que operacionalitza el propi registre central en lloc d'un passaport sectorial.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -828,7 +841,7 @@
 <div class="pillar-card__num">Registre</div>
 <div class="pillar-card__name">Un registre per a moltes lleis de productes</div>
 <div class="pillar-card__chapter">Article 1</div>
-<div class="pillar-card__desc">Un únic registre de passaports de productes digitals a tota la UE ara té un manual de funcionament formal, compartit per productes ESPR, bateries, productes de construcció, joguines i detergents i tensioactius d'usuari final per igual</div>
+<div class="pillar-card__desc">Un únic registre de passaports digitals de producte a tota la UE ara té un manual de funcionament formal, compartit per productes ESPR, bateries, productes de construcció, joguines i detergents i tensioactius d'usuari final per igual</div>
 </div>
 <div class="pillar-card">
 <i class="mdi mdi-shield-account-outline" style="color: var(--color-purple);"></i>
@@ -853,7 +866,7 @@
 </div>
 <div class="pillar-card">
 <i class="mdi mdi-account-group-outline" style="color: var(--color-red);"></i>
-<div class="pillar-card__num">Govern</div>
+<div class="pillar-card__num">Governança</div>
 <div class="pillar-card__name">Quatre actors, quatre jocs d'impostos</div>
 <div class="pillar-card__chapter">Arts 7, 19, 21-22</div>
 <div class="pillar-card__desc">La Comissió és propietària i gestiona el registre, els Estats membres gestionen l'accés nacional a través d'un únic administrador, i els operadors econòmics i els actors de la cadena de valor tenen cadascun els seus propis deures d'exactitud, seguretat i informació</div>
@@ -866,7 +879,7 @@
 <section class="section" id="headline-numbers">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-green);"><i class="mdi mdi-numeric"></i></div>
-<h2 class="section__title">Números de capçalera</h2>
+<h2 class="section__title">Xifres clau</h2>
 </div>
 <p class="section__subtitle">Les xifres clau del Reglament d'execució de la Comissió (UE) 2026/1778</p>
 <div class="ratio-grid">
@@ -913,18 +926,18 @@
 <p class="section__subtitle">A qui s'aplica aquest Reglament i dels nou components dels quals es construeix el registre</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-target" style="color: var(--color-blue);"></i> Abast més enllà de l'ESPR (Art 1)</div>
-<p>L'apartat 1 de l'article 1 amplia aquestes disposicions d'aplicació a qualsevol producte el dret de la qual de la Unió exigeix que un passaport de producte digital estigui inscrit en el registre de l'article 13 de la RSE: productes coberts per actes delegats de la RSE, bateries en virtut de l'article 77 del Reglament de Bateries, productes de construcció en virtut de l'article 76 del Reglament de productes de construcció, joguines en virtut de l'article 19 del Reglament de seguretat de les joguines, detergents i usuaris finals tensioactius en virtut de l'article 21 del Reglament deetergents, i qualsevol altre producte la columna vertebral tècnica i procedimental compartida sota cada obligació de passaport de producte digital sectorial, per diferents que siguin les normes sectorials en substància.</p>
+<p>L'apartat 1 de l'article 1 amplia aquestes disposicions d'aplicació a qualsevol producte el dret de la qual de la Unió exigeix que un passaport digital de producte estigui inscrit en el registre de l'article 13 de l'ESPR: productes coberts per actes delegats de l'ESPR, bateries en virtut de l'article 77 del Reglament de Bateries, productes de construcció en virtut de l'article 76 del Reglament de productes de construcció, joguines en virtut de l'article 19 del Reglament de seguretat de les joguines, detergents i usuaris finals tensioactius en virtut de l'article 21 del Reglament deetergents, i qualsevol altre producte la columna vertebral tècnica i procedimental compartida sota cada obligació de passaport digital de producte sectorial, per diferents que siguin les normes sectorials en substància.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-view-module-outline" style="color: var(--color-purple);"></i> Els nou components del registre (Art 3)</div>
-<p>El considerant 1 explica clarament el propòsit: el registre emmagatzema, de manera segura, almenys els identificadors únics darrere de cada passaport de producte digital. L'article 3 estableix la seva estructura com nou components:</p>
+<p>El considerant 1 explica clarament el propòsit: el registre emmagatzema, de manera segura, almenys els identificadors únics darrere de cada passaport digital de producte. L'article 3 estableix la seva estructura com nou components:</p>
 <ul>
 <li>un lloc web que proporciona una interfície d'usuari segura per als operadors econòmics, els actors de la cadena de valor, les autoritats nacionals competents i les autoritats duaneres;</li>
-<li>una API per registrar passaports de productes digitals i rebre informació del registre;</li>
-<li>una plataforma de verificació que confirmi l'existència i la integritat dels passaports de productes digitals;</li>
+<li>una API per registrar passaports digitals de producte i rebre informació del registre;</li>
+<li>una plataforma de verificació que confirmi l'existència i la integritat dels passaports digitals de producte;</li>
 <li>un esquema per a generar identificadors de registre únics;</li>
 <li>un component d'emmagatzematge d'identificadors únics i codis de matèries primeres de productes destinats al procediment duaner "llançament per lliure circulació";</li>
-<li>una llista de proveïdors de passaports de productes digitals verificats inscrits en el registre;</li>
+<li>una llista de proveïdors de passaports digitals de producte verificats inscrits en el registre;</li>
 <li>un repositori semàntic;</li>
 <li>un sistema de registre;</li>
 <li>Sistemes d'identificació i autorització d'usuaris registrals.</li>
@@ -932,7 +945,7 @@
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-source-branch" style="color: var(--color-green);"></i> Un disseny descentralitzat: identificadors aquí, dades del passaport en un altre lloc</h3>
-<p>El considerant 3 assenyala que el disseny del registre reflecteix la naturalesa descentralitzada del sistema de passaports de productes digitals: el registre emmagatzema identificadors i metadades de manera centralitzada, però les dades subjacents del passaport en si continuen vivint amb els proveïdors de serveis de passaports de productes digitals, no dins del registre. La Comissió és el propietari i gestor del registre (article 21), i el seu responsable de dades personals en virtut del Reglament (UE) 2018/1725 (recital 13).</p>
+<p>El considerant 3 assenyala que el disseny del registre reflecteix la naturalesa descentralitzada del sistema de passaports digitals de producte: el registre emmagatzema identificadors i metadades de manera centralitzada, però les dades subjacents del passaport en si continuen vivint amb els proveïdors de serveis de passaports digitals de producte, no dins del registre. La Comissió és el propietari i gestor del registre (article 21), i el seu responsable de dades personals en virtut del Reglament (UE) 2018/1725 (recital 13).</p>
 </div>
 </section>
 <!-- =====================================================
@@ -950,7 +963,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-account-edit-outline" style="color: var(--color-purple);"></i> Mantenir els perfils precisos i transferir responsabilitats (Arts 6, 6a)</div>
-<p>Els operadors econòmics verificats i els actors verificats de la cadena de valor han de gestionar el seu propi procés de verificació electrònica i mantenir les dades del perfil del registre, incloent qualsevol canvi a representant legal, precís, complet i actualitzat (article 6(3)-(4)). L'article 6a, inserit entre els articles 6 i 7, requereix que un operador econòmic verificat o un actor de la cadena de valor transfereixi formalment la responsabilitat dels seus passaports de productes digitals registrats a un altre actor verificat en qualsevol canvi de propietat o estat organitzatiu, de manera que un passaport mai no es queda orfe en el registre després d'un canvi corporatiu.</p>
+<p>Els operadors econòmics verificats i els actors verificats de la cadena de valor han de gestionar el seu propi procés de verificació electrònica i mantenir les dades del perfil del registre, incloent qualsevol canvi a representant legal, precís, complet i actualitzat (article 6(3)-(4)). L'article 6a, inserit entre els articles 6 i 7, requereix que un operador econòmic verificat o un actor de la cadena de valor transfereixi formalment la responsabilitat dels seus passaports digitals de producte registrats a un altre actor verificat en qualsevol canvi de propietat o estat organitzatiu, de manera que un passaport mai no es queda orfe en el registre després d'un canvi corporatiu.</p>
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-card-account-details-outline" style="color: var(--color-blue);"></i> El que el registre emmagatzema sobre cada usuari (Art 18)</h3>
@@ -986,15 +999,15 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-door-sliding-open" style="color: var(--color-blue);"></i> Dos itineraris de registre, una verificació automàtica (Art 8(6)-(10))</div>
-<p>L'article 8 (6) és explícit: l'actor pertinent registra un passaport de producte digital ja sigui a través de la interfície d'usuari segura del registre, o a través de l'API. Ambdues vies condueixen a la mateixa verificació automàtica i el mateix resultat. Després de la presentació, la Comissió comprova automàticament la conformitat semàntica de les dades, la coherència de les dades obligatòries contra els valors proporcionats, la conformitat amb el nivell de granularitat requerit, la validesa del codi de mercaderia del producte quan sigui rellevant, i l'enllaç a la còpia de seguretat del proveïdor de serveis de passaport de producte digital. El registre després comunica el resultat "a través de la interfície d'usuari o la resposta de l'API, depenent del servei utilitzat" (article 8 (10).</p>
+<p>L'article 8 (6) és explícit: l'actor pertinent registra un passaport digital de producte ja sigui a través de la interfície d'usuari segura del registre, o a través de l'API. Ambdues vies condueixen a la mateixa verificació automàtica i el mateix resultat. Després de la presentació, la Comissió comprova automàticament la conformitat semàntica de les dades, la coherència de les dades obligatòries contra els valors proporcionats, la conformitat amb el nivell de granularitat requerit, la validesa del codi de mercaderia del producte quan sigui rellevant, i l'enllaç a la còpia de seguretat del proveïdor de serveis de passaport digital de producte. El registre després comunica el resultat "a través de la interfície d'usuari o la resposta de l'API, depenent del servei utilitzat" (article 8 (10).</p>
 </div>
 <div class="info-box--purple info-box" style="background: linear-gradient(135deg, rgba(155,81,224,0.08) 0%, rgba(6,147,227,0.05) 100%); border-color: rgba(155,81,224,0.25);">
 <h3><i class="mdi mdi-alert-circle-outline" style="color: var(--color-purple);"></i> L'identificador de registre únic no és una prova de compliment</h3>
-<p>Després d'una verificació exitosa, el registre genera i emmagatzema un identificador de registre únic i persistent (article 8(8)-(9)). El considerant 16 és deliberadament estret sobre el que demostren els controls automàtics: confirmen l'estructura de dades, el nivell de granularitat i, si escau, la validesa del codi de mercaderia i l'enllaç de còpia de seguretat del proveïdor de serveis, "i, en conseqüència, les verificacions automatitzades no s'han de considerar com a prova del compliment dels requisits de les normes de la Unió aplicables al producte, incloses les normes de vigilància del mercat." Aquesta lectura està ancorada directament en el RSE pare: l'article 13(5) estableix que l'identificador de registre únic no és, per si mateix, prova del compliment de la RSE o de qualsevol altra llei de la Unió.</p>
+<p>Després d'una verificació exitosa, el registre genera i emmagatzema un identificador de registre únic i persistent (article 8(8)-(9)). El considerant 16 és deliberadament estret sobre el que demostren els controls automàtics: confirmen l'estructura de dades, el nivell de granularitat i, si escau, la validesa del codi de mercaderia i l'enllaç de còpia de seguretat del proveïdor de serveis, "i, en conseqüència, les verificacions automatitzades no s'han de considerar com a prova del compliment dels requisits de les normes de la Unió aplicables al producte, incloses les normes de vigilància del mercat." Aquesta lectura està ancorada directament en l'ESPR pare: l'article 13(5) estableix que l'identificador de registre únic no és, per si mateix, prova del compliment de l'ESPR o de qualsevol altra llei de la Unió.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-certificate-outline" style="color: var(--color-purple);"></i> Prova de registre i retenció de dades (Arts 9-10)</div>
-<p>Un operador econòmic pot sol·licitar el registre de qualsevol passaport de producte digital del qual sigui responsable. Aquesta prova és un document electrònic segur, segellat amb un segell electrònic qualificat i un segell de temps electrònic, que conté l'identificador únic del producte, el codi de mercaderia quan sigui rellevant, la identitat de l'operador econòmic verificat responsable, la data i hora de l'últim registre, i un hash de la versió del passaport de producte digital en qüestió. Es pot descarregar durant 90 dies naturals a partir de la generació, amb l'opció de regenerar les dades de registre, admet versions amb un segell de temps per a cada actualització, i conserva les dades de registre durant 10 anys per defecte on la llei de la Unió estableix una altra durada (article 10(1)-(3)); també s'ha de processar la sol·licitud d'un usuari de registre per eliminar el seu compte, una vegada que ja no sigui responsable de les activitats de registre (article 104).</p>
+<p>Un operador econòmic pot sol·licitar el registre de qualsevol passaport digital de productel qual sigui responsable. Aquesta prova és un document electrònic segur, segellat amb un segell electrònic qualificat i un segell de temps electrònic, que conté l'identificador únic del producte, el codi de mercaderia quan sigui rellevant, la identitat de l'operador econòmic verificat responsable, la data i hora de l'últim registre, i un hash de la versió del passaport digital de producte en qüestió. Es pot descarregar durant 90 dies naturals a partir de la generació, amb l'opció de regenerar les dades de registre, admet versions amb un segell de temps per a cada actualització, i conserva les dades de registre durant 10 anys per defecte on la llei de la Unió estableix una altra durada (article 10(1)-(3)); també s'ha de processar la sol·licitud d'un usuari de registre per eliminar el seu compte, una vegada que ja no sigui responsable de les activitats de registre (article 104).</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1008,7 +1021,7 @@
 <p class="section__subtitle">L'única part del registre que és lliure i oberta a tothom, no només usuaris verificats</p>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-earth" style="color: var(--color-blue);"></i> Accés lliure, vocabulari compartit i servei de cerca pública</h3>
-<p>El repositori semàntic és una excepció parcial a l'accés restringit al registre. És la col·lecció de models de dades i definicions semàntiques que proporciona a les dades del passaport de producte digital una estructura comuna, versionat i interpretació multilingüe entre tots els usuaris. L'accés i l'ús del repositori semàntic i les seves APIs han de ser gratuïts (article 12(7)), i inclou un servei de cerca perquè qualsevol usuari, verificat o no, pugui llegir, cercar i recuperar definicions semàntiques i estructures de dades (article 12(5)).</p>
+<p>El repositori semàntic és una excepció parcial a l'accés restringit al registre. És la col·lecció de models de dades i definicions semàntiques que proporciona a les dades del passaport digital de producte una estructura comuna, versionat i interpretació multilingüe entre tots els usuaris. L'accés i l'ús del repositori semàntic i les seves APIs han de ser gratuïts (article 12(7)), i inclou un servei de cerca perquè qualsevol usuari, verificat o no, pugui llegir, cercar i recuperar definicions semàntiques i estructures de dades (article 12(5)).</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1060,7 +1073,7 @@
 </div>
 <div class="info-box--blue info-box">
 <h3><i class="mdi mdi-calendar-refresh-outline" style="color: var(--color-blue);"></i> Un cicle d'avaluació recurrent (Art 23)</h3>
-<p>Com a part de l'exercici més ampli de seguiment i avaluació de la RSE, la Comissió ha de lliurar la seva primera avaluació d'aquest Reglament a la fi de 2032, i cada sis anys després (article 23).</p>
+<p>Com a part de l'exercici més ampli de seguiment i avaluació de l'ESPR, la Comissió ha de lliurar la seva primera avaluació d'aquest Reglament a la fi de 2032, i cada sis anys després (article 23).</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1073,20 +1086,20 @@
 </div>
 <p class="section__subtitle">Tres dates que importen per a aquest fitxer, i mai s'han de confondre</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Data</th><th>Què marca</th></tr>
 </thead>
 <tbody>
-<tr><td class="col-label">19 de juliol de 2026</td><td>El propi termini legal de l'article 13(1) de la RSE perquè la Comissió estableixi el registre</td></tr>
-<tr><td class="col-label">20 de juliol de 2026</td><td>La data en què el registre pràcticament va sortir en directe, complint amb aquest termini de la ESPR</td></tr>
+<tr><td class="col-label">19 de juliol de 2026</td><td>El propi termini legal de l'article 13(1) de l'ESPR perquè la Comissió estableixi el registre</td></tr>
+<tr><td class="col-label">20 de juliol de 2026</td><td>La data en què el registre pràcticament va sortir en directe, complint amb aquest termini de l'ESPR</td></tr>
 <tr><td class="col-label">6 d'agost de 2026</td><td>La data en què aquest Reglament d'execució, 2026/1778, va entrar formalment en vigor en virtut de l'article 24, el vintè dia després de la seva publicació del 17 de juliol del 2026 OJ</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--purple info-box" style="background: linear-gradient(135deg, rgba(155,81,224,0.08) 0%, rgba(6,147,227,0.05) 100%); border-color: rgba(155,81,224,0.25);">
 <h3><i class="mdi mdi-lightbulb-on-outline" style="color: var(--color-purple);"></i> L'efecte pràctic</h3>
-<p>El registre va començar a funcionar sota el mandat directe de la RSE abans que el manual de governança detallat d'aquest Reglament hagués tingut un efecte legal formal. Dues dates més avantguardistes se situen al marge de la vigència: els Estats membres han de nomenar el seu administrador nacional designat abans del 18 de febrer de 2027 (article 7, apartat 1), i la Comissió ha de lliurar la seva primera avaluació d'aquest Reglament abans de finals de 2032, i cada sis anys després (article 23).</p>
+<p>El registre va començar a funcionar sota el mandat directe de l'ESPR abans que el manual de governança detallat d'aquest Reglament hagués tingut un efecte legal formal. Dues dates més avantguardistes se situen al marge de la vigència: els Estats membres han de nomenar el seu administrador nacional designat abans del 18 de febrer de 2027 (article 7, apartat 1), i la Comissió ha de lliurar la seva primera avaluació d'aquest Reglament abans de finals de 2032, i cada sis anys després (article 23).</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1099,18 +1112,18 @@
 </div>
 <p class="section__subtitle">Els conceptes de càrrega que impulsen la resta del Reglament:</p>
 <aside class="definition-box">
-<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions val la pena memoritzar</h3>
+<h3><i class="mdi mdi-information-outline" style="color: var(--color-purple);"></i> Sis definicions que val la pena recordar</h3>
 <dl>
-<dt>Registre de passaports de productes digitals</dt>
-<dd>El sistema d'informació establert i mantingut per la Comissió en virtut de l'article 13 del RSE, Reglament (UE) 2024/1781 (Art 2(1)).</dd>
-<dt>Identificador de registre únic</dt>
-<dd>L'identificador generat i comunicat automàticament una vegada que una presentació de passaport de producte digital passa les comprovacions automàtiques de verificació del registre; no prova de compliment de les normes de producte subjacents (Art 8(8), (10); considerant 16; Art 13(5) ESPR.</dd>
+<dt>Registre de passaports digitals de producte</dt>
+<dd>El sistema d'informació establert i mantingut per la Comissió en virtut de l'article 13 de l'ESPR, Reglament (UE) 2024/1781 (Art 2(1)).</dd>
+<dt>Identificador únic de registre</dt>
+<dd>L'identificador generat i comunicat automàticament una vegada que una presentació de passaport digital de producte passa les comprovacions automàtiques de verificació del registre; no prova de compliment de les normes de producte subjacents (Art 8(8), (10); considerant 16; Art 13(5) ESPR.</dd>
 <dt>Operador econòmic verificat</dt>
 <dd>Un operador econòmic que ha completat amb èxit el procés de verificació d'identitat establert a l'article 4.</dd>
 <dt>Actor de cadena de valor verificat</dt>
 <dd>Un actor de cadena de valor, com un reparador, reformador, remanufactor o reciclador, que ha completat amb èxit el procés de verificació d'identitat establert a l'article 5.</dd>
 <dt>Ruta de registre</dt>
-<dd>Les dues rutes al registre per registrar un passaport de producte digital: la interfície d'usuari segura, un lloc web o l'API (Art 3(a)-(b), Art 8(6)).</dd>
+<dd>Les dues rutes al registre per registrar un passaport digital de producte: la interfície d'usuari segura, un lloc web o l'API (Art 3(a)-(b), Art 8(6)).</dd>
 <dt>Administrador nacional designat</dt>
 <dd>El punt de contacte oficial únic que cada Estat membre ha de designar, abans del 18 de febrer de 2027, per gestionar i supervisar els drets d'accés al registre d'aquest país (art 7).</dd>
 </dl>
@@ -1126,10 +1139,10 @@
 </div>
 <p class="section__subtitle">Un punt de partida fragmentat versus el Reglament de registre únic i compartit (UE) 2026/1778 ara governa</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
-<th>Característica</th>
+<th>Funció</th>
 <th class="col-old">Abans d'aquest Reglament</th>
 <th class="col-crma">En virtut del Reglament (UE) 2026/1778</th>
 </tr>
@@ -1138,7 +1151,7 @@
 <tr>
 <td class="col-label">Registre central</td>
 <td class="col-old">No existia un registre compartit; cada llei de productes necessitaria la seva pròpia solució de registre</td>
-<td class="col-crma">Un registre a escala de la UE en virtut de l'article 13 de la RSE, amb aquest Reglament com a norma operativa (Art 1(1))</td>
+<td class="col-crma">Un registre a escala de la UE en virtut de l'article 13 de l'ESPR, amb aquest Reglament com a norma operativa (Art 1(1))</td>
 </tr>
 <tr>
 <td class="col-label">Lleis de productes cobertes</td>
@@ -1176,11 +1189,11 @@
 <td class="col-crma">Sistema de registre categòric amb retenció graduada, des dels 6 mesos fins a la durada de la inscripció (Art 14)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Una columna vertebral compartida, no una sitja sectorial més</h3>
-<p>El canvi més important és estructural, no substantiu: en lloc que cada llei de productes inventi el seu propi sistema de registre, el registre de l'article 13 de la RSE, ara operacionalitzat per aquest Reglament, proporciona a les bateries, els productes de construcció, les joguines i els detergents una única identitat compartida, el registre i el marc de registre, al mateix temps que deixa lliure cada llei sectorial per definir el seu propi contingut de passaport i les seves normes de compliment.</p>
+<p>El canvi més important és estructural, no substantiu: en lloc que cada llei de productes inventi el seu propi sistema de registre, el registre de l'article 13 de l'ESPR, ara operacionalitzat per aquest Reglament, proporciona a les bateries, els productes de construcció, les joguines i els detergents una única identitat compartida, el registre i el marc de registre, al mateix temps que deixa lliure cada llei sectorial per definir el seu propi contingut de passaport i les seves normes de compliment.</p>
 </div>
 </section>
 <!-- =====================================================
@@ -1189,29 +1202,29 @@
 <section class="section" id="lineage">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-family-tree"></i></div>
-<h2 class="section__title">Línies jurídiques i família</h2>
+<h2 class="section__title">Origen i família jurídica</h2>
 </div>
-<p class="section__subtitle">Des del mandat de registre de la ESPR fins a cada passaport sectorial de productes digitals que ara s'hi endolla</p>
+<p class="section__subtitle">Des del mandat de registre de l'ESPR fins a cada passaport sectorial de productes digitals que ara s'hi endolla</p>
 <div class="timeline">
 <div class="timeline__item">
 <div class="timeline__date">13 de juny de 2024</div>
-<div class="timeline__text"><strong>Reglament (UE) 2024/1781, de la RSE</strong>, aprovat l'apartat 1 de l'article 13 que obliga la Comissió a establir el registre de passaports de productes digitals.</div>
+<div class="timeline__text"><strong>Reglament (UE) 2024/1781, de l'ESPR</strong>, aprovat l'apartat 1 de l'article 13 que obliga la Comissió a establir el registre de passaports digitals de producte.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">12 de juliol de 2023</div>
-<div class="timeline__text"><strong>Reglament de bateries (UE) 2023/1542</strong> adoptat, modificat posteriorment per la ESPR per requerir que els identificadors únics de la bateria es carreguin en aquest mateix registre.</div>
+<div class="timeline__text"><strong>Reglament de bateries (UE) 2023/1542</strong> adoptat, modificat posteriorment per l'ESPR per requerir que els identificadors únics de la bateria es carreguin en aquest mateix registre.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">27 de novembre de 2024</div>
-<div class="timeline__text"><strong>Reglament de Productes de la Construcció (UE) 2024/3110</strong> adoptat, construint el seu propi passaport de producte digital sectorial en aquest registre, article 76.</div>
+<div class="timeline__text"><strong>Reglament de Productes de la Construcció (UE) 2024/3110</strong> adoptat, construint el seu propi passaport digital de producte sectorial en aquest registre, article 76.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">26 de novembre de 2025</div>
-<div class="timeline__text"><strong>Reglament de seguretat de les joguines (UE) 2025/2509</strong> adoptat, construint el seu propi passaport de producte digital sectorial en aquest registre, article 19.</div>
+<div class="timeline__text"><strong>Reglament de seguretat de les joguines (UE) 2025/2509</strong> adoptat, construint el seu propi passaport digital de producte sectorial en aquest registre, article 19.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">11 de febrer de 2026</div>
-<div class="timeline__text"><strong>Reglament de Detergents (UE) 2026/405</strong> adoptat, construint el seu propi passaport de producte digital sectorial en aquest registre, article 21.</div>
+<div class="timeline__text"><strong>Reglament de Detergents (UE) 2026/405</strong> adoptat, construint el seu propi passaport digital de producte sectorial en aquest registre, article 21.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">16 de juliol de 2026</div>
@@ -1230,12 +1243,12 @@
 <p class="section__subtitle">Termes de càrrega utilitzats en el Reglament d'Execució de la Comissió (UE) 2026/1778</p>
 <div class="glossary-grid">
 <div class="glossary-card">
-<div class="glossary-card__term">Registre de passaports de productes digitals</div>
-<div class="glossary-card__def">El sistema d'informació establert i mantingut per la Comissió en virtut de l'article 13 del RSE, Reglament (UE) 2024/1781 (Art 2(1)).</div>
+<div class="glossary-card__term">Registre de passaports digitals de producte</div>
+<div class="glossary-card__def">El sistema d'informació establert i mantingut per la Comissió en virtut de l'article 13 de l'ESPR, Reglament (UE) 2024/1781 (Art 2(1)).</div>
 </div>
 <div class="glossary-card">
-<div class="glossary-card__term">Identificador de registre únic</div>
-<div class="glossary-card__def">L'identificador generat i comunicat automàticament una vegada que una presentació de passaport de producte digital passa les comprovacions automàtiques de verificació del registre; no prova de compliment de les normes de producte subjacents (Art 8(8), (10); considerant 16; Art 13(5) ESPR.</div>
+<div class="glossary-card__term">Identificador únic de registre</div>
+<div class="glossary-card__def">L'identificador generat i comunicat automàticament una vegada que una presentació de passaport digital de producte passa les comprovacions automàtiques de verificació del registre; no prova de compliment de les normes de producte subjacents (Art 8(8), (10); considerant 16; Art 13(5) ESPR.</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Operador econòmic verificat</div>
@@ -1247,11 +1260,11 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Ruta de registre</div>
-<div class="glossary-card__def">Les dues rutes al registre per registrar un passaport de producte digital: la interfície d'usuari segura, un lloc web o l'API (Art 3(a)-(b), Art 8(6)).</div>
+<div class="glossary-card__def">Les dues rutes al registre per registrar un passaport digital de producte: la interfície d'usuari segura, un lloc web o l'API (Art 3(a)-(b), Art 8(6)).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Repositori semàntic</div>
-<div class="glossary-card__def">La recopilació de models de dades i definicions semàntiques mantingudes per la Comissió que dona a les dades de passaports de productes digitals una estructura comuna, versionat i interpretació multilingüe entre tots els usuaris (Art 2(8), Art 12).</div>
+<div class="glossary-card__def">La recopilació de models de dades i definicions semàntiques mantingudes per la Comissió que dona a les dades de passaports digitals de producte una estructura comuna, versionat i interpretació multilingüe entre tots els usuaris (Art 2(8), Art 12).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Sistema de registre</div>
@@ -1263,11 +1276,11 @@
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Prova d'inscripció</div>
-<div class="glossary-card__def">Un operador econòmic verificat pot generar proves que un passaport de producte digital específic ha estat degudament registrat, disponible per a la seva descàrrega durant 90 dies naturals (Art 9).</div>
+<div class="glossary-card__def">Un operador econòmic verificat pot generar proves que un passaport digital de producte específic ha estat degudament registrat, disponible per a la seva descàrrega durant 90 dies naturals (Art 9).</div>
 </div>
 <div class="glossary-card">
 <div class="glossary-card__term">Operador econòmic</div>
-<div class="glossary-card__def">La persona física o jurídica, fabricant, importador, distribuïdor o representant autoritzat, responsable de la comercialització o posada a disposició d'un producte subjecte a l'obligació de passaport de producte digital d'acord amb la legislació aplicable sobre productes de la Unió, com la RSE, o les Bateries, Productes de la Construcció, Seguretat de les Joguines o Reglament de Detergents.</div>
+<div class="glossary-card__def">La persona física o jurídica, fabricant, importador, distribuïdor o representant autoritzat, responsable de la comercialització o posada a disposició d'un producte subjecte a l'obligació de passaport digital de producteacord amb la legislació aplicable sobre productes de la Unió, com l'ESPR, o les Bateries, Productes de la Construcció, Seguretat de les Joguines o Reglament de Detergents.</div>
 </div>
 </div>
 </section>
@@ -1277,13 +1290,13 @@
 <section class="section" id="legislative-timeline">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-timeline-outline"></i></div>
-<h2 class="section__title">Línia de temps legislativa</h2>
+<h2 class="section__title">Cronologia legislativa</h2>
 </div>
-<p class="section__subtitle">Del mandat de registre de la RSE en 2024 a la primera avaluació de la Comissió, prevista per a finals de 2032</p>
+<p class="section__subtitle">Del mandat de registre de l'ESPR en 2024 a la primera avaluació de la Comissió, prevista per a finals de 2032</p>
 <div class="timeline">
 <div class="timeline__item">
 <div class="timeline__date">13 de juny de 2024</div>
-<div class="timeline__text"><strong>Aprovat el Reglament (UE) 2024/1781, la RSE</strong>L'apartat 1 de l'article 13 obliga al registre de passaports de productes digitals.</div>
+<div class="timeline__text"><strong>S'adopta el Reglament (UE) 2024/1781, l'ESPR</strong>L'apartat 1 de l'article 13 obliga al registre de passaports digitals de producte.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">16 de juliol de 2026</div>
@@ -1291,7 +1304,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">17 de juliol de 2026</div>
-<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1778" rel="noopener" target="_blank"><strong>Publicat a OJ L, 2026/1778.</strong></a></div>
+<div class="timeline__text"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1778" rel="noopener" target="_blank"><strong>Publicat a DO L, 2026/1778.</strong></a></div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">19 de juliol de 2026</div>
@@ -1299,7 +1312,7 @@
 </div>
 <div class="timeline__item">
 <div class="timeline__date">20 de juliol de 2026</div>
-<div class="timeline__text"><strong>El registre pràcticament va en directe</strong>, complir el termini de la RSE.</div>
+<div class="timeline__text"><strong>El registre pràcticament va en directe</strong>, complir el termini de l'ESPR.</div>
 </div>
 <div class="timeline__item">
 <div class="timeline__date">6 d'agost de 2026</div>
@@ -1332,10 +1345,10 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: Llei de base de Reglament d'execució del registre DPP</div>
 <p>Text complet del Reglament d'execució de la Comissió (UE) 2026/1778, de 16 de juliol de 2026, 25 Articles, cap capítol, cap annex:</p>
 <p><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1778" rel="noopener" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1778</a></p>
-<p style="margin-top:0.5rem;">Número CELEX: <strong>32026R1778</strong> | Referència OJ: OJ L, 2026/1778, 17.7.2026</p>
+<p style="margin-top:0.5rem;">Número CELEX: <strong>32026R1778</strong> | Referència OJ: DO L, 2026/1778, 17.7.2026</p>
 </div>
 <div class="card">
-<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> EUR-Lex: parent act, el ESPR</div>
+<div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> EUR-Lex: l'acte principal, l'ESPR</div>
 <p>El Reglament (UE) 2024/1781, el Reglament d'Ecodisseny per a Productes Sostenibles, l'apartat 1 de l'article 13 del qual crea l'obligació legal del registre i l'apartat 5 de l'article 13 faculta aquest Reglament d'execució:</p>
 <p><a href="https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng" rel="noopener" target="_blank">https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng</a></p>
 </div>
@@ -1349,43 +1362,43 @@
 <div class="section__icon" style="background: var(--color-blue);"><i class="mdi mdi-robot-outline"></i></div>
 <h2 class="section__title">Explora el Reglament d'Execució del Registre DPP amb Brubru</h2>
 </div>
-<p class="section__subtitle">Sis eines per analitzar, rastrejar i treballar amb les normes de registre i la legislació de passaports de productes digitals de la UE</p>
+<p class="section__subtitle">Sis eines per analitzar, rastrejar i treballar amb les normes de registre i la legislació de passaports digitals de producte la UE</p>
 <div class="features-grid">
 <div class="feature-card">
 <i class="mdi mdi-chat-outline"></i>
-<div class="feature-card__title">Brubru Xat</div>
+<div class="feature-card__title">Xat de Brubru</div>
 <div class="feature-card__desc">Preguntar alguna cosa sobre el registre: com funciona la verificació de la identitat, què fa i què no demostra l'identificador de registre únic, o per què el registre va sortir en directe abans de l'entrada en vigor d'aquest Reglament. Respostes basades en fonts oficials.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre un xat</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/main">Obre el xat</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-clipboard-check-outline"></i>
-<div class="feature-card__title">Compliment de la llei de la UE</div>
+<div class="feature-card__title">EU Law Comply</div>
 <div class="feature-card__desc">Executeu una anàlisi de la bretxa de compliment per a la verificació de la identitat, el temps de registre i les obligacions de retenció de dades a través de cada llei de productes que es connecta a aquest registre.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre el compliment de la llei de la UE</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Obre EU Law Comply</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-database-search-outline"></i>
-<div class="feature-card__title">Brubru Bases de dades</div>
+<div class="feature-card__title">Bases de dades de Brubru</div>
 <div class="feature-card__desc">Cerca la targeta CELEX i la targeta deep-dive per a aquest Reglament en un sol cop, juntament amb la normativa ESPR, Bateries, Productes de la Construcció, Seguretat de les Joguines i Detergents.</div>
 <a class="feature-card__btn" href="https://brubru.beresol.eu/my-eu-bubble">Obre les bases de dades</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-file-edit-outline"></i>
-<div class="feature-card__title">Amendator &amp; Anàlisi de posició</div>
+<div class="feature-card__title">Amendator i anàlisi de posicions</div>
 <div class="feature-card__desc">Carregar el Reglament (UE) 2026/1778 a l'Amendator per redactar un llenguatge d'esmena contra el text oficial EUR-Lex, o fer un seguiment de les posicions dels interessats en el desplegament del registre.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'assistent</a>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/amendator">Obre l'Amendator</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-radar"></i>
-<div class="feature-card__title">Escaneig regulat</div>
-<div class="feature-card__desc">Escaneja BrubruEl corpus legal per a cada llei adoptada rellevant per a un fabricant, importador o distribuïdor amb una obligació de passaport de producte digital, i veure com encaixa el manual de registre al seu costat.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Executa un escaneig</a>
+<div class="feature-card__title">Escaneig normatiu</div>
+<div class="feature-card__desc">Escaneja BrubruEl corpus legal per a cada llei adoptada rellevant per a un fabricant, importador o distribuïdor amb una obligació de passaport digital de producte, i veure com encaixa el manual de registre al seu costat.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eulawcomply">Fes un escaneig</a>
 </div>
 <div class="feature-card">
 <i class="mdi mdi-magnify"></i>
-<div class="feature-card__title">Cerca al mapa de llocs</div>
-<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al registre de passaports de producte digital, identificadors de registre únics, o el repositori semàntic a través de tota la plataforma en una única cerca.</div>
-<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Canon</a>
+<div class="feature-card__title">Cerca al mapa del web</div>
+<div class="feature-card__desc">Cerca cada Brubru pàgina, guia i punt final de l'API que fa referència al registre de passaports digitals de producte, identificadors de registre únics, o el repositori semàntic a través de tota la plataforma en una única cerca.</div>
+<a class="feature-card__btn" href="https://brubru.beresol.eu/eucanon">Cerca al Cànon</a>
 </div>
 </div>
 </section>
@@ -1394,9 +1407,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/12935051/pexels-photo-12935051.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Aconsegueix el ple Brubru plataforma</h2>
-<p class="cta-strip__sub">Prova gratuïta de 14 dies. No cal targeta.</p>
-<a aria-label="Inicia la teva llibertat Brubru prova" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Inicia una prova gratuïta</a>
+<h2 class="cta-strip__title">Descobreix tota la plataforma Brubru</h2>
+<p class="cta-strip__sub">14 dies gratis. Sense targeta.</p>
+<a aria-label="Comença la prova gratuïta" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comença la prova gratuïta</a>
 </div>
 <div class="container">
 <!-- =====================================================
@@ -1405,13 +1418,13 @@
 <section class="section" id="related">
 <div class="section__header">
 <div class="section__icon" style="background: var(--color-muted);"><i class="mdi mdi-book-open-outline"></i></div>
-<h2 class="section__title">Entrades de cànon relacionades</h2>
+<h2 class="section__title">Altres lleis del Cànon</h2>
 </div>
-<p class="section__subtitle">El Reglament d'Execució del Registre de DPP és un dels 13 actes de l'arquitectura legal del passaport de producte digital de la UE</p>
+<p class="section__subtitle">El Reglament d'Execució del Registre de DPP és un dels 13 actes de l'arquitectura legal del passaport digital de producte la UE</p>
 <div class="related-grid">
 <a class="related-card" href="../digital-product-passport/">
 <i class="mdi mdi-qrcode"></i>
-<div class="related-card__name">Passaport de producte digital</div>
+<div class="related-card__name">Passaport digital de producte</div>
 <div class="related-card__celex">Aquest Reglament és un dels 13 actes del DPP</div>
 </a>
 <a class="related-card" href="../2024-1781_espr/">
@@ -1421,14 +1434,14 @@
 </a>
 <a class="related-card" href="../2023-1542_batteries/">
 <i class="mdi mdi-battery-charging-high"></i>
-<div class="related-card__name">Reglament de les bateries</div>
+<div class="related-card__name">Reglament de bateries</div>
 <div class="related-card__celex">CELEX 32023R1542</div>
 </a>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-book-open-outline" style="color: var(--color-blue);"></i> La columna vertebral compartida sota cada passaport sectorial</div>
-<p>El Digital Product Passport hub rastreja com aquest llibre de normes registrals sustenta totes les obligacions sectorials, des de bateries i productes de construcció fins a joguines i detergents, i cada futura llei de productes que un acte de la Unió porta al mateix registre. El ESPR és l'acte pare d'aquest Reglament, sempre que es faci operatiu l'article 13 del mandat legal d'aquest Reglament. El Reglament de bateries va ser la primera obligació de passaport de productes digitals sectorials de registrar els seus identificadors únics en aquest mateix registre, d'acord amb el seu article 77. Com Brubru analitza actes delegats més sectorials i futures modificacions registrals, apareixeran aquí automàticament.</p>
-<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Navega per totes les entrades Canon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
+<p>El Digital Product Passport hub rastreja com aquest llibre de normes registrals sustenta totes les obligacions sectorials, des de bateries i productes de construcció fins a joguines i detergents, i cada futura llei de productes que un acte de la Unió porta al mateix registre. L'ESPR és l'acte pare d'aquest Reglament, sempre que es faci operatiu l'article 13 del mandat legal d'aquest Reglament. El Reglament de bateries va ser la primera obligació de passaport digital de producte sectorials de registrar els seus identificadors únics en aquest mateix registre, d'acord amb el seu article 77. Com Brubru analitza actes delegats més sectorials i futures modificacions registrals, apareixeran aquí automàticament.</p>
+<p style="margin-top:0.5rem;"><a href="../index.html" style="color: var(--color-blue);">Consulta totes les lleis del Cànon de la UE</a>, actualment cobrint GDPR, DSA, DMA, NIS2, DORA, EHDS, i un creixent conjunt d'instruments de farmàcia, defensa comercial, finances, medi ambient i autonomia oberta.</p>
 </div>
 </section>
 </div><!-- /container -->
@@ -1442,45 +1455,45 @@
 <img alt="Brubru" class="footer__logo-brubru" src="../../assets/brubru_mainlogo.png"/>
 </div>
 <div class="footer__text">
-<p>Brubru és l'assistent d'intel·ligència política de la UE impulsat per la IA <a href="https://beresol.eu">Beresol BV</a>.</p>
-<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la teva prova gratuïta de 14 dies</a>, no cal targeta.</p>
+<p>Brubru és l'assistent d'IA sobre polítiques de la UE, creat per <a href="https://beresol.eu">Beresol BV</a>.</p>
+<p style="margin-top:0.4rem;"><a href="https://brubru.beresol.eu/signup">Comença la prova gratuïta de 14 dies</a>, sense targeta.</p>
 <p style="margin-top:0.4rem;">
 <a href="https://brubru.beresol.eu/main">Xat</a>  | 
           <a href="https://brubru.beresol.eu/amendator">Amendator</a>  | 
-          <a href="https://brubru.beresol.eu/my-eu-bubble">La meva bombolla de la UE</a>  | 
-          <a href="https://brubru.beresol.eu/eulawcomply">Compliment de la llei de la UE</a>
+          <a href="https://brubru.beresol.eu/my-eu-bubble">My EU Bubble</a>  | 
+          <a href="https://brubru.beresol.eu/eulawcomply">EU Law Comply</a>
 </p>
 </div>
 </div>
 <div class="footer__col">
 <div class="footer__text">
-<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca Canon de la UE</p>
+<p style="font-weight:700; margin-bottom:0.5rem;">Biblioteca del Cànon de la UE</p>
 <ul class="footer__nav">
-<li><a href="../index.html">Totes les entrades canon</a></li>
-<li><a href="../2024-1781_espr/index.html">RSE - Reglament (UE) 2024/1781</a></li>
+<li><a href="../index.html">Totes les lleis del Cànon</a></li>
+<li><a href="../2024-1781_espr/index.html">ESPR - Reglament (UE) 2024/1781</a></li>
 <li><a href="../2023-1542_batteries/index.html">Reglament de bateries - Reglament (UE) 2023/1542</a></li>
 <li><a href="index.html">Reglament d'execució del Registre DPP - Reglament (UE) 2026/1778 (aquesta pàgina)</a></li>
 </ul>
 <p style="font-weight:700; margin-top:1rem; margin-bottom:0.5rem;">Fonts oficials</p>
 <ul class="footer__nav">
 <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1778" rel="noopener" target="_blank">Reglament d'execució del registre DPP sobre EUR-Lex (CELEX 32026R1778)</a></li>
-<li><a href="https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng" rel="noopener" target="_blank">Llei pare: la ESPR sobre EUR-Lex (CELEX 32024R1781)</a></li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng" rel="noopener" target="_blank">Acte principal: l'ESPR a EUR-Lex (CELEX 32024R1781)</a></li>
 </ul>
 </div>
 </div>
 <div class="footer__col" style="text-align:right;">
 <img alt="Beresol" class="footer__logo-beresol" src="../../assets/beresol-logo.png" style="display:block; margin-left:auto; margin-bottom:0.75rem;"/>
 <div class="footer__text">
-<p style="font-weight:700;">Construït per Beresol BV</p>
+<p style="font-weight:700;">Creat per Beresol BV</p>
 <p>Apeldoorn, Països Baixos</p>
-<p><a href="mailto:hello@beresol.eu">hola@beresol.eu</a></p>
+<p><a href="mailto:hello@beresol.eu">hello@beresol.eu</a></p>
 <p style="margin-top:0.5rem; font-size:0.78rem;">Es tracta d'una anàlisi independent i no d'un document oficial de la UE, i tots els fets es remunten al Reglament (UE) 2026/1778 i a les fonts oficials EUR-Lex.</p>
 </div>
 </div>
 </div>
 <div class="footer__bottom">
 <p>© 2026 Beresol · Brubru. Tots els drets reservats. Textos jur&iacute;dics de la UE &copy; Uni&oacute; Europea, EUR-Lex, reutilitzats segons la Decisi&oacute; 2011/833/UE.  |  <a href="https://brubru.beresol.eu">brubru.beresol.eu</a>  |  <a href="https://beresol.eu">beresol.eu</a></p>
-<p style="margin-top:0.35rem;">Fotografia d'heroi de panumas nikhomkhai PexelsFotografia de fons CTA d'iMin Technology a Pexels.</p>
+<p style="margin-top:0.35rem;">foto de portada de panumas nikhomkhai PexelsFotografia de fons CTA d'iMin Technology a Pexels.</p>
 </div>
 </footer>
 <!-- Back to top button -->

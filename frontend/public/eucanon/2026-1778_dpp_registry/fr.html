@@ -9,21 +9,21 @@
 <meta content="Le règlement d'exécution sur le registre DPP (2026) expliqué | Brubru" property="og:title"/>
 <meta content="fr_FR" property="og:locale"/>
 <meta content="Le règlement d'exécution (UE) 2026/1778 de la Commission établit le fonctionnement concret du registre unique de l'UE pour le passeport numérique de produit : 25 articles, sans chapitres ni annexes, vérification d'identité pour chaque utilisateur, deux voies d'enregistrement, et un identifiant unique d'enregistrement qui n'est explicitement pas une preuve de conformité." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/fr.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Règlement d'exécution sur le registre DPP 2026 expliqué | Brubru EU Canon" name="twitter:title"/>
 <meta content="25 articles. Aucun chapitre. Aucune annexe. Le livre de règles de la Commission pour le registre partagé de l'UE du passeport numérique de produit, entièrement expliqué." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/fr.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1778_dpp_registry/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -700,14 +715,14 @@
 <div class="header__subtitle">Intelligence politique de l'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html" selected>Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Démarrer votre essai Brubru gratuit" class="header__cta" href="https://brubru.beresol.eu/signup">Démarrer l'essai gratuit</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html" selected>Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Commencer l&#x27;essai gratuit" class="header__cta" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -1074,7 +1089,7 @@
 </div>
 <p class="section__subtitle">Trois dates qui comptent pour ce texte, à ne jamais confondre</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>Date</th><th>Ce qu'elle marque</th></tr>
 </thead>
@@ -1083,7 +1098,7 @@
 <tr><td class="col-label">20 juillet 2026</td><td>La date à laquelle le registre est concrètement devenu opérationnel, respectant ce délai de l'ESPR</td></tr>
 <tr><td class="col-label">6 août 2026</td><td>La date à laquelle ce règlement d'exécution, 2026/1778, est lui-même formellement entré en vigueur en vertu de l'article 24, le vingtième jour après sa publication au JO du 17 juillet 2026</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--purple info-box" style="background: linear-gradient(135deg, rgba(155,81,224,0.08) 0%, rgba(6,147,227,0.05) 100%); border-color: rgba(155,81,224,0.25);">
 <h3><i class="mdi mdi-lightbulb-on-outline" style="color: var(--color-purple);"></i> L'effet pratique</h3>
@@ -1127,7 +1142,7 @@
 </div>
 <p class="section__subtitle">Un point de départ fragmenté face au registre unique et partagé désormais régi par le règlement (UE) 2026/1778</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Caractéristique</th>
@@ -1177,7 +1192,7 @@
 <td class="col-crma">Système de journalisation catégorisé avec conservation graduée, de 6 mois à la durée de l'enregistrement (Art 14)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Un socle commun partagé, pas un silo sectoriel de plus</h3>
@@ -1395,9 +1410,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/12935051/pexels-photo-12935051.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Accédez à l'ensemble de la plateforme Brubru</h2>
-<p class="cta-strip__sub">Essai gratuit de 14 jours. Aucune carte requise.</p>
-<a aria-label="Démarrer votre essai Brubru gratuit" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Démarrer l'essai gratuit</a>
+<h2 class="cta-strip__title">Accédez à la plateforme Brubru complète</h2>
+<p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
+<a aria-label="Commencer l&#x27;essai gratuit" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </div>
 <div class="container">
 <!-- =====================================================

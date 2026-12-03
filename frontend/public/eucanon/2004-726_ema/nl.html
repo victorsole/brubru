@@ -8,21 +8,21 @@
   <meta property="og:title" content="Regulation (EC) No 726/2004: EMA en de gecentraliseerde procedure | Brubru EU Canon">
   <meta property="og:locale" content="nl_NL">
   <meta property="og:description" content="Eén aanvraag, één Commissiebesluit, één goedkeuring geldig in de hele EER. De verordening uit 2004 die het Europees Geneesmiddelenbureau heeft opgericht en de gecentraliseerde procedure voor innovatieve geneesmiddelen.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2004-726_ema/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2004-726_ema/nl.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/15831822/pexels-photo-15831822.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="EMA-verordening (Reg 726/2004): de gecentraliseerde procedure | Brubru EU Canon">
   <meta name="twitter:description" content="210-dagenCHMP-advies, 8+2+1 gegevensbescherming, 7 wetenschappelijke commissies, EMA Amsterdam. De EU-verordening die elk centraal goedgekeurd innovatief geneesmiddel beheerst.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/15831822/pexels-photo-15831822.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1600">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2004-726_ema/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2004-726_ema/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2004-726_ema/nl.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2004-726_ema/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2004-726_ema/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2004-726_ema/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2004-726_ema/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2004-726_ema/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2004-726_ema/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2004-726_ema/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2004-726_ema/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -694,27 +694,42 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Brubru-startpagina"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU beleidsinteligentie</div>
+    <div class="header__subtitle">EU-beleidsintelligentie</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Taal">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html" selected>Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta">Gratis Brubru proberen</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta">Probeer Brubru gratis</a>
 </header>
 
 <div class="container">
@@ -817,10 +832,10 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-green);"></i> Juridische grondslag</div>
-    <p>De verordening steunt op twee EGV-grondslagen (thans genummerd als TFEU-artikelen na het Verdrag van Lissabon):</p>
+    <p>De verordening steunt op twee EGV-grondslagen (thans genummerd als VWEU-artikelen na het Verdrag van Lissabon):</p>
     <ul>
-      <li><strong>Artikel 95 EGV</strong> (nu Art 114 TFEU): interne-marktharmonisatie, die het oprichtingsproces van een eenheidsgoedkeuringsprocedure rechtvaardigt om verstoringen door uiteenlopende nationale goedkeuringsbeslissingen voor innovatieve producten uit te bannen.</li>
-      <li><strong>Artikel 152(4)(b) EGV</strong> (nu Art 168(4)(b) TFEU): volksgezondheidsmaatregelen inzake dier- en fytosanitaire aangelegenheden, die het beoordelingskader voor kwaliteit, veiligheid en werkzaamheid verankert.</li>
+      <li><strong>Artikel 95 EGV</strong> (nu Art 114 VWEU): interne-marktharmonisatie, die het oprichtingsproces van een eenheidsgoedkeuringsprocedure rechtvaardigt om verstoringen door uiteenlopende nationale goedkeuringsbeslissingen voor innovatieve producten uit te bannen.</li>
+      <li><strong>Artikel 152(4)(b) EGV</strong> (nu Art 168(4)(b) VWEU): volksgezondheidsmaatregelen inzake dier- en fytosanitaire aangelegenheden, die het beoordelingskader voor kwaliteit, veiligheid en werkzaamheid verankert.</li>
     </ul>
     <p>De medebeslissingsprocedure onder Art 251 EGV gold, met EP-voorzitter Pat Cox en Iers Voorzittingsminister Micheal Martin als ondertekenaar (31 maart 2004, Straatsburg).</p>
   </div>
@@ -1211,7 +1226,7 @@
   </div>
   <p class="section__subtitle">Alle cijfers afgelezen van Art 6, 9, 10, 14, 24 en 83 van Verordening 726/2004</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Parameter</th>
@@ -1306,7 +1321,7 @@
         <td>Dan jaarlijks gedurende 3 jaar, dan 3-jaarlijks daarna</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1616,8 +1631,8 @@
 
 <!-- CTA Strip -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/11703173/pexels-photo-11703173.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
-  <h2 class="cta-strip__title">Krijg het volledige Brubru-platform</h2>
-  <p class="cta-strip__sub">Gratis proefperiode van 14 dagen. Geen kaart nodig.</p>
+  <h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
+  <p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Gratis proefperiode starten</a>
 </div>
 

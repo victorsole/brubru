@@ -16,13 +16,13 @@
   <meta name="twitter:description" content="EU rare-disease incentive law: 11 articles, 5/10,000 prevalence threshold, 10-year market exclusivity, COMP, protocol assistance, centralised-procedure fee waivers. 2023 reform under way.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/9574505/pexels-photo-9574505.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/index.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2000-141_orphan/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -521,7 +521,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -535,11 +550,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Try Brubru free</a>
 </header>
@@ -736,12 +751,12 @@
   <p class="section__subtitle">a short framework regulation: purpose, committee, procedure, incentives and entry into force</p>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-1-circle-outline" style="color: var(--color-blue);"></i> Art 1 &mdash; Purpose</div>
+    <div class="card__title"><i class="mdi mdi-numeric-1-circle-outline" style="color: var(--color-blue);"></i> Art 1 -- Purpose</div>
     <p>The regulation establishes a Community procedure for the designation of medicinal products as orphan medicinal products and provides incentives for their research and development and for the placing on the market. It creates the framework within which sponsors can seek and maintain orphan status, and on the basis of which the incentives operate.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-2-circle-outline" style="color: var(--color-blue);"></i> Art 2 &mdash; Definitions</div>
+    <div class="card__title"><i class="mdi mdi-numeric-2-circle-outline" style="color: var(--color-blue);"></i> Art 2 -- Definitions</div>
     <p>Four key definitions are established:</p>
     <ul>
       <li><strong>Medicinal product:</strong> defined by reference to Directive 65/65/EEC (the first medicines directive).</li>
@@ -752,17 +767,17 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-3-circle-outline" style="color: var(--color-green);"></i> Art 3 &mdash; Criteria for designation</div>
+    <div class="card__title"><i class="mdi mdi-numeric-3-circle-outline" style="color: var(--color-green);"></i> Art 3 -- Criteria for designation</div>
     <p>Designation requires the sponsor to demonstrate two elements:</p>
     <ul>
       <li><strong>Limb (a):</strong> the product is intended for a life-threatening or chronically debilitating condition affecting <strong>not more than 5 in 10,000 persons</strong> in the Community (the prevalence route); OR it is intended for a life-threatening, seriously debilitating or serious-and-chronic condition and <em>without incentives it is unlikely that marketing would generate sufficient return</em> (the insufficient-return route).</li>
       <li><strong>Limb (b):</strong> no satisfactory method of diagnosis, prevention or treatment of the condition concerned has been authorised in the Community; OR if such method exists, the product will be of <em>significant benefit</em> to those affected.</li>
     </ul>
-    <p>The Commission was directed to adopt implementing rules specifying the criteria (Art 3(2)) &mdash; delivered via Commission Regulation (EC) No 847/2000.</p>
+    <p>The Commission was directed to adopt implementing rules specifying the criteria (Art 3(2)) -- delivered via Commission Regulation (EC) No 847/2000.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-4-circle-outline" style="color: var(--color-amber);"></i> Art 4 &mdash; Committee for Orphan Medicinal Products (COMP)</div>
+    <div class="card__title"><i class="mdi mdi-numeric-4-circle-outline" style="color: var(--color-amber);"></i> Art 4 -- Committee for Orphan Medicinal Products (COMP)</div>
     <p>The COMP is established within the Agency. Its composition: one member per Member State, plus 3 Commission-nominated representatives of patients' organisations, plus 3 Commission-nominated members on the recommendation of the Agency (bringing expertise in specific areas). Terms are 3 years, renewable once. The COMP elects its chair for a 3-year term, renewable once. The Agency provides the secretariat. Members act in the public interest and are bound by professional secrecy. The COMP:</p>
     <ul>
       <li>Examines applications for designation and removal from the register.</li>
@@ -772,7 +787,7 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-5-circle-outline" style="color: var(--color-purple);"></i> Art 5 &mdash; Procedure for designation and removal</div>
+    <div class="card__title"><i class="mdi mdi-numeric-5-circle-outline" style="color: var(--color-purple);"></i> Art 5 -- Procedure for designation and removal</div>
     <p>The full lifecycle of a designation:</p>
     <ul>
       <li>Sponsor applies to the Agency at any development stage before submitting a marketing authorisation application.</li>
@@ -788,17 +803,17 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-6-circle-outline" style="color: var(--color-red);"></i> Art 6 &mdash; Protocol assistance</div>
+    <div class="card__title"><i class="mdi mdi-numeric-6-circle-outline" style="color: var(--color-red);"></i> Art 6 -- Protocol assistance</div>
     <p>Sponsors of designated products may request scientific advice from the Agency on the tests and trials to be conducted, and the studies to be carried out, with a view to demonstrating quality, safety and efficacy of the product. This protocol assistance is a specific incentive directed at reducing the scientific and regulatory uncertainty of orphan drug development. It goes beyond the ordinary scientific advice available to all sponsors under the centralised procedure.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-7-circle-outline" style="color: var(--color-blue);"></i> Art 7 &mdash; Community marketing authorisation and fee waivers</div>
+    <div class="card__title"><i class="mdi mdi-numeric-7-circle-outline" style="color: var(--color-blue);"></i> Art 7 -- Community marketing authorisation and fee waivers</div>
     <p>Sponsors of designated orphan medicinal products who seek a marketing authorisation are <strong>automatically eligible for the centralised procedure</strong> without needing to demonstrate eligibility under the criteria in the then-applicable Reg 2309/93 (now Reg 726/2004). Fee waivers or reductions (fully or partially) for centralised-procedure services are funded by a special Community contribution to the Agency budget. The aim is to remove cost barriers to seeking Community-wide authorisation.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-8-circle-outline" style="color: var(--color-green);"></i> Art 8 &mdash; Market exclusivity</div>
+    <div class="card__title"><i class="mdi mdi-numeric-8-circle-outline" style="color: var(--color-green);"></i> Art 8 -- Market exclusivity</div>
     <p>The core commercial incentive. Once a marketing authorisation has been granted for an orphan medicinal product, neither the Community nor the Member States shall accept, grant or maintain a marketing authorisation for a <em>similar medicinal product for the same therapeutic indication</em> for a period of <strong>10 years</strong> (Art 8(1)).</p>
     <p>Three derogations allow a competing similar product during the exclusivity period (Art 8(3)):</p>
     <ul>
@@ -806,21 +821,21 @@
       <li><strong>(b)</strong> The holder is unable to supply sufficient quantities of the product.</li>
       <li><strong>(c)</strong> The second applicant can establish that its product is safer, more effective, or otherwise clinically superior.</li>
     </ul>
-    <p>The exclusivity period is <strong>reducible to 6 years</strong> if at the end of year 5 the designation criteria are no longer met (Art 8(2)), including where the product has become sufficiently profitable. The Commission was directed to define "similar medicinal product" and "clinical superiority" in implementing rules (Art 8(4)) &mdash; delivered via Reg 847/2000.</p>
+    <p>The exclusivity period is <strong>reducible to 6 years</strong> if at the end of year 5 the designation criteria are no longer met (Art 8(2)), including where the product has become sufficiently profitable. The Commission was directed to define "similar medicinal product" and "clinical superiority" in implementing rules (Art 8(4)) -- delivered via Reg 847/2000.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-9-circle-outline" style="color: var(--color-amber);"></i> Art 9 &mdash; Other incentives</div>
+    <div class="card__title"><i class="mdi mdi-numeric-9-circle-outline" style="color: var(--color-amber);"></i> Art 9 -- Other incentives</div>
     <p>Orphan-designated products are eligible for Community incentives and programmes, including SME research assistance measures. Member States may establish national incentives (tax credits, subsidies, fast-track national reimbursement) and are required to notify the Commission of those measures. The Commission publishes and updates an inventory of all national and Community incentives.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-10-circle-outline" style="color: var(--color-purple);"></i> Art 10 &mdash; General report</div>
+    <div class="card__title"><i class="mdi mdi-numeric-10-circle-outline" style="color: var(--color-purple);"></i> Art 10 -- General report</div>
     <p>The Commission was required to publish a general report on the experience acquired as a result of the application of the regulation by <strong>22 January 2006</strong>, covering in particular the functioning of the Community Register, the experience with incentives and the overall impact on the development of orphan medicines. This review was duly completed and informed subsequent policy discussion.</p>
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-numeric-0-circle-outline" style="color: var(--color-red);"></i> Art 11 &mdash; Entry into force</div>
+    <div class="card__title"><i class="mdi mdi-numeric-0-circle-outline" style="color: var(--color-red);"></i> Art 11 -- Entry into force</div>
     <p>The regulation enters into force on the day of its publication in the Official Journal of the European Union (22 January 2000). However, it applies only from the date of adoption of the implementing regulations under Art 3(2) (criteria for designation) and Art 8(4) (definition of similar medicinal product). Those implementing regulations were adopted as Commission Regulation (EC) No 847/2000.</p>
   </div>
 </section>
@@ -842,7 +857,7 @@
     <p>Article 3 provides two independent routes to qualifying on the first limb:</p>
     <ul>
       <li><strong>The prevalence route</strong> (most common): the condition is life-threatening or chronically debilitating, and affects not more than <strong>5 in 10,000 persons</strong> in the Community. This is a fixed threshold defined in the regulation itself.</li>
-      <li><strong>The insufficient-return route</strong>: the condition is life-threatening, seriously debilitating or serious and chronic, and &mdash; without incentives &mdash; marketing would not generate sufficient return to justify the investment. This route covers conditions where prevalence may be higher but commercial viability is still absent due to the economics of the specific indication.</li>
+      <li><strong>The insufficient-return route</strong>: the condition is life-threatening, seriously debilitating or serious and chronic, and -- without incentives -- marketing would not generate sufficient return to justify the investment. This route covers conditions where prevalence may be higher but commercial viability is still absent due to the economics of the specific indication.</li>
     </ul>
     <p>Either route, when combined with Limb (b), satisfies the criteria for designation.</p>
   </div>
@@ -859,7 +874,7 @@
 
   <div class="info-box info-box--amber">
     <h3><i class="mdi mdi-alert-circle-outline" style="color: var(--color-amber);"></i> Designation vs marketing authorisation</h3>
-    <p>Orphan designation is a <strong>status</strong> conferred by the Commission on a product/indication combination at any stage of development, before the marketing authorisation application is lodged. It is not a marketing authorisation. The two procedures are sequential: first designation (via COMP), then separately, marketing authorisation (via CHMP under the centralised procedure). Designation unlocks the incentives including market exclusivity &mdash; but market exclusivity only begins running from the grant of the marketing authorisation.</p>
+    <p>Orphan designation is a <strong>status</strong> conferred by the Commission on a product/indication combination at any stage of development, before the marketing authorisation application is lodged. It is not a marketing authorisation. The two procedures are sequential: first designation (via COMP), then separately, marketing authorisation (via CHMP under the centralised procedure). Designation unlocks the incentives including market exclusivity -- but market exclusivity only begins running from the grant of the marketing authorisation.</p>
   </div>
 </section>
 
@@ -912,7 +927,7 @@
   <div class="timeline">
     <div class="timeline__item">
       <div class="timeline__date">Any development stage</div>
-      <div class="timeline__text">Sponsor submits a designation application to the Agency. This can be done at any point before the marketing authorisation application is lodged &mdash; including at the earliest preclinical stages. The Agency checks validity.</div>
+      <div class="timeline__text">Sponsor submits a designation application to the Agency. This can be done at any point before the marketing authorisation application is lodged -- including at the earliest preclinical stages. The Agency checks validity.</div>
     </div>
     <div class="timeline__item">
       <div class="timeline__date">Shortly after submission</div>
@@ -964,7 +979,7 @@
   </div>
 
   <div class="card">
-    <div class="card__title"><i class="mdi mdi-arrow-up-circle-outline" style="color: var(--color-blue);"></i> Extension to 12 years (Reg 1901/2006 Art 37 &mdash; as amended)</div>
+    <div class="card__title"><i class="mdi mdi-arrow-up-circle-outline" style="color: var(--color-blue);"></i> Extension to 12 years (Reg 1901/2006 Art 37 -- as amended)</div>
     <p>Under the Paediatric Regulation (EC) No 1901/2006, Article 37, a product with orphan designation that has also completed an agreed Paediatric Investigation Plan (PIP) receives a <strong>2-year extension</strong> of the orphan market exclusivity period. This brings the baseline from 10 to <strong>12 years</strong> for products with a completed paediatric programme. The paediatric extension is a subsequent legislative addition, not part of the original Reg 141/2000 text.</p>
   </div>
 
@@ -1048,7 +1063,7 @@
   </div>
   <p class="section__subtitle">key numbers, timelines and conditions from the regulation's operative provisions</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Element</th>
@@ -1149,7 +1164,7 @@
         <td>Commission report on experience acquired in applying the regulation</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1167,7 +1182,7 @@
   <div class="timeline">
     <div class="timeline__item">
       <div class="timeline__date">1983</div>
-      <div class="timeline__text">United States enacts the <strong>Orphan Drug Act</strong> &mdash; the model explicitly cited in recital 2 of Reg 141/2000. Japan follows with equivalent legislation in 1993.</div>
+      <div class="timeline__text">United States enacts the <strong>Orphan Drug Act</strong> -- the model explicitly cited in recital 2 of Reg 141/2000. Japan follows with equivalent legislation in 1993.</div>
     </div>
     <div class="timeline__item">
       <div class="timeline__date">1993</div>
@@ -1287,7 +1302,7 @@
      ========================================================= -->
 <div class="cta-strip" style="background-image: url('https://images.pexels.com/photos/8770717/pexels-photo-8770717.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'), linear-gradient(135deg, rgba(6,147,227,0.88) 0%, rgba(155,81,224,0.88) 100%); background-size: cover, cover; background-position: center, center; background-blend-mode: overlay;">
   <div class="cta-strip__title">Navigate EU pharmaceutical law with Brubru</div>
-  <div class="cta-strip__sub">Chat with our AI, track orphan-medicine procedures, analyse the 2023 reform, and get policy alerts &mdash; all in one place.</div>
+  <div class="cta-strip__sub">Chat with our AI, track orphan-medicine procedures, analyse the 2023 reform, and get policy alerts -- all in one place.</div>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Start Free Trial</a>
 </div>
 
@@ -1372,7 +1387,7 @@
     <div class="canon-related" style="margin-bottom: 0;">
       <div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> EU Pharmaceutical / Paediatric Medicines</div>
       <div class="canon-related__title"><a href="../2006-1901_paediatric/">Paediatric Medicines (Regulation (EC) No 1901/2006)</a></div>
-      <div class="canon-related__desc">The Paediatric Regulation creates the Paediatric Investigation Plan (PIP) requirement and the Paediatric Committee (PDCO). Article 37 of Reg 1901/2006 provides the 2-year extension of orphan market exclusivity (10 to 12 years) for orphan medicines that complete an agreed PIP &mdash; the most direct legislative intersection with Reg 141/2000.</div>
+      <div class="canon-related__desc">The Paediatric Regulation creates the Paediatric Investigation Plan (PIP) requirement and the Paediatric Committee (PDCO). Article 37 of Reg 1901/2006 provides the 2-year extension of orphan market exclusivity (10 to 12 years) for orphan medicines that complete an agreed PIP -- the most direct legislative intersection with Reg 141/2000.</div>
     </div>
     <div class="canon-related" style="margin-bottom: 0;">
       <div class="canon-related__label"><i class="mdi mdi-tag-outline"></i> EU Pharmaceutical / Clinical Trials</div>
@@ -1427,7 +1442,7 @@
     <div class="feature-card">
       <i class="mdi mdi-book-open-page-variant-outline"></i>
       <div class="feature-card__title">EU Canon Library</div>
-      <div class="feature-card__desc">Browse all deep-dive analysis pages across the EU Canon library &mdash; covering trade remedies, financial regulation, pharmaceutical law, animal health, AI and more.</div>
+      <div class="feature-card__desc">Browse all deep-dive analysis pages across the EU Canon library -- covering trade remedies, financial regulation, pharmaceutical law, animal health, AI and more.</div>
       <a href="../index.html" class="feature-card__btn">Browse Canon</a>
     </div>
     <div class="feature-card">
@@ -1451,7 +1466,7 @@
       </div>
       <div class="footer__text">
         <strong>Brubru</strong> is an EU policy intelligence platform by <a href="https://beresol.eu" target="_blank" rel="noopener">Beresol BV</a>, Apeldoorn, Netherlands.<br>
-        This page is part of the <a href="../index.html">EU Canon library</a> &mdash; free public analysis of landmark EU legislation.<br><br>
+        This page is part of the <a href="../index.html">EU Canon library</a> -- free public analysis of landmark EU legislation.<br><br>
         Photography: <a href="https://www.pexels.com/@tima-miroshnichenko" target="_blank" rel="noopener">Tima Miroshnichenko</a> and <a href="https://www.pexels.com/@gustavo-fring" target="_blank" rel="noopener">Gustavo Fring</a> via <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.
       </div>
     </div>

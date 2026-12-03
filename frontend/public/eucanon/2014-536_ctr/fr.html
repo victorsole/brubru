@@ -8,21 +8,21 @@
   <meta property="og:title" content="Règlement sur les essais cliniques (UE) 536/2014 | Brubru EU Canon">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:description" content="Une seule application via le CTIS, un État membre rapporteur dirigeant l'évaluation conjointe et une décision unique par État membre. Le règlement de 2014 qui a pris effet en 2022 quand le système d'information européen sur les essais cliniques a été mis en ligne.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2014-536_ctr/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2014-536_ctr/fr.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/3735782/pexels-photo-3735782.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Règlement sur les essais cliniques (UE) 536/2014 | Brubru EU Canon">
   <meta name="twitter:description" content="Un portail européen unique (CTIS), évaluation coordonnée, décision unique par État membre. Le REC a remplacé Dir 2001/20/CE et est devenu applicable le 31 janvier 2022. 99 articles, 85 considérants, 7 annexes.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/3735782/pexels-photo-3735782.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/fr.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2014-536_ctr/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -678,25 +678,40 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Accueil Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Renseignements sur la politique de l'UE</div>
+    <div class="header__subtitle">Intelligence politique de l'UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html">English</option>
-    <option value="fr.html" selected>Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html" selected>Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Essayez Brubru gratuitement</a>
 </header>
@@ -1029,7 +1044,7 @@
   <div class="card">
     <div class="card__title"><i class="mdi mdi-hospital-building" style="color: var(--color-red);"></i> La chaîne de rapports et les calendriers</div>
     <p>Les événements de sécurité circulent via une chaîne définie de l'investigateur au promoteur à l'EMA, avec des délais stricts à chaque étape. Tous les rapports se font via le module de base de données EudraVigilance (Art 40).</p>
-    <table class="duty-table" style="margin-top:0.75rem;">
+    <div class="canon-table-scroll"><table class="duty-table" style="margin-top:0.75rem;">
       <thead>
         <tr>
           <th>Événement</th>
@@ -1070,7 +1085,7 @@
           <td class="rate-amber">7 jours</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="info-box info-box--green">
@@ -1249,7 +1264,7 @@
   </div>
   <p class="section__subtitle">Chaque numéro de titre parmi les 99 articles du REC dans un tableau</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Délai / seuil</th>
@@ -1386,7 +1401,7 @@
         <td>À partir de la fin de l'essai ; piste d'audit électronique obligatoire</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1703,7 +1718,7 @@
 <!-- CTA Strip -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/9574418/pexels-photo-9574418.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'); background-size: cover; background-position: center;">
   <h2 class="cta-strip__title">Naviguez dans la loi pharmaceutique de l'UE en confiance</h2>
-  <p class="cta-strip__sub">Essai gratuit de 14 jours. Aucune carte requise.</p>
+  <p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
   <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Commencer l'essai gratuit</a>
 </div>
 
@@ -1761,7 +1776,7 @@
 </footer>
 
 <!-- Back to top button -->
-<a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="mdi mdi-chevron-up"></i></a>
+<a href="#top" class="back-to-top" id="backToTop" aria-label="Retour en haut"><i class="mdi mdi-chevron-up"></i></a>
 
 <script>
   const btn = document.getElementById('backToTop');

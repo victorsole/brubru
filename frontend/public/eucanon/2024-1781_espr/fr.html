@@ -9,21 +9,21 @@
 <meta content="Le Règlement sur l'écoconception des produits durables (ESPR) expliqué | Brubru" property="og:title"/>
 <meta content="fr_FR" property="og:locale"/>
 <meta content="Le Règlement (UE) 2024/1781 est la loi cadre derrière les produits durables dans l'UE : il habilite la Commission à fixer les exigences d'écoconception propres à chaque groupe de produits, et crée le passeport numérique de produit, une interdiction de destruction des biens invendus, les marchés publics écologiques obligatoires et un plan de travail obligatoire directement." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2024-1781_espr/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2024-1781_espr/fr.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/4406824/pexels-photo-4406824.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="ESPR expliquée | Canon UE Brubru" name="twitter:title"/>
 <meta content="Le passeport numérique de produit. Une interdiction de jeter des stocks invendus. Marchés publics écologiques obligatoires. Onze secteurs prioritaires. Règlement (UE) 2024/1781, entièrement expliqué." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/4406824/pexels-photo-4406824.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/fr.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1781_espr/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Renseignement politique européen</div>
+<div class="header__subtitle">Intelligence politique de l'UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html" selected>Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Commencez votre essai gratuit Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html" selected>Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Commencer l&#x27;essai gratuit" class="header__cta" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -1000,7 +1015,7 @@
 <div class="card">
 <div class="card__title"><i class="mdi mdi-calendar-text-outline" style="color: var(--color-blue);"></i> Le plan de travail et ses 11 priorités obligatoires (art 18)</div>
 <p>Le plan de travail est le document de priorisation mobile de la Commission, couvrant au moins trois ans et mis à jour régulièrement, présenté d'abord au Parlement en projet. Le <strong>premier plan de travail devait obligatoirement être fourni d'ici le 19 avril 2025</strong> et devait donner la priorité à ces groupes de produits, ou justifier toute déviation :</p>
-<table aria-label="Statutory first-wave priority product groups" class="comp-table">
+<div class="canon-table-scroll"><table aria-label="Statutory first-wave priority product groups" class="comp-table">
 <thead><tr><th>Point</th><th>Groupe de produits</th></tr></thead>
 <tbody>
 <tr><td class="col-label">(a)</td><td>Fer et acier</td></tr>
@@ -1015,7 +1030,7 @@
 <tr><td class="col-label">(j)</td><td>Produits liés à l'énergie, nouvelles exigences ou révision des mesures provenant de la directive 2009/125/CE</td></tr>
 <tr><td class="col-label">(k)</td><td>Produits des technologies de l'information et de la communication et autres appareils électroniques</td></tr>
 </tbody>
-</table>
+</table></div>
 <p style="margin-top:0.5rem;">Une obligation distincte et ultérieurement datée s'applique au ciment : si le Règlement sur les produits de construction ne dispose toujours pas d'exigences adéquates en matière d'empreinte carbone et environnementale pour le ciment, la Commission doit fixer des exigences d'écoconception pour celui-ci par acte délégué au plus tôt le 31 décembre 2028 et au plus tard le 1er janvier 2030 (art 18(6)).</p>
 </div>
 <div class="card">
@@ -1223,7 +1238,7 @@
 </div>
 <p class="section__subtitle">Règlement (UE) 2024/1781 par rapport à la directive 2009/125/CE qu'il abroge</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Caractéristique</th>
@@ -1258,7 +1273,7 @@
 <td class="col-old">Application variée par transposition des États membres, mesures de mise en œuvre spécifiques aux produits fixent l'itinéraire de conformité applicable</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Même mécanisme d'acte délégué, portée beaucoup plus large</h3>
@@ -1514,9 +1529,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/5505699/pexels-photo-5505699.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Obtenez la plateforme Brubru complète</h2>
-<p class="cta-strip__sub">Essai gratuit de 14 jours. Aucune carte requise.</p>
-<a aria-label="Commencez votre essai gratuit Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
+<h2 class="cta-strip__title">Accédez à la plateforme Brubru complète</h2>
+<p class="cta-strip__sub">Essai gratuit de 14 jours. Sans carte bancaire.</p>
+<a aria-label="Commencer l&#x27;essai gratuit" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Commencer l'essai gratuit</a>
 </div>
 <div class="container">
 <!-- =====================================================

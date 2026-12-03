@@ -1012,7 +1012,27 @@
       .library-wrapper .canon-card:last-of-type:nth-child(3n+2) { grid-column: 4 / span 2; }
       .library-wrapper .canon-card:last-of-type:nth-child(3n+1) { grid-column: 3 / span 2; }
     }
-  </style>
+  
+    /* six-column library grid (16 Nov 2026): the last row is never stranded left; a lonely card sits in
+       the middle and a final pair is centred (58 cards = 19 rows of 3 + 1) */
+    .library-wrapper { grid-template-columns: repeat(6, 1fr); }
+    .library-wrapper .canon-card, .library-wrapper .canon-card:nth-child(10), .library-wrapper .canon-card:nth-child(16) { grid-column: span 2; }
+    .library-wrapper .canon-card:last-of-type:nth-of-type(3n+1) { grid-column: 3 / span 2; }
+    .library-wrapper .canon-card:nth-last-of-type(2):nth-of-type(3n+1) { grid-column: 2 / span 2; }
+    .library-wrapper .canon-card:last-of-type:nth-of-type(3n+2) { grid-column: 4 / span 2; }
+    @media (max-width: 1024px) {
+      .library-wrapper { grid-template-columns: repeat(2, 1fr); }
+      .library-wrapper .canon-card, .library-wrapper .canon-card:nth-child(10), .library-wrapper .canon-card:nth-child(16),
+      .library-wrapper .canon-card:last-of-type:nth-of-type(3n+1),
+      .library-wrapper .canon-card:nth-last-of-type(2):nth-of-type(3n+1),
+      .library-wrapper .canon-card:last-of-type:nth-of-type(3n+2) { grid-column: auto; width: auto; }
+      .library-wrapper .canon-card:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; width: calc(50% - 0.75rem); justify-self: center; }
+    }
+    @media (max-width: 767px) {
+      .library-wrapper { grid-template-columns: 1fr; }
+      .library-wrapper .canon-card:last-of-type:nth-of-type(odd) { grid-column: auto; width: auto; }
+    }
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -1026,11 +1046,11 @@
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Language">
     <option value="index.html" selected>English</option>
-    <option value="es.html">Espa&ntilde;ol</option>
-    <option value="fr.html">Fran&ccedil;ais</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catal&agrave;</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu" class="header__cta" aria-label="Try Brubru free">Try Brubru free</a>
 </header>
@@ -1078,7 +1098,7 @@
         </div>
         <h2 class="section__title">The library</h2>
       </div>
-      <p class="section__subtitle">Forty-nine laws in depth. More on the way.</p>
+      <p class="section__subtitle">Fifty-eight laws in depth. More on the way.</p>
 
       <div class="library-wrapper">
         <article class="canon-card">
@@ -2812,7 +2832,6 @@
           </div>
           <a href="2025-38_cybersolidarity/index.html" class="canon-card__cta" aria-label="Read the Cyber Solidarity Act explainer">Read the explainer <span class="mdi mdi-arrow-right" aria-hidden="true"></span></a>
         </article>
-
         <p class="library-note">More canon entries land regularly. Want a specific law next? Email <a href="mailto:hello@beresol.eu">hello@beresol.eu</a>.</p>
       </div>
     </section>

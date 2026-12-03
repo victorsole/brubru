@@ -9,21 +9,21 @@
 <meta content="Normas armonizadas del PDP | EU Canon | Brubru" property="og:title"/>
 <meta content="es_ES" property="og:locale"/>
 <meta content="La Decisión de Ejecución (UE) 2026/1736 de la Comisión publica seis normas EN, identificadores, soportes de datos, protocolos de intercambio, almacenamiento y persistencia, API e interoperabilidad de sistemas, para los pasaportes digitales de producto. La conformidad con ellas otorga una presunción de conformidad con los artículos 10 y 11 de la ESPR." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/es.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Normas armonizadas del PDP (2026) explicadas | Brubru EU Canon" name="twitter:title"/>
 <meta content="Seis normas EN, una presunción de conformidad. La columna vertebral técnica bajo el pasaporte digital de producto de la ESPR, explicada al detalle." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/4486718/pexels-photo-4486718.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/es.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2026-1736_dpp_standards/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">Inteligencia sobre políticas de la UE</div>
+<div class="header__subtitle">Inteligencia política de la UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html" selected>Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html" selected>Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Iniciar prueba gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -849,7 +864,7 @@
 </div>
 <p class="section__subtitle">Redactadas por CEN, Cenelec y ETSI, y publicadas íntegramente en el anexo de esta Decisión</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr><th>N.º</th><th>Referencia EN</th><th>Título</th></tr>
 </thead>
@@ -885,7 +900,7 @@
 <td>Pasaporte digital de producto, interoperabilidad de sistemas</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-check-decagram-outline" style="color: var(--color-green);"></i> Una norma por capa funcional</h3>
@@ -1110,9 +1125,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/163170/board-printed-circuit-board-computer-electronics-163170.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Obtén la plataforma Brubru completa</h2>
+<h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
 <p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
+<a aria-label="Iniciar prueba gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </div>
 <div class="container">
 <!-- =====================================================

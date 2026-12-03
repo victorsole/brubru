@@ -8,21 +8,21 @@
   <meta property="og:title" content="Ayudas Estatales del Aeropuerto de La Rochelle (Decisión 2023/1683) | Brubru EU Canon">
   <meta property="og:locale" content="es_ES">
   <meta property="og:description" content="Cómo la Comisión evaluó si los acuerdos de marketing de La Rochelle con Ryanair, AMS y Jet2 cumplían la prueba del Operador de Economía de Mercado, por qué fallaron y qué se ordenó reembolsar.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/es.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/1093750/pexels-photo-1093750.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Decisión sobre Ayudas Estatales del Aeropuerto de La Rochelle 2023/1683 | Brubru EU Canon">
   <meta name="twitter:description" content="Prueba del Operador de Economía de Mercado, análisis de rentabilidad incremental, recuperación conjunta de Ryanair/AMS. Decisión de la Comisión (UE) 2023/1683, SA.26494.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/1093750/pexels-photo-1093750.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/es.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2023-1683_la_rochelle_airport/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -539,7 +539,22 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -549,15 +564,15 @@
   <a href="https://brubru.beresol.eu" aria-label="Inicio de Brubru"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">Inteligencia en política de la UE</div>
+    <div class="header__subtitle">Inteligencia política de la UE</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Idioma">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html" selected>Espanol</option>
+    <option value="es.html" selected>Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html">Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
   <a href="https://brubru.beresol.eu/signup" class="header__cta">Prueba Brubru gratis</a>
 </header>
@@ -816,7 +831,7 @@
     </ul>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Artículo</th>
@@ -856,7 +871,7 @@
         <td>Francia: 4 meses desde la notificación</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -1109,7 +1124,7 @@
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.82) 0%, rgba(155,81,224,0.80) 100%), url('https://images.pexels.com/photos/1820770/pexels-photo-1820770.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=1200'); background-size: cover; background-position: center;">
   <div class="cta-strip__title">Navega la ley de ayudas estatales de la UE con IA</div>
   <div class="cta-strip__sub">Pregunta a Brubru sobre reglas de financiación de aeropuertos, metodología de prueba de OEM, las Directrices de Aviación de 2014, y cómo esta decisión afecta tu organización.</div>
-  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Comienza prueba gratis</a>
+  <a href="https://brubru.beresol.eu/signup" class="cta-strip__btn">Iniciar prueba gratuita</a>
 </div>
 
 <!-- =========================================================
@@ -1122,7 +1137,7 @@
   </div>
   <p class="section__subtitle">textos legales principales de la UE e instrumentos</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Documento</th>
@@ -1162,7 +1177,7 @@
         <td><a href="https://competition.ec.europa.eu/state-aid/cases/200498" target="_blank" rel="noopener" style="color:var(--color-blue);">DG COMP</a></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">

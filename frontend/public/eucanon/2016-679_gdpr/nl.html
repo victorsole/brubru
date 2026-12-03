@@ -8,21 +8,21 @@
   <meta property="og:title" content="AVG: Verordening (EU) 2016/679 | Brubru EU Canon">
   <meta property="og:locale" content="nl_NL">
   <meta property="og:description" content="De primaire gegevensbeschermingswet van de EU: 99 artikelen, 173 overwegingen, zeven principes, zes juridische grondslagen, acht rechten van betrokkenen, 72-uurs meldingsplicht, tweetal boetes tot EUR 20 miljoen of 4% van wereldwijde omzet. Van toepassing vanaf 25 mei 2018.">
-  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2016-679_gdpr/">
+  <meta property="og:url" content="https://brubru.beresol.eu/eucanon/2016-679_gdpr/nl.html">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://images.pexels.com/photos/60504/security-protection-anti-virus-software-60504.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="AVG (Verordening (EU) 2016/679) | Brubru EU Canon">
   <meta name="twitter:description" content="EU-gegevensbeschermingswet: zeven principes, zes juridische grondslagen, acht rechten van betrokkenen, 72-uurs meldingsplicht, functionaris voor gegevensbescherming, DPIA, standaardcontractbepalingen, EDPB. Boetes tot 4% van wereldwijde omzet.">
   <meta name="twitter:image" content="https://images.pexels.com/photos/60504/security-protection-anti-virus-software-60504.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940">
-  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/">
-  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/index.html">
+  <link rel="canonical" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/nl.html">
+  <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/">
   <link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/es.html">
   <link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/fr.html">
   <link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/it.html">
   <link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/nl.html">
   <link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/ca.html">
-  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/index.html">
+  <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/eucanon/2016-679_gdpr/">
   <link rel="icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="shortcut icon" type="image/png" href="../../assets/brubru_icon.png">
   <link rel="apple-touch-icon" href="../../assets/brubru_icon.png">
@@ -521,27 +521,42 @@
       .cta-strip { padding: 2rem 1.25rem; }
       .cta-strip__title { font-size: 1.5rem; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
     <script src="/analytics.js" defer></script>
 </head>
 <body>
 
 <!-- Sticky header -->
 <header class="header" id="top">
-  <a href="https://brubru.beresol.eu" aria-label="Brubru home"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
+  <a href="https://brubru.beresol.eu" aria-label="Brubru-startpagina"><img src="../../assets/brubru_mainlogo.png" alt="Brubru" class="header__logo"></a>
   <div class="header__text">
     <div class="header__title">Brubru</div>
-    <div class="header__subtitle">EU beleidsintelligentie</div>
+    <div class="header__subtitle">EU-beleidsintelligentie</div>
   </div>
   <select class="header__lang" onchange="window.location.href=this.value" aria-label="Taal">
     <option value="index.html">English</option>
-    <option value="fr.html">Francais</option>
-    <option value="es.html">Espanol</option>
+    <option value="es.html">Español</option>
+    <option value="fr.html">Français</option>
     <option value="it.html">Italiano</option>
     <option value="nl.html" selected>Nederlands</option>
-    <option value="ca.html">Catala</option>
+    <option value="ca.html">Català</option>
   </select>
-  <a href="https://brubru.beresol.eu/signup" class="header__cta">Brubru gratis proberen</a>
+  <a href="https://brubru.beresol.eu/signup" class="header__cta">Probeer Brubru gratis</a>
 </header>
 
 <div class="container">
@@ -731,7 +746,7 @@
 
   <p style="color: var(--color-secondary); margin-bottom: 1.5rem;">Artikel 5 stelt zeven principes vast die op alle verwerking van persoonsgegevens van toepassing zijn. Schending van deze principes leidt tot de hoogste boeteschaal (tot EUR 20 miljoen of 4% van de wereldwijde omzet). Het zevende principe, verantwoording, vergt van verwerkingsverantwoordelijken niet alleen naleving maar ook het vermogen aan te tonen dat zij voldoen.</p>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Principe</th>
@@ -776,7 +791,7 @@
         <td>Art 5(2), Art 24</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <hr class="divider">
@@ -845,7 +860,7 @@
     <p>Verwerkingsverantwoordelijken moeten binnen een maand na ontvangst van een verzoek van een betrokkene kosteloos reageren. De termijn kan met twee maanden worden verlengd wanneer verzoeken complex of talrijk zijn, maar de verwerkingsverantwoordelijke moet je van de verlenging op de hoogte stellen binnen de eerste maand. Wanneer verzoeken kennelijk ongegrond of excessief zijn, kan de verwerkingsverantwoordelijke een redelijke vergoeding vragen of weigeren actie te ondernemen, maar moet hij/zij bewijzen dat dit het geval is. De verwerkingsverantwoordelijke moet ook een kopie van persoonsgegevens die worden verwerkt verstrekken in reactie op een toegangsverzoek.</p>
   </div>
 
-  <table class="duty-table">
+  <div class="canon-table-scroll"><table class="duty-table">
     <thead>
       <tr>
         <th>Recht</th>
@@ -898,7 +913,7 @@
         <td>Uitzonderingen: nodig voor contract met je; geauthoriseerd door wet; gebaseerd op expliciete toestemming. Bijzondere categorieën vereisen een aanvullende art 9(2)(a) of (g) voorwaarde.</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-flag-outline" style="color: var(--color-amber);"></i> Hoe je je rechten uitoefent</div>
@@ -1037,7 +1052,7 @@
 
   <div class="card">
     <div class="card__title"><i class="mdi mdi-cash-multiple" style="color: var(--color-amber);"></i> Grote boetes onder de AVG</div>
-    <table class="duty-table" style="margin-bottom: 0;">
+    <div class="canon-table-scroll"><table class="duty-table" style="margin-bottom: 0;">
       <thead>
         <tr>
           <th>Organisatie</th>
@@ -1084,7 +1099,7 @@
           <td>Onwettige verwerking van biometrische gegevens (gezichtsafbeeldingen scraped van internet)</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card">

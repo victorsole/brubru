@@ -9,21 +9,21 @@
 <meta content="De verordening kritieke grondstoffen uitgelegd | Brubru" property="og:title"/>
 <meta content="nl_NL" property="og:locale"/>
 <meta content="Verordening (EU) 2024/1252 is Europa's kaderregeling voor waarborging van de grondstoffen die de groene transitie, de digitale transitie en defensie ondersteunen: twee lijsten, vier streefwaarden voor 2030, snel via de wagen strategische projecten, toevoerrisico monitoring en nieuwe circulariteitsverplichtingen voor permanente magneten." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2024-1252_crma/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2024-1252_crma/nl.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/2566850/pexels-photo-2566850.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Verordening kritieke grondstoffen uitgelegd | Brubru EU Canon" name="twitter:title"/>
 <meta content="Twee lijsten. Vier streefwaarden voor 2030. Snel via de wagen mijnen. Een toevoer-risco dashboard. Labeling permanente magneten. Verordening (EU) 2024/1252, volledig uitgelegd." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/2566850/pexels-photo-2566850.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" rel="canonical"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" hreflang="en" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/nl.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/fr.html" hreflang="fr" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/it.html" hreflang="it" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/nl.html" hreflang="nl" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/ca.html" hreflang="ca" rel="alternate"/>
-<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/index.html" hreflang="x-default" rel="alternate"/>
+<link href="https://brubru.beresol.eu/eucanon/2024-1252_crma/" hreflang="x-default" rel="alternate"/>
 <link href="../../assets/brubru_icon.png" rel="icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="shortcut icon" type="image/png"/>
 <link href="../../assets/brubru_icon.png" rel="apple-touch-icon"/>
@@ -684,7 +684,22 @@
       .cta-strip__title { font-size: 1.5rem; }
       .hero-image img { height: 220px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -697,17 +712,17 @@
 </a>
 <div class="header__text">
 <div class="header__title">Brubru</div>
-<div class="header__subtitle">EU-beleidsintellectie</div>
+<div class="header__subtitle">EU-beleidsintelligentie</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html">Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html" selected>Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Start uw gratis Brubru proefversie" class="header__cta" href="https://brubru.beresol.eu/signup">Gratis proefversie starten</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html">Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html" selected>Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Gratis proefperiode starten" class="header__cta" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -1144,7 +1159,7 @@
 </div>
 <p class="section__subtitle">Verordening (EU) 2024/1252 versus het niet-bindende beleidsdocument waaruit het voortgekomen is</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Functie</th>
@@ -1184,7 +1199,7 @@
 <td class="col-old">Geen handhavingmechanisme, een beleidsroutemap eerder dan een wettelijk instrument</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box--green info-box">
 <h3><i class="mdi mdi-link-variant" style="color: var(--color-green);"></i> Dezelfde strategische diagnose, een juridisch bindend antwoord</h3>
@@ -1436,9 +1451,9 @@
      CTA STRIP (Pexels background, different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/32507739/pexels-photo-32507739.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Verkrijg het volledige Brubru platform</h2>
-<p class="cta-strip__sub">gratis proefversie 14 dagen. Geen kaart nodig.</p>
-<a aria-label="Start uw gratis Brubru proefversie" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Gratis proefversie starten</a>
+<h2 class="cta-strip__title">Krijg toegang tot het volledige Brubru-platform</h2>
+<p class="cta-strip__sub">14 dagen gratis proberen. Geen creditcard nodig.</p>
+<a aria-label="Gratis proefperiode starten" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Gratis proefperiode starten</a>
 </div>
 <div class="container">
 <!-- =====================================================

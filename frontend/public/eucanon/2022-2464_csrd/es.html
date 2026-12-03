@@ -9,14 +9,14 @@
 <meta content="Directiva de Información sobre Sostenibilidad Corporativa (CSRD): Directiva (UE) 2022/2464 - Brubru" property="og:title"/>
 <meta content="es_ES" property="og:locale"/>
 <meta content="La Directiva (UE) 2022/2464 modifica cuatro instrumentos para exigir a alrededor de 50.000 empresas que reporteen información de sostenibilidad normalizada de doble materialidad bajo ESRS obligatorios, garantizados por un tercero independiente y etiquetados digitalmente." property="og:description"/>
-<meta content="https://brubru.beresol.eu/eucanon/2022-2464_csrd/" property="og:url"/>
+<meta content="https://brubru.beresol.eu/eucanon/2022-2464_csrd/es.html" property="og:url"/>
 <meta content="article" property="og:type"/>
 <meta content="https://images.pexels.com/photos/6949395/pexels-photo-6949395.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="CSRD explicada | Canon de la UE de Brubru" name="twitter:title"/>
 <meta content="Doble materialidad, ESRS obligatorios, garantía, etiquetado digital, y cuatro fases de aplicación. Directiva (UE) 2022/2464, completamente explicada." name="twitter:description"/>
 <meta content="https://images.pexels.com/photos/6949395/pexels-photo-6949395.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=900&amp;w=1600" name="twitter:image"/>
-<link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/index.html" rel="canonical"/>
+<link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/es.html" rel="canonical"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/" hreflang="en" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/es.html" hreflang="es" rel="alternate"/>
 <link href="https://brubru.beresol.eu/eucanon/2022-2464_csrd/fr.html" hreflang="fr" rel="alternate"/>
@@ -699,7 +699,22 @@
       .hero-image img { height: 220px; }
       .transp-map { height: 420px; }
     }
-  </style>
+  
+/* canon-overflow-fix (16 Nov 2026): a wide table scrolls inside its own box instead of pushing the page sideways;
+   long words (Dutch compounds in hero titles), links, codes and titles wrap; cards, columns and items may shrink; GDPR footer logos get the
+   size their classes lacked. */
+.canon-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.footer__logo, .footer__beresol-logo { height: 36px; width: auto; }
+@media (max-width: 1024px) {
+  .canon-related, [class*="card"], [class*="__col"], [class*="__item"] { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  a, code, .section__title, .footer__brand { overflow-wrap: anywhere; }
+  h1, h2, h3, .hero__title { overflow-wrap: anywhere; hyphens: auto; }
+  .footer__brand { min-width: 0; max-width: 100%; }
+}
+/* /canon-overflow-fix */
+</style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -715,14 +730,14 @@
 <div class="header__subtitle">Inteligencia política de la UE</div>
 </div>
 <select aria-label="Language selector" class="header__lang" onchange="window.location.href=this.value">
-<option selected="" value="./index.html">English</option>
-<option value="./es.html" selected>Español</option>
-<option value="./fr.html">Français</option>
-<option value="./it.html">Italiano</option>
-<option value="./nl.html">Nederlands</option>
-<option value="./ca.html">Català</option>
-</select>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="header__cta" href="https://brubru.beresol.eu/signup">Comienza la prueba gratuita</a>
+    <option value="./index.html">English</option>
+    <option value="./es.html" selected>Español</option>
+    <option value="./fr.html">Français</option>
+    <option value="./it.html">Italiano</option>
+    <option value="./nl.html">Nederlands</option>
+    <option value="./ca.html">Català</option>
+  </select>
+<a aria-label="Iniciar prueba gratuita" class="header__cta" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </header>
 <div class="container">
 <!-- =====================================================
@@ -737,7 +752,7 @@
     La Directiva (UE) 2022/2464, Directiva de Información sobre Sostenibilidad Corporativa, modifica cuatro instrumentos separados para exigir a las grandes empresas, pymes cotizadas y grandes grupos no pertenecientes a la UE con operaciones en la UE que divulguen información de sostenibilidad normalizada y de doble materialidad, preparada según Normas Europeas de Información sobre Sostenibilidad obligatorias, verificada por un proveedor de garantía independiente e identificada digitalmente para legibilidad automática.
   </p>
 <div class="hero__meta">
-<span><i class="mdi mdi-tag-outline"></i> CELEX 32022L2464 · OJ L 322, 16.12.2022, p. 15</span>
+<span><i class="mdi mdi-tag-outline"></i> CELEX 32022L2464 · DO L 322, 16.12.2022, p. 15</span>
 <span><i class="mdi mdi-calendar"></i> Entrada en vigor 5 de enero de 2023</span>
 <span><i class="mdi mdi-calendar-check"></i> Plazo de transposición 6 de julio de 2024</span>
 <span><i class="mdi mdi-gavel"></i> Arts 50 y 114 TFUE</span>
@@ -756,7 +771,7 @@
      ===================================================== -->
 <div class="figures">
 <div class="figure-card fc-blue">
-<div class="figure-card__number">50,000</div>
+<div class="figure-card__number">50.000</div>
 <div class="figure-card__label">empresas comprendidas en el ámbito de aplicación</div>
 <div class="figure-card__context">Según el diseño original, pre-Omnibus, hasta 50.000 empresas en lugar de aproximadamente 11.700 bajo la NFRD</div>
 </div>
@@ -807,7 +822,7 @@
 <p class="section__subtitle">Qué hace la Directiva, por qué existe y cómo está estructurada</p>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-blue);"></i> Una Directiva, cuatro instrumentos modificados</div>
-<p>La Directiva (UE) 2022/2464 de 14 de diciembre de 2022, la CSRD, modifica cuatro instrumentos separados en un único acto: Directiva 2013/34/UE (Directiva de Contabilidad), Directiva 2004/109/CE (Directiva de Transparencia), Directiva 2006/43/CE (Directiva de Auditoría Legal) y Reglamento (UE) n.º 537/2014 (Auditoría de Entidades de Interés Público). Consta de 8 artículos y ocupa 66 páginas del Diario Oficial (OJ L 322, 16.12.2022, p. 15-80).</p>
+<p>La Directiva (UE) 2022/2464 de 14 de diciembre de 2022, la CSRD, modifica cuatro instrumentos separados en un único acto: Directiva 2013/34/UE (Directiva de Contabilidad), Directiva 2004/109/CE (Directiva de Transparencia), Directiva 2006/43/CE (Directiva de Auditoría Legal) y Reglamento (UE) n.º 537/2014 (Auditoría de Entidades de Interés Público). Consta de 8 artículos y ocupa 66 páginas del Diario Oficial (DO L 322, 16.12.2022, p. 15-80).</p>
 <p style="margin-top:0.5rem;">La mayor parte del contenido sustantivo se encuentra en el Artículo 1, que inserta nuevos Artículos 19a, 29a a 29d y 40a a 40d en la Directiva de Contabilidad, y modifica sus Artículos 34 sobre garantía y 49 sobre poderes de acto delegado.</p>
 </div>
 <div class="card">
@@ -821,7 +836,7 @@
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-purple);"></i> Procedimiento y firma</div>
-<p>La Directiva fue negociada bajo el procedimiento legislativo ordinario, expediente 2021/0104(COD). El Parlamento Europeo aprobó su posición el 10 de noviembre de 2022 y el Consejo tomó su decisión el 28 de noviembre de 2022. Fue firmada en Estrasburgo el 14 de diciembre de 2022 por Roberta Metsola en nombre del Parlamento Europeo y Mikuláš Bek en nombre del Consejo, se publicó en el OJ L 322 el 16 de diciembre de 2022 y entró en vigor el 5 de enero de 2023, el vigésimo día después de su publicación.</p>
+<p>La Directiva fue negociada bajo el procedimiento legislativo ordinario, expediente 2021/0104(COD). El Parlamento Europeo aprobó su posición el 10 de noviembre de 2022 y el Consejo tomó su decisión el 28 de noviembre de 2022. Fue firmada en Estrasburgo el 14 de diciembre de 2022 por Roberta Metsola en nombre del Parlamento Europeo y Mikuláš Bek en nombre del Consejo, se publicó en el DO L 322 el 16 de diciembre de 2022 y entró en vigor el 5 de enero de 2023, el vigésimo día después de su publicación.</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-set-square" style="color: var(--color-amber);"></i> Parte de un marco financiero sostenible más amplio</div>
@@ -886,7 +901,7 @@
 <p class="section__subtitle">Las cifras clave de la Directiva (UE) 2022/2464</p>
 <div class="ratio-grid">
 <div class="ratio-card">
-<div class="ratio-card__value" style="color: var(--color-blue);">50,000</div>
+<div class="ratio-card__value" style="color: var(--color-blue);">50.000</div>
 <div class="ratio-card__label">empresas comprendidas en el ámbito de aplicación, según el diseño original</div>
 <div class="ratio-card__ref">Considerando 3; pre-Omnibus</div>
 </div>
@@ -913,7 +928,7 @@
 <div class="ratio-card">
 <div class="ratio-card__value" style="color: var(--color-blue);">66 páginas</div>
 <div class="ratio-card__label">longitud de la publicación en el Diario Oficial</div>
-<div class="ratio-card__ref">OJ L 322, p. 15-80</div>
+<div class="ratio-card__ref">DO L 322, p. 15-80</div>
 </div>
 </div>
 </section>
@@ -972,7 +987,7 @@
 </div>
 <p class="section__subtitle">Cuatro fases, y dos de ellas pospuestas dos años por la pausa del reloj Omnibus</p>
 <div class="card">
-<table aria-label="CSRD application waves" class="comp-table">
+<div class="canon-table-scroll"><table aria-label="CSRD application waves" class="comp-table">
 <thead>
 <tr>
 <th>Fase</th>
@@ -1012,11 +1027,11 @@
 <td><span class="pill pill--green">Sin cambios</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="info-box info-box--amber">
 <h3><i class="mdi mdi-alert-outline" style="color: var(--color-amber);"></i> No confunda las dos pistas del Omnibus</h3>
-<p>La Directiva de Pausa del Reloj (UE) 2025/794, adoptada el 14 de abril de 2025 y publicada como OJ L, 2025/794, 16 de abril de 2025, solo pospone las fechas de fase 2 y fase 3 mostradas arriba. La Fase 1, que ya reporta desde el ejercicio 2024, no se toca.</p>
+<p>La Directiva de Pausa del Reloj (UE) 2025/794, adoptada el 14 de abril de 2025 y publicada como DO L, 2025/794, 16 de abril de 2025, solo pospone las fechas de fase 2 y fase 3 mostradas arriba. La Fase 1, que ya reporta desde el ejercicio 2024, no se toca.</p>
 <p style="margin-top:0.5rem;">Una propuesta Omnibus sustantiva separada y aún controvertida (COM(2025) 81 y COM(2025) 82, presentadas el 26 de febrero de 2025) elevaría el umbral de empleados de «gran empresa» de 250 a 1.000, reduciendo las empresas en el ámbito de aplicación aproximadamente un 80% a alrededor de 7.000 empresas, simplificaría la ESRS, haría voluntaria la ESRS específica del sector, y limitaría los datos que las grandes empresas pueden solicitar a proveedores de pymes. Estos cambios aún no son ley y siguen bajo negociación de colegisladores a mediados de 2026.</p>
 </div>
 </section>
@@ -1030,7 +1045,7 @@
 </div>
 <p class="section__subtitle">Qué cambió cuando la Directiva de Información sobre Sostenibilidad Corporativa reemplazó la Directiva de Información No Financiera</p>
 <div class="card">
-<table class="comp-table">
+<div class="canon-table-scroll"><table class="comp-table">
 <thead>
 <tr>
 <th>Característica</th>
@@ -1070,7 +1085,7 @@
 <td class="col-old">Ningún requisito explícito de información de cadena de valor</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <!-- =====================================================
@@ -1325,7 +1340,7 @@
 <div class="card__title"><i class="mdi mdi-scale-balance" style="color: var(--color-blue);"></i> EUR-Lex: acto base</div>
 <p>Texto completo de la Directiva (UE) 2022/2464 de 14 de diciembre de 2022, que modifica cuatro instrumentos respecto a la información sobre sostenibilidad corporativa:</p>
 <p><a href="https://eur-lex.europa.eu/eli/dir/2022/2464/oj/eng" rel="noopener" target="_blank">https://eur-lex.europa.eu/eli/dir/2022/2464/oj/eng</a></p>
-<p style="margin-top:0.5rem;">Número CELEX: <strong>32022L2464</strong> | Referencia OJ: OJ L 322, 16.12.2022, p. 15</p>
+<p style="margin-top:0.5rem;">Número CELEX: <strong>32022L2464</strong> | Referencia OJ: DO L 322, 16.12.2022, p. 15</p>
 </div>
 <div class="card">
 <div class="card__title"><i class="mdi mdi-file-document-multiple-outline" style="color: var(--color-purple);"></i> Fichero de procedimiento OEIL</div>
@@ -1423,9 +1438,9 @@
      CTA STRIP (Pexels background - different from hero)
      ===================================================== -->
 <div class="cta-strip" style="background-image: linear-gradient(135deg, rgba(6,147,227,0.85) 0%, rgba(155,81,224,0.85) 100%), url('https://images.pexels.com/photos/2908977/pexels-photo-2908977.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940'); background-size: cover; background-position: center;">
-<h2 class="cta-strip__title">Obtén la plataforma Brubru completa</h2>
-<p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta necesaria.</p>
-<a aria-label="Inicia tu prueba gratuita de Brubru" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Comienza la prueba gratuita</a>
+<h2 class="cta-strip__title">Accede a la plataforma completa de Brubru</h2>
+<p class="cta-strip__sub">Prueba gratuita de 14 días. Sin tarjeta.</p>
+<a aria-label="Iniciar prueba gratuita" class="cta-strip__btn" href="https://brubru.beresol.eu/signup">Iniciar prueba gratuita</a>
 </div>
 <!-- =====================================================
      FOOTER
