@@ -25626,6 +25626,22 @@ GUIDE_KEYWORD_TRIGGERS: Dict[str, List[str]] = {
     'ai product liability': ['product_liability_directive_2024_2853'],
     'responsabilità per prodotti': ['product_liability_directive_2024_2853'],
     'directive 85/374': ['product_liability_directive_2024_2853'],
+    # 4 Dec 2026 /news round
+    'due diligence rules for companies': ['csddd_corporate_sustainability_due_diligence'],
+    'eu due diligence rules': ['csddd_corporate_sustainability_due_diligence'],
+    'corporate due diligence rules': ['csddd_corporate_sustainability_due_diligence'],
+    'diligència deguda de les empreses': ['csddd_corporate_sustainability_due_diligence'],
+    'diligencia debida de las empresas': ['csddd_corporate_sustainability_due_diligence'],
+    'devoir de vigilance des entreprises': ['csddd_corporate_sustainability_due_diligence'],
+    'eu grant calls are open': ['eu_open_grant_calls_winter_2026_2027'],
+    'grant calls are open': ['eu_open_grant_calls_winter_2026_2027'],
+    'open eu grant calls': ['eu_open_grant_calls_winter_2026_2027'],
+    'grant calls with a deadline': ['eu_open_grant_calls_winter_2026_2027'],
+    'appels à propositions européens': ['eu_open_grant_calls_winter_2026_2027'],
+    'appels à propositions sont ouverts': ['eu_open_grant_calls_winter_2026_2027'],
+    'product liability rules': ['product_liability_directive_2024_2853'],
+    'eu product liability': ['product_liability_directive_2024_2853'],
+    'new product liability': ['product_liability_directive_2024_2853'],
 }
 
 

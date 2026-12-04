@@ -1,5 +1,5 @@
 {
- "_about": "4 Dec 2026 /news round (25 Nov to 4 Dec): pharma laws, energy security package, digital travel app, air quality, Russian visas, carbon price abroad, fusion, fragrance cartel, Amazon C-535/25, foreign lobbying, plug-in hybrids, INTERPOL, Switzerland, satellites, Europol, VAT, tolls, organic, Cyprus, and the status changes. One natural question per language per topic; negatives must not reach the guides of this round.",
+ "_about": "4 Dec 2026 /news round (25 Nov to 4 Dec): pharma laws, energy security package, digital travel app, air quality, Russian visas, carbon price abroad, fusion, fragrance cartel, Amazon C-535/25, foreign lobbying, plug-in hybrids, INTERPOL, Switzerland, satellites, Europol, VAT, tolls, organic, Cyprus, and the status changes. One natural question per language per topic; negatives must not reach the guides of this round. Afternoon round of the same day: Omnibus I (CSRD, CSDDD), batteries, firearms, smuggling, digital travel, small parcels, EU-UK missions, open grant calls, EU4Health, deforestation, product liability.",
  "languages": [
   "en",
   "fr",
@@ -368,6 +368,174 @@
    "¿Se han aplazado las normas sobre emisiones de metano?",
    "S'han ajornat les normes sobre emissions de metà?",
    "Sono state rinviate le norme sulle emissioni di metano?"
+  ],
+  "csrd_corporate_sustainability_reporting#a": [
+   "Which companies must publish a sustainability report from 2027?",
+   "Quelles entreprises doivent publier un rapport de durabilité à partir de 2027 ?",
+   "Welke bedrijven moeten vanaf 2027 een duurzaamheidsverslag publiceren?",
+   "¿Qué empresas tienen que publicar un informe de sostenibilidad a partir de 2027?",
+   "Quines empreses han de publicar un informe de sostenibilitat a partir del 2027?",
+   "Quali imprese devono pubblicare la rendicontazione di sostenibilità dal 2027?"
+  ],
+  "csrd_corporate_sustainability_reporting#b": [
+   "Has the Omnibus I directive been adopted?",
+   "La directive Omnibus I a-t-elle été adoptée ?",
+   "Is de omnibus I-richtlijn aangenomen?",
+   "¿Se ha aprobado la directiva ómnibus I?",
+   "S'ha aprovat la directiva òmnibus I?",
+   "La direttiva omnibus I è stata adottata?"
+  ],
+  "csrd_corporate_sustainability_reporting#c": [
+   "Can my big customer demand sustainability data from my small company?",
+   "Mon client peut-il exiger des données de durabilité de ma PME ?",
+   "Mag een grote klant duurzaamheidsgegevens eisen van mijn kleine bedrijf?",
+   "¿Puede un cliente grande exigir datos de sostenibilidad a mi pyme?",
+   "Pot un client gran exigir dades de sostenibilitat a la meva pime?",
+   "Un grande cliente può chiedere dati di sostenibilità alla mia PMI?"
+  ],
+  "csddd_corporate_sustainability_due_diligence#a": [
+   "When do the EU due diligence rules for companies start to apply?",
+   "Quand s'applique la directive sur le devoir de vigilance ?",
+   "Wanneer gaat de zorgplichtrichtlijn voor bedrijven gelden?",
+   "¿Cuándo se aplica la directiva de diligencia debida de las empresas?",
+   "Quan s'aplica la directiva de diligència deguda de les empreses?",
+   "Quando si applica la direttiva sul dovere di diligenza delle imprese?"
+  ],
+  "csddd_corporate_sustainability_due_diligence#b": [
+   "Do companies still need a climate transition plan under EU due diligence law?",
+   "Les entreprises doivent-elles encore adopter un plan de transition climatique au titre du devoir de vigilance ?",
+   "Moeten bedrijven nog een klimaattransitieplan opstellen onder de zorgplicht?",
+   "¿Siguen obligadas las empresas a tener un plan de transición climática por la diligencia debida?",
+   "Les empreses encara han de tenir un pla de transició climàtica per la diligència deguda?",
+   "Le imprese devono ancora adottare un piano di transizione climatica per il dovere di diligenza?"
+  ],
+  "batteries_regulation#a": [
+   "When does battery due diligence apply?",
+   "Quand s'applique le devoir de diligence pour les batteries ?",
+   "Vanaf wanneer gelden de zorgvuldigheidseisen voor batterijen?",
+   "¿Cuándo se aplica la diligencia debida de las baterías?",
+   "Quan s'aplica la diligència deguda de les bateries?",
+   "Quando si applica il dovere di diligenza per le batterie?"
+  ],
+  "cbam_carbon_border_adjustment_mechanism#a": [
+   "Are small importers exempt from CBAM?",
+   "Les petits importateurs sont-ils exemptés du mécanisme d'ajustement carbone aux frontières ?",
+   "Zijn kleine importeurs vrijgesteld van CBAM?",
+   "¿Están exentos los pequeños importadores del mecanismo de ajuste en frontera por carbono?",
+   "Els petits importadors estan exempts del mecanisme d'ajust en frontera per carboni?",
+   "I piccoli importatori sono esenti dal meccanismo di adeguamento del carbonio alle frontiere?"
+  ],
+  "cbam_carbon_border_adjustment_mechanism#b": [
+   "When do I have to file my first CBAM declaration?",
+   "Quand dois-je déposer ma première déclaration MACF ?",
+   "Wanneer moet ik mijn eerste CBAM-aangifte indienen?",
+   "¿Cuándo tengo que presentar mi primera declaración CBAM?",
+   "Quan he de presentar la primera declaració CBAM?",
+   "Quando devo presentare la prima dichiarazione CBAM?"
+  ],
+  "eu_firearms_trafficking_directive_2026_0059#a": [
+   "What is the EU doing against firearms trafficking?",
+   "Que fait l'UE contre le trafic d'armes à feu ?",
+   "Wat doet de EU tegen de handel in illegale vuurwapens?",
+   "¿Qué hace la UE contra el tráfico de armas de fuego?",
+   "Què fa la UE contra el tràfic d'armes de foc?",
+   "Cosa fa l'UE contro il traffico di armi da fuoco?"
+  ],
+  "eu_firearms_trafficking_directive_2026_0059#b": [
+   "Will 3D-printed guns become a crime in the EU?",
+   "Les armes imprimées en 3D vont-elles devenir un délit dans l'UE ?",
+   "Worden 3D-geprinte vuurwapens strafbaar in de EU?",
+   "¿Serán delito las armas impresas en 3D en la UE?",
+   "Seran delicte les armes impreses en 3D a la UE?",
+   "Le armi stampate in 3D diventeranno un reato nell'UE?"
+  ],
+  "facilitation_directive_smuggling#a": [
+   "Does the EU directive on migrant smuggling punish humanitarian help?",
+   "La directive sur le trafic de migrants punit-elle l'aide humanitaire ?",
+   "Bestraft de EU-richtlijn over mensensmokkel humanitaire hulp?",
+   "¿La directiva sobre el tráfico de migrantes castiga la ayuda humanitaria?",
+   "La directiva sobre el tràfic de migrants castiga l'ajuda humanitària?",
+   "La direttiva sul traffico di migranti punisce l'aiuto umanitario?"
+  ],
+  "eu_small_parcels_duty_and_fee_2026#a": [
+   "Do I have to pay customs on a Temu parcel of 20 euros?",
+   "Dois-je payer la taxe sur les petits colis de Shein ?",
+   "Moet ik invoerrechten betalen voor pakjes van Temu?",
+   "¿Qué aranceles pagan ahora los paquetes de Temu?",
+   "Quant es paga de duana pels paquets de Shein?",
+   "Quanto si paga di dogana per un pacco di Temu?"
+  ],
+  "eu_small_parcels_duty_and_fee_2026#b": [
+   "Who pays the EUR 3 duty on low-value parcels?",
+   "Qui paie le droit de douane de 3 euros sur les colis ?",
+   "Wat kost de nieuwe heffing op kleine pakjes?",
+   "¿Desde cuándo se cobra la tasa de 2 euros por paquete?",
+   "Qui paga l'aranzel de 3 euros dels paquets petits?",
+   "Chi paga il dazio di 3 euro sui piccoli pacchi?"
+  ],
+  "eu_uk_security_defence_partnership#a": [
+   "Can the UK join EU civilian missions?",
+   "Le Royaume-Uni peut-il participer aux missions civiles de l'UE ?",
+   "Kan het Verenigd Koninkrijk deelnemen aan civiele missies van de EU?",
+   "¿Puede el Reino Unido participar en las misiones civiles de la UE?",
+   "Pot el Regne Unit participar en missions civils de la UE?",
+   "Il Regno Unito può partecipare alle missioni civili dell'UE?"
+  ],
+  "eu_open_grant_calls_winter_2026_2027#a": [
+   "Which EU grant calls are open with a deadline in February 2027?",
+   "Quels appels à propositions européens sont ouverts en ce moment ?",
+   "Welke Europese subsidies staan nu open?",
+   "¿Qué convocatorias europeas están abiertas ahora?",
+   "Quines convocatòries europees estan obertes ara?",
+   "Quali bandi europei sono aperti adesso?"
+  ],
+  "eu_open_grant_calls_winter_2026_2027#b": [
+   "When is the Jean Monnet deadline for 2027?",
+   "Quelle est la date limite Jean Monnet 2027 ?",
+   "Wat is de deadline voor Jean Monnet 2027?",
+   "¿Cuándo cierra la convocatoria Jean Monnet 2027?",
+   "Quan tanca la convocatòria Jean Monnet 2027?",
+   "Quando scade il bando Jean Monnet 2027?"
+  ],
+  "eu4health_2027_priorities#a": [
+   "Which EU4Health calls are open?",
+   "Quels appels EU4Health sont ouverts ?",
+   "Welke EU4Health-oproepen staan open?",
+   "¿Qué convocatorias EU4Health hay abiertas?",
+   "Quines convocatòries EU4Health hi ha obertes?",
+   "Quali bandi EU4Health sono aperti?"
+  ],
+  "clean_aviation_ju#a": [
+   "When does Clean Aviation Call 5 open?",
+   "Quand ouvre l'appel 5 de Clean Aviation ?",
+   "Wanneer opent oproep 5 van Clean Aviation?",
+   "¿Cuándo abre la convocatoria 5 de Clean Aviation?",
+   "Quan obre la convocatòria 5 de Clean Aviation?",
+   "Quando apre il bando 5 di Clean Aviation?"
+  ],
+  "product_liability_directive_2024_2853#from_when": [
+   "When do the new EU product liability rules start to apply?",
+   "À partir de quand s'appliquent les nouvelles règles européennes sur la responsabilité du fait des produits ?",
+   "Vanaf wanneer gelden de nieuwe EU-regels voor productaansprakelijkheid?",
+   "¿Desde cuándo se aplican las nuevas normas europeas sobre responsabilidad por productos defectuosos?",
+   "Des de quan s'apliquen les noves normes europees sobre responsabilitat per productes defectuosos?",
+   "Da quando si applicano le nuove norme UE sulla responsabilità per prodotti difettosi?"
+  ],
+  "product_liability_directive_2024_2853#software": [
+   "Is software a product under the product liability directive?",
+   "Un logiciel est-il un produit au sens de la directive sur la responsabilité du fait des produits défectueux ?",
+   "Is software een product onder de richtlijn productaansprakelijkheid?",
+   "¿El software es un producto según la directiva de responsabilidad por productos defectuosos?",
+   "El programari és un producte segons la directiva de responsabilitat per productes defectuosos?",
+   "Il software è un prodotto secondo la direttiva sulla responsabilità per danno da prodotti difettosi?"
+  ],
+  "product_liability_directive_2024_2853#who": [
+   "Who pays if a defective product made outside the EU injures someone?",
+   "Qui est responsable si un produit défectueux fabriqué hors de l'UE blesse quelqu'un ?",
+   "Wie is aansprakelijk als een gebrekkig product van buiten de EU iemand verwondt?",
+   "¿Quién responde si un producto defectuoso fabricado fuera de la UE hiere a alguien?",
+   "Qui respon si un producte defectuós fabricat fora de la UE fereix algú?",
+   "Chi risponde se un prodotto difettoso fabbricato fuori dall'UE ferisce qualcuno?"
   ]
  },
  "negatives": [
