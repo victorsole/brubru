@@ -474,10 +474,17 @@ def check_in_force_now(db, days: int, max_lookups: int = 45) -> list[dict]:
             # Ask about the ones most likely to matter first.
             cands.sort(key=lambda r: (bool(r["touches"]), str(r.get("date") or "")), reverse=True)
             out = []
-            for c in cands[:max_lookups]:
+            failed: list[str] = []
+            asked = cands[:max_lookups]
+            for c in asked:
                 try:
                     st = await client.get_force_status(c["celex"])
-                except Exception:  # noqa: BLE001
+                except Exception as exc:  # noqa: BLE001
+                    st = {"error": type(exc).__name__}
+                if st.get("error"):
+                    # The client turns its own failure into in_force=False: without this
+                    # count a check whose every question failed printed "none" (4 Dec 2026).
+                    failed.append(c["celex"])
                     continue
                 dif = st.get("date_in_force")
                 if isinstance(dif, str):
@@ -496,6 +503,16 @@ def check_in_force_now(db, days: int, max_lookups: int = 45) -> list[dict]:
                 if st.get("in_force") and (dif is None or dif <= date.today()):
                     c["date_in_force"] = dif
                     out.append(c)
+            if failed:
+                out.insert(0, {"celex": "", "date": None, "error": True,
+                               "title": f"NOT PROVEN: {len(failed)} of {len(asked)} in-force questions to "
+                                        f"Cellar failed ({', '.join(failed[:6])}"
+                                        f"{', ...' if len(failed) > 6 else ''}). Run the radar again before "
+                                        "saying that nothing entered into force."})
+            if len(cands) > len(asked):
+                out.append({"celex": "", "date": None, "note": True,
+                            "title": f"{len(cands) - len(asked)} lower-ranked act(s) were not asked about "
+                                     f"(limit {max_lookups})."})
             return out
 
     try:
@@ -603,12 +620,13 @@ def main() -> int:
     print("   on their own clause (often 'the day following publication'), so checks")
     print("   A-C never see them in time. THIS IS THE ONE THAT CATCHES A LAW DROP.")
     inf_err = [r for r in inf if r.get("error")]
-    real_inf = [r for r in inf if not r.get("error")]
-    if inf_err:
-        for r in inf_err:
-            print(f"   [!] {r['title']}")
-    elif not real_inf:
+    real_inf = [r for r in inf if not r.get("error") and not r.get("note")]
+    for r in inf_err:
+        print(f"   [!] {r['title']}")
+    if not inf_err and not real_inf:
         print("   none.")
+    for r in [x for x in inf if x.get("note")]:
+        print(f"   [i] {r['title']}")
     for r in real_inf:
         mark = f"[amends {', '.join(r['touches'])}] " if r.get("touches") else ""
         dif = r.get('date_in_force')
@@ -640,7 +658,9 @@ def main() -> int:
               f"-- check A cannot see these.")
     if stale:
         print(f"  {len(stale)} canon page marker(s) stale or unreadable -- see F.")
-    if not (flagged or up or unc or cal or real_inf or stale):
+    if inf_err:
+        print("  Check E is NOT PROVEN -- see the [!] line. This is not a 'no law drop' verdict.")
+    if not (flagged or up or unc or cal or real_inf or stale or inf_err):
         print("  No law drop in the window.")
     return 0
 

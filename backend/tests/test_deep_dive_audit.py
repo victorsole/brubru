@@ -217,3 +217,51 @@ def test_every_deep_dive_page_on_disk_passes_the_static_checks():
             if fails:
                 bad[str(page.relative_to(public))] = fails
     assert not bad, bad
+
+
+def test_a_step_after_the_review_is_reported_even_when_its_date_is_announced():
+    """25 November 2026: Parliament adopted two files whose pages printed [ok] nine days later."""
+    facts = {"steps": [{"date": "2026-11-25", "what": "Decision by Parliament, 1st reading", "ref": "T10-0395/2026"}]}
+    announced = audit.fold("Parliament votes on 25 November 2026")
+    late = lambda rev, page: audit.steps_after_review(facts, rev, page, "2026-12-04")  # noqa: E731
+    assert late("2026-09-22", announced), "a page that announces the vote is the stale page"
+    assert late("2026-11-25", announced), "reviewed that morning, before the vote"
+    assert not late("2026-11-25", audit.fold("adopted, P10_TA(2026)0395"))
+    assert not late("2026-12-04", announced)
+    assert not audit.steps_after_review(facts, "2026-09-22", announced, "2026-11-24"), "the future is not a step"
+
+
+def test_only_decisive_events_count_as_steps():
+    for yes in ("Decision by Parliament, 1st reading", "Vote in committee, 1st reading", "Final act published",
+                "Committee report tabled for plenary, 1st reading", "Act adopted by Council after Parliament's 1st reading"):
+        assert audit._STEP.search(yes), yes
+    for no in ("Debate in Parliament", "Results of vote in Parliament", "Committee referral announced in Parliament, 1st reading"):
+        assert not audit._STEP.search(no), no
+
+
+def test_a_procedure_file_that_was_not_opened_is_never_ok(monkeypatch, capsys):
+    """Every [ok] on 4 December rested on files some of which had not been read."""
+    import types
+
+    class _Res:
+        text = "Just a moment"
+
+    fake = types.ModuleType("wbf")
+    fake.fetch_one = lambda *a, **k: _Res()
+    real = importlib.util.module_from_spec
+    monkeypatch.setattr(importlib.util, "module_from_spec", lambda spec: fake if spec.name == "wbf" else real(spec))
+    monkeypatch.setattr(importlib.util, "spec_from_file_location",
+                        lambda name, path: types.SimpleNamespace(name=name, loader=types.SimpleNamespace(exec_module=lambda m: None)))
+    unread = {}
+    assert audit.fetch_oeil_gateway(["2026/0139(COD)"], unread) == {}
+    assert "without its documents" in unread["2026/0139(COD)"]
+
+    monkeypatch.setattr(sys, "argv", ["audit", "--slug", "/biotech-act"])
+    monkeypatch.setattr(audit, "create_engine", lambda *a, **k: None)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x")
+    monkeypatch.setattr(audit, "fetch_facts", lambda e, r: {})
+    monkeypatch.setattr(audit, "fetch_by_title", lambda e, d: {})
+    assert audit.main() == 1
+    out = capsys.readouterr().out
+    assert "[NOT READ]" in out and "[ok" not in out and "1 procedure file(s) were NOT READ" in out
+

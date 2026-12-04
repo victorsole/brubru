@@ -614,7 +614,10 @@ class CellarSPARQLClient(BaseSPARQLClient):
             return {"in_force": False, "date_in_force": None, "date_end_validity": None}
         except Exception as e:
             logger.error(f"Cellar SPARQL force-status query failed for {celex}: {e}")
-            return {"in_force": False, "date_in_force": None, "date_end_validity": None}
+            # `error` tells a failed question from the answer "not in force" (4 Dec 2026: every
+            # question failed and the law-drop radar printed "none").
+            return {"in_force": False, "date_in_force": None, "date_end_validity": None,
+                    "error": f"{type(e).__name__}: {e}"[:200]}
 
     # ------------------------------------------------------------------
     # Available languages

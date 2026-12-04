@@ -53,6 +53,16 @@ Matching notes, both learned the hard way:
     "Sinkevicius" and "Sinkevičius" are the same person and a plain substring
     test says they are not.
 
+TWO BLIND SPOTS CLOSED ON 4 DECEMBER 2026
+-----------------------------------------
+On 25 November Parliament adopted the pharma package and the Critical Medicines
+Act. Nine days later the audit still printed [ok] for both pages: it compared
+names and committee papers, never the STEPS of the file. It now compares the
+file's own decisive events (`legislative_carriages.oeil_key_events`) and the
+adopted texts with the review date. And a procedure file that could not be
+opened printed [ok] like one that was read and held nothing new: it now prints
+NOT READ, and the last line counts them.
+
 USAGE
     python3.12 backend/scripts/audit_deep_dives.py            # report, exit 1 if behind
     python3.12 backend/scripts/audit_deep_dives.py --json
@@ -168,7 +178,7 @@ def fetch_facts(engine, refs: List[str]) -> Dict[str, dict]:
         for row in c.execute(text("""
             SELECT oeil_procedure_ref, lead_committee, rapporteur_name,
                    rapporteur_appointed, opinion_committees, current_status::text AS st,
-                   last_updated
+                   last_updated, oeil_key_events
               FROM legislative_carriages
              WHERE oeil_procedure_ref = ANY(:refs)
         """), {"refs": refs}).mappings():
@@ -180,7 +190,21 @@ def fetch_facts(engine, refs: List[str]) -> Dict[str, dict]:
                 "status": row["st"],
                 "carriage_updated": str(row["last_updated"] or "")[:10] or None,
                 "emeeting": [],
+                "steps": [
+                    {"date": (e.get("date") or "")[:10], "what": e.get("event_type") or "",
+                     "ref": e.get("description") or ""}
+                    for e in (row["oeil_key_events"] or []) if isinstance(e, dict)
+                    and _STEP.search(e.get("event_type") or "")],
             }
+        # Parliament's adopted texts reach us before the procedure file does.
+        for row in c.execute(text("""
+            SELECT procedure_ref, ta_reference, adoption_date::date AS d
+              FROM texts_adopted WHERE procedure_ref = ANY(:refs)
+        """), {"refs": refs}).mappings():
+            f = out.get(row["procedure_ref"])
+            if f is not None and row["d"] and not any(s["date"] == str(row["d"]) for s in f["steps"]):
+                f["steps"].append({"date": str(row["d"]), "what": "Text adopted by Parliament",
+                                   "ref": row["ta_reference"]})
         # eMeeting is the second source and the one that moves first once a
         # committee starts work: a draft report or a voting list appears there
         # days before anything else says so.
@@ -200,6 +224,41 @@ def fetch_facts(engine, refs: List[str]) -> Dict[str, dict]:
     return out
 
 
+# The steps that make a page's account of the file wrong. Referrals, debates and
+# "results of vote" repeat another event or change nothing a reader relies on.
+_STEP = re.compile(
+    r"decision by parliament|vote in committee|committee report tabled|approval in committee of the text|"
+    r"council position|act adopted|final act|position of the council|adopted by the council|"
+    r"general approach|proposal withdrawn|end of procedure", re.IGNORECASE)
+
+
+def _step_ref_on_page(ref: str, page: str) -> bool:
+    """'T10-0391/2026' and 'P10_TA(2026)0391' name the same text: compare number and year."""
+    n = re.search(r"(\d{4})/(\d{4})", ref or "") or None
+    t = re.search(r"\((\d{4})\)(\d{4})", ref or "")
+    num, year = (n.group(1), n.group(2)) if n else (t.group(2), t.group(1)) if t else (None, None)
+    return bool(num) and bool(re.search(rf"{num}\s*/\s*{year}|\({year}\)\s*{num}", page))
+
+
+def steps_after_review(facts: dict, reviewed: Optional[str], page: str, today: str) -> List[dict]:
+    """Decisive steps the page cannot know about.
+
+    A step AFTER the review is always reported, even when its date is printed on the
+    page: a page reviewed before a vote prints the date as something to come, which is
+    the fault itself (the pharma page, 4 Dec 2026). A step ON the review day counts as
+    known only if the page cites the text.
+    """
+    late = []
+    for s in facts.get("steps", []):
+        if not s["date"] or s["date"] > today:
+            continue
+        known_same_day = (_step_ref_on_page(s["ref"], page) if re.search(r"\d{4}", s["ref"])
+                          else date_is_on_page(s["date"], page))
+        if not reviewed or s["date"] > reviewed or (s["date"] == reviewed and not known_same_day):
+            late.append(s)
+    return sorted(late, key=lambda s: s["date"], reverse=True)
+
+
 _GATEWAY_ROW = re.compile(
     r"(Committee draft report|Committee opinion|Amendments tabled in committee|"
     r"Committee report tabled for plenary[^A-Z]*|Committee recommendation[^A-Z]*|"
@@ -207,8 +266,11 @@ _GATEWAY_ROW = re.compile(
     r"\s+(\d{2}/\d{2}/\d{4})")
 
 
-def fetch_oeil_gateway(refs: List[str]) -> Dict[str, List[dict]]:
+def fetch_oeil_gateway(refs: List[str], unread: Optional[Dict[str, str]] = None) -> Dict[str, List[dict]]:
     """Parliament documents listed in OEIL's own Documentation gateway.
+
+    `unread` collects, per procedure, why its page could not be read: an empty
+    answer from a page that was never opened is not "nothing new".
 
     Live fetch, one procedure page each, so it is opt-in: the pages are behind a
     JS challenge and take seconds apiece. It is the only source that sees a
@@ -224,17 +286,22 @@ def fetch_oeil_gateway(refs: List[str]) -> Dict[str, List[dict]]:
     spec.loader.exec_module(wbf)
 
     out: Dict[str, List[dict]] = {}
+    unread = {} if unread is None else unread
     for ref in refs:
         url = ("https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file"
                f"?reference={ref}")
         try:
             res = wbf.fetch_one(url, expand_accordions=True, strip_chrome=True)
         except Exception as exc:                                   # noqa: BLE001
-            print(f"[WARN] OEIL fetch failed for {ref}: {exc}")
+            unread[ref] = f"fetch failed ({type(exc).__name__})"
             continue
         flat = re.sub(r"\s+", " ", res.text or "")
         i = flat.find("Documentation gateway European Parliament")
         if i < 0:
+            # A file that has only its Commission proposal has no Parliament block: that
+            # page WAS read. Anything without the gateway at all was not.
+            if "Documentation gateway" not in flat:
+                unread[ref] = f"page opened without its documents ({len(flat)} characters)"
             continue
         # stop before the Commission block, or its COM documents come through
         j = flat.find("European Commission Document type", i)
@@ -285,7 +352,7 @@ def fetch_by_title(engine, dds: List[dict]) -> Dict[str, List[dict]]:
 
 
 def audit_one(dd: dict, facts: Optional[dict], untagged: Optional[List[dict]] = None,
-              gateway: Optional[List[dict]] = None) -> dict:
+              gateway: Optional[List[dict]] = None, unread: Optional[str] = None) -> dict:
     base = dd["base_path"]
     pages = pages_for(base)
     res = {"base_path": base, "title": dd.get("short_title") or dd.get("title"),
@@ -298,6 +365,13 @@ def audit_one(dd: dict, facts: Optional[dict], untagged: Optional[List[dict]] = 
     raw0 = pages[0].read_text(encoding="utf-8", errors="replace")
     m = _META_RE.search(raw0)
     res["reviewed"] = m.group(1) if m else None
+
+    if unread:
+        res["unread"] = unread
+    if facts:
+        late = steps_after_review(facts, res["reviewed"], page_text(pages[0]), date.today().isoformat())
+        if late:
+            res["steps"] = late
 
     # OEIL's Documentation gateway. This is the source that sees a tabled
     # report first; eMeeting only sees it once it reaches a committee agenda.
@@ -409,26 +483,31 @@ def main() -> int:
     untagged = fetch_by_title(engine, dds)
     # Both sources, every run. eMeeting sees committee agendas; the gateway sees
     # a report the day it is tabled. Neither alone is enough.
-    gateway = {} if a.no_oeil else fetch_oeil_gateway(refs)
+    unread: Dict[str, str] = {}
+    gateway = {} if a.no_oeil else fetch_oeil_gateway(refs, unread)
     results = [audit_one(d, facts.get(d.get("procedure_ref")),
                          untagged.get(d["base_path"], []),
-                         gateway.get(d.get("procedure_ref"), [])) for d in dds]
+                         gateway.get(d.get("procedure_ref"), []),
+                         unread.get(d.get("procedure_ref"))) for d in dds]
 
     if a.json:
         print(json.dumps({"results": results, "facts": facts}, indent=1, default=str))
-        return 1 if any(r["missing"] or r.get("emeeting_newer") or r.get("owed")
-                        or r.get("gateway_unseen") for r in results) else 0
+        return 1 if any(r["missing"] or r.get("emeeting_newer") or r.get("owed") or r.get("steps")
+                        or r.get("gateway_unseen") or r.get("unread") for r in results) else 0
 
     behind = [r for r in results if any((r["missing"], r.get("emeeting_newer"), r.get("owed"),
-                                        r.get("untagged"), r.get("gateway_unseen")))]
+                                        r.get("untagged"), r.get("gateway_unseen"), r.get("steps")))]
     print(f"DEEP-DIVE AUDIT  {len(results)} deep-dive(s), "
           f"{sum(r['pages'] for r in results)} page(s)")
     print("=" * 78)
     for r in sorted(results, key=lambda x: (not x["missing"], x["base_path"])):
         head = f"{r['base_path']:<34} {str(r['procedure_ref'] or '-'):<18} reviewed {r['reviewed'] or '-'}"
         if not any((r["missing"], r.get("emeeting_newer"), r.get("owed"), r.get("untagged"),
-                    r.get("gateway_unseen"))):
-            print(f"[ok  ] {head}")
+                    r.get("gateway_unseen"), r.get("steps"))):
+            if r.get("unread"):
+                print(f"[NOT READ] {head}\n         the procedure file was not read: {r['unread']}")
+            else:
+                print(f"[ok  ] {head}")
             continue
         flag = 'BEHIND'
         print(f'[{flag:<6}] {head}')
@@ -443,6 +522,10 @@ def main() -> int:
         for f, pgs in sorted(by_fact.items()):
             where = "ALL pages" if len(pgs) == r["pages"] else ", ".join(sorted(pgs))
             print(f"         missing: {f}   [{where}]")
+        if r.get("unread"):
+            print(f"         NOT READ: the procedure file ({r['unread']})")
+        for s in r.get("steps", []):
+            print(f"         STEP NOT ON THE PAGE: {s['date']} {s['what']} {s['ref']}".rstrip())
         for owed in r.get("owed", []):
             print(f"         NOT ANALYSED: {owed}")
         for u in r.get("untagged", []):
@@ -453,7 +536,11 @@ def main() -> int:
                   f"{g['kind']}{cm} {g['ref']} ({g['date']})")
     print()
     print(f"{len(behind)} of {len(results)} deep-dive(s) are behind their own file.")
-    return 1 if behind else 0
+    not_read = [r["base_path"] for r in results if r.get("unread")]
+    if not_read:
+        print(f"{len(not_read)} procedure file(s) were NOT READ, so their pages are not proven "
+              f"current: {', '.join(not_read)}")
+    return 1 if behind or not_read else 0
 
 
 if __name__ == "__main__":
