@@ -533,6 +533,21 @@ ACTION_WORD_MAP = {
     'répondre à la consultation': 'consultation_response', 'repondre a la consultation': 'consultation_response',
     'risposta alla consultazione': 'consultation_response', 'rispondere alla consultazione': 'consultation_response',
     'reactie op de consultatie': 'consultation_response', 'antwoord op de consultatie': 'consultation_response',
+    # National transposition check (4 Dec 2026): has a Member State turned a directive
+    # into national law, what differs, what to ask the ministry.
+    'transposition check': 'transposition_check', 'transposition note': 'transposition_check',
+    'transposition brief': 'transposition_check', 'transposition memo': 'transposition_check',
+    'nota de transposició': 'transposition_check', 'nota de transposicio': 'transposition_check',
+    'fitxa de transposició': 'transposition_check', 'fitxa de transposicio': 'transposition_check',
+    'nota sobre la transposició': 'transposition_check', 'nota sobre la transposicio': 'transposition_check',
+    'nota de transposición': 'transposition_check', 'nota de transposicion': 'transposition_check',
+    'ficha de transposición': 'transposition_check', 'ficha de transposicion': 'transposition_check',
+    'nota sobre la transposición': 'transposition_check', 'nota sobre la transposicion': 'transposition_check',
+    'note de transposition': 'transposition_check', 'fiche de transposition': 'transposition_check',
+    'note sur la transposition': 'transposition_check',
+    'nota di recepimento': 'transposition_check', 'scheda di recepimento': 'transposition_check',
+    'nota sul recepimento': 'transposition_check',
+    'omzettingsnota': 'transposition_check', 'nota over de omzetting': 'transposition_check',
     'committee vote brief': 'committee_vote_brief',
     'vote brief': 'committee_vote_brief',
     'committee vote reaction': 'committee_vote_brief',
@@ -598,6 +613,7 @@ DOC_TYPE_TO_TEMPLATE = {
     'briefing': ['briefing_note', 'mep_briefing_note_template', 'meeting_preparation_brief_template'],
     'talking_points': ['briefing_note', 'mep_briefing_note_template'],
     'consultation_response': ['consultation_response_template', 'position_paper_template'],
+    'transposition_check': ['national_transposition_check_template'],
     'report': ['monthly_monitoring_report_template', 'weekly_legislative_monitoring_report_template'],
     'letter': ['briefing_note'],
     'ep_question': [],  # Handled by Document Generator
@@ -687,7 +703,7 @@ def detect_drafting_intent(query: str) -> DraftingIntent:
     TYPE_PRIORITY = {
         'position_paper': 10, 'briefing': 9, 'talking_points': 9,
         'justification': 9, 'amendment': 9, 'ep_question': 9,
-        'resolution': 9, 'petition': 9, 'consultation_response': 10, 'report': 8, 'letter': 8,
+        'resolution': 9, 'petition': 9, 'consultation_response': 10, 'transposition_check': 10, 'report': 8, 'letter': 8,
         'proposal': 7, 'summary': 5, 'template': 4, 'draft': 3,
     }
     found_actions.sort(key=lambda x: TYPE_PRIORITY.get(x[1], 0), reverse=True)
