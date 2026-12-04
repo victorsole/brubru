@@ -2,14 +2,15 @@
 
 ## QUICK FACTS
 
-- **STATUS AS OF 4 DECEMBER 2026: the new rules start on 9 December 2026.** Member States must have transposed the Directive by that day (Article 22). It covers products placed on the market or put into service **AFTER 9 December 2026** (Article 2(1)). Older products stay under the 1985 Directive, 85/374/EEC, which is repealed from that day for new products only (Article 21).
+- **STATUS AS OF 4 DECEMBER 2026: the new rules start on 9 December 2026.** Member States must have transposed the Directive by that day (Article 22). It covers products placed on the market or put into service **ON or after 9 December 2026** (Article 2(1), as corrected on 7 May 2026: "after 8 December 2026"). Older products stay under the 1985 Directive, 85/374/EEC (Article 21).
+- **It is a directive: it reaches companies through NATIONAL law. On 4 December 2026 EUR-Lex showed national measures from only 6 of the 27 countries: Germany, Croatia, Italy, Lithuania, Hungary and Slovakia.** The other 21 showed none. "None shown" does NOT prove that no law exists: the Member States fill in the list and it is updated weekly. Page: https://eur-lex.europa.eu/legal-content/EN/NIM/?uri=CELEX:32024L2853
 - **In one line:** whoever is hurt by a defective product can claim compensation without proving fault. **Software and AI count as products.**
 - **What can be compensated (Article 6):** death and personal injury, including medically recognised psychological harm; damage to property (not the defective product itself, not property used only for work); **destroyed or corrupted data not used for work**.
 - **Who pays (Article 8):** the manufacturer; if it is outside the EU, the importer, the authorised representative, or failing both the fulfilment service provider. In some cases the distributor or online platform.
 - **Proof (Articles 9 and 10):** the injured person proves the defect, the damage and the link, but the court can order the company to disclose evidence, and the defect is **presumed** if the company refuses, if the product breaks mandatory safety rules, or if it obviously malfunctioned.
 - **Time limits (Articles 16 and 17):** 3 years from knowing the damage, the defect and who is liable; 10 years from the product's placing on the market; **25 years** for injuries that appear late.
 - **Outside the Directive:** free and open-source software supplied outside a commercial activity; nuclear accidents under international conventions.
-- **What was NOT read:** the national laws; which Member States are late is not published as of 4 December.
+- **What was NOT read:** the text of the national laws, and whether they are complete.
 - **Search words (other languages):** responsabilidad por productos defectuosos, responsabilité du fait des produits défectueux, responsabilità per danno da prodotti difettosi, productaansprakelijkheid, responsabilitat per productes defectuosos.
 - Full name: Directive (EU) 2024/2853 of the European Parliament and of the Council of 23 October 2024 on liability for defective products and repealing Council Directive 85/374/EEC
 - CELEX: 32024L2853
@@ -21,20 +22,20 @@
 - Lead DG: DG JUST (Justice and Consumers)
 - Responsible Commissioner (proposal): Didier Reynders (Justice 2019-2024); current Commissioner: Michael McGrath (Justice and Consumers, Ireland)
 - EP lead committees: IMCO + JURI
-- **CORRIGENDUM (7 May 2026)**: OJ:L_202690364 -- corrigendum to Directive (EU) 2024/2853 published in the Official Journal -- technical corrections to the consolidated text. Cross-reference any compliance work to the consolidated post-corrigendum text.
+- **CORRIGENDUM (OJ L, 2026/90364, 7 May 2026): it moves the first day by one.** Article 2(1) now reads "after 8 December 2026" instead of "after 9 December 2026", so a product first sold on 9 December 2026 falls under the NEW rules. Two later corrigenda concern only the Dutch version (29 September 2026) and the Swedish version (11 November 2026).
 
 ## What changed vs the 1985 Directive
 
 The 2024/2853 recast modernises EU product-liability rules to fit the digital age. Headline changes:
 
 1. **Software is a product** -- the new directive explicitly covers software (including AI systems, embedded software, firmware) as a "product" subject to no-fault liability. The 1985 Directive's product definition (movables) is now widened.
-2. **AI and machine-learning** -- if an AI system causes damage that is the result of a defect (e.g. a self-driving system, an AI medical-diagnosis tool, a financial-advice agent), the producer is liable on a no-fault basis. This complements the AI Act.
+2. **AI and machine-learning** -- if an AI system causes damage that is the result of a defect (e.g. a self-driving system or an AI medical-diagnosis tool), the producer is liable on a no-fault basis. This complements the AI Act.
 3. **Digital services** -- related digital services that are integrated with a product (e.g. cloud connectivity for an IoT device, OTA software updates) are part of the product for liability purposes.
 4. **Cybersecurity defects** -- a product is defective if it fails to meet safety expectations under cybersecurity-related EU law (e.g. RED Cyber, Cyber Resilience Act once applicable).
 5. **Substantially modified products** -- if a third party substantially modifies a product (including via firmware update), they can be held liable as a producer.
 6. **Disclosure of evidence** -- claimants can ask courts to order producers to disclose internal documentation about the product (subject to safeguards for trade secrets).
 7. **Burden of proof eased** -- in technically complex cases (notably AI), the burden of proof is alleviated where claimants face excessive difficulty proving the defect.
-8. **Loss of data** -- non-material damage including loss of data is now compensable.
+8. **Loss of data** -- destroyed or corrupted data not used for work is now compensable. A purely financial loss, for example from bad investment advice by software, is NOT on the list of damage in Article 6.
 9. **Liability cap removed** -- no upper limit on per-product liability; the 70-million-euro Member-State cap of 85/374/EEC is gone.
 10. **Threshold removed** -- the 500-euro lower threshold of 85/374/EEC is gone; small claims are admissible.
 
@@ -51,7 +52,7 @@ The 2024/2853 recast modernises EU product-liability rules to fit the digital ag
 
 ## Why the corrigendum matters
 
-The 7 May 2026 corrigendum (OJ:L_202690364) corrects technical errors in the consolidated text published in OJ L, 2024/2853, 18.11.2024. Member States preparing transposition (deadline 9 December 2026) and producers preparing internal compliance must work from the **consolidated post-corrigendum text** -- not the original publication. The corrigendum does not change the substantive scope of the Directive.
+The corrigendum of 7 May 2026 (OJ L, 2026/90364) changes one thing: Article 2(1) reads "after 8 December 2026" instead of "after 9 December 2026". A product first placed on the market on 9 December 2026 is therefore under the new Directive, which also matches Article 21. Copies of the original text of November 2024 still show the old day.
 
 ## Cross-link with Brubru's AI + product stack
 

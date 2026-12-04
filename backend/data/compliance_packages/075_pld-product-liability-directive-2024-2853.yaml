@@ -1,0 +1,227 @@
+id: 75
+name: PLD - Product Liability (Directive 2024/2853)
+policy_area: Digital Policy and Digital Economy
+description: 'Directive (EU) 2024/2853 on liability for defective products, which replaces
+  Directive 85/374/EEC for products placed on the market or put into service on or after 9
+  December 2026 (Article 2(1) as corrected on 7 May 2026). Injured persons can claim compensation
+  without proving fault. Software and AI systems are products. It is a directive: it binds
+  companies through the national law of each Member State, and Member States may not be stricter
+  or milder unless the Directive says so.'
+applicability: Manufacturers of products, components and software, providers of related digital
+  services, companies that put their name on a product, importers, authorised representatives,
+  fulfilment service providers, companies that substantially modify products, distributors
+  and online marketplaces.
+is_startup_focused: false
+is_published: true
+laws:
+- celex: 32024L2853
+  title: Directive (EU) 2024/2853 of the European Parliament and of the Council of 23 October
+    2024 on liability for defective products and repealing Council Directive 85/374/EEC (Text
+    with EEA relevance)
+requirements:
+- article: Art 2(1), Art 21 (which products, from when)
+  law_celex: 32024L2853
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Manufacturers and importers
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: Separate your products by date. Those placed on the market or put into
+    service on or after 9 December 2026 fall under the new rules; earlier ones stay under
+    Directive 85/374/EEC. Article 2(1) was corrected on 7 May 2026 to read 'after 8 December
+    2026'. Keep proof of the date each product was first placed on the Union market.
+- article: Art 4(1), Art 2(2) (what is a product)
+  law_celex: 32024L2853
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: All suppliers of goods and software
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: 'Check whether what you supply counts as a product: all movables, electricity,
+    raw materials, digital manufacturing files and SOFTWARE, AI systems included, whether
+    paid for or free. Free and open-source software developed or supplied outside a commercial
+    activity is excluded, but a company that builds it into its own commercial product answers
+    for it (recital 15).'
+- article: Art 4(10), Art 8(1)(a) (who is the manufacturer)
+  law_celex: 32024L2853
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Manufacturers and own-brand sellers
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: You are the manufacturer if you develop, manufacture or produce the product,
+    if you have it designed or made by others, or if you present yourself as its manufacturer
+    by putting your name, trade mark or other distinguishing feature on it. The manufacturer
+    is liable without fault, also for a defective component built into the product within
+    its control.
+- article: Art 8(1)(b), Art 4(3) (components, services)
+  law_celex: 32024L2853
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Component makers and providers of related services
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: A supplier of a defective component is liable alongside the manufacturer
+    where the component was integrated within the manufacturer's control and made the product
+    defective. A related digital service, without which the product could not perform one
+    of its functions, counts as a component.
+- article: Art 8(1)(c) (manufacturer outside the EU)
+  law_celex: 32024L2853
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Importers, authorised representatives, fulfilment providers
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: If the manufacturer is established outside the Union, the importer and
+    the authorised representative are liable as well; where there is neither, the fulfilment
+    service provider (a company offering at least two of warehousing, packaging, addressing
+    and dispatching). Check whose products you handle and what cover and contracts you have.
+- article: Art 8(2), Art 4(18) (refurbish or modify)
+  law_celex: 32024L2853
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Refurbishers, remanufacturers and modifiers
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: 'If you substantially modify a product outside the original manufacturer''s
+    control and then sell it or put it into service, you are treated as its manufacturer.
+    Record what you changed: you are not liable if you prove that the defect concerns a part
+    the modification did not affect (Article 11(1)(g)).'
+- article: 'Art 8(3) (distributors: one month)'
+  law_celex: 32024L2853
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Distributors and retailers
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: A distributor is liable when no liable operator established in the Union
+    can be identified and it does not name such an operator, or its own supplier, within ONE
+    MONTH of the injured person's request. Keep supplier records that let you answer in time.
+- article: Art 8(4) (online marketplaces)
+  law_celex: 32024L2853
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Online platforms that let consumers buy from traders
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: 'The one-month rule for distributors also applies to a platform that lets
+    consumers buy from traders, where the conditions of Article 6(3) of the Digital Services
+    Act are met: the presentation leads an average consumer to believe that the platform itself,
+    or a trader under its authority or control, supplies the product.'
+- article: Art 6 (what must be compensated)
+  law_celex: 32024L2853
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Liable economic operators
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: 'Assess your exposure: death and personal injury, including medically
+    recognised damage to psychological health; damage to property, except the product itself
+    and property used only for professional purposes; destruction or corruption of data not
+    used for professional purposes. All resulting material losses count, and non-material
+    losses where national law allows. The Directive sets no minimum claim and national law
+    may not set a ceiling (Article 15, recital 56).'
+- article: Art 7 (when a product is defective)
+  law_celex: 32024L2853
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Manufacturers
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: 'Review products against the test a court will use: the safety a person
+    is entitled to expect or that the law requires, considering instructions, foreseeable
+    use, the ability to keep learning after sale, interaction with other products, safety-relevant
+    cybersecurity requirements, recalls and the needs of the intended users. A better later
+    product does not by itself make the earlier one defective.'
+- article: Art 11(2) (updates and software you control)
+  law_celex: 32024L2853
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Manufacturers of connected products and software
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: You cannot escape liability by proving that the defect appeared after
+    sale if it comes from a related service, from software including updates, from a LACK
+    of updates needed to keep the product safe, or from a substantial modification, as long
+    as that is within your control. You keep control while you are able to supply updates.
+    Plan how long you supply safety updates.
+- article: Art 9 (disclosure of evidence)
+  law_celex: 32024L2853
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Any operator sued for compensation
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: Be ready to disclose. When a claimant presents enough facts to make the
+    claim plausible, the court can order you to hand over relevant evidence, limited to what
+    is necessary and proportionate and in an understandable form. Keep design, testing, risk,
+    update and complaint records, and mark trade secrets so that you can ask the court to
+    protect them.
+- article: Art 10 (when a defect is presumed)
+  law_celex: 32024L2853
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Any operator sued for compensation
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: The claimant proves the defect, the damage and the link, but the defect
+    is PRESUMED if you fail to disclose evidence, if the product breaks mandatory safety requirements
+    meant to prevent that damage, or if it obviously malfunctioned in foreseeable use. In
+    technically or scientifically complex cases the court can also presume the defect or the
+    link where it is likely. You may rebut every presumption.
+- article: Art 11(1) (defences to document)
+  law_celex: 32024L2853
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Liable economic operators
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: 'Know what you would have to prove to be exempt: you did not place the
+    product on the market; the defect probably did not exist at that time; it results from
+    complying with legal requirements; or the state of scientific and technical knowledge
+    did not allow it to be discovered. Member States may keep or introduce laws that remove
+    this last defence (Article 18): check each country.'
+- article: Art 12, Art 14 (shared liability)
+  law_celex: 32024L2853
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Manufacturers and their suppliers
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: Operators liable for the same damage can each be held liable for the whole
+    towards the injured person, and the one that pays can turn against the others under national
+    law. A software maker that was a micro or small enterprise when it placed its component
+    on the market can agree by contract that the integrating manufacturer waives that recourse.
+    Review supplier contracts.
+- article: Art 15 (no exclusion by contract)
+  law_celex: 32024L2853
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: All operators that use terms and conditions
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: 'Remove clauses that limit or exclude your liability towards injured persons
+    for defective products: a contract cannot do that, and neither can national law.'
+- article: Art 16 and 17 (3, 10 and 25 years)
+  law_celex: 32024L2853
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Manufacturers and importers
+  deadline: '2026-12-09'
+  interpretive: null
+  requirement_text: 'Set record-keeping and insurance by the time limits: claims must start
+    within three years of the injured person knowing, or being reasonably expected to know,
+    the damage, the defect and the liable operator; the right ends 10 years after the product
+    was placed on the market (25 years where a personal injury was latent). After a substantial
+    modification the 10 years run from the modified product.'
+- article: Art 22 (check the national law)
+  law_celex: 32024L2853
+  criticality: important
+  addressee: member_state
+  applicable_entity: Member States; companies should check the result
+  deadline: '2026-12-09'
+  interpretive: true
+  requirement_text: 'The Member States had to bring the Directive into national law by 9 December
+    2026. Check the law of each country where you sell: whether it has been adopted, its start
+    date and whether it keeps liability for unknown risks under Article 18. The measures notified
+    are on EUR-Lex under ''National transposition''.'
