@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ingest_funding_sedia import get_env  # noqa: E402
 from services.funding.organisations import may_be_a_person  # noqa: E402
 from services.scrapers.ft_partner_search import FIRST_DAY, PartnerSearch  # noqa: E402
+from services.sql_untracked import untracked  # noqa: E402
 
 RECENT_DAYS = 14
 ROTATION = 7
@@ -109,6 +110,7 @@ def store(conn, table_sql: str, rows: list) -> int:
     written = 0
     with conn.cursor() as cur:
         for i in range(0, len(rows), BATCH):
+            untracked(cur)   # the values and their arrays make every batch a new long statement (O249)
             psycopg2.extras.execute_values(cur, table_sql, rows[i:i + BATCH], page_size=BATCH)
             written += cur.rowcount
             conn.commit()
@@ -156,8 +158,10 @@ def main(argv=None) -> int:
             # The profiles of the organisations that announced but no longer carry the flag.
             if not args.no_profiles:
                 with conn.cursor() as cur:
+                    untracked(cur)
                     cur.execute(UNFLAGGED_PICS, ([p["pic"] for p in profiles] + sorted(left_out),))
                     unflagged = [r[0] for r in cur.fetchall()]
+                conn.commit()   # ends the read's transaction, and with it the untracked setting
                 extra, extra_out = _split(ps.profiles_for(unflagged))
                 left_out |= extra_out
                 n["orgs_written"] += store(conn, UPSERT_ORGS, [(p["pic"], *(p[c] for c in ORG_COLUMNS)) for p in extra])
@@ -217,6 +221,7 @@ def main(argv=None) -> int:
         # A profile read incompletely, or a sample, deletes no organisation.
         if conn is not None and prof_complete and args.limit is None:
             with conn.cursor() as cur:
+                untracked(cur)
                 cur.execute(DELETE_ORGS, ([p["pic"] for p in profiles + extra],))
                 n["orgs_deleted"] = cur.rowcount
             conn.commit()
@@ -265,6 +270,7 @@ def _delete_left_out(conn, pics: set) -> int:
     if not pics:
         return 0
     with conn.cursor() as cur:
+        untracked(cur)
         cur.execute(DELETE_LEFT_OUT_ANNOUNCEMENTS, (sorted(pics),))
         gone = cur.rowcount
         cur.execute(DELETE_LEFT_OUT_ORGS, (sorted(pics),))
@@ -294,6 +300,7 @@ def _delete_gone(conn, a: date, b: date, ids: list, held_back: list) -> int:
         if held - len(ids) > max(20, held * MAX_DELETE_SHARE):
             held_back.append(f"{a} to {b}: {held} held, {len(ids)} listed")
             return 0
+        untracked(cur)
         cur.execute(DELETE_ANNOUNCEMENTS, (a, b, ids))
         gone = cur.rowcount
     conn.commit()

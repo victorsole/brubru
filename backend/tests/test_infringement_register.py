@@ -308,6 +308,7 @@ def test_a_sweep_that_would_delete_more_than_two_percent_refuses(monkeypatch):
 
     class _Cur:
         def __init__(self): self.last = None
+        def execute(self, sql, params=None): pass   # the untracked setting before each batch
         def fetchone(self): return self.last
 
     class _Db:

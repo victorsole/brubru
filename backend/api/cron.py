@@ -422,7 +422,7 @@ _HOT_TIER_RECORDED = (
 )
 _WARM_TIER_RECORDED = (
     "committee_work", "eprs_publications", "eprs_records", "eprs_full_text",
-    "committee_minutes", "committee_transcripts", "auto_archive",
+    "committee_minutes", "committee_transcripts", "auto_archive", "statement_statistics",
 )
 _WEEKLY_TIER_RECORDED = (
     "cordis_projects", "ft_projects_nonh2020", "project_status_weekly", "org_identities",
@@ -704,6 +704,10 @@ async def cron_sync_warm_12h(
     # Auto-archive items past their lifespan (adopted carriages 90d+, closed
     # consultations 30d+, stale Commission docs 180d+). Idempotent; applies.
     results["auto_archive"] = await _run_script_async("auto_archive", "scripts/auto_archive_old_items.py", [], timeout=300)
+    # The text pg_stat_statements holds: over 20 MB the store is emptied, because every read of it by
+    # Supabase's metrics agent then spills to disk, twice every two minutes (O249, the Disk IO budget).
+    results["statement_statistics"] = await _run_script_async(
+        "statement_statistics", "scripts/guard_statement_statistics.py", ["--apply"], timeout=180)
 
     logger.info(f"[CRON] warm-12h tier sync complete: {results}")
     _record_tier_results("warm_12h", results, _WARM_TIER_RECORDED)

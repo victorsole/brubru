@@ -292,6 +292,7 @@ def _upsert_sql(table: str, cols: list[str], conflict: str) -> str:
 def write(decisions: list[dict], cases: list[dict], started: datetime) -> dict:
     from psycopg2.extras import execute_values
     from scripts._specialised_helpers import ChunkedDb
+    from services.sql_untracked import untracked
 
     db = ChunkedDb()
     out = {}
@@ -302,6 +303,7 @@ def write(decisions: list[dict], cases: list[dict], started: datetime) -> dict:
         sql = _upsert_sql(table, cols, conflict)
         tuples = [tuple(r[c] for c in cols) + (started,) for r in rows]
         for i in range(0, len(tuples), 1000):
+            untracked(db.cur)   # a 200,000-character statement, new on every batch (O249)
             execute_values(db.cur, sql, tuples[i:i + 1000], page_size=1000)
             db.commit()
         # Rows the register no longer lists: only after a reconciled sweep (the caller
