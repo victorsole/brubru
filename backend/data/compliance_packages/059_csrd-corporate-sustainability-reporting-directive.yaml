@@ -3,38 +3,30 @@ name: CSRD - Corporate Sustainability Reporting Directive
 policy_area: Economic and Financial Affairs
 description: 'Directive (EU) 2022/2464 amending Directive 2013/34/EU, Directive 2004/109/EC,
   Directive 2006/43/EC and Regulation (EU) No 537/2014 as regards corporate sustainability
-  reporting. Replaces the earlier Non-Financial Reporting Directive 2014/95/EU. Requires large
-  undertakings, listed SMEs (except micro), and large third-country undertakings operating
-  in the Union to disclose standardised sustainability information as a dedicated section
-  of the management report, prepared under mandatory European Sustainability Reporting Standards
-  (ESRS) adopted by Commission delegated act, assured by an independent third party (limited
-  assurance from year 1, potentially reasonable assurance from 2028), and digitally tagged
-  in ESEF format. Codifies the double materiality principle: reporting covers both impacts
-  of the undertaking on people and planet and impacts of sustainability matters on the undertaking.
-  Content covers business model + transition plan compatible with 1.5 degrees Celsius / climate
-  neutrality by 2050, absolute GHG reduction targets for 2030 and 2050, governance and incentives,
-  due diligence, principal risks, and indicators covering the whole value chain with a 3-year
-  grace period. First set of 12 ESRS (2 cross-cutting + 5 environmental + 4 social + 1 governance)
-  adopted by Commission Delegated Regulation (EU) 2023/2772 on 31 July 2023. Sector-specific
-  ESRS deferred to 30 June 2026. Phased application by wave: Wave 1 (former NFRD PIEs above
-  500 employees) FY2024, Wave 2 (all other large undertakings) FY2025 shifted to FY2027 by
-  Directive (EU) 2025/794, Wave 3 (listed SMEs) FY2026 shifted to FY2028, Wave 4 (third-country
-  undertakings with EU turnover above 150 million euros) FY2028. Transposition deadline 6
-  July 2024.'
-applicability: Every large undertaking in the Union meeting 2 of 3 thresholds (balance sheet
-  above 25 million euros, net turnover above 50 million euros, more than 250 employees); every
-  small or medium-sized undertaking except micro whose transferable securities are admitted
-  to trading on an EU regulated market; every parent undertaking of a large group; every credit
-  institution and insurance undertaking meeting the size thresholds regardless of legal form;
-  every third-country undertaking generating more than 150 million euros of net turnover in
-  the Union in each of the last two consecutive financial years and having at least one EU
-  subsidiary that is a large or listed undertaking or one EU branch with net turnover above
-  40 million euros. Approximately 50,000 undertakings originally, expected to fall to roughly
-  7,000 if the substantive Omnibus I proposal (raising the employee threshold to 1,000) is
-  adopted. Assurance market open to statutory auditors by default and to independent assurance
-  services providers where Member States open it. Enforced by national competent authorities
-  under Directive 2004/109/EC for listed issuers and under national company law for others;
-  sanctions must be effective, proportionate and dissuasive.
+  reporting, as amended by Directive (EU) 2025/794 (dates) and Directive (EU) 2026/470 (Omnibus
+  I, in force since 18 March 2026). Requires undertakings above 450 million euros net turnover
+  and 1,000 employees, and large third-country undertakings operating in the Union, to disclose
+  standardised sustainability information as a dedicated section of the management report,
+  under European Sustainability Reporting Standards (ESRS) and with limited assurance. Codifies
+  double materiality: impacts of the undertaking on people and planet, and impacts of sustainability
+  matters on the undertaking. Simplified ESRS (Delegated Regulation (EU) 2026/1563) apply
+  to financial years beginning on or after 1 January 2027. Undertakings with no more than
+  1,000 employees are protected by a value chain cap set by the voluntary standard (Delegated
+  Regulation (EU) 2026/1560). Application: former non-financial reporting companies (public-interest
+  entities above 500 employees) for financial years 2024 to 2026; undertakings above the new
+  thresholds from financial year 2027; third-country undertakings from financial year 2028.
+  Listed SMEs are no longer covered. Sector-specific standards and reasonable assurance were
+  dropped. Member States transpose the 2026 changes by 19 March 2027.'
+applicability: Undertakings that exceed both 450 million euros of net turnover and an average
+  of 1,000 employees during the financial year, and parents of groups that exceed both on
+  a consolidated basis, including credit institutions and insurance undertakings whatever
+  their legal form; until financial year 2026, public-interest entities above 500 employees;
+  third-country undertakings with more than 450 million euros of net turnover in the Union
+  in each of the last two financial years and an EU subsidiary or branch above 200 million
+  euros. Undertakings with no more than 1,000 employees are not covered but receive information
+  requests from customers and may refuse anything beyond the voluntary standard. Enforced
+  by national competent authorities under Directive 2004/109/EC for listed issuers and under
+  national company law for others.
 is_startup_focused: false
 is_published: true
 laws:
@@ -48,15 +40,17 @@ requirements:
   law_celex: 32022L2464
   criticality: critical
   addressee: economic_operator
-  applicable_entity: large undertakings and listed SMEs (except micro)
+  applicable_entity: undertakings above 450 million euros net turnover and 1,000 employees
   deadline: '2024-12-31'
   interpretive: null
   requirement_text: 'Include sustainability information in the management report as a clearly
-    identifiable dedicated section. The information must cover both the undertaking''s impacts
-    on sustainability matters (impact materiality) AND how sustainability matters affect the
-    undertaking''s development, performance and position (financial materiality). The double
-    materiality principle is mandatory: an undertaking must consider each perspective on its
-    own and disclose information material from either or both.'
+    identifiable dedicated section. For financial years starting on or after 1 January 2027
+    this applies to undertakings that exceed BOTH a net turnover of 450 million euros AND
+    an average of 1,000 employees during the financial year (Article 19a(1) as amended by
+    Directive (EU) 2026/470). The information covers the undertaking''s impacts on sustainability
+    matters (impact materiality) AND how sustainability matters affect its development, performance
+    and position (financial materiality). The double materiality principle is mandatory: each
+    perspective is considered on its own.'
 - article: Art 19a(2)(a)
   law_celex: 32022L2464
   criticality: critical
@@ -123,26 +117,32 @@ requirements:
   criticality: important
   addressee: economic_operator
   applicable_entity: reporting undertakings with value chains
-  deadline: '2027-12-31'
+  deadline: '2027-01-01'
   interpretive: null
-  requirement_text: Where applicable, sustainability information must contain information
-    about the undertaking's own operations AND its value chain (products, services, business
-    relationships, supply chain). For the first three years of application, where not all
-    necessary value-chain information is available, explain the efforts made, the reasons
-    for gaps, and the plan to obtain that information in future. After year 3, the grace period
-    ends.
+  requirement_text: 'Where applicable, sustainability information covers the undertaking''s
+    own operations AND its value chain. VALUE CHAIN CAP (Directive (EU) 2026/470): a reporting
+    undertaking may not require from undertakings in its value chain with no more than 1,000
+    employees any information beyond the voluntary standard in Delegated Regulation (EU) 2026/1560;
+    contract clauses that do so are not binding, and those undertakings have a statutory right
+    to decline and must be told so. The cap applies from financial years starting on or after
+    1 January 2027. During the first three years of reporting, an undertaking may explain
+    the efforts made, the gaps and the plan to fill them; after that it uses information obtained
+    directly or estimates.'
 - article: Art 19a(4)
   law_celex: 32022L2464
   criticality: critical
   addressee: economic_operator
   applicable_entity: reporting undertakings
-  deadline: '2024-12-31'
+  deadline: '2027-01-01'
   interpretive: null
   requirement_text: 'Report sustainability information IN ACCORDANCE WITH the European Sustainability
-    Reporting Standards (ESRS) adopted by the Commission under Article 29b. First set adopted
-    by Delegated Regulation (EU) 2023/2772 (12 standards: ESRS 1, ESRS 2, E1-E5, S1-S4, G1).
-    Sector-specific ESRS due 30 June 2026. Non-compliance with the ESRS is a breach of the
-    reporting obligation itself.'
+    Reporting Standards (ESRS) adopted under Article 29b. The simplified ESRS in Delegated
+    Regulation (EU) 2026/1563 replaced the first set (Delegated Regulation (EU) 2023/2772):
+    they entered into force on 10 November 2026 and apply to financial years beginning on
+    or after 1 January 2027. For financial years starting in 2026 an undertaking may use the
+    old set, the old set with listed reliefs, or the new set, and must state which version
+    it applies. Sector-specific ESRS will not be adopted: Directive (EU) 2026/470 deleted
+    that mandate.'
 - article: Art 19a(5)
   law_celex: 32022L2464
   criticality: recommended
@@ -158,15 +158,17 @@ requirements:
   law_celex: 32022L2464
   criticality: critical
   addressee: economic_operator
-  applicable_entity: parent undertakings of large groups
+  applicable_entity: parents of groups above 450 million euros net turnover and 1,000 employees
   deadline: '2024-12-31'
   interpretive: null
-  requirement_text: Parent undertakings of a large group must prepare CONSOLIDATED sustainability
-    reporting at group level covering the parent and its subsidiaries. Subsidiary undertakings
-    whose information is included in a parent's consolidated report are exempted from single-undertaking
-    Article 19a reporting, subject to publicity conditions (name and registered office of
-    parent; weblinks to consolidated report; exemption statement). Large listed subsidiaries
-    are NOT exempted.
+  requirement_text: Parent undertakings of a group that exceeds, on a consolidated basis,
+    BOTH a net turnover of 450 million euros AND an average of 1,000 employees prepare CONSOLIDATED
+    sustainability reporting covering the parent and its subsidiaries (Article 29a as amended
+    by Directive (EU) 2026/470, financial years starting on or after 1 January 2027). Subsidiaries
+    included in a parent's consolidated report are exempt from individual reporting, subject
+    to publicity conditions; since Directive (EU) 2026/470 that exemption also covers public-interest
+    entities. Financial holding undertakings whose subsidiaries run independent business models
+    may choose not to report at consolidated level.
 - article: Art 29b
   law_celex: 32022L2464
   criticality: important
@@ -174,23 +176,24 @@ requirements:
   applicable_entity: European Commission
   deadline: '2023-07-31'
   interpretive: null
-  requirement_text: The Commission adopts European Sustainability Reporting Standards (ESRS)
-    by delegated acts, based on technical advice from EFRAG, after consulting the Member State
-    Expert Group on Sustainable Finance, the Accounting Regulatory Committee, ESMA/EBA/EIOPA
-    (2-month opinion), EEA, FRA, ECB, CEAOB and the Platform on Sustainable Finance. First
-    set adopted 31 July 2023 by Delegated Regulation (EU) 2023/2772.
+  requirement_text: 'The Commission adopts European Sustainability Reporting Standards (ESRS)
+    by delegated acts, based on technical advice from EFRAG. First set: Delegated Regulation
+    (EU) 2023/2772 of 31 July 2023. Simplified set: Delegated Regulation (EU) 2026/1563 of
+    3 July 2026, published on 21 September 2026. Voluntary standard for undertakings below
+    the threshold: Delegated Regulation (EU) 2026/1560 of 3 July 2026. Directive (EU) 2026/470
+    deleted the mandates for sector-specific standards and for a listed-SME standard.'
 - article: Art 29d
   law_celex: 32022L2464
   criticality: important
   addressee: economic_operator
   applicable_entity: reporting undertakings
-  deadline: '2027-12-31'
+  deadline: null
   interpretive: null
-  requirement_text: Prepare the management report (including the sustainability section) in
-    the single electronic reporting format (ESEF) laid down in Commission Delegated Regulation
-    (EU) 2019/815. Mark up (tag) sustainability information according to the digital sustainability
-    taxonomy to be adopted by the Commission by delegated act. Applies from financial years
-    starting on or after 1 January 2026 (Article 5(2), point (14) derogation).
+  requirement_text: Prepare the management report in the electronic reporting format of Commission
+    Delegated Regulation (EU) 2019/815 (ESEF) and mark up the sustainability reporting, including
+    the EU Taxonomy disclosures. Until the marking-up rules are adopted in that Delegated
+    Regulation, undertakings are NOT required to mark up their sustainability reporting (Article
+    29d as replaced by Directive (EU) 2026/470).
 - article: Art 34 (assurance)
   law_celex: 32022L2464
   criticality: critical
@@ -198,38 +201,39 @@ requirements:
   applicable_entity: reporting undertakings and their statutory auditors
   deadline: '2025-12-31'
   interpretive: null
-  requirement_text: Obtain an assurance opinion on sustainability reporting. LIMITED ASSURANCE
-    is required from the first year of application. The Commission may adopt limited-assurance
-    standards by 1 October 2026 and reasonable-assurance standards by 1 October 2028 by delegated
-    act, in which case reasonable assurance may become mandatory. Assurance is performed by
-    the statutory auditor by default, or by an independent assurance services provider (IASP)
-    accredited under Regulation (EC) No 765/2008 where the Member State opens the market to
-    IASPs.
+  requirement_text: 'Obtain an assurance opinion on sustainability reporting, based on a LIMITED
+    assurance engagement. The Commission must adopt limited-assurance standards by 1 July
+    2027. Reasonable assurance will not be introduced: Directive (EU) 2026/470 deleted that
+    mandate. Assurance is performed by the statutory auditor by default, or by an independent
+    assurance services provider accredited under Regulation (EC) No 765/2008 where the Member
+    State opens the market. The opinion must respect the right of value-chain undertakings
+    with no more than 1,000 employees to decline information beyond the voluntary standard.'
 - article: Art 40a-40d
   law_celex: 32022L2464
   criticality: critical
   addressee: economic_operator
-  applicable_entity: EU subsidiary/branch of large third-country undertakings
+  applicable_entity: EU subsidiary or branch of a third-country undertaking with EU turnover
+    above 450 million euros
   deadline: '2028-12-31'
   interpretive: null
-  requirement_text: Third-country undertakings with net EU turnover above 150 million euros
-    in each of the last two consecutive financial years, and having at least one EU subsidiary
-    that is a large or listed undertaking (except micro) or an EU branch with net turnover
-    above 40 million euros, must publish a sustainability report through that subsidiary or
-    branch. Report standards to be adopted by delegated act by 30 June 2024. Applies from
-    financial years starting on or after 1 January 2028 (Wave 4).
+  requirement_text: Third-country undertakings with net EU turnover above 450 million euros
+    in each of the last two consecutive financial years publish a sustainability report through
+    an EU subsidiary with net turnover above 200 million euros in the preceding financial
+    year or, where there is no such subsidiary, through an EU branch with net turnover above
+    200 million euros (Article 40a as amended by Directive (EU) 2026/470; the figures were
+    150 million and 40 million before). Applies from financial years starting on or after
+    1 January 2028. Groups held by a financial holding undertaking with independent subsidiaries
+    may opt out.
 - article: Art 5(1)
   law_celex: 32022L2464
   criticality: critical
   addressee: member_state
   applicable_entity: Member States (national legislator)
-  deadline: '2024-07-06'
+  deadline: '2027-03-19'
   interpretive: null
-  requirement_text: Member States must bring into force the laws, regulations and administrative
-    provisions necessary to comply with Articles 1 to 3 of the Directive by 6 July 2024, and
-    immediately communicate the text to the Commission. Failure to transpose triggers Commission
-    infringement proceedings (Article 258 TFEU) - opened for multiple Member States in autumn
-    2024.
+  requirement_text: Member States had to transpose the CSRD by 6 July 2024. They must bring
+    into force the rules needed for the reporting changes of Directive (EU) 2026/470 (Articles
+    1, 2 and 3) by 19 March 2027.
 - article: Art 5(2)(a) Wave 1
   law_celex: 32022L2464
   criticality: critical
@@ -237,35 +241,38 @@ requirements:
   applicable_entity: large PIEs above 500 employees (former NFRD scope)
   deadline: '2024-01-01'
   interpretive: null
-  requirement_text: 'Wave 1: financial years starting on or after 1 January 2024. Applies
-    to large undertakings that are public-interest entities exceeding an average of 500 employees
-    during the financial year, and to PIEs that are parent undertakings of a large group on
-    a consolidated basis exceeding 500 employees. First reports published in 2025. This wave
-    is UNCHANGED by Directive (EU) 2025/794 (Stop-the-clock).'
+  requirement_text: 'Wave 1: financial years starting between 1 January 2024 and 31 December
+    2026. Applies to large undertakings that are public-interest entities exceeding an average
+    of 500 employees, and to public-interest entities that are parents of a large group exceeding
+    500 employees on a consolidated basis. First reports were published in 2025. Member States
+    may exempt, for financial years starting between 1 January 2025 and 31 December 2026,
+    those that do not exceed 450 million euros net turnover or 1,000 employees. From financial
+    years starting on or after 1 January 2027 only undertakings above both thresholds report
+    (Article 5(2) as amended by Directive (EU) 2026/470).'
 - article: Art 5(2)(b) Wave 2
   law_celex: 32022L2464
   criticality: critical
   addressee: economic_operator
-  applicable_entity: large non-PIE undertakings meeting 2 of 3 size thresholds
+  applicable_entity: undertakings above 450 million euros net turnover and 1,000 employees
   deadline: '2027-01-01'
   interpretive: null
-  requirement_text: 'Wave 2 (original): financial years starting on or after 1 January 2025.
-    Applies to all other large undertakings and to parent undertakings of a large group. POSTPONED
-    BY TWO YEARS by Directive (EU) 2025/794 (Stop-the-clock) to financial years starting on
-    or after 1 January 2027, first reports in 2028.'
+  requirement_text: 'Financial years starting on or after 1 January 2027, first reports in
+    2028: undertakings, and parents of groups on a consolidated basis, that exceed BOTH a
+    net turnover of 450 million euros AND an average of 1,000 employees (Article 5(2)(b) as
+    amended by Directive (EU) 2026/470, which replaced the former test of two out of three
+    size criteria). Directive (EU) 2025/794 had postponed this wave from 2025 to 2027.'
 - article: Art 5(2)(c) Wave 3
   law_celex: 32022L2464
-  criticality: important
-  addressee: economic_operator
-  applicable_entity: listed SMEs (except micro) + captive (re)insurers
-  deadline: '2028-01-01'
+  criticality: recommended
+  addressee: member_state
+  applicable_entity: undertakings below the CSRD thresholds (information only)
+  deadline: null
   interpretive: null
-  requirement_text: 'Wave 3 (original): financial years starting on or after 1 January 2026.
-    Applies to listed SMEs (except micro), small non-complex credit institutions, and captive
-    (re)insurance undertakings meeting the size criteria. POSTPONED BY TWO YEARS by Directive
-    (EU) 2025/794 to financial years starting on or after 1 January 2028. Listed SMEs may
-    additionally opt out with a management-report explanation for financial years starting
-    before 1 January 2028.'
+  requirement_text: NOT AN OBLIGATION ANY MORE. Listed small and medium-sized undertakings,
+    small and non-complex credit institutions and captive insurers were to report from 2028
+    (wave 3). Directive (EU) 2026/470 deleted that wave. They may report voluntarily with
+    the standard in Delegated Regulation (EU) 2026/1560, in force since 24 September 2026;
+    no assurance is required for a voluntary report.
 - article: Art 20
   law_celex: 32022L2464
   criticality: recommended

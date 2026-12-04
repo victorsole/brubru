@@ -1,4 +1,8 @@
-"""Seed the canonical headline obligations of Regulation (EU) 2023/1542 (EU
+"""SUPERSEDED on 4 December 2026, DO NOT RE-RUN: the rows below describe the law before
+Regulation (EU) 2025/1561 (due diligence from 18 August 2027). The corrected rows are in the database; the current
+export is in data/compliance_packages/.
+
+Seed the canonical headline obligations of Regulation (EU) 2023/1542 (EU
 Batteries Regulation) into law_requirements.
 
 Pre-curated from a sequential read of the Regulation (Articles 1-96, 14 Chapters)

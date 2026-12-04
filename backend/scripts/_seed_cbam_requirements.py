@@ -1,4 +1,8 @@
-"""Seed the canonical headline obligations of Reg (EU) 2023/956 (CBAM) into law_requirements.
+"""SUPERSEDED on 4 December 2026, DO NOT RE-RUN: the rows below describe the law before
+Regulation (EU) 2025/2083. The corrected rows are in the database; the current
+export is in data/compliance_packages/.
+
+Seed the canonical headline obligations of Reg (EU) 2023/956 (CBAM) into law_requirements.
 
 Pre-curated from a full sequential read of the regulation (116 recitals, 36 articles,
 6 annexes) — Brubru canon project, 23 June 2026. The Formex parser leaves the body XML

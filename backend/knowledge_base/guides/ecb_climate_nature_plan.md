@@ -72,6 +72,6 @@ The ECB and the European Systemic Risk Board (ESRB) jointly assess systemic clim
 - `ecb_monetary_policy` -- ECB interest rates, standard instruments, Governing Council
 - `eu_taxonomy_sustainable_finance` -- EU Taxonomy Regulation and green classification
 - `esrb_macroprudential_framework` -- ESRB systemic risk mandate and joint climate work with the ECB
-- `corporate_sustainability_due_diligence` -- CSRD and related corporate disclosure obligations
+- `csrd_corporate_sustainability_reporting` -- CSRD and related corporate disclosure obligations
 - `crr_capital_requirements_regulation` -- prudential capital rules that ICAAP and stress testing sit within
 - `european_climate_law` -- EU climate neutrality target and legal framework

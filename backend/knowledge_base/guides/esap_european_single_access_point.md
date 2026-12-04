@@ -58,7 +58,7 @@ The 10 July 2027 date for public launch of the portal is the headline figure mos
 ## Relationship to other EU financial-data initiatives
 
 - **Savings and Investment Union (SIU)**: ESAP is core data infrastructure for the SIU's push toward a genuine single market for retail savings and investment: comparable, centrally searchable disclosure data lowers the cost for retail investors and cross-border funds to evaluate EU issuers. See `savings_and_investment_union`.
-- **CSRD / ESRS sustainability reporting**: Corporate sustainability reporting under the Corporate Sustainability Reporting Directive, tagged to the European Sustainability Reporting Standards, is one of the disclosure streams intended to flow into ESAP once the relevant phase covers it. See `corporate_sustainability_due_diligence`.
+- **CSRD / ESRS sustainability reporting**: Corporate sustainability reporting under the Corporate Sustainability Reporting Directive, tagged to the European Sustainability Reporting Standards, is one of the disclosure streams intended to flow into ESAP once the relevant phase covers it. See `csrd_corporate_sustainability_reporting`.
 - **EU Taxonomy**: Taxonomy-alignment disclosures published under sustainability reporting obligations become centrally searchable via ESAP once in scope. See `eu_taxonomy_sustainable_finance`.
 - **MiFID II**: market and investment-firm disclosures under MiFID II are among the sectoral acts amended by the Omnibus package to eventually feed ESAP. See `mifid_ii_directive`.
 - **data.europa.eu**: ESAP is a sector-specific, ESMA-run counterpart to the EU's general open-data portal; the two are complementary but ESAP is scoped specifically to financial-services and sustainability disclosures with a regulatory Collection Body pipeline, not a general open-data catalogue. See `data_europa_eu_open_data_portal`.
@@ -83,7 +83,7 @@ For anyone tracking EU capital-markets integration, ESAP is the plumbing that ma
 - `esma_supervisory_oversight_mandates` (planned sibling guide): ESMA's broader supervisory-convergence role alongside operating ESAP
 - `listing_act_eu_capital_markets` (planned sibling guide): upstream prospectus/listing simplification whose disclosures route through ESAP
 - `eu_taxonomy_sustainable_finance`: taxonomy-alignment disclosures in scope for later ESAP phases
-- `corporate_sustainability_due_diligence`: CSRD/ESRS sustainability reporting feeding into ESAP
+- `csrd_corporate_sustainability_reporting`: CSRD/ESRS sustainability reporting feeding into ESAP
 - `data_europa_eu_open_data_portal`: the EU's general open-data counterpart to ESAP's sector-specific hub
 - `mifid_ii_directive`: one of the 30+ sectoral acts amended to feed ESAP
 - `pillar_3_data_hub_disclosures` (planned sibling guide): EBA's parallel prudential-disclosure hub for banks

@@ -151,8 +151,8 @@ protection against retaliation** — the FLR amends the Whistleblower Directive 
 | Target | **A product** | **A company's conduct** |
 | Duty | None until a ban decision; then withdrawal | Ongoing due-diligence obligations |
 | Who is caught | Any economic operator of any size | Only large companies above thresholds |
-| Consequence | Market ban, seizure, disposal | Supervisory action, civil liability |
-| Applies from | **14 December 2027** | Wave 1 from 26 July 2028 (post Stop-the-clock) |
+| Consequence | Market ban, seizure, disposal | Supervisory action, fines up to 3% of turnover; liability under national law |
+| Applies from | **14 December 2027** | **26 July 2029** (Directive (EU) 2026/470) |
 
 An answer about one is not an answer about the other. Say which act you are describing.
 

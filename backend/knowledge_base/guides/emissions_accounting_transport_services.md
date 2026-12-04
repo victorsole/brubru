@@ -56,7 +56,7 @@ Currently, transport providers use heterogeneous emissions calculation methods (
 
 ## Cross-References
 
-- CSRD scope-3 reporting: `corporate_sustainability_due_diligence.md`
+- CSRD scope-3 reporting: `csrd_corporate_sustainability_reporting`
 - FuelEU Maritime: `maritime_decarbonisation_imo.md`
 - ReFuelEU Aviation: `aviation_transport_policy.md`
 - EU ETS extension to shipping/aviation: `eu_energy_policy.md`

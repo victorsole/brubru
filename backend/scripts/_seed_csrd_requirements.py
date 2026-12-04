@@ -1,4 +1,8 @@
-"""Seed the canonical headline obligations of Directive (EU) 2022/2464 (CSRD) into law_requirements.
+"""SUPERSEDED on 4 December 2026, DO NOT RE-RUN: the rows below describe the law before
+Directive (EU) 2026/470. The corrected rows are in the database; the current
+export is in data/compliance_packages/.
+
+Seed the canonical headline obligations of Directive (EU) 2022/2464 (CSRD) into law_requirements.
 
 Pre-curated from a sequential read of the Directive (recitals 1-72; Articles 1-8; new Articles
 19a, 29a, 29b, 29c, 29d, 40a-40d inserted into Directive 2013/34/EU) - Brubru canon project,

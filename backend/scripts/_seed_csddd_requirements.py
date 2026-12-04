@@ -1,4 +1,8 @@
-"""Seed the canonical headline obligations of Directive (EU) 2024/1760 (CSDDD) into
+"""SUPERSEDED on 4 December 2026, DO NOT RE-RUN: the rows below describe the law before
+Directive (EU) 2026/470. The corrected rows are in the database; the current
+export is in data/compliance_packages/.
+
+Seed the canonical headline obligations of Directive (EU) 2024/1760 (CSDDD) into
 law_requirements.
 
 Pre-curated from a sequential read of the Directive (Articles 1-39, Annex I) -

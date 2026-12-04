@@ -76,7 +76,7 @@ Companies must report taxonomy-aligned proportions for:
 ## March 2026 Revision
 
 The Commission launched a call for feedback on revising criteria for sustainable economic activities. Key issues:
-- **Simplification**: Omnibus Regulation (February 2025) risks 80% reduction in companies subject to reporting (threshold raised to 1,000 employees, EUR 450M turnover)
+- **Simplification**: the Omnibus I Directive (EU) 2026/470, in force since 18 March 2026, raised the CSRD reporting threshold to more than 1,000 employees and more than EUR 450 million turnover from financial year 2027, which also reduces the number of companies that publish Taxonomy disclosures
 - **Agriculture**: Major sector still not covered by Taxonomy
 - **DNSH complexity**: Criteria seen as too complex, ambiguous, heterogeneous across sectors
 - **OpEx KPI**: Problematic to calculate, proposals to make it optional

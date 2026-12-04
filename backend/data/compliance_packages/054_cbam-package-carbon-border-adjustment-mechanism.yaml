@@ -4,15 +4,15 @@ policy_area: Climate Action
 description: Carbon Border Adjustment Mechanism putting an EU-ETS-equivalent carbon price
   on emissions embedded in imported cement, iron & steel, aluminium, fertilisers, electricity
   and hydrogen
-applicability: Importers of CBAM goods (cement, iron & steel, aluminium, fertilisers, electricity,
-  hydrogen), authorised CBAM declarants, indirect customs representatives, third-country installation
-  operators
+applicability: Importers of more than 50 tonnes a year of CBAM goods (cement, iron & steel,
+  aluminium, fertilisers; electricity and hydrogen in any quantity), authorised CBAM declarants,
+  indirect customs representatives, third-country installation operators
 is_startup_focused: false
 is_published: true
 laws:
 - celex: 32023R0956
   title: Regulation (EU) 2023/956 of the European Parliament and of the Council of 10 May
-    2023 establishing a carbon border adjustment mechanism
+    2023 establishing a carbon border adjustment mechanism (Text with EEA relevance)
 requirements:
 - article: Article 2 + Annex I
   law_celex: 32023R0956
@@ -23,10 +23,13 @@ requirements:
   interpretive: null
   requirement_text: 'CBAM applies to goods originating in a third country and listed in Annex
     I by Combined Nomenclature (CN) code, across six sectors: cement, electricity, fertilisers,
-    iron & steel, aluminium and hydrogen. Goods of negligible value (intrinsic value not exceeding
-    EUR 150 per consignment), goods in travellers'' personal luggage and goods for military
-    use are excluded, as are goods originating in the Annex III countries/territories (Iceland,
-    Liechtenstein, Norway, Switzerland; Büsingen, Heligoland, Livigno, Ceuta, Melilla).'
+    iron & steel, aluminium and hydrogen. An importer whose imports of cement, fertilisers,
+    iron & steel and aluminium stay at or below 50 tonnes of net mass in a calendar year is
+    exempt from the obligations (Article 2a, inserted by Regulation (EU) 2025/2083); the 50-tonne
+    exemption does not cover electricity or hydrogen. It replaced the old exclusion of consignments
+    worth up to EUR 150. Goods for military use are excluded, as are goods originating in
+    the Annex III countries/territories (Iceland, Liechtenstein, Norway, Switzerland; Büsingen,
+    Heligoland, Livigno, Ceuta, Melilla).'
 - article: Article 4 / Article 25(1)
   law_celex: 32023R0956
   criticality: critical
@@ -34,10 +37,13 @@ requirements:
   applicable_entity: importer of CBAM goods
   deadline: '2026-01-01'
   interpretive: null
-  requirement_text: From 1 January 2026, goods listed in Annex I may be imported into the
-    customs territory of the Union only by an authorised CBAM declarant. Customs authorities
-    shall not allow importation of covered goods by any person other than an authorised CBAM
-    declarant.
+  requirement_text: Since 1 January 2026, goods listed in Annex I may be imported into the
+    customs territory of the Union only by an authorised CBAM declarant, unless the importer
+    benefits from the 50-tonne annual exemption in Article 2a (Article 25(1) as amended by
+    Regulation (EU) 2025/2083). An importer who exceeds 50 tonnes in the year becomes subject
+    to all obligations for all goods imported in that year. An importer or indirect customs
+    representative who applied for authorisation by 31 March 2026 may continue to import until
+    the competent authority decides.
 - article: Article 5
   law_celex: 32023R0956
   criticality: critical
@@ -46,12 +52,13 @@ requirements:
   deadline: null
   interpretive: null
   requirement_text: Before importing covered goods, an importer established in a Member State
-    (or its indirect customs representative, mandatory where the importer is not established
-    in a Member State) shall apply via the CBAM registry for the status of authorised CBAM
-    declarant, providing name/address/EORI number, main economic activity, a tax-good-standing
+    applies via the CBAM registry for the status of authorised CBAM declarant; an importer
+    covered by the 50-tonne exemption applies when it expects to exceed the threshold (Article
+    5(1b)). An indirect customs representative must obtain the status before importing, and
+    is mandatory where the importer is not established in a Member State, whatever the quantity.
+    The application gives name, address and EORI number, main economic activity, a tax-good-standing
     certificate, a declaration of honour on the absence of serious infringements, evidence
-    of financial and operational capacity, and estimated import values/volumes by type of
-    goods.
+    of financial and operational capacity, and the estimated imports by type of goods.
 - article: Article 17(5)
   law_celex: 32023R0956
   criticality: important
@@ -60,24 +67,27 @@ requirements:
   deadline: null
   interpretive: null
   requirement_text: Where the applicant was not established throughout the two financial years
-    preceding the application, the competent authority shall require a guarantee (bank guarantee
-    payable at first demand, or equivalent) set at the aggregate value of the CBAM certificates
-    the declarant would have to surrender for the reported imports. The guarantee is released
-    after 31 May of the second year in which the declarant has surrendered certificates.
+    preceding the year of the application, the competent authority requires a guarantee (bank
+    guarantee payable at first demand, or equivalent) set at the aggregate value of the CBAM
+    certificates the declarant would have to surrender for the reported imports, taking into
+    account the adjustment for EU ETS free allocation. The guarantee is released after 30
+    September of the second year in which the declarant has surrendered certificates (Article
+    17(5) and (7) as amended by Regulation (EU) 2025/2083).
 - article: Article 6 / Article 22(1)
   law_celex: 32023R0956
   criticality: critical
   addressee: economic_operator
   applicable_entity: authorised CBAM declarant
-  deadline: null
+  deadline: '2027-09-30'
   interpretive: null
-  requirement_text: By 31 May of each year, and for the first time in 2027 for the year 2026,
-    each authorised CBAM declarant shall submit, via the CBAM registry, a CBAM declaration
-    for the preceding calendar year stating the total quantity of each type of goods (MWh
-    for electricity, tonnes otherwise), the total verified embedded emissions, and the total
-    number of CBAM certificates to be surrendered (net of any foreign carbon price under Article
-    9 and the free-allocation adjustment under Article 31), with copies of the verification
-    reports; and shall surrender that number of certificates.
+  requirement_text: By 30 September of each year, and for the first time by 30 September 2027
+    for the year 2026, each authorised CBAM declarant submits, via the CBAM registry, a CBAM
+    declaration for the preceding calendar year and surrenders the corresponding certificates
+    (Articles 6 and 22(1) as amended by Regulation (EU) 2025/2083; the date was 31 May before).
+    The declaration states the total quantity of each type of goods (MWh for electricity,
+    tonnes otherwise), the total embedded emissions, the number of certificates to surrender
+    (net of any foreign carbon price under Article 9 and the free-allocation adjustment under
+    Article 31), and copies of the verification reports where actual emissions are used.
 - article: Article 7 + Annex IV
   law_celex: 32023R0956
   criticality: critical
@@ -85,12 +95,11 @@ requirements:
   applicable_entity: authorised CBAM declarant
   deadline: null
   interpretive: null
-  requirement_text: 'Embedded emissions shall be calculated using the methods in Annex IV:
-    based on actual emissions from the production processes where these can be adequately
-    determined, otherwise by reference to default values. For goods listed in Annex II (iron
-    & steel, aluminium, certain chemicals/hydrogen) only direct emissions are taken into account
-    in the initial phase; for cement, fertilisers and electricity both direct and indirect
-    (electricity) emissions count.'
+  requirement_text: 'Embedded emissions are calculated with the methods in Annex IV: from
+    the actual emissions of the production processes, or by reference to default values. For
+    the goods listed in Annex II, which include iron & steel, aluminium, hydrogen and electricity,
+    only direct emissions count; for cement and fertilisers both direct and indirect (electricity)
+    emissions count (Annex II as amended by Regulation (EU) 2025/2083).'
 - article: Article 8 + Annex VI
   law_celex: 32023R0956
   criticality: critical
@@ -98,9 +107,10 @@ requirements:
   applicable_entity: authorised CBAM declarant / accredited verifier
   deadline: null
   interpretive: null
-  requirement_text: The total embedded emissions declared in the CBAM declaration shall be
-    verified by a verifier accredited under Implementing Regulation (EU) 2018/2067 or by a
-    national accreditation body, applying the verification principles in Annex VI.
+  requirement_text: Where the declared embedded emissions are determined from actual emissions,
+    they must be verified by a verifier accredited pursuant to Article 18, applying the verification
+    principles in Annex VI. Declarations based on default values need no verification (Article
+    8(1) as amended by Regulation (EU) 2025/2083).
 - article: Article 9
   law_celex: 32023R0956
   criticality: important
@@ -108,11 +118,14 @@ requirements:
   applicable_entity: authorised CBAM declarant
   deadline: null
   interpretive: null
-  requirement_text: A declarant may claim a reduction in the number of CBAM certificates to
-    be surrendered corresponding to a carbon price effectively paid in the country of origin
-    for the declared embedded emissions, taking into account any rebate or compensation available.
-    The declarant shall keep documentation, certified by an independent person, evidencing
-    the carbon price and its actual payment.
+  requirement_text: Where embedded emissions are determined from actual emissions, a declarant
+    may claim a reduction in the number of certificates for a carbon price effectively paid
+    in a third country, taking into account any rebate or compensation. The declarant keeps
+    documentation certified by an independent person and evidence of the actual payment. Where
+    the Commission has published default carbon prices for a third country, these may be used,
+    and they are the only option when default values are used for the emissions (Article 9
+    as replaced by Regulation (EU) 2025/2083). Implementing Regulation (EU) 2026/2498 sets
+    the conversion of the price paid into a reduction in certificates.
 - article: Article 7(5)-(6) / Article 9(3)
   law_celex: 32023R0956
   criticality: important
@@ -129,35 +142,41 @@ requirements:
   criticality: important
   addressee: economic_operator
   applicable_entity: authorised CBAM declarant
-  deadline: null
+  deadline: '2027-02-01'
   interpretive: null
-  requirement_text: CBAM certificates (each corresponding to one tonne of CO2e) are sold by
-    Member States on a common central platform at a price equal to the weekly average of the
-    closing prices of EU ETS allowances on the auction platform, published by the Commission
-    on the first working day of each week.
+  requirement_text: CBAM certificates, each corresponding to one tonne of CO2e, are sold by
+    Member States on a common central platform from 1 February 2027. The price is the average
+    of the closing prices of EU ETS allowances on the auction platform for each calendar week.
+    For the emissions of the year 2026, the price is the quarterly average of the quarter
+    in which the goods were imported (Articles 20(1) and 21(1a) as amended by Regulation (EU)
+    2025/2083).
 - article: Article 22(2)
   law_celex: 32023R0956
   criticality: critical
   addressee: economic_operator
   applicable_entity: authorised CBAM declarant
-  deadline: null
+  deadline: '2027-03-31'
   interpretive: null
-  requirement_text: The authorised CBAM declarant shall ensure that the number of CBAM certificates
-    on its account at the end of each quarter corresponds to at least 80% of the embedded
-    emissions (determined by reference to default values) in all goods imported since the
-    beginning of the calendar year.
+  requirement_text: From 2027, the authorised CBAM declarant ensures that the certificates
+    on its account at the end of each quarter correspond to at least 50% of the embedded emissions
+    in all goods imported since the beginning of the calendar year, determined either by default
+    values without the mark-up, or by the number of certificates surrendered for the preceding
+    year for the same goods and countries of origin (Article 22(2) as amended by Regulation
+    (EU) 2025/2083; the figure was 80% before).
 - article: Article 23 / Article 24
   law_celex: 32023R0956
   criticality: recommended
   addressee: economic_operator
   applicable_entity: authorised CBAM declarant
-  deadline: null
+  deadline: '2027-10-31'
   interpretive: null
-  requirement_text: A declarant may request repurchase of excess certificates after the annual
-    surrender, capped at one third of the certificates purchased during the previous calendar
-    year, at the original purchase price (request by 30 June). On 1 July each year the Commission
-    cancels, without compensation, any certificates purchased during the year before the previous
-    calendar year that remain on the account.
+  requirement_text: A declarant may ask for the repurchase of excess certificates by 31 October
+    of each year in which certificates were surrendered, limited to the number it was obliged
+    to buy under the quarterly rule of Article 22(2). Certificates bought in 2027 for the
+    emissions of 2026 may only be repurchased in 2027. On 1 November of each year the Commission
+    cancels, without compensation, certificates bought during the year before the previous
+    calendar year; certificates for 2026 emissions are cancelled on 1 November 2027 (Articles
+    23 and 24 as amended by Regulation (EU) 2025/2083).
 - article: Article 31
   law_celex: 32023R0956
   criticality: important
@@ -176,12 +195,16 @@ requirements:
   applicable_entity: importer of CBAM goods
   deadline: null
   interpretive: null
-  requirement_text: An authorised CBAM declarant who fails to surrender, by 31 May, the required
-    number of certificates is liable for a penalty per missing certificate identical to the
-    EU ETS excess-emissions penalty (Article 16(3) and (4) of Directive 2003/87/EC). A person
-    other than an authorised CBAM declarant who introduces covered goods without complying
-    is liable for a penalty of three to five times that amount. Payment of the penalty does
-    not release the declarant from the obligation to surrender the outstanding certificates.
+  requirement_text: An authorised CBAM declarant who fails to surrender the required number
+    of certificates by 30 September is liable for a penalty per missing certificate identical
+    to the EU ETS excess-emissions penalty (Article 16(3) and (4) of Directive 2003/87/EC).
+    The authority may reduce it where the error comes from incorrect information given by
+    an operator, a verifier or the person certifying the carbon price. A person who introduces
+    covered goods without being an authorised declarant, including an importer who has exceeded
+    the 50-tonne threshold, is liable for a penalty of three to five times that amount; the
+    authority may reduce it where the threshold is exceeded by no more than 10%, and its payment
+    releases the importer from declaring and surrendering for those goods (Article 26 as amended
+    by Regulation (EU) 2025/2083).
 - article: Article 27
   law_celex: 32023R0956
   criticality: important
@@ -191,10 +214,11 @@ requirements:
   interpretive: null
   requirement_text: 'Practices of circumvention are prohibited and monitored: a change in
     the pattern of trade with insufficient due cause other than to avoid CBAM obligations,
-    including slightly modifying goods to fall under CN codes not listed in Annex I (without
-    altering their essential characteristics) or artificially splitting shipments to stay
-    under the negligible-value threshold. The Commission may extend Annex I to slightly modified
-    products for anti-circumvention purposes.'
+    including slightly modifying goods so that they fall under CN codes not listed in Annex
+    I (without altering their essential characteristics), or artificially splitting imports,
+    including through non-genuine arrangements, to avoid exceeding the 50-tonne annual threshold
+    (Article 27(2) as amended by Regulation (EU) 2025/2083). The Commission may extend Annex
+    I to slightly modified products for anti-circumvention purposes.'
 - article: Article 10
   law_celex: 32023R0956
   criticality: recommended
