@@ -6575,6 +6575,28 @@
     "profileComplete": "Votre profil est complété à {{pct}}%.",
     "profileFinish": "Terminez-le et Brubru personnalisera ces tuiles pour vous.",
     "completeProfile": "Compléter le profil",
+    "quickStart": {
+      "title": "Que suivez-vous à Bruxelles ?",
+      "text": "Choisissez un ou plusieurs domaines. Brubru remplit alors cette page et Mes dossiers suivis avec les dossiers européens en cours.",
+      "save": "Voir mes dossiers",
+      "saving": "Un instant...",
+      "all": "Voir tous les domaines politiques",
+      "error": "Votre choix n'a pas pu être enregistré. Veuillez réessayer.",
+      "areas": {
+        "digital": "Numérique",
+        "energy": "Énergie",
+        "climate": "Climat",
+        "environment": "Environnement",
+        "health": "Santé",
+        "agriculture": "Agriculture",
+        "transport": "Transports",
+        "economy": "Économie et finances",
+        "trade": "Commerce",
+        "employment": "Emploi et affaires sociales",
+        "research": "Recherche et innovation",
+        "defence": "Défense"
+      }
+    },
     "open": "Ouvrir"
   },
   "glossary": {

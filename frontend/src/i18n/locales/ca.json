@@ -6575,6 +6575,28 @@
     "profileComplete": "El teu perfil està complet al {{pct}}%.",
     "profileFinish": "Completa'l i Brubru personalitzarà aquests panells per a tu.",
     "completeProfile": "Completa el perfil",
+    "quickStart": {
+      "title": "Què segueixes a Brussel·les?",
+      "text": "Tria un o més àmbits. Brubru omple llavors aquesta pàgina i Els meus expedients en seguiment amb els expedients europeus que es tramiten ara.",
+      "save": "Mostra'm els expedients",
+      "saving": "Un moment...",
+      "all": "Mostra tots els àmbits polítics",
+      "error": "No hem pogut desar la teva tria. Torna-ho a provar.",
+      "areas": {
+        "digital": "Digital",
+        "energy": "Energia",
+        "climate": "Clima",
+        "environment": "Medi ambient",
+        "health": "Salut",
+        "agriculture": "Agricultura",
+        "transport": "Transport",
+        "economy": "Economia i finances",
+        "trade": "Comerç",
+        "employment": "Ocupació i afers socials",
+        "research": "Recerca i innovació",
+        "defence": "Defensa"
+      }
+    },
     "open": "Obre"
   },
   "glossary": {

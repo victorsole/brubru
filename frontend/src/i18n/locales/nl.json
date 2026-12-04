@@ -5519,6 +5519,28 @@
     "profileComplete": "Je profiel is voor {{pct}}% compleet.",
     "profileFinish": "Maak het af en Brubru personaliseert deze tegels voor jou.",
     "completeProfile": "Profiel voltooien",
+    "quickStart": {
+      "title": "Wat volg je in Brussel?",
+      "text": "Kies een of meer beleidsterreinen. Brubru vult dan deze pagina en Mijn gevolgde dossiers met de EU-dossiers waaraan nu wordt gewerkt.",
+      "save": "Toon mijn dossiers",
+      "saving": "Een ogenblik...",
+      "all": "Alle beleidsterreinen bekijken",
+      "error": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw.",
+      "areas": {
+        "digital": "Digitaal",
+        "energy": "Energie",
+        "climate": "Klimaat",
+        "environment": "Milieu",
+        "health": "Gezondheid",
+        "agriculture": "Landbouw",
+        "transport": "Vervoer",
+        "economy": "Economie en financiën",
+        "trade": "Handel",
+        "employment": "Werkgelegenheid en sociale zaken",
+        "research": "Onderzoek en innovatie",
+        "defence": "Defensie"
+      }
+    },
     "open": "Open"
   },
   "glossary": {

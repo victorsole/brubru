@@ -6575,6 +6575,28 @@
     "profileComplete": "Il tuo profilo è completo al {{pct}}%.",
     "profileFinish": "Completalo e Brubru personalizzerà questi riquadri per te.",
     "completeProfile": "Completa il profilo",
+    "quickStart": {
+      "title": "Che cosa segui a Bruxelles?",
+      "text": "Scegli uno o più ambiti. Brubru riempie così questa pagina e I miei fascicoli monitorati con i fascicoli europei in corso.",
+      "save": "Mostra i miei fascicoli",
+      "saving": "Un momento...",
+      "all": "Vedi tutti gli ambiti politici",
+      "error": "Non è stato possibile salvare la scelta. Riprova.",
+      "areas": {
+        "digital": "Digitale",
+        "energy": "Energia",
+        "climate": "Clima",
+        "environment": "Ambiente",
+        "health": "Salute",
+        "agriculture": "Agricoltura",
+        "transport": "Trasporti",
+        "economy": "Economia e finanza",
+        "trade": "Commercio",
+        "employment": "Occupazione e affari sociali",
+        "research": "Ricerca e innovazione",
+        "defence": "Difesa"
+      }
+    },
     "open": "Apri"
   },
   "glossary": {

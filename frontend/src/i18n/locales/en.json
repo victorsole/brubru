@@ -6575,6 +6575,28 @@
     "profileComplete": "Your profile is {{pct}}% complete.",
     "profileFinish": "Finish it and Brubru will personalise these tiles for you.",
     "completeProfile": "Complete profile",
+    "quickStart": {
+      "title": "What do you follow in Brussels?",
+      "text": "Choose one or more areas. Brubru then fills this page and My Tracked Files with the EU files being worked on now.",
+      "save": "Show me my files",
+      "saving": "One moment...",
+      "all": "See all policy areas",
+      "error": "We could not save your choice. Please try again.",
+      "areas": {
+        "digital": "Digital",
+        "energy": "Energy",
+        "climate": "Climate",
+        "environment": "Environment",
+        "health": "Health",
+        "agriculture": "Agriculture",
+        "transport": "Transport",
+        "economy": "Economy and finance",
+        "trade": "Trade",
+        "employment": "Employment and social affairs",
+        "research": "Research and innovation",
+        "defence": "Defence"
+      }
+    },
     "open": "Open"
   },
   "glossary": {

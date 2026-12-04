@@ -46,6 +46,7 @@ import {
 import { useAuth } from '../../hooks/use_auth';
 import { useLegislativeTrains } from '../../hooks/use_legislative_trains';
 import { ProactiveOpener } from '../shared/proactive_opener';
+import { QuickStartInterests } from './quick_start_interests';
 import { LegislativeFileDetail } from './legislative_file_detail';
 import { destinationName } from '../../utils/destination_label';
 import './dashboard_cockpit.css';
@@ -639,6 +640,21 @@ export const DashboardCockpit = () => {
     );
   }
 
+  // The user has just chosen interests on the quick start panel: the data in
+  // hand was built without them, so its tiles still ask for interests. Show the
+  // loading rows until the new answer arrives.
+  const rawInterests: unknown = user?.policy_interests;
+  const hasInterests = Array.isArray(rawInterests)
+    ? rawInterests.length > 0
+    : typeof rawInterests === 'string' && !['', '[]', 'null'].includes(rawInterests.trim());
+  if (isLoading && data && hasInterests && !data.profile_completeness.has_policy_interests) {
+    return (
+      <section className="dashboard-cockpit dashboard-cockpit--loading">
+        <ListSkeleton count={4} lines={3} label={i18nT('dashboard.loadingCockpit')} />
+      </section>
+    );
+  }
+
   if (error && !data) {
     return (
       <section className="dashboard-cockpit dashboard-cockpit--error">
@@ -686,7 +702,9 @@ export const DashboardCockpit = () => {
           user off to My Tracked Files. */}
       <ProactiveOpener surface="dashboard" onOpenFile={openFile} />
 
-      {completeness && completeness.score < 1 && (
+      {completeness && !completeness.has_policy_interests && !hasInterests && <QuickStartInterests />}
+
+      {completeness && completeness.score < 1 && (completeness.has_policy_interests || hasInterests) && (
         <div className="dashboard-cockpit__banner">
           <Icon path={mdiAccountCircleOutline} size={0.9} color="#0693E3" />
           <div className="dashboard-cockpit__banner-text">

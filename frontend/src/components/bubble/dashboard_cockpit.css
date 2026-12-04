@@ -58,6 +58,100 @@
   background: #057bc3;
 }
 
+/* ---- Quick start: an account without policy interests ---- */
+
+.quick-start {
+  padding: 1.25rem 1.4rem;
+  background: linear-gradient(90deg, rgba(6, 147, 227, 0.08), rgba(108, 92, 231, 0.08));
+  border: 1px solid rgba(6, 147, 227, 0.25);
+  border-radius: 10px;
+}
+
+.quick-start__title {
+  margin: 0 0 0.35rem;
+  color: #1a1a2e;
+  font-size: 1.15rem;
+}
+
+.quick-start__text {
+  margin: 0 0 0.9rem;
+  color: #2a2a2a;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.quick-start__areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.quick-start__area {
+  min-height: 40px;
+  padding: 0.45rem 0.95rem;
+  background: #fff;
+  color: #1a1a2e;
+  border: 1px solid #8a94a6;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.quick-start__area:hover:not(:disabled) {
+  border-color: #0b6fb3;
+}
+
+.quick-start__area--on {
+  background: #0b6fb3;
+  border-color: #0b6fb3;
+  color: #fff;
+}
+
+.quick-start__area:focus-visible,
+.quick-start__all:focus-visible,
+.quick-start .dashboard-cockpit__banner-cta:focus-visible {
+  outline: 3px solid #6c5ce7;
+  outline-offset: 2px;
+}
+
+.quick-start__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+  margin-top: 1rem;
+}
+
+.quick-start .dashboard-cockpit__banner-cta {
+  min-height: 40px;
+  background: #0b6fb3;
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.quick-start .dashboard-cockpit__banner-cta:disabled {
+  background: #5f6b7a;
+  cursor: not-allowed;
+}
+
+.quick-start__all {
+  padding: 0.45rem 0;
+  background: none;
+  color: #0b5c94;
+  border: none;
+  font: inherit;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.quick-start__error {
+  margin: 0.75rem 0 0;
+  color: #a3201d;
+  font-size: 0.92rem;
+}
+
 /* ---- Grid ---- */
 
 .dashboard-cockpit__grid {
