@@ -248,6 +248,66 @@ class TestEURLexClientHTML:
             assert result == html_content
 
 
+    @pytest.mark.asyncio
+    async def test_proposal_split_in_files_reads_the_act_not_the_annex(self, client):
+        """Cellar answers 404 for XHTML, then 300 with a list, for a recent proposal."""
+        listing = (
+            '<ul><li title="item"><a href="http://publications.europa.eu/resource/cellar/x.0001.03/DOC_1">a</a>'
+            '<li title="stream_name">1_EN_annexe_proposition_part1_v7.html</li></li>'
+            '<li title="item"><a href="http://publications.europa.eu/resource/cellar/x.0001.03/DOC_2">b</a>'
+            '<li title="stream_name">1_EN_ACT_part1_v9.html</li></li></ul>'
+        )
+        act = "<html><body>" + "<p>Article text.</p>" * 400 + "</body></html>"
+        answers = [MagicMock(status_code=404, text=""), MagicMock(status_code=300, text=listing),
+                   MagicMock(status_code=200, text=act)]
+        with patch.object(client.client, 'get', new_callable=AsyncMock, side_effect=answers) as mock_get:
+            assert await client.get_document_html("52026PC1150", "EN") == act
+        assert mock_get.call_args_list[1][1]["headers"]["Accept"] == "text/html"
+        assert mock_get.call_args_list[2][0][0] == "https://publications.europa.eu/resource/cellar/x.0001.03/DOC_2"
+
+    @pytest.mark.asyncio
+    async def test_celex_lookup_never_scans_the_store(self, client):
+        """FILTER(STR(?celex) = ...) reads every work: it timed out three times at 60 s."""
+        with patch.object(client.sparql, 'select', new_callable=AsyncMock, return_value=[]) as mock_select:
+            await client.get_document_by_celex("32024R1689", "fr")
+        query = mock_select.call_args[0][0].build()
+        assert '"32024R1689"^^xsd:string' in query and "FILTER" not in query
+        assert "lang:FRA" in query
+        # one block per field, so a missing author cannot empty the title
+        assert query.count("OPTIONAL {") == 5
+
+
+class TestScraperSurvivesWithoutMetadata:
+    """The text and the metadata come from two services; a law opens with either one down."""
+
+    @pytest.mark.asyncio
+    async def test_text_without_metadata(self):
+        from services.scrapers.eurlex_scraper import EURLexScraper
+        scraper = EURLexScraper()
+        html = ("<html><body><p>Proposal for a</p><p>REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL</p>"
+                "<p>on testing</p><p>(Text with EEA relevance)</p><div id='text'><p>Article 1</p></div></body></html>")
+        with patch.object(scraper.api_client, 'get_document_by_celex', new_callable=AsyncMock, side_effect=TimeoutError), \
+             patch.object(scraper.api_client, 'get_document_html', new_callable=AsyncMock, return_value=html), \
+             patch.object(scraper, '_fetch', new_callable=AsyncMock) as walled_page:
+            doc = await scraper.get_document_by_celex("52026PC1150")
+        assert doc.title == ("Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on testing")
+        assert doc.document_id == "52026PC1150"
+        walled_page.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_metadata_is_used_and_the_walled_page_is_not(self):
+        from services.scrapers.eurlex_scraper import EURLexScraper
+        scraper = EURLexScraper()
+        meta = {"celex": "32024R1689", "uri": "http://x/1", "title": "AI Act", "date": "2024-06-13",
+                "type": None, "subject": None, "author": None, "language": "en"}
+        with patch.object(scraper.api_client, 'get_document_by_celex', new_callable=AsyncMock, return_value=meta), \
+             patch.object(scraper.api_client, 'get_document_html', new_callable=AsyncMock, return_value=None), \
+             patch.object(scraper, '_fetch', new_callable=AsyncMock) as walled_page:
+            doc = await scraper.get_document_by_celex("32024R1689")
+        assert doc.title == "AI Act" and doc.date_published.year == 2024
+        walled_page.assert_not_called()
+
+
 class TestEURLexClientIntegration:
     """
     Integration tests that hit the real EUR-Lex SPARQL endpoint.

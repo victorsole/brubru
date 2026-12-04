@@ -14,6 +14,7 @@ Documentation:
 """
 
 import logging
+import re
 import time
 from typing import Optional, Dict, Any, List, Tuple
 from datetime import datetime, timedelta
@@ -57,6 +58,29 @@ class EURLexSubjectMatter(Enum):
     INDUSTRY = "18"
     DIGITAL = "19"
     JUSTICE = "20"
+
+
+_ISO3 = {
+    "bg": "BUL", "cs": "CES", "da": "DAN", "de": "DEU", "el": "ELL", "en": "ENG", "es": "SPA",
+    "et": "EST", "fi": "FIN", "fr": "FRA", "ga": "GLE", "hr": "HRV", "hu": "HUN", "it": "ITA",
+    "lt": "LIT", "lv": "LAV", "mt": "MLT", "nl": "NLD", "pl": "POL", "pt": "POR", "ro": "RON",
+    "sk": "SLK", "sl": "SLV", "sv": "SWE",
+}
+
+_PART_RE = re.compile(
+    r'href="(https?://publications\.europa\.eu/resource/cellar/[^"]+)"(.*?)(?=<li title="item">|$)', re.S)
+
+
+def _main_part_url(listing: str) -> Optional[str]:
+    """The act itself in Cellar's 300 listing: the first file that is not an annex."""
+    parts = []
+    for url, rest in _PART_RE.findall(listing or ""):
+        name = re.search(r'stream_name">([^<]*)', rest)
+        parts.append((url, (name.group(1) if name else "").lower()))
+    for url, name in parts:
+        if "annex" not in name:
+            return url.replace("http://", "https://", 1)
+    return None
 
 
 class EURLexClient(BaseAPIClient):
@@ -269,24 +293,26 @@ class EURLexClient(BaseAPIClient):
         sparql_query = SPARQLQuery(SPARQLQueryType.SELECT)
 
         sparql_query.add_prefix("cdm", "http://publications.europa.eu/ontology/cdm#")
-        sparql_query.add_prefix("dcterms", "http://purl.org/dc/terms/")
+        sparql_query.add_prefix("xsd", "http://www.w3.org/2001/XMLSchema#")
+        sparql_query.add_prefix("lang", "http://publications.europa.eu/resource/authority/language/")
 
-        sparql_query.select(["?doc", "?celexValue", "?title", "?date", "?type", "?subject", "?author"])
+        sparql_query.select(["?doc", "?title", "?date", "?type", "?subject", "?author"])
 
+        # Match the CELEX as a typed literal. `FILTER(STR(?c) = "...")` reads every work
+        # in the store: on 4 December 2026 it timed out three times at 60 seconds and no
+        # law opened in the Amendator, while this form answered in 0.2 seconds.
+        # One OPTIONAL per field: the builder's optional() puts every clause in a single
+        # block, so one missing field (a subject, an author) emptied the title and the date.
+        lang3 = _ISO3.get(language.lower()[:2], "ENG")
         sparql_query.where([
-            "?doc cdm:resource_legal_id_celex ?celexValue .",
-            "?doc cdm:work_date_document ?date .",
-            "?doc a ?type ."
+            f'?doc cdm:resource_legal_id_celex "{celex}"^^xsd:string .',
+            "OPTIONAL { ?doc cdm:work_date_document ?date . }",
+            "OPTIONAL { ?doc a ?type . }",
+            "OPTIONAL { ?expr cdm:expression_belongs_to_work ?doc ; "
+            f"cdm:expression_uses_language lang:{lang3} ; cdm:expression_title ?title . }}",
+            "OPTIONAL { ?doc cdm:work_has_subject-matter ?subject . }",
+            "OPTIONAL { ?doc cdm:work_created_by_agent ?author . }",
         ])
-
-        sparql_query.optional([
-            f"?doc cdm:resource_legal_title ?title . FILTER(LANG(?title) = '{language}')",
-            "?doc cdm:work_has_subject-matter ?subject .",
-            "?doc cdm:work_created_by_agent ?author ."
-        ])
-
-        # Use STR() for exact CELEX matching
-        sparql_query.filter(f'STR(?celexValue) = "{celex}"')
 
         try:
             results = await self.sparql.select(sparql_query, limit=1)
@@ -341,12 +367,20 @@ class EURLexClient(BaseAPIClient):
 
         try:
             response = await self.client.get(cellar_url, headers=headers)
+            if response.status_code == 404:
+                # Proposals from late November 2026 on exist as text/html only.
+                headers["Accept"] = "text/html"
+                response = await self.client.get(cellar_url, headers=headers)
+            if response.status_code == 300:
+                # A proposal and its annexes are separate files: the server lists them.
+                part = _main_part_url(response.text)
+                if part:
+                    logger.info(f"Cellar lists several files for {celex}; reading {part}")
+                    response = await self.client.get(part, headers={**headers, "Accept": "*/*"})
             if response.status_code == 200 and response.text and len(response.text) > 5000:
                 logger.info(f"Cellar fetch OK for {celex} ({len(response.text)} bytes)")
                 return response.text
 
-            # Some documents (e.g. agreements) only have alternative formats;
-            # try the HTML notice URL as a last-resort fallback for metadata-only
             logger.warning(f"Cellar returned {response.status_code} / {len(response.text)} bytes for {celex}")
             return None
 
@@ -399,16 +433,16 @@ class EURLexClient(BaseAPIClient):
         sparql_query = SPARQLQuery(SPARQLQueryType.SELECT)
 
         sparql_query.add_prefix("cdm", "http://publications.europa.eu/ontology/cdm#")
+        sparql_query.add_prefix("xsd", "http://www.w3.org/2001/XMLSchema#")
 
         sparql_query.select(["?relation", "?relatedDoc", "?relatedCelex"])
 
         sparql_query.where([
-            "?doc cdm:resource_legal_id_celex ?celexValue .",
+            f'?doc cdm:resource_legal_id_celex "{celex}"^^xsd:string .',
             "?doc ?relation ?relatedDoc .",
             "?relatedDoc cdm:resource_legal_id_celex ?relatedCelex ."
         ])
 
-        sparql_query.filter(f'STR(?celexValue) = "{celex}"')
         sparql_query.filter(
             '?relation IN (cdm:work_amended_by, cdm:work_amends, '
             'cdm:work_corrected_by, cdm:work_corrects, '

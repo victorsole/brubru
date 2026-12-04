@@ -1961,9 +1961,9 @@ async def enrich_carriage_celex(
                                     # Verify this CELEX exists via SPARQL
                                     sparql_query = f"""
                                     PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
-                                    SELECT ?celex WHERE {{
-                                        ?doc cdm:resource_legal_id_celex ?celex .
-                                        FILTER(STR(?celex) = "{potential_celex}")
+                                    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+                                    SELECT ?doc WHERE {{
+                                        ?doc cdm:resource_legal_id_celex "{potential_celex}"^^xsd:string .
                                     }}
                                     LIMIT 1
                                     """

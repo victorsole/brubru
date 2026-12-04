@@ -12,6 +12,7 @@ Scrapes official EU legal documents, consolidated legislation, and case law
 from eur-lex.europa.eu
 """
 
+import asyncio
 import re
 import logging
 from datetime import datetime, timedelta
@@ -87,26 +88,40 @@ class EURLexScraper(BaseScraper):
         if self.use_api:
             try:
                 logger.info(f"Fetching document {celex_number} via API")
-                api_doc = await self.api_client.get_document_by_celex(celex_number)
+                # The text and the metadata come from two Publications Office services. The
+                # metadata one is unstable some days (502 and timeouts on 4 December 2026): it
+                # gets 15 seconds, and its failure must not stop a law whose text we have.
+                meta, html_content = await asyncio.gather(
+                    asyncio.wait_for(self.api_client.get_document_by_celex(celex_number), 15),
+                    self.api_client.get_document_html(celex_number, "EN"),
+                    return_exceptions=True,
+                )
+                if isinstance(meta, BaseException):
+                    logger.warning(f"No metadata for {celex_number}: {type(meta).__name__}")
+                    meta = None
+                if isinstance(html_content, BaseException):
+                    logger.warning(f"No text for {celex_number}: {type(html_content).__name__}")
+                    html_content = None
+                api_doc = meta or ({} if html_content else None)
 
-                if api_doc:
-                    # Fetch full text content via HTML page
-                    logger.info(f"Fetching full text for {celex_number}")
-                    html_content = await self.api_client.get_document_html(celex_number, "EN")
+                if api_doc is not None:
                     text_content = ""
+                    title = api_doc.get('title')
 
                     if html_content:
                         # Parse HTML to extract text
                         soup = self._parse_html(html_content)
                         text_content = self._extract_document_text(soup) or ""
+                        title = title or self._title_from_text(soup)
                         logger.info(f"Extracted {len(text_content)} chars of text for {celex_number}")
 
                     # Convert API response to LegislativeDocument
                     return LegislativeDocument(
                         source=self.name,
-                        source_url=api_doc.get('uri', ''),
+                        source_url=api_doc.get('uri') or f"{self.DOCUMENT_URL}?uri=CELEX:{celex_number}",
                         celex_number=celex_number,
-                        title=api_doc.get('title', 'Unknown Title'),
+                        document_id=celex_number,
+                        title=title or f"Document {celex_number}",
                         document_type=self._parse_document_type_from_celex(celex_number),
                         date_published=datetime.fromisoformat(api_doc['date']) if api_doc.get('date') else None,
                         subjects=api_doc.get('subject', '').split(',') if api_doc.get('subject') else [],
@@ -170,6 +185,26 @@ class EURLexScraper(BaseScraper):
             pdf_url=pdf_url,
             xml_url=xml_url,
         )
+
+    @staticmethod
+    def _title_from_text(soup) -> Optional[str]:
+        """The act's own title, for a law whose metadata did not arrive. It spans several
+        paragraphs: "Proposal for a", "REGULATION OF THE ...", "on ...", "(Text with EEA relevance)"."""
+        lines = [' '.join(p.get_text(' ', strip=True).split()) for p in soup.find_all(['p', 'h1'], limit=150)]
+        lines = [x for x in lines if x]
+        act = re.compile(r'((COUNCIL|COMMISSION) )?(IMPLEMENTING |DELEGATED )?(REGULATION|DIRECTIVE|DECISION)\b')
+        for i, line in enumerate(lines):
+            if not act.match(line):
+                continue
+            title = [line]
+            for nxt in lines[i + 1:i + 4]:
+                if nxt.startswith('(') or re.match(r'(THE |HAVING|\{|EXPLANATORY)', nxt, re.I):
+                    break
+                title.append(nxt)
+            if i and re.fullmatch(r'Proposal for an?', lines[i - 1], re.I):
+                title.insert(0, lines[i - 1])
+            return ' '.join(title)[:500]
+        return None
 
     def _parse_document_type_from_celex(self, celex: str) -> DocumentType:
         """
