@@ -2176,6 +2176,9 @@ class AIService:
         # After the acronym pass, so an acronym that already became a link is
         # treated as a link segment here and is not touched again.
         message = self._linkify_references(message, context_str or "")
+        # Last, so it sees every EUR-Lex link whoever built it: the model, the acronym
+        # pass or the reference pass.
+        message = self._match_act_links_to_context(message, context_str or "")
         return message
 
     async def chat_stream(
@@ -2995,8 +2998,9 @@ Never end by sending the user away. "Check EUR-Lex yourself" is not an answer; t
 Cite with numbered markers [1], [2] that correspond to distinct sources in the EU CONTEXT. The interface renders these as a clickable source panel, so they must be real and sequential. If there is no EU CONTEXT, use no markers at all rather than inventing them.
 
 Hyperlink every legislative reference you name, using these patterns:
-- CELEX: [Regulation (EU) YYYY/NNN](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:3YYYYRNNNN)
-- COM: [COM(YYYY)NNN](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=COM:YYYY:NNN:FIN)
+- Adopted Regulation: [Regulation (EU) YYYY/NNN](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:3YYYYRNNNN)
+- Adopted Directive: [Directive (EU) YYYY/NNN](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:3YYYYLNNNN)
+- Proposal, not adopted yet (it has NO Regulation or Directive number): [COM(YYYY) NNN](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=COM:YYYY:NNN:FIN)
 - Procedure: [YYYY/NNNN(COD)](https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=YYYY/NNNN(COD))
 These are format patterns, not examples: YYYY, NNN and NNNN stand for the year and number of the act you are actually naming, and every identifier you write must come from the EU CONTEXT for this question. If the context does not carry the identifier, name the act without a link.
 A bare reference with no link is of little use to a professional.
@@ -4416,6 +4420,104 @@ USER QUESTION: {user_message}
             seg = self._BARE_CELEX_RE.sub(_celex, seg)
             parts[i] = seg
         return "".join(parts)
+
+    # A finished link to an ADOPTED act: 3 + year + R/L/D + number.
+    _ADOPTED_ACT_LINK_RE = re.compile(
+        r"\[([^\]\[]*)\]\((https://eur-lex\.europa\.eu/legal-content/[^)\s]*?CELEX(?::|%3A))"
+        r"3(\d{4})([RLD])(\d{4})\)")
+    _ACT_WORD = (r"Regulation|Directive|Decision|Reglamento|Directiva|Decisi[oó]n|Reglament|Decisi[oó]"
+                 r"|R[eè]glement|D[eé]cision|Regolamento|Direttiva|Decisione|Verordening|Richtlijn|Besluit")
+    # The same three words in each language, so a corrected label stays in the language
+    # of the answer. "Directiva" is Spanish and Catalan: "(UE)" follows both, and the
+    # Spanish word is the one returned when Catalan cannot be told apart.
+    _ACT_WORDS_BY_LANGUAGE = (
+        ("Regulation", "Directive", "Decision"), ("Reglamento", "Directiva", "Decisión"),
+        ("Reglament", "Directiva", "Decisió"), ("Règlement", "Directive", "Décision"),
+        ("Regolamento", "Direttiva", "Decisione"), ("Verordening", "Richtlijn", "Besluit"),
+    )
+
+    def _match_act_links_to_context(self, text: str, context_str: str = "") -> str:
+        """Make a link to an adopted act agree with the documents the model was given.
+
+        The prompt shows one CELEX pattern, "[Regulation (EU) YYYY/NNN](...3YYYYRNNNN)", and
+        the model fills it in for acts that are not Regulations. On 4 December 2026, on
+        production: the proposal COM(2026) 1150 on energy security became "Regulation (EU)
+        2026/1150" in 3 Dutch answers of 5, and the link opened an authorisation of a feed
+        additive for piglets; Directive (EU) 2024/2853 became "Regulation (EU) 2024/2853" in
+        2 English answers of 5, and the link opened nothing. Label and address agreed with
+        each other, so `_sanitise_celex_links` had nothing to object to.
+
+        Only the retrieved context can settle it, and only these two cases are touched:
+
+        1. the context has the same year and number as ANOTHER kind of act, and never as
+           this kind: the kind is corrected;
+        2. the context has no act with that number at all, but has the Commission document
+           COM(year) number: the link becomes that document.
+
+        Anything else is left exactly as it is, and so is everything when no context was
+        retrieved.
+        """
+        if not text or not context_str or "CELEX" not in text:
+            return text
+
+        def _kinds_in_context(year: str, num: int) -> set:
+            kinds = set(re.findall(rf"(?<!\w)3{year}([RLD]){num:04d}(?!\d)", context_str))
+            for word in re.findall(
+                    rf"\b({self._ACT_WORD})\s+(?:\((?:EU|EC|CE|UE)(?:,\s?Euratom)?\)\s+)?(?:No\s+)?{year}/0*{num}(?!\d)",
+                    context_str, re.IGNORECASE):
+                letter = self._ACT_LETTER.get(word.lower())
+                if letter:
+                    kinds.add(letter)
+            return kinds
+
+        def _fix(m: re.Match) -> str:
+            label, base, year, letter, num = m.group(1), m.group(2), m.group(3), m.group(4), int(m.group(5))
+            # The words already name another number ("Directive 2014/25/EU" on 32025L2014):
+            # the address is what is wrong there, and not in its kind.
+            stated = re.findall(r"(?<![\d/])(\d{4})/0*(\d{1,4})(?!\d)", label)
+            if stated and (year, str(num)) not in stated:
+                return m.group(0)
+            kinds = _kinds_in_context(year, num)
+            if letter in kinds or len(kinds) > 1:
+                return m.group(0)
+            if kinds:
+                right = kinds.pop()
+                index = "RLD".index(right)
+
+                def _word(w: re.Match) -> str:
+                    for words in self._ACT_WORDS_BY_LANGUAGE:
+                        if w.group(0).lower() == words["RLD".index(letter)].lower():
+                            return words[index] if w.group(0)[0].isupper() else words[index].lower()
+                    return w.group(0)
+
+                fixed = re.sub(rf"\b(?:{self._ACT_WORD})\b", _word, label, count=1, flags=re.IGNORECASE)
+                logger.info("[celex] 3%s%s%04d is a %s in the context -> corrected", year, letter, num, right)
+                return f"[{fixed}]({base}3{year}{right}{num:04d})"
+            # "Council Implementing Regulation (EU) 2026/1051": a proposal is never called
+            # that, so the full name came from a record of a real act.
+            if re.search(r"\b(?:Implementing|Delegated|Commission|Council|Ex[eé]cution|Ejecuci[oó]n"
+                         r"|Execuci[oó]|Esecuzione|Uitvoerings\w*|Delega\w*|Gedelegeerde|D[eé]l[eé]gu\w*)\b",
+                         label, re.IGNORECASE):
+                return m.group(0)
+            # The number is an adopted act somewhere in the context, in a form we do not
+            # read ("2002/90/EC"): not ours to judge.
+            if re.search(rf"(?<![\d/]){year}/0*{num}(?![\d(])", context_str):
+                return m.group(0)
+            if re.search(rf"\bCOM\s?\(\s?{year}\s?\)\s?0*{num}(?!\d)", context_str) \
+                    or re.search(rf"(?<!\w)5{year}PC{num:04d}(?!\d)", context_str):
+                logger.info("[celex] 3%s%s%04d is COM(%s) %d in the context -> corrected",
+                            year, letter, num, year, num)
+                named = re.search(rf"{year}/0*{num}(?!\d)|3{year}{letter}{num:04d}", label)
+                shown = f"COM({year}) {num}" if named else label
+                return (f"[{shown}](https://eur-lex.europa.eu/legal-content/EN/TXT/"
+                        f"?uri=CELEX:5{year}PC{num:04d})")
+            return m.group(0)
+
+        # "Regulation (EU) 52026PC0965": a proposal's CELEX inside an act's name.
+        text = re.sub(
+            rf"\[(?:{self._ACT_WORD})\s+\((?:EU|UE)\)\s+5(\d{{4}})PC(\d{{4}})\]",
+            lambda m: f"[COM({m.group(1)}) {int(m.group(2))}]", text, flags=re.IGNORECASE)
+        return self._ADOPTED_ACT_LINK_RE.sub(_fix, text)
 
     @staticmethod
     def _markdown_link_spans(text: str) -> List[tuple]:

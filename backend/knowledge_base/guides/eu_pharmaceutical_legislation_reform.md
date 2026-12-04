@@ -4,7 +4,7 @@
 - **STATUS: IT IS LAW. Both acts were signed on 25 November 2026 and published in the Official Journal on 3 December 2026.** They **enter into force on 23 December 2026**. Most rules do NOT apply yet: they apply **from 24 December 2028**.
 - **Regulation (EU) 2026/2648** (EU-level authorisations, orphan and children's medicines, shortages, the European Medicines Agency), CELEX 32026R2648, https://eur-lex.europa.eu/eli/reg/2026/2648/oj . Procedure 2023/0131(COD), rapporteur Tiemo Wölken (S&D).
 - **Directive (EU) 2026/2649** (the Union code relating to medicinal products for human use), CELEX 32026L2649, https://eur-lex.europa.eu/eli/dir/2026/2649/oj . Procedure 2023/0132(COD), rapporteur Dolors Montserrat (EPP). Member States must transpose it **by 24 December 2028** (Article 222).
-- **When the Regulation applies (Article 187), four dates:** from **23 December 2026** Articles 41 to 45 (antimicrobial vouchers and joint procurement of antimicrobials), 116 to 119 (regulatory sandbox), 133 to 140 (critical medicines), 147 and 161(5); from **24 June 2027** Articles 120 to 132 (medicine shortages); from **24 December 2028** everything else; from **24 June 2029** Article 69.
+- **When the Regulation applies (Article 187), four dates:** from **23 December 2026** Articles 41 to 45 (antimicrobial vouchers and joint procurement of antimicrobials), 116 to 119 (regulatory sandbox), 133 to 140 (critical medicines), 147 and 161(5); from **24 June 2027** Articles 120 to 132 (medicine shortages); from **24 December 2028** everything else; from **24 June 2029** Article 69 (public register of designated orphan medicines).
 - **What they replace:** the Directive repeals Directives 2001/83/EC and 2009/35/EC with effect from 24 December 2028. The Regulation repeals Regulations (EC) 726/2004, 141/2000 (orphan medicines) and 1901/2006 (children's medicines).
 - **How long a new medicine is protected (Directive, Articles 83 and 84):** **8 years of data protection + 1 year of market protection = 9 years** as the base. Plus 12 months for an unmet medical need or for trials that meet set conditions; plus one more year for a new indication with significant clinical benefit. **Market protection can therefore reach 3 years: 11 years in total.** (9 years of data protection only for a product using an antimicrobial voucher.)
 - **Who keeps the old protection periods:** products whose application is submitted before 24 December 2028 (Regulation, Article 186(5); Directive, Article 221(5)).
@@ -65,7 +65,7 @@
 | 24 June 2027 | Shortages chapter applies |
 | 24 December 2027 | Member States may apply the access duty (Article 59) |
 | 24 December 2028 | Regulation applies; Directive transposed; old acts repealed |
-| 24 June 2029 | Article 69 of the Regulation applies |
+| 24 June 2029 | Article 69 of the Regulation applies (public register of designated orphan medicines) |
 
 ## Stakeholder Reactions
 
