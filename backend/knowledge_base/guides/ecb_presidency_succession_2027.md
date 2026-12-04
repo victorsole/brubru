@@ -1,18 +1,18 @@
-# ECB Presidency: Christine Lagarde's Succession (2026-2027)
+# ECB Presidency: who succeeds Christine Lagarde (2026-2027)
 
 ## QUICK FACTS
-- **Christine Lagarde is still President of the European Central Bank as of 11 November 2026. She will resign by 7 February 2027.** On 29 October 2026 she informed the President of the European Council that she would resign from her position by that date (statement by the Eurogroup President, 6 November 2026).
-- **Two candidates were nominated by the deadline of Friday 6 November 2026: Pablo Hernández de Cos (Spain) and Klaas Knot (the Netherlands).** Exactly two, both named in the Eurogroup President's statement. NO successor has been chosen as of 11 November 2026.
-- **Who runs the selection:** the President of the Eurogroup, Kyriakos Pierrakakis, opened the procedure and asked Member States for nominations. The Eurogroup took stock of the two candidacies at its meeting of Monday 9 November 2026.
-- **How the ECB President is appointed (Article 283(2) of the Treaty on the Functioning of the European Union):** the **European Council appoints**, on a **recommendation from the Council**, after **consulting the European Parliament and the ECB's Governing Council**. Parliament is consulted: it gives an opinion and does NOT have a veto. The term is eight years and is NOT renewable.
-- **The majority needed in the Council (the Eurogroup President's statement):** a reinforced qualified majority of the euro area Member States: at least **72% of euro area Member States, that is at least 16 of the 21 euro area countries**, representing at least **65% of the euro area's population**. Only euro area Member States vote.
-- **Three vacancies on the ECB Executive Board are in the nomination process** (the Council's summary of the Eurogroup President's remarks of 9 November 2026). The summary does NOT list the three posts. Known from other sources: the President's post (above) and Isabel Schnabel's seat, which she leaves on 3 January 2027 for the International Monetary Fund. The Executive Board has six members: the President, the Vice-President and four others.
-- **In Parliament the file goes to the Committee on Economic and Monetary Affairs (ECON)**, which hears the Council's candidate before the plenary gives its opinion. No hearing date is published as of 11 November 2026.
-- **What was NOT read:** the full remarks of the Eurogroup President of 9 November (only the Council's summary line), any Council recommendation (none exists yet), the candidates' own statements. The dates of the Council recommendation and of the European Council decision are not public.
-- **Background on the two candidates (general knowledge, not from the statement):** Pablo Hernández de Cos was Governor of the Banco de España from 2018 to 2024 and became General Manager of the Bank for International Settlements in 2025; Klaas Knot was President of De Nederlandsche Bank from 2011 to 2025 and chaired the Financial Stability Board.
-- Search words (other languages): presidencia del BCE, sucesor de Lagarde, sucesión de Lagarde, présidence de la BCE, successeur de Lagarde, presidenza della BCE, successore di Lagarde, voorzitterschap van de ECB, opvolger van Lagarde, presidència del BCE, successor de Lagarde, candidatos a presidir el BCE, dimisión de Lagarde, démission de Lagarde.
-
-## Source
-Statement by the Eurogroup President on the nominations for the post of ECB President, 6 November 2026 (Council press release, text read from Brubru's store); Council summary of the Eurogroup President's remarks, 9 November 2026; Article 283(2) TFEU.
+- **NOT YET APPOINTED as of 4 December 2026. Christine Lagarde is still President of the European Central Bank until 7 February 2027.**
+- **THE CANDIDATE IS PABLO HERNÁNDEZ DE COS (Spain).** Euro area leaders put Hernández de Cos forward as the next President at their meeting of 26 and 27 November 2026, and the Council has recommended the appointment. The other contender was Klaas Knot (Netherlands), who was NOT chosen.
+- **Two more people are put forward for the ECB Executive Board: Laurence Boone and Markus K. Brunnermeier.** Boone is expected to be in charge of market operations and Brunnermeier to be chief economist. That makes **three open seats, exactly**, counting the President's; the Board has six members.
+- **Three files in Parliament, exactly:** 2026/0808(NLE), 2026/0809(NLE) and 2026/0810(NLE).
+- **What happens next:** (1) Parliament's Economic and Monetary Affairs Committee (ECON) votes on **7 December 2026**; (2) Parliament's plenary gives its opinion; (3) the **European Council appoints at its December meeting**.
+- **Parliament is consulted and has NO veto.** The ECB's Governing Council is consulted too (Article 283(2) of the Treaty on the Functioning of the European Union).
+- **Who decides:** the **European Council appoints**, on a recommendation from the Council. In the Council only the 21 euro area countries vote: at least 72% of them, that is 16, with at least 65% of the euro area's population.
+- **The term is eight years and cannot be renewed.**
+- **Why now:** on 29 October 2026 Lagarde informed the President of the European Council that they would step down by 7 February 2027, before the end of the term. Nominations closed on 6 November 2026.
+- **Background on the candidate (general knowledge):** Governor of the Banco de España from 2018 to 2024; General Manager of the Bank for International Settlements since 2025.
+- **Sources:** Parliament Research Service note PE 797.084 on the leaders' meeting of 26 and 27 November; Statement of the Euro Summit of 26 November 2026, https://www.consilium.europa.eu/en/press/press-releases/2026/11/26/statement-of-the-euro-summit-26-november-2026/
+- **What was NOT read:** the hearings in Parliament, the opinion of the ECB's Governing Council, the exact portfolios (the ECB distributes them itself).
+- **Search words (other languages):** presidencia del BCE, presidente del BCE, sucesor de Lagarde, présidence de la BCE, successeur de Lagarde, presidenza della BCE, successore di Lagarde, voorzitterschap van de ECB, opvolger van Lagarde, presidència del BCE, successor de Lagarde, comité ejecutivo del BCE, directoire de la BCE.
 
 **Related guides:** `ecb_monetary_policy`, `eurogroup_eurozone_finance_ministers`.

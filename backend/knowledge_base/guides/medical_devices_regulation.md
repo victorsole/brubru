@@ -1,6 +1,8 @@
 # Medical Devices Regulation (MDR)
 
 ## QUICK FACTS
+- **STATUS OF THE REFORM AS OF 4 DECEMBER 2026: NOT ADOPTED, NOT LAW.** Proposal **2025/0404(COD)** to simplify the rules on medical devices and in vitro diagnostics. Parliament's Public Health Committee (SANT, rapporteur **Oliver Schenk, EPP, Germany**) voted on its report on **3 December 2026**. The plenary vote and the Council's position are expected in December, then the two institutions negotiate. **Until then Regulation (EU) 2017/745 applies unchanged.**
+- **Manufacturers must not stop certification work because of the proposal.** The transition dates in force are those of Regulation (EU) 2023/607 and (EU) 2024/1860.
 - **HTA link (6 Oct 2026):** the Commission selected the first two medical devices (SAPIEN M3, Highlife; both mitral valve replacement) for **joint clinical assessment** under Regulation (EU) 2021/2282; selection is expected quarterly. CE marking is separate from the JCA. Details: `hta_joint_clinical_assessment_medical_devices_2026`.
 - Full name: Regulation (EU) 2017/745 on medical devices
 - CELEX: 32017R0745

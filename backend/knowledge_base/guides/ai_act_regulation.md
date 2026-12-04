@@ -1,6 +1,7 @@
 # EU Artificial Intelligence Act (AI Act)
 
 ## QUICK FACTS
+- **Since 2 December 2026: the ban on AI "nudification" and AI child abuse material applies** (Article 5(1), points (ba) and (bb), added by Regulation (EU) 2026/1744), and so does the marking of AI-generated content for systems already on the market before 2 August 2026. Detail: `ai_act_amendments_2026`.
 - **Research (STOA study, 19 October 2026): 'Open science and the effects of Generative Artificial Intelligence in scientific exchange'** (STOA publications page read 27 October; study not read). The Commission's Mastodon account repeated on 26 October that the first requests for information went to providers of the most advanced models: see the Virkkunen bullet below.
 - **Enforcement (14 October 2026, Executive Vice-President Virkkunen):** the AI Office has sent its first Requests for Information to general-purpose AI model providers (security, external evaluation, monitoring of use); no companies named, no fines. Detail: `ai_act_enforcement_ai_office_virkkunen_dublin_2026`.
 - **LATEST (25 September 2026, press interview, a political signal, not law): Axel Voss (EPP, DE) says the Commission's AI Act enforcement lags**, in an interview on POLITICO's Brussels Playbook podcast: enforcement 'is not on the level we would like to have it', after AI hacking incidents; he also called the 2026 State of the Union not ambitious enough on digital. Attribute it to Voss; the AI Office enforces the Act.

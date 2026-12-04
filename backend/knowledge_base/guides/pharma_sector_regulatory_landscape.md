@@ -8,12 +8,12 @@
 - Deep dive: https://brubru.beresol.eu/pharma-laws/ (13 sections covering full landscape)
 - EFPIA (European Federation of Pharmaceutical Industries and Associations): main EU industry body, Brussels
 - Key DGs: DG SANTE (pharma law), DG TRADE (FTAs, tariffs), DG ENV (REACH, PFAS, UWWTD), DG GROW (procurement, competitiveness)
-- 2026 Pharma Package: provisional agreement 11 December 2025, SANT committee approved 18 March 2026, **Council first-reading position adopted 28 September 2026**; Council positions published in the OJ on 16 October 2026 (C/2026/5269, C/2026/5271); NOT yet law until Parliament's second-reading approval (OEIL indicative plenary 23 November 2026, as of 16 October) and OJ publication of the acts
+- 2026 Pharma Package: **now law**. Regulation (EU) 2026/2648 and Directive (EU) 2026/2649, published 3 December 2026, in force 23 December 2026, applying from 24 December 2028 (sandbox, vouchers and critical medicines from 23 December 2026; shortages from 24 June 2027)
 - NEW: Regulatory sandboxes for the first time in EU pharma law (personalised medicines, ATMPs, AI/digital health, phage therapy)
 - NEW: Compounding clarification (Article 3 exemption boundary tightened)
 - NEW: UWWTD recast (Directive 2024/3019): Extended Producer Responsibility for pharma, 80% micropollutant removal cost
 - International cooperation: GMP MRAs with US, Canada, Japan, Australia, NZ, Switzerland; ICH founding member; WHO Listed Authority
-- Critical Medicines Act: proposed, aims to secure EU supply of essential medicines (reduce China/India API dependency)
+- Critical Medicines Act (2025/0102(COD)): Parliament adopted the agreed text on 25 November 2026; the Council still has to adopt it, so NOT yet law on 4 December 2026. See `critical_medicines_act.md`
 - Tariff risk: US tariff policy under Trump II may extend to pharmaceuticals (historically exempt)
 - EPRS Study (10 April 2026): "Patient-centred health research and innovation in the EU - A preliminary exploratory study" -- scoping study for SANT committee, patient participation in clinical trials and HTA decisions, EHDS interaction, rare diseases. Ref: EPRS_UNK_9897131bb03c
 - Eurostat (13 April 2026): EU pharma products trade surplus reached EUR 221 billion in 2024, driven by Ireland, Belgium, Germany manufacturing hubs; confirms strategic importance of pharma sector.
@@ -24,7 +24,7 @@
 
 ## Regulatory Sandbox (2026 Pharma Package)
 
-For the first time in EU pharmaceutical law, the 2026 reform introduces regulatory sandboxes. The Commission, at the suggestion of the EMA, may establish a sandbox where a medicinal product cannot be developed and authorised under standard regulatory requirements.
+For the first time in EU pharmaceutical law, Regulation (EU) 2026/2648 introduces regulatory sandboxes (Articles 116 to 119, applying from 23 December 2026). The Commission, at the suggestion of the EMA, may establish a sandbox where a medicinal product cannot be developed and authorised under standard regulatory requirements.
 
 **Areas envisaged:** personalised medicines, advanced therapy medicinal products (ATMPs), AI/digital health tools, innovative antimicrobials (phage therapy).
 
@@ -34,19 +34,19 @@ For the first time in EU pharmaceutical law, the 2026 reform introduces regulato
 
 ## Compounding: Current Law vs New Directive
 
-Pharmacy compounding is exempt from marketing authorisation under Article 3 of Directive 2001/83/EC. The 2026 reform (new Directive, provisional agreement December 2025) makes important changes:
+Pharmacy compounding is exempt from marketing authorisation under Article 3 of Directive 2001/83/EC. Directive (EU) 2026/2649 (to be transposed by 24 December 2028) changes this:
 
 ### Magistral Formulations (individual prescriptions)
 - **Current law (2001/83/EC, Art 3(1)):** A pharmacy can compound a medicine only AFTER receiving a prescription for a specific patient. No advance preparation permitted
-- **New Directive:** Magistral formula products "may be prepared in duly justified cases in advance by a pharmacy serving a hospital, on the basis of the estimated medical prescriptions within that hospital for the following seven days." This is a significant practical expansion: hospitals can now maintain 7-day rolling stock of compounded medicines instead of waiting for each individual prescription
+- **New Directive (Article 2(2)):** Member States may let pharmacies prepare magistral formulas in advance, when duly justified, on anticipated prescriptions: for up to **the following seven days**, or, when duly justified and the product allows it, up to **three weeks**. Pharmacies keep a record. It is a choice for each Member State, not an automatic right
 
 ### Officinal Formulations (pharmacopoeia-based)
 - **Current law (2001/83/EC, Art 3(2)):** Pharmacies can prepare officinal formulae (listed in a national or EU pharmacopoeia) and dispense them directly to patients
-- **New Directive:** Retains this exemption with clarified conditions
+- **New Directive (Article 2(1)):** a Member State may also allow a pharmacy to supply officinal formulas to a hospital it serves, with the authority's approval
 
 ### Key changes in the reform:
 - **Partial harmonisation:** The new directive tightens and partially harmonises compounding rules across the EU (previously fully national)
-- **Hospital exemption for ATMPs:** New data collection, reporting, and annual review obligations. EMA must assess whether an adapted framework is needed for less complex ATMPs under hospital exemption
+- **Hospital exemption for ATMPs (Article 3):** approval by the national authority, notified to the European Medicines Agency, with equivalent manufacturing, traceability and safety requirements. EMA must assess whether an adapted framework is needed for less complex ATMPs under hospital exemption
 - **Industrial-scale boundary:** Production disguised as "compounding" that exceeds individual patient needs triggers full GMP and marketing authorisation requirements
 - **Falsified Medicines Directive:** Serialisation requirements apply to compounded products entering the supply chain
 - **National variation persists:** Significant differences between Member States remain, especially between common law and civil law jurisdictions
@@ -136,9 +136,9 @@ The EU is the world's largest pharmaceutical trader. Key cooperation mechanisms:
 
 Source: https://health.ec.europa.eu/medicinal-products/other-topics/international-cooperation-pharmaceuticals_en
 
-## Critical Medicines Act (Proposed)
+## Critical Medicines Act (adopted by Parliament, not yet by the Council)
 
-The Commission is preparing a Critical Medicines Act to secure EU supply of essential medicines. Key elements:
+The Critical Medicines Act, proposed in March 2025, aims to secure the EU supply of essential medicines. For the adopted text see `critical_medicines_act.md`. Key elements:
 - Reduce dependency on China and India for active pharmaceutical ingredients (APIs)
 - Strategic stockpiling requirements
 - Diversification of supply chains

@@ -1,13 +1,16 @@
 # Platform Work Directive (Directive (EU) 2024/2831)
 
 ## QUICK FACTS
+- **STATUS AS OF 4 DECEMBER 2026: THE DEADLINE HAS PASSED.** Member States had to have their national laws in place by **2 December 2026** (Article 29). The Directive is in force; a worker relies on the **national law** that transposes it. **How many Member States are late: not published as of 4 December.** A late Member State can face an infringement procedure by the Commission.
+- **THE DIRECTIVE CONTAINS NO LIST OF FIVE CRITERIA AND NO "TWO OUT OF FIVE" TEST.** That was in the negotiations, not in the law. Article 5(1): the contract is presumed to be an employment relationship **where facts indicating direction and control are found**, according to national law, collective agreements or practice and the case-law of the Court of Justice.
+- **Who proves what:** the **platform** must prove that the person is NOT an employee.
+- **Where the presumption applies (Article 5(3)):** administrative and court proceedings on the person's employment status. **NOT in tax, criminal or social security proceedings**, unless national law says so.
 - Full title: Directive (EU) 2024/2831 of the European Parliament and of the Council of 23 October 2024 on improving working conditions in platform work
 - CELEX: 32024L2831. Adopted: 23 October 2024. Published in the Official Journal: 11 November 2024. Entered into force: 1 December 2024
-- Transposition deadline for Member States: **2 December 2026**
 - **France, transposition status (primary: Government reply to National Assembly written question No 14781, Journal officiel 21 July 2026)**: the French Government states it is "pleinement engagé" (fully committed) to transposing Directive (EU) 2024/2831. In February 2026 it appointed a consultation mission of three qualified figures to identify the best transposition scenarios on algorithmic management, transparency and redress, including the presumption of employment "introduite sous forme de facilité procédurale", with the final assessment of subordination left to the judge; the mission's conclusions were expected before the end of the third quarter of 2026. The question itself (Ségolène Amiot, 28 April 2026) noted that no transposition bill had yet been presented to the Council of Ministers. Deadline: 2 December 2026 (Article 29(1) of the Directive). Source: https://questions.assemblee-nationale.fr/q17/17-14781QE.htm
 - Legal basis: Article 153(1)(b) and 153(2) TFEU (working conditions, ordinary legislative procedure)
 - Two pillars: (1) correct determination of employment status via a rebuttable legal presumption of an employment relationship; (2) rules on algorithmic management (transparency, human oversight, data protection limits, worker representative consultation)
-- Legal presumption: triggered when facts indicating "control and direction" are present, per criteria Member States must set (the Commission's negotiated text lists five indicative control criteria; national law may add more). The burden of proof shifts to the platform to rebut the presumption
+- Commission page of 2 December 2026, in plain words: https://commission.europa.eu/news-and-media/news/gig-economy-rights-platform-workers-reinforced-2026-12-02_en
 - Scope: covers people performing platform work through a digital labour platform operating in the EU, regardless of formally stated contractual status (genuinely self-employed platform workers ARE covered by the algorithmic-management provisions, even where the employment-status presumption does not apply to them)
 - Estimated affected population: the Commission's impact assessment put the EU platform economy at roughly 28-30 million people (2024 estimate), with growth projected to around 43 million by 2025; between 1.7 and 4.1 million people are estimated to be misclassified as self-employed
 - Algorithmic management restrictions cover automated monitoring and automated decision-making systems (ADM); platforms are barred from processing certain categories of personal data (emotional or psychological state, private conversations, biometric data other than for authentication, data to infer race/ethnic origin, migration status, political opinions, religious beliefs, health status, or trade union activity)
@@ -29,7 +32,8 @@ Directive (EU) 2024/2831 is the EU's first binding instrument aimed squarely at 
 | Council formal adoption | 14 October 2024 |
 | Signature and publication in the OJ | 23 October 2024 / 11 November 2024 |
 | Entry into force | 1 December 2024 |
-| Transposition deadline | 2 December 2026 |
+| Transposition deadline | 2 December 2026 (passed) |
+| Commission review | by 2 December 2029 (Article 30) |
 
 The file was politically contentious for over two years, largely over how prescriptive the employment-status presumption should be. France pushed for a weaker, more discretionary presumption; Belgium (holding the Council presidency at the time of the final deal) and Spain pushed for a stronger, more automatic one. The final compromise leaves the operative criteria for triggering the presumption to Member States, while requiring that the presumption exist, be rebuttable only by the platform, and never be used to worsen a worker's situation or to disapply the directive to genuinely self-employed people.
 
@@ -38,15 +42,10 @@ The file was politically contentious for over two years, largely over how prescr
 ### Mechanism
 
 - A **rebuttable legal presumption** of an employment relationship applies where facts indicate that a digital labour platform is exercising "control and direction" over how work is performed.
-- Member States must lay down a national framework for how the presumption is triggered, using criteria reflecting control and direction. The negotiated text points Member States towards indicative control criteria such as:
-  - the platform sets or caps the level of remuneration;
-  - the platform electronically supervises or monitors the performance of work (including by algorithmic means);
-  - the platform effectively restricts how the person organises their work (hours, availability, presence, appearance);
-  - the platform effectively restricts the ability to work for other parties or to build a client base of one's own;
-  - the platform effectively restricts the ability to use subcontractors or substitutes to perform the work.
-- Presumption applies as soon as facts indicating control and direction are established under the applicable national trigger mechanism; Member States decide the exact threshold (a common approach used in national implementations discussed at Council was requiring at least two of the above criteria to be met, though the directive text itself leaves this operationalisation to national law).
+- Member States must set up an effective, rebuttable presumption that makes the procedure easier for the worker (Article 5(2)). **The final text lists no criteria.** The Commission's 2021 proposal had listed five, and the Council had discussed thresholds; neither was adopted. National law may still use such a list.
+- The presumption applies as soon as facts indicating direction and control are found.
 - **Burden of proof**: once the presumption is triggered, it is for the platform, not the worker, to prove that the contractual relationship is not an employment relationship. This reverses the default burden that usually sits with the worker in misclassification disputes.
-- The presumption also applies in **administrative and judicial proceedings** concerning platform workers' employment status, including in the context of labour inspections and tax/social security enforcement.
+- The presumption applies in **administrative and judicial proceedings** on the person's employment status. It does **not** apply to tax, criminal or social security proceedings, unless the Member State chooses so (Article 5(3)).
 - Member States must ensure the presumption does not lead to reclassification obligations being placed on the platform worker themselves, and must provide accessible, effective procedures (including free legal aid where relevant) for platform workers, their representatives and labour/social security authorities to invoke the presumption.
 - Reclassification does not automatically retroactively convert every past period of platform work into employment; national law governs the effects on prior periods, but Member States must ensure workers are not worse off.
 
@@ -104,7 +103,7 @@ This is a lex specialis layered on top of the GDPR: platforms remain fully subje
 
 ## Transposition and Implementation Watch
 
-- Deadline: **2 December 2026**. Member States must communicate the text of the transposing measures to the Commission.
+- Deadline: **2 December 2026 (passed)**. Member States must communicate the text of the transposing measures to the Commission.
 - Key national discretion points to watch during transposition: the precise operational criteria/threshold for triggering the employment-status presumption; which authority is designated competent for reclassification disputes; sanctions regime for non-compliant platforms; whether SMEs get any adapted timelines for algorithmic-management information/consultation duties.
 - Through 2025, Member State experts and social partners held technical exchanges (coordinated with DG EMPL) on transposition options; national labour ministries in several Member States (including Belgium, Spain, France, Germany, Italy) had draft or consultation-stage implementing measures under discussion.
 - The European Parliament's EMPL committee began monitoring implementation from May 2025 onward, tracking Member State transposition progress against the December 2026 deadline.

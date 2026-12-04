@@ -1,7 +1,8 @@
 # European Affordable Housing Plan (EAHP)
 
 ## QUICK FACTS
-- **LATEST (23 Sep 2026): first national housing hub launched, in France** (Ministry of Housing, Caisse des Dépôts, CEB, USH, EIB) under the Pan-European Investment Platform for Affordable and Sustainable Housing (Commission Daily News, 23 September 2026).
+- **LATEST (1 December 2026): the Commission LAUNCHED the Pan-European Investment Platform for Affordable and Sustainable Housing** (IP/26/2605) with the European Investment Bank Group, the European Bank for Reconstruction and Development, the Council of Europe Development Bank and national promotional banks. The partners and EU programmes together account for about EUR 100 billion of housing finance a year; the investment gap is about EUR 150 billion a year. **It is for public authorities, banks and project developers; a household cannot apply to it for a home or a grant.**
+- **EARLIER (23 Sep 2026): first national housing hub launched, in France** (Ministry of Housing, Caisse des Dépôts, CEB, USH, EIB) under the Pan-European Investment Platform for Affordable and Sustainable Housing (Commission Daily News, 23 September 2026).
 - **Affordable Housing Act package (9 Sep 2026)**: see `affordable_housing_act` and `affordable_housing_recommendation`. Deep dive: https://brubru.beresol.eu/affordable-housing-act/
 
 - Initiative: European Affordable Housing Plan -- the EU's first-ever dedicated plan to support all governance levels in delivering affordable housing

@@ -2,6 +2,15 @@
 
 ## QUICK FACTS
 
+- **STATUS AS OF 4 DECEMBER 2026: the new rules start on 9 December 2026.** Member States must have transposed the Directive by that day (Article 22). It covers products placed on the market or put into service **AFTER 9 December 2026** (Article 2(1)). Older products stay under the 1985 Directive, 85/374/EEC, which is repealed from that day for new products only (Article 21).
+- **In one line:** whoever is hurt by a defective product can claim compensation without proving fault. **Software and AI count as products.**
+- **What can be compensated (Article 6):** death and personal injury, including medically recognised psychological harm; damage to property (not the defective product itself, not property used only for work); **destroyed or corrupted data not used for work**.
+- **Who pays (Article 8):** the manufacturer; if it is outside the EU, the importer, the authorised representative, or failing both the fulfilment service provider. In some cases the distributor or online platform.
+- **Proof (Articles 9 and 10):** the injured person proves the defect, the damage and the link, but the court can order the company to disclose evidence, and the defect is **presumed** if the company refuses, if the product breaks mandatory safety rules, or if it obviously malfunctioned.
+- **Time limits (Articles 16 and 17):** 3 years from knowing the damage, the defect and who is liable; 10 years from the product's placing on the market; **25 years** for injuries that appear late.
+- **Outside the Directive:** free and open-source software supplied outside a commercial activity; nuclear accidents under international conventions.
+- **What was NOT read:** the national laws; which Member States are late is not published as of 4 December.
+- **Search words (other languages):** responsabilidad por productos defectuosos, responsabilité du fait des produits défectueux, responsabilità per danno da prodotti difettosi, productaansprakelijkheid, responsabilitat per productes defectuosos.
 - Full name: Directive (EU) 2024/2853 of the European Parliament and of the Council of 23 October 2024 on liability for defective products and repealing Council Directive 85/374/EEC
 - CELEX: 32024L2853
 - OJ reference: OJ L, 2024/2853, 18.11.2024
@@ -12,8 +21,6 @@
 - Lead DG: DG JUST (Justice and Consumers)
 - Responsible Commissioner (proposal): Didier Reynders (Justice 2019-2024); current Commissioner: Michael McGrath (Justice and Consumers, Ireland)
 - EP lead committees: IMCO + JURI
-- Transposition deadline: 9 December 2026
-- Application date: applies to products placed on the market or put into service from 9 December 2026 onwards (existing claims continue under the 1985 Directive)
 - **CORRIGENDUM (7 May 2026)**: OJ:L_202690364 -- corrigendum to Directive (EU) 2024/2853 published in the Official Journal -- technical corrections to the consolidated text. Cross-reference any compliance work to the consolidated post-corrigendum text.
 
 ## What changed vs the 1985 Directive
@@ -21,7 +28,7 @@
 The 2024/2853 recast modernises EU product-liability rules to fit the digital age. Headline changes:
 
 1. **Software is a product** -- the new directive explicitly covers software (including AI systems, embedded software, firmware) as a "product" subject to no-fault liability. The 1985 Directive's product definition (movables) is now widened.
-2. **AI and machine-learning** -- if an AI system causes damage that is the result of a defect (e.g. a self-driving system, an AI medical-diagnosis tool, a financial-advice agent), the producer is liable on a no-fault basis. This complements the (separate) AI Liability Directive proposal track and the AI Act.
+2. **AI and machine-learning** -- if an AI system causes damage that is the result of a defect (e.g. a self-driving system, an AI medical-diagnosis tool, a financial-advice agent), the producer is liable on a no-fault basis. This complements the AI Act.
 3. **Digital services** -- related digital services that are integrated with a product (e.g. cloud connectivity for an IoT device, OTA software updates) are part of the product for liability purposes.
 4. **Cybersecurity defects** -- a product is defective if it fails to meet safety expectations under cybersecurity-related EU law (e.g. RED Cyber, Cyber Resilience Act once applicable).
 5. **Substantially modified products** -- if a third party substantially modifies a product (including via firmware update), they can be held liable as a producer.

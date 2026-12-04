@@ -6,7 +6,7 @@
 - Responsible Commissioner: Roxana Minzatu (People, Skills and Preparedness, Romania)
 - EP lead committee: EMPL (Employment and Social Affairs)
 - Council configuration: EPSCO (Employment, Social Policy, Health and Consumer Affairs)
-- Platform Work Directive: (EU) 2024/2831 -- employment status, algorithmic management, transposition by 2 December 2026
+- Platform Work Directive: (EU) 2024/2831 -- employment status, algorithmic management, transposition deadline 2 December 2026 (passed)
 - ESF+ Regulation: (EU) 2021/1057 -- EUR 88 billion shared management + EUR 762 million EaSI strand (2021-2027)
 - Just Transition Fund: (EU) 2021/1056 -- EUR 17.5 billion for climate transition territories (2021-2027)
 - AI Act: (EU) 2024/1689 -- high-risk AI systems in employment (recruitment, evaluation, task allocation)
@@ -52,7 +52,7 @@ The presumption is triggered when **at least 2 of 5 indicators** are present. Me
 
 ### Transposition
 
-- Deadline: **2 December 2026** (Member States)
+- Deadline: **2 December 2026, passed** (Member States); the worker relies on the national law that transposes the Directive. The Directive itself lists no criteria for the presumption (Article 5)
 - Key implementation choices left to Member States: precise indicators, burden of proof details, enforcement mechanisms
 
 ## Right to Disconnect

@@ -1,6 +1,7 @@
 # EU Carbon Removal and Carbon Farming Regulation (CRCF)
 
 ## QUICK FACTS
+- **NEW: the first EU certification methods for CARBON FARMING.** **Commission Delegated Regulation (EU) 2026/2617** of 9 July 2026, published on **27 November 2026**, in force from **17 December 2026** (CELEX 32026R2617). It covers activities on agricultural land: soil carbon in farming and agroforestry on mineral soils, rewetting of peatland, and tree planting. **Voluntary:** no farmer is obliged to take part.
 - Topic: EU framework for certifying permanent carbon removals, carbon farming, and carbon storage in products
 - Regulation: Regulation (EU) 2024/3012 of the European Parliament and of the Council -- Carbon Removal and Carbon Farming Regulation (CRCF)
 - CELEX: 32024R3012

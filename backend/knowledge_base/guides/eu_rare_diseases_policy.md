@@ -48,7 +48,7 @@ EU competence in public health is **supporting** (Article 168 TFEU): the EU may 
 | Clinical Trials Regulation (EU) No 536/2014 | 32014R0536 | Single EU framework for clinical trial authorisation (facilitates multinational rare disease trials) |
 | Health Technology Assessment Regulation (EU) 2021/2282 | 32021R2282 | Joint clinical assessments; orphan medicines included from January 2028 |
 | European Health Data Space Regulation (EU) 2025/327 | 32025R0327 | Cross-border health data access; integration of Orphanet and rare disease registries |
-| EU Pharmaceutical Legislation (revised, political agreement December 2025) | Pending | New orphan incentive structures, breakthrough therapy designation, streamlined authorisation |
+| EU Pharmaceutical Legislation (Regulation (EU) 2026/2648, Directive (EU) 2026/2649) | Published 3 December 2026; applies from 24 December 2028 | New orphan incentive structures, breakthrough therapy designation, streamlined authorisation |
 | Decision No 1295/1999/EC | 31999D1295 | Programme of Community Action on Rare Diseases (1999-2003) |
 
 ### Council Recommendation (2009)
@@ -210,14 +210,14 @@ In-depth analysis of the EP public consultation on rare diseases (November 2025)
 ## Orphan Medicinal Products
 
 The **Orphan Regulation (EC) No 141/2000** provides incentives for developing medicines for rare diseases:
-- 10-year market exclusivity (under revision in pharmaceutical package)
+- 10-year market exclusivity, until Regulation (EU) 2026/2648 applies on 24 December 2028. Then: **9 years; 11 for breakthrough orphan medicines; 4 for those authorised on bibliographic data** (Article 73)
 - EMA protocol assistance and fee waivers
 - Committee for Orphan Medicinal Products (COMP) at EMA reviews applications
 - ~3,010 orphan designations and 261+ marketing authorisations by end of 2024
 
-The **revised EU pharmaceutical legislation** (political agreement December 2025) introduces:
+The **revised EU pharmaceutical legislation**, law since its publication on 3 December 2026, introduces:
 - New "8+1(+1)(+1)" regulatory data protection formula
-- Breakthrough therapy designation (relevant for gene/cell therapies)
+- Breakthrough orphan medicines (Article 72 of Regulation (EU) 2026/2648), with the longest exclusivity
 - Revised orphan incentive structures
 - Transferable exclusivity vouchers (TEVs) for antimicrobial resistance
 
@@ -284,6 +284,7 @@ Orphan drug prices are estimated to be ~8x higher than drugs for common diseases
 | September 2025 | EESC opinion on AI, big data, and rare diseases |
 | November 2025 | EPRS At a Glance and public consultation analysis published |
 | December 2025 | Political agreement on revised pharmaceutical legislation |
+| 3 December 2026 | Regulation (EU) 2026/2648 and Directive (EU) 2026/2649 published |
 | December 2025 | High-Level Meeting on Rare Diseases; Declaration adopted |
 | February 2026 | EPRS European Added Value Assessment (PE 774.708) published |
 | 2025-2026 | SANT Committee INL report in preparation (rapporteur: Gonzalez Casares) |
@@ -304,7 +305,7 @@ Orphan drug prices are estimated to be ~8x higher than drugs for common diseases
 | Critical Medicines Act (proposed March 2025) | Pending | Security of supply for orphan medicines; manufacturing capacity |
 | EU Biotech Act (proposed December 2025) | Pending | Regulatory simplification for gene and cell therapies |
 | GDPR Regulation (EU) 2016/679 | 32016R0679 | Data protection framework for patient registries and cross-border data sharing |
-| Revised Pharmaceutical Legislation (2025) | Pending | New orphan incentive structures; regulatory data protection |
+| Regulation (EU) 2026/2648 and Directive (EU) 2026/2649 | In force 23 December 2026, apply from 24 December 2028 | New orphan incentive structures; regulatory data protection |
 
 ## Sources
 

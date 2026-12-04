@@ -179,7 +179,7 @@ Key consultation findings:
 
 - **Critical Medicines Act (CMA)**: complements Biotech Act for EU-based pharma R&D and manufacturing
 - **Pharmaceutical Strategy for Europe**: COM(2020) 761 final
-- **EU pharmaceutical legislation revision**: ongoing
+- **EU pharmaceutical legislation revision**: now law, Regulation (EU) 2026/2648 and Directive (EU) 2026/2649 (published 3 December 2026, applying from 24 December 2028)
 - **New Genomic Techniques (NGT) Regulation**: complementary (plants in food and feed)
 - **REACH Regulation (EC) 1907/2006**: biotech must comply, Act applies without prejudice
 - **Net-Zero Industry Act (EU) 2024/1735**: biotech beyond clean/resource-efficient technologies

@@ -1,97 +1,34 @@
-# EU Periodic Roadworthiness Checks Package (2026 revision)
+# EU roadworthiness package: car inspections, roadside checks and registration documents
 
 ## QUICK FACTS
-- **LATEST (Thursday 21 May 2026 — EP MANDATE ADOPTED FOR TRILOGUE)**: The European Parliament endorsed in plenary the opening of trilogue negotiations with Council on the **revised Periodic Roadworthiness Package**. Source: EP press-room item "Periodic vehicle checks: MEPs ready to start talks with Council" (21 May 2026, status "Endorsed - Plenary session", lead committee TRAN). The package revises three directives that together govern technical inspections, roadside checks, and registration-document harmonisation for motor vehicles across the EU.
-- **EP committee lead**: **TRAN** (Transport and Tourism). Rapporteur and A-report reference to be captured at the next OEIL sweep (the package consists of three parallel files).
-- **Current legal framework** (3 instruments being revised):
-  - **Directive 2014/45/EU** on periodic roadworthiness tests for motor vehicles and their trailers (CELEX **32014L0045**)
-  - **Directive 2014/46/EU** amending Council Directive 1999/37/EC on the registration documents for vehicles (CELEX **32014L0046**)
-  - **Directive 2014/47/EU** on the technical roadside inspection of the roadworthiness of commercial vehicles (CELEX **32014L0047**)
-- **Commission proposal** (revision): COM(2025) 0XXX-series (precise COM numbers to be confirmed from the published trilogue mandate text)
-- **Lead DG**: DG MOVE (Mobility and Transport)
-- **Commissioner**: Apostolos Tzitzikostas (Sustainable Transport and Tourism)
-- **Legal basis**: Article 91 TFEU (transport policy, ordinary legislative procedure)
-- **Council configuration**: TTE (Transport, Telecommunications and Energy)
+- **STATUS AS OF 4 DECEMBER 2026: DEAL REACHED, NOT YET LAW.** Parliament and the Council reached a provisional agreement on the evening of Wednesday **2 December 2026**. Both must still adopt it formally. After it enters into force, Member States have **three years** to transpose it. **Today the 2014 rules still apply.**
+- **HOW OFTEN MUST A CAR BE TESTED? NO CHANGE.** Cars and vans older than four years: **once every two years**, as now. Member States may keep more frequent tests. The deal does NOT introduce a yearly test for old cars.
+- **Two files, exactly (Parliament's Transport Committee, TRAN):** **2025/0097(COD)**, periodic tests and roadside checks, rapporteur **Jens Gieseke (EPP, Germany)**; **2025/0096(COD)**, vehicle registration documents and data, rapporteur **Johan Danielsson (S&D, Sweden)**.
+- **Testing abroad:** a car or van can be tested in another Member State and receive an **EU temporary certificate valid for six months**; the full inspection must then be done in the country of registration within that time.
+- **Odometer fraud:** mileage is recorded at each periodic test of cars and vans in a national database; workshops and other service providers add readings; manufacturers send readings from connected cars. A buyer of a used car must be told of the right to see the mileage history.
+- **New technology:** tests cover driver assistance systems (for example automatic braking) and high-voltage parts of electric cars.
+- **Exhaust:** particle number and nitrogen oxide (NOx) measurements come later, through Commission implementing acts, with five years for test centres to adapt.
+- **Certificates are electronic by default**, using the EU Digital Identity Wallet.
+- **Recalls:** checking open safety recalls at the test is **optional** for Member States.
+- **After a major accident** authorities may require a safety test outside the normal dates.
+- **Roadside checks:** each Member State checks **5% of its buses and trucks**; visual checks of how cargo is secured become mandatory; remote sensing of exhaust and noise is **voluntary**.
+- **Motorcycles:** each Member State chooses between periodic tests and roadside checks.
+- **Why:** 19,350 people died on EU roads in 2025 (24,358 in 2015).
+- **Sources:** Council release of 2 December 2026, https://www.consilium.europa.eu/en/press/press-releases/2026/12/02/roadworthiness-package-council-and-parliament-agree-on-updated-eu-rules-on-inspections-of-vehicles-and-their-registration/ ; Parliament release, https://www.europarl.europa.eu/news/en/press-room/20261130IPR49185/
+- **What was NOT read:** the agreed legal text (not published on 4 December): article numbers, exact fees and penalties are not known. National dates and prices of tests are national law.
+- **Search words (other languages):** ITV, inspección técnica de vehículos, contrôle technique, revisione auto, revisione periodica, APK, autokeuring, inspecció tècnica de vehicles, comptaquilòmetres, cuentakilómetros, compteur kilométrique, contachilometri, kilometerteller.
 
-## What the revision does
+## The law that applies today
+- **Directive 2014/45/EU** on periodic roadworthiness tests (CELEX 32014L0045), https://eur-lex.europa.eu/eli/dir/2014/45/oj
+- **Directive 2014/47/EU** on technical roadside inspections of commercial vehicles (CELEX 32014L0047), https://eur-lex.europa.eu/eli/dir/2014/47/oj
+- **Directive 1999/37/EC** on registration documents, as amended by Directive 2014/46/EU (CELEX 32014L0046), https://eur-lex.europa.eu/eli/dir/2014/46/oj
 
-The 2026 revision modernises the 2014 Roadworthiness Package along five axes:
+## Steps so far
+| Date | Step |
+|---|---|
+| 2025 | Commission proposals (the roadworthiness package) |
+| 21 May 2026 | Parliament's plenary endorses the mandate for talks on periodic tests and roadside checks |
+| 2 December 2026 | Provisional agreement on both files |
+| Next | Formal adoption by Parliament and the Council, publication, then three years to transpose |
 
-### 1. Bring electric and connected vehicles into scope explicitly
-The 2014 framework was designed before mass-market EV adoption. The revision adds:
-- High-voltage battery health checks (state-of-health diagnostics, thermal-management integrity)
-- ADAS calibration verification (LKAS, AEB, ACC, lane departure)
-- Cybersecurity-relevant electronic control unit (ECU) checks aligned with **UNECE WP.29 R155 / R156** (already binding under Regulation (EU) 2018/858)
-- Over-the-air (OTA) software update logging — last-update version and source
-
-### 2. Tighten frequency for older and high-mileage vehicles
-- Cars older than **10 years**: **annual** roadworthiness check (currently the default in many MS is every 2 years for cars older than 4 years)
-- High-mileage vehicles (taxis, rentals, vans used commercially): mandatory annual check regardless of age — closes a gap in current Article 5(2) of Directive 2014/45/EU
-
-### 3. Mileage fraud
-- Standardised mandatory **odometer reading at every inspection**, transmitted to a central national database
-- Cross-Member-State odometer registry interoperability — leverages the eIDAS 2.0 and Single Digital Gateway infrastructure
-- Strict reporting obligation on inspection centres; record-keeping minimum 10 years (currently varies 3-7 years)
-
-### 4. Light vehicles (L-category)
-- Mandatory **periodic checks for L3e motorcycles** (over 125 cc) in all Member States — currently optional in 6 MS
-- Optional opt-in regime for e-bikes and e-scooters above 25 km/h
-
-### 5. Emissions
-- Updated test methods for **NOx + PM** measurement aligned with Euro 7 (Regulation (EU) 2024/1257)
-- Mandatory **OBD-II** (On-Board Diagnostics) emissions data reading at every test — closes the gap exposed by dieselgate
-- Random "remote sensing" roadside checks added to Directive 2014/47/EU scope
-
-## Member State implementation map (2026 baseline before revision)
-
-| Member State | Frequency (cars < 4y) | Frequency (4-10y) | Frequency (10+y) |
-|---|---|---|---|
-| Germany (HU/AU) | 3y | 2y | 2y |
-| France | 4y | 2y | 2y |
-| Italy | 4y | 2y | 2y |
-| Spain (ITV) | 4y | 2y | 2y / annual >10y |
-| Netherlands (APK) | 4y/3y/2y/annual | annual >8y | annual |
-| Poland | 3y | 2y | annual |
-| Sweden | varies | varies | varies |
-
-(Source: cross-reference DG MOVE's 2024 implementation report on Directive 2014/45/EU.)
-
-The revision will not fully harmonise frequencies but will set **minimum** intervals so that high-frequency MS retain their regime while low-frequency MS (FR, IT) align upward for vehicles over 10 years old.
-
-## Stakeholder map
-
-- **CITA** (International Motor Vehicle Inspection Committee) — industry body of inspection-centre operators; advocates wider scope on ADAS calibration
-- **FIA** (Fédération Internationale de l'Automobile) — represents motoring associations; advocates user-friendly e-vehicle test procedures
-- **ACEA** (European Automobile Manufacturers' Association) — manufacturers; concerned about over-the-air update logging burden and ECU access
-- **ETSC** (European Transport Safety Council) — pushes for annual tests on older cars on safety grounds
-- **ERA** (European Union Agency for Railways) — out of scope but cross-references multimodal transport safety
-
-## Compliance roadmap (post-adoption)
-
-- Trilogue: opens after Council adopts its general approach (expected H2 2026 under Polish Presidency, second half 2026)
-- Adopted text → entry into force the 20th day after OJ publication
-- Transposition period: typically 24 months from entry into force (standard for transport directives)
-- Technical annexes (test procedures, ADAS calibration spec, OBD-II data list) likely shipped as **delegated/implementing acts** within 18 months of entry into force
-
-## What changes for inspection centres
-
-- Equipment investment: ADAS-calibration tooling, EV high-voltage diagnostic equipment, OBD-II data link readers (estimated EUR 80,000-150,000 per centre to upgrade)
-- Workforce upskilling: certified EV-safety training, ADAS calibration certification
-- IT integration with national odometer registry + cross-MS interoperability via SDG
-- Likely Member State support via **Cohesion Policy / ERDF** for SME inspection-centre upgrades
-
-## Sources used
-
-- EP press-room: "Periodic vehicle checks: MEPs ready to start talks with Council" (21 May 2026)
-- Directives 2014/45/EU, 2014/46/EU, 2014/47/EU — current legal base
-- Regulation (EU) 2024/1257 Euro 7 — emissions test alignment
-- Regulation (EU) 2018/858 type-approval framework — cybersecurity ECU baseline
-- UNECE WP.29 R155 + R156 — automotive cybersecurity + software updates
-- DG MOVE 2024 implementation report on Directive 2014/45/EU
-
-## Cross-links
-
-- `cars_co2_eu_targets` — emissions framework cross-reference
-- `eu_road_safety_strategy_2030_vision_zero` — road safety policy alignment
-- `eu_type_approval_regulation_858` — type-approval baseline
-- `eu_clean_industrial_deal` — supply chain for inspection equipment
+**Procedure files:** https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0097(COD) and https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0096(COD)

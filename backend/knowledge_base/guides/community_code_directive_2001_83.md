@@ -11,7 +11,7 @@
 - As a codification it set **no new transposition deadline** (Annex II Part B preserves the predecessor directives' deadlines)
 - Heavily amended: **Dir 2004/27/EC** (8+2+1 data/market protection, unlimited MA validity, sunset clause), **Dir 2004/24/EC** (traditional herbal), **Dir 2010/84/EU + Dir 2012/26/EU** (pharmacovigilance), **Dir 2011/62/EU** (falsified medicines)
 - The CPMP it created became the **CHMP** (renamed by Reg 726/2004)
-- Being replaced by the **2023 pharma reform** Directive (COM(2023)192, rapporteur Dolors Montserrat; provisional agreement 11 December 2025)
+- **Repealed with effect from 24 December 2028** by **Directive (EU) 2026/2649** (published 3 December 2026, in force 23 December 2026). **Until then Directive 2001/83/EC still applies.** See `eu_pharmaceutical_legislation_reform.md`
 - Responsible DG: DG SANTE. EP lead committee: SANT.
 
 ## Context
