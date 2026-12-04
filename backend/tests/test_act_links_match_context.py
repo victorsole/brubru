@@ -96,3 +96,38 @@ def test_words_that_name_another_number_are_left_alone(svc):
 def test_an_implementing_or_delegated_act_is_never_a_proposal(svc, label):
     t = f"[{label}]({B}32026R1051)"
     assert svc._match_act_links_to_context(t, "COM(2026) 1051") == t
+
+
+@pytest.mark.parametrize("label,wrong,right", [
+    ("Directive 85/374/EEC", "33924L2853", "31985L0374"),
+    ("Council Directive 85/374/EEC", "32024L2853", "31985L0374"),
+    ("Directiva 85/374/CEE", "31985L0375", "31985L0374"),
+    ("Richtlijn 85/374/EEG", "33924L2853", "31985L0374"),
+    ("Directive 95/46/EC", "32046L0095", "31995L0046"),
+    ("Decisión 98/500/CE", "32098D0500", "31998D0500"),
+])
+def test_an_act_with_a_two_digit_year_gets_its_own_address(svc, label, wrong, right):
+    assert svc._sanitise_celex_links(f"[{label}]({B}{wrong})") == f"[{label}]({B}{right})"
+    ok = f"[{label}]({B}{right})"
+    assert svc._sanitise_celex_links(ok) == ok
+
+
+@pytest.mark.parametrize("text", [
+    f"[Regulation (EEC) No 2658/87]({B}31987R2658)", f"[Directive 2014/24/EU]({B}32014L0024)",
+    f"[Directive 2000/60/EC]({B}32000L0060)", f"[Regulation (EEC) No 4064/89]({B}31989R4064)",
+    f"[Directive 85/374/EEC]({B}31985L0374)", f"[Directive 2014/65/EU (MiFID II)]({B}32014L0065)",
+    f"[Regulation (EU) 2019/98]({B}32019R0098)", f"[Directive 2009/72/EC]({B}32009L0072)",
+    f"[Regulation (EC) No 1999/85]({B}31985R1999)", f"[Regulation (EU) No 10/2010]({B}32010R0010)",
+])
+def test_right_addresses_of_older_acts_are_left_alone(svc, text):
+    assert svc._sanitise_celex_links(text) == text
+
+
+@pytest.mark.parametrize("label,wrong,right", [
+    ("Directive 2014/24/EU", "32024L2014", "32014L0024"),
+    ("Directive 2014/65/EU (MiFID II)", "31965L2014", "32014L0065"),
+    ("Directive 2000/60/EC", "31960L2000", "32000L0060"),
+    ("Regulation (EU) 2019/98", "31998R2019", "32019R0098"),
+])
+def test_a_transposed_address_is_put_right(svc, label, wrong, right):
+    assert svc._sanitise_celex_links(f"[{label}]({B}{wrong})") == f"[{label}]({B}{right})"

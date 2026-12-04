@@ -3844,6 +3844,17 @@ USER QUESTION: {user_message}
             if label.strip().upper() in _LINKIFY_ACRONYM_DENYLIST:
                 logger.info("[celex] dropping denylisted-acronym link %r -> %s", label[:20], celex)
                 return label
+            # (2a) the form of directives and decisions before 1999, two-digit year first:
+            # "Directive 85/374/EEC" is 31985L0374. Production-code test of 4 Dec 2026: the
+            # model put 33924L2853 behind it, and rule 2 below cannot read "85/374".
+            old = re.search(rf"\b({self._ACT_WORD})\b[^,;\]]{{0,40}}?(?<![\d/])(\d{{2}})/(\d{{1,4}})/"
+                            r"(?:EEC|EC|CEE|CE|EEG|EG|Euratom|ECSC|CECA|EGKS)\b", label, re.IGNORECASE)
+            if old and core and self._ACT_LETTER.get(old.group(1).lower()) in ("L", "D") and int(old.group(2)) > 50:
+                want = f"319{old.group(2)}{self._ACT_LETTER[old.group(1).lower()]}{int(old.group(3)):04d}"
+                if celex[:10] == want:
+                    return m.group(0)
+                logger.info("[celex] link text %r disagreed with %s -> %s", label[:40], celex, want)
+                return f"[{label}](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{want})"
             # (2) text names an act -> derive the CELEX from the text
             a = self._ACT_IN_TEXT_RE.search(label)
             if a and core:
@@ -3854,7 +3865,16 @@ USER QUESTION: {user_message}
                 # other silently produces a real-looking CELEX for a different
                 # act, so decide from the values, and when BOTH halves could be a
                 # year, refuse rather than guess.
-                if len(g2) == 2:                                  # 4064/89
+                # A year in front and a two-digit number behind is an act of that year when
+                # the form says so: "2014/24/EU" and "(EU) 2019/98". Read as "4064/89" it
+                # became 32024L2014, and a right link was replaced by a dead one (found 4 Dec
+                # 2026; the three dead links of 10 Sep 2026 were put down to the model).
+                year_first = len(g1) == 4 and 1951 <= int(g1) <= year_max and (
+                    re.match(r"/(?:EU|EC|EEC|UE|CE|CEE|EG|EEG|Euratom)\b", label[a.end():])
+                    or re.search(r"\((?:EU|UE)[^)]*\)\s*$", label[:a.start(2)]))
+                if len(g2) == 2 and year_first:
+                    yr, num = g1, g2
+                elif len(g2) == 2:                                # 4064/89
                     yr, num = (("19" + g2) if int(g2) > 50 else ("20" + g2)), g1
                 else:
                     g1_year = 1951 <= int(g1) <= year_max and len(g1) == 4
