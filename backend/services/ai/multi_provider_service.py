@@ -773,6 +773,9 @@ class GeminiProvider(AIProvider):
 
         import httpx
         self._last_stream_tokens = 0
+        # Gemini names the end of an answer in finishReason. A stream that closes
+        # without one, or with anything but a normal end, is a fragment.
+        finish_reason: Optional[str] = None
         async with httpx.AsyncClient(timeout=self.TIMEOUT_S) as http_client:
             async with http_client.stream(
                 "POST", url, json=payload, headers={"x-goog-api-key": self.api_key}
@@ -790,14 +793,23 @@ class GeminiProvider(AIProvider):
                         chunk = json.loads(raw)
                     except json.JSONDecodeError:
                         continue
+                    if chunk.get("error"):
+                        err = chunk["error"] if isinstance(chunk["error"], dict) else {}
+                        raise IncompleteStreamError(
+                            f"error frame {err.get('code')} {err.get('status', '')}".strip()
+                        )
                     usage = chunk.get("usageMetadata") or {}
                     if usage.get("totalTokenCount"):
                         self._last_stream_tokens = usage["totalTokenCount"]
                     for cand in chunk.get("candidates") or []:
+                        finish_reason = cand.get("finishReason") or finish_reason
                         for part in (cand.get("content", {}) or {}).get("parts", []) or []:
                             text = part.get("text")
                             if text:
                                 yield text
+        # MAX_TOKENS is our own output cap: another provider would hit it too.
+        if finish_reason not in ("STOP", "MAX_TOKENS"):
+            raise IncompleteStreamError(f"finishReason {finish_reason}")
 
     async def generate(
         self,
@@ -932,6 +944,26 @@ def _failure_status(exc: BaseException) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
+class IncompleteStreamError(RuntimeError):
+    """A provider stopped streaming before the end of its answer.
+
+    Measured 4 Dec 2026: 5 of 33 Gemini answers reached the user as "De Europese
+    ontbossingsverordening ([" or "Welcome to Brubru! As your guide to EU
+    legislative affairs, I". The HTTP stream closed normally, nothing was logged
+    and the fragment was saved as the answer, because nobody looked at whether
+    the model had said it was finished.
+    """
+
+
+class StreamRestart(str):
+    """Marker yielded by MultiProviderService.generate_stream(): forget what came before.
+
+    A provider failed in the middle of its answer and the next one starts the
+    answer again from its first word. It is an EMPTY string, so a consumer that
+    does not know it appends nothing.
+    """
+
+
 def _failure_reason(exc: BaseException) -> str:
     """Short, loggable reason a provider failed: '429', 'timeout', 'empty output'.
 
@@ -946,6 +978,8 @@ def _failure_reason(exc: BaseException) -> str:
     status = _failure_status(exc)
     if status is not None:
         return f"HTTP {status}"
+    if isinstance(exc, IncompleteStreamError):
+        return f"cut short ({str(exc)[:80]})"
     text = str(exc).strip().lower()
     if "empty" in text:
         return "empty output"
@@ -963,7 +997,8 @@ def _is_transient_failure(exc: BaseException) -> bool:
     Anything unclassified is NOT retried: an unknown error should reach the log
     once, not be repeated.
     """
-    if isinstance(exc, (asyncio.TimeoutError, openai.APITimeoutError, openai.APIConnectionError)):
+    if isinstance(exc, (asyncio.TimeoutError, openai.APITimeoutError, openai.APIConnectionError,
+                        IncompleteStreamError)):
         return True
     text = str(exc).lower()
     if any(marker in text for marker in _EXHAUSTED_MARKERS):
@@ -1300,8 +1335,9 @@ class MultiProviderService:
         natively; the others (Gemini, Mistral, Anthropic, OpenAI) fall back to a
         single full-text chunk via generate(). Fallback semantics mirror
         generate(): a connect/429 error BEFORE any output falls through to the
-        next provider; a mid-stream error AFTER output has started cannot rewind,
-        so it re-raises rather than garble the answer with a second provider.
+        next provider. An error AFTER output has started, or an answer cut short,
+        yields a StreamRestart marker and the next provider answers from the
+        start (4 Dec 2026): the caller must drop the pieces it already has.
 
         telemetry: a CALLER-OWNED dict. On success it receives `provider`,
         `model`, `tokens_used` (0 when the provider sends no usage block) and
@@ -1320,8 +1356,8 @@ class MultiProviderService:
         for pass_no in range(1 + max(0, CHAIN_RETRY_PASSES)):
             if pass_no > 0:
                 # Second pass only over lanes whose failure can pass on its own.
-                # Nothing has been emitted yet (a mid-stream error re-raises),
-                # so retrying is invisible to the user apart from the wait.
+                # Either nothing has been emitted, or a StreamRestart has told the
+                # caller to drop what was: the answer starts from its first word.
                 candidates = [p for p in candidates if transient.get(p.name)]
                 if not candidates:
                     break
@@ -1392,14 +1428,18 @@ class MultiProviderService:
                         return
                     raise RuntimeError("empty output")
                 except Exception as e:
-                    if produced:
-                        logger.error(f"[stream] {provider.name} failed mid-stream (cannot fall back): {e}")
-                        raise
                     # The reason, not just the class: "Scaleway: HTTP 429" and
                     # "Cerebras: HTTP 402" are different problems.
                     errors.append(f"{provider.name}: {_failure_reason(e)}{suffix}")
                     transient[provider.name] = _is_transient_failure(e)
-                    logger.warning(f"[stream] {provider.name} unavailable, trying next: {e}")
+                    if produced:
+                        logger.warning(
+                            f"[stream] {provider.name} stopped in the middle of its answer, "
+                            f"starting again with the next provider: {type(e).__name__}: {e}"
+                        )
+                        yield StreamRestart()
+                    else:
+                        logger.warning(f"[stream] {provider.name} unavailable, trying next: {e}")
                     continue
 
         if telemetry is not None:

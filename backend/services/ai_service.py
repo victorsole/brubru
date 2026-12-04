@@ -27,7 +27,7 @@ from datetime import datetime
 from dataclasses import dataclass
 
 from .ai.context_builder import ContextBuilder, get_context_builder, SOURCE_TIERS, detect_drafting_intent
-from .ai.multi_provider_service import MultiProviderService, get_multi_provider_service
+from .ai.multi_provider_service import MultiProviderService, StreamRestart, get_multi_provider_service
 from .ai.conversation_memory import get_conversation_memory_service
 from .ai.action_router import compute_actions
 from core.config import settings
@@ -794,12 +794,37 @@ _CA_DECISIVE = frozenset({
     # "aun", IT "ancora", FR "encore"), "cimera" (summit), "passatgers" and
     # "reduir" (ES "pasajeros"/"reducir", FR "passagers"/"reduire" after folding).
     "encara", "cimera", "passatgers", "reduir",
+    # 4 Dec 2026, detector run over the 18 trigger matrices (see _CA_SPELLING above).
+    # Participles and nouns whose ES, FR and IT forms differ after folding: ES firmado,
+    # aprobado, abierto, recibido, ganado, resuelto, aplazado, pagado, prestamo, precio,
+    # extranjero, trabajo, millones, delito, aduana, pago, ayuda, frente, puedo.
+    # Excluded: "rebut" and "quant" (French), "carboni" (Italian), "pot" (English, French),
+    # "unit" (English), "seran" (Spanish after folding), "ja" (Dutch).
+    "signat", "signada", "aprovat", "aprovada", "aprovats", "aprovades", "obert", "oberta",
+    "guanyat", "resolt", "ajornat", "ajornada", "ajornades", "pagat", "pagament", "pagaments",
+    "prestec", "prestecs", "preu", "preus", "estranger", "treball", "milions", "delicte",
+    "delictes", "duana", "ajuda", "ajudes", "capdavant", "puc", "alemanya", "espanya",
 })
 
 # Catalan plural of the -cio nouns. "-cions" has no counterpart in the other
 # five Brubru languages: Spanish forms "-ciones", Italian "-zioni", French
 # "-tions". Safe as a suffix test where the singular is not.
 _CA_DECISIVE_SUFFIX = ("cions",)
+
+# Catalan SPELLING, read before the accents are folded away (4 Dec 2026). 17 of the 2,028
+# trigger-matrix questions were Catalan and came back as Spanish, French or Dutch, because
+# the words that give Catalan away lose it when folded ("revisió" -> "revisio",
+# "presidència" -> "presidencia" = Spanish). Spanish has no grave accents and writes
+# "-ción", "-sión", "-encia"; French and Italian write none of these endings.
+# "-ació" needs three letters in front: "nació" and "vació" are Spanish verbs.
+_CA_SPELLING = re.compile(
+    r"\b\w+(?:ència|ències|ància|àncies)\b"
+    r"|\b\w{3,}ació\b"
+    r"|\b\w{2,}sió\b"
+    r"|\bs['’](?:ha|han|aplica|apliquen|aprova|aproven)\b"
+    r"|\bregne\s+unit\b",
+    re.IGNORECASE,
+)
 
 # Italian-exclusive tokens, accent-folded, same contract as _CA_DECISIVE: none
 # of these collide with the EN/FR/ES/CA/NL forms after folding.
@@ -864,11 +889,18 @@ _IT_DECISIVE = frozenset({
     # table and the trigger matrices.
     "accordo", "accordi", "firmato", "firmata", "approvato", "approvata",
     "adottato", "adottata", "pubblicato", "pubblicata",
+    # 4 Dec 2026, local probe: "L'UE ha vietato i visti ai cittadini russi?" held no
+    # Italian token at all and was answered in English. ES prohibido / visados /
+    # ciudadanos / rusos / reglamento / dicho / estafa; CA prohibit / visats / ciutadans /
+    # russos / reglament / dit / estafa; FR interdit / visas / citoyens / russes.
+    "vietato", "vietata", "vietati", "vietate", "visti", "cittadini", "cittadino",
+    "cittadina", "russi", "regolamento", "regolamenti", "detto", "truffa", "truffe",
 })
 
 # Italian "-zione"/"-zioni" nouns: Spanish writes "-cion(es)", Catalan "-cio(ns)",
 # French "-tion(s)", Dutch "-tie(s)". No other Brubru language ends a word so.
-_IT_DECISIVE_SUFFIX = ("zione", "zioni")
+# "-sione"/"-sioni" ("commissione", "rifusione", "decisioni") is Italian for the same reason.
+_IT_DECISIVE_SUFFIX = ("zione", "zioni", "sione", "sioni")
 
 # Spanish- and Dutch-exclusive tokens, same contract as _CA_DECISIVE and
 # _IT_DECISIVE (audit D1 + D3, 3 Sep 2026).
@@ -920,6 +952,10 @@ _NL_DECISIVE = frozenset({
     "regels", "wetgeving",
     # 16 Oct 2026: "Gaat de top EU-GCC in Riyad nog door?" scored EN.
     "gaat", "nog",
+    # 4 Dec 2026: "Is de verordening kritieke geneesmiddelen al aangenomen?" scored EN:
+    # Dutch yes/no questions open with "Is", which is English too.
+    "verordening", "verordeningen", "richtlijn", "richtlijnen", "aangenomen",
+    "ondertekend", "geregistreerd", "geneesmiddelen", "overeenkomst",
 })
 
 # French-exclusive tokens, same contract as the four tables above (24 Sep 2026).
@@ -1210,6 +1246,7 @@ def _detect_query_language(text: str) -> str:
     _ca_hits = sum(1 for w in words if _decisive(w, _CA_DECISIVE)) + sum(
         1 for w in words if w.endswith(_CA_DECISIVE_SUFFIX)
     )
+    _ca_hits += len(_CA_SPELLING.findall(text))
     _it_hits = sum(1 for w in words if _decisive(w, _IT_DECISIVE)) + sum(
         1 for w in words if w.endswith(_IT_DECISIVE_SUFFIX)
     )
@@ -1226,6 +1263,10 @@ def _detect_query_language(text: str) -> str:
     # "il y a" ("there is") is French only; "Il y a un dialogue UE-Mexique sur la
     # santé ?" scored IT on "il" alone (15 Oct 2026).
     _fr_hits += len(re.findall(r"\bil\s+y\s+a\b", text, re.IGNORECASE))
+    # "qu'" before a vowel ("Qu'a décidé le Tribunal sur l'initiative End the Cage
+    # Age ?") is French only: Catalan and Italian write "que" and "che" in full. The
+    # English title outweighed the rest and the question scored EN (4 Dec 2026).
+    _fr_hits += len(re.findall(r"\bqu['’](?=[aeiouyhàâéèêîôœ])", text, re.IGNORECASE))
     # "il" is the Italian article AND the French pronoun. It stops counting for
     # Italian when the sentence carries a French-exclusive token ("Il faut...",
     # "Le Conseil a-t-il..."), or when it is the inverted French pronoun after
@@ -2422,6 +2463,7 @@ class AIService:
 
         if self.use_fallback and self.multi_provider:
             try:
+                restarted = False
                 async for piece in self.multi_provider.generate_stream(
                     system_prompt=system_prompt,
                     messages=messages,
@@ -2429,7 +2471,22 @@ class AIService:
                     temperature=self.temperature,
                     telemetry=telemetry,
                 ):
+                    # A provider cut its answer and the next one starts again. The
+                    # fragment stays on screen until the new answer's first words
+                    # arrive, then a "replace" event swaps it: the router and the
+                    # page already handle that event, and it must carry text
+                    # (the router ignores an empty replacement).
+                    if isinstance(piece, StreamRestart):
+                        streamed_parts.clear()
+                        restarted = True
+                        continue
+                    if not piece:
+                        continue
                     streamed_parts.append(piece)
+                    if restarted:
+                        restarted = False
+                        yield json.dumps({"type": "replace", "content": piece})
+                        continue
                     yield piece
             except Exception as e:
                 logger.error(f"[stream] free open-model chain failed: {e}")
@@ -3814,6 +3871,17 @@ USER QUESTION: {user_message}
                                     label[:40], celex, want)
                         return f"[{label}](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{want})"
                     return m.group(0)
+            # (3) the text IS a reference and names another document. A Directive labelled
+            # "CELEX: 52026PC0651" opened the Regulation it came with, 52026PC1166
+            # (4 Dec 2026): two proposals of one package, one link copied twice.
+            named = set(re.findall(r"(?<!\w)[1-9]\d{4}[A-Z]{1,2}\d{4}(?!\w)", label))
+            com = re.findall(r"\bCOM\s?\(\s?(\d{4})\s?\)\s?(\d{1,4})\b", label)
+            if not named and len(set(com)) == 1 and core and core.group(1) == "5" and core.group(3) in ("PC", "DC"):
+                named = {f"5{com[0][0]}{core.group(3)}{int(com[0][1]):04d}"}
+            if core and len(named) == 1 and celex[:len(core.group(0))] not in named:
+                want = named.pop()
+                logger.info("[celex] link text %r disagreed with %s -> %s", label[:40], celex, want)
+                return f"[{label}](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{want})"
             # (1) impossible year -> drop the link, keep the words
             if core and not (1951 <= int(core.group(2)) <= year_max):
                 logger.warning("[celex] dropping impossible CELEX %s behind %r", celex, label[:40])
@@ -4198,6 +4266,9 @@ USER QUESTION: {user_message}
             _paren,
             text,
         )
+        # An invented name can leave its possessive behind: "in the section My My EU
+        # Bubble" (Spanish answer, 4 Dec 2026).
+        text = re.sub(r"\b(?:My|Mis?|Mes|Mijn|I miei|Els meus)\s+(?=My EU Bubble\b)", "", text)
         return text
 
     # COM(2025)102 / COM (2025) 102, and OEIL procedure refs 2025/0102(COD).

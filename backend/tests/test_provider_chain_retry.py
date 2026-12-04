@@ -76,6 +76,15 @@ def _run(svc, telemetry=None):
     return asyncio.run(go())
 
 
+def _pieces(svc, telemetry=None):
+    """The pieces as they come, markers included."""
+    async def go():
+        return [p async for p in svc.generate_stream(
+            "sys", [{"role": "user", "content": "q"}], 100, 0.0, telemetry=telemetry)]
+
+    return asyncio.run(go())
+
+
 @pytest.fixture(autouse=True)
 def _fast_backoff(monkeypatch):
     """No real waiting; record every sleep so tests can assert on it."""
@@ -170,15 +179,38 @@ def test_no_retry_when_the_first_pass_already_took_too_long(monkeypatch, _fast_b
     assert _fast_backoff == []
 
 
-def test_mid_stream_failure_is_never_retried(_fast_backoff):
-    # Text has already reached the user; a second provider would garble it.
-    flaky = ScriptedProvider("Scaleway", [("partial", "Half an ", HttpError(503, "dropped")), "whole answer"])
-    other = ScriptedProvider("Mistral", ["other answer"])
-    with pytest.raises(HttpError):
-        _run(_service(flaky, other))
-    assert flaky.calls == 1
-    assert other.calls == 0
+def test_a_cut_answer_starts_again_with_the_next_provider(_fast_backoff):
+    # Until 4 Dec 2026 this re-raised: the user kept half a sentence. The marker
+    # tells the caller to drop the fragment, so nothing is garbled.
+    flaky = ScriptedProvider("Gemini", [("partial", "Half an ", HttpError(503, "dropped")), "never asked"])
+    other = ScriptedProvider("Scaleway", ["whole answer"])
+    tele = {}
+    pieces = _pieces(_service(flaky, other), tele)
+    assert [type(p).__name__ for p in pieces] == ["str", "StreamRestart", "str"]
+    assert pieces[0] == "Half an " and pieces[2] == "whole answer"
+    assert tele["provider"] == "Scaleway"
+    assert tele["attempts"] == ["Gemini: HTTP 503"]
+    assert (flaky.calls, other.calls) == (1, 1)
     assert _fast_backoff == []
+
+
+def test_a_cut_answer_from_the_only_provider_is_asked_once_more(_fast_backoff):
+    cut = mps.IncompleteStreamError("finishReason None")
+    only = ScriptedProvider("Gemini", [("partial", "De Europese (", cut), "the whole answer"])
+    pieces = _pieces(_service(only))
+    assert pieces[-1] == "the whole answer"
+    assert only.calls == 2 and _fast_backoff == [2.5]
+
+
+def test_cut_and_nobody_left_raises_with_the_reason():
+    cut = mps.IncompleteStreamError("finishReason None")
+    dead = ScriptedProvider("Cerebras", [HttpError(402, "Payment required")])
+    only = ScriptedProvider("Gemini", [("partial", "De Europese (", cut)])
+    tele = {}
+    with pytest.raises(RuntimeError, match="cut short"):
+        _pieces(_service(dead, only), tele)
+    assert tele["attempts"][0] == "Cerebras: HTTP 402"
+    assert tele["attempts"][1].startswith("Gemini: cut short (finishReason None)")
 
 
 def test_first_pass_success_pays_nothing(_fast_backoff):

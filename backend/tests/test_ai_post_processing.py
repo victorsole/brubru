@@ -1077,3 +1077,37 @@ class TestLinkifySuffixActForm:
         text = "See [Directive 2014/24/EU](https://example.org/x) already."
         out = service._linkify_references(text, context_str="")
         assert out == text
+
+
+# ---------------------------------------------------------------------------
+# 4 December 2026: what the local probes of the 4 Dec news round showed
+# ---------------------------------------------------------------------------
+_EL = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:"
+
+
+class TestLinkTextNamesAnotherDocument:
+    @pytest.mark.parametrize("label,target,want", [
+        ("CELEX: 52026PC0651", "52026PC1166", "52026PC0651"),
+        ("COM(2026) 651", "52026PC1166", "52026PC0651"),
+        ("COM(2026) 651 final", "52026PC1166", "52026PC0651"),
+        # already right, or not a claim about one document: unchanged
+        ("CELEX: 52026PC1166", "52026PC1166", "52026PC1166"),
+        ("COM(2026) 1166", "52026PC1166", "52026PC1166"),
+        ("ERA Act", "52026PC1166", "52026PC1166"),
+        ("COM(2026) 1166 and COM(2026) 651", "52026PC1166", "52026PC1166"),
+        ("02016R0679", "02016R0679-20160504", "02016R0679-20160504"),
+        # a law whose label names the proposal it came from keeps the law's link
+        ("COM(2021) 206", "32024R1689", "32024R1689"),
+    ])
+    def test_link(self, service, label, target, want):
+        out = service._sanitise_celex_links(f"See [{label}]({_EL}{target}).")
+        assert out == f"See [{label}]({_EL}{want})."
+
+
+class TestDoublePossessive:
+    def test_no_my_my(self, service):
+        assert service._correct_invented_features("en la sección de My My EU Bubble.") == "en la sección de My EU Bubble."
+
+    def test_real_names_survive(self, service):
+        for t in ("My Tracked Files (My EU Bubble)", "My EU Bubble > Mis expedientes en seguimiento", "Open My EU Bubble."):
+            assert service._correct_invented_features(t) == t

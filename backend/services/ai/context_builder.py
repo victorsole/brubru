@@ -37,6 +37,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from services.matching.eprs_matcher import EPRSMatcher
 from .ai_summary_generator import AISummaryGenerator, get_ai_summary_generator  # Phase 5: AI summaries
 from .freshness_detector import FreshnessDetector, get_freshness_detector  # Phase 5: Freshness detection
+from .cohesion_money import asks_for_regional_eu_money, money_block
 from .cluster_query import COUNTRY_ISO, english_view, sharpen_terms  # six-language questions for the English databases
 from .tender_context_provider import TenderContextProvider, get_tender_context_provider, TenderIntent, TenderContextData  # Phase 8: Tender chat
 from services.api_clients.eurlex_client import EURLexClient
@@ -1839,9 +1840,15 @@ class ContextBuilder:
         # 3p. On-demand: DG REGIO Cohesion datasets block
         cohesion_intent = self._detect_cohesion_intent(cluster_query)
         async def _fetch_cohesion_safe():
-            if not cohesion_intent: return None
             try:
+                # The amounts first (4 Dec 2026): without them the model worked one out.
+                money = None
+                if cohesion_intent or asks_for_regional_eu_money(user_message):
+                    money = money_block(user_message)
+                    if money: logger.info("[cohesion-money] injected (%d chars)", len(money))
+                if not cohesion_intent: return money
                 block = await self._fetch_cohesion_block(cluster_query, cohesion_intent)
+                if money: return money + ("\n\n" + block[:1500] if block else "")
                 if block: logger.info("[cohesion-block] injected (%d chars)", len(block))
                 return block
             except Exception as e:
