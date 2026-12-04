@@ -34,7 +34,7 @@ Under Article 218(6) TFEU the sequence is:
 
 ## What to watch
 
-- **Rapporteur appointment.** A joint AFET/INTA file needs a rapporteur in each committee, or a single rapporteur under Rule 58/59 arrangements. None is appointed. The choice signals how contested the file is.
+- **Rapporteur appointment.** A joint AFET/INTA file needs a rapporteur in each committee, or a single rapporteur under Rule 59 (joint committee procedure). None is appointed. The choice signals how contested the file is.
 - **Whether the 1 September meeting is a first exchange of views or a consideration of a draft recommendation.** The former means months of work ahead; the latter means the timetable is short.
 - **Provisional application.** If the Council has already applied parts provisionally, the practical border arrangements may be operating before Parliament votes, which changes the politics of the consent vote.
 - **The Spain dimension.** The frontier arrangements are the substance, and Spanish domestic politics bear on them, but they sit outside the EU procedure itself.

@@ -4722,7 +4722,7 @@ class ContextBuilder:
                         {'name': s.get('name'), 'group': s.get('political_group')}
                         for s in shadows if isinstance(s, dict) and s.get('name')
                     ]
-            # Rule 58 joint files (23 Sep 2026): OEIL puts the other joint
+            # Rule 59 joint files (23 Sep 2026): OEIL puts the other joint
             # committees under committees_opinion with role="responsible", and
             # lists the shadows under the LAST of them. Reading only
             # committee_responsible told the model the Industrial Accelerator
@@ -12525,12 +12525,12 @@ class ContextBuilder:
                         co = '; '.join(
                             f"{r['name']} ({r.get('group') or ''}, {r.get('committee') or ''})"
                             for r in actions['co_rapporteurs'])
-                        # Two layouts (24 Sep 2026): a Rule 58 joint file has one
+                        # Two layouts (24 Sep 2026): a Rule 59 joint file has one
                         # rapporteur per committee; several rapporteurs appointed
                         # in ONE committee is not a joint file and must not be
                         # called one.
                         comms = {r.get('committee') for r in actions['co_rapporteurs']}
-                        kind = ("Joint committee file (Rule 58)" if len(comms) > 1
+                        kind = ("Joint committee file (Rule 59)" if len(comms) > 1
                                 else f"Co-rapporteurs in one committee ({next(iter(comms)) or ''})")
                         action_lines.append(
                             f"{kind}: {len(actions['co_rapporteurs'])} "

@@ -1078,7 +1078,7 @@ async def get_carriage_key_players(
 
             # Responsible committees, then opinion committees (23 Sep 2026).
             #
-            # On a Rule 58 joint file OEIL's scraper puts the FIRST joint
+            # On a Rule 59 joint file OEIL's scraper puts the FIRST joint
             # committee under committee_responsible and the others under
             # committees_opinion, each tagged role="responsible". Reading only
             # the first block labelled two of the Industrial Accelerator Act's

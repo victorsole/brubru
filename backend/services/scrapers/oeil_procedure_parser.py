@@ -55,11 +55,11 @@ _DATE = re.compile(r"\b(\d{2})/(\d{2})/(\d{4})\b")
 @dataclass
 class ProcedureFacts:
     responsible_committee: Optional[str] = None
-    # True when OEIL heads the block "Joint committee responsible" (Rule 58):
+    # True when OEIL heads the block "Joint committee responsible" (Rule 59):
     # two committees share responsibility and each has its own rapporteur, so
     # `responsible_committee` is the FIRST of two, not the only one.
     joint_committee: bool = False
-    # ALL committees sharing responsibility, in OEIL's order. A Rule 58 file can
+    # ALL committees sharing responsibility, in OEIL's order. A Rule 59 file can
     # have three: the Industrial Accelerator Act is INTA + ITRE + IMCO, each with
     # its own rapporteur. Keeping only the first dropped ITRE and IMCO from the
     # carriage entirely and would have published Cavazzini as "the" rapporteur
@@ -70,7 +70,7 @@ class ProcedureFacts:
     rapporteur_appointed: Optional[date] = None
     # EVERY rapporteur of the responsible committee(s), in OEIL's order (23 Sep
     # 2026). `rapporteur_name` is the first one and stays for its readers; a
-    # Rule 58 file has one per joint committee, and the single column could only
+    # Rule 59 file has one per joint committee, and the single column could only
     # ever show one of them. Items: {name, group, committee, appointed}.
     rapporteurs: List[dict] = field(default_factory=list)
     key_events: List[dict] = field(default_factory=list)
@@ -136,7 +136,7 @@ _MOTION_TYPES = {"RSP", "RPS", "DEA"}
 def _same_committee_corapporteurs(head: str, found: List[dict], first: dict) -> List[dict]:
     """Two or more rapporteurs appointed in ONE committee (24 Sep 2026).
 
-    Not a Rule 58 joint file: OEIL writes them as consecutive names followed by
+    Not a Rule 59 joint file: OEIL writes them as consecutive names followed by
     the same number of dates, "ZOVKO Zeljana (EPP) PICULA Tonino (S&D)
     15/07/2019 15/07/2019". Only that exact shape counts: k back-to-back names
     AND exactly k dates straight after them. MEPs who tabled motions on
@@ -182,7 +182,7 @@ def parse_procedure_text(text: str, procedure_ref: Optional[str] = None) -> Proc
     # "Committee responsible" runs until "Committee for opinion" (or the next
     # heading). The FIRST committee code inside that block is the responsible
     # one; codes under the opinion heading are opinions.
-    # A Rule 58 file headed "JOINT committee responsible" was invisible here.
+    # A Rule 59 file headed "JOINT committee responsible" was invisible here.
     #
     # `_section` matches a literal, and the joint heading spells the word with a
     # lowercase c, so "Committee responsible" never matched. The section came
@@ -230,7 +230,7 @@ def parse_procedure_text(text: str, procedure_ref: Optional[str] = None) -> Proc
             facts.rapporteur_appointed = _parse_date(head[m.end():m.end() + 40])
         # All of them, each tied to the committee code that precedes it.
         #
-        # Only a JOINT (Rule 58) file has more than one: one per joint
+        # Only a JOINT (Rule 59) file has more than one: one per joint
         # committee, each with an appointment date. The first version took every
         # "SURNAME Firstname (GROUP)" in the block and recorded up to 23 names
         # on delegated-act and resolution files (the MEPs who tabled motions,
