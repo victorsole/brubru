@@ -1,7 +1,9 @@
 # Combating Firearms Trafficking and Other Firearms-Related Offences (2026/0059(COD))
 
 ## QUICK FACTS
-- **LATEST (Thursday 21 May 2026 — LIBE DRAFT REPORT TABLED)**: The Committee on Civil Liberties, Justice and Home Affairs (LIBE) **tabled the draft report** on procedure 2026/0059(COD) — "Combating firearms trafficking and other firearms-related offences". Source: EP committees portal — LIBE Draft Report listing (21 May 2026, europarl.europa.eu/committees/en/libe).
+- **LATEST (4 December 2026): the Council agreed its negotiating position today. STILL A PROPOSAL, NOT LAW.** Parliament's Civil Liberties Committee (LIBE, rapporteur Evin Incir, S&D) votes on its report, and on opening talks, on **7 December 2026**. The Council expects talks to start later in December. Source: https://www.consilium.europa.eu/en/press/press-releases/2026/12/04/combating-firearms-trafficking-council-ready-to-start-talks-with-european-parliament/
+- **What the COUNCIL wants, as minimums for the maximum prison term:** at least 3 years for illegal manufacturing and trafficking; at least 1 or 2 years for illegal possession, depending on the firearm; at least 2 years for owning, creating or sharing blueprints, for example for 3D-printed guns; at least 1 year for falsifying markings. Each country names a national firearms focal point. It concerns illicit firearms only: the EU rules on legal possession, manufacture and cross-border movement do not change. NOT read: the Council text itself, only its press release.
+- **EARLIER (Thursday 21 May 2026 — LIBE DRAFT REPORT TABLED)**: The Committee on Civil Liberties, Justice and Home Affairs (LIBE) **tabled the draft report** on procedure 2026/0059(COD) — "Combating firearms trafficking and other firearms-related offences". Source: EP committees portal — LIBE Draft Report listing (21 May 2026, europarl.europa.eu/committees/en/libe).
 - **Procedure**: **2026/0059(COD)** — Ordinary Legislative Procedure, first reading
 - **Commission proposal**: **COM(2026) 102**
 - **Lead committee**: **LIBE** (Civil Liberties, Justice and Home Affairs)

@@ -1,7 +1,7 @@
 # EU Digital Travel app: digital passport data for crossing the Schengen border
 
 ## QUICK FACTS
-- **STATUS AS OF 4 DECEMBER 2026: DEAL REACHED ON 1 DECEMBER 2026, NOT LAW. THE APP DOES NOT EXIST YET.** Parliament and the Council agreed on the Regulation, procedure **2024/0670(COD)**; both must still adopt it. Parliament's Civil Liberties Committee (LIBE, rapporteur Juan Fernando López Aguilar, S&D) votes on 7 December 2026.
+- **STATUS AS OF 4 DECEMBER 2026: DEAL REACHED ON 1 DECEMBER 2026, NOT LAW. THE APP DOES NOT EXIST YET.** Parliament and the Council agreed on the Regulation, procedure **2024/0670(COD)**; both must still adopt it. On 7 December 2026 the rapporteur, Juan Fernando López Aguilar (S&D), reports back to Parliament's Civil Liberties Committee (LIBE) on the talks; **LIBE does NOT vote that day**. Vote date: none published when read.
 - **What it is:** a free EU app in which a traveller creates a digital copy of the passport data (a "digital travel credential") and sends it ahead to border guards.
 - **VOLUNTARY. YOU STILL NEED YOUR PASSPORT.** The app replaces no document. Anyone may keep travelling with the physical passport only.
 - **Who can use it:** EU citizens and non-EU nationals travelling to or from the Schengen area, **from the age of 16**.

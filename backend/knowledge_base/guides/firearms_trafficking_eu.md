@@ -1,9 +1,11 @@
 # Combating Firearms Trafficking and Other Firearms-Related Offences
 
 ## QUICK FACTS
+- **LATEST (4 December 2026): the Council agreed its negotiating position today. STILL A PROPOSAL, NOT LAW.** Parliament's Civil Liberties Committee (LIBE, rapporteur Evin Incir, S&D) votes on its report, and on opening talks, on **7 December 2026**. The Council expects talks to start later in December. Source: https://www.consilium.europa.eu/en/press/press-releases/2026/12/04/combating-firearms-trafficking-council-ready-to-start-talks-with-european-parliament/
+- **What the COUNCIL wants, as minimums for the maximum prison term:** at least 3 years for illegal manufacturing and trafficking; at least 1 or 2 years for illegal possession, depending on the firearm; at least 2 years for owning, creating or sharing blueprints, for example for 3D-printed guns; at least 1 year for falsifying markings. Each country names a national firearms focal point. It concerns illicit firearms only: the EU rules on legal possession, manufacture and cross-border movement do not change. NOT read: the Council text itself, only its press release.
 - Procedure: **2026/0059(COD)** -- ordinary legislative procedure, first reading
 - Commission proposal: **COM(2026) 102 final**, accompanying staff working document **SEC(2026) 102** (26 February 2026)
-- Status (29 April 2026): **TABLED** -- Commission proposal of 26 February 2026; rapporteur appointed in LIBE 20 April 2026; LIBE draft report announced in EP committees portal 29 April 2026
+- Status on 29 April 2026: tabled -- Commission proposal of 26 February 2026; rapporteur appointed in LIBE 20 April 2026; LIBE draft report announced in EP committees portal 29 April 2026
 - Status (Monday 18 May 2026, Strasbourg plenary week): **LIBE draft report visible again on the LIBE committee portal**. File is the firearms trafficking proposal — confirmed by the OEIL procedure number `2026/0059(COD)`. Note: the 30 April 2026 Amendator incident mis-derived a CELEX (`52026PC0059`) for an unrelated Council Implementing Decision on Greek financial assistance from this OEIL reference; the correct COM number for the firearms trafficking proposal is **COM(2026) 102 final** and its CELEX is **52026PC0102**. Always look up the COM number explicitly — never derive CELEX from OEIL digits.
 - Lead committee: **LIBE** (Civil Liberties, Justice and Home Affairs)
 - Rapporteur: **Evin Incir (S&D, Sweden)** -- appointed 20 April 2026
