@@ -9,9 +9,16 @@ is_startup_focused: false
 is_published: true
 laws:
 - celex: 32004R0726
-  title: Regulation (EC) No 726/2004 laying down Union procedures for the authorisation and
-    supervision of medicinal products for human and veterinary use and establishing a European
-    Medicines Agency
+  title: Regulation (EC) No 726/2004 of the European Parliament and of the Council of 31 March
+    2004 laying down Community procedures for the authorisation and supervision of medicinal
+    products for human and veterinary use and establishing a European Medicines Agency (Text
+    with EEA relevance)
+- celex: 32026R2648
+  title: Regulation (EU) 2026/2648 of the European Parliament and of the Council of 25 November
+    2026 laying down Union procedures for the authorisation and supervision of medicinal products
+    for human use and establishing rules governing the European Medicines Agency, amending
+    Regulations (EC) No 1394/2007 and (EU) No 536/2014 and repealing Regulations (EC) No 141/2000,
+    (EC) No 726/2004 and (EC) No 1901/2006 (Text with EEA relevance)
 requirements:
 - article: Article 2 (applicant establishment)
   law_celex: 32004R0726
@@ -177,3 +184,36 @@ requirements:
   requirement_text: The Commission may impose financial penalties on a marketing authorisation
     holder who violates the terms of the authorisation. Penalties are proportionate and take
     into account the nature and gravity of the infringement.
+- article: Reg 2026/2648 Art 120 and 121 (shortages)
+  law_celex: 32026R2648
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Holders of centralised marketing authorisations
+  deadline: '2027-06-24'
+  interpretive: null
+  requirement_text: 'From 24 June 2027: for a centrally authorised medicine, send the shortage
+    notices of Article 120 to the European Medicines Agency as well as to the Member State
+    concerned (12 months before a permanent end of supply or a withdrawal, six months before
+    a suspension or a disruption expected to last more than two weeks), and keep the shortage
+    prevention plan of Article 121 ready to hand over within two days.'
+- article: Reg 2026/2648 Art 185 and 187 (replacement)
+  law_celex: 32026R2648
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Holders of, and applicants for, centralised authorisations
+  deadline: '2028-12-24'
+  interpretive: null
+  requirement_text: Regulation (EU) 2026/2648, in force from 23 December 2026, repeals Regulation
+    (EC) No 726/2004. It applies in general from 24 December 2028. Applications submitted
+    before that date and still pending on 23 December 2028 are completed under Article 10
+    of Regulation (EC) No 726/2004 (Article 186(2)).
+- article: Reg 2026/2648 Art 41 to 45 (antibiotic voucher)
+  law_celex: 32026R2648
+  criticality: recommended
+  addressee: economic_operator
+  applicable_entity: Developers of priority antimicrobials
+  deadline: null
+  interpretive: null
+  requirement_text: OPTIONAL. From 23 December 2026 an applicant for a priority antimicrobial
+    can ask, when applying for the authorisation, for a transferable voucher that extends
+    by 12 months the regulatory data protection of one authorised medicine.

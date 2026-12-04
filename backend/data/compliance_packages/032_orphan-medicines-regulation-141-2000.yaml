@@ -9,8 +9,14 @@ is_startup_focused: false
 is_published: true
 laws:
 - celex: 32000R0141
-  title: Regulation (EC) No 141/2000 of the European Parliament and of the Council on orphan
-    medicinal products
+  title: Regulation (EC) No 141/2000 of the European Parliament and of the Council of 16 December
+    1999 on orphan medicinal products
+- celex: 32026R2648
+  title: Regulation (EU) 2026/2648 of the European Parliament and of the Council of 25 November
+    2026 laying down Union procedures for the authorisation and supervision of medicinal products
+    for human use and establishing rules governing the European Medicines Agency, amending
+    Regulations (EC) No 1394/2007 and (EU) No 536/2014 and repealing Regulations (EC) No 141/2000,
+    (EC) No 726/2004 and (EC) No 1901/2006 (Text with EEA relevance)
 requirements:
 - article: Art 3(1)(a)
   law_celex: 32000R0141
@@ -170,3 +176,14 @@ requirements:
   interpretive: null
   requirement_text: Regulation enters into force on the date of publication and applies from
     adoption of implementing Regulations (Reg 847/2000 for criteria and definitions).
+- article: Reg 2026/2648 Art 185 and 187 (replacement)
+  law_celex: 32026R2648
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Sponsors of orphan medicines
+  deadline: '2028-12-24'
+  interpretive: null
+  requirement_text: 'Regulation (EU) 2026/2648 repeals the Orphan Regulation (EC) No 141/2000
+    and applies in general from 24 December 2028. Until then Regulation (EC) No 141/2000 applies.
+    Review the market exclusivity you expect for designated medicines: the new Regulation
+    changes its length.'

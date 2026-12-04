@@ -1,0 +1,243 @@
+id: 74
+name: EUDR - Deforestation Regulation (Reg 2023/1115)
+policy_area: Environment
+description: Regulation (EU) 2023/1115 on deforestation-free products, as amended by Regulation
+  (EU) 2025/2650 and, for the product list, by Delegated Regulation (EU) 2026/2102. It covers
+  cattle, cocoa, coffee, oil palm, rubber, soya and wood, and the products made from them
+  that Annex I lists. Its duties apply from 30 December 2026. For natural persons and for
+  micro and small undertakings established by 31 December 2024 they apply from 30 June 2027,
+  except for products already covered by the Timber Regulation (EU) No 995/2010.
+applicability: Operators that place the listed products on the Union market or export them,
+  downstream operators that make products from goods already covered, traders that make them
+  available, and micro or small primary producers in low-risk countries.
+is_startup_focused: false
+is_published: true
+laws:
+- celex: 32023R1115
+  title: Regulation (EU) 2023/1115 of the European Parliament and of the Council of 31 May
+    2023 on the making available on the Union market and the export from the Union of certain
+    commodities and products associated with deforestation and forest degradation and repealing
+    Regulation (EU) No 995/2010 (Text with EEA relevance)
+- celex: 32025R1093
+  title: Commission Implementing Regulation (EU) 2025/1093 of 22 May 2025 laying down rules
+    for the application of Regulation (EU) 2023/1115 of the European Parliament and of the
+    Council as regards a list of countries that present a low or high risk of producing relevant
+    commodities for which the relevant products do not comply with Article 3, point (a) (Text
+    with EEA relevance)
+- celex: 32025R2650
+  title: Regulation (EU) 2025/2650 of the European Parliament and of the Council of 19 December
+    2025 amending Regulation (EU) 2023/1115 as regards certain obligations of operators and
+    traders
+- celex: 32026R2102
+  title: Commission Delegated Regulation (EU) 2026/2102 of 13 July 2026 amending Regulation
+    (EU) 2023/1115 of the European Parliament and of the Council as regards the list of relevant
+    commodities and relevant products
+requirements:
+- article: Art 1 + Annex I (is your product in scope?)
+  law_celex: 32026R2102
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Anyone trading in the seven commodities or products made from them
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: Check every product you place on the Union market, make available or export
+    against the customs codes in Annex I. Only products that contain, were fed with or were
+    made using cattle, cocoa, coffee, oil palm, rubber, soya or wood AND appear in Annex I
+    are covered. Use the list as amended by Delegated Regulation (EU) 2026/2102 of 13 July
+    2026, which took some products out. Printed books and newspapers are out of scope (Regulation
+    (EU) 2025/2650).
+- article: Art 2(15) to (17) (which role do you have?)
+  law_celex: 32023R1115
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Operators, downstream operators and traders
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: 'Establish your role for each product, because the duties differ. OPERATOR:
+    places a relevant product on the market or exports it. DOWNSTREAM OPERATOR: places or
+    exports products made only from products already covered by a due diligence statement
+    or a simplified declaration. TRADER: makes products available further down the chain.
+    MICRO OR SMALL PRIMARY OPERATOR: grows, harvests or raises the products itself in a low-risk
+    country. Definitions as amended by Regulation (EU) 2025/2650.'
+- article: Art 3 (the prohibition)
+  law_celex: 32023R1115
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Operators, downstream operators and traders
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: 'Do not place or make available on the market, or export, a relevant product
+    unless all three conditions are met: it is deforestation-free, meaning produced on land
+    not subject to deforestation after 31 December 2020 and, for wood, harvested without causing
+    forest degradation after that date; it was produced in accordance with the relevant legislation
+    of the country of production; and it is covered by a due diligence statement or a simplified
+    declaration.'
+- article: Art 4(1) and (2) (due diligence statement)
+  law_celex: 32023R1115
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Operators (first placing on the market or export)
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: Exercise due diligence before placing a relevant product on the market
+    or exporting it, and submit a due diligence statement with the information in Annex II
+    through the Union information system BEFORE doing so. The statement declares that due
+    diligence was exercised and that no or only a negligible risk was found. Submitting it
+    makes the operator responsible for compliance. Keep the statements for five years.
+- article: Art 4(4) (when you must not sell)
+  law_celex: 32023R1115
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Operators (first placing on the market or export)
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: Do not place the product on the market or export it if it is non-compliant,
+    if due diligence revealed a risk that is not negligible, or if you could not complete
+    the due diligence or submit the statement.
+- article: Art 9 (information and geolocation)
+  law_celex: 32023R1115
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Operators (first placing on the market or export)
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: 'Collect, organise and keep for five years, with evidence, for each product:
+    description and, for wood, the scientific name of the species; quantity; country of production;
+    the geolocation of ALL plots of land where the commodity was produced and the date or
+    time range of production (for cattle, all establishments where the animals were kept);
+    names and contact details of suppliers and customers; and adequately conclusive and verifiable
+    proof that the goods are deforestation-free and were legally produced.'
+- article: Art 10 (risk assessment)
+  law_celex: 32023R1115
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Operators (first placing on the market or export)
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: Assess the risk that the product is non-compliant, using the criteria
+    in Article 10(2), among them the country's risk class, the presence of forests and of
+    indigenous peoples, the reliability of documents, the complexity of the supply chain and
+    the risk of mixing with goods of unknown origin. Document the assessment, review it at
+    least once a year and give it to the authority on request.
+- article: Art 11 (risk mitigation and compliance officer)
+  law_celex: 32023R1115
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Operators; officer and audit for operators that are not SMEs
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: 'Unless the risk is already none or negligible, take measures that bring
+    it there before selling or exporting: more information or documents, independent surveys
+    or audits, support to suppliers. Keep policies, controls and procedures for this. An operator
+    that is not an SME must also appoint a compliance officer at management level and have
+    an independent audit function.'
+- article: Art 12 (due diligence system and public report)
+  law_celex: 32023R1115
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Operators; the public report only for operators that are not SMEs
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: Set up a due diligence system, review it at least once a year and keep
+    a record of updates for five years. Operators that are not SMEs, microenterprises or natural
+    persons also report publicly every year on that system, online included. A report under
+    another Union due diligence law can contain it.
+- article: Art 13 + Impl. Reg. 2025/1093 (low-risk countries)
+  law_celex: 32025R1093
+  criticality: recommended
+  addressee: economic_operator
+  applicable_entity: Operators sourcing only from low-risk countries
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: 'Simplified due diligence: if you have ascertained that ALL commodities
+    come from countries or parts of countries classified as low risk, you do not have to do
+    the risk assessment and the risk mitigation. You still collect the Article 9 information
+    and submit the statement, and keep documents showing a negligible risk of circumvention
+    or mixing. Implementing Regulation (EU) 2025/1093 lists low-risk and high-risk countries;
+    a country on neither list is standard risk.'
+- article: Art 4a + Annex III (one-time declaration)
+  law_celex: 32025R2650
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Micro or small primary operators in low-risk countries
+  deadline: '2027-06-30'
+  interpretive: null
+  requirement_text: A micro or small primary operator established in a low-risk country submits
+    ONE simplified declaration in the information system, with the information in Annex III,
+    before placing its own products on the market or exporting them, and receives a declaration
+    identifier. The postal address of the plots or of the establishment may replace the geolocation.
+    Update it after major changes. Where the information is already in an official system,
+    no declaration is needed, but the identifier is (Article 4a, inserted by Regulation (EU)
+    2025/2650). For timber products already covered by Regulation (EU) No 995/2010 the start
+    is 30 December 2026.
+- article: Art 5(1), (3), (4) (traceability downstream)
+  law_celex: 32025R2650
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Downstream operators and traders, SMEs included
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: Downstream operators and traders may sell or export only if they hold,
+    and keep for at least five years, the contact details of their suppliers and, where the
+    supplier is an operator, the reference numbers of the due diligence statements or the
+    declaration identifiers; and the contact details of the downstream operators and traders
+    they supplied. They do not submit a new statement (Article 5 as replaced by Regulation
+    (EU) 2025/2650).
+- article: Art 5(2) and (6) (larger firms downstream)
+  law_celex: 32025R2650
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Downstream operators and traders that are not SMEs
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: Downstream operators and traders that are not SMEs must register in the
+    information system before selling or exporting. If they learn that a product may not comply,
+    they inform the authority at once; in the case of substantiated concerns they verify that
+    due diligence was exercised and found no or only a negligible risk, and do not sell until
+    the verification shows it.
+- article: Art 4(5), 4(7), 5(5) (pass information on)
+  law_celex: 32023R1115
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Operators, downstream operators and traders
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: Pass the reference numbers of the due diligence statements or the declaration
+    identifiers to your business customers. If new information shows that a product already
+    sold may not comply, immediately inform the competent authorities of the Member States
+    where it was sold and the downstream operators and traders supplied.
+- article: Art 26(4) (customs)
+  law_celex: 32023R1115
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: The person lodging the customs declaration
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: Give customs the reference number of the due diligence statement, or the
+    declaration identifier, before the release for free circulation or the export of the product.
+    Customs suspend the release of products identified for a check. The rule does not apply
+    to exports by a downstream operator.
+- article: Art 24 and 25 (corrective action and penalties)
+  law_celex: 32023R1115
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Operators, downstream operators and traders
+  deadline: '2026-12-30'
+  interpretive: null
+  requirement_text: 'A competent authority can require corrective action: preventing the sale,
+    withdrawing or recalling the product, donating or disposing of it. Penalties are set by
+    each Member State and must include fines whose maximum for a company is at least 4 % of
+    its annual Union-wide turnover, confiscation of products and revenues, exclusion from
+    public procurement and funding for up to 12 months and, in serious or repeated cases,
+    a ban on selling.'
+- article: Art 37 (old timber stock)
+  law_celex: 32023R1115
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Operators and traders with timber produced before 29 June 2023
+  deadline: '2029-12-31'
+  interpretive: null
+  requirement_text: The Timber Regulation (EU) No 995/2010 is repealed on 30 December 2026.
+    It continues to apply until 31 December 2029 to timber and timber products produced before
+    29 June 2023 and placed on the market from 30 December 2026. Placed on the market from
+    31 December 2029, that timber must meet Article 3 of the Deforestation Regulation.

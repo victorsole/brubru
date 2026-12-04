@@ -10,8 +10,18 @@ is_startup_focused: false
 is_published: true
 laws:
 - celex: 32001L0083
-  title: Directive 2001/83/EC of the European Parliament and of the Council on the Community
-    code relating to medicinal products for human use
+  title: Directive 2001/83/EC of the European Parliament and of the Council of 6 November
+    2001 on the Community code relating to medicinal products for human use
+- celex: 32026L2649
+  title: Directive (EU) 2026/2649 of the European Parliament and of the Council of 25 November
+    2026 on the Union code relating to medicinal products for human use, and repealing Directives
+    2001/83/EC and 2009/35/EC (Text with EEA relevance)
+- celex: 32026R2648
+  title: Regulation (EU) 2026/2648 of the European Parliament and of the Council of 25 November
+    2026 laying down Union procedures for the authorisation and supervision of medicinal products
+    for human use and establishing rules governing the European Medicines Agency, amending
+    Regulations (EC) No 1394/2007 and (EU) No 536/2014 and repealing Regulations (EC) No 141/2000,
+    (EC) No 726/2004 and (EC) No 1901/2006 (Text with EEA relevance)
 requirements:
 - article: Art 6
   law_celex: 32001L0083
@@ -170,3 +180,41 @@ requirements:
   requirement_text: Manufacturers exporting medicinal products to third countries outside
     the EU must obtain a WHO-scheme export certificate from the competent authority confirming
     that the product is authorised in the exporting Member State.
+- article: Reg 2026/2648 Art 120 (shortage notice)
+  law_celex: 32026R2648
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Holders of national marketing authorisations
+  deadline: '2027-06-24'
+  interpretive: null
+  requirement_text: 'From 24 June 2027: notify the competent authority of the Member State
+    concerned at least 12 months before the last supply when you decide to stop marketing
+    a medicine for good or ask to withdraw its authorisation; at least six months before a
+    temporary suspension; and at least six months before a disruption in supply expected to
+    last more than two weeks. If exceptional circumstances, identified and substantiated,
+    made that impossible, notify as soon as you are aware. Notify electronically, with the
+    information in Annex IV.'
+- article: Reg 2026/2648 Art 121 (shortage prevention plan)
+  law_celex: 32026R2648
+  criticality: critical
+  addressee: economic_operator
+  applicable_entity: Holders of national marketing authorisations
+  deadline: '2027-06-24'
+  interpretive: null
+  requirement_text: 'From 24 June 2027: establish and keep up to date a shortage prevention
+    plan, with the information in Part V of Annex IV, for every medicine subject to prescription
+    and for the others identified under Article 132(4). Submit it within two days when a competent
+    authority, the European Medicines Agency or, in certain cases, the Commission asks. Medicines
+    authorised before the reform are covered too (Article 186(1)).'
+- article: Dir 2026/2649 Art 222 (replacement)
+  law_celex: 32026L2649
+  criticality: important
+  addressee: economic_operator
+  applicable_entity: Marketing authorisation holders, manufacturers, distributors
+  deadline: '2028-12-24'
+  interpretive: null
+  requirement_text: Directive (EU) 2026/2649, in force from 23 December 2026, replaces Directive
+    2001/83/EC. Member States must have it in national law by 24 December 2028 and apply it
+    from that day. Until then Directive 2001/83/EC and the national laws under it apply. Map
+    your authorisations, labelling, manufacturing and supervision files to the new articles
+    before that date.
