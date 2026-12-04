@@ -1,6 +1,12 @@
 # CBAM — Carbon Border Adjustment Mechanism (Regulation (EU) 2023/956)
 
 ## QUICK FACTS
+- **THE RULES AS THEY STAND (Regulation (EU) 2023/956 as amended by Regulation (EU) 2025/2083, in force since 20 October 2025, https://eur-lex.europa.eu/eli/reg/2025/2083/oj):**
+  - **Small importers are exempt: up to 50 tonnes of covered goods per importer and calendar year** (Article 2a). Above it, all CBAM duties apply to everything imported that year. The exemption does NOT cover electricity or hydrogen. There is no longer a 150-euro limit.
+  - **Yearly declaration and surrender of certificates: by 30 September**, first on **30 September 2027** for the goods imported in 2026.
+  - **Certificates go on sale on 1 February 2027.** Price: weekly average of EU ETS auctions; for 2026 imports, the quarterly average.
+  - **Quarterly rule, from 2027:** hold certificates for at least **50%** of the emissions imported since January. **Sell back** excess certificates: ask by 31 October. **Unused ones are cancelled on 1 November.**
+  - **Penalty** for missing certificates: the EU ETS excess-emissions penalty for each one; three to five times that for importing above 50 tonnes without being an authorised declarant (it can be lower when the limit is passed by 10% or less).
 - **LATEST (November 2026), two texts in their own guides:** how to deduct a **carbon price already paid abroad** (guide `cbam_carbon_price_paid_abroad_2026_2498`), and the proposal to extend CBAM to **downstream goods**, not yet law (guide `cbam_downstream_goods_extension`).
 - **EARLIER (Monday 24 August 2026, GUIDANCE FOR CBAM VERIFIERS AND ACCREDITATION BODIES):** DG TAXUD published guidance explaining the verification and accreditation requirements of the definitive period, aimed at **verifiers** who will verify the emissions reports of operators of installations producing CBAM goods outside the EU, and at the **National Accreditation Bodies (NABs)** that accredit and supervise those verifiers. Three operative dates, all new and all binding on the calendar rather than on a party's choice:
   - **1 September 2026** — the earliest date a CBAM verifier can be granted access to the CBAM Registry. Not before.
@@ -21,17 +27,17 @@
 - Adopted: 10 May 2023 (Strasbourg); signed Metsola (EP) / Roswall (Council)
 - Entry into force: **17 May 2023** (day after OJ publication)
 - **Transitional period: 1 October 2023 → 31 December 2025** (reporting only, no financial adjustment). Last transitional CBAM report (Q4 2025) due **31 January 2026**.
-- **Definitive regime: from 1 January 2026** (financial obligations begin). First annual CBAM declaration (for 2026) due **31 May 2027**.
+- **Definitive regime: from 1 January 2026** (financial obligations begin). First yearly CBAM declaration (for 2026) due **30 September 2027**.
 - Registry / authorisation articles (Arts 5, 10, 14, 16, 17) apply from **31 December 2024**.
 - Scope: **36 articles, 116 recitals, 11 chapters, 6 annexes (I–VI), 34 definitions** (Art 3)
 - Responsible DG: **DG TAXUD** (customs/declarants) with DG CLIMA (climate policy)
 - EP lead committee: **ENVI**
 - **CBAM certificate (Art 3):** electronic, = **1 tonne of CO2e** of embedded emissions
 - **Certificate price (Art 21):** the **weekly** average of EU ETS auction closing prices (not daily)
-- **Quarterly holding rule (Art 22(2)):** ≥ **80%** of embedded emissions (default-value basis) must be held in certificates at each quarter-end
-- **Annual surrender (Art 22(1)):** by **31 May** each year, first time 2027 for year 2026
-- **Repurchase (Art 23):** capped at **one third** of certificates bought the previous year; request by 30 June
-- **Cancellation (Art 24):** on **1 July** each year, certificates older than the previous calendar year are cancelled without compensation (~2-year validity window)
+- **Quarterly holding rule (Art 22(2)), from 2027:** at each quarter-end, certificates for at least **50%** of the emissions embedded in the goods imported since January
+- **Annual surrender (Art 22(1)):** by **30 September** each year, first time 2027 for year 2026
+- **Repurchase (Art 23):** limited to the certificates the declarant had to buy under the quarterly rule that year; request by **31 October**
+- **Cancellation (Art 24):** on **1 November** each year, certificates bought the year before the previous calendar year are cancelled without compensation; those bought for 2026 emissions are cancelled on 1 November 2027
 - **Carbon-price-paid-abroad credit (Art 9):** reduction for a carbon price effectively paid in the country of origin
 - **Free-allocation interaction (Art 31):** CBAM phases in as EU ETS **free allocation phases out** (2026–2034 under the ETS Directive)
 - **Penalties (Art 26):** mirror the EU ETS excess-emissions penalty (Art 16(3)/(4), Dir 2003/87/EC); **3–5×** for a non-declarant who imports without complying
@@ -77,19 +83,19 @@ CBAM applies to goods listed in Annex I **originating in a third country** when 
 | **Aluminium** | 7601, 7603–7608, 7609 (unwrought + selected downstream) | CO2 **and PFCs** |
 | **Hydrogen** | 2804 10 (hydrogen) | CO2 |
 
-**Annex II** lists the goods for which **only direct emissions** are counted in the initial phase (iron & steel, aluminium, certain chemicals/hydrogen) — because EU producers in those sectors receive financial compensation for indirect (electricity) carbon costs, so charging indirect emissions on imports would be asymmetric. Cement, fertilisers and electricity have **both direct and indirect emissions** counted.
+**Annex II** lists the goods for which **only direct emissions** are counted in the initial phase (iron & steel, aluminium, certain chemicals/hydrogen and, since October 2025, electricity) — because EU producers in those sectors receive financial compensation for indirect (electricity) carbon costs, so charging indirect emissions on imports would be asymmetric. Cement and fertilisers have **both direct and indirect emissions** counted.
 
-**Out of scope:** consignments of negligible value (≤ €150), goods in travellers' personal luggage, goods for military use, and goods originating in the Annex III countries/territories. Organic chemicals and refinery products were **deliberately left out at adoption** (Recitals 34–35) because their embedded emissions could not yet be unambiguously allocated to individual products.
+**Out of scope:** an importer who brings in **no more than 50 tonnes** of covered goods in a calendar year (Article 2a and Annex VII; not for electricity or hydrogen), goods for military use, and goods originating in the Annex III countries/territories. Organic chemicals and refinery products were **deliberately left out at adoption** (Recitals 34–35) because their embedded emissions could not yet be unambiguously allocated to individual products.
 
 ## How it works — the definitive regime (from 1 January 2026)
 
 1. **Authorised CBAM declarant (Arts 4, 5, 17).** Only an importer (or its indirect customs representative) holding the status of **authorised CBAM declarant** may import covered goods. The status is granted by the competent authority of the Member State of establishment, recognised EU-wide, and conditional on a clean customs/tax record, financial and operational capacity, an EORI number, and (for newer entities) a guarantee.
 2. **Calculate embedded emissions (Art 7, Annex IV).** Emissions are determined from **actual data** where possible, otherwise from **default values**. Methods distinguish "simple goods" from "complex goods" (whose precursors carry their own embedded emissions). Third-country **operators can register installations** in the CBAM registry (Art 10) and share verified emissions data with declarants.
-3. **Verify (Art 8, Annex VI).** Declared embedded emissions must be verified by an **accredited verifier** (accreditation aligned with the EU ETS verification regime, Implementing Reg (EU) 2018/2067).
-4. **Buy certificates (Arts 20–21).** Member States sell CBAM certificates on a **common central platform** at the **weekly EU ETS auction average price**. Each certificate = 1 tonne CO2e.
-5. **Hold ≥80% each quarter (Art 22(2)).** At every quarter-end the declarant must hold certificates covering at least 80% of the year-to-date embedded emissions (default-value basis).
-6. **Declare and surrender annually (Arts 6, 22).** By **31 May**, the declarant submits the **CBAM declaration** for the prior year and surrenders the matching number of certificates, **net of** (a) any carbon price already paid abroad (Art 9) and (b) the **free-allocation adjustment** under Art 31.
-7. **Repurchase / cancellation (Arts 23–24).** A declarant can sell back excess certificates (capped at one third of prior-year purchases) at the original price; certificates left unused beyond the validity window are cancelled each 1 July without compensation.
+3. **Verify (Art 8, Annex VI).** When **actual data** are used, the declared embedded emissions must be verified by an **accredited verifier**. Default values need no verification.
+4. **Buy certificates (Arts 20–21).** From **1 February 2027** Member States sell CBAM certificates on a **common central platform** at the **weekly EU ETS auction average price**. For goods imported in 2026 the price is the **quarterly average** of the quarter of importation. Each certificate = 1 tonne CO2e.
+5. **Hold at least 50% each quarter (Art 22(2)), from 2027.** At every quarter-end the declarant must hold certificates covering at least 50% of the emissions embedded in the goods imported since January, counted with default values (without mark-up) or with the certificates surrendered the year before for the same goods.
+6. **Declare and surrender annually (Arts 6, 22).** By **30 September**, the declarant submits the **CBAM declaration** for the prior year and surrenders the matching number of certificates, **net of** (a) any carbon price already paid abroad (Art 9) and (b) the **free-allocation adjustment** under Art 31.
+7. **Repurchase / cancellation (Arts 23–24).** A declarant can sell back excess certificates, up to the number the quarterly rule obliged them to buy, if they ask by 31 October; certificates left unused beyond the validity window are cancelled each 1 November without compensation.
 8. **Enforcement (Arts 19, 26–27).** The Commission runs risk-based review; competent authorities impose penalties mirroring the ETS excess-emissions penalty, rising to 3–5× for non-declarant importers, and the Commission monitors **circumvention** (slightly-modified goods, artificial shipment-splitting, resource shuffling).
 
 ## The transitional period (1 October 2023 – 31 December 2025)
@@ -100,12 +106,12 @@ During the transitional phase there were **no financial obligations**. Importers
 
 - **6** covered sectors; **36** articles; **116** recitals; **11** chapters; **6** annexes; **34** definitions
 - **1 tonne CO2e** = 1 CBAM certificate
-- **80%** quarterly certificate-holding threshold (default-value basis)
-- **1/3** cap on certificate repurchase (of prior-year purchases)
+- **50%** quarterly certificate-holding threshold, from 2027
+- **50 tonnes** a year per importer: below that, no CBAM obligations (not for electricity or hydrogen)
 - **3–5×** penalty multiplier for non-declarant importers
 - **2030** target for extending CBAM to all EU ETS sectors
 - **9** exempt countries/territories (4 countries + 5 territories, Annex III)
-- Transitional period **1 Oct 2023 – 31 Dec 2025**; definitive regime **from 1 Jan 2026**; first declaration **31 May 2027**
+- Transitional period **1 Oct 2023 – 31 Dec 2025**; definitive regime **from 1 Jan 2026**; first declaration **30 September 2027**
 
 ## Lineage and family
 
