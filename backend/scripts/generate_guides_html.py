@@ -527,6 +527,12 @@ def update_data_architecture_counts(guide_count: int, trigger_count: int) -> boo
         rf'\g<1>{guide_count}\g<2>',
         html,
     )
+    # 1b. the same card's trigger count (stayed at 27,116 until 4 Dec 2026)
+    html = re.sub(
+        r'(expert knowledge guides &middot; )[\d,]+( triggers in 6 languages)',
+        rf'\g<1>{trigger_count:,}\g<2>',
+        html,
+    )
     # 2. "519 europa.eu sources, N knowledge guides"
     html = re.sub(
         r'(519 europa\.eu sources,\s*)\d+(\s+knowledge guides)',
