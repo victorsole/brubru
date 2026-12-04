@@ -6212,7 +6212,7 @@ GUIDE_KEYWORD_TRIGGERS: Dict[str, List[str]] = {
     'erdf 2004 accession states': ['cohesion_policy_midterm_review'],
     'management control structures erdf': ['cohesion_policy_midterm_review'],
 
-    # EU-Andorra Association Agreement (procedures 2024/0101(NLE) + 2024/0102(NLE), still preparatory phase as of April 2026)
+    # EU-Andorra Association Agreement (procedures 2024/0101(NLE) + 2024/0102(NLE), signed 19 October 2026, consent pending)
     'andorra': ['eu_andorra_association_agreement'],
     'principality of andorra': ['eu_andorra_association_agreement'],
     'principat d andorra': ['eu_andorra_association_agreement'],

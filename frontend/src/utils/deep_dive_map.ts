@@ -102,7 +102,8 @@ export const DEEP_DIVES: DeepDive[] = [
     title: 'EU-Andorra Association Agreement',
     shortTitle: 'EU-Andorra AA',
     comReference: 'COM(2024) 191',
-    procedureRef: '2024/0102(NLE)',
+    // The consent file. The signing decision, 2024/0102(NLE), has no Legislative Observatory page.
+    procedureRef: '2024/0101(NLE)',
     basePath: '/legislacio-ue-catala/eu-andorra',
     languages: ['ca'],
     color: '#d52b1e',

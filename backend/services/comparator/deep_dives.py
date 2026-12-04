@@ -105,7 +105,7 @@ DEEP_DIVES: List[DeepDive] = [
         'short_title': 'EU-Andorra AA',
         'title': 'EU-Andorra Association Agreement',
         'com_reference': 'COM(2024) 191',
-        'procedure_ref': '2024/0102(NLE)',
+        'procedure_ref': '2024/0101(NLE)',
         'base_path': '/legislacio-ue-catala/eu-andorra',
         'celex_candidates': ['52024PC0191'],
     },
