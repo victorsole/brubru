@@ -37,6 +37,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from services.matching.eprs_matcher import EPRSMatcher
 from .ai_summary_generator import AISummaryGenerator, get_ai_summary_generator  # Phase 5: AI summaries
 from .freshness_detector import FreshnessDetector, get_freshness_detector  # Phase 5: Freshness detection
+from .cluster_query import COUNTRY_ISO, english_view, sharpen_terms  # six-language questions for the English databases
 from .tender_context_provider import TenderContextProvider, get_tender_context_provider, TenderIntent, TenderContextData  # Phase 8: Tender chat
 from services.api_clients.eurlex_client import EURLexClient
 from services.api_clients.oeil_client import OEILClient
@@ -1710,13 +1711,17 @@ class ContextBuilder:
                 return None
         post_tasks['legal_text_article_block'] = _fetch_legal_text_safe()
 
+        # The databases below are searched in English: give them an English view of the
+        # question (six languages, see services/ai/cluster_query.py). English is unchanged.
+        cluster_query = english_view(user_message)
+
         # 3h. On-demand: EU Sanctions block
-        sanctions_intent = self._detect_sanctions_intent(user_message)
+        sanctions_intent = self._detect_sanctions_intent(cluster_query)
         async def _fetch_sanctions_safe():
             if not sanctions_intent:
                 return None
             try:
-                block = await self._fetch_sanctions_block(user_message, sanctions_intent)
+                block = await self._fetch_sanctions_block(cluster_query, sanctions_intent)
                 if block:
                     logger.info("[sanctions-block] Injected sanctions block (%d chars)", len(block))
                 return block
@@ -1741,12 +1746,12 @@ class ContextBuilder:
         post_tasks['transparency_register_block'] = _fetch_tr_safe()
 
         # 3j. On-demand: Comitology Register block
-        comitology_intent = self._detect_comitology_intent(user_message)
+        comitology_intent = self._detect_comitology_intent(cluster_query)
         async def _fetch_comitology_safe():
             if not comitology_intent:
                 return None
             try:
-                block = await self._fetch_comitology_block(user_message, comitology_intent)
+                block = await self._fetch_comitology_block(cluster_query, comitology_intent)
                 if block:
                     logger.info("[comitology-block] Injected comitology block (%d chars)", len(block))
                 return block
@@ -1756,11 +1761,11 @@ class ContextBuilder:
         post_tasks['comitology_block'] = _fetch_comitology_safe()
 
         # 3k. On-demand: Geographical Indications block
-        gi_intent = self._detect_gi_intent(user_message)
+        gi_intent = self._detect_gi_intent(cluster_query)
         async def _fetch_gi_safe():
             if not gi_intent: return None
             try:
-                block = await self._fetch_gi_block(user_message, gi_intent)
+                block = await self._fetch_gi_block(cluster_query, gi_intent)
                 if block: logger.info("[gi-block] injected (%d chars)", len(block))
                 return block
             except Exception as e:
@@ -1768,11 +1773,11 @@ class ContextBuilder:
         post_tasks['gi_block'] = _fetch_gi_safe()
 
         # 3l. On-demand: International Agreements / FTA block
-        fta_intent = self._detect_fta_intent(user_message)
+        fta_intent = self._detect_fta_intent(cluster_query)
         async def _fetch_fta_safe():
             if not fta_intent: return None
             try:
-                block = await self._fetch_fta_block(user_message, fta_intent)
+                block = await self._fetch_fta_block(cluster_query, fta_intent)
                 if block: logger.info("[fta-block] injected (%d chars)", len(block))
                 return block
             except Exception as e:
@@ -1780,11 +1785,11 @@ class ContextBuilder:
         post_tasks['fta_block'] = _fetch_fta_safe()
 
         # 3m. On-demand: Trade Defence block
-        td_intent = self._detect_td_intent(user_message)
+        td_intent = self._detect_td_intent(cluster_query)
         async def _fetch_td_safe():
             if not td_intent: return None
             try:
-                block = await self._fetch_td_block(user_message, td_intent)
+                block = await self._fetch_td_block(cluster_query, td_intent)
                 if block: logger.info("[td-block] injected (%d chars)", len(block))
                 return block
             except Exception as e:
@@ -1792,11 +1797,11 @@ class ContextBuilder:
         post_tasks['trade_defence_block'] = _fetch_td_safe()
 
         # 3n. On-demand: DG COMP competition cases (live HTTP)
-        comp_intent = self._detect_comp_intent(user_message)
+        comp_intent = self._detect_comp_intent(cluster_query)
         async def _fetch_comp_safe():
             if not comp_intent: return None
             try:
-                block = await self._fetch_comp_block(user_message, comp_intent)
+                block = await self._fetch_comp_block(cluster_query, comp_intent)
                 if block: logger.info("[comp-block] injected (%d chars)", len(block))
                 return block
             except Exception as e:
@@ -1804,11 +1809,11 @@ class ContextBuilder:
         post_tasks['competition_cases_block'] = _fetch_comp_safe()
 
         # 3o. On-demand: JRC Data Catalogue block
-        jrc_intent = self._detect_jrc_intent(user_message)
+        jrc_intent = self._detect_jrc_intent(cluster_query)
         async def _fetch_jrc_safe():
             if not jrc_intent: return None
             try:
-                block = await self._fetch_jrc_block(user_message, jrc_intent)
+                block = await self._fetch_jrc_block(cluster_query, jrc_intent)
                 if block: logger.info("[jrc-block] injected (%d chars)", len(block))
                 return block
             except Exception as e:
@@ -1816,11 +1821,11 @@ class ContextBuilder:
         post_tasks['jrc_datasets_block'] = _fetch_jrc_safe()
 
         # 3p. On-demand: DG REGIO Cohesion datasets block
-        cohesion_intent = self._detect_cohesion_intent(user_message)
+        cohesion_intent = self._detect_cohesion_intent(cluster_query)
         async def _fetch_cohesion_safe():
             if not cohesion_intent: return None
             try:
-                block = await self._fetch_cohesion_block(user_message, cohesion_intent)
+                block = await self._fetch_cohesion_block(cluster_query, cohesion_intent)
                 if block: logger.info("[cohesion-block] injected (%d chars)", len(block))
                 return block
             except Exception as e:
@@ -1828,11 +1833,11 @@ class ContextBuilder:
         post_tasks['cohesion_datasets_block'] = _fetch_cohesion_safe()
 
         # 3q. On-demand: Combined Nomenclature / CN codes block (live HTTP)
-        cn_intent = self._detect_cn_intent(user_message)
+        cn_intent = self._detect_cn_intent(cluster_query)
         async def _fetch_cn_safe():
             if not cn_intent: return None
             try:
-                block = await self._fetch_cn_block(user_message, cn_intent)
+                block = await self._fetch_cn_block(cluster_query, cn_intent)
                 if block: logger.info("[cn-block] injected (%d chars)", len(block))
                 return block
             except Exception as e:
@@ -1840,11 +1845,11 @@ class ContextBuilder:
         post_tasks['cn_codes_block'] = _fetch_cn_safe()
 
         # 3r. Commission Document Register (Layer 2)
-        commreg_intent = self._detect_commreg_intent(user_message)
+        commreg_intent = self._detect_commreg_intent(cluster_query)
         async def _fetch_commreg_safe():
             if not commreg_intent: return None
             try:
-                b = await self._fetch_commreg_block(user_message, commreg_intent)
+                b = await self._fetch_commreg_block(cluster_query, commreg_intent)
                 if b: logger.info("[commreg-block] injected (%d chars)", len(b))
                 return b
             except Exception as e:
@@ -1852,11 +1857,11 @@ class ContextBuilder:
         post_tasks['commission_register_block'] = _fetch_commreg_safe()
 
         # 3s. Delegated + Implementing acts (Layer 2)
-        delegated_intent = self._detect_delegated_intent(user_message)
+        delegated_intent = self._detect_delegated_intent(cluster_query)
         async def _fetch_delegated_safe():
             if not delegated_intent: return None
             try:
-                b = await self._fetch_delegated_block(user_message, delegated_intent)
+                b = await self._fetch_delegated_block(cluster_query, delegated_intent)
                 if b: logger.info("[delegated-block] injected (%d chars)", len(b))
                 return b
             except Exception as e:
@@ -1876,11 +1881,11 @@ class ContextBuilder:
         post_tasks['ecli_block'] = _fetch_ecli_safe()
 
         # 3u. EURIO research projects (Layer 2)
-        eurio_intent = self._detect_eurio_intent(user_message)
+        eurio_intent = self._detect_eurio_intent(cluster_query)
         async def _fetch_eurio_safe():
             if not eurio_intent: return None
             try:
-                b = await self._fetch_eurio_block(user_message, eurio_intent)
+                b = await self._fetch_eurio_block(cluster_query, eurio_intent)
                 if b: logger.info("[eurio-block] injected (%d chars)", len(b))
                 return b
             except Exception as e:
@@ -1888,11 +1893,11 @@ class ContextBuilder:
         post_tasks['eurio_research_block'] = _fetch_eurio_safe()
 
         # 3v. EU open funding calls (Layer 2b)
-        funding_intent = self._detect_funding_intent(user_message)
+        funding_intent = self._detect_funding_intent(cluster_query)
         async def _fetch_funding_safe():
             if not funding_intent: return None
             try:
-                b = await self._fetch_funding_block(user_message, funding_intent)
+                b = await self._fetch_funding_block(cluster_query, funding_intent)
                 if b: logger.info("[funding-block] injected (%d chars)", len(b))
                 return b
             except Exception as e:
@@ -1900,11 +1905,11 @@ class ContextBuilder:
         post_tasks['eu_funding_block'] = _fetch_funding_safe()
 
         # 3w. Council documents + meetings (Layer 2c)
-        council_intent = self._detect_council_intent(user_message)
+        council_intent = self._detect_council_intent(cluster_query)
         async def _fetch_council_safe():
             if not council_intent: return None
             try:
-                b = await self._fetch_council_block(user_message, council_intent)
+                b = await self._fetch_council_block(cluster_query, council_intent)
                 if b: logger.info("[council-block] injected (%d chars)", len(b))
                 return b
             except Exception as e:
@@ -1912,11 +1917,11 @@ class ContextBuilder:
         post_tasks['council_documents_block'] = _fetch_council_safe()
 
         # 3x. Commission infringement procedures (Layer 2c)
-        infring_intent = self._detect_infringement_intent(user_message)
+        infring_intent = self._detect_infringement_intent(cluster_query)
         async def _fetch_infring_safe():
             if not infring_intent: return None
             try:
-                b = await self._fetch_infringement_block(user_message, infring_intent)
+                b = await self._fetch_infringement_block(cluster_query, infring_intent)
                 if b: logger.info("[infringement-block] injected (%d chars)", len(b))
                 return b
             except Exception as e:
@@ -1924,11 +1929,11 @@ class ContextBuilder:
         post_tasks['infringements_block'] = _fetch_infring_safe()
 
         # 3y. Commission Transparency Register meetings (Layer 2d)
-        tr_meetings_intent = self._detect_tr_meetings_intent(user_message)
+        tr_meetings_intent = self._detect_tr_meetings_intent(cluster_query)
         async def _fetch_tr_meetings_safe():
             if not tr_meetings_intent: return None
             try:
-                b = await self._fetch_tr_meetings_block(user_message, tr_meetings_intent)
+                b = await self._fetch_tr_meetings_block(cluster_query, tr_meetings_intent)
                 if b: logger.info("[tr-meetings-block] injected (%d chars)", len(b))
                 return b
             except Exception as e:
@@ -10581,15 +10586,17 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 where: list[str] = []
                 terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._COMITOLOGY_STOPWORDS]
+                         if t.lower() not in self._COMITOLOGY_STOPWORDS and t.lower() not in self._CLUSTER_FILLER]
                 terms = terms[:3]
                 if terms:
                     clauses = []
                     for i, t in enumerate(terms):
                         clauses.append(f"title ILIKE :cm{i}")
                         params[f"cm{i}"] = f"%{t}%"
+                    rank = sharpen_terms(clauses, params)
                     where.append("(" + " OR ".join(clauses) + ")")
                 if intent.get("committee_code"):
                     where.append("committee_code = :cc")
@@ -10602,7 +10609,7 @@ class ContextBuilder:
                            meeting_start_date, public_url
                       FROM eu_comitology_documents
                       {where_sql}
-                     ORDER BY meeting_start_date DESC NULLS LAST, document_reference DESC
+                     ORDER BY {rank}meeting_start_date DESC NULLS LAST, document_reference DESC
                      LIMIT 10
                 """), params).mappings().all()
 
@@ -10641,9 +10648,9 @@ class ContextBuilder:
     # GEOGRAPHICAL INDICATIONS (eAmbrosia + GIview)
     # ------------------------------------------------------------------
     _GI_INTENT = re.compile(
-        r"\b(PDO|PGI|TSG|geographical\s+indication|protected\s+designation|"
-        r"protected\s+geographical|traditional\s+speciality\s+guaranteed|"
-        r"protected\s+origin|designation\s+of\s+origin|craft\s+(?:GI|indication))\b",
+        r"\b(PDOs?|PGIs?|TSGs?|geographical\s+indications?|protected\s+designations?|"
+        r"protected\s+geographical|traditional\s+specialit(?:y|ies)\s+guaranteed|"
+        r"protected\s+origin|designations?\s+of\s+origin|craft\s+(?:GIs?|indications?))\b",
         re.IGNORECASE,
     )
     _GI_STOPWORDS = {
@@ -10676,12 +10683,42 @@ class ContextBuilder:
             "irish":"IE","luxembourgish":"LU",
         }
         country = demonym_to_iso.get(cm.group(1).lower()) if cm else None
+        if not country:
+            for name, code in COUNTRY_ISO.items():
+                if re.search(rf"\b{name}\b", query, re.I):
+                    country = "GR" if code == "EL" else code; break
         # gi_type explicit?
         gi_type = None
-        if re.search(r"\bPDO\b", query, re.I): gi_type = "PDO"
-        elif re.search(r"\bPGI\b", query, re.I): gi_type = "PGI"
-        elif re.search(r"\bTSG\b", query, re.I): gi_type = "TSG"
-        return {"keyword": m.group(0), "country": country, "gi_type": gi_type}
+        if re.search(r"\bPDOs?\b", query, re.I): gi_type = "PDO"
+        elif re.search(r"\bPGIs?\b", query, re.I): gi_type = "PGI"
+        elif re.search(r"\bTSGs?\b", query, re.I): gi_type = "TSG"
+        product = None
+        if re.search(r"\bwines?\b", query, re.I): product = "WINE"
+        elif re.search(r"\bspirits?\b", query, re.I): product = "SPIRIT"
+        elif re.search(r"\b(food|cheeses?|olive|oils?|meats?|hams?|fruits?|vegetables?|honey|breads?)\b", query, re.I): product = "FOOD"
+        # "List the Spanish PDOs for cheese" names no product: searching protected names for
+        # "Spanish" or "cheese" found nothing, so the block was empty for every such question.
+        names = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
+                 if t.lower() not in self._GI_STOPWORDS and t.lower() not in self._CLUSTER_FILLER
+                 and t.lower() not in demonym_to_iso and t.title() not in COUNTRY_ISO
+                 and t.lower() not in self._GI_PRODUCT_WORDS]
+        return {"keyword": m.group(0), "country": country, "gi_type": gi_type,
+                "product_type": product, "names": names[:3]}
+
+    _GI_PRODUCT_WORDS = {
+        "wine", "wines", "spirit", "spirits", "food", "foods", "cheese", "cheeses", "olive", "oil", "oils",
+        "meat", "meats", "ham", "hams", "fruit", "fruits", "vegetable", "vegetables", "honey", "bread",
+        "breads", "product", "products", "pdos", "pgis", "tsgs", "gis", "pdo", "pgi",
+    }
+    # Question words that never appear in the data a block searches.
+    _CLUSTER_FILLER = {
+        "which", "exist", "exists", "there", "have", "has", "does", "did", "was", "were", "been", "can",
+        "about", "open", "opened", "pending", "list", "show", "give", "tell", "who", "when", "where", "how",
+        "many", "much", "any", "all", "currently", "current", "apply", "applies", "concern", "concerns",
+        "received", "receive", "receives", "against", "with", "from", "that", "this", "into", "over",
+        "are", "is", "the", "for", "and", "what", "case", "cases", "now", "today", "still", "please", "our",
+        "eu-funded", "research", "open-call",
+    }
 
     async def _fetch_gi_block(self, query: str, intent: Dict[str, Any]) -> Optional[str]:
         from sqlalchemy import text
@@ -10690,9 +10727,7 @@ class ContextBuilder:
             try:
                 params: Dict[str, Any] = {}
                 where: list[str] = []
-                terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._GI_STOPWORDS]
-                terms = terms[:3]
+                terms = intent.get("names") or []
                 if terms:
                     clauses = []
                     for i, t in enumerate(terms):
@@ -10706,10 +10741,13 @@ class ContextBuilder:
                     where.append("gi_type = :gt"); params["gt"] = intent["gi_type"]
                 if intent.get("country"):
                     where.append(":cc = ANY(countries)"); params["cc"] = intent["country"]
+                if intent.get("product_type"):
+                    where.append("product_type = :pt"); params["pt"] = intent["product_type"]
                 where_sql = "WHERE " + " AND ".join(where) if where else ""
                 rows = db.execute(text(f"""
                     SELECT gi_identifier, protected_names, gi_type, product_type,
-                           countries, status, eu_protection_date, file_number, public_url
+                           countries, status, eu_protection_date, file_number, public_url,
+                           count(*) OVER () AS total
                       FROM eu_geographical_indications
                       {where_sql}
                      ORDER BY eu_protection_date DESC NULLS LAST
@@ -10720,7 +10758,11 @@ class ContextBuilder:
                     "EU GEOGRAPHICAL INDICATIONS (from eu_geographical_indications; eAmbrosia + GIview, 5,917 records):",
                     f"Query keyword: '{intent.get('keyword')}'"
                     + (f" | type: {intent['gi_type']}" if intent.get("gi_type") else "")
-                    + (f" | country: {intent['country']}" if intent.get("country") else ""),
+                    + (f" | country: {intent['country']}" if intent.get("country") else "")
+                    + (f" | product type: {intent['product_type']}" if intent.get("product_type") else ""),
+                    f"The register holds {rows[0].get('total')} entries for this filter; the {len(rows)} most recently "
+                    "protected are below. It has no finer product type than WINE, FOOD, SPIRIT, so this is NOT a "
+                    "list of cheeses or oils only.",
                     "",
                 ]
                 for r in rows:
@@ -10748,10 +10790,10 @@ class ContextBuilder:
     # EU INTERNATIONAL AGREEMENTS (FTA / EPA / AA / PCA / Fisheries / Aviation)
     # ------------------------------------------------------------------
     _FTA_INTENT = re.compile(
-        r"\b(FTA|free\s+trade\s+agreement|economic\s+partnership\s+agreement|EPA|"
-        r"association\s+agreement|partnership\s+and\s+cooperation|PCA|"
-        r"comprehensive\s+economic\s+and\s+trade|CETA|trade\s+agreement|"
-        r"fisheries\s+partnership|aviation\s+agreement|EU-\w+|"
+        r"\b(FTAs?|free\s+trade\s+(?:agreements?|deals?)|economic\s+partnership\s+agreements?|EPAs?|"
+        r"association\s+agreements?|partnership\s+and\s+cooperation|PCA|"
+        r"comprehensive\s+economic\s+and\s+trade|CETA|trade\s+(?:agreements?|deals?)|"
+        r"fisheries\s+partnerships?|aviation\s+agreements?|EU-(?!funded|wide|level|based|made|backed)\w+|"
         r"signed\s+(?:by|with)\s+the\s+EU|EU\s+(?:signed|concluded)\s+(?:an?|with))\b",
         re.IGNORECASE,
     )
@@ -10775,15 +10817,17 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 where: list[str] = []
                 terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._FTA_STOPWORDS]
+                         if t.lower() not in self._FTA_STOPWORDS and t.lower() not in self._CLUSTER_FILLER]
                 terms = terms[:3]
                 if terms:
                     clauses = []
                     for i, t in enumerate(terms):
                         clauses.append(f"(title ILIKE :ft{i} OR partner ILIKE :ft{i})")
                         params[f"ft{i}"] = f"%{t}%"
+                    rank = sharpen_terms(clauses, params)
                     where.append("(" + " OR ".join(clauses) + ")")
                 where_sql = "WHERE " + " AND ".join(where) if where else ""
                 rows = db.execute(text(f"""
@@ -10791,7 +10835,7 @@ class ContextBuilder:
                            document_date, eurlex_url
                       FROM eu_trade_agreements
                       {where_sql}
-                     ORDER BY document_date DESC NULLS LAST
+                     ORDER BY {rank}document_date DESC NULLS LAST
                      LIMIT 8
                 """), params).mappings().all()
                 if not rows: return None
@@ -10825,7 +10869,7 @@ class ContextBuilder:
     # TRADE DEFENCE (anti-dumping / countervailing / safeguard)
     # ------------------------------------------------------------------
     _TD_INTENT = re.compile(
-        r"\b(anti-?dumping|countervailing|safeguard\s+measure|dumping\s+dut(?:y|ies)|"
+        r"\b(anti-?dumping|countervailing|safeguard\s+measures?|dumping\s+dut(?:y|ies)|"
         r"compensatory\s+dut(?:y|ies)|expiry\s+review|trade\s+defence|"
         r"definitive\s+anti-?dumping|provisional\s+anti-?dumping)\b",
         re.IGNORECASE,
@@ -10862,9 +10906,10 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 where: list[str] = []
                 raw_terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                             if t.lower() not in self._TD_STOPWORDS]
+                             if t.lower() not in self._TD_STOPWORDS and t.lower() not in self._CLUSTER_FILLER]
                 # Expand demonyms / product synonyms
                 terms: list[str] = []
                 for t in raw_terms:
@@ -10881,6 +10926,7 @@ class ContextBuilder:
                             f"(title ILIKE :td{i} OR target_country ILIKE :td{i} OR product ILIKE :td{i})"
                         )
                         params[f"td{i}"] = f"%{t}%"
+                    rank = sharpen_terms(clauses, params)
                     where.append("(" + " OR ".join(clauses) + ")")
                 where_sql = "WHERE " + " AND ".join(where) if where else ""
                 rows = db.execute(text(f"""
@@ -10888,7 +10934,7 @@ class ContextBuilder:
                            product, in_force, document_date, eurlex_url
                       FROM eu_trade_defence_measures
                       {where_sql}
-                     ORDER BY document_date DESC NULLS LAST
+                     ORDER BY {rank}document_date DESC NULLS LAST
                      LIMIT 8
                 """), params).mappings().all()
                 if not rows: return None
@@ -10923,8 +10969,8 @@ class ContextBuilder:
     # DG COMP CASES (state aid / antitrust / merger) — live HTTP
     # ------------------------------------------------------------------
     _COMP_INTENT = re.compile(
-        r"\b(state\s+aid|state-aid|antitrust|cartel|merger\s+(?:case|control|review)|"
-        r"DG\s+COMP|competition\s+case|SA\.\d+|M\.\d+|AT\.\d+|"
+        r"\b(state\s+aid|state-aid|antitrust|cartels?|merger\s+(?:cases?|control|reviews?)|"
+        r"DG\s+COMP|competition\s+cases?|SA\.\d+|M\.\d+|AT\.\d+|"
         r"abuse\s+of\s+(?:dominant|dominance)|Article\s+10[12])\b",
         re.IGNORECASE,
     )
@@ -11020,12 +11066,13 @@ class ContextBuilder:
     # JRC DATA CATALOGUE
     # ------------------------------------------------------------------
     _JRC_INTENT = re.compile(
-        r"\b(JRC\s+(?:dataset|data|catalog)|Joint\s+Research\s+Centre|"
+        r"\b(JRC\s+(?:datasets?|data|catalog(?:ue)?|reports?|stud(?:y|ies)|maps?)|Joint\s+Research\s+Centre|"
         r"ESDAC|EFFIS|GHSL|LUISA|INSPIRE\s+geoportal|"
         r"JRC\s+(?:scientific|research)|earth\s+observation\s+EU)\b",
         re.IGNORECASE,
     )
     _JRC_STOPWORDS = {
+        "report", "reports", "study", "studies", "map", "maps",
         "jrc", "joint", "research", "centre", "dataset", "datasets", "data",
         "catalog", "catalogue", "scientific", "esdac", "effis", "ghsl", "luisa",
         "inspire", "geoportal", "earth", "observation", "the", "a", "an", "on",
@@ -11045,9 +11092,10 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 where: list[str] = []
                 terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._JRC_STOPWORDS]
+                         if t.lower() not in self._JRC_STOPWORDS and t.lower() not in self._CLUSTER_FILLER]
                 terms = terms[:3]
                 if terms:
                     clauses = []
@@ -11057,18 +11105,19 @@ class ContextBuilder:
                             f"OR EXISTS (SELECT 1 FROM unnest(keywords) k WHERE k ILIKE :jr{i}))"
                         )
                         params[f"jr{i}"] = f"%{t}%"
+                    rank = sharpen_terms(clauses, params)
                     where.append("(" + " OR ".join(clauses) + ")")
                 where_sql = "WHERE " + " AND ".join(where) if where else ""
                 rows = db.execute(text(f"""
                     SELECT uuid, title, description, publisher, modified, public_url, keywords
                       FROM eu_jrc_datasets
                       {where_sql}
-                     ORDER BY modified DESC NULLS LAST, title
+                     ORDER BY {rank}modified DESC NULLS LAST, title
                      LIMIT 8
                 """), params).mappings().all()
                 if not rows: return None
                 lines = [
-                    "JRC DATA CATALOGUE (from eu_jrc_datasets; ~3,541 scientific datasets):",
+                    "JRC DATA CATALOGUE (from eu_jrc_datasets; ~3,541 scientific DATASETS, not reports):",
                     f"Query keyword: '{intent.get('keyword')}'",
                     "",
                 ]
@@ -11096,13 +11145,14 @@ class ContextBuilder:
     # COHESION OPEN DATA (DG REGIO)
     # ------------------------------------------------------------------
     _COHESION_INTENT = re.compile(
-        r"(?:\bESF\+|\bERDF\b|\bcohesion\s+fund\b|\bjust\s+transition\b|"
+        r"(?:\bESF\+|\bERDF\b|\bcohesion\s+fund(?:s|ing)?\b|\bjust\s+transition\b|"
         r"\binterreg\b|\bRRF\b|\brecovery\s+and\s+resilience\b|"
-        r"\bcohesion\s+(?:data|policy|dataset)\b|\bcohesiondata\b|"
-        r"\bregional\s+fund\b|\bstructural\s+fund\b)",
+        r"\bcohesion\s+(?:data|policy|datasets?|spending|projects?)\b|\bcohesiondata\b|"
+        r"\bregional\s+(?:development\s+)?fund(?:s|ing)?\b|\bstructural\s+fund(?:s|ing)?\b)",
         re.IGNORECASE,
     )
     _COHESION_STOPWORDS = {
+        "funding", "project", "projects", "development", "pay",
         "esf", "erdf", "cohesion", "fund", "funds", "just", "transition", "interreg",
         "rrf", "recovery", "resilience", "data", "policy", "dataset", "datasets",
         "regional", "structural", "the", "a", "an", "of", "on", "in", "to", "and",
@@ -11122,22 +11172,24 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 where: list[str] = []
                 terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._COHESION_STOPWORDS]
+                         if t.lower() not in self._COHESION_STOPWORDS and t.lower() not in self._CLUSTER_FILLER]
                 terms = terms[:3]
                 if terms:
                     clauses = []
                     for i, t in enumerate(terms):
                         clauses.append(f"(name ILIKE :co{i} OR description ILIKE :co{i})")
                         params[f"co{i}"] = f"%{t}%"
+                    rank = sharpen_terms(clauses, params)
                     where.append("(" + " OR ".join(clauses) + ")")
                 where_sql = "WHERE " + " AND ".join(where) if where else ""
                 rows = db.execute(text(f"""
                     SELECT socrata_id, name, category, description, view_count, public_url
                       FROM eu_cohesion_datasets
                       {where_sql}
-                     ORDER BY view_count DESC NULLS LAST
+                     ORDER BY {rank}view_count DESC NULLS LAST
                      LIMIT 8
                 """), params).mappings().all()
                 if not rows: return None
@@ -11170,8 +11222,8 @@ class ContextBuilder:
     # COMBINED NOMENCLATURE / CN CODES — live HTTP via Access2Markets
     # ------------------------------------------------------------------
     _CN_INTENT = re.compile(
-        r"\b(CN\s+code|Combined\s+Nomenclature|HS\s+code|tariff\s+code|"
-        r"customs\s+code|HS\s+heading|HS\s+chapter|nomenclature\s+code|"
+        r"\b(CN\s+codes?|Combined\s+Nomenclature|HS\s+codes?|tariff\s+codes?|"
+        r"customs\s+codes?|HS\s+headings?|HS\s+chapters?|nomenclature\s+codes?|"
         r"what\s+(?:is|are)\s+the\s+(?:CN|HS|tariff))\b",
         re.IGNORECASE,
     )
@@ -11278,7 +11330,7 @@ class ContextBuilder:
     # commission-register-documents, delegated-acts, ECLI, EURIO research.
 
     _COMMREG_INTENT = re.compile(
-        r"\b(commission\s+document|COM\s+document|SWD|JOIN\s+document|"
+        r"\b(commission\s+documents?|COM\s+documents?|SWD|JOIN\s+documents?|"
         r"college\s+(?:adopt(?:ed|s|ion)?|meet(?:ing|s)?|agenda)|"
         r"commission\s+(?:adopted|tabled|proposed)|"
         r"PV\s*\(2\d{3}\)|OJ\s*\(2\d{3}\)|RSB\s+opinion|impact\s+assessment|"
@@ -11309,9 +11361,9 @@ class ContextBuilder:
     _ECLI_STOP = set()  # ECLI matching is anchor-pattern driven
 
     _EURIO_INTENT = re.compile(
-        r"\b(Horizon\s+Europe|Horizon\s+2020|H2020\b|FP7\b|CORDIS|"
-        r"EU[- ]?funded\s+(?:research|project)|research\s+grant|"
-        r"funded\s+research\s+project|consortium\s+lead|"
+        r"\b(Horizon\s+Europe|Horizon\s+2020|Horizon\s+projects?|H2020\b|FP7\b|CORDIS|"
+        r"EU[- ]?funded\s+(?:research|projects?)|research\s+grants?|"
+        r"funded\s+research\s+projects?|consortium\s+lead|"
         r"framework\s+programme|Marie\s+(?:Skłodowska-?)?Curie)\b",
         re.IGNORECASE,
     )
@@ -11323,8 +11375,8 @@ class ContextBuilder:
         r"\b(open\s+call(?:s)?|forthcoming\s+call(?:s)?|"
         r"call(?:s)?\s+for\s+proposal(?:s)?|EU\s+grant(?:s)?|"
         r"funding\s+opportunit(?:y|ies)|funding\s+call(?:s)?|"
-        r"apply\s+for\s+(?:EU\s+)?(?:fund|grant)|"
-        r"deadline\s+for\s+(?:fund|grant|call)|"
+        r"apply\s+for\s+(?:EU\s+)?(?:fund(?:s|ing)?|grants?)|"
+        r"deadlines?\s+for\s+(?:fund(?:s|ing)?|grants?|calls?)|"
         r"(?:Horizon\s+Europe|Digital\s+Europe|EU4Health|Erasmus\+?|CEF)\s+(?:call(?:s)?|grant(?:s)?|fund(?:s|ing)?))\b",
         re.IGNORECASE,
     )
@@ -11381,7 +11433,7 @@ class ContextBuilder:
 
     # ─── Council documents (#32) ───
     _COUNCIL_INTENT = re.compile(
-        r"\b(Council\s+(?:document|meeting|conclusion|adopt(?:ed|s|ion)?|"
+        r"\b(Council\s+(?:documents?|meetings?|conclusions?|conclude[ds]?|adopt(?:ed|s|ion)?|"
         r"agenda|configuration|presidency|general\s+approach)|"
         r"ECOFIN|GAC\b|FAC\b|JHA\b|EPSCO|COMPET|AGRIFISH|"
         r"COREPER\b|presidency\s+note|trilogue\s+mandate)\b",
@@ -11410,21 +11462,23 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._COUNCIL_STOP][:3]
+                         if t.lower() not in self._COUNCIL_STOP and t.lower() not in self._CLUSTER_FILLER][:3]
                 where_terms = "true"
                 if terms:
                     cl = []
                     for i, t in enumerate(terms):
                         cl.append(f"(title ILIKE :co{i} OR summary ILIKE :co{i})")
                         params[f"co{i}"] = f"%{t}%"
+                    rank = sharpen_terms(cl, params)
                     where_terms = "(" + " OR ".join(cl) + ")"
                 rows = db.execute(text(f"""
                     SELECT title, summary, url, published_date, category
                       FROM institutional_publications
                      WHERE institution_slug ILIKE '%council%'
                        AND {where_terms}
-                     ORDER BY published_date DESC NULLS LAST
+                     ORDER BY {rank}published_date DESC NULLS LAST
                      LIMIT 6
                 """), params).mappings().all()
                 cal_where = "institution = ANY(ARRAY['COUNCIL','EUROPEAN_COUNCIL']) AND status <> 'cancelled'"
@@ -11512,6 +11566,11 @@ class ContextBuilder:
             for d, code in self._MS_DEMONYM.items():
                 if re.search(rf"\b{d}\b", query, re.I):
                     ms = code; break
+        # Country name ("against Spain")
+        if not ms:
+            for name, code in COUNTRY_ISO.items():
+                if re.search(rf"\b{name}\b", query, re.I):
+                    ms = code; break
         return {"keyword": m.group(0), "member_state": ms}
 
     # ─── Transparency Register meetings (#44-45) ───
@@ -11540,14 +11599,16 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._TR_MEETINGS_STOP][:3]
+                         if t.lower() not in self._TR_MEETINGS_STOP and t.lower() not in self._CLUSTER_FILLER][:3]
                 where = ["true"]
                 if terms:
                     cl = []
                     for i, t in enumerate(terms):
                         cl.append(f"(host_name ILIKE :tm{i} OR organisation_met ILIKE :tm{i} OR subject ILIKE :tm{i} OR host_dg ILIKE :tm{i})")
                         params[f"tm{i}"] = f"%{t}%"
+                    rank = sharpen_terms(cl, params)
                     where.append("(" + " OR ".join(cl) + ")")
                 where_sql = " AND ".join(where)
                 rows = db.execute(text(f"""
@@ -11555,7 +11616,7 @@ class ContextBuilder:
                            subject, organisation_met, source_url
                       FROM transparency_meetings
                      WHERE {where_sql}
-                     ORDER BY meeting_date DESC NULLS LAST
+                     ORDER BY {rank}meeting_date DESC NULLS LAST
                      LIMIT 8
                 """), params).mappings().all()
                 if not rows: return None
@@ -11591,17 +11652,24 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 where: list[str] = ["COALESCE(is_test, false) = false"]
                 if intent.get("member_state"):
                     where.append("member_state = :ms")
                     params["ms"] = intent["member_state"]
+                # A country already filters by member_state: as a free-text term it would
+                # drop every case whose title does not repeat it.
                 terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._INFRING_STOP][:3]
+                         if t.lower() not in self._INFRING_STOP
+                         and t.lower() not in self._CLUSTER_FILLER
+                         and not (intent.get("member_state")
+                                  and (t.title() in COUNTRY_ISO or t.lower() in self._MS_DEMONYM))][:3]
                 if terms:
                     cl = []
                     for i, t in enumerate(terms):
                         cl.append(f"(title ILIKE :if{i} OR summary ILIKE :if{i} OR sector ILIKE :if{i})")
                         params[f"if{i}"] = f"%{t}%"
+                    rank = sharpen_terms(cl, params)
                     where.append("(" + " OR ".join(cl) + ")")
                 where_sql = " AND ".join(where)
                 rows = db.execute(text(f"""
@@ -11609,7 +11677,7 @@ class ContextBuilder:
                            decision_date, source_url
                       FROM infringement_procedures
                      WHERE {where_sql}
-                     ORDER BY decision_date DESC NULLS LAST
+                     ORDER BY {rank}decision_date DESC NULLS LAST
                      LIMIT 8
                 """), params).mappings().all()
                 if not rows: return None
@@ -11645,6 +11713,7 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 where: list[str] = []
                 if intent.get("com_ref"):
                     # Exact reference match wins
@@ -11652,12 +11721,13 @@ class ContextBuilder:
                     params["ref"] = intent["com_ref"]
                 else:
                     terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                             if t.lower() not in self._COMMREG_STOP][:3]
+                             if t.lower() not in self._COMMREG_STOP and t.lower() not in self._CLUSTER_FILLER][:3]
                     if terms:
                         cl = []
                         for i, t in enumerate(terms):
                             cl.append(f"(title ILIKE :cr{i} OR reference ILIKE :cr{i})")
                             params[f"cr{i}"] = f"%{t}%"
+                        rank = sharpen_terms(cl, params)
                         where.append("(" + " OR ".join(cl) + ")")
                 where_sql = "WHERE " + " AND ".join(where) if where else ""
                 rows = db.execute(text(f"""
@@ -11665,7 +11735,7 @@ class ContextBuilder:
                            publication_date, dg_responsible, celex, portal_url
                       FROM commission_documents
                       {where_sql}
-                     ORDER BY publication_date DESC NULLS LAST
+                     ORDER BY {rank}publication_date DESC NULLS LAST
                      LIMIT 8
                 """), params).mappings().all()
                 if not rows: return None
@@ -11700,18 +11770,20 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 where: list[str] = []
                 if intent.get("reference"):
                     where.append("reference = :ref")
                     params["ref"] = intent["reference"]
                 else:
                     terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                             if t.lower() not in self._DELEGATED_STOP][:3]
+                             if t.lower() not in self._DELEGATED_STOP and t.lower() not in self._CLUSTER_FILLER][:3]
                     if terms:
                         cl = []
                         for i, t in enumerate(terms):
                             cl.append(f"(title ILIKE :dl{i} OR parent_celex ILIKE :dl{i})")
                             params[f"dl{i}"] = f"%{t}%"
+                        rank = sharpen_terms(cl, params)
                         where.append("(" + " OR ".join(cl) + ")")
                 where_sql = "WHERE " + " AND ".join(where) if where else ""
                 rows = db.execute(text(f"""
@@ -11719,7 +11791,7 @@ class ContextBuilder:
                            proposing_dg, publication_date, source_url
                       FROM secondary_acts
                       {where_sql}
-                     ORDER BY publication_date DESC NULLS LAST
+                     ORDER BY {rank}publication_date DESC NULLS LAST
                      LIMIT 8
                 """), params).mappings().all()
                 if not rows: return None
@@ -11789,6 +11861,7 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 # Status filter: open + forthcoming only (skip closed)
                 where_status = "(LOWER(status) IN ('open','forthcoming') OR status IS NULL)"
                 # Programme filter
@@ -11798,13 +11871,14 @@ class ContextBuilder:
                     where_prog = "framework_programme ILIKE :prog"
                 # Free-text terms
                 terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._FUNDING_STOP][:3]
+                         if t.lower() not in self._FUNDING_STOP and t.lower() not in self._CLUSTER_FILLER][:3]
                 term_where = "true"
                 if terms:
                     cl = []
                     for i, t in enumerate(terms):
                         cl.append(f"(title ILIKE :fd{i} OR description ILIKE :fd{i})")
                         params[f"fd{i}"] = f"%{t}%"
+                    rank = sharpen_terms(cl, params)
                     term_where = "(" + " OR ".join(cl) + ")"
                 rows = db.execute(text(f"""
                     SELECT 'ft_call' AS src, topic_id AS ref, title,
@@ -11815,7 +11889,7 @@ class ContextBuilder:
                        AND {where_status}
                        AND {where_prog}
                        AND {term_where}
-                     ORDER BY deadline ASC NULLS LAST
+                     ORDER BY {rank}deadline ASC NULLS LAST
                      LIMIT 10
                 """), params).mappings().all()
                 if not rows: return None
@@ -11852,6 +11926,7 @@ class ContextBuilder:
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
+                rank = ""  # rows matching more of the terms first
                 where: list[str] = ["COALESCE(is_test, false) = false"]
                 # Framework filter
                 framework = None
@@ -11862,12 +11937,13 @@ class ContextBuilder:
                     where.append("UPPER(framework_programme) LIKE :fp")
                     params["fp"] = f"%{framework}%"
                 terms = [t for t in re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-']{2,}", query)
-                         if t.lower() not in self._EURIO_STOP][:3]
+                         if t.lower() not in self._EURIO_STOP and t.lower() not in self._CLUSTER_FILLER][:3]
                 if terms:
                     cl = []
                     for i, t in enumerate(terms):
                         cl.append(f"(title ILIKE :er{i} OR project_acronym ILIKE :er{i} OR objective ILIKE :er{i})")
                         params[f"er{i}"] = f"%{t}%"
+                    rank = sharpen_terms(cl, params)
                     where.append("(" + " OR ".join(cl) + ")")
                 where_sql = " AND ".join(where)
                 rows = db.execute(text(f"""
@@ -11876,7 +11952,7 @@ class ContextBuilder:
                            coordinator_name, coordinator_country, source_url
                       FROM ft_funded_projects
                      WHERE {where_sql}
-                     ORDER BY start_date DESC NULLS LAST
+                     ORDER BY {rank}start_date DESC NULLS LAST
                      LIMIT 8
                 """), params).mappings().all()
                 if not rows: return None
