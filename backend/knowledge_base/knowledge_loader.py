@@ -25611,6 +25611,21 @@ GUIDE_KEYWORD_TRIGGERS: Dict[str, List[str]] = {
     'convocatoria clean aviation': ['clean_aviation_ju'],
     'convocatòria clean aviation': ['clean_aviation_ju'],
     'bando clean aviation': ['clean_aviation_ju'],
+    # 4 Dec 2026 /news round
+    'defective product made outside the eu': ['product_liability_directive_2024_2853'],
+    'injured by a defective product': ['product_liability_directive_2024_2853'],
+    'defective product injures': ['product_liability_directive_2024_2853'],
+    'produit défectueux': ['product_liability_directive_2024_2853'],
+    'produit defectueux': ['product_liability_directive_2024_2853'],
+    'gebrekkig product': ['product_liability_directive_2024_2853'],
+    'producto defectuoso': ['product_liability_directive_2024_2853'],
+    'producte defectuós': ['product_liability_directive_2024_2853'],
+    'producte defectuos': ['product_liability_directive_2024_2853'],
+    'prodotto difettoso': ['product_liability_directive_2024_2853'],
+    'software product liability': ['product_liability_directive_2024_2853'],
+    'ai product liability': ['product_liability_directive_2024_2853'],
+    'responsabilità per prodotti': ['product_liability_directive_2024_2853'],
+    'directive 85/374': ['product_liability_directive_2024_2853'],
 }
 
 
