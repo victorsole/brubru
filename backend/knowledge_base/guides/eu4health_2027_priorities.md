@@ -1,9 +1,24 @@
-# EU4Health 2027: priorities consultation
+# EU4Health 2027: open calls (deadline 24 February 2027) and priorities consultation
 
 ## QUICK FACTS
 
+- **STATUS 4 DECEMBER 2026: 11 EU4Health project calls are OPEN. One deadline for all: 24 February 2027.** About EUR 49.3 million in total. They are in Brubru's Tenderator. Codes `EU4H-2027-SANTE-01-PJ-01` to `PJ-11`:
+  - **PJ-01** heart health of people with intellectual and developmental disabilities, EUR 450,000
+  - **PJ-02** social media and the mental health of children and young people, EUR 1 million
+  - **PJ-03** European Code Against Cancer, 5th edition, EUR 3 million
+  - **PJ-04** inter-specialty cancer training, EUR 2.44 million
+  - **PJ-05** cardiovascular diseases flagship, **EUR 20 million** (the largest)
+  - **PJ-06** AI tools in primary care and the skills they need, EUR 2.5 million
+  - **PJ-07** European Health Data Space: readiness for secondary use, EUR 14.35 million
+  - **PJ-08** AI to help comply with the European Health Data Space, EUR 3 million
+  - **PJ-09** testing the performance of AI locally in healthcare, EUR 1 million
+  - **PJ-10** AI for early detection of neurodegenerative diseases, EUR 1 million
+  - **PJ-11** organisation of conferences, EUR 600,000
+- **A separate call closes EARLIER, on 19 January 2027:** operating grants 2027 for health NGOs (`EU4H-2027-SANTE-OG`), EUR 1.8 million.
+- Topic pages: https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/EU4H-2027-SANTE-01-PJ-05 (change the code for the others). The call documents were NOT read: check who can apply and the co-financing rate there.
+- **The consultation on the 2027 priorities below is PAST** (May 2026). Background:
 - **Topic**: EU4Health 2027 annual work programme — Commission consultation on priorities for next year
-- **Status**: Consultation open as of **Monday 4 May 2026** (DG SANTE newsroom)
+- **Status**: DONE. The consultation was open in May 2026 (DG SANTE newsroom, 4 May 2026)
 - **Source**: ec.europa.eu/newsroom/sante/newsletter-archives/74926
 - **Responsible DG**: **DG SANTE** (Health and Food Safety)
 - **Responsible Commissioner**: **Olivér Várhelyi** (Health and Animal Welfare, Hungary)

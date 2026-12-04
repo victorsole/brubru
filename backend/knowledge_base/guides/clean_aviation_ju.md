@@ -1,6 +1,7 @@
 # Clean Aviation Joint Undertaking and the Net-Zero Aviation R&I Track
 
 ## QUICK FACTS
+- **LATEST (3 December 2026): Call 5 announced, EUR 258 million of EU money. NOT open yet: it opens on 16 February 2027.** Split: ultra-efficient short-medium range aircraft EUR 175 million; transverse activities EUR 40 million; fast-track areas EUR 40 million (aimed at start-ups, small firms, research organisations and universities); hydrogen-powered aircraft architectures EUR 3 million. In the first two, at least 15% of each project's funding must go to those smaller participants. Networking day "Pitch & Connect" in Brussels on 16 February 2027; register before 17 December 2026. The closing date was not read. Source: https://www.clean-aviation.eu/clean-aviation-announces-its-call-5-for-proposals-eur258-million-in-eu-funding-available
 - Body: Clean Aviation Joint Undertaking (Clean Aviation JU / CAJU), a European public-private partnership under Horizon Europe
 - Legal basis: Council Regulation (EU) 2021/2085 of 19 November 2021 establishing the Joint Undertakings under Horizon Europe (the "Single Basic Act", CELEX 32021R2085), Title II sets out Clean Aviation-specific provisions
 - Lineage: Clean Sky (2008-2017, FP7) -> Clean Sky 2 (2014-2024, Horizon 2020) -> Clean Aviation (2022-2031, Horizon Europe)
