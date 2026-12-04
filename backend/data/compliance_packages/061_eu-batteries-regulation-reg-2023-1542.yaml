@@ -149,13 +149,14 @@ requirements:
   criticality: critical
   addressee: economic_operator
   applicable_entity: economic operator (turnover >= 40m euros)
-  deadline: '2025-08-18'
+  deadline: '2027-08-18'
   interpretive: null
   requirement_text: 'SUPPLY-CHAIN DUE DILIGENCE: economic operators with net turnover of 40
     million euros or more must adopt, maintain, independently verify and publicly report a
     battery due diligence policy covering the raw materials cobalt, natural graphite, lithium
     and nickel, addressing social and environmental risk categories in Annex X. Applies from
-    18 Aug 2025. Small and medium-sized enterprises are exempt.'
+    18 Aug 2027 (postponed from 18 Aug 2025 by Regulation (EU) 2025/1561). Small and medium-sized
+    enterprises are exempt.'
 - article: Art 55-56
   law_celex: 32023R1542
   criticality: critical
