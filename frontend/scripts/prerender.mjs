@@ -30,6 +30,15 @@ const DIST = resolve(__dirname, '..', 'dist');
 const SITE_URL = 'https://brubru.beresol.eu';
 const OG_IMAGE = `${SITE_URL}/assets/brubru_og_image.png`;
 
+// A git worktree has no frontend/.env.production (gitignored), so its bundle calls localhost:8000 or its own host:
+// production was broken that way from 6 to 11 November 2026, and nearly again on 4 December. Refuse to finish such a build.
+const bundle = readdirSync(resolve(DIST, 'assets')).filter((f) => f.endsWith('.js'))
+  .map((f) => readFileSync(resolve(DIST, 'assets', f), 'utf8')).join('\n');
+if (bundle.includes('localhost:8000') || !bundle.includes('brubru-production.up.railway.app/api/')) {
+  console.error('[prerender] This bundle does not call the production API. Copy frontend/.env.production from the main checkout and build again.');
+  process.exit(1);
+}
+
 const ROUTES = [
   { path: '/', title: 'Brubru - AI Companion for EU Advocacy', description: 'AI-powered strategic advocacy assistant for EU policy professionals. Analyse legislation, draft amendments, and navigate EU institutional processes.' },
   { path: '/login', title: 'Login - Brubru', description: 'Sign in to Brubru, your AI companion for EU policy advocacy.' },
