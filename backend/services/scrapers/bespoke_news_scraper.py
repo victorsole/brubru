@@ -244,6 +244,11 @@ def _card_text_date(card) -> Optional[date]:
     """
     c = copy.copy(card)
     for el in c.find_all(class_=True):
+        # An element inside one already removed is still in this list, with its attributes
+        # gone: reading its class raised AttributeError and failed the whole source (EDPS,
+        # every run from 1 Dec 2026, once a card nested two such elements).
+        if el.decomposed:
+            continue
         tokens = [t.lower() for t in (el.get("class") or [])]
         if any(bad in t for t in tokens for bad in _NON_PUBLICATION_DATE_CLASSES):
             el.decompose()

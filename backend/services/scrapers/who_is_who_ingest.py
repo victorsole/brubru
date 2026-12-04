@@ -146,14 +146,36 @@ def _v(b: dict, k: str) -> Optional[str]:
     return val.strip() if isinstance(val, str) and val.strip() else None
 
 
-def fetch_rows(timeout: int = 180) -> list:
+FETCH_ATTEMPTS = 3
+FETCH_PAUSE_SECONDS = 20
+
+
+def fetch_rows(timeout: int = 180, pause: float = FETCH_PAUSE_SECONDS) -> list:
+    """The directory's rows. The endpoint answers 502 for a moment several times an hour (2 of 7
+    small queries on 4 Dec 2026) and the whole query sometimes passes 180 s: one such answer
+    used to be the night's run. Asked up to FETCH_ATTEMPTS times; a timeout is asked again once
+    only, so the job stays inside the cron's 900 s. The last error is raised, the last refusal
+    returns []."""
+    import time
+
     import httpx
+    timeouts = 0
     with httpx.Client(timeout=timeout, headers=_HEADERS, follow_redirects=True) as c:
-        r = c.get(SPARQL_ENDPOINT, params={"query": QUERY, "format": "application/sparql-results+json"})
-        if r.status_code != 200:
-            logger.warning("[who-is-who] SPARQL HTTP %s", r.status_code)
-            return []
-        return r.json().get("results", {}).get("bindings", [])
+        for attempt in range(1, FETCH_ATTEMPTS + 1):
+            try:
+                r = c.get(SPARQL_ENDPOINT, params={"query": QUERY, "format": "application/sparql-results+json"})
+            except httpx.TimeoutException:
+                timeouts += 1
+                logger.warning("[who-is-who] SPARQL timed out after %ss (attempt %d)", timeout, attempt)
+                if timeouts > 1 or attempt == FETCH_ATTEMPTS:
+                    raise
+                continue
+            if r.status_code == 200:
+                return r.json().get("results", {}).get("bindings", [])
+            logger.warning("[who-is-who] SPARQL HTTP %s (attempt %d)", r.status_code, attempt)
+            if attempt < FETCH_ATTEMPTS:
+                time.sleep(pause)
+    return []
 
 
 # The directory gives the honorific as an authority URI (.../honorific/MR). Stored raw

@@ -92,22 +92,57 @@ def _bulk(table, rows, conflict_col, batch=500) -> int:
 MAX_REMOVED_SHARE = 0.10
 
 
-def _mark_departures(seen_keys: set[str], max_share: float = MAX_REMOVED_SHARE) -> int:
-    """Mark listed officials absent from this run as removed. Returns how many."""
+def _departures(listed: list, seen_keys: set, seen_institutions: set, max_share: float) -> tuple:
+    """(keys to mark removed, {institution: officials kept}) from `listed`, the (key, institution)
+    pairs of the officials not removed. Pure: unit-tested.
+
+    Within the limit, every listed official absent from the run is a departure. Over it, an
+    institution the directory returned NO official for is set aside and its officials are kept:
+    from 2 Dec 2026 the directory held 4 units and no member for the European Parliament (6,622
+    officials the day before), the run refused all 6,734 absences and failed every night, so the
+    112 departures of the other institutions were never marked either. What is left is judged
+    by the same limit, and still refused when it is over."""
+    gone = [(k, i) for k, i in listed if k not in seen_keys]
+    if not listed or len(gone) <= max_share * len(listed):
+        return [k for k, _ in gone], {}
+    absent = {i for _, i in listed if i} - {i for i in seen_institutions if i}
+    kept: dict = {}
+    for _, i in gone:
+        if i in absent:
+            kept[i] = kept.get(i, 0) + 1
+    rest_listed = [(k, i) for k, i in listed if i not in absent]
+    rest_gone = [k for k, i in gone if i not in absent]
+    if len(rest_gone) > max_share * len(rest_listed):
+        raise RuntimeError(
+            f"{len(rest_gone)} of {len(rest_listed)} listed officials are missing from this run "
+            f"(> {max_share:.0%}); refusing to mark them removed. A partial "
+            f"directory answer is the likelier cause than a mass departure.")
+    return rest_gone, kept
+
+
+def _mark_departures(seen_keys: set[str], max_share: float = MAX_REMOVED_SHARE,
+                     seen_institutions: set | None = None) -> tuple:
+    """Mark listed officials absent from this run as removed. Returns (how many, {institution:
+    officials kept because the directory returned none for it})."""
     with engine.begin() as conn:
-        listed = conn.execute(text(
-            "SELECT official_key FROM who_is_who_officials WHERE removed_at IS NULL")).scalars().all()
-        gone = [k for k in listed if k not in seen_keys]
-        if listed and len(gone) > max_share * len(listed):
-            raise RuntimeError(
-                f"{len(gone)} of {len(listed)} listed officials are missing from this run "
-                f"(> {max_share:.0%}); refusing to mark them removed. A partial "
-                f"directory answer is the likelier cause than a mass departure.")
+        listed = [tuple(r) for r in conn.execute(text(
+            "SELECT official_key, institution_uri FROM who_is_who_officials WHERE removed_at IS NULL"))]
+        gone, kept = _departures(listed, seen_keys, seen_institutions or set(), max_share)
         for i in range(0, len(gone), 1000):
             conn.execute(text(
                 "UPDATE who_is_who_officials SET removed_at = now() "
                 "WHERE removed_at IS NULL AND official_key = ANY(:keys)"), {"keys": gone[i:i + 1000]})
-    return len(gone)
+    return len(gone), kept
+
+
+def _kept_note(kept: dict) -> str | None:
+    """The run's `degraded` reason when institutions were set aside, None otherwise."""
+    if not kept:
+        return None
+    names = ", ".join(f"{str(i).rstrip('/').rsplit('/', 1)[-1]} ({n})"
+                      for i, n in sorted(kept.items(), key=lambda kv: -kv[1]))
+    return (f"the directory returned no official for: {names}; they are kept as listed, not marked "
+            f"removed, and are no longer confirmed by the source")
 
 
 def main():
@@ -120,9 +155,9 @@ def main():
     if args.dry_run:
         return _run(dry_run=True)
     started = datetime.now(timezone.utc)
-    error, upserted = None, None
+    error, upserted, note = None, None, None
     try:
-        upserted = _run(dry_run=False, max_share=args.max_removed_share)
+        upserted, note = _run(dry_run=False, max_share=args.max_removed_share)
     except Exception as e:  # recorded, then a failing exit
         error = f"{type(e).__name__}: {e}"
         log.error("[who-is-who] [ERROR] %s", error)
@@ -131,12 +166,15 @@ def main():
             from core.database import SessionLocal
             from services.sync.freshness import record_run
             s = SessionLocal()
-            record_run(s, source_key="who_is_who", tier="daily", status="failed" if error else "success",
-                       items_added=upserted, error=error, started_at=started,
+            status = "failed" if error else ("degraded" if note else "success")
+            record_run(s, source_key="who_is_who", tier="daily", status=status,
+                       items_added=upserted, error=error or note, started_at=started,
                        finished_at=datetime.now(timezone.utc))
             s.close()
         except Exception as e:  # noqa: BLE001
             log.warning("[who-is-who] [WARN] could not record the run: %s: %s", type(e).__name__, e)
+    if note and not error:
+        print(f"[SYNC_STATUS] degraded: {note}", flush=True)   # the cron runner's word for it
     return 1 if error else 0
 
 
@@ -158,9 +196,10 @@ def _run(dry_run: bool, max_share: float = MAX_REMOVED_SHARE):
 
     nd = _bulk(WhoIsWhoDepartment.__table__, depts, "dept_key")
     no = _bulk(WhoIsWhoOfficial.__table__, officials, "official_key")
-    removed = _mark_departures({o["official_key"] for o in officials}, max_share)
+    removed, kept = _mark_departures({o["official_key"] for o in officials}, max_share,
+                                     {o.get("institution_uri") for o in officials})
     log.info("[who-is-who] DONE: %d departments + %d officials upserted, %d marked removed", nd, no, removed)
-    return no
+    return no, _kept_note(kept)
 
 
 if __name__ == "__main__":
