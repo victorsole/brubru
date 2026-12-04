@@ -1,0 +1,387 @@
+{
+ "_about": "4 Dec 2026 /news round (25 Nov to 4 Dec): pharma laws, energy security package, digital travel app, air quality, Russian visas, carbon price abroad, fusion, fragrance cartel, Amazon C-535/25, foreign lobbying, plug-in hybrids, INTERPOL, Switzerland, satellites, Europol, VAT, tolls, organic, Cyprus, and the status changes. One natural question per language per topic; negatives must not reach the guides of this round.",
+ "languages": [
+  "en",
+  "fr",
+  "nl",
+  "es",
+  "ca",
+  "it"
+ ],
+ "topics": {
+  "eu_pharmaceutical_legislation_reform": [
+   "When do the new EU pharma laws start to apply?",
+   "Quand s'applique le nouveau paquet pharmaceutique européen ?",
+   "Wanneer gaan de nieuwe EU-geneesmiddelenregels gelden?",
+   "¿Cuándo se aplica la nueva legislación farmacéutica de la UE?",
+   "Quan s'aplica la nova legislació farmacèutica de la UE?",
+   "Quando si applica la nuova legislazione farmaceutica dell'UE?"
+  ],
+  "critical_medicines_act": [
+   "Has Parliament approved the Critical Medicines Act?",
+   "Le Parlement a-t-il adopté le règlement sur les médicaments critiques ?",
+   "Is de verordening kritieke geneesmiddelen al aangenomen?",
+   "¿Se ha aprobado la Ley de Medicamentos Críticos?",
+   "S'ha aprovat la Llei de Medicaments Crítics?",
+   "È stata approvata la legge sui medicinali critici?"
+  ],
+  "energy_security_gas_electricity_proposal_2026": [
+   "What does the new EU energy security proposal say about gas storage and blackouts?",
+   "Que propose la Commission sur la sécurité énergétique et les pannes d'électricité ?",
+   "Wat stelt de Commissie voor over energiezekerheid en stroomstoringen?",
+   "¿Qué propone la Comisión sobre seguridad energética y apagones?",
+   "Què proposa la Comissió sobre seguretat energètica i apagades?",
+   "Cosa propone la Commissione sulla sicurezza energetica e i blackout?"
+  ],
+  "energy_security_liquid_fuels_proposal_2026": [
+   "How many days of jet fuel stocks would Member States have to hold under the new proposal?",
+   "Combien de jours de stocks de carburant les États membres devraient-ils détenir ?",
+   "Hoeveel dagen aan brandstofvoorraden moeten lidstaten straks aanhouden?",
+   "¿Cuántos días de reservas de combustible tendrían que mantener los Estados miembros?",
+   "Quants dies de reserves de combustible haurien de tenir els estats membres?",
+   "Quanti giorni di scorte di carburante dovrebbero tenere gli Stati membri?"
+  ],
+  "eu_digital_travel_app_2026": [
+   "Will I still need my passport with the new EU digital travel app?",
+   "L'application de voyage numérique de l'UE remplace-t-elle le passeport ?",
+   "Heb ik met de digitale reisapp van de EU nog een paspoort nodig?",
+   "¿La aplicación de viaje digital de la UE sustituye al pasaporte?",
+   "L'aplicació de viatge digital de la UE substitueix el passaport?",
+   "L'app di viaggio digitale dell'UE sostituisce il passaporto?"
+  ],
+  "air_quality_directive_2024_2881": [
+   "What limits does the new Ambient Air Quality Directive set for 2030?",
+   "Quelles limites fixe la directive sur la qualité de l'air pour 2030 ?",
+   "Welke grenswaarden voor luchtkwaliteit gelden vanaf 2030?",
+   "¿Qué límites fija la directiva de calidad del aire para 2030?",
+   "Quins límits fixa la directiva de qualitat de l'aire per al 2030?",
+   "Quali limiti fissa la direttiva sulla qualità dell'aria per il 2030?"
+  ],
+  "russia_visa_policy_december_2026": [
+   "Has the EU banned visas for Russian tourists?",
+   "L'UE a-t-elle interdit les visas pour les touristes russes ?",
+   "Krijgen Russische toeristen nog een visum voor de EU?",
+   "¿Ha prohibido la UE los visados a los turistas rusos?",
+   "La UE ha prohibit els visats als turistes russos?",
+   "L'UE ha vietato i visti ai turisti russi?"
+  ],
+  "cbam_carbon_price_paid_abroad_2026_2498": [
+   "Can I deduct a carbon price paid in China from my CBAM certificates?",
+   "Peut-on déduire un prix du carbone payé à l'étranger des certificats MACF ?",
+   "Kan ik een in het buitenland betaalde koolstofprijs aftrekken van mijn CBAM-certificaten?",
+   "¿Puedo deducir del CBAM un precio del carbono pagado en el extranjero?",
+   "Puc deduir del CBAM un preu del carboni pagat a l'estranger?",
+   "Posso dedurre dal CBAM un prezzo del carbonio pagato all'estero?"
+  ],
+  "eu_fusion_strategy_2026": [
+   "What is in the EU fusion strategy?",
+   "Que contient la stratégie européenne sur la fusion nucléaire ?",
+   "Wat staat er in de Europese strategie voor kernfusie?",
+   "¿Qué dice la estrategia europea de fusión nuclear?",
+   "Què diu l'estratègia europea de fusió nuclear?",
+   "Cosa prevede la strategia europea per la fusione nucleare?"
+  ],
+  "fragrance_cartel_fine_2026": [
+   "Which companies were fined in the fragrance cartel?",
+   "Quelles entreprises ont été condamnées pour le cartel des parfums ?",
+   "Welke bedrijven kregen een boete voor het geurstoffenkartel?",
+   "¿Qué empresas fueron multadas por el cártel de las fragancias?",
+   "Quines empreses han estat multades pel càrtel de les fragàncies?",
+   "Quali aziende sono state multate per il cartello delle fragranze?"
+  ],
+  "amazon_italy_postal_services_c_535_25": [
+   "What did the Court of Justice say about Amazon and postal services?",
+   "Qu'a dit la Cour de justice sur Amazon et les services postaux ?",
+   "Wat zei het Hof van Justitie over Amazon en postdiensten?",
+   "¿Qué ha dicho el Tribunal de Justicia sobre Amazon y los servicios postales?",
+   "Què ha dit el Tribunal de Justícia sobre Amazon i els serveis postals?",
+   "Cosa ha detto la Corte di giustizia su Amazon e i servizi postali?"
+  ],
+  "foreign_interest_representation_directive_2026": [
+   "What does the EU directive on lobbying for foreign governments require?",
+   "Que prévoit la directive sur le lobbying pour le compte de pays tiers ?",
+   "Wat regelt de richtlijn over lobbyen voor buitenlandse regeringen?",
+   "¿Qué exige la directiva sobre el lobby para gobiernos extranjeros?",
+   "Què exigeix la directiva sobre el lobby per a governs estrangers?",
+   "Cosa prevede la direttiva sul lobbying per conto di governi stranieri?"
+  ],
+  "plug_in_hybrid_utility_factors_2026": [
+   "What are the utility factors for plug-in hybrids and why is the Commission freezing them?",
+   "Que change la Commission pour les émissions des hybrides rechargeables ?",
+   "Wat verandert er aan de uitstootberekening van plug-inhybrides?",
+   "¿Qué cambia en el cálculo de emisiones de los híbridos enchufables?",
+   "Què canvia en el càlcul d'emissions dels híbrids endollables?",
+   "Cosa cambia nel calcolo delle emissioni delle ibride plug-in?"
+  ],
+  "eu_interpol_cooperation_agreement_2026": [
+   "Is the EU-INTERPOL cooperation agreement in force?",
+   "L'accord de coopération entre l'UE et Interpol est-il en vigueur ?",
+   "Is de samenwerkingsovereenkomst tussen de EU en Interpol in werking?",
+   "¿Está en vigor el acuerdo de cooperación entre la UE e Interpol?",
+   "És vigent l'acord de cooperació entre la UE i Interpol?",
+   "È in vigore l'accordo di cooperazione tra l'UE e Interpol?"
+  ],
+  "eu_switzerland_package_agreements_2026": [
+   "Are the new EU-Switzerland agreements in force?",
+   "Les nouveaux accords entre l'UE et la Suisse sont-ils en vigueur ?",
+   "Zijn de nieuwe overeenkomsten tussen de EU en Zwitserland al van kracht?",
+   "¿Están en vigor los nuevos acuerdos entre la UE y Suiza?",
+   "Són vigents els nous acords entre la UE i Suïssa?",
+   "Sono in vigore i nuovi accordi tra l'UE e la Svizzera?"
+  ],
+  "mobile_satellite_services_eu": [
+   "What did the Council decide on mobile satellite services in the 2 GHz band?",
+   "Qu'a décidé le Conseil sur les services mobiles par satellite ?",
+   "Wat besliste de Raad over mobiele satellietdiensten?",
+   "¿Qué ha decidido el Consejo sobre los servicios móviles por satélite?",
+   "Què ha decidit el Consell sobre els serveis mòbils per satèl·lit?",
+   "Cosa ha deciso il Consiglio sui servizi mobili via satellite?"
+  ],
+  "europol_agency_overview": [
+   "Who is the new director of Europol?",
+   "Qui est le nouveau directeur d'Europol ?",
+   "Wie is de nieuwe directeur van Europol?",
+   "¿Quién es el nuevo director de Europol?",
+   "Qui és el nou director d'Europol?",
+   "Chi è il nuovo direttore di Europol?"
+  ],
+  "eu_vat_anti_fraud_tools_extension_proposal_2026": [
+   "Until when can Member States use the VAT reverse charge mechanism?",
+   "Jusqu'à quand l'autoliquidation de la TVA est-elle prolongée ?",
+   "Tot wanneer loopt de btw-verleggingsregeling?",
+   "¿Hasta cuándo se prorroga la inversión del sujeto pasivo del IVA?",
+   "Fins quan es prorroga la inversió del subjecte passiu de l'IVA?",
+   "Fino a quando è prorogata l'inversione contabile dell'IVA?"
+  ],
+  "eurovignette_road_charging_co2_classes_2026": [
+   "When do the new truck toll rules based on CO2 apply?",
+   "Quand s'appliquent les nouveaux péages des camions selon le CO2 ?",
+   "Wanneer gelden de nieuwe tolregels voor vrachtwagens op basis van CO2?",
+   "¿Cuándo se aplican los nuevos peajes para camiones según el CO2?",
+   "Quan s'apliquen els nous peatges per a camions segons el CO2?",
+   "Quando si applicano i nuovi pedaggi per i camion in base alla CO2?"
+  ],
+  "eu_organic_regulation_targeted_amendments_2025_0417": [
+   "Has the organic farming regulation change been adopted?",
+   "La modification du règlement sur l'agriculture biologique est-elle adoptée ?",
+   "Is de wijziging van de biologische verordening aangenomen?",
+   "¿Se ha aprobado la reforma del reglamento de producción ecológica?",
+   "S'ha aprovat la reforma del reglament de producció ecològica?",
+   "È stata approvata la modifica del regolamento sul biologico?"
+  ],
+  "schengen_borders_code#cyprus": [
+   "When will Cyprus join the Schengen area?",
+   "Quand Chypre entrera-t-elle dans l'espace Schengen ?",
+   "Wanneer treedt Cyprus toe tot het Schengengebied?",
+   "¿Cuándo entrará Chipre en el espacio Schengen?",
+   "Quan entrarà Xipre a l'espai Schengen?",
+   "Quando entrerà Cipro nello spazio Schengen?"
+  ],
+  "safe_rearm_europe": [
+   "Which countries asked for more SAFE defence loans in December 2026?",
+   "Quels pays ont demandé de nouveaux prêts SAFE ?",
+   "Welke landen vroegen extra SAFE-leningen aan?",
+   "¿Qué países han pedido más préstamos SAFE?",
+   "Quins països han demanat més préstecs SAFE?",
+   "Quali paesi hanno chiesto altri prestiti SAFE?"
+  ],
+  "medical_devices_regulation": [
+   "What is the status of the medical devices reform?",
+   "Où en est la réforme des dispositifs médicaux ?",
+   "Hoe staat het met de hervorming van de regels voor medische hulpmiddelen?",
+   "¿En qué punto está la reforma de los productos sanitarios?",
+   "En quin punt és la reforma dels productes sanitaris?",
+   "A che punto è la riforma dei dispositivi medici?"
+  ],
+  "platform_work_directive": [
+   "Did Member States transpose the Platform Work Directive by 2 December 2026?",
+   "La directive sur les travailleurs des plateformes est-elle applicable ?",
+   "Geldt de richtlijn platformwerk al?",
+   "¿Ya se aplica la directiva sobre el trabajo en plataformas?",
+   "Ja s'aplica la directiva sobre el treball en plataformes?",
+   "Si applica già la direttiva sul lavoro tramite piattaforme?"
+  ],
+  "product_liability_directive_2024_2853": [
+   "What changes on 9 December 2026 with the new Product Liability Directive?",
+   "Que change la directive sur la responsabilité du fait des produits défectueux ?",
+   "Wat verandert de richtlijn productaansprakelijkheid?",
+   "¿Qué cambia con la directiva de responsabilidad por productos defectuosos?",
+   "Què canvia amb la directiva de responsabilitat per productes defectuosos?",
+   "Cosa cambia con la direttiva sulla responsabilità per danno da prodotti difettosi?"
+  ],
+  "eu_roadworthiness_periodic_checks_2026": [
+   "Will cars older than ten years need a yearly technical inspection?",
+   "Le contrôle technique annuel sera-t-il obligatoire pour les voitures de plus de dix ans ?",
+   "Komt er een jaarlijkse apk voor auto's ouder dan tien jaar?",
+   "¿Será obligatoria la ITV anual para coches de más de diez años?",
+   "Serà obligatòria la ITV anual per als cotxes de més de deu anys?",
+   "Sarà obbligatoria la revisione annuale per le auto con più di dieci anni?"
+  ],
+  "era_act_research_area": [
+   "What does the European Research Area Act propose?",
+   "Que propose l'acte sur l'espace européen de la recherche ?",
+   "Wat stelt de wet over de Europese onderzoeksruimte voor?",
+   "¿Qué propone la Ley del Espacio Europeo de Investigación?",
+   "Què proposa la Llei de l'Espai Europeu de Recerca?",
+   "Cosa propone la legge sullo Spazio europeo della ricerca?"
+  ],
+  "quantum_act_2026": [
+   "What does the Commission's Quantum Act propose?",
+   "Que propose la loi quantique de la Commission ?",
+   "Wat stelt de Commissie voor in de quantumwet?",
+   "¿Qué propone la Ley Cuántica de la Comisión?",
+   "Què proposa la Llei Quàntica de la Comissió?",
+   "Cosa propone la legge quantistica della Commissione?"
+  ],
+  "ecb_presidency_succession_2027": [
+   "Who will succeed Christine Lagarde as ECB President?",
+   "Qui succédera à Christine Lagarde à la tête de la BCE ?",
+   "Wie volgt Christine Lagarde op als president van de ECB?",
+   "¿Quién sucederá a Christine Lagarde al frente del BCE?",
+   "Qui succeirà Christine Lagarde al capdavant del BCE?",
+   "Chi succederà a Christine Lagarde alla guida della BCE?"
+  ],
+  "cbam_downstream_goods_extension": [
+   "Will CBAM be extended to washing machines and other downstream goods?",
+   "Le MACF sera-t-il étendu aux produits en aval ?",
+   "Wordt CBAM uitgebreid naar downstreamproducten?",
+   "¿Se ampliará el CBAM a los productos transformados?",
+   "S'ampliarà el CBAM als productes transformats?",
+   "Il CBAM sarà esteso ai prodotti a valle?"
+  ],
+  "energy_grids_package": [
+   "What has been agreed on the European Grids Package?",
+   "Où en est le paquet sur les réseaux électriques européens ?",
+   "Wat is er afgesproken over het Europese netwerkenpakket?",
+   "¿Qué se ha acordado sobre el paquete de redes eléctricas europeas?",
+   "Què s'ha acordat sobre el paquet de xarxes elèctriques europees?",
+   "Cosa è stato concordato sul pacchetto reti elettriche europee?"
+  ],
+  "eu_deforestation_regulation": [
+   "When does the EU Deforestation Regulation apply to large companies?",
+   "Quand le règlement sur la déforestation s'applique-t-il ?",
+   "Vanaf wanneer geldt de ontbossingsverordening?",
+   "¿Cuándo se aplica el reglamento de deforestación?",
+   "Quan s'aplica el reglament de desforestació?",
+   "Quando si applica il regolamento sulla deforestazione?"
+  ],
+  "ai_omnibus_regulation_2026_1744": [
+   "Since when must AI generated content be watermarked under the AI omnibus?",
+   "Depuis quand l'omnibus IA s'applique-t-il ?",
+   "Wat verandert de AI-omnibus aan de AI-verordening?",
+   "¿Qué cambia el ómnibus de IA en la Ley de IA?",
+   "Què canvia l'òmnibus d'IA a la Llei d'IA?",
+   "Cosa cambia l'omnibus IA nell'AI Act?"
+  ],
+  "dsa_enforcement": [
+   "What did the Commission find about Meta and scam ads?",
+   "Que reproche la Commission à Meta sur les publicités frauduleuses ?",
+   "Wat verwijt de Commissie Meta over oplichtingsadvertenties?",
+   "¿Qué ha dicho la Comisión sobre Meta y los anuncios fraudulentos?",
+   "Què ha dit la Comissió sobre Meta i els anuncis fraudulents?",
+   "Cosa ha detto la Commissione su Meta e le pubblicità truffa?"
+  ],
+  "eu_recovery_resilience_facility": [
+   "How much is Spain's final recovery fund payment?",
+   "Quel est le dernier paiement du plan de relance pour l'Italie ?",
+   "Hoeveel krijgt Italië uit het herstelfonds in de laatste betaling?",
+   "¿Cuánto es el último pago del fondo de recuperación para España?",
+   "De quant és l'últim pagament del fons de recuperació per a Espanya?",
+   "A quanto ammonta l'ultima rata del PNRR per l'Italia?"
+  ],
+  "ukraine_support_loan_recovery_2026": [
+   "Has the EU approved the 45 billion loan for Ukraine for 2027?",
+   "L'UE a-t-elle approuvé le prêt de 45 milliards pour l'Ukraine ?",
+   "Heeft de EU de lening van 45 miljard voor Oekraïne goedgekeurd?",
+   "¿Ha aprobado la UE el préstamo de 45.000 millones para Ucrania?",
+   "La UE ha aprovat el préstec de 45.000 milions per a Ucraïna?",
+   "L'UE ha approvato il prestito di 45 miliardi per l'Ucraina?"
+  ],
+  "digital_euro_project": [
+   "When does the digital euro pilot start?",
+   "Quand commence le projet pilote de l'euro numérique ?",
+   "Wanneer begint de proef met de digitale euro?",
+   "¿Cuándo empieza el piloto del euro digital?",
+   "Quan comença el pilot de l'euro digital?",
+   "Quando parte il progetto pilota dell'euro digitale?"
+  ],
+  "eu_carbon_removals_farming": [
+   "What are the new EU rules for certifying carbon farming?",
+   "Quelles sont les règles de certification de l'agriculture bas carbone ?",
+   "Welke regels gelden voor de certificering van koolstoflandbouw?",
+   "¿Qué reglas hay para certificar la agricultura de carbono?",
+   "Quines regles hi ha per certificar l'agricultura de carboni?",
+   "Quali regole ci sono per certificare il carbon farming?"
+  ],
+  "eu_taxonomy_sustainable_finance": [
+   "Do the simplified EU taxonomy criteria apply already?",
+   "Les critères simplifiés de la taxonomie européenne s'appliquent-ils déjà ?",
+   "Gelden de vereenvoudigde criteria van de EU-taxonomie al?",
+   "¿Ya se aplican los criterios simplificados de la taxonomía de la UE?",
+   "Ja s'apliquen els criteris simplificats de la taxonomia de la UE?",
+   "Si applicano già i criteri semplificati della tassonomia dell'UE?"
+  ],
+  "eu_omnibus_iv_small_midcap": [
+   "What is a small mid-cap company in the new EU rules?",
+   "Qu'est-ce qu'une petite entreprise à moyenne capitalisation selon l'omnibus IV ?",
+   "Wat is een small mid-cap in de nieuwe EU-regels?",
+   "¿Qué es una empresa de mediana capitalización en el ómnibus IV?",
+   "Què és una empresa de mitjana capitalització a l'òmnibus IV?",
+   "Che cos'è una piccola impresa a media capitalizzazione nell'omnibus IV?"
+  ],
+  "mff_2028_2034": [
+   "Did EU leaders agree on the 2028-2034 budget?",
+   "Les dirigeants ont-ils trouvé un accord sur le budget 2028-2034 ?",
+   "Is er een akkoord over de EU-begroting 2028-2034?",
+   "¿Hay acuerdo sobre el presupuesto de la UE 2028-2034?",
+   "Hi ha acord sobre el pressupost de la UE 2028-2034?",
+   "C'è un accordo sul bilancio dell'UE 2028-2034?"
+  ],
+  "eu_ets_review_2026": [
+   "What did the General Court decide on Ineos, Dow and free emission allowances?",
+   "Qu'a décidé le Tribunal sur Ineos et les quotas d'émission gratuits ?",
+   "Wat besliste het Gerecht over Ineos en gratis emissierechten?",
+   "¿Qué decidió el Tribunal General sobre Ineos y los derechos de emisión gratuitos?",
+   "Què va decidir el Tribunal General sobre Ineos i els drets d'emissió gratuïts?",
+   "Cosa ha deciso il Tribunale su Ineos e le quote di emissione gratuite?"
+  ],
+  "european_affordable_housing_plan": [
+   "What is the Pan-European Investment Platform for housing?",
+   "Qu'est-ce que la plateforme paneuropéenne d'investissement pour le logement ?",
+   "Wat is het pan-Europese investeringsplatform voor huisvesting?",
+   "¿Qué es la plataforma paneuropea de inversión en vivienda?",
+   "Què és la plataforma paneuropea d'inversió en habitatge?",
+   "Che cos'è la piattaforma paneuropea di investimento per gli alloggi?"
+  ],
+  "ppwr_packaging_waste_regulation": [
+   "What is the status of the packaging regulation changes?",
+   "Où en est le règlement sur les emballages ?",
+   "Hoe staat het met de verpakkingsverordening?",
+   "¿En qué punto está el reglamento de envases?",
+   "En quin punt és el reglament d'envasos?",
+   "A che punto è il regolamento sugli imballaggi?"
+  ],
+  "methane_regulation_amendment_com_2026_569": [
+   "Have the methane import rules been postponed?",
+   "Les règles sur les émissions de méthane sont-elles reportées ?",
+   "Zijn de methaanregels voor import uitgesteld?",
+   "¿Se han aplazado las normas sobre emisiones de metano?",
+   "S'han ajornat les normes sobre emissions de metà?",
+   "Sono state rinviate le norme sulle emissioni di metano?"
+  ]
+ },
+ "negatives": [
+  "When is the next plenary session in Strasbourg?",
+  "What does the GDPR say about data subject access requests?",
+  "What tariff quotas apply to Ukrainian agricultural imports?",
+  "Quins són els drets dels passatgers aeris a la UE?",
+  "What does the European Accessibility Act require from e-commerce sites?",
+  "How do I register in the EU Transparency Register?",
+  "¿Qué es el Erasmus+?",
+  "What are the working time rules for nurses?",
+  "Quel est le délai de rétractation pour un contrat à distance ?",
+  "What is the minimum wage directive?",
+  "Hoe vraag ik een EORI-nummer aan?",
+  "What are the rules on toy safety?"
+ ]
+}
