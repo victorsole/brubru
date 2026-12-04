@@ -199,8 +199,9 @@ def money_block(question: str, rows: Optional[List[Dict[str, Any]]] = None) -> O
         out += [f"  - {_FUND[f]}: {_eur(v)}" for f, v in sorted(fund.items(), key=lambda x: -x[1])]
     if len(out) == 2:
         return None
-    last = max((str(r["status_date"])[:10] for r in rows if r.get("status_date")), default="")
-    out.append(f"\nLatest programme decision in the data: {last}. Source: https://cohesiondata.ec.europa.eu/ "
+    last = max((str(r["status_date"])[:10] for r in rows if r.get("status_date")
+                and (place_of(r["cci_title"]) in regions or r["ms"] in countries)), default="not given")
+    out.append(f"\nLatest decision on these programmes: {last}. Source: https://cohesiondata.ec.europa.eu/ "
                "(Brubru API: /api/v2/funding/erdf, /esf, /cf, /jtf).")
     return "\n".join(out)
 
