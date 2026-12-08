@@ -10,7 +10,8 @@ Tag v2-transparency-register → grouped in the "Transparency Register" Postman 
 """
 from __future__ import annotations
 
-from typing import Optional
+from datetime import datetime
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Path, Query, Request
 from sqlalchemy.orm import Session
@@ -21,7 +22,7 @@ from api.v1._body import body_threshold_param
 from api.v1._deps import api_user_with_rate_limit
 from api.v1._envelope import PaginatedResponse
 from api.v1 import specialised_transparency_register as _v1
-from api.v1.specialised_transparency_register import TrListItem, TrDetail, CategoryCount
+from api.v1.specialised_transparency_register import AccreditedPerson, TrListItem, TrDetail, CategoryCount
 
 router = APIRouter(prefix="/transparency-register")
 
@@ -39,6 +40,7 @@ Lead generation, competitive intelligence and CRM enrichment — find who lobbie
 
 **Input**
 `country`, `category`, `interest`, `q`, `min_fte`, `min_costs`, `ep_accredited_only`, `limit` (max 200), `page`.
+`register_status` (default `registered`): `registered` = organisations in the register's latest daily file; `left` = organisations that have left it; `all` = both.
 
 **Try it**
 ```
@@ -47,7 +49,7 @@ GET /api/v2/transparency-register?interest=digital&ep_accredited_only=true
 ```
 
 **You get back**
-A paginated envelope; each org carries name, acronym, country, registration category, declared interests, FTE, lobbying costs, EP passes, plus the 5 datapoints (`public_url` = its register page; `body_txt`/`body_html` null on the list — fetch `/{code}`).
+A paginated envelope; each org carries name, acronym, country, registration category, declared interests, FTE, lobbying costs, EP passes, plus the 5 datapoints (`public_url` = its register page; `body_txt`/`body_html` null on the list — fetch `/{code}`). `in_register` says whether the organisation is in the latest daily file and `removed_from_register_at` gives the export date of the first file without it. `updated_date` moves only when the record changed or the organisation left or rejoined. The register publishes no email addresses, so none are served.
 
 **Data freshness**
 Refreshed daily from the Transparency Register public XML.""",
@@ -61,6 +63,7 @@ async def list_transparency_register(
     min_fte: Optional[float] = Query(None),
     min_costs: Optional[float] = Query(None),
     ep_accredited_only: Optional[bool] = Query(None),
+    register_status: Literal["registered", "left", "all"] = Query("registered", description="registered (default), left or all."),
     limit: int = Query(50, ge=1, le=200),
     page: int = Query(1, ge=1),
     body_threshold: int = Depends(body_threshold_param),
@@ -70,7 +73,7 @@ async def list_transparency_register(
     return await _v1.list_tr(
         request=request, country=country, category=category, interest=interest, q=q,
         min_fte=min_fte, min_costs=min_costs, ep_accredited_only=ep_accredited_only,
-        limit=limit, page=page, body_threshold=body_threshold, user=user, db=db)
+        register_status=register_status, limit=limit, page=page, body_threshold=body_threshold, user=user, db=db)
 
 
 @router.get(
@@ -79,7 +82,7 @@ async def list_transparency_register(
     tags=["v2-transparency-register"],
     summary="Registration-category breakdown with EP-pass and costs aggregates",
     description="""**What it does**
-Returns the breakdown of registered organisations by registration category, with the count, total declared lobbying costs and number of EP accreditation passes per category.
+Returns the breakdown of the organisations currently in the register (those that have left are not counted) by registration category, with the count, total declared lobbying costs and number of EP accreditation passes per category.
 
 **When to use it**
 A one-call overview of the lobbying landscape — which categories (in-house, consultancies, NGOs, think tanks, ...) dominate by number, spend and Parliament access.
@@ -107,6 +110,49 @@ async def transparency_register_categories(
 
 
 @router.get(
+    "/accredited-persons",
+    response_model=PaginatedResponse[AccreditedPerson],
+    tags=["v2-transparency-register"],
+    summary="People holding a European Parliament access pass for a registered organisation",
+    description="""**What it does**
+Returns the persons accredited to enter the European Parliament on behalf of an organisation in the EU Transparency Register: first name, last name, the organisation, and the start and end date of the accreditation. Read daily from the register's official accredited-persons file.
+
+**When to use it**
+See who represents an organisation in the Parliament, find which organisation a named lobbyist is accredited for, or follow new and ended accreditations day by day.
+
+**Input**
+`organisation` (identification code), `q` (person or organisation name), `status` (`current` default, `ended`, `all`), `updated_from` / `updated_to` (datetimes, for incremental sync), `limit` (max 200), `page`.
+
+**Try it**
+```
+GET /api/v2/transparency-register/accredited-persons?q=consumer
+GET /api/v2/transparency-register/accredited-persons?organisation=880143435725-46
+```
+
+**You get back**
+A paginated envelope of persons: name, organisation code and name, accreditation dates, `in_file`, `removed_from_file_at`, a `self` link to the organisation, plus the 5 datapoints. The register publishes no email address or other contact detail for these persons, so none are served.
+
+**Data freshness**
+Refreshed daily from the Transparency Register's accredited-persons file.""",
+)
+async def list_transparency_register_accredited_persons(
+    request: Request,
+    organisation: Optional[str] = Query(None, description="Organisation identification code."),
+    q: Optional[str] = Query(None, description="Search on the person's name or the organisation's name."),
+    status: Literal["current", "ended", "all"] = Query("current", description="current (default) = in the latest daily file; ended = no longer in it; all = both."),
+    updated_from: Optional[datetime] = Query(None, description="Only records changed at or after this moment."),
+    updated_to: Optional[datetime] = Query(None, description="Only records changed at or before this moment."),
+    limit: int = Query(50, ge=1, le=200),
+    page: int = Query(1, ge=1),
+    user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
+) -> PaginatedResponse[AccreditedPerson]:
+    return await _v1.list_accredited_persons(
+        request=request, organisation=organisation, q=q, status=status, updated_from=updated_from, updated_to=updated_to,
+        limit=limit, page=page, user=user, db=db)
+
+
+@router.get(
     "/{code}",
     response_model=TrDetail,
     tags=["v2-transparency-register"],
@@ -123,7 +169,7 @@ GET /api/v2/transparency-register/880143435725-46
 ```
 
 **You get back**
-A single `TrDetail` with the full record + the 5 datapoints, or HTTP 404.
+A single `TrDetail` with the full record + the 5 datapoints, or HTTP 404. `in_register` is false and `removed_from_register_at` is set when the organisation has left the register (the last record Brubru saw is still returned). `accredited_persons` lists the people currently holding a European Parliament access pass for it.
 
 **Data freshness**
 Refreshed daily from the Transparency Register public XML.""",

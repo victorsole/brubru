@@ -394,8 +394,157 @@ ON CONFLICT (identification_code) DO UPDATE SET
     body_text = EXCLUDED.body_text,
     body_source = EXCLUDED.body_source,
     public_url = EXCLUDED.public_url,
-    updated_at = NOW();
+    removed_from_register_at = NULL,
+    updated_at = NOW()
+WHERE eu_transparency_register.removed_from_register_at IS NOT NULL
+   OR ({current}) IS DISTINCT FROM ({incoming});
 """
+
+# The nightly file repeats all ~18,000 organisations. Until 8 Dec 2026 every one of them was
+# rewritten with updated_at = now() each night, so the endpoint's `updated_date` said the whole
+# register had changed that night and an incremental sync re-read all of it (O263). The row is
+# now written only when a value differs or the organisation is back after leaving.
+_DATA_COLUMNS = re.findall(r"^    (\w+) = EXCLUDED\.\1,$", UPSERT_SQL, flags=re.M)
+UPSERT_SQL = UPSERT_SQL.format(
+    current=", ".join(f"eu_transparency_register.{c}" for c in _DATA_COLUMNS),
+    incoming=", ".join(f"EXCLUDED.{c}" for c in _DATA_COLUMNS),
+)
+
+ACCREDITED_URL = "https://transparency-register.europa.eu/odplastaccreditedxml_en"
+
+# An organisation absent from the day's file has left the register. The date stored is the
+# file's own export date, so it does not depend on when the job happened to run.
+MARK_DEPARTED_SQL = """
+UPDATE eu_transparency_register
+   SET removed_from_register_at = %(export_date)s, updated_at = NOW()
+ WHERE removed_from_register_at IS NULL
+   AND NOT (identification_code = ANY(%(seen)s))
+"""
+
+ACCREDITED_UPSERT_SQL = """
+INSERT INTO eu_transparency_register_accredited_persons (
+    org_identification_code, org_name, first_name, last_name,
+    accreditation_start_date, accreditation_end_date
+) VALUES (
+    %(org_identification_code)s, %(org_name)s, %(first_name)s, %(last_name)s,
+    %(accreditation_start_date)s, %(accreditation_end_date)s
+)
+ON CONFLICT (org_identification_code, first_name, last_name, accreditation_start_date) DO UPDATE SET
+    org_name = EXCLUDED.org_name,
+    accreditation_end_date = EXCLUDED.accreditation_end_date,
+    removed_from_file_at = NULL,
+    last_updated = NOW()
+WHERE a.removed_from_file_at IS NOT NULL
+   OR (a.org_name, a.accreditation_end_date) IS DISTINCT FROM (EXCLUDED.org_name, EXCLUDED.accreditation_end_date)
+""".replace("accredited_persons (", "accredited_persons AS a (", 1)
+
+ACCREDITED_MARK_SQL = """
+UPDATE eu_transparency_register_accredited_persons
+   SET removed_from_file_at = %(export_date)s, last_updated = NOW()
+ WHERE removed_from_file_at IS NULL
+   AND NOT ((org_identification_code || '|' || first_name || '|' || last_name || '|' || accreditation_start_date::text) = ANY(%(seen)s))
+"""
+
+
+class IncompleteFile(Exception):
+    """The file read is not the whole register, so absence from it proves nothing."""
+
+
+def read_metadata(path: Path) -> tuple[Optional[datetime], Optional[int]]:
+    """The export date and the number of records the file itself declares (its first lines)."""
+    with open(path, "rb") as fh:
+        head = fh.read(4096).decode("utf-8", "replace")
+    d = re.search(r"<exportDate>([^<]+)</exportDate>", head)
+    n = re.search(r"<numberOfIR>(\d+)</numberOfIR>", head)
+    export = None
+    if d:
+        try:
+            export = datetime.fromisoformat(d.group(1).strip().replace("Z", "+00:00"))
+        except ValueError:
+            export = None
+    return export, (int(n.group(1)) if n else None)
+
+
+def check_complete(parsed: int, declared: Optional[int], errors: int,
+                   export_date: Optional[datetime], known_present: int) -> None:
+    """Raise unless the file can be trusted to say who is NOT in the register.
+
+    Marking an organisation as gone is the one destructive reading this job makes of the file,
+    and a cut download or a parse that stopped early would mark thousands at once.
+    """
+    if declared is None or export_date is None:
+        raise IncompleteFile("the file carries no export date or record count")
+    if errors:
+        raise IncompleteFile(f"{errors} records failed to parse")
+    if parsed != declared:
+        raise IncompleteFile(f"parsed {parsed} records, the file declares {declared}")
+    if known_present and parsed < 0.9 * known_present:
+        raise IncompleteFile(
+            f"the file holds {parsed} records, under 90% of the {known_present} present yesterday")
+
+
+def mark_departed(db, seen: list[str], export_date: datetime) -> int:
+    db.execute(MARK_DEPARTED_SQL, {"seen": seen, "export_date": export_date})
+    return db.cur.rowcount
+
+
+def parse_accredited(raw: bytes) -> tuple[list[dict], Optional[datetime], Optional[int]]:
+    """Read the accredited-persons file: one dict per person, plus the file's own metadata."""
+    text_ = raw.decode("utf-8", "replace")
+    d = re.search(r"<exportDate>([^<]+)</exportDate>", text_[:4096])
+    n = re.search(r"<numberOfIR>(\d+)</numberOfIR>", text_[:4096])
+    export = datetime.fromisoformat(d.group(1).strip().replace("Z", "+00:00")) if d else None
+    declared = int(n.group(1)) if n else None
+    from html import unescape
+
+    def field(block: str, tag: str) -> Optional[str]:
+        m = re.search(rf"<{tag}>([^<]*)</{tag}>", block)
+        v = unescape(m.group(1)).strip() if m else None
+        return v or None
+
+    def day(v: Optional[str]) -> Optional[str]:
+        # The file writes dates as DD/MM/YYYY.
+        if not v:
+            return None
+        return datetime.strptime(v, "%d/%m/%Y").date().isoformat()
+
+    persons = []
+    for block in text_.split("<accreditedPerson>")[1:]:
+        persons.append({
+            "org_identification_code": field(block, "orgIdentificationCode"),
+            "org_name": field(block, "orgName"),
+            "first_name": field(block, "firstName"),
+            "last_name": field(block, "lastName"),
+            "accreditation_start_date": day(field(block, "accreditationStartDate")),
+            "accreditation_end_date": day(field(block, "accreditationEndDate")),
+        })
+    return persons, export, declared
+
+
+def sync_accredited(db, raw: Optional[bytes] = None) -> dict:
+    """Load the day's accredited-persons file; mark the persons no longer in it."""
+    if raw is None:
+        req = ureq.Request(ACCREDITED_URL, headers={"User-Agent": UA, "Accept": "application/xml"})
+        with ureq.urlopen(req, timeout=300) as r:
+            raw = r.read()
+    persons, export, declared = parse_accredited(raw)
+    incomplete = [p for p in persons if not (p["org_identification_code"] and p["first_name"]
+                                              and p["last_name"] and p["accreditation_start_date"])]
+    db.execute("SELECT count(*) FROM eu_transparency_register_accredited_persons WHERE removed_from_file_at IS NULL")
+    known = int(db.fetchone()[0])
+    check_complete(len(persons), declared, len(incomplete), export, known)
+    changed = 0
+    for i, p in enumerate(persons, 1):
+        db.execute(ACCREDITED_UPSERT_SQL, p)
+        changed += db.cur.rowcount
+        if i % 1000 == 0:
+            db.commit()
+    seen = [f"{p['org_identification_code']}|{p['first_name']}|{p['last_name']}|{p['accreditation_start_date']}"
+            for p in persons]
+    db.execute(ACCREDITED_MARK_SQL, {"seen": seen, "export_date": export})
+    gone = db.cur.rowcount
+    db.commit()
+    return {"persons_in_file": len(persons), "persons_written": changed, "persons_gone": gone}
 
 
 # ─────────────────────── Main ────────────────────────────────────────────
@@ -415,6 +564,8 @@ def main():
 
     db = ChunkedDb()
     counts = {"upserted": 0, "errors": 0, "with_body": 0}
+    export_date, declared = read_metadata(xml_path)
+    seen: list[str] = []
 
     print(f"[INFO] Streaming {xml_path}... (parser={'lxml' if _USE_LXML else 'stdlib'})", flush=True)
     if _USE_LXML:
@@ -456,19 +607,41 @@ def main():
 
         try:
             db.execute(UPSERT_SQL, record)
-            counts["upserted"] += 1
-            if counts["upserted"] % 1000 == 0:
+            # rowcount is 0 when nothing differed: count what was written, not what was read
+            counts["upserted"] += db.cur.rowcount
+            seen.append(record["identification_code"])
+            if i % 1000 == 0:
                 db.commit()
                 print(f"  [{i:5}] {record['identification_code']:18} | "
-                      f"upserted={counts['upserted']:,} with_body={counts['with_body']:,}", flush=True)
+                      f"written={counts['upserted']:,} with_body={counts['with_body']:,}", flush=True)
         except Exception as exc:
             db.rollback()
             counts["errors"] += 1
             print(f"  [{i:5}] DB error: {exc!s}", flush=True)
         el.clear()
 
+    failed = None
     if args.apply:
         db.commit()
+        counts["in_file"] = i
+        if i == 0:
+            failed = "the register file held no organisation"
+        else:
+            try:
+                db.execute("SELECT count(*) FROM eu_transparency_register WHERE removed_from_register_at IS NULL")
+                known = int(db.fetchone()[0])
+                # a record whose upsert failed is not in `seen`: counted as an error above
+                check_complete(len(seen), declared, counts["errors"], export_date, known)
+                counts["left_register"] = mark_departed(db, seen, export_date)
+                db.commit()
+            except IncompleteFile as exc:
+                db.rollback()
+                failed = f"organisations not marked as departed: {exc}"
+        try:
+            counts.update(sync_accredited(db))
+        except Exception as exc:  # noqa: BLE001 - reported and turned into a failed run below
+            db.rollback()
+            failed = (failed + "; " if failed else "") + f"accredited persons not loaded: {exc}"
     print()
     print(f"[DONE] {counts}{' (DRY)' if not args.apply else ''}")
     db.close()
@@ -480,6 +653,10 @@ def main():
             xml_path.unlink()
         except OSError:
             pass
+    if failed:
+        # A run that could not do its whole job must not read as a success (silence is not success).
+        print(f"[ERROR] {failed}", flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
