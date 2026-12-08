@@ -405,7 +405,7 @@ _DAILY_TIER_RECORDED = (
     "consultations", "have_your_say", "consultation_dates", "comitology", "sanctions", "infringements",
     "transparency_register", "cor", "eesc", "jrc",
     "carriage_status_notifications", "tris_titles", "eu_laws_in_force", "eu_laws_oj_reference",
-    "eu_laws_legal_basis", "ted_awards", "partner_search", "ecb_reference_rates",
+    "eu_laws_legal_basis", "ted_awards", "partner_search", "ecb_reference_rates", "retention_before_2019",
 )
 # "tbt" left this list on 17 Oct 2026: sync_dg_grow.py records its own run as wto_tbt, so every
 # night wrote two rows for one run (tests/test_sync_health_jobs.py checks no script here records).
@@ -1139,6 +1139,12 @@ async def cron_sync_daily(
     )
 
     logger.info(f"[CRON] daily tier sync complete: {results}")
+    # What Brubru no longer keeps (services/retention.py): rows dated before 2019 that are no longer live.
+    # The bulk went on 8 Dec 2026 with an export; this removes what a scraper reading its source's whole
+    # history brought back. A table matching more than 5,000 rows is left alone and the run is degraded.
+    results["retention_before_2019"] = await _run_script_async(
+        "retention_before_2019", "scripts/purge_before_2019.py", ["--apply", "--max-rows", "5000"], timeout=600)
+
     # Durable run rows for the Tenderator chain (24 Sep 2026). These scripts do
     # not call record_run themselves, so the TED ingest had NO sync_runs row at
     # all: its verdicts lived only in tender_fetch_jobs, which neither
