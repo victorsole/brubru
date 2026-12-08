@@ -259,6 +259,17 @@ Every change to <code>/api/v2/*</code>: endpoint additions, response shape tweak
 
 <h2>2026</h2>
 
+<h3>8 December 2026: the Transparency Register says who has left, and who holds the passes</h3>
+<p>Checked against the register's official daily file: no organisation was missing, and 1,599 that had left the register since May were still listed as if registered.</p>
+<ul>
+<li><strong>Changed:</strong> <code>GET /api/v2/transparency-register</code> now returns the organisations in the register's latest daily file. <code>register_status=left</code> returns those that have left, <code>register_status=all</code> returns both.</li>
+<li><strong>New fields:</strong> <code>in_register</code> and <code>removed_from_register_at</code> (the export date of the first official daily file without the organisation) on the list and on <code>/transparency-register/{code}</code>. An organisation that has left is still found by its code, with the last record we saw.</li>
+<li><strong>New:</strong> <code>GET /api/v2/transparency-register/accredited-persons</code> lists the people holding a European Parliament access pass for a registered organisation, with the start and end date of the accreditation. The same people appear as <code>accredited_persons</code> on the organisation's own record.</li>
+<li><strong>Fixed:</strong> <code>updated_date</code> on the list was empty, and behind it every organisation was rewritten each night. It now carries the moment the organisation's record last changed, or the moment it left or rejoined the register.</li>
+<li><strong>Changed:</strong> <code>/transparency-register/categories</code> counts registered organisations only.</li>
+<li><strong>Not served:</strong> email addresses. The register's official files publish none, for organisations or for persons.</li>
+</ul>
+
 <h3>6 November 2026: a larger public sandbox</h3>
 <ul>
 <li><strong>Sandbox limits:</strong> 1,000 calls a day in total (was 100); still 10 a day per visitor. A visitor counts at most 10 towards the total, so presses refused after their own 10 no longer use up the day for everyone. <code>/api/v2/pricing</code> reports <code>calls_per_day_in_total: 1000</code>.</li>
