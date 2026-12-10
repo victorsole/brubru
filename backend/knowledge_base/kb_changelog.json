@@ -4,6 +4,60 @@
     {
       "date": "2026-12-10",
       "action": "updated",
+      "guide": "ppwr_packaging_waste_regulation",
+      "title": "Packaging: authorised representative",
+      "summary": "ENVI vote on the deal on 7 Dec; result not in minutes yet.",
+      "refs": [
+        "2025/0395(COD)"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "cloud_ai_development_act_cada",
+      "title": "Cloud and AI Development Act",
+      "summary": "Shadow rapporteurs read on OEIL on 10 Dec 2026.",
+      "refs": [
+        "2026/0138(COD)"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "curia_infocuria_case_law_search",
+      "title": "Court of Justice judges",
+      "summary": "Four Judges appointed for 2027-2033 (Decision 2026/2735).",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "vat_in_the_digital_age_2026",
+      "title": "E-invoicing standard",
+      "summary": "Implementing Decision 2026/2692 publishes EN 16931-1:2026 for public procurement invoices.",
+      "refs": [
+        "32026D2692"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "eu_waste_shipment_regulation_diwass",
+      "title": "Waste shipments",
+      "summary": "Battery black mass may not be exported to non-OECD countries from 9 Dec 2026.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "eu_commission_transparency_and_college_agenda",
+      "title": "College agenda",
+      "summary": "Tentative agenda SEC(2026)2588 of 8 Dec: Energy Single Market moved to 19 Jan 2027; European Product Act no longer listed.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
       "guide": "facilitation_directive_smuggling",
       "title": "Migrant smuggling directive",
       "summary": "LIBE adopted its report 38-19-6 on 7 Dec 2026; talks mandate 57-2-5.",

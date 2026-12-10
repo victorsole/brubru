@@ -26022,6 +26022,32 @@ GUIDE_KEYWORD_TRIGGERS: Dict[str, List[str]] = {
     'eu-india trade agreement signed': ['eu_india_trade_agreement'],
     'migrantensmokkel': ['facilitation_directive_smuggling'],
     'mensensmokkel richtlijn': ['facilitation_directive_smuggling'],
+    # 10 Dec 2026 /news round, status lines
+    'black mass': ['eu_waste_shipment_regulation_diwass'],
+    'battery black mass': ['eu_waste_shipment_regulation_diwass', 'batteries_regulation'],
+    'masse noire des batteries': ['eu_waste_shipment_regulation_diwass', 'batteries_regulation'],
+    'masse noire': ['eu_waste_shipment_regulation_diwass'],
+    'zwarte massa': ['eu_waste_shipment_regulation_diwass'],
+    'masa negra de baterías': ['eu_waste_shipment_regulation_diwass', 'batteries_regulation'],
+    'masa negra de baterias': ['eu_waste_shipment_regulation_diwass'],
+    'massa negra de bateries': ['eu_waste_shipment_regulation_diwass'],
+    'massa nera delle batterie': ['eu_waste_shipment_regulation_diwass', 'batteries_regulation'],
+    'en 16931': ['vat_in_the_digital_age_2026'],
+    '2026/2692': ['vat_in_the_digital_age_2026'],
+    'public procurement e-invoicing standard': ['vat_in_the_digital_age_2026'],
+    'new judges court of justice': ['curia_infocuria_case_law_search'],
+    'judges appointed to the court of justice': ['curia_infocuria_case_law_search'],
+    'nouveaux juges de la cour de justice': ['curia_infocuria_case_law_search'],
+    'nuevos jueces del tribunal de justicia': ['curia_infocuria_case_law_search'],
+    'nous jutges del tribunal de justícia': ['curia_infocuria_case_law_search'],
+    'nuovi giudici della corte di giustizia': ['curia_infocuria_case_law_search'],
+    'nieuwe rechters hof van justitie': ['curia_infocuria_case_law_search'],
+    '2026/2735': ['curia_infocuria_case_law_search'],
+    'cada shadow rapporteurs': ['cloud_ai_development_act_cada'],
+    'shadow rapporteurs cloud and ai development act': ['cloud_ai_development_act_cada'],
+    # 10 Dec 2026 /news round, matrix fix 2
+    'nieuwe rechters van het hof van justitie': ['curia_infocuria_case_law_search'],
+    'benoeming rechters hof van justitie': ['curia_infocuria_case_law_search'],
 }
 
 

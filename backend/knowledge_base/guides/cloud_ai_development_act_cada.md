@@ -9,6 +9,7 @@
   - **This is a Rule 59 JOINT committee file: ITRE and IMCO share responsibility.** Do NOT describe it as an ITRE file with an IMCO opinion, and do not name one rapporteur as "the" rapporteur.
     - **ITRE — SOLIER Diego (ECR), appointed 24 June 2026.**
     - **IMCO — VAN LANSCHOT Reinier (Greens/EFA), appointed 24 June 2026.**
+    - **Shadow rapporteurs (OEIL, read 10 December 2026), 12 in all:** EPP Andreas Schwab and Pilar del Castillo Vera; S&D Nicola Zingaretti and Adnan Dibrani; PfE Aleksandar Nikolić and András László; ECR Stefano Cavedagna; Renew Morten Løkkegaard and João Cotrim de Figueiredo; Greens/EFA Alexandra Geese; The Left Leila Chaibi and Anthony Smith. OEIL does not say which of the two committees each shadow sits for.
   - **Committee referral announced in plenary: 17 September 2026.** The proposal was published on **3 June 2026** (CADA is **COM(2026) 502**, NOT COM(2026) 504, which is the Chips Act).
 - **AI gigafactory funding: 18 of 27 governments pledged, nine did not, about €3bn committed, public funding capped at 35%. Detail in the body; data centres themselves in `eu_data_centres_energy_sustainability`.**
 - **ADOPTED by the College on 3 June 2026** as the centrepiece of the European Technological Sovereignty Package (with Chips Act 2.0, the EU Open Source Strategy, and the Strategic Roadmap for Digitalisation and AI in Energy).

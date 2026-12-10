@@ -1,6 +1,13 @@
 {
   "_about": "10 Dec 2026 /news round (4 to 10 Dec): DiversifyEU, poultry welfare, fur farming, posting declarations 2026/2697, Meta v EDPB T-8/24, EPRIS, seeds regulation, parenthood, INSPIRE, and the status changes (digital euro deal, military mobility deal, merger guidelines adopted, EU-India signature, heart health checks, smuggling LIBE vote, passenger rights 2026/2704, ECB appointments, medical devices Council mandate, ETS2 in 2028, cloud gatekeepers, EU-UK competition agreement, Space Services Agency, drug precursors). One natural question per language per topic; negatives must not reach the guides of this round.",
-  "languages": ["en", "fr", "nl", "es", "ca", "it"],
+  "languages": [
+    "en",
+    "fr",
+    "nl",
+    "es",
+    "ca",
+    "it"
+  ],
   "topics": {
     "diversify_eu_economic_security_package_2026": [
       "What is in the Commission's DiversifyEU package?",
@@ -185,6 +192,22 @@
       "¿Hay un acuerdo sobre los precursores de drogas?",
       "Hi ha un acord sobre els precursors de drogues?",
       "C'è un accordo sui precursori di droghe?"
+    ],
+    "eu_waste_shipment_regulation_diwass#black_mass": [
+      "Can battery black mass still be exported outside the EU?",
+      "Peut-on encore exporter la masse noire des batteries hors de l'UE ?",
+      "Mag zwarte massa van batterijen nog buiten de EU worden uitgevoerd?",
+      "¿Se puede exportar la masa negra de baterías fuera de la UE?",
+      "Es pot exportar la massa negra de bateries fora de la UE?",
+      "Si può ancora esportare la massa nera delle batterie fuori dall'UE?"
+    ],
+    "curia_infocuria_case_law_search#judges": [
+      "Who are the new judges appointed to the Court of Justice?",
+      "Qui sont les nouveaux juges de la Cour de justice ?",
+      "Wie zijn de nieuwe rechters van het Hof van Justitie?",
+      "¿Quiénes son los nuevos jueces del Tribunal de Justicia?",
+      "Qui són els nous jutges del Tribunal de Justícia?",
+      "Chi sono i nuovi giudici della Corte di giustizia?"
     ]
   },
   "negatives": [
