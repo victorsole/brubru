@@ -862,5 +862,6 @@
 "/api/v2/ihi":{"k":"4d032ab1","s":"Directorio de carpetas IHI: lo que lleva IHI","w":"Devuelve Innovative Health Initiative Joint Undertaking (IHI) con un recuento de elementos almacenados por tipo de recurso."},
 "/api/v2/ihi/topics":{"k":"242d9e7f","s":"Innovative Health Initiative Joint Undertaking: páginas temáticas (más recientes primero)","w":"Las páginas temáticas que publica este organismo, más recientes primero."},
 "/api/v2/ihi/topics/{item_id}":{"k":"903cee9f","s":"Innovative Health Initiative Joint Undertaking: una página temática (texto completo)","w":"Devuelve una página temática en texto completo, incluyendo body_txt y body_html."},
-"/api/v2/interoperable":{"k":"94c12e3b","s":"Directorio de carpetas EU Interoperable: lo que lleva","w":"Resumen de la carpeta EU Interoperable: recuentos de elementos almacenados por tipo de recurso y el número de colecciones temáticas."}
+"/api/v2/interoperable":{"k":"94c12e3b","s":"Directorio de carpetas EU Interoperable: lo que lleva","w":"Resumen de la carpeta EU Interoperable: recuentos de elementos almacenados por tipo de recurso y el número de colecciones temáticas."},
+"/api/v2/legislative/eur-lex/laws":{"k":"e49dc2d9","s":"Busca legislación adoptada de la UE con texto completo","w":"Búsqueda de texto completo sobre la réplica de Brubru de la legislación adoptada de la UE (28.393 reglamentos, directivas y decisiones con texto completo el 10 de diciembre de 2026, cargados desde la Oficina de Publicaciones y ampliados cada día a partir del Diario Oficial)."}
 }
