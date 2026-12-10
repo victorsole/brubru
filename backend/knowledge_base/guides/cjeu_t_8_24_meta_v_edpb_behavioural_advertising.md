@@ -12,5 +12,5 @@
 - **Appeal:** on points of law to the Court of Justice within **two months and ten days** of notification. Not final until that period runs out or an appeal is decided.
 - **Law applied:** GDPR (Regulation (EU) 2016/679), Article 6(1)(b) and (f) and the urgency procedure of Article 66(2).
 - **What was NOT read:** the judgment itself (only the press release). Paragraph numbers are not given here.
-- **Related:** Meta's competition cases before the Court of Justice (C-496/23 P and C-497/23 P, data requests, judgment 10 December 2026) are a different matter.
+- **Related, a different matter:** Meta's competition appeals C-496/23 P and C-497/23 P (Commission requests for internal documents) were **DISMISSED by the Court of Justice on 10 December 2026**; see `cjeu_c_496_23_meta_competition_information_requests`.
 - **Search words (other languages):** FR: Tribunal de l'UE Meta CEPD, publicité comportementale, arrêt T-8/24. NL: Gerecht Meta EDPB, gedragsgerichte advertenties. ES: Tribunal General Meta CEPD, publicidad comportamental. CA: Tribunal General Meta CEPD, publicitat comportamental. IT: Tribunale UE Meta EDPB, pubblicità comportamentale.

@@ -1,6 +1,7 @@
 # EU Drugs Agency (EUDA, formerly EMCDDA)
 
 ## QUICK FACTS
+- **LATEST (Monday 7 December 2026): the Commission decided to ban two synthetic opioids, cychlorphine and spirochlorphine** (a new group called **orphines**; linked to **over 30 deaths since 2024**), after an **EUDA risk assessment**. Legal form: a **Commission Delegated Directive amending the Annex of Council Framework Decision 2004/757/JHA**. **NOT in force yet:** Parliament and Council have **two months** to object; expected in force **early 2027**; Member States then have **six months** to make trafficking (production, sale, transport, import, export, possession for trafficking) a criminal offence. Source: DG HOME news, 7 December 2026.
 - Full name: European Union Drugs Agency (EUDA)
 - Former name: European Monitoring Centre for Drugs and Drug Addiction (EMCDDA)
 - Founding regulation: Regulation (EU) 2023/1322 of 27 June 2023 (repealing Regulation (EC) No 1920/2006)
@@ -30,7 +31,7 @@ The recast was driven by the evolving drug landscape in Europe: the rise of synt
 
 ### 2. Threat Assessment (New under 2023 Regulation)
 - Issues alerts on new psychoactive substances posing public health risks
-- Conducts risk assessments that can trigger EU-wide control measures (Council implementing decisions)
+- Conducts risk assessments that can trigger EU-wide control measures (since 2018: Commission delegated directives amending the Annex of Council Framework Decision 2004/757/JHA)
 - Monitors emerging drug threats and early warning signals
 
 ### 3. Preparedness and Response (New under 2023 Regulation)
@@ -76,7 +77,6 @@ The EUDA operates within the broader EU drug policy framework:
 - **EU Action Plan on Drugs 2021-2025**: 84 actions across 4 priorities
 - **Council Framework Decision 2004/757/JHA**: minimum provisions on drug trafficking offences
 - **Regulation (EU) 2021/1436**: drug precursor controls (internal trade)
-- **Regulation (EU) 2024/XXX**: upcoming regulation on new psychoactive substances risk assessment procedures
 
 ## Relevance for Advocacy
 

@@ -4,6 +4,137 @@
     {
       "date": "2026-12-10",
       "action": "updated",
+      "guide": "eu_ets_review_2026",
+      "title": "ETS review: plenary date",
+      "summary": "OEIL indicative 14 Dec but the final draft agenda of 9 Dec does not list it",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "air_quality_directive_2024_2881",
+      "title": "Air quality: Fifth Clean Air Outlook",
+      "summary": "COM(2026) 649 and the zero pollution report of 7 Dec 2026: PM2.5 deaths down 57% since 2005",
+      "refs": [
+        "52026DC0649"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "eu_drugs_agency_euda",
+      "title": "EUDA: two synthetic opioids banned",
+      "summary": "7 Dec 2026 Delegated Directive on cychlorphine and spirochlorphine; control route corrected; placeholder regulation line removed",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "eu_anti_money_laundering",
+      "title": "AML: high-risk third countries list update",
+      "summary": "7 Dec 2026: Iraq, Kuwait, Papua New Guinea added; five countries removed; delegated regulation not yet in force",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "esma_supervisory_oversight_mandates",
+      "title": "ESMA mandates: market integration package",
+      "summary": "ECON adopted the three MISP reports on 7 Dec 2026 (38-8, 38-8, 40-3-2); procedure labels corrected (0381 is settlement finality)",
+      "refs": [
+        "2025/0381(COD)",
+        "2025/0382(COD)",
+        "2025/0383(COD)"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "jrc_research_digest_dec_2026",
+      "title": "JRC research digest, early December 2026",
+      "summary": "EU fishing fleet economic report 2026, CFP monitoring, EU KLEMS 2026, El Nino and food security; STOA and ART checked",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "eu_budget_performance_framework_2025_0545",
+      "title": "EU budget expenditure tracking and performance framework",
+      "summary": "Proposal COM(2025) 545 (MFF 2028-2034 package); BUDG-CONT joint committee, on the 14 Dec agenda",
+      "refs": [
+        "2025/0545(COD)",
+        "52025PC0545"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "wto_ecommerce_agreement_2026_0191",
+      "title": "WTO Agreement on Electronic Commerce: EU conclusion",
+      "summary": "Council Decision proposal COM(2026) 356; consent needed; INTA rapporteur Brando Benifei",
+      "refs": [
+        "2026/0191(NLE)",
+        "52026PC0356"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "nuclear_damage_csc_lithuania_poland_2026_0199",
+      "title": "Lithuania and Poland to join the nuclear damage convention (CSC)",
+      "summary": "Council Decision proposal COM(2026) 369; JURI voted 10 Dec, result not found",
+      "refs": [
+        "2026/0199(NLE)",
+        "52026PC0369"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "european_capitals_of_culture_2034_2047",
+      "title": "European Capitals of Culture 2034-2047",
+      "summary": "Proposal COM(2026) 455; Council mandate 9 Dec 2026; CULT rapporteur Hannes Heide",
+      "refs": [
+        "2026/0259(COD)",
+        "52026PC0455"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "mineral_oil_moah_food_maximum_levels_2026_2695",
+      "title": "Mineral oil in food: first MOAH maximum levels",
+      "summary": "Regulation (EU) 2026/2695 (in force 29 Dec 2026, applies 1 Jan 2027) and monitoring Recommendation 2026/2698",
+      "refs": [
+        "32026R2695",
+        "32026H2698"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "cjeu_c_237_24_active_farmer_cap",
+      "title": "Court of Justice: active farmer (C-237/24 P UK, C-896/24 P Hungary)",
+      "summary": "A related company's excluded activity does not bar direct payments; Commission corrections annulled, Hungary in part",
+      "refs": [
+        "C-237/24",
+        "C-896/24"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "cjeu_c_496_23_meta_competition_information_requests",
+      "title": "Court of Justice: Meta v Commission, requests for information (C-496/23 P, C-497/23 P)",
+      "summary": "Appeals dismissed 10 Dec 2026: keyword-based document requests lawful even if most documents prove irrelevant",
+      "refs": [
+        "C-496/23",
+        "C-497/23"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
       "guide": "eu_commission_transparency_and_college_agenda",
       "title": "College agenda: European Product Act adopted early",
       "summary": "The European Product Act, listed for 15 December, was adopted on 10 December (COM(2026) 1184)",

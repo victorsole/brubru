@@ -232,6 +232,102 @@
       "¿La Ley Europea de Productos crea una tasa sobre los paquetes de fuera de la UE?",
       "L'Acte europeu de productes crea una taxa per als paquets de fora de la UE?",
       "L'atto europeo sui prodotti introduce una tassa sui pacchi extra UE?"
+    ],
+    "cjeu_c_496_23_meta_competition_information_requests": [
+      "What did the Court of Justice decide in Meta v Commission on requests for information?",
+      "Qu'a décidé la Cour dans l'affaire Meta contre Commission sur les demandes de renseignements ?",
+      "Wat besliste het Hof in de zaak Meta tegen Commissie over verzoeken om inlichtingen?",
+      "¿Qué decidió el Tribunal de Justicia en el caso Meta contra la Comisión sobre las solicitudes de información?",
+      "Què va decidir el Tribunal de Justícia en el cas Meta contra la Comissió?",
+      "Cosa ha deciso la Corte di giustizia nella causa Meta contro la Commissione sulle richieste di informazioni?"
+    ],
+    "cjeu_c_237_24_active_farmer_cap": [
+      "What did the Court rule on the active farmer rule and related companies?",
+      "Que dit la Cour de justice sur la notion d'agriculteur actif ?",
+      "Wat zegt het Hof over het begrip actieve landbouwer?",
+      "¿Qué ha dicho el Tribunal de Justicia sobre el agricultor activo y las empresas vinculadas?",
+      "Què ha dit el Tribunal de Justícia sobre l'agricultor actiu?",
+      "Cosa ha stabilito la Corte sull'agricoltore in attività?"
+    ],
+    "mineral_oil_moah_food_maximum_levels_2026_2695": [
+      "What are the new EU maximum levels for MOAH mineral oil in olive oil?",
+      "Quelles sont les nouvelles teneurs maximales en huiles minérales (MOAH) dans les aliments ?",
+      "Wat zijn de nieuwe maximumgehalten voor minerale olie in levensmiddelen?",
+      "¿Cuáles son los nuevos límites de aceites minerales en los alimentos?",
+      "Quins són els nous límits d'olis minerals als aliments?",
+      "Quali sono i nuovi tenori massimi di olio minerale negli alimenti?"
+    ],
+    "european_capitals_of_culture_2034_2047": [
+      "What did the Council agree on the European Capitals of Culture after 2033?",
+      "Qu'a décidé le Conseil sur les capitales européennes de la culture 2034-2047 ?",
+      "Wat heeft de Raad besloten over de Culturele Hoofdsteden van Europa na 2033?",
+      "¿Qué ha acordado el Consejo sobre las capitales europeas de la cultura a partir de 2034?",
+      "Què ha acordat el Consell sobre les capitals europees de la cultura després del 2033?",
+      "Cosa ha deciso il Consiglio sulle capitali europee della cultura dopo il 2033?"
+    ],
+    "nuclear_damage_csc_lithuania_poland_2026_0199": [
+      "Why do Lithuania and Poland need EU authorisation to join the Convention on Supplementary Compensation for Nuclear Damage?",
+      "Pourquoi la Lituanie et la Pologne veulent-elles adhérer à la convention sur la réparation complémentaire des dommages nucléaires ?",
+      "Waarom willen Litouwen en Polen toetreden tot het verdrag inzake aanvullende vergoeding voor kernschade?",
+      "¿Por qué Lituania y Polonia quieren adherirse a la Convención sobre Indemnización Suplementaria por Daños Nucleares?",
+      "Per què Lituània i Polònia volen adherir-se al conveni sobre responsabilitat civil nuclear?",
+      "Perché Lituania e Polonia vogliono aderire alla convenzione sul risarcimento complementare dei danni nucleari?"
+    ],
+    "wto_ecommerce_agreement_2026_0191": [
+      "When will the EU conclude the WTO e-commerce agreement?",
+      "Où en est l'accord sur le commerce électronique de l'OMC pour l'UE ?",
+      "Wat is de stand van de WTO-overeenkomst inzake elektronische handel?",
+      "¿En qué punto está el acuerdo sobre comercio electrónico de la OMC?",
+      "En quin punt és l'acord sobre comerç electrònic de l'OMC?",
+      "A che punto è l'accordo sul commercio elettronico dell'OMC?"
+    ],
+    "eu_budget_performance_framework_2025_0545": [
+      "What is the EU budget performance framework proposal for the next MFF?",
+      "Qu'est-ce que le cadre de suivi des dépenses et de performance du budget de l'UE ?",
+      "Wat is het voorstel voor een kader voor uitgaventracering van de EU-begroting?",
+      "¿Qué es el marco de seguimiento del gasto y rendimiento del presupuesto de la UE?",
+      "Què és el marc de seguiment de la despesa del pressupost de la UE?",
+      "Cos'è il quadro di monitoraggio della spesa del bilancio UE?"
+    ],
+    "jrc_research_digest_dec_2026": [
+      "What does the 2026 annual economic report on the EU fishing fleet say about profitability?",
+      "Que dit le rapport économique annuel sur la flotte de pêche de l'UE en 2026 ?",
+      "Wat zegt het economisch jaarverslag over de EU-vissersvloot van 2026?",
+      "¿Qué dice el informe económico anual sobre la flota pesquera de la UE de 2026?",
+      "Què diu l'informe econòmic anual sobre la flota pesquera de la UE?",
+      "Cosa dice la relazione economica annuale sulla flotta peschereccia dell'UE?"
+    ],
+    "eu_anti_money_laundering#highrisk": [
+      "Which countries did the EU add to its high-risk third countries list in December 2026?",
+      "Quels pays ont été ajoutés à la liste des pays tiers à haut risque de l'UE ?",
+      "Welke landen staan nu op de EU-lijst van derde landen met een hoog risico voor witwassen?",
+      "¿Qué países ha añadido la UE a su lista de terceros países de alto riesgo?",
+      "Quins països ha afegit la UE a la llista de tercers països d'alt risc?",
+      "Quali paesi ha aggiunto l'UE alla lista dei paesi terzi ad alto rischio?"
+    ],
+    "eu_drugs_agency_euda#orphines": [
+      "Why is the EU banning cychlorphine and spirochlorphine?",
+      "Pourquoi l'UE interdit-elle deux opioïdes de synthèse ?",
+      "Waarom verbiedt de EU twee synthetische opioïden?",
+      "¿Por qué la UE prohíbe dos opioides sintéticos nuevos?",
+      "Per què la UE prohibeix dos opioides sintètics?",
+      "Perché l'UE vieta due nuovi oppioidi sintetici?"
+    ],
+    "air_quality_directive_2024_2881#outlook": [
+      "What does the fifth Clean Air Outlook say about premature deaths?",
+      "Que dit le rapport pollution zéro de décembre 2026 sur la qualité de l'air ?",
+      "Wat zegt de monitoring nulvervuiling over luchtvervuiling in de EU?",
+      "¿Qué dice el informe contaminación cero sobre las muertes prematuras?",
+      "Què diu l'informe contaminació zero sobre la qualitat de l'aire?",
+      "Cosa dice la relazione inquinamento zero sulla qualità dell'aria?"
+    ],
+    "esma_supervisory_oversight_mandates#misp": [
+      "How did ECON vote on the market integration and supervision package?",
+      "Quel est le résultat du vote ECON sur le paquet sur l'intégration des marchés ?",
+      "Hoe stemde ECON over het pakket marktintegratie en toezicht?",
+      "¿Cómo votó ECON el paquete de integración y supervisión de mercados?",
+      "Com va votar ECON el paquet d'integració i supervisió dels mercats?",
+      "Come ha votato ECON sul pacchetto integrazione e vigilanza dei mercati?"
     ]
   },
   "negatives": [

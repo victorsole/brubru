@@ -1,6 +1,7 @@
 # Ambient Air Quality Directive (EU) 2024/2881: cleaner air limits for 2030
 
 ## QUICK FACTS
+- **LATEST (Monday 7 December 2026): the Commission's Fifth Clean Air Outlook, COM(2026) 649, and the third Zero Pollution Monitoring and Outlook report** (Commission and European Environment Agency, IP/26/2688). Findings: premature deaths from fine particles (PM2.5) **down 57% since 2005**, already beyond the **2030 target of 55%**; under the National Emission reduction Commitments Directive (NECD, 2016/2284) Member States met **93% of their 2020-2029 commitments in 2025** (the NECD evaluation's number); **ammonia** is the hardest. Off track: noise, microplastics, nutrient pollution, waste; PFAS and chemical mixtures flagged. These are reports, NOT new law. Link: https://environment.ec.europa.eu/publications/fifth-clean-air-outlook_en
 - **STATUS AS OF 4 DECEMBER 2026: IN FORCE SINCE 10 DECEMBER 2024. Member States must have it in national law by 11 December 2026.** Directive (EU) 2024/2881 on ambient air quality and cleaner air for Europe, CELEX 32024L2881, https://eur-lex.europa.eu/eli/dir/2024/2881/oj . It repeals Directives 2004/107/EC and 2008/50/EC from **12 December 2026**.
 - **THE NEW LIMITS APPLY FROM 1 JANUARY 2030, NOT NOW.** They move towards the World Health Organization's guidelines.
 - **Yearly limits for 2030 (micrograms per cubic metre):** fine particles **PM2.5: 10**; **PM10: 20**; nitrogen dioxide **NO2: 20**; sulphur dioxide **SO2: 20**; benzene 3.4.
