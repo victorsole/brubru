@@ -1,6 +1,7 @@
 # EUSPA: EU Agency for the Space Programme
 
 ## QUICK FACTS
+- **LATEST (10 December 2026): REFORM PROPOSED, NOT ADOPTED.** Procedure **2026/0084(COD)**, "European Union Space Services Agency and amending Regulation (EU) 2021/696", would turn EUSPA into an EU Space Services Agency. **The Council agreed its negotiating position on 4 December 2026**; Parliament's Industry Committee (ITRE) has the draft report on its agenda on **14 December 2026**. Until a new act is published EUSPA keeps its current name and tasks.
 - Full name: European Union Agency for the Space Programme (EUSPA)
 - Headquarters: Prague, Czech Republic
 - Established: 12 May 2021, under Regulation (EU) 2021/696 (the EU Space Programme Regulation)

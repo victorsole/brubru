@@ -1,9 +1,10 @@
-# EU Merger Guidelines 2026 — Public Consultation Draft
+# EU Merger Guidelines 2026: ADOPTED 7 December 2026 (analysis below is of the consultation draft)
 
 ## QUICK FACTS
 
+- **LATEST (Monday 7 December 2026): the Commission ADOPTED the new EU Merger Guidelines** (press release IP/26/2673; remarks by Executive Vice-President Ribera, SPEECH/26/2710). They **replace the 2004 Horizontal and the 2008 Non-Horizontal Merger Guidelines** with one text. Per the press release they recognise that scale-ups and larger EU players can be pro-competitive, look at innovation and acquisitions of innovative targets ("killer acquisitions"), introduce an **"Innovation Shield"** for deals that raise no concern about innovation, and treat sustainability and resilience as competition factors, with efficiencies weighed in. **What was NOT read: the adopted text.** The paragraph numbers in this guide (for example the innovation shield at paragraph 192) are the CONSULTATION DRAFT's; the adopted text may number and word them differently. The publication in the Official Journal C series and the exact application date were not checked.
 - **Document:** Draft Communication from the Commission — Guidelines on the assessment of mergers under Council Regulation (EC) No 139/2004 on the control of concentrations between undertakings ("EU Merger Guidelines 2026")
-- **Status:** **Draft for public consultation** (not yet adopted; document is marked "This draft has not been adopted or endorsed by the European Commission")
+- **Status:** **ADOPTED on 7 December 2026.** The analysis below was written on the public consultation draft (marked "This draft has not been adopted or endorsed by the European Commission").
 - **Pages:** 98 (Parts I-III + footnotes)
 - **Source URL:** https://competition-policy.ec.europa.eu/document/download/46dde10f-85c1-4590-a3f4-2b71f85685ef_en?filename=Merger%20Guidelines%20-%20final%20for%20public%20consultation.pdf
 - **Underlying regulation:** Council Regulation (EC) No 139/2004 ("EUMR"), 20 January 2004 — CELEX **32004R0139**
@@ -12,7 +13,7 @@
 - **Responsible Commissioner:** Teresa Ribera (EVP for Clean, Just and Competitive Transition — also holds Competition portfolio; Spanish, S&D)
 - **Director-General DG COMP:** Anthony Whelan (Irish, from 13 April 2026)
 - **Application date placeholder:** "[DD.MM.YYYY]" — to be filled in upon adoption; applies to mergers notified from that date forward
-- **Supersedes:** **2004 Horizontal Merger Guidelines** (OJ C 31, 5.2.2024) + **2008 Non-Horizontal Merger Guidelines** (OJ C 26, 18.10.2008). Single consolidated set replacing two separate documents.
+- **Supersedes:** **2004 Horizontal Merger Guidelines** (OJ C 31, 5.2.2004) + **2008 Non-Horizontal Merger Guidelines** (OJ C 26, 18.10.2008). Single consolidated set replacing two separate documents.
 - **Binding on the Commission:** Yes (cannot depart without justification; CK Telecoms C-376/20 P, ¶123; Brasserie Nationale T-289/24, ¶184)
 
 ## What is new — the headline shifts vs 2004/2008

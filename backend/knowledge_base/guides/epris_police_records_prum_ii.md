@@ -1,0 +1,11 @@
+# EPRIS, the European Police Record Index System (Prüm II): in use from 9 December 2026
+
+## QUICK FACTS
+- **IN USE SINCE 9 DECEMBER 2026.** Commission Implementing Decision (EU) 2026/2701 of 7 December 2026 (OJ L, 2026/2701, 8.12.2026; CELEX 32026D2701), Article 1: **"Member States and Europol shall start using EPRIS from 9 December 2026."** The Decision itself entered into force on 9 December 2026, the day after publication.
+- **What EPRIS is:** the system under **Regulation (EU) 2024/982 (Prüm II)** for the **automated search and exchange of police records** between Member States and with Europol. The rules for searching and exchanging police records through it are in **Implementing Decision (EU) 2026/1065 of 8 June 2026** (OJ L, 2026/1065, 10.6.2026).
+- **Why a date was needed:** Article 75(3) of Regulation 2024/982 makes the start depend on two conditions (implementing measures adopted and technical arrangements completed). The Commission found both met.
+- **Prüm II in one line:** Regulation (EU) 2024/982 of 13 March 2024 on the automated search and exchange of data for police cooperation (published 5 April 2024, in force 25 April 2024) extends the 2008 Prüm framework (DNA, fingerprints, vehicle registration) to **facial images and police records**, with a central router run by eu-LISA.
+- **What it does NOT do:** EPRIS shows whether another state holds a police record on a person (a hit / no hit index); the record itself is then requested through normal police cooperation channels. It does not create an EU criminal record database.
+- **What was NOT read:** Regulation 2024/982 article by article and Decision 2026/1065. Which data fields EPRIS indexes and which states are connected on day one are not stated here.
+- **Related:** eu-LISA, `eulisa_large_scale_it_systems_agency`.
+- **Search words (other languages):** FR: index européen des registres de police, EPRIS, Prüm II, échange de données de police. NL: Europees politieregisterindexsysteem, Prüm II, uitwisseling politiegegevens. ES: índice europeo de registros policiales, Prüm II, intercambio de antecedentes policiales. CA: índex europeu de registres policials, Prüm II, intercanvi de dades policials. IT: indice europeo dei casellari di polizia, Prüm II, scambio di dati di polizia.

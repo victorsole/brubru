@@ -1,0 +1,12 @@
+# Posting of workers: the EU public interface for posting declarations, Regulation (EU) 2026/2697
+
+## QUICK FACTS
+- **PUBLISHED: Regulation (EU) 2026/2697 of the European Parliament and of the Council of 25 November 2026 on a public interface, connected to the Internal Market Information System, for the declaration of the posting of workers and amending Regulation (EU) No 1024/2012** (OJ L, 2026/2697, 10.12.2026; CELEX 32026R2697; procedure 2024/0301(COD)).
+- **In force? NO as of 10 December 2026. It enters into force three months after publication: 10 March 2027 (Article 10).** It has no separate application date in its final article.
+- **What it does:** the Commission sets up a **multilingual electronic public interface**, connected to IMI (the Internal Market Information System), where service providers that post workers can **submit the posting declaration** and, where asked, upload documents. It is **free of charge** for service providers and available in all official EU languages (Articles 1 and 2).
+- **VOLUNTARY for Member States:** each Member State **chooses** whether to use it (recital 13). **A Member State that uses it must accept declarations made through it on a multilingual standard form, and the interface then REPLACES its national declaration system** (operative part, read).
+- **What it does NOT change:** the Posting of Workers Directive 96/71/EC (pay and conditions of posted workers) and the Enforcement Directive 2014/67/EU (Member States may still require a declaration and documents under its Article 9). It is an administrative tool, not new rights.
+- **Why:** every Member State requires a posting declaration, each with its own national portal, form and language; the interface lets one form serve all participating states.
+- **What was NOT read:** the full list of data fields of the standard form, and which Member States have said they will join. Do not name participating states.
+- **Related:** European Labour Authority, `ela_agency_overview`; the Fair Labour Mobility Package and ESSPASS, `fair_labour_mobility_package`.
+- **Search words (other languages):** FR: déclaration de détachement, interface publique IMI, détachement de travailleurs, formulaire électronique. NL: detacheringsverklaring, meldingsplicht detachering, gedetacheerde werknemers. ES: declaración de desplazamiento, trabajadores desplazados, interfaz pública IMI. CA: declaració de desplaçament, treballadors desplaçats, interfície pública IMI. IT: dichiarazione di distacco, lavoratori distaccati, interfaccia pubblica IMI.

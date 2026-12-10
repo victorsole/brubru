@@ -2,6 +2,160 @@
   "_comment": "Durable, git-tracked changelog of Brubru knowledge-base activity. Powers the 'What's new' feed in MEUB > Brubru Databases > Knowledge Guides. Append via scripts/kb_changelog.py (never hand-edit unless fixing). Newest entries FIRST. action: 'added' | 'updated' | 'canon' | 'deep_dive'.",
   "entries": [
     {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "facilitation_directive_smuggling",
+      "title": "Migrant smuggling directive",
+      "summary": "LIBE adopted its report 38-19-6 on 7 Dec 2026; talks mandate 57-2-5.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "eu_cardiovascular_health_safe_hearts",
+      "title": "Heart health checks",
+      "summary": "Council Recommendation adopted 8 Dec 2026; not binding.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "eu_ets_review_2026",
+      "title": "ETS review",
+      "summary": "ENVI vote 7 Dec 2026; ETS2 start corrected to 2028 (Regulation 2026/667, Article 2).",
+      "refs": [
+        "32026R0667"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "air_passenger_rights_regulation",
+      "title": "Passenger rights enforcement",
+      "summary": "Regulation (EU) 2026/2704 published; in force 30 Dec 2026, applies 23 Oct 2027.",
+      "refs": [
+        "32026R2704"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "eu_india_trade_agreement",
+      "title": "EU-India trade agreement",
+      "summary": "Council authorised signature and provisional application 9 Dec 2026; signature 16 Dec.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "eu_merger_guidelines_2026",
+      "title": "EU Merger Guidelines",
+      "summary": "Adopted 7 Dec 2026 (IP/26/2673); the draft analysis is labelled as such.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "military_mobility_dual_use_logistics",
+      "title": "Military mobility",
+      "summary": "Deal of 10 Dec 2026; lead committee corrected to SEDE and TRAN per OEIL.",
+      "refs": [
+        "2025/0847(COD)"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "updated",
+      "guide": "digital_euro_project",
+      "title": "Digital euro",
+      "summary": "Deal of 10 Dec 2026 on the three single currency files; not law, not issued.",
+      "refs": [
+        "2023/0212(COD)"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "inspire_spatial_data_simplification_2025_0393",
+      "title": "INSPIRE simplification (Omnibus VIII)",
+      "summary": "Provisional agreement 7 Dec 2026; 24 months to transpose once adopted.",
+      "refs": [
+        "2025/0393(COD)"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "cross_border_parenthood_recognition",
+      "title": "Cross-border recognition of parenthood",
+      "summary": "4 Dec 2026: no unanimity; at least nine states may now use enhanced cooperation.",
+      "refs": [
+        "2022/0402(CNS)"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "plant_reproductive_material_regulation",
+      "title": "Plant reproductive material regulation",
+      "summary": "Adopted by the Council 7 Dec 2026; Parliament must still adopt; applies four years after entry into force.",
+      "refs": [
+        "2023/0227(COD)"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "epris_police_records_prum_ii",
+      "title": "EPRIS police record index (Prum II)",
+      "summary": "Member States and Europol use EPRIS from 9 Dec 2026 (Implementing Decision 2026/2701).",
+      "refs": [
+        "32026D2701"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "cjeu_t_8_24_meta_v_edpb_behavioural_advertising",
+      "title": "General Court T-8/24 Meta v EDPB",
+      "summary": "9 Dec 2026: action dismissed; EEA-wide ban on Meta's behavioural advertising on contract or legitimate interest upheld.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "posting_of_workers_declaration_interface_2026_2697",
+      "title": "Posting declarations interface, Regulation (EU) 2026/2697",
+      "summary": "Published 10 Dec 2026, in force 10 March 2027; voluntary for Member States.",
+      "refs": [
+        "32026R2697"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "eu_fur_farming_eci_reply_2026",
+      "title": "Fur farming: reply to Fur Free Europe",
+      "summary": "9 Dec 2026: no ban proposed; voluntary phase-out by end-2033, a ban to follow only if it works.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "eu_poultry_welfare_proposal_2026",
+      "title": "Poultry welfare proposal",
+      "summary": "Proposed 9 Dec 2026: cages phased out within 12 years, male chick culling ended over 5 years, equivalent import standards. Not law.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "diversify_eu_economic_security_package_2026",
+      "title": "DiversifyEU economic security package",
+      "summary": "Proposed 9 Dec 2026: Diversification Instrument, faster trade defence, ReadyEU and a solidarity mechanism; type-approval and trade secrets amendments. Not law.",
+      "refs": []
+    },
+    {
       "date": "2026-11-25",
       "action": "updated",
       "guide": "eu_pharmaceutical_legislation_reform",

@@ -1,11 +1,12 @@
 # ECB Presidency: who succeeds Christine Lagarde (2026-2027)
 
 ## QUICK FACTS
-- **NOT YET APPOINTED as of 4 December 2026. Christine Lagarde is still President of the European Central Bank until 7 February 2027.**
+- **NOT YET APPOINTED as of 10 December 2026. Christine Lagarde is still President of the European Central Bank until 7 February 2027.**
 - **THE CANDIDATE IS PABLO HERNÁNDEZ DE COS (Spain).** Euro area leaders put Hernández de Cos forward as the next President at their meeting of 26 and 27 November 2026, and the Council has recommended the appointment. The other contender was Klaas Knot (Netherlands), who was NOT chosen.
 - **Two more people are put forward for the ECB Executive Board: Laurence Boone and Markus K. Brunnermeier.** Boone is expected to be in charge of market operations and Brunnermeier to be chief economist. That makes **three open seats, exactly**, counting the President's; the Board has six members.
 - **Three files in Parliament, exactly:** 2026/0808(NLE), 2026/0809(NLE) and 2026/0810(NLE).
-- **What happens next:** (1) Parliament's Economic and Monetary Affairs Committee (ECON) votes on **7 December 2026**; (2) Parliament's plenary gives its opinion; (3) the **European Council appoints at its December meeting**.
+- **ECON VOTED on 7 December 2026 (secret ballot, EP press release 20261204IPR49243):** Hernández de Cos **41 in favour, 1 against, 4 abstentions**; **Laurence Boone (France) 42 to 3, 1 abstention**; **Markus K. Brunnermeier (Germany) 41 to 2, 3 abstentions**. All three favourable opinions go to the December plenary (14 to 17 December 2026).
+- **What happens next:** (1) Parliament's plenary votes its opinions by secret ballot in December; (2) the **European Council appoints at its meeting of 17 and 18 December 2026**.
 - **Parliament is consulted and has NO veto.** The ECB's Governing Council is consulted too (Article 283(2) of the Treaty on the Functioning of the European Union).
 - **Who decides:** the **European Council appoints**, on a recommendation from the Council. In the Council only the 21 euro area countries vote: at least 72% of them, that is 16, with at least 65% of the euro area's population.
 - **The term is eight years and cannot be renewed.**

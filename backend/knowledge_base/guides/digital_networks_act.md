@@ -1,7 +1,8 @@
 # Digital Networks Act
 
 ## QUICK FACTS
-- **LATEST (read 4 December 2026): members tabled 3,091 amendments to ITRE's draft report; NOT voted.** They are numbered 566 to 3656, dated 26 November 2026, in eleven documents ([PE798.562](https://www.europarl.europa.eu/doceo/document/ITRE-AM-798562_EN.pdf) to PE798.571 and PE798.605), on top of the **565** of rapporteur **Michał Kobosko (Renew)** (draft report PE791.994, 20 October). Most amended: Article 106 (87), Article 24 (77), Article 3 (57), Articles 9 and 77 (52 each). Counted, NOT read in full. ITRE's vote date: NONE published.
+- **LATEST (10 December 2026): STILL A PROPOSAL, NOT LAW.** The Internal Market Committee (IMCO) votes its OPINION on 10 December 2026 (result not yet published). An opinion advises the lead committee, ITRE, which has not voted its report.
+- **EARLIER (read 4 December 2026): members tabled 3,091 amendments to ITRE's draft report; NOT voted.** They are numbered 566 to 3656, dated 26 November 2026, in eleven documents ([PE798.562](https://www.europarl.europa.eu/doceo/document/ITRE-AM-798562_EN.pdf) to PE798.571 and PE798.605), on top of the **565** of rapporteur **Michał Kobosko (Renew)** (draft report PE791.994, 20 October). Most amended: Article 106 (87), Article 24 (77), Article 3 (57), Articles 9 and 77 (52 each). Counted, NOT read in full. ITRE's vote date: NONE published.
 - **LIBE ADOPTED its opinion on 4 November 2026: 39 votes to 0, 28 abstentions** ([PE789.917](https://www.europarl.europa.eu/doceo/document/LIBE-AD-789917_EN.pdf), rapporteur Ana Vasconcelos, Renew, 78 amendments). It finds that the proposal does not adequately safeguard privacy, data protection and net neutrality. **IMCO votes its opinion on 10 December 2026** (Stéphanie Yon-Courtin, Renew, draft PE789.906).
 - Full name: Proposal for a Regulation on digital networks (Digital Networks Act, DNA)
 - COM reference: COM(2026) 0016 final, 21 January 2026

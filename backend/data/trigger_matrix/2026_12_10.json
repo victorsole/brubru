@@ -1,0 +1,198 @@
+{
+  "_about": "10 Dec 2026 /news round (4 to 10 Dec): DiversifyEU, poultry welfare, fur farming, posting declarations 2026/2697, Meta v EDPB T-8/24, EPRIS, seeds regulation, parenthood, INSPIRE, and the status changes (digital euro deal, military mobility deal, merger guidelines adopted, EU-India signature, heart health checks, smuggling LIBE vote, passenger rights 2026/2704, ECB appointments, medical devices Council mandate, ETS2 in 2028, cloud gatekeepers, EU-UK competition agreement, Space Services Agency, drug precursors). One natural question per language per topic; negatives must not reach the guides of this round.",
+  "languages": ["en", "fr", "nl", "es", "ca", "it"],
+  "topics": {
+    "diversify_eu_economic_security_package_2026": [
+      "What is in the Commission's DiversifyEU package?",
+      "Que contient le paquet DiversifyEU de la Commission ?",
+      "Wat staat er in het DiversifyEU-pakket van de Commissie?",
+      "¿Qué incluye el paquete DiversifyEU de la Comisión?",
+      "Què inclou el paquet DiversifyEU de la Comissió?",
+      "Cosa prevede il pacchetto DiversifyEU della Commissione?"
+    ],
+    "eu_poultry_welfare_proposal_2026": [
+      "Is the EU banning cages for laying hens?",
+      "L'UE va-t-elle interdire les cages pour les poules pondeuses ?",
+      "Gaat de EU kooien voor legkippen verbieden?",
+      "¿Va a prohibir la UE las jaulas para las gallinas ponedoras?",
+      "La UE prohibirà les gàbies per a les gallines ponedores?",
+      "L'UE vieta le gabbie per le galline ovaiole?"
+    ],
+    "eu_fur_farming_eci_reply_2026": [
+      "Did the Commission ban fur farming in the EU?",
+      "La Commission a-t-elle interdit l'élevage d'animaux à fourrure ?",
+      "Heeft de Commissie de pelsdierhouderij verboden?",
+      "¿Ha prohibido la Comisión las granjas peleteras en la UE?",
+      "La Comissió ha prohibit les granges de pells a la UE?",
+      "La Commissione ha vietato gli allevamenti di animali da pelliccia?"
+    ],
+    "posting_of_workers_declaration_interface_2026_2697": [
+      "When does the EU posting declaration interface start?",
+      "Quand l'interface européenne pour la déclaration de détachement entre-t-elle en vigueur ?",
+      "Wanneer start de Europese detacheringsverklaring via IMI?",
+      "¿Cuándo entra en vigor la declaración de desplazamiento europea?",
+      "Quan entra en vigor la declaració de desplaçament europea?",
+      "Quando entra in vigore la dichiarazione di distacco europea?"
+    ],
+    "cjeu_t_8_24_meta_v_edpb_behavioural_advertising": [
+      "What did the General Court decide in Meta v EDPB?",
+      "Qu'a décidé le Tribunal sur la publicité comportementale de Meta ?",
+      "Wat besliste het Gerecht over gedragsgerichte advertenties van Meta?",
+      "¿Qué ha decidido el Tribunal General sobre la publicidad comportamental de Meta?",
+      "Què ha decidit el Tribunal General sobre la publicitat comportamental de Meta?",
+      "Cosa ha deciso il Tribunale sulla pubblicità comportamentale di Meta?"
+    ],
+    "epris_police_records_prum_ii": [
+      "When did EPRIS start under Prüm II?",
+      "Depuis quand l'index européen des registres de police fonctionne-t-il ?",
+      "Sinds wanneer worden politieregisters gedeeld onder Prüm II?",
+      "¿Desde cuándo se intercambian registros policiales con Prüm II?",
+      "Des de quan s'intercanvien registres policials amb Prüm II?",
+      "Da quando si scambiano i casellari di polizia con Prüm II?"
+    ],
+    "plant_reproductive_material_regulation": [
+      "Has the EU adopted the new plant reproductive material regulation?",
+      "Le règlement sur le matériel de reproduction des végétaux est-il adopté ?",
+      "Is de verordening over teeltmateriaal van planten aangenomen?",
+      "¿Se ha adoptado el reglamento sobre material de reproducción vegetal?",
+      "S'ha adoptat el reglament sobre material de reproducció vegetal?",
+      "È stato adottato il regolamento sul materiale riproduttivo vegetale?"
+    ],
+    "cross_border_parenthood_recognition": [
+      "What happened to the EU recognition of parenthood proposal?",
+      "Où en est la reconnaissance de la parentalité dans l'UE ?",
+      "Hoe staat het met de erkenning van ouderschap in de EU?",
+      "¿Qué ha pasado con el reconocimiento de la filiación en la UE?",
+      "Què ha passat amb el reconeixement de la filiació a la UE?",
+      "A che punto è il riconoscimento della genitorialità nell'UE?"
+    ],
+    "inspire_spatial_data_simplification_2025_0393": [
+      "Is the INSPIRE directive being simplified?",
+      "La directive INSPIRE va-t-elle être simplifiée ?",
+      "Wordt de INSPIRE-richtlijn vereenvoudigd?",
+      "¿Se simplifica la directiva INSPIRE?",
+      "Es simplifica la directiva INSPIRE?",
+      "La direttiva INSPIRE viene semplificata?"
+    ],
+    "digital_euro_project": [
+      "Is there a deal on the digital euro?",
+      "Y a-t-il un accord sur l'euro numérique ?",
+      "Is er een akkoord over de digitale euro?",
+      "¿Hay un acuerdo sobre el euro digital?",
+      "Hi ha un acord sobre l'euro digital?",
+      "C'è un accordo sull'euro digitale?"
+    ],
+    "military_mobility_dual_use_logistics": [
+      "What is the military Schengen deal?",
+      "Qu'est-ce que l'accord sur le Schengen militaire ?",
+      "Wat houdt het akkoord over een militair Schengen in?",
+      "¿Qué es el acuerdo del Schengen militar?",
+      "Què és l'acord del Schengen militar?",
+      "Cos'è l'accordo sullo Schengen militare?"
+    ],
+    "eu_merger_guidelines_2026": [
+      "Has the Commission adopted the new merger guidelines?",
+      "La Commission a-t-elle adopté les nouvelles lignes directrices sur les concentrations ?",
+      "Heeft de Commissie de nieuwe richtsnoeren voor concentraties aangenomen?",
+      "¿Ha adoptado la Comisión las nuevas directrices sobre concentraciones?",
+      "La Comissió ha adoptat les noves directrius sobre concentracions?",
+      "La Commissione ha adottato i nuovi orientamenti sulle concentrazioni?"
+    ],
+    "eu_india_trade_agreement": [
+      "When will the EU-India trade agreement be signed?",
+      "Quand l'accord commercial UE-Inde sera-t-il signé ?",
+      "Wanneer wordt het handelsakkoord tussen de EU en India ondertekend?",
+      "¿Cuándo se firmará el acuerdo comercial UE-India?",
+      "Quan se signarà l'acord comercial UE-Índia?",
+      "Quando sarà firmato l'accordo commerciale UE-India?"
+    ],
+    "eu_cardiovascular_health_safe_hearts": [
+      "Has the Council adopted the recommendation on heart health checks?",
+      "Le Conseil a-t-il adopté la recommandation sur les bilans de santé cardiovasculaire ?",
+      "Heeft de Raad de aanbeveling over hartcontroles aangenomen?",
+      "¿Ha adoptado el Consejo la recomendación sobre chequeos cardiovasculares?",
+      "El Consell ha adoptat la recomanació sobre revisions cardiovasculars?",
+      "Il Consiglio ha adottato la raccomandazione sui controlli cardiovascolari?"
+    ],
+    "facilitation_directive_smuggling": [
+      "How did the LIBE committee vote on the migrant smuggling directive?",
+      "Comment la commission LIBE a-t-elle voté sur le trafic de migrants ?",
+      "Hoe stemde de LIBE-commissie over migrantensmokkel?",
+      "¿Cómo votó la comisión LIBE sobre el tráfico de migrantes?",
+      "Com va votar la comissió LIBE sobre el tràfic de migrants?",
+      "Come ha votato la commissione LIBE sul traffico di migranti?"
+    ],
+    "air_passenger_rights_regulation": [
+      "When does Regulation 2026/2704 on passenger rights apply?",
+      "Quand s'applique le règlement 2026/2704 sur les droits des passagers ?",
+      "Wanneer is verordening 2026/2704 over passagiersrechten van toepassing?",
+      "¿Cuándo se aplica el Reglamento 2026/2704 sobre derechos de los pasajeros?",
+      "Quan s'aplica el Reglament 2026/2704 sobre drets dels passatgers?",
+      "Quando si applica il regolamento 2026/2704 sui diritti dei passeggeri?"
+    ],
+    "ecb_presidency_succession_2027": [
+      "Did the ECON committee approve Hernández de Cos for ECB president?",
+      "La commission ECON a-t-elle approuvé Hernández de Cos à la présidence de la BCE ?",
+      "Heeft de ECON-commissie Hernández de Cos goedgekeurd als ECB-president?",
+      "¿Ha aprobado la comisión ECON a Hernández de Cos como presidente del BCE?",
+      "La comissió ECON ha aprovat Hernández de Cos com a president del BCE?",
+      "La commissione ECON ha approvato Hernández de Cos come presidente della BCE?"
+    ],
+    "medical_devices_regulation": [
+      "What is the Council position on the medical devices reform?",
+      "Quelle est la position du Conseil sur la réforme des dispositifs médicaux ?",
+      "Wat is het standpunt van de Raad over de hervorming van medische hulpmiddelen?",
+      "¿Cuál es la posición del Consejo sobre la reforma de los productos sanitarios?",
+      "Quina és la posició del Consell sobre la reforma dels productes sanitaris?",
+      "Qual è la posizione del Consiglio sulla riforma dei dispositivi medici?"
+    ],
+    "eu_ets_review_2026": [
+      "When does ETS2 start?",
+      "Le report de l'ETS2, c'est pour quand ?",
+      "Is ETS2 uitgesteld?",
+      "¿Cuándo empieza el aplazamiento del ETS2?",
+      "Quan comença l'ETS2 després de l'ajornament de l'ETS2?",
+      "Quando parte l'ETS2 rinviato?"
+    ],
+    "digital_markets_act": [
+      "Are AWS and Azure gatekeepers under the DMA?",
+      "AWS et Azure sont-ils des contrôleurs d'accès cloud au titre du DMA ?",
+      "Zijn AWS en Azure poortwachter cloud onder de DMA?",
+      "¿Son AWS y Azure guardián de acceso nube según la DMA?",
+      "AWS i Azure són guardià d'accés núvol segons la DMA?",
+      "AWS e Azure sono gatekeeper cloud secondo il DMA?"
+    ],
+    "competition_law_enforcement": [
+      "When does the EU-UK competition agreement enter into force?",
+      "Quand l'accord de concurrence UE-Royaume-Uni entre-t-il en vigueur ?",
+      "Wanneer treedt de EU UK competition cooperation in werking?",
+      "¿Cuándo entra en vigor el acuerdo de competencia UE-Reino Unido?",
+      "Quan entra en vigor l'EU-UK competition agreement?",
+      "Quando entra in vigore l'accordo di concorrenza UE-Regno Unito?"
+    ],
+    "euspa_agency_overview": [
+      "What is the proposed EU Space Services Agency?",
+      "Qu'est-ce que la future agence des services spatiaux de l'UE ?",
+      "Wat is het voorgestelde agentschap voor ruimtediensten?",
+      "¿Qué es la propuesta de agencia de servicios espaciales de la UE?",
+      "Què és la proposta d'agència de serveis espacials de la UE?",
+      "Cos'è la proposta di agenzia dei servizi spaziali dell'UE?"
+    ],
+    "eu_drug_precursors_monitoring_2025_0384": [
+      "Is there a deal on designer precursors?",
+      "Y a-t-il un accord sur les précurseurs de drogues ?",
+      "Is er een akkoord over drugsprecursoren?",
+      "¿Hay un acuerdo sobre los precursores de drogas?",
+      "Hi ha un acord sobre els precursors de drogues?",
+      "C'è un accordo sui precursori di droghe?"
+    ]
+  },
+  "negatives": [
+    "What is the capital of Belgium?",
+    "How do I reset my password?",
+    "Quel temps fait-il à Bruxelles ?",
+    "¿Cuál es el horario de la Comisión Europea?",
+    "Quina és la política agrícola comuna?",
+    "Chi è il presidente del Parlamento europeo?"
+  ]
+}
