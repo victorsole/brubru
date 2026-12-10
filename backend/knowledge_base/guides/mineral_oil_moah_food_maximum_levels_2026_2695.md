@@ -2,7 +2,7 @@
 
 ## QUICK FACTS
 - **ADOPTED AND PUBLISHED: Commission Regulation (EU) 2026/2695 of 8 December 2026**, OJ L, 2026/2695, 9.12.2026 (CELEX 32026R2695), amends the contaminants Regulation (EU) 2023/915 and sets the **first EU maximum levels for mineral oil aromatic hydrocarbons (MOAH)** in food (new Annex I section 5.5).
-- **In force? YES from 29 December 2026** (20th day after publication). **Levels apply from 1 January 2027**, several only later (see below). Food lawfully placed on the market before an application date may stay on the market until its **date of minimum durability or use-by date**.
+- **In force? NOT YET as of 10 December 2026: it ENTERS INTO FORCE on 29 December 2026** (20th day after publication; do not say it "has entered" into force before that date). **Levels apply from 1 January 2027**, several only later (see below). Food lawfully placed on the market before an application date may stay on the market until its **date of minimum durability or use-by date**.
 - **What MOH are:** mineral oil hydrocarbons, from lubricants, processing aids, additives, food contact materials or the environment; two types: **MOSH** (saturated) and **MOAH** (aromatic). This Regulation sets limits for **MOAH only, NOT MOSH**.
 - **Levels in mg/kg (the Regulation's numbers):**
   - Oilseeds and oil fruits **2.0**; maize, rapeseed, sunflower, soybean and linseed oils and dairy butter and fat **2.0**.
