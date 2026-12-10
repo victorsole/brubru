@@ -48,7 +48,29 @@ from core.database import SessionLocal  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DECK_DIR = os.path.join(ROOT, "docs", "marketing", "designs")
+
+
+def _main_checkout_root(root: str) -> str:
+    """The main checkout of this repository, even when run from a git worktree.
+
+    docs/marketing/designs/ is gitignored, so it exists only in the main checkout.
+    Run from a worktree, the radar used to look in the worktree's empty folder and
+    report shipped decks as MISSED (10 Dec 2026: the Product Liability deck of 4 Dec).
+    A worktree's .git is a file "gitdir: <main>/.git/worktrees/<name>".
+    """
+    dot_git = os.path.join(root, ".git")
+    if os.path.isfile(dot_git):
+        with open(dot_git, encoding="utf-8") as fh:
+            line = fh.read().strip()
+        if line.startswith("gitdir:"):
+            gitdir = os.path.abspath(os.path.join(root, line.split(":", 1)[1].strip()))
+            marker = os.sep + os.path.join(".git", "worktrees") + os.sep
+            if marker in gitdir + os.sep:
+                return gitdir.split(marker)[0]
+    return root
+
+
+DECK_DIR = os.path.join(_main_checkout_root(ROOT), "docs", "marketing", "designs")
 CANON_DIR = os.path.join(ROOT, "frontend", "public", "eucanon")
 # Drops Victor decided not to act on (23 Sep 2026). Without this, check B
 # repeated an already-decided miss at every /news run for 60 days, inviting
@@ -268,9 +290,26 @@ def check_unmarked(db, back: int) -> list[dict]:
         d = dict(r)
         d["marked"] = _marked(d.get("celex") or "", d.get("name") or "")
         d["ack"] = acks.get((d.get("celex") or "", str(d["deadline"])))
+        out.append(d)
+    # A deck or canon page is about the ACT, not about one cluster. The same act
+    # sits in several clusters, and a cluster-name match finds the deck for one
+    # of them only (10 Dec 2026: the Product Liability deck marked the PLD row of
+    # its own cluster and left the same CELEX in "AI/ML Startup Compliance" as
+    # NOTHING SHIPPED). Share every mark across rows of the same CELEX.
+    by_celex: dict[str, dict[str, set]] = {}
+    for d in out:
+        c = d.get("celex") or ""
+        if not c:
+            continue
+        acc = by_celex.setdefault(c, {"decks": set(), "canon": set()})
+        acc["decks"].update(d["marked"]["decks"])
+        acc["canon"].update(d["marked"]["canon"])
+    for d in out:
+        acc = by_celex.get(d.get("celex") or "")
+        if acc:
+            d["marked"] = {"decks": sorted(acc["decks"]), "canon": sorted(acc["canon"])}
         # An acknowledged miss is still printed, just not counted as MISSED.
         d["unmarked"] = not (d["marked"]["decks"] or d["marked"]["canon"]) and not d["ack"]
-        out.append(d)
     return out
 
 

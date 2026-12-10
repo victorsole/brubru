@@ -64,3 +64,57 @@ def test_real_acronym_file_maps_cra_and_data_act(monkeypatch):
     monkeypatch.setattr(radar, "_short_names_cache", None)
     assert "CRA" in radar._short_names("32024R2847")
     assert "Data Act" in radar._short_names("32023R2854")
+
+
+class _Rows:
+    def __init__(self, rows):
+        self._rows = rows
+
+    def mappings(self):
+        return self
+
+    def all(self):
+        return self._rows
+
+
+class _FakeDb:
+    def __init__(self, rows):
+        self._rows = rows
+
+    def execute(self, *_a, **_k):
+        return _Rows(self._rows)
+
+
+def test_a_deck_marks_the_act_in_every_cluster(monkeypatch):
+    """10 Dec 2026: the Product Liability deck marked the PLD row of one cluster
+    and left the same CELEX in another cluster as NOTHING SHIPPED."""
+    import datetime
+    d = datetime.date(2026, 12, 9)
+    rows = [
+        {"deadline": d, "cluster_id": 1, "name": "Product Liability", "celex": "32024L2853", "reqs": 2, "binding": 2},
+        {"deadline": d, "cluster_id": 17, "name": "AI/ML Startup Compliance", "celex": "32024L2853", "reqs": 2, "binding": 2},
+        {"deadline": d, "cluster_id": 5, "name": "Data sharing", "celex": "32023R2854", "reqs": 1, "binding": 1},
+    ]
+
+    def fake_marked(celex, name):
+        hit = celex == "32024L2853" and "Liability" in name
+        return {"decks": ["product_liability_deck.html"] if hit else [], "canon": []}
+
+    monkeypatch.setattr(radar, "_marked", fake_marked)
+    monkeypatch.setattr(radar, "_acknowledged", lambda: {})
+    out = radar.check_unmarked(_FakeDb(rows), 60)
+    by_cluster = {r["cluster_id"]: r for r in out}
+    assert by_cluster[1]["unmarked"] is False
+    assert by_cluster[17]["unmarked"] is False
+    assert by_cluster[17]["marked"]["decks"] == ["product_liability_deck.html"]
+    assert by_cluster[5]["unmarked"] is True
+
+
+def test_main_checkout_root_from_a_worktree(tmp_path):
+    main = tmp_path / "main"
+    (main / ".git" / "worktrees" / "wt").mkdir(parents=True)
+    wt = tmp_path / "wt"
+    wt.mkdir()
+    (wt / ".git").write_text(f"gitdir: {main / '.git' / 'worktrees' / 'wt'}\n")
+    assert radar._main_checkout_root(str(wt)) == str(main)
+    assert radar._main_checkout_root(str(main)) == str(main)
