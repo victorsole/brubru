@@ -269,9 +269,9 @@ def _law_item(r, include_body: bool = True, bodies: Optional[dict] = None) -> "L
 @router.get(
     "",
     response_model=PaginatedResponse[LawItem],
-    summary="Search adopted EU legislation — 27,103 distinct laws across 30,246 OJ publications with full text",
+    summary="Search adopted EU legislation with full text",
     description="""**What it does**
-Full-text search over Brubru's mirror of adopted EU legislation — the LEG_2026-10 bulk export from the Publications Office, covering 27,103 distinct laws across 30,246 Official Journal publications with full text. Each row carries the EU's legal identifier, the document type (regulation / directive / decision / recommendation / opinion / communication / agreement), the title + subject matter, the policy area, the publication date, the CELEX number, and a link to the EUR-Lex canonical URL.
+Full-text search over Brubru's mirror of adopted EU legislation — 28,393 regulations, directives and decisions with full text on 10 December 2026, loaded from the Publications Office and growing every day from the Official Journal. Each row carries the EU's legal identifier, the document type (regulation / directive / decision / recommendation / opinion / communication / agreement), the title + subject matter, the policy area, the publication date, the CELEX number, and a link to the EUR-Lex canonical URL.
 
 **When to use it**
 The single highest-traffic Brubru endpoint — used to find specific acts (e.g. "the AI Act"), enumerate laws by topic (e.g. all environment regulations from 2024), or build a partner integration that needs the live adopted-legislation corpus. Pair with `/api/v1/laws/{celex}/text` for the full legal text body. For procedures still in negotiation, use `/api/v1/procedures` instead.

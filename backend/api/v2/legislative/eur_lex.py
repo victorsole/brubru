@@ -552,9 +552,9 @@ async def get_summary(
 @router.get(
     "/laws",
     response_model=PaginatedResponse[LawItem],
-    summary="Search adopted EU legislation — 27,103 distinct laws across 30,246 OJ publications with full text",
+    summary="Search adopted EU legislation with full text",
     description="""**What it does**
-Full-text search over Brubru's mirror of adopted EU legislation (the LEG_2026-10 Publications Office bulk export — 27,103 distinct laws across 30,246 Official Journal publications with full text). Each row carries the CELEX legal identifier, document type, title + subject matter, policy area, publication date, and the EUR-Lex canonical URL.
+Full-text search over Brubru's mirror of adopted EU legislation (28,393 regulations, directives and decisions with full text on 10 December 2026, loaded from the Publications Office and growing every day from the Official Journal). Each row carries the CELEX legal identifier, document type, title + subject matter, policy area, publication date, and the EUR-Lex canonical URL.
 
 **When to use it**
 To find specific acts ("the AI Act"), enumerate laws by topic, or feed a partner integration the live adopted-legislation corpus. Each row carries the act's text once Brubru has fetched it from Cellar; an act still in the fetch queue (new acts first, 300 every 6 hours) has null `body_txt` and `body_html` until then. For procedures still in negotiation, use the Legislative Observatory source at `/api/v2/legislative/oeil/procedures`.

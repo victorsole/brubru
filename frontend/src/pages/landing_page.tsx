@@ -492,7 +492,7 @@ export const LandingPage = () => {
             }}>
               {[
                 { icon: 'mdi-bullhorn-variant', name: 'GET /api/v2/proprietary/brussels-lobbies', desc: 'Every Brussels-based EUTR org, ranked, with their own news' },
-                { icon: 'mdi-scale-balance', name: 'GET /api/v2/legislative/eur-lex/laws', desc: '27,103 adopted EU laws, full-text + filters' },
+                { icon: 'mdi-scale-balance', name: 'GET /api/v2/legislative/eur-lex/laws', desc: '28,393 adopted EU laws, full-text + filters' },
                 { icon: 'mdi-train', name: 'GET /api/v2/legislative/oeil/procedures', desc: '1,200+ legislative files in flight' },
                 { icon: 'mdi-account-tie', name: 'GET /api/v2/commission/commissioners/{name}/agenda', desc: 'Live calendar for all 27 college members' },
                 { icon: 'mdi-message-text', name: 'GET /api/v2/commission/consultations/.../feedback', desc: 'Live Have Your Say stakeholder input' },
@@ -523,7 +523,7 @@ export const LandingPage = () => {
             }}>
               {[
                 { icon: 'mdi-chat-question', name: 'ask_brubru', desc: 'Ask any EU policy question' },
-                { icon: 'mdi-scale-balance', name: 'search_eu_legislation', desc: 'Search 27,103 EU laws' },
+                { icon: 'mdi-scale-balance', name: 'search_eu_legislation', desc: 'Search 28,393 EU laws' },
                 { icon: 'mdi-book-open-variant', name: 'search_knowledge_guides', desc: 'Curated policy guides' },
                 { icon: 'mdi-file-document-check', name: 'get_procedure_status', desc: 'Legislative procedure tracker' },
                 { icon: 'mdi-calendar-clock', name: 'get_calendar_events', desc: 'EU institutional calendar' },
