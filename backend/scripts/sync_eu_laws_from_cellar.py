@@ -1,6 +1,6 @@
 #!/usr/bin/env python3.12
 """
-Recurring ingest of new OJ L legislation from Cellar into eu_laws.
+Recurring ingest of new Official Journal legislation (L and C series) from Cellar into eu_laws.
 
 Why this exists
 ---------------
@@ -52,6 +52,23 @@ What it does
    was inserted without its metadata (Cellar down, out of time, or silent on
    that act), failed and a non-zero exit on failure, so a broken run is visible
    rather than silent.
+
+8. Two additions of 10 Dec 2026 (O264), after a measurement against Cellar:
+   - The C series. Legal acts are also published there: Council decisions
+     appointing members of boards and committees, Council recommendations on
+     fiscal plans, ESRB recommendations. Their CELEX number has five digits
+     with a leading zero (32026D06409). The query asked for OJ L only, so of
+     334 such regulations, directives and decisions of 2024 to 2026 the table
+     held the 266 of the bulk export and none published after it.
+   - A second source for the same question. Cellar's SPARQL stops listing an
+     act while it re-indexes it after a modification: the 11 acts of Friday
+     4 Dec 2026 were not listed from that afternoon until Monday evening, and
+     a 504 failed a whole run on 5 Dec. Brubru's own Official Journal table
+     (oj_entries, filled each morning from the OJ's daily list) had them at
+     08:13 on the day. Every run now also reads the window's legal acts from
+     that table, loads from it whatever SPARQL did not list, and still runs
+     when SPARQL is down. A row loaded this way gets its Cellar metadata from
+     the catch-up of step 6.
 
 Idempotent: a re-run inserts nothing it has already inserted.
 
@@ -154,9 +171,29 @@ def _month_windows(since: date, until: date):
         start = end + timedelta(days=1)
 
 
+OJ_SERIES = ("L", "C")
+# In the C series only the binding kinds are taken: regulations, directives and decisions. The series also carries
+# recommendations, opinions and agencies' budget statements under sector-3 numbers (about 1,400 since October 2023);
+# whether eu_laws should hold those is a separate decision (register O264), not a side effect of this job.
+C_SERIES_KINDS = "RLD"
+
+
 def discover(since: date, until: date) -> List[Dict[str, str]]:
-    """Every sector-3 OJ L act published in [since, until], deduplicated by CELEX."""
+    """Every sector-3 act published in the OJ's L or C series in [since, until], deduplicated by CELEX."""
     out: Dict[str, Dict[str, str]] = {}
+    for series in OJ_SERIES:
+        _discover_series(series, since, until, out)
+    return list(out.values())
+
+
+def wanted(celex: str, series: str) -> bool:
+    """A sector-3 legal act of a kind this job loads from that series."""
+    m = CELEX_RE.match(celex or "")
+    return bool(m) and (series != "C" or m.group(2) in C_SERIES_KINDS)
+
+
+def _discover_series(series: str, since: date, until: date, out: Dict[str, Dict[str, str]]) -> None:
+    shape = SPARQL_CELEX if series != "C" else SPARQL_CELEX.replace("[A-Z]", f"[{C_SERIES_KINDS}]", 1)
     for w_from, w_to in _month_windows(since, until):
         offset = 0
         while True:
@@ -164,11 +201,11 @@ def discover(since: date, until: date) -> List[Dict[str, str]]:
             PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
             SELECT ?work ?celex ?pub ?ojn ?ojy ?docdate ?title ?eea ?dg WHERE {{
               ?work cdm:official-journal-act_part_of_collection_document
-                    <http://publications.europa.eu/resource/authority/document-collection/OJ-L> .
+                    <http://publications.europa.eu/resource/authority/document-collection/OJ-{series}> .
               ?work cdm:official-journal-act_date_publication ?pub .
               FILTER(STR(?pub) >= "{w_from.isoformat()}" && STR(?pub) <= "{w_to.isoformat()}")
               ?work cdm:resource_legal_id_celex ?celex .
-              FILTER(REGEX(STR(?celex), "{SPARQL_CELEX}"))
+              FILTER(REGEX(STR(?celex), "{shape}"))
               OPTIONAL {{ ?work cdm:official-journal-act_number ?ojn . }}
               OPTIONAL {{ ?work cdm:official-journal-act_year ?ojy . }}
               OPTIONAL {{ ?work cdm:work_date_document ?docdate . }}
@@ -187,15 +224,93 @@ def discover(since: date, until: date) -> List[Dict[str, str]]:
             rows = _sparql(q)
             for r in rows:
                 c = r.get("celex", "")
+                if not wanted(c, series):
+                    continue
+                r["series"] = series
                 prev = out.get(c)
                 # multiple OPTIONAL matches multiply rows; keep the one with a title
                 if prev is None or (not prev.get("title") and r.get("title")):
                     out[c] = r
-            log.info(f"  {w_from}..{w_to} offset {offset}: {len(rows)} rows")
+            log.info(f"  OJ {series} {w_from}..{w_to} offset {offset}: {len(rows)} rows")
             if len(rows) < PAGE:
                 break
             offset += PAGE
-    return list(out.values())
+
+
+# The legal acts of the window as Brubru's own Official Journal table lists them (scripts that fill oj_entries read the
+# OJ's daily list each morning). English rows only: the title is the act's English title, as Cellar would give it.
+OJ_TABLE_SQL = text("""
+    SELECT DISTINCT ON (celex) celex, oj_date, series, oj_number, title
+      FROM oj_entries
+     WHERE language = 'en' AND series IN ('L', 'C')
+       AND oj_date BETWEEN :since AND :until
+       AND celex ~ :shape
+     ORDER BY celex, oj_date
+""")
+PG_CELEX = r"^3[0-9]{4}[A-Z][0-9]{1,6}(\([0-9]{2}\))?(R\([0-9]{2}\))*$"
+_OJ_NUMBER_RE = re.compile(r"^(?:[A-Z]/)?(\d{4})/(\d+)$")
+
+
+def oj_table_rows(db_rows) -> List[Dict[str, str]]:
+    """oj_entries rows in the shape discover() returns. No `work`: Cellar has not been asked about these."""
+    out = []
+    for r in db_rows:
+        celex = (r["celex"] or "").strip()
+        if not wanted(celex, r["series"]) or not (r["title"] or "").strip():
+            continue
+        row = {"celex": celex, "pub": r["oj_date"].isoformat()[:10], "title": r["title"].strip(),
+               "series": r["series"], "discovered_in": "oj_entries"}
+        m = _OJ_NUMBER_RE.match((r["oj_number"] or "").strip())
+        if m:  # "2026/2650" in the L series, "C/2026/6409" in the C series
+            row["ojy"], row["ojn"] = m.group(1), m.group(2)
+        out.append(row)
+    return out
+
+
+def merge_sources(from_cellar: List[Dict[str, str]], from_oj_table: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    """Cellar's row wins where both list an act; the OJ table adds the acts Cellar's SPARQL did not list."""
+    seen = {r["celex"] for r in from_cellar}
+    return from_cellar + [r for r in from_oj_table if r["celex"] not in seen]
+
+
+RESOLVER_URL = "https://publications.europa.eu/resource/celex/{celex}"
+
+
+def cellar_resolves(celex: str) -> Optional[bool]:
+    """Does the Publications Office know this CELEX? True, False, or None when it could not be asked.
+
+    The resolver answers from the repository itself, not from the SPARQL index, so it knows an act the index has
+    stopped listing (303 for all five acts checked on 10 Dec 2026 while SPARQL listed none of them).
+    """
+    try:
+        r = httpx.head(RESOLVER_URL.format(celex=celex), headers={"Accept": "application/rdf+xml"},
+                       follow_redirects=False, timeout=40)
+    except httpx.HTTPError:
+        return None
+    if r.status_code in (301, 302, 303):
+        return True
+    if r.status_code == 404:
+        return False
+    return None
+
+
+def confirm_oj_only(rows: List[Dict[str, str]], resolves=None) -> tuple:
+    """(confirmed, refused, unasked) among the acts only the OJ table lists.
+
+    oj_entries.celex is not always the act's CELEX: 137 of its L-series rows of May to September 2026 carry a number
+    built from the OJ number (a directive filed as 3YYYYD..., UN regulations and joint-committee decisions filed in
+    sector 3), none of which the Publications Office knows. So a row from that table is loaded only once the
+    resolver confirms its number. An unanswered question defers the act to the next run; it never guesses.
+    """
+    resolves = resolves or cellar_resolves
+    confirmed, refused, unasked = [], [], []
+    for r in rows:
+        if r.get("discovered_in") != "oj_entries":
+            confirmed.append(r)
+            continue
+        known = resolves(r["celex"])
+        (confirmed if known else refused if known is False else unasked).append(r if known else r["celex"])
+    return confirmed, refused, unasked
 
 
 def discover_celex(celexes: List[str]) -> List[Dict[str, str]]:
@@ -204,8 +319,10 @@ def discover_celex(celexes: List[str]) -> List[Dict[str, str]]:
     for celex in celexes:
         rows = _sparql(f"""
         PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
-        SELECT ?work ?pub ?ojn ?ojy ?docdate ?title ?eea ?dg WHERE {{
+        SELECT ?work ?pub ?ojn ?ojy ?docdate ?title ?eea ?dg ?coll WHERE {{
           ?work cdm:resource_legal_id_celex "{celex}"^^<http://www.w3.org/2001/XMLSchema#string> .
+          OPTIONAL {{ ?work cdm:official-journal-act_part_of_collection_document ?coll .
+                     FILTER(STRENDS(STR(?coll), "/OJ-L") || STRENDS(STR(?coll), "/OJ-C")) }}
           OPTIONAL {{ ?work cdm:official-journal-act_date_publication ?pub . }}
           OPTIONAL {{ ?work cdm:official-journal-act_number ?ojn . }}
           OPTIONAL {{ ?work cdm:official-journal-act_year ?ojy . }}
@@ -223,6 +340,7 @@ def discover_celex(celexes: List[str]) -> List[Dict[str, str]]:
         """)
         for r in rows:
             r["celex"] = celex
+            r["series"] = "C" if (r.get("coll") or "").endswith("/OJ-C") else "L"
             prev = out.get(celex)
             if prev is None or (not prev.get("title") and r.get("title")):
                 out[celex] = r
@@ -280,7 +398,8 @@ def doc_type_from_title(title: str, type_letter: str, celex: Optional[str] = Non
     return normalized_type(celex, title) if celex else "Other"
 
 
-def oj_reference(celex: str, pub: str, oj_number: Optional[str] = None, oj_year: Optional[str] = None) -> Optional[str]:
+def oj_reference(celex: str, pub: str, oj_number: Optional[str] = None, oj_year: Optional[str] = None,
+                 series: str = "L") -> Optional[str]:
     """"OJ L, YYYY/N, d.m.yyyy" (services/oj_citation.py, the form of every writer of the column). The Official
     Journal's own number when Cellar states it: a corrigendum is published under a number of its own
     (32026D1106R(01) is OJ L 2026/90858), not its act's."""
@@ -290,7 +409,7 @@ def oj_reference(celex: str, pub: str, oj_number: Optional[str] = None, oj_year:
     y, n = m.group(1), int(m.group(3))
     if oj_number and str(oj_number).isdigit():
         y, n = (str(oj_year) if oj_year and str(oj_year).isdigit() else pub[:4]), int(oj_number)
-    return act_citation("L", y, n, date.fromisoformat(pub[:10]))
+    return act_citation(series if series in OJ_SERIES else "L", y, n, date.fromisoformat(pub[:10]))
 
 
 def document_date(docdate: Optional[str], pub: str, title: str, celex: Optional[str] = None) -> Optional[str]:
@@ -332,6 +451,9 @@ def build_row(r: Dict[str, str], rel: Dict[str, List[str]], classify, facts: Opt
         "amends": rel.get("amends", []),
         "based_on": rel.get("based_on", []),
         "cellar_work": r.get("work"),
+        "oj_series": r.get("series") or "L",
+        # "oj_entries" when Cellar's SPARQL did not list the act and Brubru's own OJ table did
+        "discovered_in": r.get("discovered_in") or "cellar",
         "ingested_by": "sync_eu_laws_from_cellar",
     }
     doc_date = document_date(r.get("docdate"), r.get("pub", ""), title, celex)
@@ -342,7 +464,7 @@ def build_row(r: Dict[str, str], rel: Dict[str, List[str]], classify, facts: Opt
         "doc_type_normalized": normalized_type(celex, title),
         "title": title,
         "date": doc_date,
-        "oj": oj_reference(celex, r.get("pub", ""), r.get("ojn"), r.get("ojy")),
+        "oj": oj_reference(celex, r.get("pub", ""), r.get("ojn"), r.get("ojy"), r.get("series") or "L"),
         "area": classify(title, rel.get("amends", []) + rel.get("based_on", [])),
         "basis": [],
         "xml": f"cellar://publications.europa.eu/resource/celex/{celex}",
@@ -491,8 +613,25 @@ def main() -> int:
     try:
         from scripts.eu_law_policy_keywords import AGGRESSIVE_KEYWORDS
 
-        found = discover_celex(args.celex) if args.celex else discover(since, until)
-        log.info(f"Cellar: {len(found)} OJ L acts (R/L/D) in window" if not args.celex else f"Cellar: {len(found)} of {len(args.celex)} named acts")
+        discovery_gap = None
+        if args.celex:
+            found = discover_celex(args.celex)
+            log.info(f"Cellar: {len(found)} of {len(args.celex)} named acts")
+        else:
+            try:
+                from_cellar = discover(since, until)
+            except RuntimeError as e:  # Cellar's SPARQL is down: the OJ table still says what was published
+                from_cellar = []
+                discovery_gap = f"Cellar's list of the window could not be read ({e}); acts taken from oj_entries only"
+                log.warning(f"[WARN] {discovery_gap}")
+            from_oj = oj_table_rows(db.execute(
+                OJ_TABLE_SQL, {"since": since, "until": until, "shape": PG_CELEX}).mappings().all())
+            db.rollback()
+            found = merge_sources(from_cellar, from_oj)
+            log.info(f"Cellar: {len(from_cellar)} legal acts in the OJ L and C series in the window | "
+                     f"oj_entries: {len(from_oj)} | listed by oj_entries only: {len(found) - len(from_cellar)}")
+            if not found and discovery_gap:
+                raise RuntimeError(discovery_gap)
 
         existing = set()
         celexes = [r["celex"] for r in found]
@@ -503,7 +642,14 @@ def main() -> int:
                     text("SELECT celex FROM eu_laws WHERE celex = ANY(:c)"), {"c": chunk}
                 )
             }
-        missing = [r for r in found if r["celex"] not in existing]
+        missing, refused, unasked = confirm_oj_only([r for r in found if r["celex"] not in existing])
+        if refused:
+            log.info(f"listed by oj_entries under a CELEX the Publications Office does not know, not loaded: "
+                     f"{len(refused)} ({', '.join(refused[:5])}{', ...' if len(refused) > 5 else ''})")
+        if unasked:
+            discovery_gap = discovery_gap or (f"{len(unasked)} acts listed by oj_entries only could not be confirmed "
+                                             f"at the resolver ({', '.join(unasked[:5])}); the next run asks again")
+            log.warning(f"[WARN] {discovery_gap}")
         no_title = [r["celex"] for r in missing if not (r.get("title") or "").strip()]
         todo = [r for r in missing if (r.get("title") or "").strip()]
         log.info(
@@ -512,7 +658,13 @@ def main() -> int:
             f"| to insert: {len(todo)}"
         )
 
-        rel = relations([r["work"] for r in todo]) if todo else {}
+        works = [r["work"] for r in todo if r.get("work")]
+        try:
+            rel = relations(works) if works else {}
+        except RuntimeError as e:  # amends / based_on are side information: their absence must not stop the insert
+            rel = {}
+            discovery_gap = discovery_gap or f"relations not read ({e})"
+            log.warning(f"[WARN] {discovery_gap}")
         classify = make_classifier(db, rel, AGGRESSIVE_KEYWORDS)
         oeil = oeil_procedures(db.execute(text(OEIL_PAIRS_SQL)).fetchall())
         db.rollback()  # no transaction open while Cellar is read
@@ -525,7 +677,7 @@ def main() -> int:
             except CellarDown as e:
                 metadata_gap = f"Cellar metadata unavailable ({e}): {len(todo)} acts inserted without it"
                 log.warning(f"[WARN] {metadata_gap}; a later run's catch-up fills it")
-        rows = [build_row(r, rel.get(r["work"], {}), classify, facts.get(r["celex"]), oeil.get(r["celex"]))
+        rows = [build_row(r, rel.get(r.get("work"), {}), classify, facts.get(r["celex"]), oeil.get(r["celex"]))
                 for r in todo]
         if not metadata_gap and unread_gap(todo, facts):
             metadata_gap = unread_gap(todo, facts)
@@ -578,8 +730,8 @@ def main() -> int:
 
         # an insert without its metadata is a run that still owes work: degraded, visible on /sync/health
         record_run(
-            db, source_key=SOURCE_KEY, tier="daily", status="degraded" if metadata_gap else "success",
-            items_added=inserted, started_at=started, error=metadata_gap,
+            db, source_key=SOURCE_KEY, tier="daily", status="degraded" if (metadata_gap or discovery_gap) else "success",
+            items_added=inserted, started_at=started, error="; ".join(g for g in (discovery_gap, metadata_gap) if g) or None,
         )
         return 0
     except Exception as e:  # noqa: BLE001

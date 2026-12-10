@@ -155,3 +155,257 @@ def test_classifier_matches_whole_words_only():
     # substring matching would fire "ets" inside "markets" and "euro" inside "European"
     assert classify("Decision of the European Parliament on markets", []) is None
     assert classify("Amending the EU ETS and emission rules", []) == "Climate Action"
+
+
+# --- O264 (10 Dec 2026): the C series, and Brubru's own Official Journal table as a second source ---
+
+from datetime import date as _date  # noqa: E402
+
+
+def test_the_query_reads_both_series_of_the_official_journal(monkeypatch):
+    asked = []
+
+    def fake(query):
+        asked.append(query)
+        if "OJ-C>" in query:
+            return [{"celex": "32026D06409", "work": "w-c", "pub": "2026-12-07",
+                     "title": "Council Decision of 3 December 2026 on an appointment"}]
+        return [{"celex": "32026R2650", "work": "w-l", "pub": "2026-12-04", "title": "Regulation (EU) 2026/2650"}]
+
+    monkeypatch.setattr(mod, "_sparql", fake)
+    found = {r["celex"]: r for r in mod.discover(_date(2026, 12, 1), _date(2026, 12, 10))}
+    assert sum("document-collection/OJ-L>" in q for q in asked) == 1
+    assert sum("document-collection/OJ-C>" in q for q in asked) == 1
+    assert found["32026R2650"]["series"] == "L" and found["32026D06409"]["series"] == "C"
+
+
+def test_a_c_series_act_is_cited_in_the_c_series():
+    assert mod.oj_reference("32026D06409", "2026-12-07", "6409", "2026", "C") == "OJ C, 2026/6409, 7.12.2026"
+    # the form the 266 rows of the bulk export already carry
+    assert mod.oj_reference("32026D05200", "2026-10-06", series="C") == "OJ C, 2026/5200, 6.10.2026"
+    # an unknown series never invents a third journal
+    assert mod.oj_reference("32026R1744", "2026-07-24", series="S").startswith("OJ L, ")
+
+
+def test_the_five_digit_number_of_a_c_series_act_is_a_legal_act_shape():
+    assert mod.CELEX_RE.match("32026D06409") and mod.CELEX_RE.match("32026H05421")
+    import re as _re
+    assert _re.match(mod.PG_CELEX, "32026D06409") and _re.match(mod.PG_CELEX, "32026D1106R(01)")
+    assert not _re.match(mod.PG_CELEX, "22026A02592") and not _re.match(mod.PG_CELEX, "52026XC06400")
+
+
+def _oj(celex, day, series, number, title):
+    return {"celex": celex, "oj_date": _date.fromisoformat(day), "series": series, "oj_number": number, "title": title}
+
+
+def test_rows_of_the_oj_table_take_the_shape_the_job_inserts():
+    rows = mod.oj_table_rows([
+        _oj("32026R2650", "2026-12-04", "L", "2026/2650", " Commission Implementing Regulation (EU) 2026/2650 of 3 December 2026 x "),
+        _oj("32026D06409", "2026-12-07", "C", "C/2026/6409", "Council Decision of 3 December 2026 on an appointment"),
+        _oj("22026A02592", "2026-11-30", "L", "2026/2592", "An international agreement"),   # sector 2: not a legal act
+        _oj("32026R9999", "2026-12-04", "L", "2026/9999", "  "),                              # no title: not written
+    ])
+    assert [r["celex"] for r in rows] == ["32026R2650", "32026D06409"]
+    l, c = rows
+    assert (l["pub"], l["ojy"], l["ojn"], l["series"]) == ("2026-12-04", "2026", "2650", "L")
+    assert (c["pub"], c["ojy"], c["ojn"], c["series"]) == ("2026-12-07", "2026", "6409", "C")
+    assert l["title"].startswith("Commission Implementing") and "work" not in l
+    assert l["discovered_in"] == "oj_entries"
+
+
+def test_cellar_wins_where_both_list_an_act_and_the_oj_table_adds_the_rest():
+    cellar = [{"celex": "32026R2650", "work": "w", "title": "from Cellar"}]
+    oj = [{"celex": "32026R2650", "title": "from the OJ table"}, {"celex": "32026R2656", "title": "only in the OJ table"}]
+    merged = mod.merge_sources(cellar, oj)
+    assert [(r["celex"], r["title"]) for r in merged] == [("32026R2650", "from Cellar"), ("32026R2656", "only in the OJ table")]
+    assert mod.merge_sources([], oj) == oj
+
+
+def test_an_act_from_the_oj_table_builds_a_complete_row_without_cellar():
+    row = mod.oj_table_rows([_oj("32026D06409", "2026-12-07", "C", "C/2026/6409",
+                                 "Council Decision of 3 December 2026 on the appointment of the Executive Director")])[0]
+    built = mod.build_row(row, {}, lambda *_: None)
+    assert built["celex"] == "32026D06409" and built["oj"] == "OJ C, 2026/6409, 7.12.2026"
+    assert str(built["date"]) == "2026-12-03", "the act's own date comes from its title, not the publication day"
+    assert built["doc_type_normalized"] == "Decision" and (built["letter"], built["number"]) == ("D", 6409)
+    import json as _json
+    meta = _json.loads(built["meta"])
+    assert meta["discovered_in"] == "oj_entries" and meta["oj_series"] == "C" and meta["cellar_work"] is None
+    assert built["xml"].endswith("/celex/32026D06409")
+
+
+class _Result:
+    def __init__(self, rows=(), scalar=None):
+        self._rows, self._scalar = list(rows), scalar
+
+    def mappings(self):
+        return self
+
+    def all(self):
+        return self._rows
+
+    def fetchall(self):
+        return self._rows
+
+    def scalar(self):
+        return self._scalar
+
+    def __iter__(self):
+        return iter(self._rows)
+
+    @property
+    def rowcount(self):
+        return 1
+
+
+class _WeekendDB:
+    """Holds the OJ table's rows for a window and records what the job inserts."""
+
+    def __init__(self, oj_rows, already=()):
+        self.oj_rows, self.already, self.inserted = oj_rows, set(already), []
+
+    def execute(self, stmt, params=None):
+        sql = " ".join(str(stmt).split())
+        if "FROM oj_entries" in sql:
+            return _Result(self.oj_rows)
+        if sql.startswith("SELECT celex FROM eu_laws"):
+            return _Result([(c,) for c in params["c"] if c in self.already])
+        if sql.startswith("INSERT INTO eu_laws"):
+            self.inserted.append(params["celex"])
+            return _Result()
+        if sql.startswith("SELECT count(*) FROM eu_laws"):
+            return _Result(scalar=len([c for c in params["c"] if c in self.inserted]))
+        return _Result()
+
+    def rollback(self):
+        pass
+
+    def commit(self):
+        pass
+
+    def close(self):
+        pass
+
+
+def _run_main(monkeypatch, db, sparql, resolves=lambda celex: True):
+    runs = []
+    monkeypatch.setattr(mod, "SessionLocal", lambda: db)
+    monkeypatch.setattr(mod, "_sparql", sparql)
+    monkeypatch.setattr(mod, "cellar_facts", lambda *a, **k: {})
+    monkeypatch.setattr(mod, "oeil_procedures", lambda rows: {})
+    monkeypatch.setattr(mod, "make_classifier", lambda *a, **k: (lambda *_: None))
+    monkeypatch.setattr(mod, "catch_up", lambda *a, **k: 0)
+    monkeypatch.setattr(mod, "record_run", lambda _db, **kw: runs.append(kw))
+    monkeypatch.setattr(mod, "cellar_resolves", resolves)
+    monkeypatch.setattr(mod.sys, "argv", ["sync", "--since", "2026-12-01", "--until", "2026-12-05", "--apply"])
+    return mod.main(), runs
+
+
+FRIDAY = [_oj("32026R2650", "2026-12-04", "L", "2026/2650", "Commission Implementing Regulation (EU) 2026/2650 of 3 December 2026 x"),
+          _oj("32026D2679", "2026-12-04", "L", "2026/2679", "Council Decision (EU) 2026/2679 of 30 November 2026 y")]
+
+
+def test_the_weekend_of_4_december_acts_cellar_stopped_listing_still_arrive(monkeypatch):
+    db = _WeekendDB(FRIDAY)
+    rc, runs = _run_main(monkeypatch, db, lambda q: [])      # SPARQL answers, and lists nothing
+    assert rc == 0 and sorted(db.inserted) == ["32026D2679", "32026R2650"]
+    # the acts are in, their Cellar metadata is owed: the run says so instead of reading as a clean success
+    assert runs[0]["status"] == "degraded" and runs[0]["items_added"] == 2
+    assert "Cellar gave no metadata for 2 of 2" in runs[0]["error"]
+
+
+def test_a_run_with_cellar_down_still_loads_what_the_oj_table_lists(monkeypatch):
+    def down(_q):
+        raise RuntimeError("Cellar SPARQL failed after 3 attempts: 504 Gateway Time-out")
+
+    db = _WeekendDB(FRIDAY, already={"32026R2650"})
+    rc, runs = _run_main(monkeypatch, db, down)
+    assert rc == 0 and db.inserted == ["32026D2679"]
+    assert runs[0]["status"] == "degraded" and "could not be read" in runs[0]["error"]
+
+
+def test_cellar_down_and_an_empty_oj_table_is_a_failed_run_not_a_quiet_one(monkeypatch):
+    def down(_q):
+        raise RuntimeError("Cellar SPARQL failed after 3 attempts: 504 Gateway Time-out")
+
+    rc, runs = _run_main(monkeypatch, _WeekendDB([]), down)
+    assert rc == 1 and runs[0]["status"] == "failed"
+
+
+def test_nothing_is_inserted_twice(monkeypatch):
+    db = _WeekendDB(FRIDAY, already={"32026R2650", "32026D2679"})
+    rc, runs = _run_main(monkeypatch, db, lambda q: [])
+    assert rc == 0 and db.inserted == [] and runs[0]["status"] == "success" and runs[0]["items_added"] == 0
+
+
+def test_cellar_down_is_reported_even_when_nothing_was_left_to_insert(monkeypatch):
+    def down(_q):
+        raise RuntimeError("Cellar SPARQL failed after 3 attempts: 504 Gateway Time-out")
+
+    db = _WeekendDB(FRIDAY, already={"32026R2650", "32026D2679"})
+    rc, runs = _run_main(monkeypatch, db, down)
+    assert rc == 0 and db.inserted == []
+    assert runs[0]["status"] == "degraded" and "could not be read" in runs[0]["error"]
+
+
+def test_an_oj_table_number_the_publications_office_does_not_know_is_never_loaded(monkeypatch):
+    """137 L-series rows of oj_entries (May to September 2026) carry a number built from the OJ number."""
+    guessed = _oj("32026D1472", "2026-06-30", "L", "2026/1472", "Directive (EU) 2026/1472 of the European Parliament and of the Council")
+    db = _WeekendDB(FRIDAY + [guessed])
+    rc, runs = _run_main(monkeypatch, db, lambda q: [], resolves=lambda celex: celex != "32026D1472")
+    assert rc == 0 and sorted(db.inserted) == ["32026D2679", "32026R2650"]
+
+
+def test_an_act_the_resolver_could_not_be_asked_about_waits_for_the_next_run(monkeypatch):
+    db = _WeekendDB(FRIDAY)
+    rc, runs = _run_main(monkeypatch, db, lambda q: [], resolves=lambda celex: None)
+    assert rc == 0 and db.inserted == []
+    assert runs[0]["status"] == "degraded" and "could not be confirmed" in runs[0]["error"]
+
+
+def test_acts_cellar_lists_itself_are_not_asked_about_again():
+    asked = []
+    rows = [{"celex": "32026R2650", "work": "w"}, {"celex": "32026R2656", "discovered_in": "oj_entries"}]
+    confirmed, refused, unasked = mod.confirm_oj_only(rows, resolves=lambda c: asked.append(c) or True)
+    assert asked == ["32026R2656"] and len(confirmed) == 2 and not refused and not unasked
+
+
+@pytest.mark.parametrize("status,expected", [(303, True), (404, False), (500, None), (200, None)])
+def test_the_resolver_answer_is_read_as_known_unknown_or_unasked(monkeypatch, status, expected):
+    class R:
+        status_code = status
+    monkeypatch.setattr(mod.httpx, "head", lambda *a, **k: R())
+    assert mod.cellar_resolves("32026R2650") is expected
+
+
+def test_a_resolver_that_cannot_be_reached_is_unasked_not_unknown(monkeypatch):
+    def boom(*a, **k):
+        raise mod.httpx.ConnectError("no route")
+    monkeypatch.setattr(mod.httpx, "head", boom)
+    assert mod.cellar_resolves("32026R2650") is None
+
+
+def test_only_binding_kinds_are_taken_from_the_c_series(monkeypatch):
+    assert mod.wanted("32026D06409", "C") and mod.wanted("32026R06000", "C") and mod.wanted("32026L06001", "C")
+    assert not mod.wanted("32026H05421", "C") and not mod.wanted("32026B05533", "C") and not mod.wanted("32026A06391", "C")
+    assert mod.wanted("32026H2000", "L"), "the L series keeps every kind it always held"
+    asked = []
+    monkeypatch.setattr(mod, "_sparql", lambda q: asked.append(q) or [])
+    mod.discover(_date(2026, 12, 1), _date(2026, 12, 10))
+    c_query = next(q for q in asked if "OJ-C>" in q)
+    l_query = next(q for q in asked if "OJ-L>" in q)
+    assert "[RLD][0-9]{1,6}" in c_query and "[A-Z][0-9]{1,6}" in l_query
+    rows = mod.oj_table_rows([_oj("32026H05421", "2026-10-16", "C", "C/2026/5421", "Council Recommendation of 9 October 2026"),
+                              _oj("32026D05381", "2026-10-12", "C", "C/2026/5381", "Council Decision of 9 October 2026")])
+    assert [r["celex"] for r in rows] == ["32026D05381"]
+
+
+def test_a_named_act_takes_its_series_from_cellar(monkeypatch):
+    def fake(query):
+        assert "?coll" in query
+        c = "OJ-C" if "32026D06409" in query else "OJ-L"
+        return [{"work": "w", "pub": "2026-12-07", "title": "t",
+                 "coll": f"http://publications.europa.eu/resource/authority/document-collection/{c}"}]
+    monkeypatch.setattr(mod, "_sparql", fake)
+    got = {r["celex"]: r["series"] for r in mod.discover_celex(["32026D06409", "32026R2650"])}
+    assert got == {"32026D06409": "C", "32026R2650": "L"}
