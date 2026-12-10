@@ -732,6 +732,11 @@ _CA_DECISIVE = frozenset({
     "quin", "quina", "quins", "quines", "seva", "seves", "meva", "nostra",
     "fins", "tambe", "molt", "molts", "moltes", "nomes", "aquell", "aquella",
     "dins", "tots", "totes", "altres", "qualsevol",
+    # 10 Dec 2026, trigger-matrix questions read as French: "pot" (can; ES "puede",
+    # FR "peut", IT "puo"), "fora" (outside; ES "fuera", FR "hors", IT "fuori") and
+    # "bateries" (ES "baterias", FR/EN "batteries", IT "batterie"). "Es pot exportar
+    # la massa negra de bateries fora de la UE?" scored FR on "la" alone.
+    "pot", "fora", "bateries",
     # domain nouns whose Spanish form differs after folding
     "residus", "recollida", "malbaratament", "envasos", "llei", "lleis",
     "expedient", "expedients", "termini", "terminis", "empreses",
@@ -944,6 +949,9 @@ _NL_DECISIVE = frozenset({
     "wat", "wanneer", "hoeveel", "welke", "waarom", "hoe",
     # auxiliaries and modals
     "heeft", "hebben", "wordt", "worden", "moet", "moeten", "zijn", "treedt",
+    # past participle with no English, French or Catalan look-alike: "Is ETS2
+    # uitgesteld?" scored EN on "is" alone (10 Dec 2026)
+    "uitgesteld",
     # function words with no collision after folding ("over" and "in" are
     # deliberately absent: both are English words and would invert D3)
     "het", "een", "niet", "ook", "van", "naar", "maar", "vanaf", "volgens",

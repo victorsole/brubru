@@ -22,6 +22,9 @@ from services.ai_service import _detect_query_language as detect  # noqa: E402
 KNOWN = {
     "Quant costa l'EUSM Lebanon i on opera?",
     "Es retira la directiva Green Claims?",
+    # 10 Dec 2026: same shape ("Es" + a verb Spanish and Italian also write + "la");
+    # every language matches only "la". Read as FR.
+    "Es simplifica la directiva INSPIRE?",
 }
 
 
