@@ -59,6 +59,11 @@ class _OnFixtureDay(date):
 
 def test_generator_uses_the_file_for_the_strasbourg_tuesday(monkeypatch):
     monkeypatch.setattr(g, "date", _OnFixtureDay)
+    # The generator reads the newest scraped agenda from the database first. With a
+    # database at hand (a local run) the newest one no longer lists 20 October 2026
+    # and the test failed (10 Dec 2026); CI has no database and read the file. This
+    # test is about the file, so the database read is switched off.
+    monkeypatch.setattr(g, "load_tentative_agenda_from_db", lambda: {})
     events = g.generate_college_meetings(months_ahead=3,
                                          strasbourg_plenary_dates=[date(2026, 10, 19)])
     ev = next((e for e in events if e["start_date"] == date(2026, 10, 20)), None)
