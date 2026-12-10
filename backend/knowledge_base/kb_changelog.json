@@ -3,6 +3,28 @@
   "entries": [
     {
       "date": "2026-12-10",
+      "action": "updated",
+      "guide": "eu_commission_transparency_and_college_agenda",
+      "title": "College agenda: European Product Act adopted early",
+      "summary": "The European Product Act, listed for 15 December, was adopted on 10 December (COM(2026) 1184)",
+      "refs": [
+        "COM(2026)",
+        "1184"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "action": "added",
+      "guide": "european_product_act_proposal_2026",
+      "title": "European Product Act proposal (10 December 2026)",
+      "summary": "Commission proposal COM(2026) 1184 of 10 December: one rulebook for product compliance, accreditation and market surveillance; repeals the 2008 framework and the Market Surveillance Regulation; a proposal, not law",
+      "refs": [
+        "COM(2026)",
+        "1184"
+      ]
+    },
+    {
+      "date": "2026-12-10",
       "action": "added",
       "guide": "emfaf_targeted_amendment_2026_0289",
       "title": "EMFAF targeted amendment",

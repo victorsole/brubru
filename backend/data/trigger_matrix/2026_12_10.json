@@ -1,5 +1,5 @@
 {
-  "_about": "10 Dec 2026 /news round (4 to 10 Dec): DiversifyEU, poultry welfare, fur farming, posting declarations 2026/2697, Meta v EDPB T-8/24, EPRIS, seeds regulation, parenthood, INSPIRE, and the status changes (digital euro deal, military mobility deal, merger guidelines adopted, EU-India signature, heart health checks, smuggling LIBE vote, passenger rights 2026/2704, ECB appointments, medical devices Council mandate, ETS2 in 2028, cloud gatekeepers, EU-UK competition agreement, Space Services Agency, drug precursors). One natural question per language per topic; negatives must not reach the guides of this round.",
+  "_about": "10 Dec 2026 /news round (4 to 10 Dec): DiversifyEU, poultry welfare, fur farming, posting declarations 2026/2697, Meta v EDPB T-8/24, EPRIS, seeds regulation, parenthood, INSPIRE, and the status changes (digital euro deal, military mobility deal, merger guidelines adopted, EU-India signature, heart health checks, smuggling LIBE vote, passenger rights 2026/2704, ECB appointments, medical devices Council mandate, ETS2 in 2028, cloud gatekeepers, EU-UK competition agreement, Space Services Agency, drug precursors), plus the European Product Act proposed on 10 Dec. One natural question per language per topic; negatives must not reach the guides of this round.",
   "languages": [
     "en",
     "fr",
@@ -216,6 +216,22 @@
       "¿Qué ha acordado el Consejo sobre la modificación del FEMPA?",
       "Què ha acordat el Consell sobre la modificació del Fons Europeu Marítim, de Pesca i d'Aqüicultura?",
       "Cosa ha deciso il Consiglio sulla modifica del FEAMPA?"
+    ],
+    "european_product_act_proposal_2026": [
+      "What is in the European Product Act the Commission proposed?",
+      "Que contient l'acte législatif européen sur les produits proposé par la Commission ?",
+      "Wat staat er in de nieuwe Europese productverordening van de Commissie?",
+      "¿Qué incluye la Ley Europea de Productos que ha propuesto la Comisión?",
+      "Què inclou la llei europea de productes que ha proposat la Comissió?",
+      "Cosa prevede la nuova normativa europea sui prodotti proposta dalla Commissione?"
+    ],
+    "european_product_act_proposal_2026#fee": [
+      "Will there be a market surveillance fee on parcels from outside the EU?",
+      "Le nouvel acte européen sur les produits prévoit-il une redevance de surveillance du marché ?",
+      "Komt er met de Europese productwet een vergoeding voor markttoezicht op pakjes van buiten de EU?",
+      "¿La Ley Europea de Productos crea una tasa sobre los paquetes de fuera de la UE?",
+      "L'Acte europeu de productes crea una taxa per als paquets de fora de la UE?",
+      "L'atto europeo sui prodotti introduce una tassa sui pacchi extra UE?"
     ]
   },
   "negatives": [
