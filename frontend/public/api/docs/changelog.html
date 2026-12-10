@@ -259,6 +259,16 @@ Every change to <code>/api/v2/*</code>: endpoint additions, response shape tweak
 
 <h2>2026</h2>
 
+<h3>10 December 2026: laws checked against the Publications Office, 779 missing acts added</h3>
+<p>Every legal act the Publications Office lists as published in the Official Journal since October 2023 was compared with <code>/api/v2/legislative/eur-lex/laws</code>. On 10 December none is missing.</p>
+<ul>
+<li><strong>Added:</strong> 707 acts of the L series published from October 2023 to October 2025 that the yearly bulk export did not contain: 238 decisions, 149 regulations, 228 budget acts, 72 recommendations and 20 others, corrigenda included. Each carries its full text.</li>
+<li><strong>Added:</strong> 72 decisions published in the Official Journal's C series (appointments to boards and committees, for the most part). Their <code>oj_reference</code> reads <code>OJ C, year/number, date</code>.</li>
+<li><strong>Changed:</strong> the daily job now reads regulations, directives and decisions of the C series as well as the L series.</li>
+<li><strong>Fixed:</strong> acts published on Friday 4 December arrived on Monday 7 December, because the Publications Office's query service stopped listing them for three days. The job now also reads the Official Journal's daily list, and loads an act from it once the Publications Office confirms its number.</li>
+<li><strong>Not covered by this check:</strong> acts published before October 2023, and the recommendations, opinions and budget statements of the C series.</li>
+</ul>
+
 <h3>8 December 2026: the Transparency Register says who has left, and who holds the passes</h3>
 <p>Checked against the register's official daily file: no organisation was missing, and 1,599 that had left the register since May were still listed as if registered.</p>
 <ul>
