@@ -38,6 +38,8 @@ from services.sync.freshness import last_success_at, unreachable_exit  # noqa: E
 
 SLICE = 2000
 BUDGET_SECONDS = 1200
+PACE_SECONDS = 1.0     # between two Cellar calls: since ~10 Dec 2026 a burst of a couple of hundred quick calls gets
+PAUSE_SECONDS = 60     # 'slow down' answers for about a minute (leg_export_metadata.SlowDown); the run waits them out
 MIN_ANSWERED = 0.90
 UPDATE = ("UPDATE eu_laws e SET in_force = v.f FROM (VALUES %s) AS v (id, f) "
           "WHERE e.id = v.id AND e.in_force IS DISTINCT FROM v.f RETURNING e.id")
@@ -61,7 +63,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0, help="only the first N laws (a test run)")
     a = ap.parse_args()
     db = SessionLocal()
-    budget = Budget(BUDGET_SECONDS)
+    budget = Budget(BUDGET_SECONDS, pace=PACE_SECONDS, pause=PAUSE_SECONDS)
     seen = changed = filled = to_true = 0
     stopped = None
     try:
@@ -91,11 +93,13 @@ def main() -> int:
         print(f"[INFO] Cellar returned {seen} of {len(rows)} laws ({seen / max(len(rows), 1):.1%}) | in_force {verb}: "
               f"{changed} changed (now in force {to_true}, no longer or not yet in force {changed - to_true}; updated_at "
               f"moved), {filled} filled (updated_at kept)")
-        if stopped and budget.failed >= Budget.FAILS_IN_A_ROW:   # Cellar down or walled, not the time budget
-            return unreachable_exit([f"Cellar: {stopped}; what was written stays"],
+        if budget.report():
+            print(f"[INFO] {budget.report()}")
+        if stopped and budget.unreachable:   # Cellar down, walled or asking to slow down, not the time budget
+            return unreachable_exit([f"Cellar: {stopped}; what was written stays. {budget.report()}".strip()],
                                     last_success_at(db, "eu_laws_in_force"))
         if stopped:
-            print(f"[ERROR] stopped early: {stopped}; what was written stays", file=sys.stderr)
+            print(f"[ERROR] stopped early: {stopped}; what was written stays. {budget.report()}", file=sys.stderr)
             return 1
         if seen < MIN_ANSWERED * len(rows):
             print(f"[ERROR] Cellar returned under {MIN_ANSWERED:.0%} of the laws: run again", file=sys.stderr)

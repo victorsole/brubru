@@ -19,6 +19,7 @@ import csv
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -158,23 +159,121 @@ class CellarDown(RuntimeError):
     """Cellar failed the control on several calls in a row, or the time budget ran out: stop, do not split further."""
 
 
+class SlowDown(Exception):
+    """Cellar answered, but not with a result: an HTTP 429 or 503, or a page that is not JSON. Since about 10 Dec 2026
+    the Publications Office's SPARQL endpoint does this after a burst of a couple of hundred quick calls, for about a
+    minute (14 Dec, from the Mac: the in-force reads stopped after ~275 calls in 6 minutes, the next run's first call got
+    an answer that was not JSON, and a minute later the same batches answered). Read as the server asking us to slow
+    down; what it actually sends is logged (Budget.notes) so the next run shows it."""
+
+
 class Budget:
     """Stops a run cleanly: after FAILS_IN_A_ROW failed calls (the endpoint is down or walled, so splitting batches
-    would only multiply the calls) or once `seconds` are spent (the caller's timeout must never cut the run blind)."""
-    FAILS_IN_A_ROW = 4
+    would only multiply the calls) or once `seconds` are spent (the caller's timeout must never cut the run blind).
 
-    def __init__(self, seconds: Optional[float] = None):
+    `pace` is the least time between the starts of two calls and `pause` the wait after a "slow down" answer; both 0 by
+    default, which keeps a job's earlier behaviour (a slow-down answer then counts as a failed call). With a pause,
+    a slow-down answer is waited out (pause, then twice the pause) and asked again, and the pace doubles for the rest
+    of the run; it is never counted as Cellar down, and PAUSES_IN_A_ROW of them in a row stop the run as unreachable."""
+    FAILS_IN_A_ROW = 4
+    PAUSES_IN_A_ROW = 3
+    MAX_PACE = 8.0
+
+    def __init__(self, seconds: Optional[float] = None, pace: float = 0.0, pause: float = 0.0):
         self.deadline = time.monotonic() + seconds if seconds else None
         self.failed = 0
+        self.pace = pace
+        self.pause = pause
+        self.paused = 0      # slow-down answers in a row
+        self.pauses = 0      # slow-down answers this run, for the report
+        self.notes = []      # what the first failed calls actually received, for the report
+        self.slowed_out = False   # stopped because Cellar kept asking to slow down, or its pause outran the budget
+        self._last = None
+
+    @property
+    def unreachable(self) -> bool:
+        """The run stopped because Cellar refused (down, walled, or kept asking to slow down), not for lack of time."""
+        return self.failed >= self.FAILS_IN_A_ROW or self.slowed_out
 
     def check(self):
         if self.deadline and time.monotonic() > self.deadline:
             raise CellarDown("time budget spent")
 
+    def turn(self):
+        """Wait for this call's turn under the pace, then check the time budget."""
+        if self.pace and self._last is not None:
+            wait = self._last + self.pace - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+        self.check()
+        self._last = time.monotonic()
+
+    def note(self, what: str):
+        if len(self.notes) < 5:
+            self.notes.append(what)
+
+    def slow_down(self, what: str):
+        """Cellar asked us to slow down: wait, then ask again more slowly."""
+        self.note(what)
+        self.paused += 1
+        self.pauses += 1
+        if self.paused >= self.PAUSES_IN_A_ROW:
+            self.slowed_out = True
+            raise CellarDown(f"Cellar answered 'slow down' {self.paused} times in a row (last: {what})")
+        wait = self.pause * self.paused
+        if self.deadline and time.monotonic() + wait > self.deadline:
+            self.slowed_out = True
+            raise CellarDown(f"time budget spent waiting for Cellar to answer (last: {what})")
+        time.sleep(wait)
+        self.pace = min(max(self.pace * 2, 1.0), self.MAX_PACE)
+
     def result(self, ok: bool):
         self.failed = 0 if ok else self.failed + 1
         if self.failed >= self.FAILS_IN_A_ROW:
             raise CellarDown(f"{self.failed} calls in a row failed the control law")
+
+    def report(self) -> str:
+        """One line for the run's log: the pauses taken and what the failed calls received."""
+        if not (self.pauses or self.notes):
+            return ""
+        return (f"Cellar asked to slow down {self.pauses} times (pace now {self.pace:.1f} s); "
+                f"failed calls received: {'; '.join(self.notes) or 'nothing recorded'}")
+
+
+def read_sparql(req, timeout: float, budget: Budget) -> list:
+    """Send one SPARQL request in its turn and return the result rows. A 429 or 503, or an answer that is not a
+    result, is a request to slow down: with a pause in the budget it is waited out and asked again, otherwise it raises
+    like any failed call. What a failed call received goes into budget.notes, so a run's log says which limit it met
+    (14 Dec 2026: the jobs swallowed every error, and a timeout, a 403 and a slow-down all read as "Cellar down")."""
+    while True:
+        budget.turn()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = r.read()
+                status = getattr(r, "status", None)
+                ctype = (getattr(r, "headers", None) or {}).get("Content-Type", "")
+            try:
+                rows = json.loads(body)["results"]["bindings"]
+            except (ValueError, KeyError, TypeError):
+                raise SlowDown(f"HTTP {status} {ctype[:40]}, {len(body)} bytes, not a result: {body[:80]!r}")
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503):
+                budget.note(f"HTTP {e.code}")
+                raise
+            after = e.headers.get("Retry-After") if e.headers else None
+            slow = SlowDown(f"HTTP {e.code}" + (f", Retry-After {after}" if after else ""))
+        except SlowDown as e:
+            slow = e
+        except Exception as e:  # noqa: BLE001 -- noted, then raised as before
+            budget.note(f"{type(e).__name__}: {str(e)[:80]}")
+            raise
+        else:
+            budget.paused = 0
+            return rows
+        if not budget.pause:
+            budget.note(str(slow))
+            raise slow
+        budget.slow_down(str(slow))
 
 
 def _parse(group: str, rows: list) -> dict:
@@ -209,7 +308,6 @@ def _control_ok(group: str, g: Optional[dict]) -> bool:
 
 def _call(group: str, batch: list, budget: Budget) -> tuple:
     """One query for `batch` plus the control law: (the control came back as expected, what Cellar returned)."""
-    budget.check()
     sel, pattern = GROUPS[group]
     values = " ".join(f'"{c}"^^<http://www.w3.org/2001/XMLSchema#string>' for c in batch + [CONTROL])
     q = ("PREFIX cdm: <http://publications.europa.eu/ontology/cdm#> PREFIX owl: <http://www.w3.org/2002/07/owl#> "
@@ -218,7 +316,9 @@ def _call(group: str, batch: list, budget: Budget) -> tuple:
     try:
         req = urllib.request.Request(SPARQL + "?" + urllib.parse.urlencode({"query": q, "format": "application/sparql-results+json"}),
                                      headers={"Accept": "application/sparql-results+json"})
-        got = _parse(group, json.load(urllib.request.urlopen(req, timeout=60))["results"]["bindings"])
+        got = _parse(group, read_sparql(req, 60, budget))
+    except CellarDown:
+        raise
     except Exception:
         got = {}
     ok = _control_ok(group, got.get(CONTROL))

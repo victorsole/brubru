@@ -64,13 +64,15 @@ from psycopg2.extras import execute_values  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
 from core.database import SessionLocal  # noqa: E402
-from scripts.leg_export_metadata import SPARQL, Budget, CellarDown  # noqa: E402
+from scripts.leg_export_metadata import SPARQL, Budget, CellarDown, read_sparql  # noqa: E402
 from services.sync.freshness import last_success_at, unreachable_exit  # noqa: E402
 from services.oj_citation import (OFFICIAL_SQL, act_citation, export_issue_parts, issue_citation,  # noqa: E402
                                   parse_oj_id)
 
 BATCH = 80
 BUDGET_SECONDS = 1200   # under the daily tier's 30-minute timeout
+PACE_SECONDS = 1.0      # between two Cellar calls; PAUSE_SECONDS after a 'slow down' answer (see leg_export_metadata.SlowDown)
+PAUSE_SECONDS = 60
 CHUNK = 500
 LANG = "http://publications.europa.eu/resource/authority/language/"
 PAGE_LANGS = ("ENG", "FRA", "DEU")
@@ -180,14 +182,15 @@ def citation(facts: Optional[dict], stored: Optional[str], head: Optional[str] =
 
 
 def _ask(batch: List[str], budget: Budget) -> Dict[str, dict]:
-    budget.check()
     asked = batch + [c for c in CONTROLS if c not in batch]
     values = " ".join(f'"{c}"^^<http://www.w3.org/2001/XMLSchema#string>' for c in asked)
     q = QUERY.format(values=values, lang=LANG)
     try:
         req = urllib.request.Request(SPARQL + "?" + urllib.parse.urlencode({"query": q, "format": "application/sparql-results+json"}),
                                      headers={"Accept": "application/sparql-results+json"})
-        got = parse(json.load(urllib.request.urlopen(req, timeout=90))["results"]["bindings"])
+        got = parse(read_sparql(req, 90, budget))
+    except CellarDown:
+        raise
     except Exception:  # noqa: BLE001 -- a failed call counts against the budget below
         got = {}
     ok = all(citation(got.get(c), None)[0] == want for c, want in CONTROLS.items())
@@ -264,7 +267,7 @@ def main() -> int:
     ap.add_argument("--backup", action="store_true", help="write the replaced values to backend/data/backups first")
     a = ap.parse_args()
     db = SessionLocal()
-    budget = Budget(BUDGET_SECONDS)
+    budget = Budget(BUDGET_SECONDS, pace=PACE_SECONDS, pause=PAUSE_SECONDS)
     try:
         where = "" if a.all else " AND (oj_reference IS NULL OR oj_reference !~ :official)"
         rows = db.execute(text("SELECT id, celex, oj_reference FROM eu_laws WHERE coalesce(celex, '') <> ''"
@@ -313,11 +316,13 @@ def main() -> int:
                 done += write(db, changes[j:j + CHUNK])
                 time.sleep(0.2)
             print(f"[OK] written: {done} of {len(changes)} (a row another writer changed meanwhile is left); updated_at kept")
-        if stopped and budget.failed >= Budget.FAILS_IN_A_ROW:   # Cellar down or walled, not the time budget
-            return unreachable_exit([f"Cellar: {stopped}; what was written stays"],
+        if budget.report():
+            print(f"[INFO] {budget.report()}")
+        if stopped and budget.unreachable:   # Cellar down, walled or asking to slow down, not the time budget
+            return unreachable_exit([f"Cellar: {stopped}; what was written stays. {budget.report()}".strip()],
                                     last_success_at(db, "eu_laws_oj_reference"))
         if stopped:
-            print(f"[ERROR] Cellar stopped the run: {stopped}; what was written stays", file=sys.stderr)
+            print(f"[ERROR] Cellar stopped the run: {stopped}; what was written stays. {budget.report()}", file=sys.stderr)
             return 1
         return 0
     except Exception:
