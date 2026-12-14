@@ -28,6 +28,7 @@ import pathlib
 import re
 import sys
 import time
+import urllib.parse
 from collections import Counter
 
 import httpx
@@ -36,6 +37,12 @@ from sqlalchemy import create_engine, text
 BACKEND = pathlib.Path(__file__).resolve().parents[1]
 SPARQL = "https://publications.europa.eu/webapi/rdf/sparql"
 BATCH = 150
+# The Publications Office's SPARQL endpoint answers 403 Forbidden to a request over 8 KB once encoded, since about
+# 10 Dec 2026 (measured 14 Dec from two networks: 96 laws, 7,930 bytes, answered; 102 laws, 8,410 bytes, refused).
+# The longer numbers of new acts (five-digit C series, corrigenda "R(01)") pushed batches of 150 over it, and this job
+# failed on every run from 10 Dec 13:07. A batch is split BEFORE it is sent, never after a refusal: a smaller request
+# within the server's own limit, not a way round it.
+MAX_REQUEST_BYTES = 7000
 
 PICK = text(
     """
@@ -81,14 +88,38 @@ def _literal(celex: str) -> str:
     return '"' + celex.replace("\\", "\\\\").replace('"', '\\"') + '"^^<http://www.w3.org/2001/XMLSchema#string>'
 
 
-def descriptors_for(client: httpx.Client, celexes: list[str]) -> dict[str, list[str]]:
-    """{celex: [descriptor uri, ...]} for every CELEX Cellar knows; absent = not on Cellar."""
-    q = (
+def query_for(celexes: list[str]) -> str:
+    return (
         "PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>\n"
         "SELECT ?c ?ev WHERE { VALUES ?c { " + " ".join(_literal(c) for c in celexes) + " }\n"
         "  ?w cdm:resource_legal_id_celex ?c .\n"
         "  OPTIONAL { ?w cdm:work_is_about_concept_eurovoc ?ev } }"
     )
+
+
+def request_bytes(celexes: list[str]) -> int:
+    """The size the endpoint judges: the query as the form body carries it, percent-encoded."""
+    return len(urllib.parse.urlencode({"query": query_for(celexes)}))
+
+
+def fitted(celexes: list[str], limit: int = MAX_REQUEST_BYTES) -> list[list[str]]:
+    """The batch cut in halves until every part's request is within `limit` (one law always goes alone)."""
+    if len(celexes) <= 1 or request_bytes(celexes) <= limit:
+        return [celexes] if celexes else []
+    mid = len(celexes) // 2
+    return fitted(celexes[:mid], limit) + fitted(celexes[mid:], limit)
+
+
+def descriptors_for(client: httpx.Client, celexes: list[str]) -> dict[str, list[str]]:
+    """{celex: [descriptor uri, ...]} for every CELEX Cellar knows; absent = not on Cellar."""
+    out: dict[str, list[str]] = {}
+    for part in fitted(celexes):
+        out.update(_descriptors_once(client, part))
+    return out
+
+
+def _descriptors_once(client: httpx.Client, celexes: list[str]) -> dict[str, list[str]]:
+    q = query_for(celexes)
     for attempt in range(4):
         try:
             r = client.post(SPARQL, data={"query": q},
