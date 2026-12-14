@@ -631,7 +631,7 @@ Brubru is built on the LEG_2026-10 corpus (Publications Office bulk export, 11 O
 | OJ publications described (UUID directories) | **59,010** (30,246 with text; 28,764 older acts, merger-control decisions and corrigenda are metadata only) |
 | Total translatable XML files (main + annexes; only publications with text) | **64,844** |
 
-When people ask "how many EU laws in Brubru?", the honest answer is: **27,103 distinct laws with full text, across 30,246 OJ publications, represented by 64,844 XML files** (the export describes 34,309 laws in 59,010 publications; the 28,764 without text, older acts, merger-control decisions and corrigenda, are metadata only) (main texts + annexes). A single law's text is often split across multiple pages/files (e.g. the AI Act spans 14 files).
+When people ask "how many EU laws in Brubru?", the answer is the LIVE count of regulations, directives and decisions with full text in `eu_laws` (Victor, 10 Dec 2026: **28,421 on 14 Dec 2026**; the table grows every day from the Official Journal; query in `frontend/scripts/sync_public_law_count.py`). The figures above describe the October export only: 27,103 distinct laws with full text, across 30,246 OJ publications, represented by 64,844 XML files (the export describes 34,309 laws in 59,010 publications; the 28,764 without text, older acts, merger-control decisions and corrigenda, are metadata only) (main texts + annexes). A single law's text is often split across multiple pages/files (e.g. the AI Act spans 14 files).
 
 ### Legislative & Legal Databases
 - **[EUR-Lex](https://eur-lex.europa.eu)** - Official legislative texts, consolidated acts, case law

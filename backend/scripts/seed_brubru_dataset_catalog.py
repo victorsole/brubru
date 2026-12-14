@@ -141,14 +141,14 @@ def _datasets_to_seed() -> List[Dict[str, Any]]:
             "title": "EU legislation TSVECTOR corpus (eu_laws)",
             "description": {
                 "en": (
-                    "27,103 distinct adopted EU laws (30,246 OJ publications with full text, "
-                    "64,844 translatable XML files). Sourced from LEG_2026-10 "
+                    "28,421 adopted EU laws with full text on 14 Dec 2026 (regulations, directives, "
+                    "decisions; the live count, Victor 10 Dec 2026). Sourced from LEG_2026-10 "
                     "Publications Office bulk export and the Cellar SPARQL "
                     "delta sync. Indexed via PostgreSQL TSVECTOR for full-text "
                     "search."
                 ),
                 "ca": (
-                    "Corpus TSVECTOR de 27.103 lleis adoptades de la UE — "
+                    "Corpus TSVECTOR de 28.421 lleis adoptades de la UE — "
                     "exportació massiva LEG_2026-10 + delta SPARQL Cellar — "
                     "indexat per cerca de text complet."
                 ),

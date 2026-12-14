@@ -13,8 +13,8 @@ Design notes:
     - Safe: if the DB is unreachable at call time (cold start, network blip)
       we return the last good snapshot, or FALLBACK constants if we never
       succeeded. The MCP must never 500 because a count could not be read.
-    - Honest: the law figure is DISTINCT celex in eu_laws (what search
-      actually covers), not the LEG_2026-10 bulk-export corpus triple.
+    - Honest: the law figure is the public count, LAWS_SQL below (regulations,
+      directives and decisions with text), not the LEG_2026-10 export's figure.
 """
 
 from __future__ import annotations
@@ -33,12 +33,22 @@ TTL_SECONDS = 24 * 3600
 # Deliberately close to reality (July 2026) so a cold-start caller is not
 # badly misled, but the live query overrides these within the first call.
 FALLBACK: Dict[str, int] = {
-    "laws": 16998,
+    "laws": 28421,
     "guides": 538,
     "procedures": 2628,
     "calendar_events": 3830,
     "eprs_publications": 521,
 }
+
+# The public count of laws (Victor, 10 Dec 2026: every public figure is the live count): regulations, directives and
+# decisions with full text, the same definition as the docs pages (frontend/scripts/sync_public_law_count.py). Until
+# 14 Dec this counted every CELEX in the table (32,063 that day: corrigenda, budget acts, recommendations included),
+# so the MCP server and the website stated two different numbers. octet_length reads the size PostgreSQL keeps in the
+# row and never opens the stored text.
+LAWS_SQL = (
+    "SELECT count(DISTINCT celex) FROM eu_laws "
+    "WHERE celex ~ '^3[0-9]{4}[RLD][0-9]{4,6}$' AND octet_length(body_txt) > 0"
+)
 
 _cache: Dict[str, int] = {}
 _cache_at: float = 0.0
@@ -55,9 +65,7 @@ def _compute() -> Dict[str, int]:
     db = SessionLocal()
     try:
         stats["laws"] = int(
-            db.execute(
-                text("SELECT count(DISTINCT celex) FROM eu_laws WHERE celex IS NOT NULL")
-            ).scalar()
+            db.execute(text(LAWS_SQL)).scalar()
             or 0
         )
         stats["procedures"] = int(
