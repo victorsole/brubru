@@ -44,7 +44,7 @@ def _bulk(table, rows, conflict_col, batch=500) -> int:
     # url_status and url_checked_at belong to verify_who_is_who_urls.py; they are not on
     # the ORM model, and are listed here so a later model change cannot start nulling them.
     managed = ("id", "first_seen", "fetched_at", "content_updated_at", "removed_at",
-               "url_status", "url_checked_at")
+               "url_status", "url_checked_at", "parent_id", "department_id")   # the last two: _link()
     cols = [c.name for c in table.columns if c.name not in managed]
     has_removed = "removed_at" in table.columns
     done = 0
@@ -178,8 +178,46 @@ def main():
     return 1 if error else 0
 
 
+def _existing_departments() -> list:
+    """(dept_key, org_uri, name) of every stored department: a unit keeps the row (and id) it owns."""
+    with engine.connect() as conn:
+        return [tuple(r) for r in conn.execute(text("SELECT dept_key, org_uri, name FROM who_is_who_departments"))]
+
+
+def _link() -> tuple:
+    """parent_id and department_id from the URIs, once every unit has its row. Returns the rows set."""
+    with engine.begin() as conn:
+        p = conn.execute(text(
+            "UPDATE who_is_who_departments d SET parent_id = p.id FROM who_is_who_departments p "
+            "WHERE p.org_uri = d.parent_uri AND d.parent_id IS DISTINCT FROM p.id")).rowcount
+        conn.execute(text("UPDATE who_is_who_departments SET parent_id = NULL "
+                          "WHERE parent_id IS NOT NULL AND (parent_uri IS NULL OR parent_uri NOT IN "
+                          "(SELECT org_uri FROM who_is_who_departments WHERE org_uri IS NOT NULL))"))
+        o = conn.execute(text(
+            "UPDATE who_is_who_officials o SET department_id = d.id FROM who_is_who_departments d "
+            "WHERE d.org_uri = o.org_uri AND o.department_id IS DISTINCT FROM d.id")).rowcount
+    return p, o
+
+
+def _mark_departed_units(seen_keys: set, max_share: float = MAX_REMOVED_SHARE) -> int:
+    """A stored unit absent from this run left the directory (or was one of the merged rows of the old
+    keys that no unit claims). Refused over the same share as officials: a partial answer is likelier."""
+    with engine.begin() as conn:
+        listed = [r[0] for r in conn.execute(text(
+            "SELECT dept_key FROM who_is_who_departments WHERE removed_at IS NULL"))]
+        gone = [k for k in listed if k not in seen_keys]
+        if listed and len(gone) > max_share * len(listed):
+            raise RuntimeError(f"{len(gone)} of {len(listed)} listed units are missing from this run "
+                               f"(> {max_share:.0%}); refusing to mark them removed")
+        for i in range(0, len(gone), 1000):
+            conn.execute(text("UPDATE who_is_who_departments SET removed_at = now() "
+                              "WHERE removed_at IS NULL AND dept_key = ANY(:k)"), {"k": gone[i:i + 1000]})
+    return len(gone)
+
+
 def _run(dry_run: bool, max_share: float = MAX_REMOVED_SHARE):
-    depts, officials = wi.build()
+    existing = _existing_departments()
+    depts, officials = wi.build(existing)
     if not officials:
         raise RuntimeError("the directory returned no officials")
     no_body = sum(1 for r in depts + officials if not (r["body_txt"] or "").strip())
@@ -188,17 +226,30 @@ def _run(dry_run: bool, max_share: float = MAX_REMOVED_SHARE):
     else:
         log.info("[who-is-who] [OK] every department + official has body_txt")
 
+    keys = {d["dept_key"] for d in depts}
+    stored = {k for k, _, _ in existing}
+    kept = len(keys & stored)
+    log.info("[who-is-who] units: %d (%d keep their stored row, %d new); stored rows no unit claims: %d",
+             len(depts), kept, len(keys) - kept, len(stored - keys))
+    log.info("[who-is-who] units with parent %d, type %d, contacts %d; posts with contacts %d, start date %d, "
+             "description %d, role %d", sum(1 for d in depts if d.get("parent_uri")),
+             sum(1 for d in depts if d.get("unit_type_code")), sum(1 for d in depts if d.get("contact")),
+             sum(1 for o in officials if o.get("contact")), sum(1 for o in officials if o.get("start_date")),
+             sum(1 for o in officials if o.get("description")), sum(1 for o in officials if o.get("role")))
     if dry_run:
         log.info("[who-is-who] dry-run: %d departments + %d officials (nothing written)", len(depts), len(officials))
         for o in officials[:4]:
             log.info("    %s | %s | %s", o["name"], o.get("position"), o.get("department"))
         return
 
+    gone_units = _mark_departed_units(keys, max_share)
     nd = _bulk(WhoIsWhoDepartment.__table__, depts, "dept_key")
     no = _bulk(WhoIsWhoOfficial.__table__, officials, "official_key")
     removed, kept = _mark_departures({o["official_key"] for o in officials}, max_share,
                                      {o.get("institution_uri") for o in officials})
-    log.info("[who-is-who] DONE: %d departments + %d officials upserted, %d marked removed", nd, no, removed)
+    parents, members = _link()
+    log.info("[who-is-who] DONE: %d departments + %d officials upserted, %d officials and %d units marked removed; "
+             "%d parent links and %d department links set", nd, no, removed, gone_units, parents, members)
     return no, _kept_note(kept)
 
 

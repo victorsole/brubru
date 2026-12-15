@@ -6,8 +6,8 @@ Who is Who models (migration 113) — the EU interinstitutional directory.
 Ingested by scripts/sync_who_is_who.py from the EU SPARQL endpoint.
 """
 
-from sqlalchemy import Column, FetchedValue, String, Text, DateTime, Integer, UniqueConstraint
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Column, Date, FetchedValue, String, Text, DateTime, Integer, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.sql import func
 import uuid
 
@@ -29,6 +29,16 @@ class WhoIsWhoDepartment(Base):
     body_html = Column(Text)
     first_seen = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     fetched_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Migration 328: the unit's own URI (the key since 15 Dec 2026), parent, type, names, contacts.
+    org_uri = Column(Text)
+    parent_uri = Column(Text)
+    parent_id = Column(UUID(as_uuid=True))
+    unit_type = Column(Text)
+    unit_type_code = Column(Text)
+    names = Column(JSONB)
+    contact = Column(JSONB)
+    content_updated_at = Column(DateTime(timezone=True), server_default=FetchedValue(), server_onupdate=FetchedValue())
+    removed_at = Column(DateTime(timezone=True))
 
 
 class WhoIsWhoOfficial(Base):
@@ -52,3 +62,12 @@ class WhoIsWhoOfficial(Base):
     # Migration 234: content change time (trigger ignores fetched_at) and departure time.
     content_updated_at = Column(DateTime(timezone=True), server_default=FetchedValue(), server_onupdate=FetchedValue())
     removed_at = Column(DateTime(timezone=True))
+    # Migration 328: the post itself (membership), its unit, and what the EU publishes about it.
+    membership_uri = Column(Text)
+    org_uri = Column(Text)
+    department_id = Column(UUID(as_uuid=True))
+    start_date = Column(Date)
+    description = Column(Text)
+    role = Column(Text)
+    position_status = Column(Text)
+    contact = Column(JSONB)

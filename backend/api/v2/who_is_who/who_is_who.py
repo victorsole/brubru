@@ -32,25 +32,37 @@ officials_router = APIRouter(prefix="/officials", tags=["v2-who-is-who-officials
 @departments_router.get(
     "",
     response_model=PaginatedResponse[WhoIsWhoDepartmentItem],
-    summary="EU departments — organisational units across all EU institutions",
+    summary="EU departments — every organisational unit of the EU institutions",
     description=_DESC(
-        "Returns the organisational units of the EU institutions — Directorates-General, directorates, units, cabinets, services — from the official interinstitutional directory, each with its code and the number of officials listed.",
-        "To map the EU's organisational structure, resolve a department code, or find which unit owns a policy area.",
-        "- `q` — substring search over department name / code.\n- `mnemonic` — exact department code (e.g. AGRI).\n- `limit` (default 25, max 100), `page`.",
-        "A `PaginatedResponse[WhoIsWhoDepartmentItem]`.",
-        "GET /api/v2/who-is-who/departments?q=agriculture",
+        "Returns every organisational unit in the EU's official interinstitutional directory: Directorates-General, directorates, units, sectors, cabinets, delegations, services. Each comes with its code, type, the unit it belongs to (`parent_id`), its name in every language the directory gives, its contacts (emails, phones, address, web pages) and the number of posts held in it.",
+        "To map the EU's organisational structure, walk a Directorate-General down to its units, resolve a department code, or find how to reach a unit.",
+        "- `q` — substring search over department name / code.\n- `mnemonic` — exact department code (e.g. AGRI).\n- `parent_id` — the units directly under one unit.\n- `unit_type` — e.g. `Directorate-General`, `Unit`, `Cabinet`, `Delegation`.\n"
+        + SYNC_PARAMS_DOC + " Also `created_desc`, `updated_desc`, `created_asc`; the default is `size` (most posts first).\n"
+        "- `include_removed`: units that have left the directory are hidden by default; included, with `removed_date`, when you pass `include_removed=true` or an `updated_` window.\n"
+        "- `limit` (default 25, max 100), `page`.",
+        "A `PaginatedResponse[WhoIsWhoDepartmentItem]`. " + SYNC_FIELDS_DOC + " `removed_date` is set once a unit is no longer listed.",
+        "GET /api/v2/who-is-who/departments?q=agriculture\nGET /api/v2/who-is-who/departments?unit_type=Directorate-General",
     ),
 )
 async def list_departments(
     request: Request,
     q: Optional[str] = Query(None),
     mnemonic: Optional[str] = Query(None),
+    parent_id: Optional[str] = Query(None, description="The `id` of a unit: returns the units directly under it."),
+    unit_type: Optional[str] = Query(None, description="Unit type as served in `unit_type` (case-insensitive), e.g. Unit, Directorate-General."),
+    created_from: Optional[datetime] = Query(None, description="First recorded by Brubru on or after (ISO date or datetime)."),
+    created_to: Optional[UpperBoundDatetime] = Query(None, description="First recorded on or before; a bare date covers the whole day."),
+    updated_from: Optional[datetime] = Query(None, description="Record last changed on or after. The incremental-sync filter; includes departures."),
+    updated_to: Optional[UpperBoundDatetime] = Query(None, description="Record last changed on or before; a bare date covers the whole day."),
+    include_removed: bool = Query(False, description="Include units no longer in the directory (always on when an updated_ window is given)."),
+    order: str = Query("size", pattern="^(size|updated_asc|updated_desc|created_asc|created_desc)$",
+                       description="size (default: most posts first) | updated_asc (use for incremental sync) | updated_desc | created_asc | created_desc."),
     limit: int = Query(25, ge=1, le=100),
     page: int = Query(1, ge=1),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[WhoIsWhoDepartmentItem]:
-    return await _v1.list_departments(request=request, q=q, mnemonic=mnemonic, limit=limit, page=page, user=user, db=db)
+    return await _v1.list_departments(request=request, q=q, mnemonic=mnemonic, parent_id=parent_id, unit_type=unit_type, created_from=created_from, created_to=created_to, updated_from=updated_from, updated_to=updated_to, include_removed=include_removed, order=order, limit=limit, page=page, user=user, db=db)
 
 
 @departments_router.get(
@@ -68,9 +80,9 @@ async def get_department(item_id: str, user: User = Depends(api_user_with_rate_l
     response_model=PaginatedResponse[WhoIsWhoOfficialItem],
     summary="EU officials — named officials with position and department",
     description=_DESC(
-        "Returns named EU officials from the official interinstitutional directory — each with their position (job title) and the department they belong to, across all EU institutions.",
-        "To find who holds a position (e.g. the Director-General of a DG), or to list the officials of a department.",
-        "- `q` — substring search over the official's name.\n- `department` — substring match on the department name.\n- `mnemonic` — exact department code.\n- `position` — substring match on the position / job title.\n"
+        "Returns every post held in the EU's official interinstitutional directory, across all EU institutions: the person, their position (job title), the unit (`department`, `department_id`), when they took it up, the capacity it is held in (`role`), what the post does where the directory says, and the post's work contacts (email, phone, office address) as the EU publishes them.",
+        "To find who holds a position (e.g. the Director-General of a DG), list the people of a unit, or find how to reach an official.",
+        "- `q` — substring search over the official's name.\n- `department` — substring match on the department name.\n- `department_id` — the posts of one unit, by its `id`.\n- `mnemonic` — exact department code.\n- `position` — substring match on the position / job title.\n"
         + SYNC_PARAMS_DOC + " Also `created_desc`, `updated_desc`, `created_asc`; the default is `name`.\n"
         "- `include_removed`: officials who have left the directory are hidden by default. They are included, with `removed_date` set, "
         "when you pass `include_removed=true` OR any `updated_from`/`updated_to`, so an incremental sync sees departures and can delete them.\n"
@@ -83,6 +95,7 @@ async def list_officials(
     request: Request,
     q: Optional[str] = Query(None),
     department: Optional[str] = Query(None),
+    department_id: Optional[str] = Query(None, description="The `id` of a unit: the posts held in it."),
     mnemonic: Optional[str] = Query(None),
     position: Optional[str] = Query(None),
     created_from: Optional[datetime] = Query(None, description="First recorded by Brubru on or after (ISO date or datetime)."),
@@ -97,7 +110,7 @@ async def list_officials(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[WhoIsWhoOfficialItem]:
-    return await _v1.list_officials(request=request, q=q, department=department, mnemonic=mnemonic, position=position, created_from=created_from, created_to=created_to, updated_from=updated_from, updated_to=updated_to, include_removed=include_removed, order=order, limit=limit, page=page, user=user, db=db)
+    return await _v1.list_officials(request=request, q=q, department=department, department_id=department_id, mnemonic=mnemonic, position=position, created_from=created_from, created_to=created_to, updated_from=updated_from, updated_to=updated_to, include_removed=include_removed, order=order, limit=limit, page=page, user=user, db=db)
 
 
 @officials_router.get(
