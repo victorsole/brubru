@@ -222,3 +222,15 @@ def test_a_parent_inside_the_directory_wins_over_an_authority_entry_outside_it()
     assert wi._parent(ORG + "COMP/B " + CB + "COMP", units) == CB + "COMP"      # both inside: the authority entry
     assert wi._parent(CB + "OUTSIDE", units) == CB + "OUTSIDE"                  # only one: kept (linked if it arrives)
     assert wi._parent("", units) is None
+
+
+def test_no_contact_is_stored_as_sql_null_never_json_null():
+    # 15 Dec 2026: the first load stored JSON null for 6,551 units and 8,464 posts without contacts, so
+    # `contact IS NOT NULL` counted every row. none_as_null makes a Python None a database NULL.
+    from sqlalchemy.dialects import postgresql
+    from models.who_is_who import WhoIsWhoDepartment, WhoIsWhoOfficial
+    for table, cols in ((WhoIsWhoDepartment.__table__, ("names", "contact")), (WhoIsWhoOfficial.__table__, ("contact",))):
+        for c in cols:
+            assert table.c[c].type.none_as_null, (table.name, c)
+    stmt = postgresql.insert(WhoIsWhoOfficial.__table__).values(official_key="k", name="n", contact=None)
+    assert stmt.compile(dialect=postgresql.dialect()).params["contact"] is None

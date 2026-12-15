@@ -35,8 +35,8 @@ class WhoIsWhoDepartment(Base):
     parent_id = Column(UUID(as_uuid=True))
     unit_type = Column(Text)
     unit_type_code = Column(Text)
-    names = Column(JSONB)
-    contact = Column(JSONB)
+    names = Column(JSONB(none_as_null=True))     # no value is SQL NULL, never JSON null
+    contact = Column(JSONB(none_as_null=True))
     content_updated_at = Column(DateTime(timezone=True), server_default=FetchedValue(), server_onupdate=FetchedValue())
     removed_at = Column(DateTime(timezone=True))
 
@@ -70,4 +70,4 @@ class WhoIsWhoOfficial(Base):
     description = Column(Text)
     role = Column(Text)
     position_status = Column(Text)
-    contact = Column(JSONB)
+    contact = Column(JSONB(none_as_null=True))
