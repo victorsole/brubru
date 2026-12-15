@@ -104,7 +104,7 @@ def _row_to_item(r: EpEmeetingAgenda, threshold: int) -> CommitteeAgendaOut:
 
 
 _COVERAGE = """**Data freshness**
-Read from the Parliament's eMeeting open data twice a day (08:00 and 14:00 Brussels time): the newest agendas of every committee, so an agenda appears once the committee publishes it, usually a few days before the meeting, and documents added later replace the earlier list. Since 15 Dec 2026 this route reads those agendas; before, it read a scrape of the committees' web pages that stopped on 21 July 2026. A meeting's date is its first day, as the agenda itself gives it. From July 2025, 802 of the 804 agendas eMeeting lists are here (measured 15 Dec 2026), and part of the years before, from June 2021: 1,358 in all.
+Read from the Parliament's eMeeting open data twice a day (08:00 and 14:00 Brussels time): the newest agendas of every committee, so an agenda appears once the committee publishes it, usually a few days before the meeting, and documents added later replace the earlier list. Since 15 Dec 2026 this route reads those agendas; before, it read a scrape of the committees' web pages that stopped on 21 July 2026. A meeting's date is its first day, as the agenda itself gives it. From July 2025, 802 of the 804 agendas eMeeting lists are here (measured 15 Dec 2026), and part of the years before, from June 2021 (and one from September 2020): 1,358 in all.
 
 **What it does not cover**
 - A joint meeting of two or more committees is filed under one of them (`joint_meeting` is true): asking for another of its committees does not list it.
