@@ -3695,7 +3695,8 @@
         "completed": "Completato",
         "adopted": "Adottato",
         "blocked": "Bloccato",
-        "withdrawn": "Ritirato"
+        "withdrawn": "Ritirato",
+        "size": "Prima quelle con più posti"
       },
       "cardsNote": "Premi una scheda per vedere subito risultati reali. Usa 1 ricerca gratuita; tornare a una scheda già vista non ne consuma.",
       "refine": "Restringi questa ricerca",

@@ -2639,7 +2639,8 @@
         "completed": "Completado",
         "adopted": "Adoptado",
         "blocked": "Bloqueado",
-        "withdrawn": "Retirado"
+        "withdrawn": "Retirado",
+        "size": "Primero las que tienen más puestos"
       },
       "cardsNote": "Pulsa una tarjeta para ver resultados reales al instante. Usa 1 búsqueda gratis; volver a una tarjeta ya vista no gasta ninguna.",
       "refine": "Afinar esta búsqueda",

@@ -2639,7 +2639,8 @@
         "completed": "Completat",
         "adopted": "Adoptat",
         "blocked": "Bloquejat",
-        "withdrawn": "Retirat"
+        "withdrawn": "Retirat",
+        "size": "Primer les que tenen més càrrecs"
       },
       "cardsNote": "Prem una targeta per veure resultats reals a l'instant. Fa servir 1 cerca gratuïta; tornar a una targeta ja vista no en gasta cap.",
       "refine": "Afina aquesta cerca",

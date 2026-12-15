@@ -2639,7 +2639,8 @@
         "completed": "Afgerond",
         "adopted": "Aangenomen",
         "blocked": "Geblokkeerd",
-        "withdrawn": "Ingetrokken"
+        "withdrawn": "Ingetrokken",
+        "size": "Eerst die met de meeste functies"
       },
       "cardsNote": "Druk op een kaart om meteen echte resultaten te zien. Dat gebruikt 1 gratis zoekopdracht; teruggaan naar een kaart die u al zag niet.",
       "refine": "Deze zoekopdracht verfijnen",

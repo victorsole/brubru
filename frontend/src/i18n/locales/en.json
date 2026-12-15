@@ -2639,7 +2639,8 @@
         "completed": "Completed",
         "adopted": "Adopted",
         "blocked": "Blocked",
-        "withdrawn": "Withdrawn"
+        "withdrawn": "Withdrawn",
+        "size": "Most posts first"
       },
       "cardsNote": "Press a card to see real results straight away. That uses 1 free search; going back to a card you have seen does not.",
       "refine": "Narrow this search",
