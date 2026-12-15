@@ -458,7 +458,10 @@ export function loadRouteWords(language: string, full = false): Promise<RouteWor
   const name = full ? `${code}_full` : code;
   let found = routeWordsPromises.get(name);
   if (!found) {
-    found = fetch(`/api/console_words/${name}.json`)
+    // 'no-cache' asks the server whether the file changed before using the browser's copy (a 304 when it did not).
+    // SiteGround hands a file asked for by name a 180-day cache, ahead of .htaccess, so without this a returning
+    // visitor kept an old file whose keys no longer matched and saw changed routes in English (B037, 15 Dec 2026).
+    found = fetch(`/api/console_words/${name}.json`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : {}))
       .catch(() => {
         routeWordsPromises.delete(name);
