@@ -260,6 +260,8 @@ def singular(noun: str) -> str:
         return "news item"
     if words.endswith("series") or words.endswith("sis") or words.endswith("ss"):
         return words
+    if words.endswith("yses"):  # "one committee supporting analyse" (15 Dec 2026): analyses, analysis
+        return words[:-2] + "is"
     if words.endswith(" and data tools"):
         return words.replace("surveys and data tools", "survey or data tool")
     plural_head = re.search(r"\b(\w+)s for (.+)$", words)
