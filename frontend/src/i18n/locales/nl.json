@@ -2436,8 +2436,8 @@
           "help": "Een onderdeel van het financieringsprogramma, op naam."
         },
         "include_removed": {
-          "label": "Vertrokken personen meenemen?",
-          "help": "Ook ambtenaren tonen die niet meer in de gids staan."
+          "label": "Ook wie niet meer vermeld is?",
+          "help": "Ook ambtenaren of eenheden tonen die niet meer in de gids staan."
         },
         "amendment_id": {
           "label": "Referentie",
@@ -2586,6 +2586,18 @@
         "id": {
           "label": "Referentie",
           "help": "De referentie van dit item. De lijst geeft die."
+        },
+        "parent_id": {
+          "label": "Onder eenheid (id)",
+          "help": "Het id van een eenheid uit deze lijst: geeft de eenheden die er direct onder vallen."
+        },
+        "unit_type": {
+          "label": "Soort eenheid",
+          "help": "Zoals het in de lijst staat, in het Engels: bijvoorbeeld Directorate-General, Directorate, Unit, Sector, Cabinet."
+        },
+        "department_id": {
+          "label": "Eenheid (id)",
+          "help": "Het id van een eenheid uit /who-is-who/departments: de functies die er worden bekleed."
         }
       },
       "options": {

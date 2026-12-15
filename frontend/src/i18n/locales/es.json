@@ -2436,8 +2436,8 @@
           "help": "Una parte del programa de financiación, por su nombre."
         },
         "include_removed": {
-          "label": "¿Incluir a quienes se fueron?",
-          "help": "Mostrar también a los funcionarios que ya no están en el directorio."
+          "label": "¿Incluir los que ya no figuran?",
+          "help": "Mostrar también a los funcionarios o las unidades que ya no están en el directorio."
         },
         "amendment_id": {
           "label": "Referencia",
@@ -2586,6 +2586,18 @@
         "id": {
           "label": "Referencia",
           "help": "La referencia de este elemento. La lista te la da."
+        },
+        "parent_id": {
+          "label": "Dentro de la unidad (id)",
+          "help": "El id de una unidad de esta lista: devuelve las unidades que dependen directamente de ella."
+        },
+        "unit_type": {
+          "label": "Tipo de unidad",
+          "help": "Tal como aparece en la lista, en inglés: por ejemplo Directorate-General, Directorate, Unit, Sector, Cabinet."
+        },
+        "department_id": {
+          "label": "Unidad (id)",
+          "help": "El id de una unidad de /who-is-who/departments: los puestos que se ocupan en ella."
         }
       },
       "options": {

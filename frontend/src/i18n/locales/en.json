@@ -2436,8 +2436,8 @@
           "help": "A part of the funding programme, by name."
         },
         "include_removed": {
-          "label": "Include people who left?",
-          "help": "Also list officials no longer in the directory."
+          "label": "Include those no longer listed?",
+          "help": "Also list officials or units that are no longer in the directory."
         },
         "amendment_id": {
           "label": "Reference",
@@ -2586,6 +2586,18 @@
         "id": {
           "label": "Reference",
           "help": "The reference of this item. The list gives it to you."
+        },
+        "parent_id": {
+          "label": "Under unit (id)",
+          "help": "The id of a unit from this list: returns the units directly under it."
+        },
+        "unit_type": {
+          "label": "Unit type",
+          "help": "As the list shows it, in English: for example Directorate-General, Directorate, Unit, Sector, Cabinet."
+        },
+        "department_id": {
+          "label": "Unit (id)",
+          "help": "The id of a unit from /who-is-who/departments: the posts held in it."
         }
       },
       "options": {
