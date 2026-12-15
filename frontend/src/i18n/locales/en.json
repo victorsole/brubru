@@ -2636,6 +2636,31 @@
         },
         "subject_matters": {
           "label": "Subjects"
+        },
+        "committee_name": {
+          "label": "Committee name"
+        },
+        "procedure_refs": {
+          "label": "Procedures",
+          "help": "The files on the agenda, by procedure number such as 2021/0106(COD)."
+        },
+        "rapporteurs": {
+          "label": "Rapporteurs"
+        },
+        "document_count": {
+          "label": "Number of documents"
+        },
+        "external_id": {
+          "label": "Source's reference",
+          "help": "The reference the source itself gives the item."
+        },
+        "joint_meeting": {
+          "label": "Joint meeting?",
+          "help": "A meeting of two or more committees together."
+        },
+        "register_status": {
+          "label": "In the register?",
+          "help": "Organisations in the register today, those that have left it, or both."
         }
       },
       "options": {
@@ -2685,7 +2710,9 @@
         "Ms": "Ms",
         "Dr": "Dr",
         "meeting": "Meeting",
-        "oj_agenda": "Meeting agenda"
+        "oj_agenda": "Meeting agenda",
+        "registered": "In the register",
+        "left": "Left the register"
       },
       "cardsNote": "Press a card to see real results straight away. That uses 1 free search; going back to a card you have seen does not.",
       "refine": "Narrow this search",

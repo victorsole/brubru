@@ -1,189 +1,191 @@
 """
-/api/v1/committee-agendas/* — EP committee draft agendas (the "order of the
-day" for each committee meeting), with the full agenda document body.
+/api/v1/committee-agendas/* : the agenda of each European Parliament committee meeting.
 
-Metadata is sourced from the `eu_calendar_events` rows the committee-agenda
-sync produces (source='ep_committee_agenda'): committee, meeting date, the
-doceo agenda-document URL, and the procedure references scheduled for
-discussion. The agenda document BODY (body_txt + body_html) is fetched from the
-doceo OJ PDF on demand and cached on the event's `related_documents` JSONB
-(see services.scrapers.committee_agenda_body_extractor).
+Since 15 Dec 2026 (B028) both routes read `ep_emeeting_agendas`, the agendas Brubru
+collects from the Parliament's eMeeting open JSON API twice a day
+(`scripts/sync_ep_emeeting.py`, cron `/api/cron/sync/ep-emeeting`). Before, they read the
+`eu_calendar_events` rows of source `ep_committee_agenda`, written by a scrape of the
+committees' "latest documents" pages that stopped on 21 July 2026 (its last meeting
+2 Sep), while eMeeting held every agenda. The calendar itself moved to eMeeting in
+September under another source name (`ep_emeeting_agenda`); this route kept the old one.
 
-The 5 mandatory v1 datapoints, from real data only:
-    public_url    -> agenda_url (the doceo agenda document) | source_url
-    body_txt      -> text extracted from the doceo agenda PDF
-    body_html     -> composed from that extracted text (one <p> per paragraph)
-    document_date -> the meeting date (start_date)
-    creation_date -> when Brubru first ingested the agenda (first_seen)
+What the store does not give, and the descriptions say so:
+- No change date. `fetched_at` is set when Brubru first reads an agenda; a later read that
+  adds documents overwrites the row without dating it. `updated_date` is null and the
+  `updated_from` window counts the first read.
+- A joint meeting of two or more committees (`CJnn` references, 193 of 1,358 on
+  15 Dec 2026) is filed under ONE of its committees; the others are not recorded.
+- The body is the item and document list eMeeting gives, composed at ingest, not the
+  wording of the agenda PDF.
 
-Note: doceo is JS-WAF-walled to most hosts, so body extraction succeeds from
-the deployment host (Railway) — the same path that fills
-committee_minutes.full_text. On a cache miss where the fetch is blocked, body_*
-return null and the metadata still serves (honest degradation).
+Ids served before 15 Dec 2026 were calendar-event ids; the item route still takes them and
+answers with the agenda of the same committee and day (202 of the 226 have one).
 """
 
 from __future__ import annotations
 
+import uuid
 from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import func, or_
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from core.database import get_db
+from models.ep_emeeting_agenda import EpEmeetingAgenda
 from models.eu_calendar import EUCalendarEvent
 from models.user import User
 
 from ._body import body_threshold_param
 from ._deps import api_user_with_rate_limit
 from ._envelope import PaginatedResponse, build_envelope
-from services.scrapers.committee_agenda_body_extractor import ensure_agenda_body
 from api.v1._date_bounds import UpperBoundDatetime
 from api.v1._pagination import stable
 from ._row_dates import row_updated
 
 router = APIRouter(prefix="/committee-agendas", tags=["v1-committee-agendas"])
 
-_AGENDA_SOURCE = "ep_committee_agenda"
+# The calendar source the route read until 15 Dec 2026: only to resolve the ids it gave.
+_OLD_SOURCE = "ep_committee_agenda"
 
 
 class CommitteeAgendaOut(BaseModel):
     id: str
     committee_code: Optional[str] = None
+    committee_name: Optional[str] = Field(None, description="The committee's name as eMeeting gives it.")
     title: str
     meeting_date: date
-    agenda_url: Optional[str] = None
-    source_url: Optional[str] = None
-    procedure_refs: list = Field(default_factory=list)
-    external_id: Optional[str] = None
+    agenda_url: Optional[str] = Field(None, description="The agenda document (PDF) on the Parliament's site.")
+    source_url: Optional[str] = Field(None, description="The meeting's page in eMeeting.")
+    procedure_refs: list = Field(default_factory=list, description="The procedures on the agenda, as OEIL numbers them.")
+    rapporteurs: list = Field(default_factory=list, description="The rapporteurs named on the agenda.")
+    document_count: int = Field(0, description="How many documents are tabled on the agenda.")
+    external_id: Optional[str] = Field(None, description="The Parliament's reference for this agenda, e.g. ITRE(2026)1214_1.")
+    joint_meeting: bool = Field(False, description=(
+        "True for a joint meeting of two or more committees (a CJ reference). It is filed under one of them only."))
     has_body: bool = False
 
     # The 5 mandatory Brubru v1 datapoints (real data only).
-    public_url: Optional[str] = Field(
-        None,
-        description="Citizen URL — the doceo draft-agenda document (agenda_url), falling back to source_url.",
-    )
-    body_txt: Optional[str] = Field(
-        None,
-        description="Plain-text body extracted from the doceo agenda document. Null only when the document could not be fetched.",
-    )
-    body_html: Optional[str] = Field(
-        None,
-        description="HTML body composed from the extracted agenda text (one <p> per paragraph). Same text as body_txt, structured.",
-    )
-    document_date: Optional[date] = Field(
-        None,
-        description="The committee meeting date the agenda is for (start_date).",
-    )
-    creation_date: Optional[datetime] = Field(
-        None,
-        description="When Brubru first ingested this agenda (eu_calendar_events.first_seen).",
-    )
-    updated_date: Optional[datetime] = Field(None, description="When this record last changed, for incremental sync. Null when the source table keeps no change signal.")
+    public_url: Optional[str] = Field(None, description="The agenda document, or the meeting in eMeeting.")
+    body_txt: Optional[str] = Field(None, description=(
+        "The agenda's items, each with the documents tabled for it and their links, as eMeeting lists them."))
+    body_html: Optional[str] = Field(None, description="The same text as body_txt, in HTML.")
+    document_date: Optional[date] = Field(None, description="The meeting date.")
+    creation_date: Optional[datetime] = Field(None, description="When Brubru first read this agenda.")
+    updated_date: Optional[datetime] = Field(None, description=(
+        "Null: the agendas Brubru holds keep no date of change yet (a later read overwrites the agenda)."))
 
 
-def _row_to_item(event: EUCalendarEvent, body_txt: Optional[str], body_html: Optional[str], threshold: int) -> CommitteeAgendaOut:
-    has_body = bool(body_txt and len(body_txt) >= threshold)
+def _row_to_item(r: EpEmeetingAgenda, threshold: int) -> CommitteeAgendaOut:
     return CommitteeAgendaOut(
-        id=str(event.id),
-        committee_code=event.ep_committee_code,
-        title=event.title,
-        meeting_date=event.start_date,
-        agenda_url=event.agenda_url,
-        source_url=event.source_url,
-        procedure_refs=list(event.procedure_refs or []),
-        external_id=event.external_id,
-        has_body=has_body,
-        # 5 mandatory datapoints
-        public_url=event.agenda_url or event.source_url,
-        body_txt=body_txt,
-        body_html=body_html,
-        document_date=event.start_date,
-        creation_date=event.first_seen,
-        updated_date=row_updated(event),
+        id=str(r.id),
+        committee_code=r.committee_code,
+        committee_name=r.committee_name,
+        title=r.title,
+        meeting_date=r.meeting_date,
+        agenda_url=r.agenda_pdf_url,
+        source_url=r.source_url,
+        procedure_refs=list(r.procedure_refs or []),
+        rapporteurs=list(r.rapporteurs or []),
+        document_count=r.document_count or 0,
+        external_id=r.oj_reference,
+        joint_meeting=(r.oj_reference or "").upper().startswith("CJ"),
+        has_body=bool(r.body_txt and len(r.body_txt) >= threshold),
+        public_url=r.public_url or r.agenda_pdf_url or r.source_url,
+        body_txt=r.body_txt,
+        body_html=r.body_html,
+        document_date=r.meeting_date,
+        creation_date=r.first_seen,
+        updated_date=row_updated(r),
     )
+
+
+_COVERAGE = """**Data freshness**
+Read from the Parliament's eMeeting open data twice a day (08:00 and 14:00 Brussels time): the newest agendas of every committee, so an agenda appears once the committee publishes it, usually a few days before the meeting, and documents added later replace the earlier list. Since 15 Dec 2026 this route reads those agendas; before, it read a scrape of the committees' web pages that stopped on 21 July 2026. From July 2025, 802 of the 804 agendas eMeeting lists are here (measured 15 Dec 2026), and part of the years before, from June 2021: 1,358 in all.
+
+**What it does not cover**
+- A joint meeting of two or more committees is filed under one of them (`joint_meeting` is true): asking for another of its committees does not list it.
+- The text is eMeeting's list of items and documents, not the wording of the agenda PDF: open `agenda_url` for that.
+- `updated_date` is null and `updated_from` counts when Brubru first read the agenda: a later change to an agenda is not dated yet."""
 
 
 @router.get(
     "",
     response_model=PaginatedResponse[CommitteeAgendaOut],
-    summary="EP committee draft agendas — the order of the day for committee meetings, with full text",
+    summary="EP committee meeting agendas: what each committee meeting will take up, with its documents",
     description="""**What it does**
-Returns EP committee draft agendas (the official "order of the day" for each committee meeting): the committee, the meeting date, the link to the doceo agenda document, the procedure references scheduled for discussion, and the full agenda text (`body_txt` + `body_html`). It tells you what a committee plans to take up before the meeting happens.
+Returns the agenda of each European Parliament committee meeting, as the Parliament publishes it in eMeeting: the committee, the meeting date, the agenda document, the procedures on the agenda with their rapporteurs, and the agenda's whole text (`body_txt`, `body_html`): every item with the documents tabled for it (draft reports, amendments, voting lists) and their links.
 
 **When to use it**
-To see what is coming up in a committee — which files are tabled for discussion or vote at the next meeting, and the full running order. Pair with `/api/v1/committees/{code}/minutes` (what happened) and `/api/v1/committee-transcripts` (what was said).
+To see what a committee will take up before it meets: which files are on the agenda for a debate or a vote, and which documents go with them. Pair with `/api/v1/committees/{code}/minutes` (what happened) and `/api/v1/committee-transcripts` (what was said). For each tabled document as its own row, in every language, use `/api/v1/emeeting-documents`.
 
 **Input**
-- `committee` — EP committee/subcommittee code (e.g. `LIBE`, `ENVI`).
-- `procedure_reference` — only agendas that scheduled this procedure (e.g. `2024/0079(COD)`).
-- `q` — substring search on the agenda title.
-- `upcoming` — `true` returns only agendas dated today or later (the planning view); default `false` returns all.
-- `published_from` / `published_to` (aliased `date_from` / `date_to`) — meeting-date range.
-- `updated_from`, `updated_to` — rows updated in that window (incremental sync).
-- `body_threshold` — minimum agenda-text length (chars) for `has_body=true`. Default 500.
-- `limit` (default 10, max 25 — the agenda document is fetched + cached on first access), `page` (1-indexed).
+- `committee`: committee or subcommittee code (`LIBE`, `ENVI`, `SEDE`).
+- `procedure_reference`: only agendas with this procedure on them (`2025/0400(COD)`).
+- `q`: words in the agenda's title or text (item titles, document names) or its reference.
+- `upcoming`: `true` for meetings from today on; default `false`, every meeting.
+- `date_from`, `date_to`: meeting dates.
+- `updated_from`, `updated_to`: when Brubru first read the agenda (see below).
+- `body_threshold`: the shortest text, in characters, that counts as a body for `has_body`. Default 500.
+- `limit` (default 10, max 100), `page` (1-indexed).
 
 **Try it**
 ```
-GET /api/v1/committee-agendas?committee=LIBE&upcoming=true
-GET /api/v1/committee-agendas?procedure_reference=2024/0079(COD)
+GET /api/v1/committee-agendas?committee=ENVI&upcoming=true
+GET /api/v1/committee-agendas?procedure_reference=2025/0400(COD)
 ```
 
 **You get back**
-A `PaginatedResponse[CommitteeAgendaOut]`. Each row carries `committee_code`, `title`, `meeting_date`, `procedure_refs[]`, plus the 5 envelope datapoints: `public_url` (the agenda document), `body_txt` + `body_html` (the agenda text), `document_date` (the meeting date), and `creation_date`. `has_body` is true once the agenda document has been fetched.
+Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `has_body`, and the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting date) and `creation_date` (when Brubru first read it).
 
-**Data freshness**
-Agenda metadata syncs from the EP committee pages (`backend/services/scrapers/committee_agenda_sync_service.py`); draft agendas appear ~1 week before a meeting. The agenda document body is fetched from doceo on first access and cached.""",
+""" + _COVERAGE,
 )
-async def list_committee_agendas(
+def list_committee_agendas(
     request: Request,
-    committee: Optional[str] = Query(None, description="EP committee/subcommittee code (e.g. LIBE)."),
-    procedure_reference: Optional[str] = Query(None, description="Only agendas that scheduled this procedure ref."),
-    q: Optional[str] = Query(None, description="Substring search on the agenda title."),
-    upcoming: bool = Query(False, description="True = only agendas dated today or later."),
+    committee: Optional[str] = Query(None, description="EP committee or subcommittee code (e.g. LIBE)."),
+    procedure_reference: Optional[str] = Query(None, description="Only agendas with this procedure on them."),
+    q: Optional[str] = Query(None, description="Words in the agenda's title, text or reference."),
+    upcoming: bool = Query(False, description="True = only meetings from today on."),
     published_from: Optional[date] = Query(None, alias="date_from"),
     published_to: Optional[date] = Query(None, alias="date_to"),
-    updated_from: Optional[datetime] = Query(None),
-    updated_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the incremental-sync window, on the same change date as updated_from. A bare date covers that whole day."),
+    updated_from: Optional[datetime] = Query(None, description="When Brubru first read the agenda, from."),
+    updated_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the same window as updated_from. A bare date covers that whole day."),
     body_threshold: int = Depends(body_threshold_param),
-    limit: int = Query(10, ge=1, le=25, description="Items per page (default 10, max 25 — each agenda document is fetched + cached on first access)."),
+    limit: int = Query(10, ge=1, le=100, description="Items per page (default 10, max 100)."),
     page: int = Query(1, ge=1),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[CommitteeAgendaOut]:
-    E = EUCalendarEvent
-    base = db.query(E).filter(E.source == _AGENDA_SOURCE)
+    A = EpEmeetingAgenda
+    base = db.query(A)
 
     if committee:
-        base = base.filter(func.upper(E.ep_committee_code) == committee.upper())
+        base = base.filter(A.committee_code == committee.strip().upper())
     if procedure_reference:
-        base = base.filter(E.procedure_refs.contains([procedure_reference]))
+        base = base.filter(A.procedure_refs.any(procedure_reference.strip()))
     if q:
-        base = base.filter(E.title.ilike(f"%{q}%"))
+        like = f"%{q.strip()}%"
+        base = base.filter(or_(A.title.ilike(like), A.body_txt.ilike(like), A.oj_reference.ilike(like)))
     if upcoming:
-        base = base.filter(E.start_date >= date.today())
+        base = base.filter(A.meeting_date >= date.today())
     if published_from:
-        base = base.filter(E.start_date >= published_from)
+        base = base.filter(A.meeting_date >= published_from)
     if published_to:
-        base = base.filter(E.start_date <= published_to)
+        base = base.filter(A.meeting_date <= published_to)
+    # The store's only time of its own: when Brubru first read the agenda (see the module docstring).
     if updated_from:
-        base = base.filter(E.last_updated >= updated_from)
+        base = base.filter(A.fetched_at >= updated_from)
     if updated_to:
-        base = base.filter(E.last_updated <= updated_to)
+        base = base.filter(A.fetched_at <= updated_to)
 
     total = base.count()
-    rows = stable(base.order_by(E.start_date.desc())).offset((page - 1) * limit).limit(limit).all()
-
-    data = []
-    for event in rows:
-        body_txt, body_html = ensure_agenda_body(db, event)
-        data.append(_row_to_item(event, body_txt, body_html, body_threshold))
+    rows = (stable(base.order_by(A.meeting_date.desc(), A.oj_reference))
+            .offset((page - 1) * limit).limit(limit).all())
 
     return build_envelope(
-        data,
+        [_row_to_item(r, body_threshold) for r in rows],
         total=total,
         page=page,
         limit=limit,
@@ -191,52 +193,77 @@ async def list_committee_agendas(
         published_to=published_to,
         updated_from=updated_from, updated_to=updated_to,
         coverage_complete=True,
-        op_core_title="EP committee draft agendas",
-        op_core_type="EP committee draft agenda",
+        op_core_title="EP committee meeting agendas",
+        op_core_type="EP committee meeting agenda",
         op_core_identifier=str(request.url),
         op_core_referenced_by=[
             "/api/v1/committees/{code}/minutes",
             "/api/v1/committee-transcripts",
+            "/api/v1/emeeting-documents",
         ],
     )
+
+
+def _as_uuid(raw: str) -> Optional[uuid.UUID]:
+    try:
+        return uuid.UUID(raw)
+    except (ValueError, AttributeError, TypeError):
+        return None
+
+
+def _find_agenda(db: Session, raw: str) -> Optional[EpEmeetingAgenda]:
+    A = EpEmeetingAgenda
+    raw = (raw or "").strip()
+    as_id = _as_uuid(raw)
+    if as_id is not None:
+        row = db.query(A).filter(A.id == as_id).first()
+        if row is not None:
+            return row
+        # An id this route gave before 15 Dec 2026: a calendar event of the old source.
+        old = (db.query(EUCalendarEvent)
+               .filter(EUCalendarEvent.id == as_id, EUCalendarEvent.source == _OLD_SOURCE).first())
+        if old is None or not old.ep_committee_code or not old.start_date:
+            return None
+        # The committee's own agenda first, then its first of the day (a committee that met twice).
+        candidates = (db.query(A)
+                      .filter(A.committee_code == old.ep_committee_code.upper(), A.meeting_date == old.start_date)
+                      .order_by(A.oj_reference).all())
+        own = [c for c in candidates if (c.oj_reference or "").upper().startswith(old.ep_committee_code.upper())]
+        return (own or candidates or [None])[0]
+    return db.query(A).filter(A.oj_reference == raw.upper()).first()
 
 
 @router.get(
     "/{event_id}",
     response_model=CommitteeAgendaOut,
-    summary="One committee draft agenda by id — full agenda text + HTML",
+    summary="One EP committee meeting agenda by id: its items and documents",
     description="""**What it does**
-Fetches a single committee draft agenda by its Brubru-internal calendar-event UUID, with the full agenda document body (`body_txt` + `body_html`).
+Fetches one Parliament committee meeting agenda with its whole text: every item, the procedure and rapporteur it concerns, and the documents tabled for it with their links.
 
 **When to use it**
-After locating an agenda via the list endpoint, use this to pull the complete order of the day.
+After finding an agenda in the list, or when you hold the Parliament's own reference for it.
 
 **Input**
-- `event_id` (path) — the Brubru-internal UUID from the list endpoint's `id`.
+- `event_id` (path): the `id` from the list; the Parliament's reference (`external_id`, `ITRE(2026)1214_1`); or an id this route gave before 15 Dec 2026, which answers with the agenda of the same committee and day (the first, when it met twice that day).
 
 **Try it**
 ```
-GET /api/v1/committee-agendas/{event_id}
+GET /api/v1/committee-agendas/ITRE(2026)1214_1
 ```
 
 **You get back**
-A single `CommitteeAgendaOut` (same shape as the list endpoint's `data[i]`), with `body_txt` + `body_html` populated when the agenda document is reachable, or HTTP 404 with `reason_code: not_found`.
+One agenda, the same fields as the list's rows, or HTTP 404 with `reason_code: not_found`. An id from before 15 Dec 2026 whose committee has no agenda that day in eMeeting (24 of 226, mostly joint meetings filed under another committee) is a 404.
 
-**Data freshness**
-Agenda body fetched from doceo on first access and cached on the event.""",
+""" + _COVERAGE,
 )
-async def get_committee_agenda_detail(
+def get_committee_agenda_detail(
     event_id: str,
     body_threshold: int = Depends(body_threshold_param),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CommitteeAgendaOut:
-    event = (
-        db.query(EUCalendarEvent)
-        .filter(EUCalendarEvent.id == event_id, EUCalendarEvent.source == _AGENDA_SOURCE)
-        .first()
-    )
-    if event is None:
-        raise HTTPException(status_code=404, detail={"reason_code": "not_found", "message": f"No committee agenda with id {event_id}"})
-    body_txt, body_html = ensure_agenda_body(db, event)
-    return _row_to_item(event, body_txt, body_html, body_threshold)
+    row = _find_agenda(db, event_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail={
+            "reason_code": "not_found", "message": f"No committee agenda with id or reference {event_id}"})
+    return _row_to_item(row, body_threshold)

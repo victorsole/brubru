@@ -2636,6 +2636,31 @@
         },
         "subject_matters": {
           "label": "Matières"
+        },
+        "committee_name": {
+          "label": "Nom de la commission"
+        },
+        "procedure_refs": {
+          "label": "Procédures",
+          "help": "Les dossiers à l'ordre du jour, par numéro de procédure, comme 2021/0106(COD)."
+        },
+        "rapporteurs": {
+          "label": "Rapporteurs"
+        },
+        "document_count": {
+          "label": "Nombre de documents"
+        },
+        "external_id": {
+          "label": "Référence de la source",
+          "help": "La référence que la source elle-même donne à l'élément."
+        },
+        "joint_meeting": {
+          "label": "Réunion conjointe ?",
+          "help": "Une réunion de deux commissions ou plus ensemble."
+        },
+        "register_status": {
+          "label": "Dans le registre ?",
+          "help": "Les organisations inscrites aujourd'hui au registre, celles qui l'ont quitté, ou les deux."
         }
       },
       "options": {
@@ -2685,7 +2710,9 @@
         "Ms": "Mme",
         "Dr": "Dr",
         "meeting": "Réunion",
-        "oj_agenda": "Ordre du jour de la réunion"
+        "oj_agenda": "Ordre du jour de la réunion",
+        "registered": "Inscrites au registre",
+        "left": "Ont quitté le registre"
       },
       "cardsNote": "Appuyez sur une carte pour voir aussitôt de vrais résultats. Cela utilise 1 recherche gratuite ; revenir à une carte déjà vue n'en utilise aucune.",
       "refine": "Affiner cette recherche",

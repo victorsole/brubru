@@ -300,8 +300,8 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 <tbody>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/amendments</code></td><td>EP committee amendments: what MEPs propose to change in a draft regulation</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/amendments/{amendment_id}</code></td><td>Look up one EP committee amendment by its internal UUID</td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/committee-agendas</code></td><td>EP committee draft agendas: the order of the day for committee meetings, with full text</td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/committee-agendas/{event_id}</code></td><td>One committee draft agenda by id: full agenda text + HTML</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/committee-agendas</code></td><td>EP committee meeting agendas: what each committee meeting will take up, with its documents</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/committee-agendas/{event_id}</code></td><td>One EP committee meeting agenda by id: its items and documents</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/committee-transcripts</code></td><td>EP committee meeting transcripts: full AI transcript of committee webstreams</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/committee-transcripts/{transcript_id}</code></td><td>One committee meeting transcript by id: full transcript text + HTML</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/committees/{code}/minutes</code></td><td>EP committee meeting minutes: votes, decisions, attendance, decisions taken</td></tr>

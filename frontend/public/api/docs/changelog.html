@@ -259,6 +259,17 @@ Every change to <code>/api/v2/*</code>: endpoint additions, response shape tweak
 
 <h2>2026</h2>
 
+<h3>15 December 2026: Council and committee agendas current again, the whole Who is Who directory</h3>
+<p>Each agenda route was compared with the institution's own source. Three were found frozen and are fixed.</p>
+<ul>
+<li><strong>Fixed:</strong> <code>/api/v2/council/council-meetings</code> and <code>/api/v2/council/council-oj-agendas</code> served nothing newer than 5 June 2026. They now read the Council register papers Brubru collects three times a day: 192 meetings and 395 agendas from 15 July 2024. A meeting groups its agenda, its lists of 'A' items, the items adopted and the draft minutes; its <code>id</code> reads like <code>gac-2026-12-15</code>. Ids served before still resolve.</li>
+<li><strong>New fields:</strong> <code>meeting_date</code> and <code>documents</code> (the meeting's papers, each with its reference, date and link) on the Council routes.</li>
+<li><strong>Fixed:</strong> <code>/api/v2/parliament/committee-agendas</code> served no agenda newer than 2 September 2026. It now reads the agendas Brubru collects from the Parliament's eMeeting twice a day: from July 2025, 802 of the 804 agendas eMeeting lists, 1,358 in all from June 2021. The text is eMeeting's list of items and documents. <code>limit</code> now goes up to 100. Ids served before still resolve.</li>
+<li><strong>New fields:</strong> <code>committee_name</code>, <code>rapporteurs</code>, <code>document_count</code> and <code>joint_meeting</code> on the committee agendas.</li>
+<li><strong>Changed:</strong> <code>/api/v2/who-is-who/departments</code> serves every unit of the EU's Who is Who directory (10,107), with <code>parent_id</code>, <code>unit_type</code> and names in every language, and <code>/api/v2/who-is-who/officials</code> every post (16,286).</li>
+<li><strong>Not covered:</strong> informal Council meetings and the Council's "Main results" pages; a joint meeting of two committees is filed under one of them; the committee agendas keep no change date yet, so <code>updated_date</code> is empty there.</li>
+</ul>
+
 <h3>10 December 2026: laws checked against the Publications Office, 779 missing acts added</h3>
 <p>Every legal act the Publications Office lists as published in the Official Journal since October 2023 was compared with <code>/api/v2/legislative/eur-lex/laws</code>. On 10 December none is missing.</p>
 <ul>

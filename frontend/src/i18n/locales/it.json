@@ -3692,6 +3692,31 @@
         },
         "subject_matters": {
           "label": "Materie"
+        },
+        "committee_name": {
+          "label": "Nome della commissione"
+        },
+        "procedure_refs": {
+          "label": "Procedure",
+          "help": "I fascicoli all'ordine del giorno, per numero di procedura, come 2021/0106(COD)."
+        },
+        "rapporteurs": {
+          "label": "Relatori"
+        },
+        "document_count": {
+          "label": "Numero di documenti"
+        },
+        "external_id": {
+          "label": "Riferimento della fonte",
+          "help": "Il riferimento che la fonte stessa dà all'elemento."
+        },
+        "joint_meeting": {
+          "label": "Riunione congiunta?",
+          "help": "Una riunione di due o più commissioni insieme."
+        },
+        "register_status": {
+          "label": "Nel registro?",
+          "help": "Le organizzazioni iscritte oggi nel registro, quelle che ne sono uscite, o entrambe."
         }
       },
       "options": {
@@ -3741,7 +3766,9 @@
         "Ms": "Sig.ra",
         "Dr": "Dott.",
         "meeting": "Riunione",
-        "oj_agenda": "Ordine del giorno della riunione"
+        "oj_agenda": "Ordine del giorno della riunione",
+        "registered": "Iscritte nel registro",
+        "left": "Uscite dal registro"
       },
       "cardsNote": "Premi una scheda per vedere subito risultati reali. Usa 1 ricerca gratuita; tornare a una scheda già vista non ne consuma.",
       "refine": "Restringi questa ricerca",

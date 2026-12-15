@@ -158,17 +158,29 @@ def build_module(mod: str, routers: list) -> str:
     src = (V1 / f"{mod}.py").read_text()
     tree = ast.parse(src)
     lines = src.splitlines()
+    # Plain `def` handlers too (O213: one that never awaits runs in the thread pool, so its query
+    # cannot hold the event loop); their delegate calls them without `await`.
     funcs = {n.name: n for n in ast.walk(tree)
-             if isinstance(n, ast.AsyncFunctionDef)}
+             if isinstance(n, (ast.AsyncFunctionDef, ast.FunctionDef))}
+
+    # Module-level names of v1 (an `import *` leaves out the ones that start with "_").
+    defined = set()
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            defined.add(n.name)
+        elif isinstance(n, ast.Assign):
+            defined.update(t.id for t in n.targets if isinstance(t, ast.Name))
 
     prefixes = " and ".join(f"/api/v2/parliament{p}/*" for _, _, p, _, _ in routers)
     out = [PREAMBLE.format(paths=prefixes, mod=mod)]
+    underscore_at = len(out)
 
     # router declarations (after import *, so they shadow the v1 ones)
     for _v1var, v2var, prefix, tag, _ in routers:
         out.append(f'{v2var} = APIRouter(prefix="{prefix}", tags=["{tag}"])\n')
     out.append("")
 
+    underscore: set = set()
     for v1var, v2var, _prefix, _tag, fnames in routers:
         for fname in fnames:
             fn = funcs[fname]
@@ -187,18 +199,33 @@ def build_module(mod: str, routers: list) -> str:
             # delegating body
             names = param_names(fn)
             call_args = ", ".join(f"{n}={n}" for n in names)
-            body = f"    return await _v1.{fname}({call_args})"
+            awaited = "await " if isinstance(fn, ast.AsyncFunctionDef) else ""
+            body = f"    return {awaited}_v1.{fname}({call_args})"
+            for tok in re.findall(r"\b_[A-Za-z0-9_]+\b", "\n".join(decos) + "\n" + signature):
+                if tok in defined:
+                    underscore.add(tok)
             out.append("\n".join(decos))
             out.append(signature)
             out.append(body)
             out.append("")
             out.append("")
+    if underscore:
+        out.insert(underscore_at, f"from api.v1.{mod} import {', '.join(sorted(underscore))}  # noqa: F401 - used in decorators\n")
     return "\n".join(out).rstrip() + "\n"
 
 
 def main():
+    # `--only <module>` (repeatable) writes just those files. A full run is NOT safe on 15 Dec 2026:
+    # ep_entities, eprs, meps and texts_adopted were edited in v2 after their v1 text, and a full run
+    # writes the older v1 text over them.
+    import argparse
+    ap = argparse.ArgumentParser(description="Regenerate the v2 Parliament delegates from v1.")
+    ap.add_argument("--only", action="append", choices=sorted(SPEC), help="module to write (repeatable)")
+    args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for mod, routers in SPEC.items():
+        if args.only and mod not in args.only:
+            continue
         code = build_module(mod, routers)
         (OUT / f"{OUT_NAME[mod]}.py").write_text(code)
         print(f"[OK] wrote api/v2/parliament/{OUT_NAME[mod]}.py")

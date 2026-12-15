@@ -2636,6 +2636,31 @@
         },
         "subject_matters": {
           "label": "Matèries"
+        },
+        "committee_name": {
+          "label": "Nom de la comissió"
+        },
+        "procedure_refs": {
+          "label": "Procediments",
+          "help": "Els expedients de l'ordre del dia, pel número de procediment, com ara 2021/0106(COD)."
+        },
+        "rapporteurs": {
+          "label": "Ponents"
+        },
+        "document_count": {
+          "label": "Nombre de documents"
+        },
+        "external_id": {
+          "label": "Referència de la font",
+          "help": "La referència que la mateixa font dona a l'element."
+        },
+        "joint_meeting": {
+          "label": "Reunió conjunta?",
+          "help": "Una reunió de dues o més comissions alhora."
+        },
+        "register_status": {
+          "label": "Al registre?",
+          "help": "Organitzacions inscrites avui al registre, les que n'han sortit, o totes dues."
         }
       },
       "options": {
@@ -2685,7 +2710,9 @@
         "Ms": "Sra.",
         "Dr": "Dr.",
         "meeting": "Reunió",
-        "oj_agenda": "Ordre del dia de la reunió"
+        "oj_agenda": "Ordre del dia de la reunió",
+        "registered": "Inscrites al registre",
+        "left": "Han sortit del registre"
       },
       "cardsNote": "Prem una targeta per veure resultats reals a l'instant. Fa servir 1 cerca gratuïta; tornar a una targeta ja vista no en gasta cap.",
       "refine": "Afina aquesta cerca",

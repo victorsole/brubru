@@ -24,88 +24,88 @@ from api.v1 import committee_agendas as _v1
 from api.v1.committee_agendas import *  # noqa: F401,F403 - reproduce v1's exact namespace for get_type_hints
 
 
+from api.v1.committee_agendas import _COVERAGE  # noqa: F401 - used in decorators
+
 router = APIRouter(prefix="/committee-agendas", tags=["v2-parliament-committee-agendas"])
 
 
 @router.get(
     "",
     response_model=PaginatedResponse[CommitteeAgendaOut],
-    summary="EP committee draft agendas — the order of the day for committee meetings, with full text",
+    summary="EP committee meeting agendas: what each committee meeting will take up, with its documents",
     description="""**What it does**
-Returns EP committee draft agendas (the official "order of the day" for each committee meeting): the committee, the meeting date, the link to the doceo agenda document, the procedure references scheduled for discussion, and the full agenda text (`body_txt` + `body_html`). It tells you what a committee plans to take up before the meeting happens.
+Returns the agenda of each European Parliament committee meeting, as the Parliament publishes it in eMeeting: the committee, the meeting date, the agenda document, the procedures on the agenda with their rapporteurs, and the agenda's whole text (`body_txt`, `body_html`): every item with the documents tabled for it (draft reports, amendments, voting lists) and their links.
 
 **When to use it**
-To see what is coming up in a committee — which files are tabled for discussion or vote at the next meeting, and the full running order. Pair with `/api/v2/parliament/committees/{code}/minutes` (what happened) and `/api/v2/parliament/committee-transcripts` (what was said).
+To see what a committee will take up before it meets: which files are on the agenda for a debate or a vote, and which documents go with them. Pair with `/api/v2/parliament/committees/{code}/minutes` (what happened) and `/api/v2/parliament/committee-transcripts` (what was said). For each tabled document as its own row, in every language, use `/api/v2/parliament/emeeting-documents`.
 
 **Input**
-- `committee` — EP committee/subcommittee code (e.g. `LIBE`, `ENVI`).
-- `procedure_reference` — only agendas that scheduled this procedure (e.g. `2024/0079(COD)`).
-- `q` — substring search on the agenda title.
-- `upcoming` — `true` returns only agendas dated today or later (the planning view); default `false` returns all.
-- `published_from` / `published_to` (aliased `date_from` / `date_to`) — meeting-date range.
-- `updated_from`, `updated_to` — rows updated in that window (incremental sync).
-- `body_threshold` — minimum agenda-text length (chars) for `has_body=true`. Default 500.
-- `limit` (default 10, max 25 — the agenda document is fetched + cached on first access), `page` (1-indexed).
+- `committee`: committee or subcommittee code (`LIBE`, `ENVI`, `SEDE`).
+- `procedure_reference`: only agendas with this procedure on them (`2025/0400(COD)`).
+- `q`: words in the agenda's title or text (item titles, document names) or its reference.
+- `upcoming`: `true` for meetings from today on; default `false`, every meeting.
+- `date_from`, `date_to`: meeting dates.
+- `updated_from`, `updated_to`: when Brubru first read the agenda (see below).
+- `body_threshold`: the shortest text, in characters, that counts as a body for `has_body`. Default 500.
+- `limit` (default 10, max 100), `page` (1-indexed).
 
 **Try it**
 ```
-GET /api/v2/parliament/committee-agendas?committee=LIBE&upcoming=true
-GET /api/v2/parliament/committee-agendas?procedure_reference=2024/0079(COD)
+GET /api/v2/parliament/committee-agendas?committee=ENVI&upcoming=true
+GET /api/v2/parliament/committee-agendas?procedure_reference=2025/0400(COD)
 ```
 
 **You get back**
-A `PaginatedResponse[CommitteeAgendaOut]`. Each row carries `committee_code`, `title`, `meeting_date`, `procedure_refs[]`, plus the 5 envelope datapoints: `public_url` (the agenda document), `body_txt` + `body_html` (the agenda text), `document_date` (the meeting date), and `creation_date`. `has_body` is true once the agenda document has been fetched.
+Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `has_body`, and the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting date) and `creation_date` (when Brubru first read it).
 
-**Data freshness**
-Agenda metadata syncs from the EP committee pages (`backend/services/scrapers/committee_agenda_sync_service.py`); draft agendas appear ~1 week before a meeting. The agenda document body is fetched from doceo on first access and cached.""",
+""" + _COVERAGE,
 )
-async def list_committee_agendas(
+def list_committee_agendas(
     request: Request,
-    committee: Optional[str] = Query(None, description="EP committee/subcommittee code (e.g. LIBE)."),
-    procedure_reference: Optional[str] = Query(None, description="Only agendas that scheduled this procedure ref."),
-    q: Optional[str] = Query(None, description="Substring search on the agenda title."),
-    upcoming: bool = Query(False, description="True = only agendas dated today or later."),
+    committee: Optional[str] = Query(None, description="EP committee or subcommittee code (e.g. LIBE)."),
+    procedure_reference: Optional[str] = Query(None, description="Only agendas with this procedure on them."),
+    q: Optional[str] = Query(None, description="Words in the agenda's title, text or reference."),
+    upcoming: bool = Query(False, description="True = only meetings from today on."),
     published_from: Optional[date] = Query(None, alias="date_from"),
     published_to: Optional[date] = Query(None, alias="date_to"),
-    updated_from: Optional[datetime] = Query(None),
-    updated_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the incremental-sync window, on the same change date as updated_from. A bare date covers that whole day."),
+    updated_from: Optional[datetime] = Query(None, description="When Brubru first read the agenda, from."),
+    updated_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the same window as updated_from. A bare date covers that whole day."),
     body_threshold: int = Depends(body_threshold_param),
-    limit: int = Query(10, ge=1, le=25, description="Items per page (default 10, max 25 — each agenda document is fetched + cached on first access)."),
+    limit: int = Query(10, ge=1, le=100, description="Items per page (default 10, max 100)."),
     page: int = Query(1, ge=1),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[CommitteeAgendaOut]:
-    return await _v1.list_committee_agendas(request=request, committee=committee, procedure_reference=procedure_reference, q=q, upcoming=upcoming, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, body_threshold=body_threshold, limit=limit, page=page, user=user, db=db)
+    return _v1.list_committee_agendas(request=request, committee=committee, procedure_reference=procedure_reference, q=q, upcoming=upcoming, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, body_threshold=body_threshold, limit=limit, page=page, user=user, db=db)
 
 
 @router.get(
     "/{event_id}",
     response_model=CommitteeAgendaOut,
-    summary="One committee draft agenda by id — full agenda text + HTML",
+    summary="One EP committee meeting agenda by id: its items and documents",
     description="""**What it does**
-Fetches a single committee draft agenda by its Brubru-internal calendar-event UUID, with the full agenda document body (`body_txt` + `body_html`).
+Fetches one Parliament committee meeting agenda with its whole text: every item, the procedure and rapporteur it concerns, and the documents tabled for it with their links.
 
 **When to use it**
-After locating an agenda via the list endpoint, use this to pull the complete order of the day.
+After finding an agenda in the list, or when you hold the Parliament's own reference for it.
 
 **Input**
-- `event_id` (path) — the Brubru-internal UUID from the list endpoint's `id`.
+- `event_id` (path): the `id` from the list; the Parliament's reference (`external_id`, `ITRE(2026)1214_1`); or an id this route gave before 15 Dec 2026, which answers with the agenda of the same committee and day (the first, when it met twice that day).
 
 **Try it**
 ```
-GET /api/v2/parliament/committee-agendas/{event_id}
+GET /api/v2/parliament/committee-agendas/ITRE(2026)1214_1
 ```
 
 **You get back**
-A single `CommitteeAgendaOut` (same shape as the list endpoint's `data[i]`), with `body_txt` + `body_html` populated when the agenda document is reachable, or HTTP 404 with `reason_code: not_found`.
+One agenda, the same fields as the list's rows, or HTTP 404 with `reason_code: not_found`. An id from before 15 Dec 2026 whose committee has no agenda that day in eMeeting (24 of 226, mostly joint meetings filed under another committee) is a 404.
 
-**Data freshness**
-Agenda body fetched from doceo on first access and cached on the event.""",
+""" + _COVERAGE,
 )
-async def get_committee_agenda_detail(
+def get_committee_agenda_detail(
     event_id: str,
     body_threshold: int = Depends(body_threshold_param),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CommitteeAgendaOut:
-    return await _v1.get_committee_agenda_detail(event_id=event_id, body_threshold=body_threshold, user=user, db=db)
+    return _v1.get_committee_agenda_detail(event_id=event_id, body_threshold=body_threshold, user=user, db=db)

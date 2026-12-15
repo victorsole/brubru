@@ -2636,6 +2636,31 @@
         },
         "subject_matters": {
           "label": "Onderwerpen"
+        },
+        "committee_name": {
+          "label": "Naam van de commissie"
+        },
+        "procedure_refs": {
+          "label": "Procedures",
+          "help": "De dossiers op de agenda, met hun procedurenummer, zoals 2021/0106(COD)."
+        },
+        "rapporteurs": {
+          "label": "Rapporteurs"
+        },
+        "document_count": {
+          "label": "Aantal documenten"
+        },
+        "external_id": {
+          "label": "Referentie van de bron",
+          "help": "De referentie die de bron zelf aan het item geeft."
+        },
+        "joint_meeting": {
+          "label": "Gezamenlijke vergadering?",
+          "help": "Een vergadering van twee of meer commissies samen."
+        },
+        "register_status": {
+          "label": "In het register?",
+          "help": "Organisaties die vandaag in het register staan, die eruit zijn gegaan, of beide."
         }
       },
       "options": {
@@ -2685,7 +2710,9 @@
         "Ms": "Mevr.",
         "Dr": "Dr.",
         "meeting": "Vergadering",
-        "oj_agenda": "Agenda van de vergadering"
+        "oj_agenda": "Agenda van de vergadering",
+        "registered": "In het register",
+        "left": "Uit het register"
       },
       "cardsNote": "Druk op een kaart om meteen echte resultaten te zien. Dat gebruikt 1 gratis zoekopdracht; teruggaan naar een kaart die u al zag niet.",
       "refine": "Deze zoekopdracht verfijnen",
