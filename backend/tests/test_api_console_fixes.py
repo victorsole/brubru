@@ -462,7 +462,10 @@ def test_every_route_title_reads_as_a_heading():
         if not isinstance(route, APIRoute) or not route.path.startswith("/api/v2/"):
             continue
         title = route.summary or ""
-        if not title or not (title[0].isupper() or title[0].isdigit() or title.startswith(("[Deprecated]", "eu-LISA"))):
+        # A brand with a small first letter and a capital second keeps its casing, as `_heading` does ("eAmbrosia").
+        brand = len(title) > 1 and title[0].islower() and title[1].isupper()
+        if not title or not (title[0].isupper() or title[0].isdigit() or brand
+                             or title.startswith(("[Deprecated]", "eu-LISA"))):
             bad.append((route.path, "start", title))
         if "(full body)" in title:
             bad.append((route.path, "full body", title))
