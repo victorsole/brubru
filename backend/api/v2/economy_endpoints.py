@@ -273,7 +273,11 @@ def singular(noun: str) -> str:
 
 
 def _heading(name: str) -> str:
-    """A body's name at the start of a heading: "the Comitology register" reads "The Comitology register"."""
+    """A body's name at the start of a heading: "the Comitology register" reads "The Comitology register".
+    A brand written with a small first letter and a capital second ("eAmbrosia") keeps its own casing: the summary
+    read "EAmbrosia" in the docs, the console and Postman (15 Dec 2026)."""
+    if len(name) > 1 and name[0].islower() and name[1].isupper():
+        return name
     return name[:1].upper() + name[1:]
 
 
