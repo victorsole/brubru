@@ -878,7 +878,7 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/eeas/topics/{item_id}</code></td><td>European External Action Service: one topic page (full body)</td></tr>
 </tbody>
 </table>
-<p style="font-size:14px;color:var(--text-mut);">EEAS people are served through <code>/api/v2/who-is-who/officials</code> (the 352 EEAS officials are in the EU Who Is Who directory, filterable by the EEAS organisation).</p>
+<p style="font-size:14px;color:var(--text-mut);">EEAS people are served through <code>/api/v2/who-is-who/officials</code> (the EU Who Is Who directory lists 395 EEAS posts, 15 December 2026; walk the EEAS units from <code>/api/v2/who-is-who/departments?mnemonic=EEAS</code> down with <code>parent_id</code>).</p>
 
 <h2 id="funding">Funding, grants &amp; tenders <span style="font-weight:400;color:var(--text-mut);font-size:0.6em;">161 endpoints</span></h2>
 <p><strong>One standard across the funding lists.</strong> Every item carries the canonical datapoints: <code>id</code>, <code>self</code>, <code>public_url</code>, <code>body_txt</code>, <code>body_html</code>, <code>document_date</code> (the publication date at the source, or null; never a deadline or an opening date), <code>creation_date</code> (when Brubru first saw the item) and <code>updated_date</code> (the last real change of its content), plus <code>item_type</code>, <code>title</code>, <code>summary</code>, <code>status</code>, <code>body_code</code>, <code>body_name</code> and <code>amount_eur</code>.</p>
@@ -1134,9 +1134,9 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 <table class="endpoint-table">
 <thead><tr><th>Method</th><th>Endpoint</th><th>What it returns</th></tr></thead>
 <tbody>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/who-is-who/departments</code></td><td>EU departments: organisational units across all EU institutions</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/who-is-who/departments</code></td><td>EU departments: every organisational unit of the EU institutions, with the unit it belongs to, its type, its names in every language and its contacts</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/who-is-who/departments/{item_id}</code></td><td>One EU department by id</td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/who-is-who/officials</code></td><td>EU officials: named officials with position and department</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/who-is-who/officials</code></td><td>EU officials: every post held in the EU directory, with position, unit, start date, role and the post's work email, phone and office address</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/who-is-who/officials/{item_id}</code></td><td>One EU official by id</td></tr>
 </tbody>
 </table>
