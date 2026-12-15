@@ -96,7 +96,7 @@ To pull the actual working documents for a committee file the moment they are ta
 - `procedure_ref` — an OEIL procedure reference (e.g. `2026/2013(INI)`); returns agendas whose items touch that file.
 - `q` — substring search over title / body / OJ reference.
 - `published_from`, `published_to` — bound on the meeting date.
-- `updated_from`, `updated_to` — incremental sync on ingest time.
+- `updated_from`, `updated_to`: when the agenda last changed (a document or language version added, an item changed), for an incremental sync. Recorded from 15 Dec 2026; an agenda last changed before that day is dated by the arrival of its newest document.
 - `limit` (default 25, max 100), `page` (1-indexed).
 
 **Try it**
@@ -144,9 +144,9 @@ async def list_emeeting_agendas(
     if published_to:
         filters.append(EpEmeetingAgenda.meeting_date <= published_to)
     if updated_from:
-        filters.append(EpEmeetingAgenda.fetched_at >= updated_from)
+        filters.append(EpEmeetingAgenda.updated_at >= updated_from)
     if updated_to:
-        filters.append(EpEmeetingAgenda.fetched_at <= updated_to)
+        filters.append(EpEmeetingAgenda.updated_at <= updated_to)
     if filters:
         query = query.filter(and_(*filters))
 

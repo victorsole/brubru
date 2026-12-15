@@ -24,7 +24,7 @@ from core.database import SessionLocal
 from models.ep_emeeting_agenda import EpEmeetingAgenda
 from models.ep_emeeting_document import EpEmeetingDocument
 from services.scrapers.ep_emeeting_client import (
-    committee_index, fetch_committee, documents_from_agenda,
+    committee_index, fetch_committee, documents_from_agenda, with_committee,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -43,6 +43,23 @@ def upsert(db, row: dict):
     for k, v in row.items():
         setattr(existing, k, v)
     return existing, False
+
+
+def keep_home_committee(db, row: dict) -> dict:
+    """A joint meeting (CJnn) stays under the committee it was first filed under.
+
+    The run reads committee by committee and files a joint agenda under the first committee
+    whose newest agendas list it. When that committee's window moves past the agenda while a
+    partner's still holds it, the next run filed it under the partner: the row, its title and
+    text and its documents changed committee with nothing changed at eMeeting, and since
+    migration 329 that would be dated as a change (15 Dec 2026)."""
+    if not str(row.get("oj_reference") or "").upper().startswith("CJ"):
+        return row
+    home = db.query(EpEmeetingAgenda.committee_code, EpEmeetingAgenda.committee_name).filter(
+        EpEmeetingAgenda.oj_reference == row["oj_reference"]).first()
+    if home is None or not home.committee_code or home.committee_code == row.get("committee_code"):
+        return row
+    return with_committee(row, home.committee_code, home.committee_name)
 
 
 def upsert_document(db, row: dict) -> bool:
@@ -145,6 +162,7 @@ def _main(outcome: dict):
             c_ag = c_doc = 0
             for r in rows:
                 try:
+                    r = keep_home_committee(db, r)
                     agenda_obj, is_new = upsert(db, r)
                     db.flush()
                     pending_new = pending = 0

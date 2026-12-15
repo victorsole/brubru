@@ -25,7 +25,8 @@ from __future__ import annotations
 import html as _html
 import logging
 import re
-from datetime import date
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from typing import Optional
 
 logger = logging.getLogger(__name__)
@@ -322,11 +323,87 @@ def _compose_body(committee_name, code, meeting_date, items, agenda_pdf_url) -> 
     return "\n".join(txt), "<article>" + "".join(parts) + "</article>"
 
 
+_SITTING_DAY = re.compile(r"^(\d{1,2}) ([A-Z][a-z]+) (\d{4})")
+# English month names (the agenda is read with language=en); a table, not strptime, whose %B follows the locale.
+_MONTHS = {m: n for n, m in enumerate(("January", "February", "March", "April", "May", "June", "July", "August",
+                                       "September", "October", "November", "December"), start=1)}
+
+
+def first_sitting_day(items: list) -> Optional[date]:
+    """The first day the agenda itself lists a sitting for ("30 November 2026, 15.00 - 18.30")."""
+    days = []
+    for it in items or []:
+        if ((it.get("type") or {}).get("code")) != "SITT":
+            continue
+        m = _SITTING_DAY.match((it.get("title") or "").strip())
+        if m and m.group(2) in _MONTHS:
+            try:
+                days.append(date(int(m.group(3)), _MONTHS[m.group(2)], int(m.group(1))))
+            except ValueError:
+                continue
+    return min(days) if days else None
+
+
+_BRUSSELS = ZoneInfo("Europe/Brussels")
+_REF_DAY = re.compile(r"^[A-Z0-9]+\((\d{4})\)(\d{2})(\d{2})_")
+
+
+def _reference_day(oj_reference: Optional[str]) -> Optional[date]:
+    """The day written into the reference: ITRE(2026)1130_1 -> 30 Nov 2026."""
+    m = _REF_DAY.match(oj_reference or "")
+    if not m:
+        return None
+    try:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def _oj_day(value) -> Optional[date]:
+    """The OJ's own `date` (epoch milliseconds of the meeting's start), as a Brussels day."""
+    try:
+        return datetime.fromtimestamp(int(value) / 1000, tz=timezone.utc).astimezone(_BRUSSELS).date()
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
+
+
+def meeting_day(raw: dict, items: list, oj_reference: Optional[str], stub_date: Optional[date]) -> Optional[date]:
+    """The meeting's day: the one at least two of three agree on, else the OJ's own date.
+
+    The three are the OJ's `date` field, the first sitting its agenda lists and the day written
+    into its reference; all come from the agenda itself and read the same on every call. The
+    archive stub's date, used before 15 Dec 2026, does not: it gives ONE sitting of a meeting and,
+    for a meeting of several days, a different one from call to call (ITRE(2026)1130_1 stored
+    1 Dec, read again 30 Nov). Measured 15 Dec 2026 on 38 agendas where any of them disagreed:
+    the stored stub date matched the reference in 8, the first sitting in 27, the OJ date in 33,
+    and in every one two of the three agreed. On 40 others drawn at random all three agreed
+    (39; one OJ date a day off). Neither single value is right every time, so no single one rules."""
+    candidates = [_oj_day((raw or {}).get("date")), first_sitting_day(items), _reference_day(oj_reference)]
+    present = [d for d in candidates if d]
+    for d in present:
+        if present.count(d) >= 2:
+            return d
+    return next(iter(present), stub_date)
+
+
+def _agenda_title(committee_name: Optional[str], committee_code: str, meeting_date: Optional[date], oj_reference) -> str:
+    return f"{committee_name or committee_code}: committee meeting agenda, {meeting_date.isoformat() if meeting_date else oj_reference}"
+
+
+def with_committee(row: dict, committee_code: str, committee_name: Optional[str]) -> dict:
+    """The same agenda row filed under another committee: title and text name that committee."""
+    body_txt, body_html = _compose_body(committee_name, committee_code, row.get("meeting_date"),
+                                        row.get("items") or [], row.get("agenda_pdf_url"))
+    return {**row, "committee_code": committee_code, "committee_name": committee_name, "body_txt": body_txt,
+            "body_html": body_html,
+            "title": _agenda_title(committee_name, committee_code, row.get("meeting_date"), row.get("oj_reference"))}
+
+
 def normalise_oj(stub: dict, raw: dict, committee_code: str, committee_name: Optional[str]) -> dict:
     """Turn an agendaArchive stub + OJ/oj detail into an ep_emeeting_agendas row dict."""
     items = [_normalise_item(it) for it in (raw.get("items") or [])]
     agenda_pdf_url, _ = _en_pdf((raw.get("ojDocument") or {}).get("documentLinks"))
-    meeting_date = _parse_date(stub.get("date"))
+    meeting_date = meeting_day(raw, items, stub.get("ojReference"), _parse_date(stub.get("date")))
 
     procedure_refs = sorted({it["procedure_ref"] for it in items if it.get("procedure_ref")})
     rapporteurs = []
@@ -340,7 +417,7 @@ def normalise_oj(stub: dict, raw: dict, committee_code: str, committee_name: Opt
 
     body_txt, body_html = _compose_body(committee_name, committee_code, meeting_date, items, agenda_pdf_url)
     oj_reference = stub.get("ojReference")
-    title = f"{committee_name or committee_code}: committee meeting agenda, {meeting_date.isoformat() if meeting_date else oj_reference}"
+    title = _agenda_title(committee_name, committee_code, meeting_date, oj_reference)
 
     return {
         "oj_reference": oj_reference,

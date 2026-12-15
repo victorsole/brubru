@@ -9,10 +9,11 @@ committees' "latest documents" pages that stopped on 21 July 2026 (its last meet
 2 Sep), while eMeeting held every agenda. The calendar itself moved to eMeeting in
 September under another source name (`ep_emeeting_agenda`); this route kept the old one.
 
+The change date: `updated_at` (migration 329, O276), kept by the brubru_touch_if_changed trigger,
+moves when a content column changes (a document or language version added); a re-read moves
+nothing. Agendas older than 15 Dec 2026 start at the arrival of their newest document.
+
 What the store does not give, and the descriptions say so:
-- No change date. `fetched_at` is set when Brubru first reads an agenda; a later read that
-  adds documents overwrites the row without dating it. `updated_date` is null and the
-  `updated_from` window counts the first read.
 - A joint meeting of two or more committees (`CJnn` references, 193 of 1,358 on
   15 Dec 2026) is filed under ONE of its committees; the others are not recorded.
 - The body is the item and document list eMeeting gives, composed at ingest, not the
@@ -72,10 +73,10 @@ class CommitteeAgendaOut(BaseModel):
     body_txt: Optional[str] = Field(None, description=(
         "The agenda's items, each with the documents tabled for it and their links, as eMeeting lists them."))
     body_html: Optional[str] = Field(None, description="The same text as body_txt, in HTML.")
-    document_date: Optional[date] = Field(None, description="The meeting date.")
+    document_date: Optional[date] = Field(None, description="The meeting's first day.")
     creation_date: Optional[datetime] = Field(None, description="When Brubru first read this agenda.")
     updated_date: Optional[datetime] = Field(None, description=(
-        "Null: the agendas Brubru holds keep no date of change yet (a later read overwrites the agenda)."))
+        "When the agenda last changed (a document or language version added, an item changed); a re-read is not a change."))
 
 
 def _row_to_item(r: EpEmeetingAgenda, threshold: int) -> CommitteeAgendaOut:
@@ -103,12 +104,12 @@ def _row_to_item(r: EpEmeetingAgenda, threshold: int) -> CommitteeAgendaOut:
 
 
 _COVERAGE = """**Data freshness**
-Read from the Parliament's eMeeting open data twice a day (08:00 and 14:00 Brussels time): the newest agendas of every committee, so an agenda appears once the committee publishes it, usually a few days before the meeting, and documents added later replace the earlier list. Since 15 Dec 2026 this route reads those agendas; before, it read a scrape of the committees' web pages that stopped on 21 July 2026. From July 2025, 802 of the 804 agendas eMeeting lists are here (measured 15 Dec 2026), and part of the years before, from June 2021: 1,358 in all.
+Read from the Parliament's eMeeting open data twice a day (08:00 and 14:00 Brussels time): the newest agendas of every committee, so an agenda appears once the committee publishes it, usually a few days before the meeting, and documents added later replace the earlier list. Since 15 Dec 2026 this route reads those agendas; before, it read a scrape of the committees' web pages that stopped on 21 July 2026. A meeting's date is its first day, as the agenda itself gives it. From July 2025, 802 of the 804 agendas eMeeting lists are here (measured 15 Dec 2026), and part of the years before, from June 2021: 1,358 in all.
 
 **What it does not cover**
 - A joint meeting of two or more committees is filed under one of them (`joint_meeting` is true): asking for another of its committees does not list it.
 - The text is eMeeting's list of items and documents, not the wording of the agenda PDF: open `agenda_url` for that.
-- `updated_date` is null and `updated_from` counts when Brubru first read the agenda: a later change to an agenda is not dated yet."""
+- `updated_date` is recorded from 15 Dec 2026, when a document, a language version or an item changes. For an agenda last changed before that day it is the arrival of its newest document: an earlier change that added no document is not dated."""
 
 
 @router.get(
@@ -127,7 +128,7 @@ To see what a committee will take up before it meets: which files are on the age
 - `q`: words in the agenda's title or text (item titles, document names) or its reference.
 - `upcoming`: `true` for meetings from today on; default `false`, every meeting.
 - `date_from`, `date_to`: meeting dates.
-- `updated_from`, `updated_to`: when Brubru first read the agenda (see below).
+- `updated_from`, `updated_to`: when the agenda last changed, for an incremental sync.
 - `body_threshold`: the shortest text, in characters, that counts as a body for `has_body`. Default 500.
 - `limit` (default 10, max 100), `page` (1-indexed).
 
@@ -138,7 +139,7 @@ GET /api/v1/committee-agendas?procedure_reference=2025/0400(COD)
 ```
 
 **You get back**
-Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `has_body`, and the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting date) and `creation_date` (when Brubru first read it).
+Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `has_body`, the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting's first day) and `creation_date` (when Brubru first read it), and `updated_date` (when the agenda last changed).
 
 """ + _COVERAGE,
 )
@@ -150,7 +151,7 @@ def list_committee_agendas(
     upcoming: bool = Query(False, description="True = only meetings from today on."),
     published_from: Optional[date] = Query(None, alias="date_from"),
     published_to: Optional[date] = Query(None, alias="date_to"),
-    updated_from: Optional[datetime] = Query(None, description="When Brubru first read the agenda, from."),
+    updated_from: Optional[datetime] = Query(None, description="When the agenda last changed, from."),
     updated_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the same window as updated_from. A bare date covers that whole day."),
     body_threshold: int = Depends(body_threshold_param),
     limit: int = Query(10, ge=1, le=100, description="Items per page (default 10, max 100)."),
@@ -174,11 +175,10 @@ def list_committee_agendas(
         base = base.filter(A.meeting_date >= published_from)
     if published_to:
         base = base.filter(A.meeting_date <= published_to)
-    # The store's only time of its own: when Brubru first read the agenda (see the module docstring).
     if updated_from:
-        base = base.filter(A.fetched_at >= updated_from)
+        base = base.filter(A.updated_at >= updated_from)
     if updated_to:
-        base = base.filter(A.fetched_at <= updated_to)
+        base = base.filter(A.updated_at <= updated_to)
 
     total = base.count()
     rows = (stable(base.order_by(A.meeting_date.desc(), A.oj_reference))

@@ -44,3 +44,6 @@ class EpEmeetingAgenda(Base):
     source_url = Column(Text)
     first_seen = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     fetched_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # The last change of the agenda (migration 329), kept by the brubru_touch_if_changed trigger: it
+    # moves when a content column changes, not on a re-read; event_reference and fetched_at are ignored.
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

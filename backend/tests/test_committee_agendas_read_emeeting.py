@@ -32,7 +32,8 @@ from models.eu_calendar import EUCalendarEvent
 FUTURE, PAST = date(2099, 3, 2), date(2001, 1, 15)
 
 
-def _agenda(oj, code, day, *, refs=(), body="Item 1: Adoption of agenda", read=datetime(2026, 12, 1, tzinfo=timezone.utc)):
+def _agenda(oj, code, day, *, refs=(), body="Item 1: Adoption of agenda", read=datetime(2026, 12, 1, tzinfo=timezone.utc),
+            changed=None):
     return SimpleNamespace(
         id=uuid.uuid4(), oj_reference=oj, committee_code=code, committee_name=f"Committee {code}",
         meeting_date=day, meeting_reference=oj, title=f"Committee {code}: committee meeting agenda, {day}",
@@ -40,6 +41,7 @@ def _agenda(oj, code, day, *, refs=(), body="Item 1: Adoption of agenda", read=d
         body_txt=body, body_html=f"<p>{body}</p>", items=[], procedure_refs=list(refs),
         rapporteurs=["Rapporteur A"] if refs else [], document_count=len(refs) * 3, event_reference="1",
         source_url=f"https://example.invalid/emeeting/{oj}", first_seen=read, fetched_at=read,
+        updated_at=changed or read,
     )
 
 
@@ -47,6 +49,8 @@ LONG = "Item 2: Data spaces. Documents: draft report, amendments 1 to 240, votin
 AGENDAS = [
     _agenda("ITRE(2026)1214_1", "ITRE", date(2026, 12, 14), refs=("2099/0001(COD)",), body=LONG,
             read=datetime(2026, 12, 10, 9, tzinfo=timezone.utc)),
+    # Read on 1 Dec, a document added on 12 Dec: the change date is the 12th, the first read stays the 1st.
+    _agenda("LIBE(2026)1211_1", "LIBE", date(2026, 12, 11), changed=datetime(2026, 12, 12, 7, tzinfo=timezone.utc)),
     _agenda("CJ13(2026)1214_1", "BUDG", date(2026, 12, 14), refs=("2099/0002(COD)",)),
     _agenda("CJ05(2026)1214_1", "ITRE", date(2026, 12, 14)),   # a joint meeting filed under ITRE, sorts first
     _agenda("BUDG(2026)1214_1", "BUDG", date(2026, 12, 14)),
@@ -131,8 +135,10 @@ class _Query:
     def all(self):
         rows = self._matching()
         for clause in reversed(self.orders):
-            desc = isinstance(clause, UnaryExpression) and clause.modifier is operators.desc_op
-            col = clause.element if isinstance(clause, UnaryExpression) else clause
+            desc, col = False, clause
+            while isinstance(col, UnaryExpression):      # desc(), nullslast(desc()), asc()
+                desc = desc or col.modifier is operators.desc_op
+                col = col.element
             rows.sort(key=lambda r, k=_key(col): str(getattr(r, k)), reverse=desc)
         rows = rows[self._offset:]
         return rows[: self._limit] if self._limit is not None else rows
@@ -165,7 +171,7 @@ def _refs(env):
 
 def test_the_list_reads_the_emeeting_agendas_newest_meeting_first():
     env = _list()
-    assert env.total == 7
+    assert env.total == 8
     assert _refs(env)[:2] == ["ENVI(2099)0302_1", "BUDG(2026)1214_1"]
     assert _refs(env)[-1] == "ENVI(2001)0115_1"
 
@@ -180,7 +186,9 @@ def test_each_row_carries_the_agendas_own_fields_and_says_what_it_lacks():
     assert itre.procedure_refs == ["2099/0001(COD)"] and itre.rapporteurs == ["Rapporteur A"] and itre.document_count == 3
     assert itre.has_body and itre.body_txt == LONG and itre.body_html == f"<p>{LONG}</p>"
     assert itre.creation_date == source.first_seen
-    assert itre.updated_date is None              # no change date kept: never a read time dressed as one
+    assert itre.updated_date == source.updated_at
+    libe = next(r for r in _list().data if r.external_id == "LIBE(2026)1211_1")
+    assert libe.updated_date == datetime(2026, 12, 12, 7, tzinfo=timezone.utc) and libe.creation_date != libe.updated_date
     assert itre.joint_meeting is False
     joint = next(r for r in _list().data if r.external_id == "CJ13(2026)1214_1")
     assert joint.joint_meeting is True and joint.committee_code == "BUDG" and joint.has_body is False
@@ -195,7 +203,8 @@ def test_each_row_carries_the_agendas_own_fields_and_says_what_it_lacks():
     ({"upcoming": True}, ["ENVI(2099)0302_1"]),
     ({"published_from": date(2026, 12, 14), "published_to": date(2026, 12, 14), "committee": "ITRE"},
      ["CJ05(2026)1214_1", "ITRE(2026)1214_1"]),
-    ({"updated_from": datetime(2026, 12, 10, tzinfo=timezone.utc)}, ["ITRE(2026)1214_1"]),
+    ({"updated_from": datetime(2026, 12, 10, tzinfo=timezone.utc)}, ["ITRE(2026)1214_1", "LIBE(2026)1211_1"]),
+    ({"updated_from": datetime(2026, 12, 11, tzinfo=timezone.utc)}, ["LIBE(2026)1211_1"]),
     ({"updated_to": datetime(2026, 6, 30, tzinfo=timezone.utc)}, ["ENVI(2001)0115_1"]),
 ])
 def test_each_filter(kw, expected):
@@ -204,7 +213,7 @@ def test_each_filter(kw, expected):
 
 def test_pages():
     env = _list(limit=2, page=2)
-    assert env.total == 7 and _refs(env) == ["BUDG(2026)1214_2", "CJ05(2026)1214_1"]
+    assert env.total == 8 and _refs(env) == ["BUDG(2026)1214_2", "CJ05(2026)1214_1"]
 
 
 def test_the_body_threshold_decides_has_body():
@@ -251,3 +260,14 @@ def test_the_v2_docs_point_at_v2_and_carry_the_coverage_note():
     for r in routes.values():
         assert "/api/v1/" not in r.description and "What it does not cover" in r.description
         assert "—" not in r.summary and "—" not in r.description
+
+
+def test_the_emeeting_route_filters_on_the_change_date_too():
+    import asyncio
+    from api.v1 import ep_emeeting
+    env = asyncio.run(ep_emeeting.list_emeeting_agendas(
+        request=_request(), committee=None, procedure_ref=None, q=None, published_from=None, published_to=None,
+        updated_from=datetime(2026, 12, 11, tzinfo=timezone.utc), updated_to=None, limit=25, page=1, user=None,
+        db=FakeSession()))
+    assert [r.oj_reference for r in env.data] == ["LIBE(2026)1211_1"]
+    assert env.data[0].updated_date == datetime(2026, 12, 12, 7, tzinfo=timezone.utc)

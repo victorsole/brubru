@@ -45,7 +45,7 @@ To see what a committee will take up before it meets: which files are on the age
 - `q`: words in the agenda's title or text (item titles, document names) or its reference.
 - `upcoming`: `true` for meetings from today on; default `false`, every meeting.
 - `date_from`, `date_to`: meeting dates.
-- `updated_from`, `updated_to`: when Brubru first read the agenda (see below).
+- `updated_from`, `updated_to`: when the agenda last changed, for an incremental sync.
 - `body_threshold`: the shortest text, in characters, that counts as a body for `has_body`. Default 500.
 - `limit` (default 10, max 100), `page` (1-indexed).
 
@@ -56,7 +56,7 @@ GET /api/v2/parliament/committee-agendas?procedure_reference=2025/0400(COD)
 ```
 
 **You get back**
-Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `has_body`, and the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting date) and `creation_date` (when Brubru first read it).
+Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `has_body`, the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting's first day) and `creation_date` (when Brubru first read it), and `updated_date` (when the agenda last changed).
 
 """ + _COVERAGE,
 )
@@ -68,7 +68,7 @@ def list_committee_agendas(
     upcoming: bool = Query(False, description="True = only meetings from today on."),
     published_from: Optional[date] = Query(None, alias="date_from"),
     published_to: Optional[date] = Query(None, alias="date_to"),
-    updated_from: Optional[datetime] = Query(None, description="When Brubru first read the agenda, from."),
+    updated_from: Optional[datetime] = Query(None, description="When the agenda last changed, from."),
     updated_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the same window as updated_from. A bare date covers that whole day."),
     body_threshold: int = Depends(body_threshold_param),
     limit: int = Query(10, ge=1, le=100, description="Items per page (default 10, max 100)."),
