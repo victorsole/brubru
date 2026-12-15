@@ -2618,6 +2618,24 @@
         "unit_type_code": {
           "label": "Unit type code",
           "help": "The directory's own code for the kind of unit."
+        },
+        "meeting_date": {
+          "label": "Meeting date",
+          "help": "The day the meeting starts."
+        },
+        "document_ref": {
+          "label": "Document reference",
+          "help": "The reference the institution gives the document, such as ST 16922 2026 INIT."
+        },
+        "documents": {
+          "label": "Documents",
+          "help": "The documents that belong to this item, each with its reference, date and link."
+        },
+        "content_type": {
+          "label": "Kind of item"
+        },
+        "subject_matters": {
+          "label": "Subjects"
         }
       },
       "options": {
@@ -2665,7 +2683,9 @@
         "Acting": "Acting",
         "Mr": "Mr",
         "Ms": "Ms",
-        "Dr": "Dr"
+        "Dr": "Dr",
+        "meeting": "Meeting",
+        "oj_agenda": "Meeting agenda"
       },
       "cardsNote": "Press a card to see real results straight away. That uses 1 free search; going back to a card you have seen does not.",
       "refine": "Narrow this search",

@@ -2618,6 +2618,24 @@
         "unit_type_code": {
           "label": "Código del tipo de unidad",
           "help": "El código propio del directorio para el tipo de unidad."
+        },
+        "meeting_date": {
+          "label": "Fecha de la reunión",
+          "help": "El día en que empieza la reunión."
+        },
+        "document_ref": {
+          "label": "Referencia del documento",
+          "help": "La referencia que la institución da al documento, como ST 16922 2026 INIT."
+        },
+        "documents": {
+          "label": "Documentos",
+          "help": "Los documentos que pertenecen a este elemento, cada uno con su referencia, fecha y enlace."
+        },
+        "content_type": {
+          "label": "Tipo de elemento"
+        },
+        "subject_matters": {
+          "label": "Materias"
         }
       },
       "options": {
@@ -2665,7 +2683,9 @@
         "Acting": "En funciones",
         "Mr": "Sr.",
         "Ms": "Sra.",
-        "Dr": "Dr."
+        "Dr": "Dr.",
+        "meeting": "Reunión",
+        "oj_agenda": "Orden del día de la reunión"
       },
       "cardsNote": "Pulsa una tarjeta para ver resultados reales al instante. Usa 1 búsqueda gratis; volver a una tarjeta ya vista no gasta ninguna.",
       "refine": "Afinar esta búsqueda",

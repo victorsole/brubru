@@ -2618,6 +2618,24 @@
         "unit_type_code": {
           "label": "Codi del tipus d'unitat",
           "help": "El codi propi del directori per al tipus d'unitat."
+        },
+        "meeting_date": {
+          "label": "Data de la reunió",
+          "help": "El dia que comença la reunió."
+        },
+        "document_ref": {
+          "label": "Referència del document",
+          "help": "La referència que la institució dona al document, com ara ST 16922 2026 INIT."
+        },
+        "documents": {
+          "label": "Documents",
+          "help": "Els documents que pertanyen a aquest element, cadascun amb la referència, la data i l'enllaç."
+        },
+        "content_type": {
+          "label": "Tipus d'element"
+        },
+        "subject_matters": {
+          "label": "Matèries"
         }
       },
       "options": {
@@ -2665,7 +2683,9 @@
         "Acting": "En funcions",
         "Mr": "Sr.",
         "Ms": "Sra.",
-        "Dr": "Dr."
+        "Dr": "Dr.",
+        "meeting": "Reunió",
+        "oj_agenda": "Ordre del dia de la reunió"
       },
       "cardsNote": "Prem una targeta per veure resultats reals a l'instant. Fa servir 1 cerca gratuïta; tornar a una targeta ja vista no en gasta cap.",
       "refine": "Afina aquesta cerca",

@@ -16,11 +16,16 @@ store.
 Every row carries the five mandatory v1 datapoints — ``public_url``, ``body_txt``,
 ``body_html``, ``document_date``, ``creation_date`` — composed at scrape time and
 stored, so the API never scrapes on the request path and the body is always present.
+
+Since 15 Dec 2026 (B027) /council-meetings and /council-oj-agendas no longer read
+``council_register_items``, which was filled once on 5 June 2026 and never again: they
+read the Council's public register papers Brubru collects three times a day
+(``_council_meetings_from_register``). The other six routes still read the table.
 """
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -37,6 +42,7 @@ from ._deps import api_user_with_rate_limit
 from ._envelope import PaginatedResponse, build_envelope
 from api.v1._pagination import stable
 from ._row_dates import row_updated
+from . import _council_meetings_from_register as reg
 
 
 # --------------------------------------------------------------------------- #
@@ -66,6 +72,8 @@ class CouncilRegisterItemModel(BaseModel):
     policy_areas: list = Field(default_factory=list)
     pdf_url: Optional[str] = Field(None, description="Direct PDF on the un-walled data.consilium store, where present.")
     source_url: Optional[str] = None
+    meeting_date: Optional[date] = Field(None, description="Meetings and agendas: the day the meeting starts.")
+    documents: Optional[list] = Field(None, description="Meetings: the meeting's papers in the Council's public register (agenda versions, lists of 'A' items, draft minutes), each with its kind, reference, date and PDF link.")
     # The 5 mandatory Brubru v1 datapoints
     public_url: Optional[str] = Field(None, description="Canonical citizen URL — the consilium page or PDF.")
     body_txt: Optional[str] = Field(None, description="Plain-text body — always populated.")
@@ -201,20 +209,260 @@ Synced from consilium.europa.eu (fresh-context browser fetch) + the un-walled da
 
 
 # --------------------------------------------------------------------------- #
+# Meetings and agendas from the Council's public register (15 Dec 2026, B027) #
+# --------------------------------------------------------------------------- #
+_REGISTER_COVERAGE = """**What it covers, and what it does not**
+- Read from the papers the Council publishes in its public register (data.consilium.europa.eu), which Brubru collects three times a day, from 15 July 2024 onwards. A paper is here once the Council has released it and Brubru has read it: final agendas often appear only a few days before a meeting, and the register numbers of about the last three weeks are asked for again once a day, so a paper released late usually arrives the next day.
+- Informal ministerial meetings publish no register papers and are not listed, nor is the "Main results" page on the Council's website. For the dates of every Council meeting, informal ones included, use `/api/v2/calendar/events?institution=COUNCIL`."""
+
+_INPUT = """- `council_configuration`: GAC, FAC, ECOFIN, JHA, EPSCO, COMPET, TTE, AGRIFISH, ENVI, EYCS.
+- `q`: words in a paper's title, Council reference or text.
+- `interinstitutional_ref`: a procedure file (format `YYYY/NNNN(COD)`); keeps the items whose papers name it.
+- `published_from`, `published_to`: {bound}.
+- `updated_from`, `updated_to`: when a paper last changed in Brubru, for incremental sync.
+- `limit` (default 25, max 100), `page` (1-indexed)."""
+
+def _meetings_desc(example: str) -> str:
+    return f"""**What it does**
+Returns the meetings of the Council of the EU's ten configurations (and their formations, such as Foreign Affairs/Trade), one item per meeting, newest first. Each is built from the papers the Council published for it: the provisional agenda and its revisions, the provisional and final lists of 'A' items, the list of 'A' items adopted and the draft minutes. The text is the latest agenda, followed by the list of 'A' items adopted where the Council has published it.
+
+{_REGISTER_COVERAGE}
+
+**When to use it**
+To see what a Council configuration met to decide and what it adopted without discussion, for one formation or period, or to find the meetings where a legislative file was on the agenda.
+
+**Input**
+{_INPUT.format(bound='bound on the day the meeting starts')}
+
+**Try it**
+```
+{example}
+```
+
+**You get back**
+A `PaginatedResponse[CouncilRegisterItemModel]` of meetings. `id` is the meeting's key, its configuration and first day (for example `gac-2026-12-15`); `meeting_date` is its first day; `documents` lists its papers with their kind, Council reference, date and PDF link; `document_ref` and `pdf_url` are the latest agenda. Each item carries `public_url`, `body_txt`, `body_html`, `document_date` (the meeting date) and `creation_date`."""
+
+def _agendas_desc(example: str, documents_route: str) -> str:
+    return f"""**What it does**
+Returns the provisional agendas of Council of the EU meetings as the Council publishes them in its public register, one item per paper and version, newest first, each with the whole text of the agenda read from its PDF.
+
+{_REGISTER_COVERAGE}
+- The Council usually sends a first agenda about two weeks before a meeting (a CM paper) and the final one a few days before (an ST paper, sometimes revised): each is its own item. Coreper and working-party agendas are in `{documents_route}`.
+
+**When to use it**
+To read what a Council configuration will discuss and decide, before the meeting, and which legislative files are on its agenda.
+
+**Input**
+{_INPUT.format(bound='bound on the date printed on the agenda')}
+
+**Try it**
+```
+{example}
+```
+
+**You get back**
+A `PaginatedResponse[CouncilRegisterItemModel]` of agendas. `document_ref` is the Council reference (for example `ST 16922 2026 INIT`), `meeting_date` the day the meeting starts, `pdf_url` the agenda's PDF. Each item carries `public_url`, `body_txt` (the agenda's whole text), `body_html`, `document_date` (the date printed on the agenda) and `creation_date`."""
+
+
+def _utc(value: Optional[datetime]) -> Optional[datetime]:
+    if value is None:
+        return None
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+def _code(council_configuration: Optional[str]) -> Optional[str]:
+    if not council_configuration or not council_configuration.strip():
+        return None
+    c = council_configuration.strip().upper()
+    return reg.CODE_ALIASES.get(c, c)
+
+
+def _within(day: Optional[date], lo: Optional[date], hi: Optional[date]) -> bool:
+    if lo is None and hi is None:
+        return True
+    if day is None:
+        return False
+    return (lo is None or day >= lo) and (hi is None or day <= hi)
+
+
+def _changed_within(stamp: Optional[datetime], lo: Optional[datetime], hi: Optional[datetime]) -> bool:
+    if lo is None and hi is None:
+        return True
+    stamp = _utc(stamp)
+    if stamp is None:
+        return False
+    return (lo is None or stamp >= _utc(lo)) and (hi is None or stamp <= _utc(hi))
+
+
+def _meeting_item(m, texts: dict) -> CouncilRegisterItemModel:
+    body_txt, body_html = reg.compose_meeting_body(m, texts)
+    papers = m.sorted_papers()
+    agenda = m.latest(reg.AGENDA)
+    link = (agenda or papers[0]).url
+    return CouncilRegisterItemModel(
+        id=m.key,
+        content_type="meeting",
+        title=m.title,
+        council_configuration=m.code,
+        document_ref=reg.reference(agenda.external_id) if agenda else None,
+        pdf_url=agenda.url if agenda else None,
+        source_url=link,
+        public_url=link,
+        meeting_date=m.start,
+        documents=[p.as_listed() for p in papers],
+        body_txt=body_txt,
+        body_html=body_html,
+        document_date=m.start,
+        creation_date=m.created,
+        updated_date=m.updated,
+    )
+
+
+def _agenda_item(p, texts: dict) -> CouncilRegisterItemModel:
+    body_txt, body_html = texts.get(p.id, (None, None))
+    return CouncilRegisterItemModel(
+        id=p.id,
+        content_type="oj_agenda",
+        title=p.title,
+        council_configuration=p.code,
+        document_ref=reg.reference(p.external_id),
+        pdf_url=p.url,
+        source_url=p.url,
+        public_url=p.url,
+        meeting_date=p.meeting_date,
+        body_txt=body_txt,
+        body_html=body_html,
+        document_date=p.document_date,
+        creation_date=p.created_at,
+        updated_date=p.updated,
+    )
+
+
+def _filter_by_text(db: Session, items: list, papers_of, q: Optional[str], procedure: Optional[str], extra=None) -> list:
+    """Keep the items one of whose papers holds `q` (and `procedure`) in its title,
+    reference or text. `extra` lets a meeting also match on its composed title."""
+    if not q and not procedure:
+        return items
+    ids = [p.id for it in items for p in papers_of(it)]
+    hit = reg.matching_ids(db, ids, q, procedure)
+    keep = []
+    for it in items:
+        if any(p.id in hit for p in papers_of(it)):
+            keep.append(it)
+        elif extra is not None and q and not procedure and q.lower() in extra(it).lower():
+            keep.append(it)
+    return keep
+
+
+def _register_envelope(data, total, request, *, limit, page, published_from, published_to,
+                       updated_from, updated_to, op_title, op_type):
+    return build_envelope(
+        data, total=total, page=page, limit=limit,
+        published_from=published_from, published_to=published_to,
+        updated_from=updated_from, updated_to=updated_to,
+        op_core_title=op_title, op_core_type=op_type,
+        op_core_identifier=str(request.url),
+    )
+
+
+def _list_register_meetings(db, request, *, q, council_configuration, interinstitutional_ref,
+                            published_from, published_to, updated_from, updated_to, limit, page):
+    meetings = reg.group_meetings(reg.load_papers(db))
+    code = _code(council_configuration)
+    meetings = [m for m in meetings
+                if (code is None or m.code == code)
+                and _within(m.start, published_from, published_to)
+                and _changed_within(m.updated, updated_from, updated_to)]
+    meetings = _filter_by_text(db, meetings, lambda m: m.papers, q, interinstitutional_ref,
+                               extra=lambda m: m.title)
+    window = meetings[(page - 1) * limit: page * limit]
+    texts = reg.read_texts(db, reg.texts_needed(window))
+    return _register_envelope(
+        [_meeting_item(m, texts) for m in window], len(meetings), request, limit=limit, page=page,
+        published_from=published_from, published_to=published_to, updated_from=updated_from,
+        updated_to=updated_to, op_title="Council of the EU meetings", op_type="Council meeting")
+
+
+def _list_register_agendas(db, request, *, q, council_configuration, interinstitutional_ref,
+                           published_from, published_to, updated_from, updated_to, limit, page):
+    papers = reg.load_papers(db, kinds=(reg.AGENDA,))
+    code = _code(council_configuration)
+    papers = [p for p in papers
+              if (code is None or p.code == code)
+              and _within(p.document_date, published_from, published_to)
+              and _changed_within(p.updated, updated_from, updated_to)]
+    papers = _filter_by_text(db, papers, lambda p: (p,), q, interinstitutional_ref)
+    papers.sort(key=lambda p: (p.document_date or date.min, p.meeting_date, p.order()), reverse=True)
+    window = papers[(page - 1) * limit: page * limit]
+    texts = reg.read_texts(db, [p.id for p in window])
+    return _register_envelope(
+        [_agenda_item(p, texts) for p in window], len(papers), request, limit=limit, page=page,
+        published_from=published_from, published_to=published_to, updated_from=updated_from,
+        updated_to=updated_to, op_title="Council of the EU meeting agendas", op_type="Council meeting agenda")
+
+
+def _not_found(what: str, item_id: str) -> HTTPException:
+    return HTTPException(status_code=404, detail={
+        "reason_code": "not_found", "message": f"No {what} with id {item_id}"})
+
+
+def _old_row(db: Session, item_id: str, content_type: str):
+    """A row of the table these routes read until 15 Dec 2026, so an id a client kept
+    from then still finds the same meeting or agenda."""
+    try:
+        return (db.query(CouncilRegisterItem)
+                .filter(CouncilRegisterItem.id == item_id, CouncilRegisterItem.content_type == content_type)
+                .first())
+    except Exception:  # noqa: BLE001 - not a UUID: the old table cannot hold it
+        db.rollback()
+        return None
+
+
+def _register_meeting(db: Session, item_id: str) -> CouncilRegisterItemModel:
+    """By the meeting's key; by the id of one of its papers; or by an id from the old table."""
+    key = (item_id or "").strip().lower()
+    meetings = reg.group_meetings(reg.load_papers(db))
+    found = next((m for m in meetings if m.key == key), None)
+    if found is None:
+        found = next((m for m in meetings if any(p.id == key for p in m.papers)), None)
+    if found is None:
+        old = _old_row(db, item_id, "meeting")
+        if old is not None and old.document_date:
+            code = _code(old.council_configuration)
+            same = [m for m in meetings if m.code == code and m.start <= old.document_date <= m.end]
+            found = next((m for m in same if m.part is None), same[0] if same else None)
+    if found is None:
+        raise _not_found("Council meeting", item_id)
+    return _meeting_item(found, reg.read_texts(db, reg.texts_needed([found])))
+
+
+def _register_agenda(db: Session, item_id: str) -> CouncilRegisterItemModel:
+    """By the paper's id; by its Council reference ('ST 16922 2026 INIT' or with
+    hyphens); or by an id from the old table, through the reference it held."""
+    raw = (item_id or "").strip()
+    wanted = {raw.lower(), raw.upper().replace(" ", "-")}
+    papers = reg.load_papers(db, kinds=(reg.AGENDA,))
+    found = next((p for p in papers if p.id in wanted or p.external_id in wanted), None)
+    if found is None:
+        old = _old_row(db, raw, "oj_agenda")
+        if old is not None and old.document_ref:
+            ref = old.document_ref.strip().upper().replace(" ", "-")
+            found = next((p for p in papers if p.external_id == ref), None)
+    if found is None:
+        raise _not_found("Council meeting agenda", item_id)
+    return _agenda_item(found, reg.read_texts(db, [found.id]))
+
+
+# --------------------------------------------------------------------------- #
 # 1. Council meetings                                                         #
 # --------------------------------------------------------------------------- #
 @meetings_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="Council of the EU meetings — ministerial meetings with agenda and outcomes",
-    description=_DESC(
-        "Returns Council of the EU ministerial meetings (the ten configurations) with their date, configuration, and a body composed from the meeting facts — including the published 'Main results' outcome narrative for recent meetings.",
-        "To track what the Council decided in a given configuration (the co-legislator opposite the European Parliament), or to list upcoming and recent ministerial meetings by formation.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of meetings.",
-        "GET /api/v1/council-meetings?council_configuration=ECOFIN",
-    ),
+    summary="Council of the EU meetings: each ministerial meeting with its agenda and the items adopted",
+    description=_meetings_desc("GET /api/v1/council-meetings?council_configuration=GAC&published_from=2026-11-01"),
 )
-async def list_council_meetings(
+def list_council_meetings(
     request: Request,
     q: Optional[str] = Query(None),
     council_configuration: Optional[str] = Query(None),
@@ -228,24 +476,24 @@ async def list_council_meetings(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return _list(db, request, "meeting", q=q, council_configuration=council_configuration,
-                 interinstitutional_ref=interinstitutional_ref, published_from=published_from,
-                 published_to=published_to, updated_from=updated_from, updated_to=updated_to,
-                 limit=limit, page=page, op_title="Council of the EU meetings", op_type="Council meeting")
+    return _list_register_meetings(db, request, q=q, council_configuration=council_configuration,
+                                   interinstitutional_ref=interinstitutional_ref, published_from=published_from,
+                                   published_to=published_to, updated_from=updated_from, updated_to=updated_to,
+                                   limit=limit, page=page)
 
 
 @meetings_router.get(
     "/{item_id}",
     response_model=CouncilRegisterItemModel,
-    summary="One Council meeting by id — full text (agenda + outcomes)",
-    description="Fetch a single Council meeting by the reference the list gives it. Returns the same shape as the list endpoint with the five datapoints filled. 404 with `reason_code: not_found` if absent.",
+    summary="One Council meeting by id: its agenda, the items adopted and its papers",
+    description="Fetch one Council meeting by the `id` the list gives it (its configuration and first day, for example `gac-2026-12-15`), or by the id of one of its papers. Returns the same shape as the list, with the latest agenda's text and the list of 'A' items adopted. 404 with `reason_code: not_found` if absent.",
 )
-async def get_council_meeting(
+def get_council_meeting(
     item_id: str,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
-    return _detail(db, item_id, "meeting")
+    return _register_meeting(db, item_id)
 
 
 # --------------------------------------------------------------------------- #
@@ -350,15 +598,10 @@ async def get_council_register_document(
 @oj_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="Council of the EU OJ agendas — meeting agendas from the OJ of the Council",
-    description=_DESC(
-        "Returns the agendas of Council meetings as published in the OJ-of-the-Council section of the public register — one row per configuration meeting, with the agenda document number and a link to the agenda PDF.",
-        "To read the formal agenda of a Council meeting (the legal record of what each configuration was convened to decide), ahead of or after the meeting.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of meeting-agenda documents.",
-        "GET /api/v1/council-oj-agendas?published_from=2026-01-01",
-    ),
+    summary="Council of the EU meeting agendas: each provisional agenda, with its whole text",
+    description=_agendas_desc("GET /api/v1/council-oj-agendas?council_configuration=ECOFIN", "/api/v1/council-documents"),
 )
-async def list_council_oj_agendas(
+def list_council_oj_agendas(
     request: Request,
     q: Optional[str] = Query(None),
     council_configuration: Optional[str] = Query(None),
@@ -372,24 +615,24 @@ async def list_council_oj_agendas(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return _list(db, request, "oj_agenda", q=q, council_configuration=council_configuration,
-                 interinstitutional_ref=interinstitutional_ref, published_from=published_from,
-                 published_to=published_to, updated_from=updated_from, updated_to=updated_to,
-                 limit=limit, page=page, op_title="Council of the EU OJ agendas", op_type="Council OJ agenda")
+    return _list_register_agendas(db, request, q=q, council_configuration=council_configuration,
+                                  interinstitutional_ref=interinstitutional_ref, published_from=published_from,
+                                  published_to=published_to, updated_from=updated_from, updated_to=updated_to,
+                                  limit=limit, page=page)
 
 
 @oj_router.get(
     "/{item_id}",
     response_model=CouncilRegisterItemModel,
-    summary="One Council OJ agenda by id — full text",
-    description="Fetch a single Council OJ meeting-agenda document by the reference the list gives it. Returns the five datapoints. 404 if absent.",
+    summary="One Council meeting agenda by id: its whole text",
+    description="Fetch one Council meeting agenda by the `id` the list gives it, or by its Council reference (`ST 16922 2026 INIT` or `ST-16922-2026-INIT`). Returns the agenda's whole text and the five datapoints. 404 with `reason_code: not_found` if absent.",
 )
-async def get_council_oj_agenda(
+def get_council_oj_agenda(
     item_id: str,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
-    return _detail(db, item_id, "oj_agenda")
+    return _register_agenda(db, item_id)
 
 
 # --------------------------------------------------------------------------- #

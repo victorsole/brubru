@@ -351,10 +351,10 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-configurations</code></td><td>Council of the EU configurations: the 10 ministerial formations (+ Eurogroup)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-documents</code></td><td>Council of the EU documents: press releases, conclusions, meeting agendas, summits</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-documents/{doc_id}</code></td><td>One Council document or meeting by id: full body (text + HTML)</td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-meetings</code></td><td>Council of the EU meetings: ministerial meetings with agenda and outcomes</td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-meetings/{item_id}</code></td><td>One Council meeting by id: full body (agenda + outcomes)</td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-oj-agendas</code></td><td>Council of the EU OJ agendas: meeting agendas from the OJ of the Council</td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-oj-agendas/{item_id}</code></td><td>One Council OJ agenda by id: full body</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-meetings</code></td><td>Council of the EU meetings: each ministerial meeting with its agenda and the items adopted</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-meetings/{item_id}</code></td><td>One Council meeting by id: its agenda, the items adopted and its papers</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-oj-agendas</code></td><td>Council of the EU meeting agendas: each provisional agenda, with its whole text</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-oj-agendas/{item_id}</code></td><td>One Council meeting agenda by id: its whole text</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-preparatory-bodies</code></td><td>Council of the EU preparatory bodies: COREPER and working-party meetings</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-preparatory-bodies/{item_id}</code></td><td>One Council preparatory-body meeting by id: full body</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/council/council-press-releases</code></td><td>Council of the EU press releases: press releases and statements</td></tr>

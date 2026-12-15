@@ -2618,6 +2618,24 @@
         "unit_type_code": {
           "label": "Code du type d'unité",
           "help": "Le code propre à l'annuaire pour le type d'unité."
+        },
+        "meeting_date": {
+          "label": "Date de la réunion",
+          "help": "Le jour où la réunion commence."
+        },
+        "document_ref": {
+          "label": "Référence du document",
+          "help": "La référence que l'institution donne au document, par exemple ST 16922 2026 INIT."
+        },
+        "documents": {
+          "label": "Documents",
+          "help": "Les documents qui appartiennent à cet élément, chacun avec sa référence, sa date et son lien."
+        },
+        "content_type": {
+          "label": "Type d'élément"
+        },
+        "subject_matters": {
+          "label": "Matières"
         }
       },
       "options": {
@@ -2665,7 +2683,9 @@
         "Acting": "Par intérim",
         "Mr": "M.",
         "Ms": "Mme",
-        "Dr": "Dr"
+        "Dr": "Dr",
+        "meeting": "Réunion",
+        "oj_agenda": "Ordre du jour de la réunion"
       },
       "cardsNote": "Appuyez sur une carte pour voir aussitôt de vrais résultats. Cela utilise 1 recherche gratuite ; revenir à une carte déjà vue n'en utilise aucune.",
       "refine": "Affiner cette recherche",

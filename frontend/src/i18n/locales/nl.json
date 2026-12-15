@@ -2618,6 +2618,24 @@
         "unit_type_code": {
           "label": "Code van het soort eenheid",
           "help": "De eigen code van de gids voor het soort eenheid."
+        },
+        "meeting_date": {
+          "label": "Vergaderdatum",
+          "help": "De dag waarop de vergadering begint."
+        },
+        "document_ref": {
+          "label": "Documentreferentie",
+          "help": "De referentie die de instelling aan het document geeft, zoals ST 16922 2026 INIT."
+        },
+        "documents": {
+          "label": "Documenten",
+          "help": "De documenten die bij dit item horen, elk met referentie, datum en link."
+        },
+        "content_type": {
+          "label": "Soort item"
+        },
+        "subject_matters": {
+          "label": "Onderwerpen"
         }
       },
       "options": {
@@ -2665,7 +2683,9 @@
         "Acting": "Waarnemend",
         "Mr": "Dhr.",
         "Ms": "Mevr.",
-        "Dr": "Dr."
+        "Dr": "Dr.",
+        "meeting": "Vergadering",
+        "oj_agenda": "Agenda van de vergadering"
       },
       "cardsNote": "Druk op een kaart om meteen echte resultaten te zien. Dat gebruikt 1 gratis zoekopdracht; teruggaan naar een kaart die u al zag niet.",
       "refine": "Deze zoekopdracht verfijnen",

@@ -24,7 +24,7 @@ from api.v1 import council_register as _v1
 from api.v1.council_register import *  # noqa: F401,F403 - reproduce v1's exact namespace for get_type_hints
 
 
-from api.v1.council_register import _DESC  # noqa: F401 - used in decorators
+from api.v1.council_register import _DESC, _agendas_desc, _meetings_desc  # noqa: F401 - used in decorators
 
 meetings_router = APIRouter(prefix="/council-meetings", tags=["v2-council-meetings"])
 votes_router = APIRouter(prefix="/council-voting-results", tags=["v2-council-voting-results"])
@@ -39,15 +39,10 @@ treaties_router = APIRouter(prefix="/council-treaties-agreements", tags=["v2-cou
 @meetings_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="Council of the EU meetings — ministerial meetings with agenda and outcomes",
-    description=_DESC(
-        "Returns Council of the EU ministerial meetings (the ten configurations) with their date, configuration, and a body composed from the meeting facts — including the published 'Main results' outcome narrative for recent meetings.",
-        "To track what the Council decided in a given configuration (the co-legislator opposite the European Parliament), or to list upcoming and recent ministerial meetings by formation.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of meetings.",
-        "GET /api/v2/council/council-meetings?council_configuration=ECOFIN",
-    ),
+    summary="Council of the EU meetings: each ministerial meeting with its agenda and the items adopted",
+    description=_meetings_desc("GET /api/v2/council/council-meetings?council_configuration=GAC&published_from=2026-11-01"),
 )
-async def list_council_meetings(
+def list_council_meetings(
     request: Request,
     q: Optional[str] = Query(None),
     council_configuration: Optional[str] = Query(None),
@@ -61,21 +56,21 @@ async def list_council_meetings(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return await _v1.list_council_meetings(request=request, q=q, council_configuration=council_configuration, interinstitutional_ref=interinstitutional_ref, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, limit=limit, page=page, user=user, db=db)
+    return _v1.list_council_meetings(request=request, q=q, council_configuration=council_configuration, interinstitutional_ref=interinstitutional_ref, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, limit=limit, page=page, user=user, db=db)
 
 
 @meetings_router.get(
     "/{item_id}",
     response_model=CouncilRegisterItemModel,
-    summary="One Council meeting by id — full text (agenda + outcomes)",
-    description="Fetch a single Council meeting by the reference the list gives it. Returns the same shape as the list endpoint with the five datapoints filled. 404 with `reason_code: not_found` if absent.",
+    summary="One Council meeting by id: its agenda, the items adopted and its papers",
+    description="Fetch one Council meeting by the `id` the list gives it (its configuration and first day, for example `gac-2026-12-15`), or by the id of one of its papers. Returns the same shape as the list, with the latest agenda's text and the list of 'A' items adopted. 404 with `reason_code: not_found` if absent.",
 )
-async def get_council_meeting(
+def get_council_meeting(
     item_id: str,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
-    return await _v1.get_council_meeting(item_id=item_id, user=user, db=db)
+    return _v1.get_council_meeting(item_id=item_id, user=user, db=db)
 
 
 @votes_router.get(
@@ -165,15 +160,10 @@ async def get_council_register_document(
 @oj_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="Council of the EU OJ agendas — meeting agendas from the OJ of the Council",
-    description=_DESC(
-        "Returns the agendas of Council meetings as published in the OJ-of-the-Council section of the public register — one row per configuration meeting, with the agenda document number and a link to the agenda PDF.",
-        "To read the formal agenda of a Council meeting (the legal record of what each configuration was convened to decide), ahead of or after the meeting.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of meeting-agenda documents.",
-        "GET /api/v2/council/council-oj-agendas?published_from=2026-01-01",
-    ),
+    summary="Council of the EU meeting agendas: each provisional agenda, with its whole text",
+    description=_agendas_desc("GET /api/v2/council/council-oj-agendas?council_configuration=ECOFIN", "/api/v2/council/council-documents"),
 )
-async def list_council_oj_agendas(
+def list_council_oj_agendas(
     request: Request,
     q: Optional[str] = Query(None),
     council_configuration: Optional[str] = Query(None),
@@ -187,21 +177,21 @@ async def list_council_oj_agendas(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return await _v1.list_council_oj_agendas(request=request, q=q, council_configuration=council_configuration, interinstitutional_ref=interinstitutional_ref, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, limit=limit, page=page, user=user, db=db)
+    return _v1.list_council_oj_agendas(request=request, q=q, council_configuration=council_configuration, interinstitutional_ref=interinstitutional_ref, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, limit=limit, page=page, user=user, db=db)
 
 
 @oj_router.get(
     "/{item_id}",
     response_model=CouncilRegisterItemModel,
-    summary="One Council OJ agenda by id — full text",
-    description="Fetch a single Council OJ meeting-agenda document by the reference the list gives it. Returns the five datapoints. 404 if absent.",
+    summary="One Council meeting agenda by id: its whole text",
+    description="Fetch one Council meeting agenda by the `id` the list gives it, or by its Council reference (`ST 16922 2026 INIT` or `ST-16922-2026-INIT`). Returns the agenda's whole text and the five datapoints. 404 with `reason_code: not_found` if absent.",
 )
-async def get_council_oj_agenda(
+def get_council_oj_agenda(
     item_id: str,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
-    return await _v1.get_council_oj_agenda(item_id=item_id, user=user, db=db)
+    return _v1.get_council_oj_agenda(item_id=item_id, user=user, db=db)
 
 
 @prep_router.get(

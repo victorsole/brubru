@@ -93,7 +93,9 @@ def build_module(mod: str, routers: list) -> str:
     src = (V1 / f"{mod}.py").read_text()
     tree = ast.parse(src)
     lines = src.splitlines()
-    funcs = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef)}
+    # Plain `def` handlers too (O213: a handler that never awaits runs in the thread pool, so its
+    # query cannot hold the event loop); their v2 delegate calls them without `await`.
+    funcs = {n.name: n for n in ast.walk(tree) if isinstance(n, (ast.AsyncFunctionDef, ast.FunctionDef))}
     # Module-level names (for detecting underscore helpers referenced in
     # decorators/signatures, which `import *` would skip — e.g. _DESC).
     defined = set()
@@ -125,7 +127,8 @@ def build_module(mod: str, routers: list) -> str:
                     underscore_imports.add(tok)
             body_chunks.append("\n".join(decos))
             body_chunks.append(sig)
-            body_chunks.append(f"    return await _v1.{fname}({call})")
+            awaited = "await " if isinstance(fn, ast.AsyncFunctionDef) else ""
+            body_chunks.append(f"    return {awaited}_v1.{fname}({call})")
             body_chunks.append("")
             body_chunks.append("")
 
