@@ -2598,6 +2598,26 @@
         "department_id": {
           "label": "Eenheid (id)",
           "help": "Het id van een eenheid uit /who-is-who/departments: de functies die er worden bekleed."
+        },
+        "official_count": {
+          "label": "Vermelde functies",
+          "help": "Hoeveel functies de gids in deze eenheid vermeldt."
+        },
+        "honorific": {
+          "label": "Aanspreekvorm",
+          "help": "Zoals de gids die vermeldt."
+        },
+        "position_status": {
+          "label": "Functie bekleed als",
+          "help": "Of de persoon de functie bekleedt of waarnemend is."
+        },
+        "removed_date": {
+          "label": "Niet meer vermeld sinds",
+          "help": "De dag waarop de gids het niet meer vermeldde."
+        },
+        "unit_type_code": {
+          "label": "Code van het soort eenheid",
+          "help": "De eigen code van de gids voor het soort eenheid."
         }
       },
       "options": {
@@ -2640,7 +2660,12 @@
         "adopted": "Aangenomen",
         "blocked": "Geblokkeerd",
         "withdrawn": "Ingetrokken",
-        "size": "Eerst die met de meeste functies"
+        "size": "Eerst die met de meeste functies",
+        "Assignment": "Benoemd",
+        "Acting": "Waarnemend",
+        "Mr": "Dhr.",
+        "Ms": "Mevr.",
+        "Dr": "Dr."
       },
       "cardsNote": "Druk op een kaart om meteen echte resultaten te zien. Dat gebruikt 1 gratis zoekopdracht; teruggaan naar een kaart die u al zag niet.",
       "refine": "Deze zoekopdracht verfijnen",

@@ -2598,6 +2598,26 @@
         "department_id": {
           "label": "Unit (id)",
           "help": "The id of a unit from /who-is-who/departments: the posts held in it."
+        },
+        "official_count": {
+          "label": "Posts listed",
+          "help": "How many posts the directory lists in this unit."
+        },
+        "honorific": {
+          "label": "Form of address",
+          "help": "As the directory gives it."
+        },
+        "position_status": {
+          "label": "Post held as",
+          "help": "Whether the person holds the post or is acting in it."
+        },
+        "removed_date": {
+          "label": "No longer listed since",
+          "help": "The day the directory stopped listing it."
+        },
+        "unit_type_code": {
+          "label": "Unit type code",
+          "help": "The directory's own code for the kind of unit."
         }
       },
       "options": {
@@ -2640,7 +2660,12 @@
         "adopted": "Adopted",
         "blocked": "Blocked",
         "withdrawn": "Withdrawn",
-        "size": "Most posts first"
+        "size": "Most posts first",
+        "Assignment": "Holder",
+        "Acting": "Acting",
+        "Mr": "Mr",
+        "Ms": "Ms",
+        "Dr": "Dr"
       },
       "cardsNote": "Press a card to see real results straight away. That uses 1 free search; going back to a card you have seen does not.",
       "refine": "Narrow this search",

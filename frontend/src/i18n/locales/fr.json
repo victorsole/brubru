@@ -2598,6 +2598,26 @@
         "department_id": {
           "label": "Unité (id)",
           "help": "L'id d'une unité de /who-is-who/departments : les postes qui y sont occupés."
+        },
+        "official_count": {
+          "label": "Postes répertoriés",
+          "help": "Combien de postes l'annuaire répertorie dans cette unité."
+        },
+        "honorific": {
+          "label": "Civilité",
+          "help": "Telle que l'annuaire l'indique."
+        },
+        "position_status": {
+          "label": "Poste occupé comme",
+          "help": "Si la personne est titulaire du poste ou l'occupe par intérim."
+        },
+        "removed_date": {
+          "label": "N'y figure plus depuis",
+          "help": "Le jour où l'annuaire a cessé de le répertorier."
+        },
+        "unit_type_code": {
+          "label": "Code du type d'unité",
+          "help": "Le code propre à l'annuaire pour le type d'unité."
         }
       },
       "options": {
@@ -2640,7 +2660,12 @@
         "adopted": "Adopté",
         "blocked": "Bloqué",
         "withdrawn": "Retiré",
-        "size": "D'abord celles qui ont le plus de postes"
+        "size": "D'abord celles qui ont le plus de postes",
+        "Assignment": "Titulaire",
+        "Acting": "Par intérim",
+        "Mr": "M.",
+        "Ms": "Mme",
+        "Dr": "Dr"
       },
       "cardsNote": "Appuyez sur une carte pour voir aussitôt de vrais résultats. Cela utilise 1 recherche gratuite ; revenir à une carte déjà vue n'en utilise aucune.",
       "refine": "Affiner cette recherche",

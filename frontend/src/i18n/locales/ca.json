@@ -2598,6 +2598,26 @@
         "department_id": {
           "label": "Unitat (id)",
           "help": "L'id d'una unitat de /who-is-who/departments: els càrrecs que s'hi ocupen."
+        },
+        "official_count": {
+          "label": "Càrrecs llistats",
+          "help": "Quants càrrecs llista el directori en aquesta unitat."
+        },
+        "honorific": {
+          "label": "Tractament",
+          "help": "Tal com el dona el directori."
+        },
+        "position_status": {
+          "label": "Càrrec exercit com a",
+          "help": "Si la persona és titular del càrrec o l'exerceix en funcions."
+        },
+        "removed_date": {
+          "label": "Ja no hi és des de",
+          "help": "El dia que el directori el va deixar de llistar."
+        },
+        "unit_type_code": {
+          "label": "Codi del tipus d'unitat",
+          "help": "El codi propi del directori per al tipus d'unitat."
         }
       },
       "options": {
@@ -2640,7 +2660,12 @@
         "adopted": "Adoptat",
         "blocked": "Bloquejat",
         "withdrawn": "Retirat",
-        "size": "Primer les que tenen més càrrecs"
+        "size": "Primer les que tenen més càrrecs",
+        "Assignment": "Titular",
+        "Acting": "En funcions",
+        "Mr": "Sr.",
+        "Ms": "Sra.",
+        "Dr": "Dr."
       },
       "cardsNote": "Prem una targeta per veure resultats reals a l'instant. Fa servir 1 cerca gratuïta; tornar a una targeta ja vista no en gasta cap.",
       "refine": "Afina aquesta cerca",

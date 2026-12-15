@@ -3654,6 +3654,26 @@
         "department_id": {
           "label": "Unità (id)",
           "help": "L'id di un'unità di /who-is-who/departments: i posti che vi sono occupati."
+        },
+        "official_count": {
+          "label": "Posti elencati",
+          "help": "Quanti posti l'elenco riporta in questa unità."
+        },
+        "honorific": {
+          "label": "Appellativo",
+          "help": "Come lo riporta l'elenco."
+        },
+        "position_status": {
+          "label": "Posto occupato come",
+          "help": "Se la persona è titolare del posto o facente funzione."
+        },
+        "removed_date": {
+          "label": "Non più presente dal",
+          "help": "Il giorno in cui l'elenco ha smesso di riportarlo."
+        },
+        "unit_type_code": {
+          "label": "Codice del tipo di unità",
+          "help": "Il codice proprio dell'elenco per il tipo di unità."
         }
       },
       "options": {
@@ -3696,7 +3716,12 @@
         "adopted": "Adottato",
         "blocked": "Bloccato",
         "withdrawn": "Ritirato",
-        "size": "Prima quelle con più posti"
+        "size": "Prima quelle con più posti",
+        "Assignment": "Titolare",
+        "Acting": "Facente funzione",
+        "Mr": "Sig.",
+        "Ms": "Sig.ra",
+        "Dr": "Dott."
       },
       "cardsNote": "Premi una scheda per vedere subito risultati reali. Usa 1 ricerca gratuita; tornare a una scheda già vista non ne consuma.",
       "refine": "Restringi questa ricerca",
