@@ -10,6 +10,13 @@
   RewriteRule ^late-payments/ - [L]
   RewriteRule ^guides/ - [L]
 
+  # The API docs pages are linked without ".html" (/api/docs/endpoints). SiteGround's nginx serves any
+  # address ending in .html itself, with a 180-day browser cache, before this file is read, so a returning
+  # reader kept an old page. The bare address reaches Apache, which serves the page with the no-cache
+  # headers below (register O284, 15 Dec 2026).
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^api/docs/([a-z0-9-]+)$ api/docs/$1.html [L]
+
   # An agent that asks for the home page as Markdown gets llms.txt, which is
   # the site's Markdown description. Browsers never send this Accept value.
   RewriteCond %{HTTP_ACCEPT} text/markdown [NC]

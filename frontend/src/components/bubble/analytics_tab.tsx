@@ -52,7 +52,8 @@ export const AnalyticsTab = () => {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    fetch('/analytics/eu_law_snapshot.json')
+    // A fixed name SiteGround caches in the browser for 180 days: ask the server first (304 when unchanged, O284).
+    fetch('/analytics/eu_law_snapshot.json', { cache: 'no-cache' })
       .then((r) => r.json())
       .then((data: Snapshot) => {
         setEuSnapshot(data);

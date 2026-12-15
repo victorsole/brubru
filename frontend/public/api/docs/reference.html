@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- Opened at a .html address, which SiteGround's nginx caches in the browser for 180 days: move to the same page
+     without .html, which Apache serves uncached (register O284). Production only: locally the bare address is the app. -->
+<script>if(location.hostname==='brubru.beresol.eu'&&/\.html$/.test(location.pathname))location.replace(location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'')+location.search+location.hash)</script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Full API reference: Brubru EU Data API</title>
@@ -92,11 +95,11 @@
              something here rather than being a control that never responds. -->
         <select class="header__language-selector" aria-label="Select language" onchange="if(this.value)location.href=this.value;">
           <option value="/api/docs/">English</option>
-          <option value="/api/docs/es.html">Espa&ntilde;ol</option>
-          <option value="/api/docs/ca.html">Catal&agrave;</option>
-          <option value="/api/docs/fr.html">Fran&ccedil;ais</option>
-          <option value="/api/docs/it.html">Italiano</option>
-          <option value="/api/docs/nl.html">Nederlands</option>
+          <option value="/api/docs/es">Espa&ntilde;ol</option>
+          <option value="/api/docs/ca">Catal&agrave;</option>
+          <option value="/api/docs/fr">Fran&ccedil;ais</option>
+          <option value="/api/docs/it">Italiano</option>
+          <option value="/api/docs/nl">Nederlands</option>
         </select>
       </div>
       <div class="header__user">

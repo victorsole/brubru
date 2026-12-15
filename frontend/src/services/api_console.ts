@@ -647,7 +647,7 @@ export async function sendRequest(requestPath: string, signal?: AbortSignal, own
 
 // ---- your own key ------------------------------------------------------------------------------------------
 
-// For this tab only, unless the person asks to be remembered. A key remembered here or on /api/docs/reference.html is the same
+// For this tab only, unless the person asks to be remembered. A key remembered here or on /api/docs/reference is the same
 // key: that page keeps it under this name.
 const KEY_THIS_TAB = 'brubru_console_key';
 const KEY_REMEMBERED = 'brubru_api_key';

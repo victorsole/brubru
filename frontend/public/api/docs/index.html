@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Opened at a .html address, which SiteGround's nginx caches in the browser for 180 days: move to the same page
+     without .html, which Apache serves uncached (register O284). Production only: locally the bare address is the app. -->
+<script>if(location.hostname==='brubru.beresol.eu'&&/\.html$/.test(location.pathname))location.replace(location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'')+location.search+location.hash)</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Introduction: Brubru EU Data API</title>
@@ -10,11 +13,11 @@
 <link rel="stylesheet" href="/api/docs/_assets/app_header.css?v=20260811">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
 <link rel="alternate" hreflang="en" href="https://brubru.beresol.eu/api/docs/">
-<link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/api/docs/es.html">
-<link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/api/docs/fr.html">
-<link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/api/docs/it.html">
-<link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/api/docs/nl.html">
-<link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/api/docs/ca.html">
+<link rel="alternate" hreflang="es" href="https://brubru.beresol.eu/api/docs/es">
+<link rel="alternate" hreflang="fr" href="https://brubru.beresol.eu/api/docs/fr">
+<link rel="alternate" hreflang="it" href="https://brubru.beresol.eu/api/docs/it">
+<link rel="alternate" hreflang="nl" href="https://brubru.beresol.eu/api/docs/nl">
+<link rel="alternate" hreflang="ca" href="https://brubru.beresol.eu/api/docs/ca">
 <link rel="alternate" hreflang="x-default" href="https://brubru.beresol.eu/api/docs/">
   <script src="/analytics.js" defer></script>
 </head>
@@ -47,11 +50,11 @@
              something here rather than being a control that never responds. -->
         <select class="header__language-selector" aria-label="Select language" onchange="if(this.value)location.href=this.value;">
           <option value="/api/docs/">English</option>
-          <option value="/api/docs/es.html">Espa&ntilde;ol</option>
-          <option value="/api/docs/ca.html">Catal&agrave;</option>
-          <option value="/api/docs/fr.html">Fran&ccedil;ais</option>
-          <option value="/api/docs/it.html">Italiano</option>
-          <option value="/api/docs/nl.html">Nederlands</option>
+          <option value="/api/docs/es">Espa&ntilde;ol</option>
+          <option value="/api/docs/ca">Catal&agrave;</option>
+          <option value="/api/docs/fr">Fran&ccedil;ais</option>
+          <option value="/api/docs/it">Italiano</option>
+          <option value="/api/docs/nl">Nederlands</option>
         </select>
       </div>
       <div class="header__user">
@@ -92,188 +95,188 @@
   <ul>
     <li><a href="/api/docs/" data-nav="home" class="active">Introduction</a></li>
     <li><a href="/api/try"><strong>API Console</strong>: try any route, no account</a></li>
-    <li><a href="/api/docs/bundles.html" data-nav="bundles"><strong>Bundles</strong>: routes by what you want</a></li>
-    <li><a href="/api/docs/reference.html" data-nav="api-reference"><strong>Full API reference</strong>: all 1,066 endpoints</a></li>
-    <li><a href="/api/docs/authentication.html" data-nav="authentication">Authentication</a></li>
-    <li><a href="/api/docs/envelope.html" data-nav="envelope">Response envelope</a></li>
-    <li><a href="/api/docs/errors.html" data-nav="errors">Errors</a></li>
-    <li><a href="/api/docs/rate-limits.html" data-nav="rate-limits">Rate limits</a></li>
+    <li><a href="/api/docs/bundles" data-nav="bundles"><strong>Bundles</strong>: routes by what you want</a></li>
+    <li><a href="/api/docs/reference" data-nav="api-reference"><strong>Full API reference</strong>: all 1,066 endpoints</a></li>
+    <li><a href="/api/docs/authentication" data-nav="authentication">Authentication</a></li>
+    <li><a href="/api/docs/envelope" data-nav="envelope">Response envelope</a></li>
+    <li><a href="/api/docs/errors" data-nav="errors">Errors</a></li>
+    <li><a href="/api/docs/rate-limits" data-nav="rate-limits">Rate limits</a></li>
     <li><a href="#client-libraries">Client libraries</a></li>
   </ul>
 
   <h3>Legislation</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#legislative" data-nav="ep-legislative">Legislation &amp; procedures (43)</a></li>
+    <li><a href="/api/docs/endpoints#legislative" data-nav="ep-legislative">Legislation &amp; procedures (43)</a></li>
   </ul>
 
   <h3>European Parliament</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#parliament" data-nav="ep-parliament">Parliament (43)</a></li>
+    <li><a href="/api/docs/endpoints#parliament" data-nav="ep-parliament">Parliament (43)</a></li>
   </ul>
 
   <h3>Council &amp; summits</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#council" data-nav="ep-council">Council of the EU (21)</a></li>
-    <li><a href="/api/docs/endpoints.html#european-council" data-nav="ep-european-council">European Council (12)</a></li>
-    <li><a href="/api/docs/endpoints.html#eurogroup" data-nav="ep-eurogroup">Eurogroup (10)</a></li>
+    <li><a href="/api/docs/endpoints#council" data-nav="ep-council">Council of the EU (21)</a></li>
+    <li><a href="/api/docs/endpoints#european-council" data-nav="ep-european-council">European Council (12)</a></li>
+    <li><a href="/api/docs/endpoints#eurogroup" data-nav="ep-eurogroup">Eurogroup (10)</a></li>
   </ul>
 
   <h3>Commission</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#commission" data-nav="ep-commission">European Commission (52)</a></li>
-    <li><a href="/api/docs/endpoints.html#interoperable" data-nav="ep-interoperable">EU Interoperable (9)</a></li>
-    <li><a href="/api/docs/endpoints.html#eugovtech" data-nav="ep-eugovtech">EC GovTech (11)</a></li>
+    <li><a href="/api/docs/endpoints#commission" data-nav="ep-commission">European Commission (52)</a></li>
+    <li><a href="/api/docs/endpoints#interoperable" data-nav="ep-interoperable">EU Interoperable (9)</a></li>
+    <li><a href="/api/docs/endpoints#eugovtech" data-nav="ep-eugovtech">EC GovTech (11)</a></li>
   </ul>
 
   <h3>Economic &amp; financial</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#ecb" data-nav="ep-ecb">European Central Bank (17)</a></li>
-    <li><a href="/api/docs/endpoints.html#eu-financial-institutions" data-nav="ep-eufi">EU financial institutions (51)</a></li>
-    <li><a href="/api/docs/endpoints.html#esm" data-nav="ep-esm">European Stability Mechanism (9)</a></li>
+    <li><a href="/api/docs/endpoints#ecb" data-nav="ep-ecb">European Central Bank (17)</a></li>
+    <li><a href="/api/docs/endpoints#eu-financial-institutions" data-nav="ep-eufi">EU financial institutions (51)</a></li>
+    <li><a href="/api/docs/endpoints#esm" data-nav="ep-esm">European Stability Mechanism (9)</a></li>
   </ul>
 
   <h3>EU agencies</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#acer" data-nav="ep-acer">ACER: energy regulators</a></li>
-    <li><a href="/api/docs/endpoints.html#berec" data-nav="ep-berec">BEREC: electronic comms</a></li>
-    <li><a href="/api/docs/endpoints.html#cedefop" data-nav="ep-cedefop">Cedefop: vocational training</a></li>
-    <li><a href="/api/docs/endpoints.html#cpvo" data-nav="ep-cpvo">CPVO: plant variety</a></li>
-    <li><a href="/api/docs/endpoints.html#ecdc" data-nav="ep-ecdc">ECDC: disease control</a></li>
-    <li><a href="/api/docs/endpoints.html#echa" data-nav="ep-echa">ECHA: chemicals</a></li>
-    <li><a href="/api/docs/endpoints.html#eea" data-nav="ep-eea">EEA: environment</a></li>
-    <li><a href="/api/docs/endpoints.html#efsa" data-nav="ep-efsa">EFSA: food safety</a></li>
-    <li><a href="/api/docs/endpoints.html#eige" data-nav="ep-eige">EIGE: gender equality</a></li>
-    <li><a href="/api/docs/endpoints.html#eit" data-nav="ep-eit">EIT: innovation</a></li>
-    <li><a href="/api/docs/endpoints.html#ema" data-nav="ep-ema">EMA: medicines (29)</a></li>
-    <li><a href="/api/docs/endpoints.html#enisa" data-nav="ep-enisa">ENISA: cybersecurity</a></li>
-    <li><a href="/api/docs/endpoints.html#eu-lisa" data-nav="ep-eu-lisa">eu-LISA: IT systems</a></li>
-    <li><a href="/api/docs/endpoints.html#eu-osha" data-nav="ep-eu-osha">EU-OSHA: safety at work</a></li>
-    <li><a href="/api/docs/endpoints.html#euaa" data-nav="ep-euaa">EUAA: asylum</a></li>
-    <li><a href="/api/docs/endpoints.html#euda" data-nav="ep-euda">EUDA: drugs</a></li>
-    <li><a href="/api/docs/endpoints.html#euipo" data-nav="ep-euipo">EUIPO: intellectual property</a></li>
-    <li><a href="/api/docs/endpoints.html#fra" data-nav="ep-fra">FRA: fundamental rights</a></li>
-    <li><a href="/api/docs/endpoints.html#eeas" data-nav="ep-eeas">EEAS: external action</a></li>
+    <li><a href="/api/docs/endpoints#acer" data-nav="ep-acer">ACER: energy regulators</a></li>
+    <li><a href="/api/docs/endpoints#berec" data-nav="ep-berec">BEREC: electronic comms</a></li>
+    <li><a href="/api/docs/endpoints#cedefop" data-nav="ep-cedefop">Cedefop: vocational training</a></li>
+    <li><a href="/api/docs/endpoints#cpvo" data-nav="ep-cpvo">CPVO: plant variety</a></li>
+    <li><a href="/api/docs/endpoints#ecdc" data-nav="ep-ecdc">ECDC: disease control</a></li>
+    <li><a href="/api/docs/endpoints#echa" data-nav="ep-echa">ECHA: chemicals</a></li>
+    <li><a href="/api/docs/endpoints#eea" data-nav="ep-eea">EEA: environment</a></li>
+    <li><a href="/api/docs/endpoints#efsa" data-nav="ep-efsa">EFSA: food safety</a></li>
+    <li><a href="/api/docs/endpoints#eige" data-nav="ep-eige">EIGE: gender equality</a></li>
+    <li><a href="/api/docs/endpoints#eit" data-nav="ep-eit">EIT: innovation</a></li>
+    <li><a href="/api/docs/endpoints#ema" data-nav="ep-ema">EMA: medicines (29)</a></li>
+    <li><a href="/api/docs/endpoints#enisa" data-nav="ep-enisa">ENISA: cybersecurity</a></li>
+    <li><a href="/api/docs/endpoints#eu-lisa" data-nav="ep-eu-lisa">eu-LISA: IT systems</a></li>
+    <li><a href="/api/docs/endpoints#eu-osha" data-nav="ep-eu-osha">EU-OSHA: safety at work</a></li>
+    <li><a href="/api/docs/endpoints#euaa" data-nav="ep-euaa">EUAA: asylum</a></li>
+    <li><a href="/api/docs/endpoints#euda" data-nav="ep-euda">EUDA: drugs</a></li>
+    <li><a href="/api/docs/endpoints#euipo" data-nav="ep-euipo">EUIPO: intellectual property</a></li>
+    <li><a href="/api/docs/endpoints#fra" data-nav="ep-fra">FRA: fundamental rights</a></li>
+    <li><a href="/api/docs/endpoints#eeas" data-nav="ep-eeas">EEAS: external action</a></li>
   </ul>
 
   <h3>Funding &amp; consultations</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#funding" data-nav="ep-funding">Funding &amp; tenders (161)</a></li>
-    <li><a href="/api/docs/endpoints.html#consultations" data-nav="ep-consultations">Agency consultations (14)</a></li>
+    <li><a href="/api/docs/endpoints#funding" data-nav="ep-funding">Funding &amp; tenders (161)</a></li>
+    <li><a href="/api/docs/endpoints#consultations" data-nav="ep-consultations">Agency consultations (14)</a></li>
   </ul>
 
   <h3>Predictions, calendar &amp; registers</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#predictions" data-nav="ep-predictions">Predictions (2)</a></li>
-    <li><a href="/api/docs/endpoints.html#calendar" data-nav="ep-calendar">EU Calendar (2)</a></li>
-    <li><a href="/api/docs/endpoints.html#transparency-register" data-nav="ep-transparency-register">Transparency Register (4)</a></li>
+    <li><a href="/api/docs/endpoints#predictions" data-nav="ep-predictions">Predictions (2)</a></li>
+    <li><a href="/api/docs/endpoints#calendar" data-nav="ep-calendar">EU Calendar (2)</a></li>
+    <li><a href="/api/docs/endpoints#transparency-register" data-nav="ep-transparency-register">Transparency Register (4)</a></li>
   </ul>
 
   <h3>Open data &amp; people</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#open-data" data-nav="ep-open-data">Open data (13)</a></li>
-    <li><a href="/api/docs/endpoints.html#general-publications" data-nav="ep-general-publications">General publications (2)</a></li>
-    <li><a href="/api/docs/endpoints.html#who-is-who" data-nav="ep-who-is-who">Who's Who: officials (4)</a></li>
-    <li><a href="/api/docs/endpoints.html#geographical-indications" data-nav="ep-gi">Geographical indications (10)</a></li>
+    <li><a href="/api/docs/endpoints#open-data" data-nav="ep-open-data">Open data (13)</a></li>
+    <li><a href="/api/docs/endpoints#general-publications" data-nav="ep-general-publications">General publications (2)</a></li>
+    <li><a href="/api/docs/endpoints#who-is-who" data-nav="ep-who-is-who">Who's Who: officials (4)</a></li>
+    <li><a href="/api/docs/endpoints#geographical-indications" data-nav="ep-gi">Geographical indications (10)</a></li>
   </ul>
 
   <h3>Proprietary</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#dpp" data-nav="ep-dpp">Digital Product Passport (19)</a></li>
-    <li><a href="/api/docs/endpoints.html#proprietary" data-nav="ep-proprietary">Brubru EU intelligence (12)</a></li>
-    <li><a href="/api/docs/endpoints.html#tender-docs" data-nav="ep-tender-docs">Tender Docs (4)</a></li>
+    <li><a href="/api/docs/endpoints#dpp" data-nav="ep-dpp">Digital Product Passport (19)</a></li>
+    <li><a href="/api/docs/endpoints#proprietary" data-nav="ep-proprietary">Brubru EU intelligence (12)</a></li>
+    <li><a href="/api/docs/endpoints#tender-docs" data-nav="ep-tender-docs">Tender Docs (4)</a></li>
   </ul>
 
     <h3>More EU agencies</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#easa" data-nav="ep-easa">EASA: aviation safety</a></li>
-    <li><a href="/api/docs/endpoints.html#emsa" data-nav="ep-emsa">EMSA: maritime safety</a></li>
-    <li><a href="/api/docs/endpoints.html#era" data-nav="ep-era">ERA: railways</a></li>
-    <li><a href="/api/docs/endpoints.html#euspa" data-nav="ep-euspa">EUSPA: space programme</a></li>
-    <li><a href="/api/docs/endpoints.html#ela" data-nav="ep-ela">ELA: labour authority</a></li>
-    <li><a href="/api/docs/endpoints.html#efca" data-nav="ep-efca">EFCA: fisheries control</a></li>
-    <li><a href="/api/docs/endpoints.html#eurofound" data-nav="ep-eurofound">Eurofound: living and working conditions</a></li>
-    <li><a href="/api/docs/endpoints.html#etf" data-nav="ep-etf">ETF: training foundation</a></li>
-    <li><a href="/api/docs/endpoints.html#eurojust" data-nav="ep-eurojust">Eurojust: judicial cooperation</a></li>
-    <li><a href="/api/docs/endpoints.html#cepol" data-nav="ep-cepol">CEPOL: law enforcement training</a></li>
-    <li><a href="/api/docs/endpoints.html#europol" data-nav="ep-europol">Europol: law enforcement</a></li>
-    <li><a href="/api/docs/endpoints.html#frontex" data-nav="ep-frontex">Frontex: border and coast guard</a></li>
+    <li><a href="/api/docs/endpoints#easa" data-nav="ep-easa">EASA: aviation safety</a></li>
+    <li><a href="/api/docs/endpoints#emsa" data-nav="ep-emsa">EMSA: maritime safety</a></li>
+    <li><a href="/api/docs/endpoints#era" data-nav="ep-era">ERA: railways</a></li>
+    <li><a href="/api/docs/endpoints#euspa" data-nav="ep-euspa">EUSPA: space programme</a></li>
+    <li><a href="/api/docs/endpoints#ela" data-nav="ep-ela">ELA: labour authority</a></li>
+    <li><a href="/api/docs/endpoints#efca" data-nav="ep-efca">EFCA: fisheries control</a></li>
+    <li><a href="/api/docs/endpoints#eurofound" data-nav="ep-eurofound">Eurofound: living and working conditions</a></li>
+    <li><a href="/api/docs/endpoints#etf" data-nav="ep-etf">ETF: training foundation</a></li>
+    <li><a href="/api/docs/endpoints#eurojust" data-nav="ep-eurojust">Eurojust: judicial cooperation</a></li>
+    <li><a href="/api/docs/endpoints#cepol" data-nav="ep-cepol">CEPOL: law enforcement training</a></li>
+    <li><a href="/api/docs/endpoints#europol" data-nav="ep-europol">Europol: law enforcement</a></li>
+    <li><a href="/api/docs/endpoints#frontex" data-nav="ep-frontex">Frontex: border and coast guard</a></li>
   </ul>
 
   <h3>Executive agencies</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#cinea" data-nav="ep-cinea">CINEA: climate, infrastructure, environment</a></li>
-    <li><a href="/api/docs/endpoints.html#eacea" data-nav="ep-eacea">EACEA: education, audiovisual, culture</a></li>
-    <li><a href="/api/docs/endpoints.html#hadea" data-nav="ep-hadea">HaDEA: health and digital</a></li>
-    <li><a href="/api/docs/endpoints.html#eismea" data-nav="ep-eismea">EISMEA: innovation and SMEs</a></li>
-    <li><a href="/api/docs/endpoints.html#ercea" data-nav="ep-ercea">ERCEA: European Research Council</a></li>
-    <li><a href="/api/docs/endpoints.html#rea" data-nav="ep-rea">REA: research</a></li>
+    <li><a href="/api/docs/endpoints#cinea" data-nav="ep-cinea">CINEA: climate, infrastructure, environment</a></li>
+    <li><a href="/api/docs/endpoints#eacea" data-nav="ep-eacea">EACEA: education, audiovisual, culture</a></li>
+    <li><a href="/api/docs/endpoints#hadea" data-nav="ep-hadea">HaDEA: health and digital</a></li>
+    <li><a href="/api/docs/endpoints#eismea" data-nav="ep-eismea">EISMEA: innovation and SMEs</a></li>
+    <li><a href="/api/docs/endpoints#ercea" data-nav="ep-ercea">ERCEA: European Research Council</a></li>
+    <li><a href="/api/docs/endpoints#rea" data-nav="ep-rea">REA: research</a></li>
   </ul>
 
   <h3>Courts, auditors and advisory bodies</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#cjeu" data-nav="ep-cjeu">CJEU: Court of Justice</a></li>
-    <li><a href="/api/docs/endpoints.html#eca" data-nav="ep-eca">ECA: Court of Auditors</a></li>
-    <li><a href="/api/docs/endpoints.html#eesc" data-nav="ep-eesc">EESC: Economic and Social Committee</a></li>
-    <li><a href="/api/docs/endpoints.html#cor" data-nav="ep-cor">CoR: Committee of the Regions</a></li>
-    <li><a href="/api/docs/endpoints.html#advisory-opinions" data-nav="ep-advisory-opinions">Advisory opinions: EESC and CoR</a></li>
-    <li><a href="/api/docs/endpoints.html#ombudsman" data-nav="ep-ombudsman">European Ombudsman</a></li>
-    <li><a href="/api/docs/endpoints.html#edps" data-nav="ep-edps">EDPS: data protection supervisor</a></li>
-    <li><a href="/api/docs/endpoints.html#edpb" data-nav="ep-edpb">EDPB: data protection board</a></li>
+    <li><a href="/api/docs/endpoints#cjeu" data-nav="ep-cjeu">CJEU: Court of Justice</a></li>
+    <li><a href="/api/docs/endpoints#eca" data-nav="ep-eca">ECA: Court of Auditors</a></li>
+    <li><a href="/api/docs/endpoints#eesc" data-nav="ep-eesc">EESC: Economic and Social Committee</a></li>
+    <li><a href="/api/docs/endpoints#cor" data-nav="ep-cor">CoR: Committee of the Regions</a></li>
+    <li><a href="/api/docs/endpoints#advisory-opinions" data-nav="ep-advisory-opinions">Advisory opinions: EESC and CoR</a></li>
+    <li><a href="/api/docs/endpoints#ombudsman" data-nav="ep-ombudsman">European Ombudsman</a></li>
+    <li><a href="/api/docs/endpoints#edps" data-nav="ep-edps">EDPS: data protection supervisor</a></li>
+    <li><a href="/api/docs/endpoints#edpb" data-nav="ep-edpb">EDPB: data protection board</a></li>
   </ul>
 
   <h3>Inter-institutional services</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#epso" data-nav="ep-epso">EPSO: personnel selection</a></li>
-    <li><a href="/api/docs/endpoints.html#eas" data-nav="ep-eas">EUSA: School of Administration</a></li>
-    <li><a href="/api/docs/endpoints.html#cdt" data-nav="ep-cdt">CdT: translation centre</a></li>
-    <li><a href="/api/docs/endpoints.html#cert-eu" data-nav="ep-cert-eu">CERT-EU: cybersecurity for EU bodies</a></li>
+    <li><a href="/api/docs/endpoints#epso" data-nav="ep-epso">EPSO: personnel selection</a></li>
+    <li><a href="/api/docs/endpoints#eas" data-nav="ep-eas">EUSA: School of Administration</a></li>
+    <li><a href="/api/docs/endpoints#cdt" data-nav="ep-cdt">CdT: translation centre</a></li>
+    <li><a href="/api/docs/endpoints#cert-eu" data-nav="ep-cert-eu">CERT-EU: cybersecurity for EU bodies</a></li>
   </ul>
 
   <h3>Security and defence</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#eccc" data-nav="ep-eccc">ECCC: cybersecurity competence centre</a></li>
-    <li><a href="/api/docs/endpoints.html#euiss" data-nav="ep-euiss">EUISS: security studies</a></li>
-    <li><a href="/api/docs/endpoints.html#eda" data-nav="ep-eda">EDA: defence agency</a></li>
-    <li><a href="/api/docs/endpoints.html#satcen" data-nav="ep-satcen">SatCen: satellite centre</a></li>
-    <li><a href="/api/docs/endpoints.html#esdc" data-nav="ep-esdc">ESDC: security and defence college</a></li>
+    <li><a href="/api/docs/endpoints#eccc" data-nav="ep-eccc">ECCC: cybersecurity competence centre</a></li>
+    <li><a href="/api/docs/endpoints#euiss" data-nav="ep-euiss">EUISS: security studies</a></li>
+    <li><a href="/api/docs/endpoints#eda" data-nav="ep-eda">EDA: defence agency</a></li>
+    <li><a href="/api/docs/endpoints#satcen" data-nav="ep-satcen">SatCen: satellite centre</a></li>
+    <li><a href="/api/docs/endpoints#esdc" data-nav="ep-esdc">ESDC: security and defence college</a></li>
   </ul>
 
   <h3>Joint undertakings</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#clean-hydrogen" data-nav="ep-clean-hydrogen">Clean Hydrogen</a></li>
-    <li><a href="/api/docs/endpoints.html#edctp3" data-nav="ep-edctp3">EDCTP3: global health</a></li>
-    <li><a href="/api/docs/endpoints.html#eurohpc" data-nav="ep-eurohpc">EuroHPC: supercomputing</a></li>
-    <li><a href="/api/docs/endpoints.html#clean-aviation" data-nav="ep-clean-aviation">Clean Aviation</a></li>
-    <li><a href="/api/docs/endpoints.html#cbe" data-nav="ep-cbe">CBE: circular bio-based</a></li>
-    <li><a href="/api/docs/endpoints.html#ihi" data-nav="ep-ihi">IHI: innovative health</a></li>
-    <li><a href="/api/docs/endpoints.html#chips" data-nav="ep-chips">Chips</a></li>
-    <li><a href="/api/docs/endpoints.html#sesar" data-nav="ep-sesar">SESAR 3: air traffic</a></li>
-    <li><a href="/api/docs/endpoints.html#f4e" data-nav="ep-f4e">F4E: fusion energy</a></li>
-    <li><a href="/api/docs/endpoints.html#europes-rail" data-nav="ep-europes-rail">Europe's Rail</a></li>
-    <li><a href="/api/docs/endpoints.html#sns" data-nav="ep-sns">SNS: smart networks</a></li>
-    <li><a href="/api/docs/endpoints.html#euratom" data-nav="ep-euratom">Euratom Supply Agency</a></li>
+    <li><a href="/api/docs/endpoints#clean-hydrogen" data-nav="ep-clean-hydrogen">Clean Hydrogen</a></li>
+    <li><a href="/api/docs/endpoints#edctp3" data-nav="ep-edctp3">EDCTP3: global health</a></li>
+    <li><a href="/api/docs/endpoints#eurohpc" data-nav="ep-eurohpc">EuroHPC: supercomputing</a></li>
+    <li><a href="/api/docs/endpoints#clean-aviation" data-nav="ep-clean-aviation">Clean Aviation</a></li>
+    <li><a href="/api/docs/endpoints#cbe" data-nav="ep-cbe">CBE: circular bio-based</a></li>
+    <li><a href="/api/docs/endpoints#ihi" data-nav="ep-ihi">IHI: innovative health</a></li>
+    <li><a href="/api/docs/endpoints#chips" data-nav="ep-chips">Chips</a></li>
+    <li><a href="/api/docs/endpoints#sesar" data-nav="ep-sesar">SESAR 3: air traffic</a></li>
+    <li><a href="/api/docs/endpoints#f4e" data-nav="ep-f4e">F4E: fusion energy</a></li>
+    <li><a href="/api/docs/endpoints#europes-rail" data-nav="ep-europes-rail">Europe's Rail</a></li>
+    <li><a href="/api/docs/endpoints#sns" data-nav="ep-sns">SNS: smart networks</a></li>
+    <li><a href="/api/docs/endpoints#euratom" data-nav="ep-euratom">Euratom Supply Agency</a></li>
   </ul>
 
   <h3>Across EU bodies</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#news" data-nav="ep-news">News across EU bodies</a></li>
-    <li><a href="/api/docs/endpoints.html#events" data-nav="ep-events">Events across EU bodies</a></li>
-    <li><a href="/api/docs/endpoints.html#programmes" data-nav="ep-programmes">Funding programmes directory</a></li>
+    <li><a href="/api/docs/endpoints#news" data-nav="ep-news">News across EU bodies</a></li>
+    <li><a href="/api/docs/endpoints#events" data-nav="ep-events">Events across EU bodies</a></li>
+    <li><a href="/api/docs/endpoints#programmes" data-nav="ep-programmes">Funding programmes directory</a></li>
   </ul>
 
   <h3>Social &amp; extract</h3>
   <ul>
-    <li><a href="/api/docs/endpoints.html#social" data-nav="ep-social">Social media directory (7)</a></li>
-    <li><a href="/api/docs/endpoints.html#extract" data-nav="ep-extract">Extract: any EU URL (1)</a></li>
+    <li><a href="/api/docs/endpoints#social" data-nav="ep-social">Social media directory (7)</a></li>
+    <li><a href="/api/docs/endpoints#extract" data-nav="ep-extract">Extract: any EU URL (1)</a></li>
   </ul>
 
   <h3>Reference</h3>
   <ul>
-    <li><a href="/api/docs/institutions.html" data-nav="institutions">EU institutions covered</a></li>
-    <li><a href="/api/docs/extract-engine.html" data-nav="extract-engine">Extract engine: issues &amp; fixes</a></li>
-    <li><a href="/api/docs/glossary.html" data-nav="glossary">Glossary</a></li>
-    <li><a href="/api/docs/use-cases.html" data-nav="use-cases">Use cases by role</a></li>
-    <li><a href="/api/docs/changelog.html" data-nav="changelog">Changelog</a></li>
+    <li><a href="/api/docs/institutions" data-nav="institutions">EU institutions covered</a></li>
+    <li><a href="/api/docs/extract-engine" data-nav="extract-engine">Extract engine: issues &amp; fixes</a></li>
+    <li><a href="/api/docs/glossary" data-nav="glossary">Glossary</a></li>
+    <li><a href="/api/docs/use-cases" data-nav="use-cases">Use cases by role</a></li>
+    <li><a href="/api/docs/changelog" data-nav="changelog">Changelog</a></li>
   </ul>
 
   <h3>External</h3>
@@ -298,7 +301,7 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 <a href="mailto:hello@beresol.eu?subject=Brubru%20API%20pricing" style="display:inline-block;padding:.65rem 1.1rem;border-radius:6px;font-weight:700;text-decoration:none;background:#fff;color:#0693e3;border:2px solid #0693e3;">Ask about pricing</a>
 </div>
 <p style="margin:1.25rem 0 0;padding:1rem 1.25rem;background:#f3f5fb;border:1px solid #d9def0;border-radius:10px;">
-<strong>One surface, one key.</strong> The API is organised the way the EU is: one folder per institution or body, 96 folders in total, <strong>1,066 endpoints</strong>. Browse the folders below, or open the <a href="/api/docs/reference.html"><strong>full, always-current API reference &rarr;</strong></a>: every deployed endpoint, rendered live from the OpenAPI spec.
+<strong>One surface, one key.</strong> The API is organised the way the EU is: one folder per institution or body, 96 folders in total, <strong>1,066 endpoints</strong>. Browse the folders below, or open the <a href="/api/docs/reference"><strong>full, always-current API reference &rarr;</strong></a>: every deployed endpoint, rendered live from the OpenAPI spec.
 </p>
 
 
@@ -307,7 +310,7 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">Legislation <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(1 folder)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#legislative">
+<a class="toc-card" href="/api/docs/endpoints#legislative">
   <div class="toc-card__title">Legislation &amp; procedures</div>
   <div class="toc-card__desc">28,421 adopted laws with full text and 2,080 legislative files tracked from proposal to adoption, plus delegated &amp; implementing acts, full text + XML, recital-to-article maps, defined terms, EuroVoc, the Legislative Train, and the citation / alias resolvers.</div>
 </a>
@@ -315,7 +318,7 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">European Parliament <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(1 folder)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#parliament">
+<a class="toc-card" href="/api/docs/endpoints#parliament">
   <div class="toc-card__title">European Parliament</div>
   <div class="toc-card__desc">MEPs, committee work items, amendments, reports, opinions, resolutions, adopted &amp; submitted texts, roll-call votes, parliamentary questions, eMeeting documents, webstreams + AI transcripts, EPRS research, and MEP declarations &amp; assistants.</div>
 </a>
@@ -323,15 +326,15 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">Council &amp; summits <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(3 folders)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#council">
+<a class="toc-card" href="/api/docs/endpoints#council">
   <div class="toc-card__title">Council of the EU</div>
   <div class="toc-card__desc">Documents, meetings, press releases, conclusions, voting results, preparatory bodies, the public register, sanctions regimes and the 10 ministerial configurations.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#european-council">
+<a class="toc-card" href="/api/docs/endpoints#european-council">
   <div class="toc-card__title">European Council</div>
   <div class="toc-card__desc">Summit conclusions (2004-present), meetings, members, the Strategic Agenda 2024-2029 and the Euro Summit.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#eurogroup">
+<a class="toc-card" href="/api/docs/endpoints#eurogroup">
   <div class="toc-card__title">Eurogroup</div>
   <div class="toc-card__desc">Meetings of euro-area finance ministers, documents, members and the work programme.</div>
 </a>
@@ -339,7 +342,7 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">European Commission <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(1 folder)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#commission">
+<a class="toc-card" href="/api/docs/endpoints#commission">
   <div class="toc-card__title">European Commission</div>
   <div class="toc-card__desc">College of Commissioners + live agendas, Register documents, Transparency Initiative meetings, RSB opinions, infringements, TRIS notifications, consultations, comitology, RASFF alerts, CORDIS projects, state aid, DMA cases, competition cases, Access2Markets, trade defence, tariffs and the financial-sanctions list.</div>
 </a>
@@ -347,15 +350,15 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">Economic &amp; financial <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(3 folders)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#ecb">
+<a class="toc-card" href="/api/docs/endpoints#ecb">
   <div class="toc-card__title">European Central Bank</div>
   <div class="toc-card__desc">The ECB and ECB Banking Supervision: news, events, publications, legal acts and statistical datasets.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#eu-financial-institutions">
+<a class="toc-card" href="/api/docs/endpoints#eu-financial-institutions">
   <div class="toc-card__title">EU financial institutions</div>
   <div class="toc-card__desc">AMLA, EBA, EIB, EIOPA, EPPO, ESMA, ESRB and the Single Resolution Board, with EBA credit institutions, ESMA financial instruments and EIB projects.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#esm">
+<a class="toc-card" href="/api/docs/endpoints#esm">
   <div class="toc-card__title">European Stability Mechanism</div>
   <div class="toc-card__desc">Programmes, news, events and publications.</div>
 </a>
@@ -363,75 +366,75 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">EU agencies <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(18 folders)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#acer">
+<a class="toc-card" href="/api/docs/endpoints#acer">
   <div class="toc-card__title">ACER</div>
   <div class="toc-card__desc">Agency for the Cooperation of Energy Regulators: news and publications.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#berec">
+<a class="toc-card" href="/api/docs/endpoints#berec">
   <div class="toc-card__title">BEREC</div>
   <div class="toc-card__desc">Electronic-communications regulators: news, events, publications.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#cedefop">
+<a class="toc-card" href="/api/docs/endpoints#cedefop">
   <div class="toc-card__title">Cedefop</div>
   <div class="toc-card__desc">Vocational-training agency: news, events, publications.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#cpvo">
+<a class="toc-card" href="/api/docs/endpoints#cpvo">
   <div class="toc-card__title">CPVO</div>
   <div class="toc-card__desc">Community Plant Variety Office: news, events, publications.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#ecdc">
+<a class="toc-card" href="/api/docs/endpoints#ecdc">
   <div class="toc-card__title">ECDC</div>
   <div class="toc-card__desc">Disease prevention &amp; control: news, publications and surveillance topics.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#echa">
+<a class="toc-card" href="/api/docs/endpoints#echa">
   <div class="toc-card__title">ECHA</div>
   <div class="toc-card__desc">European Chemicals Agency: news and the REACH Candidate List of SVHCs.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#eea">
+<a class="toc-card" href="/api/docs/endpoints#eea">
   <div class="toc-card__title">EEA</div>
   <div class="toc-card__desc">European Environment Agency: news, events and environmental indicators.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#efsa">
+<a class="toc-card" href="/api/docs/endpoints#efsa">
   <div class="toc-card__title">EFSA</div>
   <div class="toc-card__desc">Food safety: news, publications, OpenFoodTox substances and Xylella host plants.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#eige">
+<a class="toc-card" href="/api/docs/endpoints#eige">
   <div class="toc-card__title">EIGE</div>
   <div class="toc-card__desc">Gender equality: news, events, publications.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#eit">
+<a class="toc-card" href="/api/docs/endpoints#eit">
   <div class="toc-card__title">EIT</div>
   <div class="toc-card__desc">Innovation &amp; technology: news and events.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#ema">
+<a class="toc-card" href="/api/docs/endpoints#ema">
   <div class="toc-card__title">EMA</div>
   <div class="toc-card__desc">European Medicines Agency: medicines, orphan &amp; paediatric, MRLs, shortages, referrals, PSUSA, herbal, DHPCs and post-authorisation.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#enisa">
+<a class="toc-card" href="/api/docs/endpoints#enisa">
   <div class="toc-card__title">ENISA</div>
   <div class="toc-card__desc">Cybersecurity agency: news and publications.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#eu-lisa">
+<a class="toc-card" href="/api/docs/endpoints#eu-lisa">
   <div class="toc-card__title">eu-LISA</div>
   <div class="toc-card__desc">Large-scale IT systems: news, events, publications.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#eu-osha">
+<a class="toc-card" href="/api/docs/endpoints#eu-osha">
   <div class="toc-card__title">EU-OSHA</div>
   <div class="toc-card__desc">Safety &amp; health at work: news, events, publications.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#euaa">
+<a class="toc-card" href="/api/docs/endpoints#euaa">
   <div class="toc-card__title">EUAA</div>
   <div class="toc-card__desc">European Union Agency for Asylum: news.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#euda">
+<a class="toc-card" href="/api/docs/endpoints#euda">
   <div class="toc-card__title">EUDA</div>
   <div class="toc-card__desc">European Union Drugs Agency: news, events, publications.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#euipo">
+<a class="toc-card" href="/api/docs/endpoints#euipo">
   <div class="toc-card__title">EUIPO</div>
   <div class="toc-card__desc">Intellectual property: news, events and EU trade marks.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#fra">
+<a class="toc-card" href="/api/docs/endpoints#fra">
   <div class="toc-card__title">FRA</div>
   <div class="toc-card__desc">Fundamental rights: case-law and Charterpedia.</div>
 </a>
@@ -439,11 +442,11 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">Funding &amp; consultations <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(2 folders)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#funding">
+<a class="toc-card" href="/api/docs/endpoints#funding">
   <div class="toc-card__title">Funding, grants &amp; tenders</div>
   <div class="toc-card__desc">Four consolidated lists (every call and tender, every award, the money by fund, partner search), calls for proposals (Horizon Europe, Digital Europe, LIFE, EU4Health, Erasmus+...), grant-funded projects, EIC startup &amp; SME funding, TED + F&amp;T Portal tenders, funding recipients and decentralised-agency calls.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#consultations">
+<a class="toc-card" href="/api/docs/endpoints#consultations">
   <div class="toc-card__title">Agency consultations</div>
   <div class="toc-card__desc">Public consultations from decentralised agencies: ACER, AMLA, BEREC, EASA, ECHA, EIOPA, EMA, ERA, SRB and ECB Banking Supervision.</div>
 </a>
@@ -451,15 +454,15 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">Predictions, calendar &amp; registers <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(3 folders)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#predictions">
+<a class="toc-card" href="/api/docs/endpoints#predictions">
   <div class="toc-card__title">Predictions</div>
   <div class="toc-card__desc">AI-predicted outcome probabilities and timeline for any ongoing EU legislative procedure (adopted, rejected, withdrawn or pending), with confidence and an uncertainty range.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#calendar">
+<a class="toc-card" href="/api/docs/endpoints#calendar">
   <div class="toc-card__title">EU Calendar</div>
   <div class="toc-card__desc">The unified EU institutional calendar: plenary, committee, Council, European Council, College and agency events, with linked procedures and webstream links.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#transparency-register">
+<a class="toc-card" href="/api/docs/endpoints#transparency-register">
   <div class="toc-card__title">Transparency Register</div>
   <div class="toc-card__desc">The EU Transparency Register: lobbyists and interest representatives, with declared interests, FTE, lobbying costs and EP passes, plus a registration-category breakdown.</div>
 </a>
@@ -467,19 +470,19 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">Open data &amp; people <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(4 folders)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#open-data">
+<a class="toc-card" href="/api/docs/endpoints#open-data">
   <div class="toc-card__title">Open data</div>
   <div class="toc-card__desc">data.europa.eu catalogues, datasets with direct download links, the High-Value Datasets, the JRC data catalogue and the DG REGIO Cohesion Open Data dataset catalogue.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#general-publications">
+<a class="toc-card" href="/api/docs/endpoints#general-publications">
   <div class="toc-card__title">General publications</div>
   <div class="toc-card__desc">EU brochures, reports and studies from the Publications Office.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#who-is-who">
+<a class="toc-card" href="/api/docs/endpoints#who-is-who">
   <div class="toc-card__title">Who's Who</div>
   <div class="toc-card__desc">EU officials and the organisational departments across every institution (EU Who Is Who).</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#geographical-indications">
+<a class="toc-card" href="/api/docs/endpoints#geographical-indications">
   <div class="toc-card__title">Geographical indications</div>
   <div class="toc-card__desc">Protected names: the eAmbrosia EU register, EUIPO GIview and third-country GIs.</div>
 </a>
@@ -487,11 +490,11 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 
 <h3 style="margin-top:28px;">Proprietary intelligence <span style="font-weight:400;color:var(--text-mut);font-size:0.7em;">(1 folder, 2 sub-routers)</span></h3>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html#proprietary">
+<a class="toc-card" href="/api/docs/endpoints#proprietary">
   <div class="toc-card__title">Brubru EU intelligence</div>
   <div class="toc-card__desc">The Brussels-lobbies ranked directory, the EU Canon deep-dives, the Catalan-translated legislation corpus and the curated knowledge guides that ground the chatbot.</div>
 </a>
-<a class="toc-card" href="/api/docs/endpoints.html#tender-docs">
+<a class="toc-card" href="/api/docs/endpoints#tender-docs">
   <div class="toc-card__title">Tender Docs</div>
   <div class="toc-card__desc">19 EU funding-application templates across 8 programmes (EIC, Erasmus+, Digital Europe, CERV, LIFE, Creative Europe, CEF, ESF+), each with section structure, comply targets, reference-doc bundle and Grant Agreement URLs, plus a live cross-fetch into the 53 EU Law Comply clusters.</div>
 </a>
@@ -517,7 +520,7 @@ The Brubru API gives your software, or your AI assistant, direct access to EU da
 <pre><code>curl -H "Authorization: Bearer brubru_live_..." \
   "https://brubru-production.up.railway.app/api/v2/legislative/eur-lex/laws?q=artificial+intelligence&amp;limit=5"</code></pre>
 
-<p>Full details on <a href="/api/docs/authentication.html">Authentication</a>.</p>
+<p>Full details on <a href="/api/docs/authentication">Authentication</a>.</p>
 
 <h2>Response envelope at a glance</h2>
 <p>Every paginated endpoint returns the same shape. Code once against this envelope and swap datasets by changing the path:</p>
@@ -550,7 +553,7 @@ X-RateLimit-Tier: free</code></pre>
 
 <p><strong>Licence.</strong> Data served behind a key is licensed under <a href="/terms#data-licence">Brubru's data terms</a>; the Catalan translations are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The EU institutions' own content stays &copy; European Union under its reuse terms: when you republish an extract, keep the credit from <code>X-Source-Credit</code> and link the item's <code>public_url</code>.</p>
 
-<p>Full details on <a href="/api/docs/envelope.html">Response envelope</a>.</p>
+<p>Full details on <a href="/api/docs/envelope">Response envelope</a>.</p>
 
 <h2>Quickstart: your first call</h2>
 
@@ -623,19 +626,19 @@ eurovoc.classify_url("https://environment.ec.europa.eu/news_en", api_key="brubru
 
 <h2>Where to go next</h2>
 <div class="toc-grid">
-<a class="toc-card" href="/api/docs/endpoints.html">
+<a class="toc-card" href="/api/docs/endpoints">
   <div class="toc-card__title">All endpoints</div>
   <div class="toc-card__desc">The full hand-grouped list of all 1,066 v2 endpoints, one section per institution folder.</div>
 </a>
-<a class="toc-card" href="/api/docs/authentication.html">
+<a class="toc-card" href="/api/docs/authentication">
   <div class="toc-card__title">Authentication</div>
   <div class="toc-card__desc">How to send your API key, lifecycle, rotation, security.</div>
 </a>
-<a class="toc-card" href="/api/docs/use-cases.html">
+<a class="toc-card" href="/api/docs/use-cases">
   <div class="toc-card__title">Use cases by role</div>
   <div class="toc-card__desc">Public-affairs consultants, trade associations, corporates, NGOs, EU officials: what you'd actually call.</div>
 </a>
-<a class="toc-card" href="/api/docs/glossary.html">
+<a class="toc-card" href="/api/docs/glossary">
   <div class="toc-card__title">Glossary</div>
   <div class="toc-card__desc">CELEX, OEIL, trilogue, rapporteur, committee role types, directive vs regulation: every acronym explained.</div>
 </a>

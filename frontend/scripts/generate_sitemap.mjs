@@ -184,7 +184,9 @@ function walkDir(root, urls) {
     } else if (entry.isFile() && entry.name.endsWith('.html')) {
       if (entry.name === 'index.html') continue;
       const rel = '/' + relative(DIST, full).split('/').join('/');
-      urls.add(rel);
+      // The API docs pages are served at their address without .html: SiteGround's nginx caches a .html address
+      // in the browser for 180 days, the bare one reaches Apache and is never cached (register O284).
+      urls.add(rel.startsWith('/api/docs/') ? rel.replace(/\.html$/, '') : rel);
     }
   }
   return urls;

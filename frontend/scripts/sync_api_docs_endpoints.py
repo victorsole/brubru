@@ -177,7 +177,7 @@ def add_to_nav(group_lang: dict) -> None:
     if "#hadea" not in s:
         blocks = []
         for group, members in NEW_GROUPS:
-            items = "\n".join(f'    <li><a href="/api/docs/endpoints.html#{sid}" data-nav="ep-{sid}">{html.escape(title, quote=False)}</a></li>'
+            items = "\n".join(f'    <li><a href="/api/docs/endpoints#{sid}" data-nav="ep-{sid}">{html.escape(title, quote=False)}</a></li>'
                               for sid, title in members.items())
             blocks.append(f"  <h3>{html.escape(group, quote=False)}</h3>\n  <ul>\n{items}\n  </ul>\n")
         s = s.replace("  <h3>Social &amp; extract</h3>", "\n".join(blocks) + "\n  <h3>Social &amp; extract</h3>", 1)
@@ -188,10 +188,10 @@ def add_to_nav(group_lang: dict) -> None:
         s = page.read_text(encoding="utf-8")
         if "#hadea" in s:
             continue
-        links = "\n".join(f'    <li><a href="/api/docs/endpoints.html#{sid}">{html.escape(title.split(":")[0], quote=False)}</a></li>'
+        links = "\n".join(f'    <li><a href="/api/docs/endpoints#{sid}">{html.escape(title.split(":")[0], quote=False)}</a></li>'
                           for _, members in NEW_GROUPS for sid, title in members.items())
         block = f"  <h3>{heading}</h3>\n  <ul>\n{links}\n  </ul>\n\n"
-        at = s.find('<a href="/api/docs/institutions.html"')
+        at = s.find('<a href="/api/docs/institutions"')
         at = s.rfind("<h3>", 0, at)
         s = s[:at] + block.lstrip() + "  " + s[at:]
         page.write_text(s, encoding="utf-8")
