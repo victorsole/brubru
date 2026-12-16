@@ -29,11 +29,17 @@ from models.eu_calendar import (
     EventStatusEnum,
 )
 from knowledge_base.eu_calendar_institutions import COMMISSIONER_DG_2024, get_policy_areas_for_event
-from services.scrapers.ep_calendar_loader import load_ep_calendar
+from services.scrapers.ep_calendar_loader import fetch_ep_sittings, load_ep_calendar
 from services.scrapers.ec_college_scraper import generate_college_meetings
 from services.scrapers.council_calendar_loader import load_council_meetings, load_ecb_meetings
 
 logger = logging.getLogger(__name__)
+
+
+def ep_calendar_years(today: Optional[date] = None) -> List[int]:
+    """The EP calendar years a sync covers: last year, this year and next."""
+    y = (today or date.today()).year
+    return [y - 1, y, y + 1]
 
 
 class EUCalendarSyncService:
@@ -54,8 +60,9 @@ class EUCalendarSyncService:
         """Sync from all sources."""
         results = []
 
-        # EP Calendar (2025 + 2026)
-        for year in [2025, 2026]:
+        # EP Calendar: last year, this year and next (16 Dec 2026: was a fixed 2025 + 2026, so no 2027
+        # plenary day could ever be written).
+        for year in ep_calendar_years():
             result = self.sync_ep_calendar(year)
             results.append(result)
 
@@ -153,13 +160,24 @@ class EUCalendarSyncService:
             "total_errors": total_errors,
         }
 
-    def sync_ep_calendar(self, year: int) -> Dict[str, Any]:
-        """Sync EP calendar events for a specific year."""
+    def sync_ep_calendar(self, year: int, sittings: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+        """Sync EP calendar events for a specific year.
+
+        Plenary days come from the Parliament's own list of sittings for every day it covers (16 Dec
+        2026, B029): the hand-made file put 32 of 2025's plenary days a week early. When that list
+        cannot be read nothing is written, rather than the file's days. Plenary rows of this source
+        that the sittings do not confirm are then removed (see _prune_ep_plenary)."""
         start_time = time.time()
-        result = {"source": f"ep_calendar_{year}", "added": 0, "updated": 0, "skipped": 0, "errors": 0}
+        result = {"source": f"ep_calendar_{year}", "added": 0, "updated": 0, "skipped": 0, "errors": 0, "removed": 0}
 
         try:
-            events_data = load_ep_calendar(year)
+            if sittings is None:
+                sittings = fetch_ep_sittings(year)
+            if sittings is None:
+                logger.error(f"[ERROR] EP {year}: the Parliament's list of sittings could not be read; nothing written")
+                result["errors"] += 1
+                return result
+            events_data = load_ep_calendar(year, sittings)
             if not events_data:
                 logger.warning(f"[WARN] No EP calendar data for {year}")
                 return result
@@ -173,6 +191,8 @@ class EUCalendarSyncService:
                         logger.warning(f"[WARN] Failed to upsert EP event: {e}")
                         result["errors"] += 1
 
+                if sittings and not result["errors"]:
+                    self._prune_ep_plenary(db, year, sittings, events_data, result)
                 db.commit()
             finally:
                 if self._should_close_db():
@@ -189,6 +209,40 @@ class EUCalendarSyncService:
         )
         return result
 
+    def _prune_ep_plenary(self, db: Session, year: int, sittings: List[Dict[str, Any]],
+                          events_data: List[Dict[str, Any]], result: Dict[str, Any]) -> None:
+        """Remove this source's plenary rows the Parliament's sittings do not confirm, from 1 January to
+        the last sitting listed: rows from an older id form or an older file (53 on 16 Dec 2026). Rows
+        another source wrote (agenda items, votes) are not touched, nor a row a user subscribed to or
+        archived (counted and logged instead). A sittings list much shorter than the file's plenary days
+        over the same span is read as cut short: nothing is removed."""
+        until = max(s["date"] for s in sittings)
+        file_days = [e for e in load_ep_calendar(year)
+                     if e["event_type"] == "plenary_session" and e["start_date"] <= until]
+        if len(sittings) < 0.8 * len(file_days):
+            logger.error(f"[ERROR] EP {year}: {len(sittings)} sittings listed to {until} against {len(file_days)} "
+                         "plenary days in the calendar file; read as a list cut short, nothing removed")
+            result["errors"] += 1
+            return
+        keep = sorted(e["external_id"] for e in events_data if e["event_type"] == "plenary_session")
+        params = {"y0": date(year, 1, 1), "until": until, "keep": keep}
+        stale = (
+            "FROM eu_calendar_events e WHERE e.source = 'ep_calendar_json' AND e.institution = 'EP' "
+            "AND e.event_type = 'plenary_session' AND e.start_date >= :y0 AND e.start_date <= :until "
+            "AND NOT (e.external_id = ANY(:keep))"
+        )
+        referenced = (
+            "(EXISTS (SELECT 1 FROM user_calendar_subscriptions s WHERE s.event_id = e.id) "
+            "OR EXISTS (SELECT 1 FROM user_calendar_event_archives a WHERE a.event_id = e.id))"
+        )
+        kept = db.execute(text(f"SELECT count(*) {stale} AND {referenced}"), params).scalar() or 0
+        if kept:
+            logger.warning(f"[WARN] EP {year}: {kept} unconfirmed plenary rows kept: a user subscribed to or archived them")
+        removed = db.execute(text(f"DELETE {stale} AND NOT {referenced} RETURNING e.external_id"), params).fetchall()
+        result["removed"] = len(removed)
+        if removed:
+            logger.info(f"[OK] EP {year}: {len(removed)} plenary rows on days the Parliament did not sit removed")
+
     def sync_ec_college(self, months_ahead: int = 6) -> Dict[str, Any]:
         """Sync Commission college meeting events."""
         start_time = time.time()
@@ -197,12 +251,14 @@ class EUCalendarSyncService:
         try:
             db = self._get_db()
             try:
-                # Strasbourg sitting days move that week's College to Tuesday.
+                # Strasbourg sitting days move that week's College to Tuesday. A Brussels sitting
+                # does not (the Parliament's sittings carry their place since 16 Dec 2026; a Tuesday
+                # Brussels sitting, 27 Jan and 24 Feb 2026, counted as Strasbourg until then).
                 plenary_dates = [
                     r[0] for r in db.execute(text(
                         "SELECT DISTINCT start_date FROM eu_calendar_events "
                         "WHERE institution = 'EP' AND event_type = 'plenary_session' "
-                        "AND start_date >= CURRENT_DATE - 90"
+                        "AND start_date >= CURRENT_DATE - 90 AND coalesce(venue, '') <> 'Brussels'"
                     )).fetchall()
                 ]
                 events_data = generate_college_meetings(months_ahead, plenary_dates)

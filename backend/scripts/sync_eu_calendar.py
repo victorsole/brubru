@@ -69,10 +69,11 @@ def main():
               f"!{result['total_errors']} errors")
 
     elif args.source == "ep":
-        years = [args.year] if args.year else [2025, 2026]
+        from services.scrapers.eu_calendar_sync_service import ep_calendar_years
+        years = [args.year] if args.year else ep_calendar_years()
         for year in years:
             r = service.sync_ep_calendar(year)
-            print(f"[OK] EP {year}: +{r['added']} added, ~{r['updated']} updated")
+            print(f"[OK] EP {year}: +{r['added']} added, ~{r['updated']} updated, -{r.get('removed', 0)} removed, !{r['errors']} errors")
 
     elif args.source == "commission":
         r = service.sync_ec_college(args.months_ahead)

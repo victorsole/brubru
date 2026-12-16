@@ -97,6 +97,95 @@ ACTIVITY_SOURCE_URLS = {
 }
 
 
+# Plenary sitting days from the Parliament's own open data (16 Dec 2026, B029/O274). The hand-made
+# calendar files put 32 of 2025's plenary days a week early (13-16 January instead of 20-23 January, and
+# so on for eight sessions) and missed 33 sittings; 21 rows of 2026 sat a week early under an older id
+# form, never removed once the file was corrected. The Parliament lists every sitting it has held or
+# put on an agenda (data.europarl.europa.eu /meetings, PLENARY_SITTING, with its place), so for every
+# day up to the last sitting it lists, the sittings decide which days are plenary days; the file only
+# speaks for the weeks after that.
+SITTINGS_URL = ("https://data.europarl.europa.eu/api/v2/meetings?year={year}"
+                "&format=application%2Fld%2Bjson&offset=0&limit=500")
+SITTINGS_PAGE = "https://www.europarl.europa.eu/plenary/en/agendas.html"
+_PLACES = {"FRA_SXB": "Strasbourg", "BEL_BRU": "Brussels"}
+_USER_AGENT = "Mozilla/5.0 (compatible; Brubru/1.0; +https://brubru.beresol.eu)"
+
+
+def fetch_ep_sittings(year: int, timeout: int = 90) -> Optional[List[Dict[str, Any]]]:
+    """The year's plenary sittings as the Parliament lists them: [{"date", "place"}], oldest first.
+
+    [] when the Parliament serves none for the year yet (HTTP 204: its first agenda is not out).
+    None when the list could not be read: the caller then changes nothing, rather than fall back on
+    the hand-made file that put a year's plenary days on the wrong weeks."""
+    import requests
+
+    try:
+        r = requests.get(SITTINGS_URL.format(year=year), timeout=timeout,
+                         headers={"User-Agent": _USER_AGENT, "Accept": "application/ld+json"})
+    except Exception as e:  # noqa: BLE001 - reported to the caller as None
+        logger.error(f"[ERROR] EP sittings {year}: {type(e).__name__}: {e}")
+        return None
+    if r.status_code == 204:
+        return []
+    if r.status_code != 200:
+        logger.error(f"[ERROR] EP sittings {year}: HTTP {r.status_code}")
+        return None
+    try:
+        items = r.json()["data"]
+    except Exception as e:  # noqa: BLE001
+        logger.error(f"[ERROR] EP sittings {year}: not the expected JSON ({type(e).__name__})")
+        return None
+    return parse_ep_sittings(items, year)
+
+
+def parse_ep_sittings(items: list, year: int) -> Optional[List[Dict[str, Any]]]:
+    """The plenary sittings among /meetings items; None if a sitting's date cannot be read."""
+    by_day: Dict[date, Optional[str]] = {}
+    for item in items:
+        if not str(item.get("had_activity_type", "")).endswith("/PLENARY_SITTING"):
+            continue
+        try:
+            day = date.fromisoformat(str(item.get("activity_date", ""))[:10])
+        except ValueError:
+            logger.error(f"[ERROR] EP sittings {year}: unreadable date {item.get('activity_date')!r}")
+            return None
+        if day.year == year:
+            by_day[day] = _PLACES.get(str(item.get("hasLocality", "")).rsplit("/", 1)[-1])
+    return [{"date": d, "place": by_day[d]} for d in sorted(by_day)]
+
+
+def _sitting_description(place: Optional[str]) -> str:
+    where = {"Strasbourg": " in Strasbourg", "Brussels": " in Brussels (a short session)"}.get(place, "")
+    return (f"Plenary sitting of the European Parliament{where}, as the Parliament lists it in its open data. "
+            "MEPs debate and vote on legislative proposals and resolutions.")
+
+
+def sitting_events(sittings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """One plenary row per sitting day, numbered within its week (a Brussels session is Day 1 and 2)."""
+    weeks: Dict[tuple, list] = {}
+    for s in sittings:
+        weeks.setdefault(s["date"].isocalendar()[:2], []).append(s)
+    events = []
+    for week in weeks.values():
+        for n, s in enumerate(sorted(week, key=lambda x: x["date"]), 1):
+            d = s["date"]
+            events.append({
+                "institution": "EP",
+                "event_type": "plenary_session",
+                "title": f"{ACTIVITY_TITLES['plenary_session']} (Day {n})",
+                "description": _sitting_description(s["place"]),
+                "start_date": d,
+                "all_day": True,
+                "status": "confirmed",
+                "ep_activity_type": "plenary_session",
+                "source": "ep_calendar_json",
+                "external_id": f"ep_{d.year}_plenary_{d.isoformat()}",
+                "source_url": SITTINGS_PAGE,
+                "venue": s["place"],
+            })
+    return sorted(events, key=lambda e: e["start_date"])
+
+
 def _parse_date_range(dates_str: str) -> tuple:
     """Parse 'YYYY-MM-DD to YYYY-MM-DD' into (start_date, end_date)."""
     parts = dates_str.split(" to ")
@@ -114,12 +203,15 @@ def _get_weekday_date(week_start: date, day_name: str) -> Optional[date]:
     return week_start + timedelta(days=offset)
 
 
-def load_ep_calendar(year: int) -> List[Dict[str, Any]]:
+def load_ep_calendar(year: int, sittings: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """
     Load EP calendar for a given year and expand into individual events.
 
     For plenary sessions with session_days, creates individual day events.
     For other activity types, creates a single multi-day event per week.
+
+    `sittings` (from fetch_ep_sittings): up to the last day they list, plenary days come from them
+    and the file's plenary days are dropped; after it, the file's plenary weeks stand.
 
     Returns list of dicts ready for the sync service.
     """
@@ -129,15 +221,20 @@ def load_ep_calendar(year: int) -> List[Dict[str, Any]]:
     )
     filepath = os.path.join(calendar_dir, f"ep_calendar_{year}.json")
 
+    confirmed_until = max(s["date"] for s in sittings) if sittings else None
+
+    def listed_span(d: date) -> bool:
+        return confirmed_until is not None and d <= confirmed_until
+
+    events = sitting_events(sittings) if sittings else []
+    seen_external_ids = {e["external_id"] for e in events}
+
     if not os.path.exists(filepath):
         logger.warning(f"[WARN] EP calendar file not found: {filepath}")
-        return []
+        return events
 
     with open(filepath, "r") as f:
         data = json.load(f)
-
-    events = []
-    seen_external_ids = set()
 
     # Process special dates
     for key, special in data.get("special_dates", {}).items():
@@ -176,7 +273,7 @@ def load_ep_calendar(year: int) -> List[Dict[str, Any]]:
             if activity == "plenary_session" and session_days:
                 for day_name in session_days:
                     day_date = _get_weekday_date(start_date, day_name)
-                    if day_date is None:
+                    if day_date is None or listed_span(day_date):
                         continue
 
                     # Identity is the DATE, not the upstream week label
@@ -226,6 +323,8 @@ def load_ep_calendar(year: int) -> List[Dict[str, Any]]:
                     # one event for each (25 Sep 2026; Thursday 1 Oct 2026 was
                     # labelled a group day while six committees met).
                     for day_activity in SPLIT_DAY_ACTIVITIES.get(day_value, (day_value,)):
+                        if day_activity == "plenary_session" and listed_span(day_date):
+                            continue
                         # Date-derived, same reason as the plenary branch above:
                         # week_num comes from the source JSON and is not stable.
                         ext_id = f"ep_{day_date.year}_{day_date.isoformat()}_{day_activity}"
@@ -259,7 +358,7 @@ def load_ep_calendar(year: int) -> List[Dict[str, Any]]:
                 # The year of the DATE, not of the calendar file: the week of 29 Dec 2025 is in
                 # both the 2025 and the 2026 calendars and was stored twice (16 Oct 2026).
                 ext_id = f"ep_{start_date.year}_{start_date.isoformat()}_{activity}"
-                if ext_id in seen_external_ids:
+                if ext_id in seen_external_ids or (activity == "plenary_session" and listed_span(start_date)):
                     continue
                 seen_external_ids.add(ext_id)
 
