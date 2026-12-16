@@ -1,4 +1,10 @@
 """
+BACKUP, UNSCHEDULED since 16 Dec 2026 (O275): transparency_meetings is filled from the Commission's own
+exports by scripts/sync_commission_meetings_exports.py. This page scraper stays as the way to fetch the
+meetings again from the site's pages if the exports ever fall short. The 1,383 pages it last read, and the
+31,853 rows it had built, are backed up as CSV (docs/data_quality/backups/commission_meetings_pages_2026_12_16/).
+A row it adds is a 'page' row; the exports job folds it into its meeting when a file carries it.
+
 Ingest Commission Transparency Initiative meetings register into
 transparency_meetings.
 
@@ -370,7 +376,7 @@ def main():
                            %(organisation_met)s, %(transparency_register_id)s, %(organisation_type)s,
                            %(representatives)s, %(source_url)s, %(policy_areas)s, %(related_celex)s,
                            NOW(), NOW(), NOW())
-                        ON CONFLICT (meeting_key) DO NOTHING
+                        ON CONFLICT (meeting_key) WHERE source = 'page' DO NOTHING
                         RETURNING id
                         """,
                         m,

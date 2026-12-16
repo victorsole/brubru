@@ -23,6 +23,7 @@ from api.v1._envelope import PaginatedResponse  # noqa: F401
 
 from api.v1 import w4_endpoints as _v1_w4_endpoints
 from api.v1.w4_endpoints import *  # noqa: F401,F403 - reproduce v1 namespace for get_type_hints
+from api.v1.w4_endpoints import _MEETINGS_FRESHNESS  # private names skipped by import *
 
 router = APIRouter(prefix="/meetings", tags=["v2-commission-meetings"])
 
@@ -32,39 +33,38 @@ router = APIRouter(prefix="/meetings", tags=["v2-commission-meetings"])
     response_model=PaginatedResponse[TransparencyMeetingItem],
     summary="Commission officials' meetings with interest representatives (Transparency Initiative)",
     description="""**What it does**
-Returns the meetings between Commission officials (Commissioners, Heads of Cabinet, Directors-General) and external interest representatives — lobbyists, NGOs, trade bodies, member-state representatives — as published under the Transparency Initiative. Each row carries the host (UUID + name + role + DG/cabinet), the meeting date + location + subject, the organisation met, its Transparency Register ID, the participating representatives, and policy-area + related-CELEX tags.
+Returns the meetings between the Commission (Members of the College, their cabinets, Directors-General and their services) and interest representatives: companies, trade bodies, NGOs, consultancies and others, as the Commission publishes them under its Transparency Initiative. Each meeting carries its date, location and subject, every organisation met with its Transparency Register id, every Commission person present with their title, and the host whose page lists it. Newest first.
 
 **When to use it**
-To audit who lobbied which Commissioner on a given topic, build a "meetings on Topic X" view for an advocacy campaign, or cross-reference a known lobbyist against the meetings register. Combined with `/api/v1/specialised/transparency-register`, it lets you trace lobbying activity end-to-end (who is registered → who they met → what was discussed).
+To see who met which Commissioner, cabinet or DG on a topic, follow one organisation's meetings by its register id, or tie a registered organisation (`/api/v2/transparency-register`) to the meetings it held.
 
 **Input**
-- `host_uuid` — filter to a specific Commissioner/Cabinet host (UUID from commission.europa.eu).
-- `host_dg` — filter to a specific DG (e.g. `COMP`, `CLIMA`).
-- `organisation_met` — substring match on the organisation name (e.g. `Microsoft`).
-- `transparency_register_id` — kept for compatibility; it matches nothing, because the Commission's meetings register names each organisation but does not publish its Transparency Register number, so the field is always empty. Use `organisation_met`.
-- `q` — substring search on the meeting subject.
-- `published_from`, `published_to` — date filter on `meeting_date`.
-- `updated_from`, `updated_to` — incremental sync.
-- `limit` (default 50, max 100), `page` (1-indexed).
+- `host_uuid`: a host's page id on the Transparency Initiative site (a Member of the College, a cabinet, a DG or an executive agency).
+- `host_dg`: a DG acronym (e.g. `COMP`, `CLIMA`). A DG's own meetings carry it; a cabinet meeting of the 2024-29 College carries its Member's lead DG.
+- `organisation_met`: part of an organisation's name (e.g. `Microsoft`).
+- `transparency_register_id`: an organisation's Transparency Register id; matches a meeting where any organisation met has it.
+- `q`: part of the subject.
+- `published_from`, `published_to`: the meeting date.
+- `updated_from`, `updated_to`: when the record last changed, for incremental sync.
+- `limit` (default 50, max 100), `page` (from 1).
 
 **Try it**
 ```
 GET /api/v2/commission/meetings?host_dg=COMP&q=AI
-GET /api/v2/commission/meetings?organisation_met=BusinessEurope&limit=20
+GET /api/v2/commission/meetings?transparency_register_id=862029697231-57
 ```
 
 **You get back**
-A `PaginatedResponse[TransparencyMeetingItem]` envelope. Each item carries `host_uuid`, `host_name`, `host_role`, `host_dg`, `host_cabinet`, `meeting_date`, `location`, `subject`, `organisation_met`, `transparency_register_id`, `organisation_type`, `representatives` (array of names), `source_url`, `policy_areas`, `related_celex`, plus a composed `body_txt`/`body_html` (subject + participants + organisation) and the 5 envelope-level datapoints. `host_name` is the person who held the meeting (a Commissioner, a cabinet member or a DG official, as the register names them); `host_cabinet` reads `Cabinet of Commissioner Jessika Roswall`. Each meeting appears ONCE and its `id` is stable across syncs: one row per row of the Commission's register, keyed on that row's content (host, cabinet member, date, organisation, subject, location, representatives). Until 8 Oct 2026 every sync re-inserted each meeting under a new id; the duplicates are gone and their ids map to the surviving one.
+A `PaginatedResponse[TransparencyMeetingItem]` envelope. Each item carries `host_uuid`, `host_name`, `host_role`, `host_dg`, `host_cabinet`, `meeting_date`, `location`, `subject`, `organisation_met`, `organisations` (each `{name, register_id}`), `transparency_register_id` (the first organisation's), `staff` (each `{name, title}`), `representatives` (the other people present, by name), `source`, `source_file`, `source_url`, a composed `body_txt`/`body_html` and the 5 envelope-level datapoints. Each meeting appears once with a stable `id`. A meeting Brubru read earlier from two hosts' pages (a Commissioner's and their cabinet's) is now one meeting; the other id still opens it on `/api/v2/commission/meetings/{meeting_id}`.
 
-**Data freshness**
-Synced once per day at 04:00 UTC (daily tier) from ec.europa.eu/transparencyinitiative/meetings/. Cabinet officials are required to publish meetings within ~2 weeks; daily sync catches them inside that window. Seed host UUIDs: ca175ad3... (President), a2c7c963... (Ribera), 9fd4662a... (Hoekstra).""",
+""" + _MEETINGS_FRESHNESS,
 )
 async def list_meetings(
     request: Request,
-    host_uuid: Optional[str] = Query(None),
-    host_dg: Optional[str] = Query(None),
+    host_uuid: Optional[str] = Query(None, description="A host's page id on the Transparency Initiative site."),
+    host_dg: Optional[str] = Query(None, description="A DG acronym, e.g. COMP."),
     organisation_met: Optional[str] = Query(None, description="Substring match"),
-    transparency_register_id: Optional[str] = Query(None),
+    transparency_register_id: Optional[str] = Query(None, description="Matches a meeting where any organisation met has this Transparency Register id."),
     q: Optional[str] = Query(None, description="Substring on subject"),
     published_from: Optional[date] = Query(None, description="meeting_date >= value"),
     published_to: Optional[date] = Query(None),
@@ -81,15 +81,15 @@ async def list_meetings(
 @router.get(
     "/{meeting_id}",
     response_model=TransparencyMeetingItem,
-    summary="Look up one Transparency Initiative meeting by its internal UUID",
+    summary="Look up one Transparency Initiative meeting by its id",
     description="""**What it does**
-Fetches a single Transparency Initiative meeting record by its Brubru-internal UUID. Returns the same shape as the list endpoint.
+Fetches one meeting between the Commission and interest representatives by its Brubru id. Returns the same shape as the list endpoint.
 
 **When to use it**
-After locating a meeting via the list endpoint, use this to deep-link into a specific record (e.g. embedded in an advocacy report or a chat answer).
+After finding a meeting in the list, to link to it or read it again (e.g. from a report or a chat answer).
 
 **Input**
-- `meeting_id` (path) — Brubru UUID of the meeting (returned in `id` from the list endpoint).
+- `meeting_id` (path): the meeting's `id` from the list endpoint. An id Brubru gave the same meeting earlier, when it read it from a second host's page, opens it too; the item then carries the meeting's own `id`.
 
 **Try it**
 ```
@@ -97,10 +97,9 @@ GET /api/v2/commission/meetings/<uuid>
 ```
 
 **You get back**
-A single `TransparencyMeetingItem` (same shape as the list endpoint's `data[i]`), or HTTP 404 with `reason_code: not_found` if no meeting with that UUID exists.
+A single `TransparencyMeetingItem` (same shape as the list endpoint's `data[i]`), or HTTP 404 with `reason_code: not_found` when no meeting has that id.
 
-**Data freshness**
-Same as the list endpoint — daily 04:00 UTC sync from ec.europa.eu/transparencyinitiative/meetings/.""",
+""" + _MEETINGS_FRESHNESS,
 )
 async def get_meeting_detail(
     meeting_id: str,

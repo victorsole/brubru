@@ -273,14 +273,15 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("secondary_act_bodies", "Delegated and implementing acts - full text", "warm",
                "scripts/sync_secondary_act_bodies.py", ("--apply", "--max-seconds", "150"),
                timeout=300, stale_after_hours=14),
-    # Commissioner, DG and executive-agency lobby meetings from the Transparency
-    # Register. Also scheduled nowhere until 28 Sep 2026: last run 22 September, so
-    # /commission/meetings answered 0 to a daily window. --limit caps HOSTS per type,
-    # not meetings, and its default of 5 would read a fraction of them.
-    SourceSpec("transparency_meetings", "Lobby meetings (Transparency Register)", "warm",
-               "scripts/ingest_transparency_meetings.py",
-               ("--apply", "--limit", "200", "--max-seconds", "1500"),
-               timeout=1800, stale_after_hours=48),
+    # Commission meetings with interest representatives, from the Commission's four exports (EU Open Data
+    # portal, CC BY 4.0) since 16 Dec 2026 (O275). It replaced scripts/ingest_transparency_meetings.py, which
+    # read 1,383 listing pages three times a day (about 25 min each) and stored a meeting once per host page
+    # listing it; that script stays, unscheduled, as the backup way to fetch. The files carry no ETag or
+    # Last-Modified: a file whose size and fingerprint have not changed is skipped (job_cursors), so most
+    # runs read nothing from the database. Same key, so the run history and the freshness chip carry on.
+    SourceSpec("transparency_meetings", "Lobby meetings (Commission exports)", "warm",
+               "scripts/sync_commission_meetings_exports.py", ("--apply",),
+               timeout=900, stale_after_hours=48),
     # Commission follow-up (SP) to EP adopted texts, from EP Open Data /external-documents.
     # No --years: the script walks newest-first and the budget stops it, so a daily run
     # covers the current year and reaches back only as far as it has time for. Bodies it

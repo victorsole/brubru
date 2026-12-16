@@ -276,6 +276,22 @@ COMMISSION_DGS: List[tuple] = [
 COMMISSION_DG_NAME: Dict[str, str] = {c: n for c, n, _ in COMMISSION_DGS}
 COMMISSION_DG_CODES: List[str] = [c for c, _, _ in COMMISSION_DGS]
 
+# Commissioner slug -> their lead Commission DG, von der Leyen College 2024-2029 (moved here from
+# EUCalendarSyncService on 16 Dec 2026: the commissioner agendas in the calendar and the Commission
+# meetings job both read it). Unmapped = None. No map exists for earlier Colleges: their meetings
+# carry no DG rather than a guessed one.
+COMMISSIONER_DG_2024: Dict[str, str] = {
+    "teresa-ribera-rodriguez": "COMP", "henna-virkkunen": "CNECT",
+    "stephane-sejourne": "GROW", "kaja-kallas": "EEAS", "roxana-minzatu": "EMPL",
+    "raffaele-fitto": "REGIO", "maros-sefcovic": "TRADE", "valdis-dombrovskis": "ECFIN",
+    "oliver-varhelyi": "SANTE", "wopke-hoekstra": "CLIMA", "andrius-kubilius": "DEFIS",
+    "marta-kos": "NEAR", "jozef-sikela": "INTPA", "costas-kadis": "MARE",
+    "maria-luis-albuquerque": "FISMA", "hadja-lahbib": "JUST",
+    "magnus-brunner": "HOME", "jessika-roswall": "ENV", "piotr-serafin": "BUDG",
+    "dan-jorgensen": "ENER", "ekaterina-zaharieva": "RTD", "michael-mcgrath": "JUST",
+    "apostolos-tzitzikostas": "MOVE", "christophe-hansen": "AGRI", "glenn-micallef": "EAC",
+}
+
 # Dirty -> canonical DG code, for normalising scraped `commission_dg` values
 # ("DG ENV", "dg sante", "ENVIRONMENT" ...). Extend as new variants appear.
 _DG_ALIASES: Dict[str, str] = {

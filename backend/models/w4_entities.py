@@ -97,7 +97,9 @@ class TransparencyMeeting(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
-    host_uuid = Column(String(64), nullable=False, index=True)  # cabinet/DG host UUID
+    # The host's page id on the Transparency Initiative site; NULL for 48 meetings of two discontinued
+    # services that have no page there (migration 330).
+    host_uuid = Column(String(64), nullable=True, index=True)
     host_name = Column(String(255), nullable=True)
     host_role = Column(String(255), nullable=True)  # "Commissioner", "Cabinet member", "Director-General"
     host_dg = Column(String(20), nullable=True, index=True)  # ACRONYM only; see migration 253
@@ -119,6 +121,16 @@ class TransparencyMeeting(Base):
 
     policy_areas = Column(ARRAY(String), default=list)
     related_celex = Column(ARRAY(String), default=list)
+
+    # From the Commission's meetings exports (migration 330, 16 Dec 2026); empty on rows read from pages.
+    organisations = Column(JSONB, nullable=False, default=list, server_default="[]")  # [{"name", "register_id"}]
+    register_ids = Column(ARRAY(Text), nullable=False, default=list, server_default="{}")
+    staff = Column(JSONB, nullable=False, default=list, server_default="[]")  # [{"name", "title"}]
+    source = Column(String, nullable=False, default="page", server_default="page")  # 'commission_export' | 'page'
+    source_file = Column(String, nullable=True)
+    export_key = Column(String, nullable=True, unique=True)
+    content_hash = Column(String, nullable=True)
+    merged_ids = Column(ARRAY(UUID(as_uuid=True)), nullable=False, default=list, server_default="{}")
 
     scraped_at = Column(DateTime, default=datetime.now)
     first_seen = Column(DateTime, default=datetime.now, nullable=False)

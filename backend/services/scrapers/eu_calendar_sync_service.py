@@ -28,7 +28,7 @@ from models.eu_calendar import (
     EventTypeEnum,
     EventStatusEnum,
 )
-from knowledge_base.eu_calendar_institutions import get_policy_areas_for_event
+from knowledge_base.eu_calendar_institutions import COMMISSIONER_DG_2024, get_policy_areas_for_event
 from services.scrapers.ep_calendar_loader import load_ep_calendar
 from services.scrapers.ec_college_scraper import generate_college_meetings
 from services.scrapers.council_calendar_loader import load_council_meetings, load_ecb_meetings
@@ -522,21 +522,9 @@ class EUCalendarSyncService:
             db.delete(row)
             result["merged_renamed"] += 1
 
-    # Commissioner slug -> their Commission DG (shared taxonomy), so commissioner
-    # agenda items are filterable under Institution=Commission -> Department=<DG>
-    # and by Policy Interest. von der Leyen College 2024-2029. Unmapped = None
-    # (still PI-matched by keyword on the meeting title).
-    COMMISSIONER_DG = {
-        "teresa-ribera-rodriguez": "COMP", "henna-virkkunen": "CNECT",
-        "stephane-sejourne": "GROW", "kaja-kallas": "EEAS", "roxana-minzatu": "EMPL",
-        "raffaele-fitto": "REGIO", "maros-sefcovic": "TRADE", "valdis-dombrovskis": "ECFIN",
-        "oliver-varhelyi": "SANTE", "wopke-hoekstra": "CLIMA", "andrius-kubilius": "DEFIS",
-        "marta-kos": "NEAR", "jozef-sikela": "INTPA", "costas-kadis": "MARE",
-        "maria-luis-albuquerque": "FISMA", "hadja-lahbib": "JUST",
-        "magnus-brunner": "HOME", "jessika-roswall": "ENV", "piotr-serafin": "BUDG",
-        "dan-jorgensen": "ENER", "ekaterina-zaharieva": "RTD", "michael-mcgrath": "JUST",
-        "apostolos-tzitzikostas": "MOVE", "christophe-hansen": "AGRI", "glenn-micallef": "EAC",
-    }
+    # Commissioner slug -> their Commission DG, von der Leyen College 2024-2029: one map, kept in
+    # knowledge_base.eu_calendar_institutions since 16 Dec 2026 (the Commission meetings job reads it too).
+    COMMISSIONER_DG = COMMISSIONER_DG_2024
 
     def sync_commissioner_agendas(self, days_ahead: int = 45, days_back: int = 14) -> Dict[str, Any]:
         """Sync individual Commissioners' published agenda items into the calendar
