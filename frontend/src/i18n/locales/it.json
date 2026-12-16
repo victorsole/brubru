@@ -3493,7 +3493,7 @@
         },
         "include_removed": {
           "label": "Includere chi non è più presente?",
-          "help": "Mostra anche i funzionari o le unità non più presenti nell'elenco."
+          "help": "Mostra anche ciò che la fonte non riporta più: funzionari o unità usciti dall'elenco, riunioni ritirate dal Consiglio."
         },
         "amendment_id": {
           "label": "Riferimento",
@@ -3669,7 +3669,7 @@
         },
         "removed_date": {
           "label": "Non più presente dal",
-          "help": "Il giorno in cui l'elenco ha smesso di riportarlo."
+          "help": "Il giorno in cui la fonte ha smesso di riportarlo (l'elenco del personale, o il calendario delle riunioni del Consiglio)."
         },
         "unit_type_code": {
           "label": "Codice del tipo di unità",
@@ -3678,6 +3678,10 @@
         "meeting_date": {
           "label": "Data della riunione",
           "help": "Il giorno in cui inizia la riunione."
+        },
+        "meeting_end_date": {
+          "label": "Ultimo giorno",
+          "help": "L'ultimo giorno della riunione, se dura più di un giorno."
         },
         "document_ref": {
           "label": "Riferimento del documento",

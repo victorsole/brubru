@@ -2437,7 +2437,7 @@
         },
         "include_removed": {
           "label": "Include those no longer listed?",
-          "help": "Also list officials or units that are no longer in the directory."
+          "help": "Also list what the source no longer lists: officials or units that have left the directory, meetings the Council has dropped."
         },
         "amendment_id": {
           "label": "Reference",
@@ -2613,7 +2613,7 @@
         },
         "removed_date": {
           "label": "No longer listed since",
-          "help": "The day the directory stopped listing it."
+          "help": "The day the source stopped listing it (the directory, or the Council's list of meetings)."
         },
         "unit_type_code": {
           "label": "Unit type code",
@@ -2622,6 +2622,10 @@
         "meeting_date": {
           "label": "Meeting date",
           "help": "The day the meeting starts."
+        },
+        "meeting_end_date": {
+          "label": "Last day",
+          "help": "The meeting's last day, when it runs over more than one day."
         },
         "document_ref": {
           "label": "Document reference",

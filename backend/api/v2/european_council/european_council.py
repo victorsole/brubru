@@ -23,7 +23,7 @@ from api.v1 import european_council as _v1
 from api.v1.european_council import *  # noqa: F401,F403 - reproduce v1's exact namespace for get_type_hints
 
 
-from api.v1.european_council import _DESC, _params  # noqa: F401 - used in decorators
+from api.v1.european_council import _DESC, _meeting_params, _params  # noqa: F401 - used in decorators
 
 conclusions_router = APIRouter(prefix="/euco-conclusions", tags=["v2-euco-conclusions"])
 meetings_router = APIRouter(prefix="/euco-meetings", tags=["v2-euco-meetings"])
@@ -66,31 +66,26 @@ async def get_euco_conclusion(
 @meetings_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="European Council meetings — summit meetings of EU leaders",
-    description=_DESC(
-        "Returns European Council summit meetings (the gatherings of EU heads of state or government), with date and a body composed from the meeting facts plus the published outcomes where available.",
-        "To track the European Council summit calendar and outcomes — the apex political meetings of the EU.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of summit meetings.",
-        "GET /api/v2/european-council/euco-meetings",
-    ),
+    summary="European Council meetings: every summit of EU leaders, with its agenda papers",
+    description=feed.list_description("european_council", "GET /api/v2/european-council/euco-meetings?published_from=2026-01-01"),
 )
-async def list_euco_meetings(
-    request: Request, params: dict = Depends(_params),
+def list_euco_meetings(
+    request: Request, params: dict = Depends(_meeting_params),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return await _v1.list_euco_meetings(request=request, params=params, user=user, db=db)
+    return _v1.list_euco_meetings(request=request, params=params, user=user, db=db)
 
 
 @meetings_router.get(
     "/{item_id}",
     response_model=CouncilRegisterItemModel,
-    summary="One European Council meeting by id — full text",
-    description="Fetch a single European Council meeting by the reference the list gives it. Returns the five datapoints. 404 if absent.",
+    summary="One European Council meeting by id: its days, summary, papers and agenda",
+    description=feed.item_description("european_council"),
 )
-async def get_euco_meeting(
+def get_euco_meeting(
     item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
-    return await _v1.get_euco_meeting(item_id=item_id, user=user, db=db)
+    return _v1.get_euco_meeting(item_id=item_id, user=user, db=db)
 
 
 @euro_summit_router.get(

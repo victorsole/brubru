@@ -2437,7 +2437,7 @@
         },
         "include_removed": {
           "label": "¿Incluir los que ya no figuran?",
-          "help": "Mostrar también a los funcionarios o las unidades que ya no están en el directorio."
+          "help": "Mostrar también lo que la fuente ya no recoge: funcionarios o unidades que han salido del directorio, reuniones que el Consejo ha retirado."
         },
         "amendment_id": {
           "label": "Referencia",
@@ -2613,7 +2613,7 @@
         },
         "removed_date": {
           "label": "Ya no figura desde",
-          "help": "El día en que el directorio dejó de listarlo."
+          "help": "El día en que la fuente dejó de listarlo (el directorio, o la lista de reuniones del Consejo)."
         },
         "unit_type_code": {
           "label": "Código del tipo de unidad",
@@ -2622,6 +2622,10 @@
         "meeting_date": {
           "label": "Fecha de la reunión",
           "help": "El día en que empieza la reunión."
+        },
+        "meeting_end_date": {
+          "label": "Último día",
+          "help": "El último día de la reunión, si dura más de un día."
         },
         "document_ref": {
           "label": "Referencia del documento",

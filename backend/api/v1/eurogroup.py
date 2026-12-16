@@ -29,6 +29,7 @@ from models.user import User
 from ._deps import api_user_with_rate_limit
 from ._envelope import PaginatedResponse
 from .council_register import CouncilRegisterItemModel, _list, _detail
+from . import _council_feed_meetings as feed
 
 
 meetings_router = APIRouter(prefix="/eurogroup-meetings", tags=["v1-eurogroup-meetings"])
@@ -77,37 +78,37 @@ def _params(
                 updated_from=updated_from, updated_to=updated_to, limit=limit, page=page)
 
 
+# The meetings routes' parameters (read from the Council's meetings feed since 16 Dec 2026).
+_meeting_params = feed.meeting_params
+
+
 # --------------------------------------------------------------------------- #
 # 1. Eurogroup meetings                                                       #
 # --------------------------------------------------------------------------- #
 @meetings_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="Eurogroup meetings — meetings of euro-area finance ministers",
-    description=_DESC(
-        "Returns Eurogroup meetings (the euro-area finance ministers), with date and a body that includes the published 'Main results' outcome narrative for recent meetings — macroeconomic discussions, the digital euro, euro-area competitiveness, and more.",
-        "To track what euro-area finance ministers discussed and concluded — the political steer on euro-area economic policy.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of Eurogroup meetings.",
-        "GET /api/v1/eurogroup-meetings",
-    ),
+    summary="Eurogroup meetings: every meeting of the euro-area finance ministers",
+    description=feed.list_description("eurogroup", "GET /api/v1/eurogroup-meetings?published_from=2026-01-01"),
 )
-async def list_eurogroup_meetings(
-    request: Request, params: dict = Depends(_params),
+def list_eurogroup_meetings(
+    request: Request, params: dict = Depends(_meeting_params),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return _list(db, request, "eurogroup_meeting", op_title="Eurogroup meetings", op_type="Eurogroup meeting", **params)
+    return feed.list_route(db, request, "eurogroup_meeting", params,
+                           op_title="Eurogroup meetings", op_type="Eurogroup meeting")
 
 
 @meetings_router.get(
     "/{item_id}",
     response_model=CouncilRegisterItemModel,
-    summary="One Eurogroup meeting by id — full text (agenda + outcomes)",
-    description="Fetch a single Eurogroup meeting by the reference the list gives it. Returns the five datapoints. 404 with `reason_code: not_found` if absent.",
+    summary="One Eurogroup meeting by id: its day and summary",
+    description=feed.item_description("eurogroup"),
 )
-async def get_eurogroup_meeting(
+def get_eurogroup_meeting(
     item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
-    return _detail(db, item_id, "eurogroup_meeting")
+    return feed.item_route(db, "eurogroup_meeting", item_id)
 
 
 # --------------------------------------------------------------------------- #

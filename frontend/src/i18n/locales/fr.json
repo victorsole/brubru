@@ -2437,7 +2437,7 @@
         },
         "include_removed": {
           "label": "Inclure ceux qui n'y figurent plus ?",
-          "help": "Afficher aussi les fonctionnaires ou les unités qui ne figurent plus dans l'annuaire."
+          "help": "Afficher aussi ce que la source ne répertorie plus : fonctionnaires ou unités sortis de l'annuaire, réunions retirées par le Conseil."
         },
         "amendment_id": {
           "label": "Référence",
@@ -2613,7 +2613,7 @@
         },
         "removed_date": {
           "label": "N'y figure plus depuis",
-          "help": "Le jour où l'annuaire a cessé de le répertorier."
+          "help": "Le jour où la source a cessé de le répertorier (l'annuaire, ou la liste des réunions du Conseil)."
         },
         "unit_type_code": {
           "label": "Code du type d'unité",
@@ -2622,6 +2622,10 @@
         "meeting_date": {
           "label": "Date de la réunion",
           "help": "Le jour où la réunion commence."
+        },
+        "meeting_end_date": {
+          "label": "Dernier jour",
+          "help": "Le dernier jour de la réunion, si elle dure plus d'un jour."
         },
         "document_ref": {
           "label": "Référence du document",

@@ -2437,7 +2437,7 @@
         },
         "include_removed": {
           "label": "Incloure els que ja no hi són?",
-          "help": "Mostra també els funcionaris o les unitats que ja no són al directori."
+          "help": "Mostra també el que la font ja no recull: funcionaris o unitats que han sortit del directori, reunions que el Consell ha retirat."
         },
         "amendment_id": {
           "label": "Referència",
@@ -2613,7 +2613,7 @@
         },
         "removed_date": {
           "label": "Ja no hi és des de",
-          "help": "El dia que el directori el va deixar de llistar."
+          "help": "El dia que la font el va deixar de llistar (el directori, o la llista de reunions del Consell)."
         },
         "unit_type_code": {
           "label": "Codi del tipus d'unitat",
@@ -2622,6 +2622,10 @@
         "meeting_date": {
           "label": "Data de la reunió",
           "help": "El dia que comença la reunió."
+        },
+        "meeting_end_date": {
+          "label": "Darrer dia",
+          "help": "El darrer dia de la reunió, si dura més d'un dia."
         },
         "document_ref": {
           "label": "Referència del document",

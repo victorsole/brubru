@@ -31,6 +31,7 @@ from models.user import User
 from ._deps import api_user_with_rate_limit
 from ._envelope import PaginatedResponse
 from .council_register import CouncilRegisterItemModel, _list, _detail
+from . import _council_feed_meetings as feed
 
 
 conclusions_router = APIRouter(prefix="/euco-conclusions", tags=["v1-euco-conclusions"])
@@ -80,6 +81,10 @@ def _params(
                 updated_from=updated_from, updated_to=updated_to, limit=limit, page=page)
 
 
+# The meetings routes' parameters (read from the Council's meetings feed since 16 Dec 2026).
+_meeting_params = feed.meeting_params
+
+
 # --------------------------------------------------------------------------- #
 # 1. European Council conclusions                                             #
 # --------------------------------------------------------------------------- #
@@ -119,31 +124,27 @@ async def get_euco_conclusion(
 @meetings_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="European Council meetings — summit meetings of EU leaders",
-    description=_DESC(
-        "Returns European Council summit meetings (the gatherings of EU heads of state or government), with date and a body composed from the meeting facts plus the published outcomes where available.",
-        "To track the European Council summit calendar and outcomes — the apex political meetings of the EU.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of summit meetings.",
-        "GET /api/v1/euco-meetings",
-    ),
+    summary="European Council meetings: every summit of EU leaders, with its agenda papers",
+    description=feed.list_description("european_council", "GET /api/v1/euco-meetings?published_from=2026-01-01"),
 )
-async def list_euco_meetings(
-    request: Request, params: dict = Depends(_params),
+def list_euco_meetings(
+    request: Request, params: dict = Depends(_meeting_params),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return _list(db, request, "euco_meeting", op_title="European Council meetings", op_type="European Council meeting", **params)
+    return feed.list_route(db, request, "euco_meeting", params,
+                           op_title="European Council meetings", op_type="European Council meeting")
 
 
 @meetings_router.get(
     "/{item_id}",
     response_model=CouncilRegisterItemModel,
-    summary="One European Council meeting by id — full text",
-    description="Fetch a single European Council meeting by the reference the list gives it. Returns the five datapoints. 404 if absent.",
+    summary="One European Council meeting by id: its days, summary, papers and agenda",
+    description=feed.item_description("european_council"),
 )
-async def get_euco_meeting(
+def get_euco_meeting(
     item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
-    return _detail(db, item_id, "euco_meeting")
+    return feed.item_route(db, "euco_meeting", item_id)
 
 
 # --------------------------------------------------------------------------- #

@@ -23,7 +23,7 @@ from api.v1 import eurogroup as _v1
 from api.v1.eurogroup import *  # noqa: F401,F403 - reproduce v1's exact namespace for get_type_hints
 
 
-from api.v1.eurogroup import _DESC, _params  # noqa: F401 - used in decorators
+from api.v1.eurogroup import _DESC, _meeting_params, _params  # noqa: F401 - used in decorators
 
 meetings_router = APIRouter(prefix="/eurogroup-meetings", tags=["v2-eurogroup-meetings"])
 documents_router = APIRouter(prefix="/eurogroup-documents", tags=["v2-eurogroup-documents"])
@@ -35,31 +35,26 @@ about_router = APIRouter(prefix="/eurogroup-about", tags=["v2-eurogroup-about"])
 @meetings_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="Eurogroup meetings — meetings of euro-area finance ministers",
-    description=_DESC(
-        "Returns Eurogroup meetings (the euro-area finance ministers), with date and a body that includes the published 'Main results' outcome narrative for recent meetings — macroeconomic discussions, the digital euro, euro-area competitiveness, and more.",
-        "To track what euro-area finance ministers discussed and concluded — the political steer on euro-area economic policy.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of Eurogroup meetings.",
-        "GET /api/v2/eurogroup/eurogroup-meetings",
-    ),
+    summary="Eurogroup meetings: every meeting of the euro-area finance ministers",
+    description=feed.list_description("eurogroup", "GET /api/v2/eurogroup/eurogroup-meetings?published_from=2026-01-01"),
 )
-async def list_eurogroup_meetings(
-    request: Request, params: dict = Depends(_params),
+def list_eurogroup_meetings(
+    request: Request, params: dict = Depends(_meeting_params),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return await _v1.list_eurogroup_meetings(request=request, params=params, user=user, db=db)
+    return _v1.list_eurogroup_meetings(request=request, params=params, user=user, db=db)
 
 
 @meetings_router.get(
     "/{item_id}",
     response_model=CouncilRegisterItemModel,
-    summary="One Eurogroup meeting by id — full text (agenda + outcomes)",
-    description="Fetch a single Eurogroup meeting by the reference the list gives it. Returns the five datapoints. 404 with `reason_code: not_found` if absent.",
+    summary="One Eurogroup meeting by id: its day and summary",
+    description=feed.item_description("eurogroup"),
 )
-async def get_eurogroup_meeting(
+def get_eurogroup_meeting(
     item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
-    return await _v1.get_eurogroup_meeting(item_id=item_id, user=user, db=db)
+    return _v1.get_eurogroup_meeting(item_id=item_id, user=user, db=db)
 
 
 @documents_router.get(

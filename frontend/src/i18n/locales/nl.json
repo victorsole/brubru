@@ -2437,7 +2437,7 @@
         },
         "include_removed": {
           "label": "Ook wie niet meer vermeld is?",
-          "help": "Ook ambtenaren of eenheden tonen die niet meer in de gids staan."
+          "help": "Ook tonen wat de bron niet meer vermeldt: ambtenaren of eenheden die uit de gids zijn verdwenen, vergaderingen die de Raad heeft geschrapt."
         },
         "amendment_id": {
           "label": "Referentie",
@@ -2613,7 +2613,7 @@
         },
         "removed_date": {
           "label": "Niet meer vermeld sinds",
-          "help": "De dag waarop de gids het niet meer vermeldde."
+          "help": "De dag waarop de bron het niet meer vermeldde (de gids, of de vergaderlijst van de Raad)."
         },
         "unit_type_code": {
           "label": "Code van het soort eenheid",
@@ -2622,6 +2622,10 @@
         "meeting_date": {
           "label": "Vergaderdatum",
           "help": "De dag waarop de vergadering begint."
+        },
+        "meeting_end_date": {
+          "label": "Laatste dag",
+          "help": "De laatste dag van de vergadering, als die meer dan één dag duurt."
         },
         "document_ref": {
           "label": "Documentreferentie",

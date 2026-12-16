@@ -73,6 +73,7 @@ class CouncilRegisterItemModel(BaseModel):
     pdf_url: Optional[str] = Field(None, description="Direct PDF on the un-walled data.consilium store, where present.")
     source_url: Optional[str] = None
     meeting_date: Optional[date] = Field(None, description="Meetings and agendas: the day the meeting starts.")
+    meeting_end_date: Optional[date] = Field(None, description="Meetings: the last day, when the meeting runs over more than one day; null for a one-day meeting.")
     documents: Optional[list] = Field(None, description="Meetings: the meeting's papers in the Council's public register (agenda versions, lists of 'A' items, draft minutes), each with its kind, reference, date and PDF link.")
     # The 5 mandatory Brubru v1 datapoints
     public_url: Optional[str] = Field(None, description="Canonical citizen URL — the consilium page or PDF.")
@@ -81,6 +82,7 @@ class CouncilRegisterItemModel(BaseModel):
     document_date: Optional[date] = Field(None, description="Meeting / publication date.")
     creation_date: Optional[datetime] = Field(None, description="When Brubru first ingested this row.")
     updated_date: Optional[datetime] = Field(None, description="When this record last changed, for incremental sync. Null when the source table keeps no change signal.")
+    removed_date: Optional[datetime] = Field(None, description="European Council and Eurogroup meetings: when the Council stopped listing the meeting (cancelled, or replaced by another page). Null while it is listed.")
 
 
 def _to_item(r: CouncilRegisterItem) -> CouncilRegisterItemModel:
@@ -309,6 +311,7 @@ def _meeting_item(m, texts: dict) -> CouncilRegisterItemModel:
         source_url=link,
         public_url=link,
         meeting_date=m.start,
+        meeting_end_date=m.end if m.end != m.start else None,
         documents=[p.as_listed() for p in papers],
         body_txt=body_txt,
         body_html=body_html,

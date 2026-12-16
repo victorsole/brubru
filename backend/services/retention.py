@@ -74,6 +74,7 @@ RULES: tuple[Rule, ...] = (
     Rule("eu_general_publications", "id", f"publication_date < DATE '{FLOOR}'", "publications before 2019"),
     Rule("institutional_publications", "id", f"published_date < DATE '{FLOOR}'", "Council documents before 2019"),
     Rule("transparency_meetings", "id", f"meeting_date < DATE '{FLOOR}'", "lobby meetings before 2019"),
+    Rule("council_feed_meetings", "id", f"start_date < DATE '{FLOOR}'", "European Council, Euro Summit and Eurogroup meetings before 2019"),
     Rule("consultation_documents", "id",
          f"consultation_id IN (SELECT id FROM public_consultations WHERE {_OLD_CONSULTATIONS})",
          "documents of consultations closed before 2019"),

@@ -282,6 +282,13 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("transparency_meetings", "Lobby meetings (Commission exports)", "warm",
                "scripts/sync_commission_meetings_exports.py", ("--apply",),
                timeout=900, stale_after_hours=48),
+    # European Council, Euro Summit and Eurogroup meetings, from the Council's own meeting feeds (16 Dec 2026):
+    # three small XML files, reachable from Railway (the meeting pages answer a browser check). Replaced a
+    # browser scrape run once, on 5 June 2026, which left /euco-meetings and /eurogroup-meetings at 4 and 5
+    # meetings. Keyed on the Council's page id, so a meeting moved to another day is updated, not doubled.
+    SourceSpec("council_feed_meetings", "European Council and Eurogroup meetings (Council feeds)", "warm",
+               "scripts/sync_council_meeting_feeds.py", ("--apply",),
+               timeout=300, stale_after_hours=48),
     # Commission follow-up (SP) to EP adopted texts, from EP Open Data /external-documents.
     # No --years: the script walks newest-first and the budget stops it, so a daily run
     # covers the current year and reaches back only as far as it has time for. Bodies it

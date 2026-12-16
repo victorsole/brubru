@@ -97,7 +97,9 @@ def build_module(cfg: dict) -> str:
     src = (V1 / f"{mod}.py").read_text()
     tree = ast.parse(src)
     lines = src.splitlines()
-    funcs = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef)}
+    # Plain `def` handlers too (O213, 16 Dec 2026: the meetings routes do their database work in the thread
+    # pool); their v2 delegate calls them without `await`.
+    funcs = {n.name: n for n in ast.walk(tree) if isinstance(n, (ast.AsyncFunctionDef, ast.FunctionDef))}
     defined = set()
     for n in tree.body:
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -130,7 +132,8 @@ def build_module(cfg: dict) -> str:
                     underscore_imports.add(tok)
             body_chunks.append("\n".join(decos))
             body_chunks.append(sig)
-            body_chunks.append(f"    return await _v1.{fname}({call})")
+            awaited = "await " if isinstance(fn, ast.AsyncFunctionDef) else ""
+            body_chunks.append(f"    return {awaited}_v1.{fname}({call})")
             body_chunks.append("")
             body_chunks.append("")
 
