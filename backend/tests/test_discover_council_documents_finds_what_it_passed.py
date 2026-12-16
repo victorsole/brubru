@@ -51,9 +51,30 @@ def test_the_next_versions_are_the_first_ones_not_held():
         "ST-14398-2026-REV-2", "ST-14398-2026-ADD-3", "ST-14398-2026-COR-1"]
 
 
-def test_each_run_of_the_day_asks_a_different_third():
-    slots = {job.slot_now(datetime(2026, 10, 14, h, 5, tzinfo=timezone.utc)) for h in (7, 13, 19)}
-    assert slots == {0, 1, 2}
+def _warm_runs(day):
+    """The UTC times the dispatcher itself fires the registry warm tier on that day."""
+    from scripts.cron_dispatch import decide_tiers
+    return [day.replace(hour=h, minute=5) for h in range(24)
+            if ("registry_warm", "/api/cron/sync/tier/warm") in decide_tiers(day.replace(hour=h, minute=5))]
+
+
+@pytest.mark.parametrize("day", [
+    datetime(2026, 7, 14, tzinfo=timezone.utc),    # summer time
+    datetime(2026, 10, 24, tzinfo=timezone.utc),   # the last summer-time day
+    datetime(2026, 10, 26, tzinfo=timezone.utc),   # the first winter-time day after the change
+    datetime(2026, 12, 16, tzinfo=timezone.utc),   # winter time (B049 found here)
+    datetime(2027, 3, 29, tzinfo=timezone.utc),    # the first summer-time day of 2027
+])
+def test_the_days_warm_runs_ask_all_three_thirds_in_summer_and_winter(day):
+    runs = _warm_runs(day)
+    assert len(runs) == 3, runs
+    assert sorted(job.slot_now(t) for t in runs) == [0, 1, 2]
+
+
+def test_a_number_divisible_by_three_is_asked_on_a_winter_day():
+    """B049: at 08, 14 and 20 UTC the old rule asked slots 1, 1 and 2, never 0."""
+    asked = {job.slot_now(t) for t in _warm_runs(datetime(2026, 12, 16, tzinfo=timezone.utc))}
+    assert 16542 % job.SLOTS in asked
 
 
 # ---- the loop itself, against a fake data.consilium and a fake table ----

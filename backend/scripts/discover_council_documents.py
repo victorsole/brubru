@@ -60,6 +60,7 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 import httpx  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
+from scripts.cron_dispatch import _brussels_hour  # noqa: E402
 from scripts.ingest_council_documents import SOURCE_REGISTER, _clean, _engine, _persist  # noqa: E402
 from services.scrapers.council_register import CouncilDoc, fetch_document_text  # noqa: E402
 
@@ -69,13 +70,14 @@ from services.scrapers.council_register import CouncilDoc, fetch_document_text  
 MISS_LIMIT = {"CM": 30, "ST": 100, "WK": 60}
 # The recent window re-asked for late publications: about three weeks of numbers.
 GAP_WINDOW = {"CM": 400, "ST": 800, "WK": 400}
-# The window is split across the day's runs (about 07:00, 13:00 and 19:00 UTC).
+# The window is split across the day's runs: the warm tier, at 09, 15 and 21 Brussels time.
 SLOTS = 3
 VERSION_KINDS = ("REV", "ADD", "COR")
 # The whole text, not a 200,000-character slice of it: 31 documents were cut there.
 MAX_TEXT = 2_000_000
 _UA = {"User-Agent": "Mozilla/5.0 (compatible; BrubruIngest/1.0)"}
 _MONTH = r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+_MONTH_NUMBER = {name: i for i, name in enumerate(_MONTH[1:-1].split("|"), start=1)}
 
 
 def _spaced(word: str) -> str:
@@ -111,8 +113,26 @@ _HEADING_RE = re.compile(
     r"(?:(COUNCIL OF THE EUROPEAN UNION)\d?\s*\(((?:[^()]|\([^()]*\))*)\)"
     r"|(PERMANENT REPRESENTATIVES COMMITTEE)\s*\((Part \d)\)"
     r"|((?:[A-Z][A-Z'\-]+\b\s*){2,}))")
-_HEADING_WHEN_RE = re.compile(r"(\d{1,2})((?:\s+and\s+\d{1,2})?)\s+" + _MONTH + r"\s+(\d{4})")
+# "11 December 2026", "4 and 5 June 2026", and a meeting across two months: "30 November and
+# 1 December 2026". Until 16 Dec 2026 the last form was read as its second day, so the Transport
+# Council of 30 November was filed under 1 December, beside the Telecommunications Council (O272).
+_HEADING_WHEN_RE = re.compile(r"(?P<d1>\d{1,2})(?:\s+(?P<m1>" + _MONTH[1:-1] + r"))?(?:\s+and\s+(?P<d2>\d{1,2}))?"
+                              r"\s+(?P<m2>" + _MONTH[1:-1] + r")\s+(?P<y>\d{4})")
 _SMALL = {"On", "Of", "The", "And", "For", "In", "To"}
+
+
+def heading_when(m) -> tuple:
+    """(first day, the words as the heading gives them) for a _HEADING_WHEN_RE match.
+
+    The heading names the year once, after the last day: across a year's end ("31 December and
+    1 January 2027") the first day falls in the year before."""
+    year = int(m.group("y"))
+    if m.group("m1") and _MONTH_NUMBER[m.group("m1")] > _MONTH_NUMBER[m.group("m2")]:
+        year -= 1
+    first = _ymd(m.group("d1"), m.group("m1") or m.group("m2"), year)
+    words = (m.group("d1") + (f" {m.group('m1')}" if m.group("m1") else "")
+             + (f" and {m.group('d2')}" if m.group("d2") else "") + f" {m.group('m2')} {m.group('y')}")
+    return first, words
 
 
 def _ymd(day, month, year) -> date | None:
@@ -153,13 +173,55 @@ def parse(ref: str, body: str) -> dict:
     h = _HEADING_RE.search(head)
     if h:
         when = _HEADING_WHEN_RE.search(head, h.end(), h.end() + 300)
+        first, words = heading_when(when) if when else (None, None)
         if when and not meeting:
-            meeting = _ymd(when.group(1), when.group(3), when.group(4))
+            meeting = first
         if not title:
-            title = f"{_KINDS[h.group(1)]}: {_body_name(h)}" + (
-                f", {when.group(1)}{when.group(2)} {when.group(3)} {when.group(4)}" if when else "")
+            title = f"{_KINDS[h.group(1)]}: {_body_name(h)}" + (f", {words}" if when else "")
     return {"title": (title or ref)[:400], "published": _d(_DATE_RE.search(head)),
             "meeting_date": meeting}
+
+
+# The titles the Council meetings routes read (api/v1/_council_meetings_from_register.py, _SQL_TITLE:
+# a test keeps the two equal). Only a heading of this form replaces a stored title.
+COUNCIL_PAPER_TITLE = ("^(Provisional agenda|Provisional list of 'A' items|List of adopted 'A' items"
+                       "|List of 'A' items|Draft minutes): Council \\(")
+
+
+def reparse_stored(engine, apply: bool) -> list:
+    """Re-title the Council's meeting papers from their stored text with the current parser.
+
+    Two kinds of stored title kept papers out of /council-meetings (O272, 16 Dec 2026): 21 papers
+    the register's listing route stored before 28 Sep as "COUNCIL OF THE EUROPEAN UNION (General
+    Affairs) Also available in: BG ..." (the 22 September GAC and 29 June EPSCO agendas among
+    them), and 4 papers of the Transport Council of "30 November and 1 December 2026", read as
+    1 December. Reads the papers already in the route's form or in that older form, and changes
+    a title or meeting date only to a Council heading's; a meeting date is never removed.
+    Returns (id, reference, old title, new title, old date, new date) for each change."""
+    with engine.connect() as conn:
+        rows = conn.execute(text(
+            "SELECT id, external_id, title, extra_metadata->>'meeting_date' AS meeting_date, "
+            "       left(html_content, 8000) AS head "
+            "FROM institutional_publications "
+            "WHERE source_slug = :s AND category = 'document' "
+            "  AND (title ~ :rx OR title ~* '^COUNCIL OF THE EUROPEAN UNION')"),
+            {"s": SOURCE_REGISTER, "rx": COUNCIL_PAPER_TITLE}).mappings().all()
+    changes = []
+    for r in rows:
+        meta = parse(r["external_id"], r["head"] or "")
+        if not re.match(COUNCIL_PAPER_TITLE, meta["title"]):
+            continue
+        new_date = meta["meeting_date"].isoformat() if meta["meeting_date"] else r["meeting_date"]
+        if meta["title"] != r["title"] or new_date != r["meeting_date"]:
+            changes.append((r["id"], r["external_id"], r["title"], meta["title"], r["meeting_date"], new_date))
+    if apply and changes:
+        with engine.begin() as conn:
+            for row_id, _ref, _old, title, _od, new_date in changes:
+                conn.execute(text(
+                    "UPDATE institutional_publications SET title = :t, extra_metadata = "
+                    "coalesce(extra_metadata, '{}'::jsonb) || jsonb_build_object('meeting_date', CAST(:m AS text)) "
+                    "WHERE id = :id"), {"t": title, "m": new_date, "id": row_id})
+    return changes
 
 
 def held(conn, series: str, year: int) -> set[str]:
@@ -194,9 +256,18 @@ def next_versions(refs: set[str], series: str, n: int, year: int) -> list[str]:
 
 
 def slot_now(now: datetime | None = None) -> int:
-    """Which third of the gap window this run asks: each number once a day."""
+    """Which third of the gap window this run asks: morning, afternoon or evening in Brussels,
+    so the warm tier's three runs (09, 15 and 21 Brussels) ask each number once a day.
+
+    Until 16 Dec 2026 this was the UTC hour // 8. The tier runs on Brussels time, so when the
+    clocks went back on 25 Oct its runs moved from 07, 13 and 19 UTC to 08, 14 and 20, which
+    gave slots 1, 1 and 2: the numbers divisible by three were never asked again once the
+    forward pass had passed them (B049, O272). In the window on 16 Dec, 23 such ST documents
+    were held against 78 and 87 for the other two thirds, and ECOFIN's 11 December list of
+    'A' items, ST 16542/26, was served and not held. The dispatcher's own clock is used."""
     now = now or datetime.now(timezone.utc)
-    return (now.hour // 8) % SLOTS
+    lh = _brussels_hour(now if now.tzinfo else now.replace(tzinfo=timezone.utc))
+    return 0 if lh < 12 else 1 if lh < 18 else 2
 
 
 class Asker:
@@ -268,12 +339,21 @@ def main(argv=None) -> int:
     ap.add_argument("--max", type=int, default=400, help="new documents per series and run (forward)")
     ap.add_argument("--max-seconds", type=int, default=420, help="time budget; 0 = none")
     ap.add_argument("--pace", type=float, default=0.15)
-    ap.add_argument("--slot", type=int, choices=range(SLOTS), help="gap third to ask (default: by the hour)")
+    ap.add_argument("--slot", type=int, choices=range(SLOTS), help="gap third to ask (default: by the Brussels hour)")
     ap.add_argument("--no-gaps", action="store_true", help="forward only, as before 14 Oct 2026")
     ap.add_argument("--sweep", action="store_true", help="ask every unheld number in a range (backfill)")
     ap.add_argument("--from-number", type=int, default=1)
     ap.add_argument("--to-number", type=int)
+    ap.add_argument("--reparse-stored", action="store_true",
+                    help="only re-title the stored Council meeting papers from their text (O272); no requests")
     args = ap.parse_args(argv)
+
+    if args.reparse_stored:
+        changes = reparse_stored(_engine(), args.apply)
+        for _id, ref, old, new, od, nd in changes:
+            print(f"  {ref}: {old[:70]!r} ({od}) -> {new[:90]!r} ({nd})")
+        print(f"[reparse] {len(changes)} papers {'re-titled' if args.apply else 'to re-title (dry run: nothing written)'}")
+        return 0
 
     series_list = args.series or ["CM", "ST", "WK"]
     deadline = time.monotonic() + (args.max_seconds or 10 ** 9)

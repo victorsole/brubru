@@ -52,7 +52,10 @@ _TITLE_RE = re.compile(
 # (doubled, they matched only the agendas and the minutes: 615 of 1,282 papers).
 _SQL_TITLE = ("^(Provisional agenda|Provisional list of 'A' items|List of adopted 'A' items"
               "|List of 'A' items|Draft minutes): Council \\(")
-_SPAN_RE = re.compile(r"^(\d{1,2})\s+and\s+(\d{1,2})\s+[A-Z][a-z]+\s+\d{4}$")
+# "4 and 5 June 2026", and across two months "30 November and 1 December 2026" (O272).
+_SPAN_RE = re.compile(r"^(\d{1,2})(?:\s+([A-Z][a-z]+))?\s+and\s+(\d{1,2})\s+([A-Z][a-z]+)\s+(\d{4})$")
+_MONTHS = {name: i for i, name in enumerate(("January", "February", "March", "April", "May", "June", "July", "August",
+                                             "September", "October", "November", "December"), start=1)}
 _REF_RE = re.compile(r"^([A-Z]+)-(\d+)-(\d{4})-(INIT|REV|ADD|COR)(?:-(\d+))?$")
 
 # The ten configurations, by the name the register's headings give them. Competitiveness
@@ -169,11 +172,16 @@ class Paper:
 
     @property
     def last_day(self) -> date:
-        """A two-day meeting is headed '4 and 5 June 2026'; the stored date is the first."""
+        """A two-day meeting is headed '4 and 5 June 2026' or '30 November and 1 December 2026';
+        the stored date is the first. A last day that is not within a week after it is ignored."""
         m = _SPAN_RE.match(self.when_text or "")
-        if m and int(m.group(2)) > int(m.group(1)):
-            return self.meeting_date + timedelta(days=int(m.group(2)) - int(m.group(1)))
-        return self.meeting_date
+        if not m or m.group(4) not in _MONTHS:
+            return self.meeting_date
+        try:
+            last = date(int(m.group(5)), _MONTHS[m.group(4)], int(m.group(3)))
+        except ValueError:
+            return self.meeting_date
+        return last if self.meeting_date < last <= self.meeting_date + timedelta(days=6) else self.meeting_date
 
     def order(self) -> tuple:
         return (self.document_date or date.min, self.external_id.startswith("ST"),
