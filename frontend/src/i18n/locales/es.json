@@ -2661,6 +2661,30 @@
         "register_status": {
           "label": "¿En el registro?",
           "help": "Organizaciones inscritas hoy en el registro, las que han salido de él, o ambas."
+        },
+        "host_name": {
+          "label": "Anfitrión"
+        },
+        "host_role": {
+          "label": "Función del anfitrión"
+        },
+        "host_cabinet": {
+          "label": "Gabinete del anfitrión"
+        },
+        "location": {
+          "label": "Lugar"
+        },
+        "organisations": {
+          "label": "Organizaciones"
+        },
+        "representatives": {
+          "label": "Otras personas de la Comisión"
+        },
+        "staff": {
+          "label": "Personal de la Comisión presente"
+        },
+        "source_file": {
+          "label": "Archivo de origen"
         }
       },
       "options": {

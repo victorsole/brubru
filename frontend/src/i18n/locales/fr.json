@@ -2661,6 +2661,30 @@
         "register_status": {
           "label": "Dans le registre ?",
           "help": "Les organisations inscrites aujourd'hui au registre, celles qui l'ont quitté, ou les deux."
+        },
+        "host_name": {
+          "label": "Hôte"
+        },
+        "host_role": {
+          "label": "Rôle de l'hôte"
+        },
+        "host_cabinet": {
+          "label": "Cabinet de l'hôte"
+        },
+        "location": {
+          "label": "Lieu"
+        },
+        "organisations": {
+          "label": "Organisations"
+        },
+        "representatives": {
+          "label": "Autres membres de la Commission"
+        },
+        "staff": {
+          "label": "Personnel de la Commission présent"
+        },
+        "source_file": {
+          "label": "Fichier source"
         }
       },
       "options": {

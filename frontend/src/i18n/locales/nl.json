@@ -2661,6 +2661,30 @@
         "register_status": {
           "label": "In het register?",
           "help": "Organisaties die vandaag in het register staan, die eruit zijn gegaan, of beide."
+        },
+        "host_name": {
+          "label": "Gastheer"
+        },
+        "host_role": {
+          "label": "Rol van de gastheer"
+        },
+        "host_cabinet": {
+          "label": "Kabinet van de gastheer"
+        },
+        "location": {
+          "label": "Plaats"
+        },
+        "organisations": {
+          "label": "Organisaties"
+        },
+        "representatives": {
+          "label": "Anderen van de Commissie"
+        },
+        "staff": {
+          "label": "Aanwezig personeel van de Commissie"
+        },
+        "source_file": {
+          "label": "Bronbestand"
         }
       },
       "options": {

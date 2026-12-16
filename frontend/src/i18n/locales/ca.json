@@ -2661,6 +2661,30 @@
         "register_status": {
           "label": "Al registre?",
           "help": "Organitzacions inscrites avui al registre, les que n'han sortit, o totes dues."
+        },
+        "host_name": {
+          "label": "Amfitrió"
+        },
+        "host_role": {
+          "label": "Funció de l'amfitrió"
+        },
+        "host_cabinet": {
+          "label": "Gabinet de l'amfitrió"
+        },
+        "location": {
+          "label": "Lloc"
+        },
+        "organisations": {
+          "label": "Organitzacions"
+        },
+        "representatives": {
+          "label": "Altres persones de la Comissió"
+        },
+        "staff": {
+          "label": "Personal de la Comissió present"
+        },
+        "source_file": {
+          "label": "Fitxer d'origen"
         }
       },
       "options": {

@@ -3717,6 +3717,30 @@
         "register_status": {
           "label": "Nel registro?",
           "help": "Le organizzazioni iscritte oggi nel registro, quelle che ne sono uscite, o entrambe."
+        },
+        "host_name": {
+          "label": "Ospite"
+        },
+        "host_role": {
+          "label": "Ruolo dell'ospite"
+        },
+        "host_cabinet": {
+          "label": "Gabinetto dell'ospite"
+        },
+        "location": {
+          "label": "Luogo"
+        },
+        "organisations": {
+          "label": "Organizzazioni"
+        },
+        "representatives": {
+          "label": "Altre persone della Commissione"
+        },
+        "staff": {
+          "label": "Personale della Commissione presente"
+        },
+        "source_file": {
+          "label": "File di origine"
         }
       },
       "options": {
