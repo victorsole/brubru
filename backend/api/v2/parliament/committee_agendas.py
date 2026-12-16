@@ -40,7 +40,7 @@ Returns the agenda of each European Parliament committee meeting, as the Parliam
 To see what a committee will take up before it meets: which files are on the agenda for a debate or a vote, and which documents go with them. Pair with `/api/v2/parliament/committees/{code}/minutes` (what happened) and `/api/v2/parliament/committee-transcripts` (what was said). For each tabled document as its own row, in every language, use `/api/v2/parliament/emeeting-documents`.
 
 **Input**
-- `committee`: committee or subcommittee code (`LIBE`, `ENVI`, `SEDE`).
+- `committee`: committee or subcommittee code (`LIBE`, `ENVI`, `SEDE`). A joint meeting is listed under each of its committees.
 - `procedure_reference`: only agendas with this procedure on them (`2025/0400(COD)`).
 - `q`: words in the agenda's title or text (item titles, document names) or its reference.
 - `upcoming`: `true` for meetings from today on; default `false`, every meeting.
@@ -56,7 +56,7 @@ GET /api/v2/parliament/committee-agendas?procedure_reference=2025/0400(COD)
 ```
 
 **You get back**
-Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `has_body`, the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting's first day) and `creation_date` (when Brubru first read it), and `updated_date` (when the agenda last changed).
+Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `committee_codes` (every committee taking part), `has_body`, the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting's first day) and `creation_date` (when Brubru first read it), and `updated_date` (when the agenda last changed).
 
 """ + _COVERAGE,
 )

@@ -2662,6 +2662,10 @@
           "label": "Gezamenlijke vergadering?",
           "help": "Een vergadering van twee of meer commissies samen."
         },
+        "committee_codes": {
+          "label": "Deelnemende commissies",
+          "help": "Elke commissie die deze vergadering vermeldt: een gezamenlijke vergadering vermeldt ze allemaal."
+        },
         "register_status": {
           "label": "In het register?",
           "help": "Organisaties die vandaag in het register staan, die eruit zijn gegaan, of beide."

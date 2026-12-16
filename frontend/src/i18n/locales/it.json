@@ -3718,6 +3718,10 @@
           "label": "Riunione congiunta?",
           "help": "Una riunione di due o più commissioni insieme."
         },
+        "committee_codes": {
+          "label": "Commissioni partecipanti",
+          "help": "Ogni commissione che elenca questa riunione: una riunione congiunta le elenca tutte."
+        },
         "register_status": {
           "label": "Nel registro?",
           "help": "Le organizzazioni iscritte oggi nel registro, quelle che ne sono uscite, o entrambe."

@@ -33,8 +33,8 @@ FUTURE, PAST = date(2099, 3, 2), date(2001, 1, 15)
 
 
 def _agenda(oj, code, day, *, refs=(), body="Item 1: Adoption of agenda", read=datetime(2026, 12, 1, tzinfo=timezone.utc),
-            changed=None):
-    return SimpleNamespace(
+            changed=None, codes=None):
+    return SimpleNamespace(committee_codes=list(codes or [code]),
         id=uuid.uuid4(), oj_reference=oj, committee_code=code, committee_name=f"Committee {code}",
         meeting_date=day, meeting_reference=oj, title=f"Committee {code}: committee meeting agenda, {day}",
         public_url=f"https://example.invalid/{oj}/agenda", agenda_pdf_url=f"https://example.invalid/{oj}/agenda",
@@ -271,3 +271,48 @@ def test_the_emeeting_route_filters_on_the_change_date_too():
         db=FakeSession()))
     assert [r.oj_reference for r in env.data] == ["LIBE(2026)1211_1"]
     assert env.data[0].updated_date == datetime(2026, 12, 12, 7, tzinfo=timezone.utc)
+
+
+# --- O277 (16 Dec 2026): a joint meeting is listed under every committee taking part ----------
+
+def test_a_joint_meeting_is_found_under_each_of_its_committees(monkeypatch):
+    rows = [
+        _agenda("CJ13(2026)1214_1", "BUDG", date(2026, 12, 14), codes=["BUDG", "CONT"]),
+        _agenda("CONT(2026)1210_1", "CONT", date(2026, 12, 10)),
+        _agenda("BUDG(2026)1214_1", "BUDG", date(2026, 12, 14)),
+    ]
+    import sys
+    monkeypatch.setattr(sys.modules[__name__], "AGENDAS", rows)
+    for module in (v1, v2):
+        assert sorted(_refs(_list(module, committee="cont"))) == ["CJ13(2026)1214_1", "CONT(2026)1210_1"]
+        assert sorted(_refs(_list(module, committee="BUDG"))) == ["BUDG(2026)1214_1", "CJ13(2026)1214_1"]
+        joint = next(r for r in _list(module, committee="CONT").data if r.external_id.startswith("CJ"))
+        assert joint.committee_code == "BUDG" and joint.committee_codes == ["BUDG", "CONT"] and joint.joint_meeting
+
+
+def test_an_agenda_without_a_list_yet_still_names_its_committee(monkeypatch):
+    import sys
+    row = _agenda("ENVI(2026)1201_1", "ENVI", date(2026, 12, 1))
+    row.committee_codes = []          # a row written before the first run after migration 332
+    monkeypatch.setattr(sys.modules[__name__], "AGENDAS", [row])
+    assert _list(v1).data[0].committee_codes == ["ENVI"]
+
+
+def test_the_emeeting_route_finds_a_joint_meeting_under_each_committee(monkeypatch):
+    """/parliament/emeeting reads the same table: the same filter, the same list (v1 and v2)."""
+    import asyncio
+    import sys
+    from api.v1 import ep_emeeting as em1
+    from api.v2.parliament import ep_emeeting as em2
+    rows = [
+        _agenda("CJ13(2026)1214_1", "BUDG", date(2026, 12, 14), codes=["BUDG", "CONT"]),
+        _agenda("CONT(2026)1210_1", "CONT", date(2026, 12, 10)),
+        _agenda("BUDG(2026)1214_1", "BUDG", date(2026, 12, 14)),
+    ]
+    monkeypatch.setattr(sys.modules[__name__], "AGENDAS", rows)
+    kw = dict(procedure_ref=None, q=None, published_from=None, published_to=None, updated_from=None,
+              updated_to=None, limit=25, page=1, user=None, db=FakeSession())
+    for module in (em1, em2):
+        env = asyncio.run(module.list_emeeting_agendas(request=_request(), committee="cont", **kw))
+        assert sorted(r.oj_reference for r in env.data) == ["CJ13(2026)1214_1", "CONT(2026)1210_1"]
+        assert next(r for r in env.data if r.oj_reference.startswith("CJ")).committee_codes == ["BUDG", "CONT"]

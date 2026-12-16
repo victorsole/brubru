@@ -2662,6 +2662,10 @@
           "label": "¿Reunión conjunta?",
           "help": "Una reunión de dos o más comisiones a la vez."
         },
+        "committee_codes": {
+          "label": "Comisiones participantes",
+          "help": "Cada comisión que incluye esta reunión: una reunión conjunta las incluye todas."
+        },
         "register_status": {
           "label": "¿En el registro?",
           "help": "Organizaciones inscritas hoy en el registro, las que han salido de él, o ambas."

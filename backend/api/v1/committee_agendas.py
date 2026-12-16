@@ -15,7 +15,9 @@ nothing. Agendas older than 15 Dec 2026 start at the arrival of their newest doc
 
 What the store does not give, and the descriptions say so:
 - A joint meeting of two or more committees (`CJnn` references, 193 of 1,358 on
-  15 Dec 2026) is filed under ONE of its committees; the others are not recorded.
+  15 Dec 2026) is filed under ONE of its committees. Since 16 Dec 2026 (migration 332, O277)
+  `committee_codes` holds every committee whose eMeeting archive lists the agenda, and the
+  committee filter matches any of them (336 agendas were missed by it before).
 - The body is the item and document list eMeeting gives, composed at ingest, not the
   wording of the agenda PDF.
 
@@ -65,7 +67,9 @@ class CommitteeAgendaOut(BaseModel):
     document_count: int = Field(0, description="How many documents are tabled on the agenda.")
     external_id: Optional[str] = Field(None, description="The Parliament's reference for this agenda, e.g. ITRE(2026)1214_1.")
     joint_meeting: bool = Field(False, description=(
-        "True for a joint meeting of two or more committees (a CJ reference). It is filed under one of them only."))
+        "True for a joint meeting of two or more committees (a CJ reference). Every committee taking part is in committee_codes."))
+    committee_codes: list = Field(default_factory=list, description=(
+        "Every committee taking part: each committee whose eMeeting archive lists this agenda, committee_code included."))
     has_body: bool = False
 
     # The 5 mandatory Brubru v1 datapoints (real data only).
@@ -93,6 +97,7 @@ def _row_to_item(r: EpEmeetingAgenda, threshold: int) -> CommitteeAgendaOut:
         document_count=r.document_count or 0,
         external_id=r.oj_reference,
         joint_meeting=(r.oj_reference or "").upper().startswith("CJ"),
+        committee_codes=list(r.committee_codes or []) or ([r.committee_code] if r.committee_code else []),
         has_body=bool(r.body_txt and len(r.body_txt) >= threshold),
         public_url=r.public_url or r.agenda_pdf_url or r.source_url,
         body_txt=r.body_txt,
@@ -104,10 +109,10 @@ def _row_to_item(r: EpEmeetingAgenda, threshold: int) -> CommitteeAgendaOut:
 
 
 _COVERAGE = """**Data freshness**
-Read from the Parliament's eMeeting open data twice a day (08:00 and 14:00 Brussels time): the newest agendas of every committee, so an agenda appears once the committee publishes it, usually a few days before the meeting, and documents added later replace the earlier list. Since 15 Dec 2026 this route reads those agendas; before, it read a scrape of the committees' web pages that stopped on 21 July 2026. A meeting's date is its first day, as the agenda itself gives it. From July 2025, 802 of the 804 agendas eMeeting lists are here (measured 15 Dec 2026), and part of the years before, from June 2021 (and one from September 2020): 1,358 in all.
+Read from the Parliament's eMeeting open data twice a day (08:00 and 14:00 Brussels time): the newest agendas of every committee, so an agenda appears once the committee publishes it, usually a few days before the meeting, and documents added later replace the earlier list. Every Sunday every agenda of the last 540 days is read again, so minutes and language versions added weeks later arrive too. Since 15 Dec 2026 this route reads those agendas; before, it read a scrape of the committees' web pages that stopped on 21 July 2026. A meeting's date is its first day, as the agenda itself gives it. From July 2025, 802 of the 804 agendas eMeeting lists are here (measured 15 Dec 2026; the other two, IMCO(2026)0416_1P and REGI(2026)0506_1P, eMeeting lists but answers empty), and part of the years before, from June 2021 (and one from September 2020): 1,358 in all.
 
 **What it does not cover**
-- A joint meeting of two or more committees is filed under one of them (`joint_meeting` is true): asking for another of its committees does not list it.
+- A joint meeting of two or more committees is filed under one of them (`committee_code`); `committee_codes` lists them all, and asking for any of them lists it.
 - The text is eMeeting's list of items and documents, not the wording of the agenda PDF: open `agenda_url` for that.
 - `updated_date` is recorded from 15 Dec 2026, when a document, a language version or an item changes. For an agenda last changed before that day it is the arrival of its newest document: an earlier change that added no document is not dated."""
 
@@ -123,7 +128,7 @@ Returns the agenda of each European Parliament committee meeting, as the Parliam
 To see what a committee will take up before it meets: which files are on the agenda for a debate or a vote, and which documents go with them. Pair with `/api/v1/committees/{code}/minutes` (what happened) and `/api/v1/committee-transcripts` (what was said). For each tabled document as its own row, in every language, use `/api/v1/emeeting-documents`.
 
 **Input**
-- `committee`: committee or subcommittee code (`LIBE`, `ENVI`, `SEDE`).
+- `committee`: committee or subcommittee code (`LIBE`, `ENVI`, `SEDE`). A joint meeting is listed under each of its committees.
 - `procedure_reference`: only agendas with this procedure on them (`2025/0400(COD)`).
 - `q`: words in the agenda's title or text (item titles, document names) or its reference.
 - `upcoming`: `true` for meetings from today on; default `false`, every meeting.
@@ -139,7 +144,7 @@ GET /api/v1/committee-agendas?procedure_reference=2025/0400(COD)
 ```
 
 **You get back**
-Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `has_body`, the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting's first day) and `creation_date` (when Brubru first read it), and `updated_date` (when the agenda last changed).
+Pages of agendas, newest meeting first. Each carries `committee_code`, `committee_name`, `meeting_date`, `title`, `agenda_url` (the agenda document), `source_url` (the meeting in eMeeting), `procedure_refs`, `rapporteurs`, `document_count`, `external_id` (the Parliament's reference, `ITRE(2026)1214_1`), `joint_meeting`, `committee_codes` (every committee taking part), `has_body`, the five datapoints: `public_url`, `body_txt`, `body_html`, `document_date` (the meeting's first day) and `creation_date` (when Brubru first read it), and `updated_date` (when the agenda last changed).
 
 """ + _COVERAGE,
 )
@@ -163,7 +168,8 @@ def list_committee_agendas(
     base = db.query(A)
 
     if committee:
-        base = base.filter(A.committee_code == committee.strip().upper())
+        code = committee.strip().upper()
+        base = base.filter(or_(A.committee_code == code, A.committee_codes.any(code)))
     if procedure_reference:
         base = base.filter(A.procedure_refs.any(procedure_reference.strip()))
     if q:

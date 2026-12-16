@@ -39,6 +39,8 @@ class EmeetingAgendaItem(BaseModel):
     oj_reference: str
     committee_code: str
     committee_name: Optional[str] = None
+    committee_codes: List[str] = Field(default_factory=list, description=(
+        "Every committee taking part: each committee whose eMeeting archive lists this agenda (a joint meeting lists all of them), committee_code included."))
     meeting_reference: Optional[str] = None
     title: str
     procedure_refs: List[str] = Field(default_factory=list, description="OEIL procedure refs on the agenda (MEUB anchor).")
@@ -63,6 +65,7 @@ def _to_item(r: EpEmeetingAgenda) -> EmeetingAgendaItem:
         oj_reference=r.oj_reference,
         committee_code=r.committee_code,
         committee_name=r.committee_name,
+        committee_codes=list(r.committee_codes or []) or ([r.committee_code] if r.committee_code else []),
         meeting_reference=r.meeting_reference,
         title=r.title,
         procedure_refs=list(r.procedure_refs or []),
@@ -92,7 +95,7 @@ Returns European Parliament committee meeting agendas from eMeeting — one item
 To pull the actual working documents for a committee file the moment they are tabled — the richest source of draft reports and amendments, keyed by the OEIL procedure reference so it joins straight to a tracked legislative file.
 
 **Input**
-- `committee` — committee code (AFCO, ENVI, IMCO, LIBE, ...).
+- `committee` — committee code (AFCO, ENVI, IMCO, LIBE, ...). A joint meeting, or one held with associated committees, is listed under each committee taking part.
 - `procedure_ref` — an OEIL procedure reference (e.g. `2026/2013(INI)`); returns agendas whose items touch that file.
 - `q` — substring search over title / body / OJ reference.
 - `published_from`, `published_to` — bound on the meeting date.
@@ -106,14 +109,14 @@ GET /api/v1/emeeting?procedure_ref=2026/2013(INI)
 ```
 
 **You get back**
-A `PaginatedResponse[EmeetingAgendaItem]` envelope. Each agenda carries `procedure_refs`, `rapporteurs`, `document_count`, `agenda_pdf_url`, the full `items` tree (document PDF URLs live at `items[].document_sets[].documents[].pdf_url`), and the five envelope datapoints (`public_url`, `body_txt`, `body_html`, `document_date`, `creation_date`).
+A `PaginatedResponse[EmeetingAgendaItem]` envelope. Each agenda carries `committee_codes` (every committee taking part), `procedure_refs`, `rapporteurs`, `document_count`, `agenda_pdf_url`, the full `items` tree (document PDF URLs live at `items[].document_sets[].documents[].pdf_url`), and the five envelope datapoints (`public_url`, `body_txt`, `body_html`, `document_date`, `creation_date`).
 
 **Data freshness**
 Synced from the eMeeting open JSON API (no scraping). Bodies are composed at ingest time, so the API never calls eMeeting on the request path.""",
 )
 async def list_emeeting_agendas(
     request: Request,
-    committee: Optional[str] = Query(None, description="Committee code, e.g. AFCO."),
+    committee: Optional[str] = Query(None, description="Committee code, e.g. AFCO. A joint meeting is listed under each of its committees."),
     procedure_ref: Optional[str] = Query(None, description="OEIL procedure ref, e.g. 2026/2013(INI)."),
     q: Optional[str] = Query(None),
     published_from: Optional[date] = Query(None),
@@ -128,7 +131,9 @@ async def list_emeeting_agendas(
     query = db.query(EpEmeetingAgenda)
     filters = []
     if committee:
-        filters.append(EpEmeetingAgenda.committee_code == committee.upper())
+        code = committee.strip().upper()
+        from sqlalchemy import or_ as _or
+        filters.append(_or(EpEmeetingAgenda.committee_code == code, EpEmeetingAgenda.committee_codes.any(code)))
     if procedure_ref:
         filters.append(EpEmeetingAgenda.procedure_refs.any(procedure_ref))
     if q:

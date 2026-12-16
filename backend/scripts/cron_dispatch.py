@@ -403,8 +403,13 @@ def decide_tiers(now: datetime.datetime) -> list[tuple[str, str]]:
     # agendas, six of them for the committee week starting 31 August.
     # Brussels 08 + 14 since 6 Oct 2026 (was 10:00 Brussels, on the pull itself). A ~10
     # min tier, so it shares the hour with hot_6h; registry_warm moved off it on 7 Oct.
+    # Sunday 08:00 also re-reads every agenda of the last 540 days (O282, 16 Dec 2026): minutes and
+    # late language versions reach older agendas weeks after the newest-first window has passed them.
     if lh in (8, 14):
-        fires.append(("ep_emeeting", "/api/cron/sync/ep-emeeting"))
+        if lh == 8 and weekday == 6:  # 06 or 07 UTC: the same day in Brussels and UTC
+            fires.append(("ep_emeeting", "/api/cron/sync/ep-emeeting?reread_days=540"))
+        else:
+            fires.append(("ep_emeeting", "/api/cron/sync/ep-emeeting"))
 
     # Registry WARM tier — slower MEUB feeds: My EU Calendar, Transcripts,
     # Lobby Meetings, Parliamentary Questions. Twice a day on light hours.

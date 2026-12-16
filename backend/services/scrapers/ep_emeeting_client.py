@@ -284,12 +284,31 @@ def _normalise_item(it: dict) -> dict:
     }
 
 
+def _type_code(item: dict) -> Optional[str]:
+    t = item.get("type")
+    return (t.get("code") if isinstance(t, dict) else t) or None
+
+
+def in_body(item: dict) -> bool:
+    """An item the agenda's text lists: a titled item that is not structural (sitting times, headings,
+    separators, chair's announcements, date of next meeting), or a structural one carrying documents.
+
+    Until 16 Dec 2026 the text kept only items WITHOUT a type, so every typed item was left out:
+    2,513 HDNB items in 780 agendas (the Iran exchange of views on AFET's 15 April 2026 agenda) and
+    528 exchanges of views (EOVW) in 260, 976 of them with documents (B047). _STRUCTURAL went unused."""
+    if not item.get("title"):
+        return False
+    if _type_code(item) not in _STRUCTURAL:
+        return True
+    return any(s.get("documents") for s in item.get("document_sets") or [])
+
+
 def _compose_body(committee_name, code, meeting_date, items, agenda_pdf_url) -> tuple:
     date_str = meeting_date.isoformat() if meeting_date else "n/d"
     head = f"{committee_name or code} — committee meeting agenda, {date_str}"
     txt = [head]
     parts = [f"<h2>{_html.escape(head)}</h2>"]
-    substantive = [it for it in items if not it.get("type") and it.get("title")]
+    substantive = [it for it in items if in_body(it)]
     for it in substantive:
         line = f"\nItem {it['number']}: {it['title']}" if it.get("number") else f"\n{it['title']}"
         txt.append(line)
@@ -529,30 +548,79 @@ def committee_index(committees: Optional[list] = None) -> list:
     return [(x.get("code"), x.get("name")) for x in coms]
 
 
+def read_archives(codes: list) -> dict:
+    """{committee code: its archive stubs, newest first}; [] for an archive that could not be read
+    (every committee has one, so an empty list is a failed read, never a quiet committee)."""
+    out = {}
+    with _client() as c:
+        for code in codes:
+            try:
+                out[code] = agenda_archive(c, code)
+            except Exception as exc:  # noqa: BLE001 - reported as an empty archive
+                logger.warning("[emeeting] %s archive error: %s", code, exc)
+                out[code] = []
+    return out
+
+
+def archive_listers(archives: dict) -> dict:
+    """{agenda reference: set of committees whose archive lists it} (O277, 16 Dec 2026).
+
+    A joint meeting (CJnn) and an agenda held with associated committees are listed in the archive of
+    EACH committee taking part: on 16 Dec 2026, 408 joint agendas under two committees, 25 under three."""
+    listers: dict = {}
+    for code, stubs in archives.items():
+        for stub in stubs or []:
+            ref = stub.get("ojReference")
+            if ref:
+                listers.setdefault(ref, set()).add(code)
+    return listers
+
+
+def committee_codes(row: dict, listers: dict, held: Optional[list] = None) -> list:
+    """Every committee taking part in an agenda: the committees listing it, its filing committee, and,
+    when not every archive was read this run (`held` given), the committees already stored."""
+    codes = set(listers.get(row.get("oj_reference"), ()))
+    if row.get("committee_code"):
+        codes.add(row["committee_code"])
+    codes.update(held or ())
+    return sorted(codes)
+
+
 def fetch_committee(code: str, name: Optional[str], per_committee: int,
-                    name_by_code: Optional[dict] = None) -> list:
+                    name_by_code: Optional[dict] = None, stubs: Optional[list] = None) -> list:
     """Fetch + normalise the most recent `per_committee` agendas for ONE committee.
-    Lets the caller write/commit per committee so a long run streams to the DB."""
+    Lets the caller write/commit per committee so a long run streams to the DB.
+    `stubs`: the committee's archive already read (read_archives), so it is not read twice."""
     out = []
     name_by_code = name_by_code or {}
     with _client() as c:
-        try:
-            stubs = agenda_archive(c, code)[:per_committee]
-        except Exception as exc:
-            logger.warning("[emeeting] %s archive error: %s", code, exc)
-            return out
+        if stubs is None:
+            try:
+                stubs = agenda_archive(c, code)
+            except Exception as exc:
+                logger.warning("[emeeting] %s archive error: %s", code, exc)
+                return out
+        stubs = stubs[:per_committee]
         for stub in stubs:
-            ref = stub.get("ojReference")
-            if not ref:
-                continue
-            raw = get_oj(c, ref)
-            if not raw:
-                continue
-            import re as _re
-            prefix = _re.match(r"^([A-Z]+)\(", ref)
-            row_code = prefix.group(1) if prefix else code
-            out.append(normalise_oj(stub, raw, row_code, name_by_code.get(row_code, name)))
+            row = read_agenda(c, stub, code, name, name_by_code)
+            if row:
+                out.append(row)
     return out
+
+
+def read_agenda(c, stub: dict, code: str, name: Optional[str], name_by_code: Optional[dict] = None) -> Optional[dict]:
+    """One archive stub read in full and normalised, filed under its reference's committee (the
+    committee being read for a CJ reference); None when eMeeting serves nothing for it (two P
+    agendas of 2026 answer HTTP 200 with an empty body, O280)."""
+    ref = stub.get("ojReference")
+    if not ref:
+        return None
+    raw = get_oj(c, ref)
+    if not raw:
+        return None
+    prefix = re.match(r"^([A-Z]+)\(", ref)
+    row_code = prefix.group(1) if prefix else code
+    return normalise_oj(stub, raw, row_code, (name_by_code or {}).get(row_code, name))
 
 
 def fetch_agendas(per_committee: int = 6, committees: Optional[list] = None) -> list:

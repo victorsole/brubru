@@ -150,15 +150,49 @@ def test_a_new_joint_meeting_a_same_committee_read_and_a_committees_own_agenda_a
     assert sync.keep_home_committee(db, own) is own and db.asked == []
 
 
-def test_the_sync_refiles_before_it_writes_the_agenda_and_its_documents():
-    import inspect
-    src = inspect.getsource(sync._main)
-    assert src.index("r = keep_home_committee(db, r)") < src.index("upsert(db, r)") < src.index("documents_from_agenda(r)")
+def test_the_sync_refiles_before_it_writes_the_agenda_and_its_documents(monkeypatch):
+    """Behaviour, not source order: the agenda AND its documents are written under the home committee."""
+    calls = []
+    joint = _row("CJ13(2026)1214_1", "CONT", "Committee on Budgetary Control")
+    refiled = {**joint, "committee_code": "BUDG"}
+    monkeypatch.setattr(sync, "keep_home_committee", lambda db, r: calls.append(("refile", r["committee_code"])) or refiled)
+    monkeypatch.setattr(sync, "upsert", lambda db, r: calls.append(("agenda", r["committee_code"])) or (SimpleNamespace(id=1), False))
+    monkeypatch.setattr(sync, "documents_from_agenda", lambda r: calls.append(("documents", r["committee_code"])) or [{"document_key": "k"}])
+    monkeypatch.setattr(sync, "upsert_document", lambda db, d: calls.append(("document", d["agenda_id"])) or True)
+
+    class _Session:
+        def query(self, *a):
+            return self
+
+        def filter(self, *a):
+            return self
+
+        def scalar(self):
+            return ["CONT"]
+
+        def flush(self):
+            pass
+
+        def commit(self):
+            calls.append(("commit",))
+
+        def rollback(self):
+            calls.append(("rollback",))
+
+    stats = {"agendas": 0, "agendas_new": 0, "docs": 0, "docs_new": 0}
+    outcome = {"skipped": 0}
+    sync.write_agenda(_Session(), joint, {"CJ13(2026)1214_1": {"BUDG", "CONT"}}, True, stats, outcome)
+    assert calls == [("refile", "CONT"), ("agenda", "BUDG"), ("documents", "BUDG"), ("document", 1), ("commit",)]
+    assert stats == {"agendas": 1, "agendas_new": 0, "docs": 1, "docs_new": 1} and outcome["skipped"] == 0
 
 
 def test_migration_329_dates_changes_and_ignores_what_a_re_read_rewrites():
     sql = MIGRATION.read_text()
     assert "brubru_touch_if_changed('updated_at', 'fetched_at,event_reference', 'first_seen')" in sql
+    # Migration 332 adds committee_codes to the ignored columns, and changes the trigger BEFORE its fill.
+    sql332 = (MIGRATION.parent / "332_ep_emeeting_agendas_committee_codes.sql").read_text()
+    assert "brubru_touch_if_changed('updated_at', 'fetched_at,event_reference,committee_codes', 'first_seen')" in sql332
+    assert sql332.index("CREATE TRIGGER") < sql332.index("UPDATE public.ep_emeeting_agendas")
     assert "BEFORE UPDATE ON public.ep_emeeting_agendas" in sql
     assert "max(doc.first_seen)" in sql and "greatest(a.fetched_at" in sql    # existing rows: newest document
     assert "SET NOT NULL" in sql and "SET DEFAULT now()" in sql

@@ -1752,6 +1752,7 @@ async def cron_sync_monthly(
 @router.post("/sync/ep-emeeting")
 async def cron_sync_ep_emeeting(
     authorization: str = Header(...),
+    reread_days: int = Query(0, ge=0, le=1000, description="Also re-read every agenda of the last N days (Sunday run)."),
 ):
     """
     EP eMeeting committee documents (daily 08:00 UTC).
@@ -1772,9 +1773,15 @@ async def cron_sync_ep_emeeting(
     when the freeze costs the most.
     """
     _verify_cron_secret(authorization)
+    # Sunday (16 Dec 2026, O282): the twice-daily run re-reads only each committee's 12 newest
+    # agendas, while minutes and late language versions arrive weeks later (27 older agendas had
+    # changed unseen). reread_days adds every agenda of that span, inside a 25-minute budget.
+    args = ["--per-committee", "12"]
+    if reread_days:
+        args += ["--reread-days", str(reread_days), "--max-seconds", "1500"]
     result = await _run_script_async(
-        "ep_emeeting", "scripts/sync_ep_emeeting.py", ["--per-committee", "12"],
-        timeout=1800,
+        "ep_emeeting", "scripts/sync_ep_emeeting.py", args,
+        timeout=3000 if reread_days else 1800,
     )
     logger.info(f"[CRON] ep_emeeting sync complete: {result}")
     return {"status": "success", "tier": "ep_emeeting", "result": result}

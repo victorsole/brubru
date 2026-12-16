@@ -38,6 +38,8 @@ class EpEmeetingAgenda(Base):
     items = Column(JSONB, default=list)
     procedure_refs = Column(ARRAY(Text), default=list)
     rapporteurs = Column(ARRAY(Text), default=list)
+    # Every committee whose eMeeting archive lists the agenda, the filing one included (migration 332, O277).
+    committee_codes = Column(ARRAY(Text), nullable=False, default=list, server_default="{}")
     document_count = Column(Integer, default=0)
     event_reference = Column(Text)
 

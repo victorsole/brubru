@@ -2662,6 +2662,10 @@
           "label": "Réunion conjointe ?",
           "help": "Une réunion de deux commissions ou plus ensemble."
         },
+        "committee_codes": {
+          "label": "Commissions participantes",
+          "help": "Chaque commission qui inscrit cette réunion : une réunion conjointe les inscrit toutes."
+        },
         "register_status": {
           "label": "Dans le registre ?",
           "help": "Les organisations inscrites aujourd'hui au registre, celles qui l'ont quitté, ou les deux."
