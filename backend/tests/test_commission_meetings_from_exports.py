@@ -106,8 +106,8 @@ def test_parse_reads_every_organisation_and_person_and_cleans_the_text():
     assert generated == "2026-12-12" and len(meetings) == 3
     m = meetings[0]
     assert m["subject"] == "Mobilizing investment for clean energy"  # the &#13; and the line break are gone
-    assert m["organisations"] == [{"name": "Glasgow Financial Alliance for Net Zero", "register_id": "862029697231-57"},
-                                  {"name": "Bloomberg L.P.", "register_id": "214140728444-40"}]
+    assert m["organisations"] == [{"name": "Bloomberg L.P.", "register_id": "214140728444-40"},
+                                  {"name": "Glasgow Financial Alliance for Net Zero", "register_id": "862029697231-57"}]
     assert [s["title"] for s in m["staff"]] == ["Cabinet member", "Cabinet member"]
 
 
@@ -132,9 +132,25 @@ def test_a_cabinet_meeting_without_a_member_is_hosted_by_the_cabinet():
     assert r["host_cabinet"] == "Cabinet of Executive Vice-President Teresa Ribera Rodríguez"
     assert r["host_department"] == "Executive Vice-President Teresa Ribera Rodríguez's cabinet"
     assert r["host_dg"] == "COMP"  # the 2024-29 College's map
-    assert r["register_ids"] == ["862029697231-57", "214140728444-40"] and r["transparency_register_id"] == "862029697231-57"
-    assert r["organisation_met"] == "Glasgow Financial Alliance for Net Zero; Bloomberg L.P."
+    # Organisations in a fixed order (by name), not the file's: the file lists them in a new order each time.
+    assert r["register_ids"] == ["214140728444-40", "862029697231-57"] and r["transparency_register_id"] == "214140728444-40"
+    assert r["organisation_met"] == "Bloomberg L.P.; Glasgow Financial Alliance for Net Zero"
     assert r["source"] == "commission_export" and r["source_file"] == "meetingscommissionrepresentatives2429"
+
+
+def test_a_file_that_lists_organisations_in_a_new_order_builds_the_same_rows():
+    """The 16 Dec 1419 file listed the organisations of 13 meetings in another order than the 14 Dec one, nothing
+    else changed. The rows, their keys and their content hashes must not change, or every regeneration rewrites them."""
+    name = "meetingscommissionrepresentatives2429"
+    swapped = F2429.replace(b"<entity><name>Glasgow Financial Alliance for Net Zero</name><id>862029697231-57</id></entity>"
+                            b"<entity><name>Bloomberg L.P.</name><id>214140728444-40</id></entity>",
+                            b"<entity><name>Bloomberg L.P.</name><id>214140728444-40</id></entity>"
+                            b"<entity><name>Glasgow Financial Alliance for Net Zero</name><id>862029697231-57</id></entity>")
+    assert swapped != F2429
+    def rows(data):
+        built, _ = job.build_rows(job.parse_export(data, name)[1], PAGES)
+        return sorted((r["export_key"], r["content_hash"], r["organisation_met"], r["transparency_register_id"]) for r in built)
+    assert rows(swapped) == rows(F2429)
 
 
 def test_a_meeting_a_member_attended_is_hosted_by_the_members_page():

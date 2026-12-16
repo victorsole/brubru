@@ -152,8 +152,11 @@ def parse_export(data: bytes, name: str) -> Tuple[Optional[str], List[dict]]:
             "dgacronym": clean(m.findtext("dgacronym")) or None,
             "location": clean(m.findtext("location")) or None,
             "subject": clean(m.findtext("subject")),
-            "organisations": [{"name": clean(e.findtext("name")), "register_id": clean(e.findtext("id")) or None}
-                              for e in m.findall("entities/entity")],
+            # In a fixed order: each regeneration of a file lists a meeting's organisations in a new order
+            # (13 of 19,115 meetings between the 14 and 16 Dec files), which would rewrite rows that did not change.
+            "organisations": sorted(({"name": clean(e.findtext("name")), "register_id": clean(e.findtext("id")) or None}
+                                     for e in m.findall("entities/entity")),
+                                    key=lambda o: (o["name"].casefold(), o["register_id"] or "")),
             "staff": [{"name": clean(r.findtext("name")), "title": clean(r.findtext("title")) or None}
                       for r in m.findall("representatives/representative")],
         })
