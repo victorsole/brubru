@@ -6,7 +6,7 @@
 - **Duration: the economic sanctions now run for 36 months at a time, instead of 12.**
 - **New listings (asset freeze, travel ban): 82 people and 81 entities.** Total now over 4,800.
 - **Banks:** transaction ban on **64 more** Russian financial institutions; over 160 in total.
-- **Crypto:** anti-circumvention tool used for the first time: ban on dealings with all crypto operators in **Kyrgyzstan**; 19 crypto and payment platforms banned; 7 crypto mining companies listed.
+- **Crypto:** anti-circumvention tool used for the first time: ban on dealings with all crypto operators in **Kyrgyzstan, from 7 January 2027**; 19 crypto and payment platforms banned; 7 crypto mining companies listed.
 - **Ships:** **74 more** shadow fleet vessels, over 735 in total; 11 vessels taken off the list.
 - **Energy:** no EU services or goods for Russia's energy sector; ports Bukhta Sever and Petersburg Oil Terminal and the Moscow and Omsk refineries under a transaction ban. The Kulevi port in Georgia is taken off the list.
 - **Visa ban on combatants: applies from 18 December 2026.** Detail: `russia_visa_policy_december_2026`.

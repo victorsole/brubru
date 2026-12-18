@@ -1,7 +1,7 @@
 # EU Circular Economy Act: PROPOSED on 15 December 2026, NOT law
 
 ## QUICK FACTS
-- **STATUS AS OF 18 DECEMBER 2026: A COMMISSION PROPOSAL. NOT adopted, NOT in force.** The Commission proposed the package on **15 December 2026**. Parliament and the Council must now agree on it. No procedure number, committee or rapporteur was on the Legislative Observatory on 18 December 2026.
+- **STATUS AS OF 18 DECEMBER 2026: A COMMISSION PROPOSAL. NOT adopted, NOT in force.** The Commission proposed the package on **15 December 2026**. Parliament and the Council must now agree on it. The regulation is COM(2026) 1162, procedure 2026/0399(COD) (number printed on the proposal). The Legislative Observatory had no page, committee or rapporteur for it on 18 December 2026.
 - **The package is exactly five documents, COM(2026) 1161 to 1165:** (1) 1161, a communication; (2) **1162, a Regulation on the circular economy** (the Act itself); (3) **1163, a Regulation on waste electrical and electronic equipment** (e-waste; today it is a directive); (4) **1164, a recast of the Landfill Directive**; (5) **1165, changes to the Extractive Waste Directive** (mining waste).
 - **What it would do (Commission, 15 December 2026):**
   - **Producers:** harmonise, simplify and digitalise extended producer responsibility schemes (the fees producers pay for waste), with fees that reward recycled content.
