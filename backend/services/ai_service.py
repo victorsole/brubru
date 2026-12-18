@@ -809,6 +809,8 @@ _CA_DECISIVE = frozenset({
     "guanyat", "resolt", "ajornat", "ajornada", "ajornades", "pagat", "pagament", "pagaments",
     "prestec", "prestecs", "preu", "preus", "estranger", "treball", "milions", "delicte",
     "delictes", "duana", "ajuda", "ajudes", "capdavant", "puc", "alemanya", "espanya",
+    # 18 Dec 2026 ("Està tancat el procediment...")
+    "tancat", "tancada", "procediment", "procediments",
 })
 
 # Catalan plural of the -cio nouns. "-cions" has no counterpart in the other
@@ -900,6 +902,8 @@ _IT_DECISIVE = frozenset({
     # russos / reglament / dit / estafa; FR interdit / visas / citoyens / russes.
     "vietato", "vietata", "vietati", "vietate", "visti", "cittadini", "cittadino",
     "cittadina", "russi", "regolamento", "regolamenti", "detto", "truffa", "truffe",
+    # 18 Dec 2026: "La banca mi rimborsa se un truffatore..." read as French.
+    "truffatore", "truffatori", "rimborsa", "rimborso", "rimborsi",
 })
 
 # Italian "-zione"/"-zioni" nouns: Spanish writes "-cion(es)", Catalan "-cio(ns)",
@@ -964,6 +968,8 @@ _NL_DECISIVE = frozenset({
     # Dutch yes/no questions open with "Is", which is English too.
     "verordening", "verordeningen", "richtlijn", "richtlijnen", "aangenomen",
     "ondertekend", "geregistreerd", "geneesmiddelen", "overeenkomst",
+    # 18 Dec 2026: "Is de artikel 7-procedure tegen Hongarije afgesloten?" read as English.
+    "tegen", "afgesloten", "hongarije",
 })
 
 # French-exclusive tokens, same contract as the four tables above (24 Sep 2026).

@@ -46,6 +46,9 @@ def test_every_matrix_question_is_read_in_its_own_language():
     ("CA", "S'ha aprovat la directiva?"),
     ("FR", "Qu’a décidé le Conseil ?"),
     ("NL", "Is de richtlijn al aangenomen?"),
+    ("CA", "Està tancat el procediment de l'article 7 contra Hongria?"),
+    ("IT", "La banca mi rimborsa se un truffatore si finge la mia banca?"),
+    ("NL", "Is de artikel 7-procedure tegen Hongarije afgesloten?"),
     # must NOT be taken by the new rules
     ("ES", "La comisión ya ha publicado la decisión sobre ayudas"),
     ("ES", "La idea nació en el Parlamento y la Comisión la propició"),

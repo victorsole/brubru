@@ -68,7 +68,9 @@ _BASE_KIND = {
     # MEUB surface at all.
     "CLS": "council_document",
 }
-_VL_RE = re.compile(r"voting[ _]?list|\bvl[ _-]|\bfinal vl\b|_voting_list\b", re.I)
+# "VL" counts as a word of its own whatever surrounds it: an underscore is a word
+# character, so `\bvl` missed "ITEM 5_VL EUSPA" and "Electricity_VL" (18 Dec 2026, 86 rows).
+_VL_RE = re.compile(r"voting[ _]?list|(?<![a-z0-9])vl(?![a-z])", re.I)
 _CA_RE = re.compile(r"compromise amendment|\bca[s]?\b|_ca[s]?[_ .]|\bca[s]?_", re.I)
 
 
