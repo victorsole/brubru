@@ -3871,7 +3871,12 @@ USER QUESTION: {user_message}
                 return f"[{label}](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{want})"
             # (2) text names an act -> derive the CELEX from the text
             a = self._ACT_IN_TEXT_RE.search(label)
-            if a and core:
+            # `322023R0851` (18 Dec 2026, two languages the same day): one digit too many, so
+            # `core` is None and every rule below let the dead link through. Sector 3 always
+            # has the shape 3YYYY + letters + 4 digits. Treaties (`12012E/TXT`) do not, so
+            # only sector 3 is judged here.
+            malformed = core is None and (celex or "").startswith("3")
+            if a and (core or malformed):
                 kind, g1, g2 = a.group(1).lower(), a.group(2), a.group(3)
                 # EU act numbering changed direction in 2015. Old acts are
                 # NUMBER/YEAR ("Regulation (EC) No 260/2012"); acts from 2015 on
@@ -3920,6 +3925,18 @@ USER QUESTION: {user_message}
                 want = named.pop()
                 logger.info("[celex] link text %r disagreed with %s -> %s", label[:40], celex, want)
                 return f"[{label}](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{want})"
+            if malformed:
+                # rule 2 reads English act names only; here the six languages count, and only
+                # the form of 2015 on ("(UE) 2023/851") is read, where the year comes first.
+                new = re.search(rf"\b({self._ACT_WORD})\b[^,;\]]{{0,40}}?\((?:EU|UE)[^)]*\)\s*"
+                                r"(20(?:1[5-9]|[2-9]\d))/(\d{1,4})(?![\d/])", label, re.IGNORECASE)
+                letter = self._ACT_LETTER.get(new.group(1).lower()) if new else None
+                if letter and int(new.group(2)) <= year_max:
+                    want = f"3{new.group(2)}{letter}{int(new.group(3)):04d}"
+                    logger.info("[celex] malformed %s behind %r -> %s", celex, label[:40], want)
+                    return f"[{label}](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{want})"
+                logger.warning("[celex] dropping malformed CELEX %s behind %r", celex, label[:40])
+                return label
             # (1) impossible year -> drop the link, keep the words
             if core and not (1951 <= int(core.group(2)) <= year_max):
                 logger.warning("[celex] dropping impossible CELEX %s behind %r", celex, label[:40])

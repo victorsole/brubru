@@ -57,8 +57,8 @@ Note on Kosovo: the EU does not take a position on Kosovo's independence; five M
 | Azerbaijan | Partner; Strategic Partnership Agreement under negotiation | NDICI -- Global Europe |
 | Belarus | Eastern Partnership cooperation suspended since 2021 following the Lukashenko regime's crackdown; EU engages with Belarusian civil society in exile | NDICI -- Global Europe (civil society only) |
 | Georgia | Candidate since December 2023; accession process partly suspended in 2024 following the Georgian Dream government's backsliding on rule-of-law and democratic standards (Foreign Agents Law) | IPA III (associated), NDICI -- Global Europe |
-| Moldova | Candidate since June 2022; first accession cluster opened June 2026 | IPA III (associated), Moldova Growth Plan |
-| Ukraine | Candidate since June 2022; first accession cluster (Fundamentals) opened 15 June 2026 | Ukraine Facility, IPA III (associated) |
+| Moldova | Candidate since June 2022; first accession cluster opened June 2026, all six open since 18 December 2026 | IPA III (associated), Moldova Growth Plan |
+| Ukraine | Candidate since June 2022; first accession cluster (Fundamentals) opened 15 June 2026, all six open since 18 December 2026 | Ukraine Facility, IPA III (associated) |
 
 ---
 

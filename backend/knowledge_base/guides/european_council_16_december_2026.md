@@ -12,7 +12,7 @@
 - **Sanctions:** they welcome the **22nd package** and ask for more against Russia's energy income and shadow fleet (`eu_russia_22nd_sanctions_package_proposal_2026`).
 - **Visas:** swift use of the **ban on current and former Russian combatants**, and fewer visas for non-essential travel. They note that the Commission will soon propose a change to the **Visa Code** (NOT proposed yet) (`russia_visa_policy_december_2026`).
 - **Money:** they welcome the payments from the EUR 90 billion Ukraine Support Loan and ask Ukraine to go on with reforms: rule of law, courts, anti-corruption, media freedom.
-- **Accession:** they look forward to **the opening of Ukraine's remaining clusters by the end of the year**.
+- **Accession:** they look forward to **the opening of Ukraine's remaining clusters by the end of the year** (done: the last two opened on 18 December 2026).
 - **Justice:** support for the International Claims Commission and the Special Tribunal for the Crime of Aggression. Ukraine Recovery Conference: Tallinn, 28 and 29 January 2027.
 
 ## SAME DAY, NOT PART OF THE CONCLUSIONS
