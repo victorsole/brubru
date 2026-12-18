@@ -14,7 +14,7 @@
 
 ## DATES FOR COMPANIES (read in Regulation 2026/2846)
 - **7 January 2027:** last day to wind down financial messaging with the newly listed banks, and relationships with the newly listed foreign financial and crypto entities.
-- **19 March 2027, four things:** (1) maritime services banned for oil and LNG tankers with Russian protection and indemnity insurance; (2) Europeans may no longer hold posts in governing bodies of Russian companies with share capital (exemptions exist, for example subsidiaries of EU companies); (3) no import of petroleum products made in a third country from Russian fuel oil or vacuum gas oil; (4) end of the transition for contracts signed before 18 December on two product codes (2939 20 and 7502 20).
+- **19 March 2027, four things:** (1) maritime services banned for oil and LNG tankers with Russian protection and indemnity insurance; (2) **board seats: EU nationals and companies must leave the governing bodies of Russian companies with share capital by 19 March 2027, NOT before** (exemptions exist, for example subsidiaries of EU companies); only **politically exposed persons** are barred already, since 18 December 2026; (3) no import of petroleum products made in a third country from Russian fuel oil or vacuum gas oil; (4) end of the transition for contracts signed before 18 December on two product codes (2939 20 and 7502 20).
 
 ## LIMITS AND SOURCES
 - **What was NOT read:** the lists of names in the annexes and every exemption. For one company, ship or person, check the annexes of the acts.
