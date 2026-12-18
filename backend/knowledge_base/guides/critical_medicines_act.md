@@ -1,13 +1,14 @@
 # Critical Medicines Act (COM(2025) 102, procedure 2025/0102(COD))
 
 ## QUICK FACTS
-- **STATUS AS OF 4 DECEMBER 2026: NOT YET LAW. Parliament adopted its first-reading position on the agreed text on 25 November 2026, by 592 votes to 35 with 30 abstentions (P10_TA(2026)0395, report A10-0272/2025).** Still missing: adoption by the Council, signature, publication in the Official Journal. It has no regulation number yet.
+- **STATUS AS OF 18 DECEMBER 2026: ADOPTED and SIGNED, NOT yet published, NOT in force.** The Council adopted the act on **11 December 2026**; it was signed on **16 December**. Still missing: publication in the Official Journal, which gives it its number. No number exists yet.
+- **EARLIER: Parliament adopted the agreed text on 25 November 2026, by 592 votes to 35 with 30 abstentions (P10_TA(2026)0395, report A10-0272/2025).**
 - **When it will apply (Article 33 of the adopted text):** in force on the 20th day after publication, but it **applies only once the Union list of critical medicinal products exists** (the implementing act under Article 137 of the new pharmaceutical Regulation (EU) 2026/2648), or the day after entry into force, whichever is later. The procurement rules cover tenders launched after that date.
 - **Article 18, public buyers:** for every critical medicine they must apply **resilience requirements, not price alone** (diversified sources of active substances, stocks, timely delivery). Where the supply depends heavily on one or a few third countries, they must **favour manufacture in the EU**: either reserve at least one lot of at least **50% of the volume** for products made in the EU, or give extra award points for the EU share.
 - **Article 19:** each Member State adopts a national programme for security of supply within 12 months of entry into force.
 - **Articles 20 and 21, national stocks:** stock duties must not harm other Member States; the European Medicines Agency runs a platform showing them. **No binding power to move stocks between countries:** only a recommendation.
 - **Articles 22 to 24, buying together:** three or more Member States may ask the Commission to facilitate a joint purchase, or ask it to buy on their behalf.
-- **What it is**: a proposed EU Regulation "laying a framework for strengthening the availability and security of supply of critical medicinal products as well as the availability of, and accessibility of, medicinal products of common interest, and amending Regulation (EU) 2024/795". Short name: Critical Medicines Act (CMA).
+- **What it is**: an EU Regulation "laying a framework for strengthening the availability and security of supply of critical medicinal products as well as the availability of, and accessibility of, medicinal products of common interest, and amending Regulation (EU) 2024/795". Short name: Critical Medicines Act (CMA).
 - **Reference**: COM(2025) 102 final, Strasbourg 11 March 2025. Procedure 2025/0102(COD). EEA relevance. Amends Regulation (EU) 2024/795 (the STEP Regulation).
 - **Legal basis**: Article 114 TFEU (internal market), taking as a base a high level of health protection (Article 114(3) TFEU). (Single legal basis, Article 114, not Article 168.)
 - **Responsible**: European Commission, DG SANTE; Commissioner Olivér Varhelyi (Health and Animal Welfare).

@@ -8,7 +8,9 @@ Secretary-General of the Council: Therese Blanchet
 Seat: Europa building (EUCO) + Justus Lipsius building (Council), Brussels
 Website: consilium.europa.eu
 EU Who Is Who source: op.europa.eu/en/web/who-is-who
-Data date: March 2026
+Data date: 18 December 2026 for the European Council members below; March 2026 for the General Secretariat tables
+Members changed since March 2026, exactly five: Bulgaria (Rumen Radev), Hungary (Péter Magyar, no longer Viktor Orbán), Latvia (Andris Kulbergs), Netherlands (Rob Jetten), Slovenia (Janez Janša)
+Last meeting: 16 December 2026 (`european_council_16_december_2026`). Next: special meeting 21 and 22 January 2027
 
 ## European Council Members (Heads of State or Government)
 
@@ -16,7 +18,7 @@ Data date: March 2026
 |---------|------------------------|
 | Austria | Christian Stocker |
 | Belgium | Bart De Wever |
-| Bulgaria | Rosen Zhelyazkov |
+| Bulgaria | Rumen Radev |
 | Croatia | Andrej Plenkovic |
 | Cyprus | Nikos Christodoulides |
 | Czechia | Andrej Babis |
@@ -26,19 +28,19 @@ Data date: March 2026
 | France | Emmanuel Macron |
 | Germany | Friedrich Merz |
 | Greece | Kyriakos Mitsotakis |
-| Hungary | Viktor Orban |
+| Hungary | Péter Magyar |
 | Ireland | Micheal Martin |
 | Italy | Giorgia Meloni |
-| Latvia | Evika Silina |
-| Lithuania | Gitanas Nauseda |
+| Latvia | Andris Kulbergs |
+| Lithuania | Gitanas Nausėda (President) |
 | Luxembourg | Luc Frieden |
 | Malta | Robert Abela |
-| Netherlands | Dick Schoof |
+| Netherlands | Rob Jetten |
 | Poland | Donald Tusk |
 | Portugal | Luis Montenegro |
-| Romania | Nicusor Dan |
+| Romania | Nicușor Dan (President) |
 | Slovakia | Robert Fico |
-| Slovenia | Robert Golob |
+| Slovenia | Janez Janša |
 | Spain | Pedro Sanchez |
 | Sweden | Ulf Kristersson |
 

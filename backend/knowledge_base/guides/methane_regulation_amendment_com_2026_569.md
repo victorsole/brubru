@@ -1,31 +1,27 @@
-# Methane Regulation amendment (COM(2026) 569, 2026/0325(COD)): two-year delay of the importer rules, adopted by Parliament on 26 November 2026
+# Methane Regulation amendment: Regulation (EU) 2026/2825, importer rules delayed to 2030
 
 ## QUICK FACTS
-- **STATUS AS OF 4 DECEMBER 2026: NOT YET LAW. Parliament adopted the agreed text on 26 November 2026 by 341 votes to 224 with 31 abstentions (P10_TA(2026)0409).** The Council must still adopt it, then it is published in the Official Journal. **Until then the original dates of Regulation (EU) 2024/1787 stand (importers: from 1 January 2027).**
-- **WHAT WAS AGREED (19 November 2026): PROVISIONAL AGREEMENT reached on Thursday 19 November 2026** between Parliament and Council negotiators: a **TWO-YEAR delay** (the Commission had proposed one year) of importer and reporting duties. Importers of crude oil, gas and coal have **until May 2030** to show that contracts concluded or renewed since 4 August 2024 cover only fuel under monitoring, reporting and verification equivalent to EU rules; methane-intensity reporting moves to **5 August 2030** (was 5 August 2029); EU operators' verified source- and site-level reports to 5 February 2029 (operated assets) and 5 August 2030 (non-operated). Commission review report by 1 January 2028, then every five years. Lead MEPs: Dimitris Tsiodras (EPP, ENVI) and Borys Budka (EPP, ITRE). **The ENVI-ITRE joint committee voted on 23 November 2026** (procedure 2026/0325(COD), OEIL: awaiting Parliament's first-reading position). Source: EP press release 20261118IPR48949.
-- **PREVIOUS (Friday 6 November 2026, Council press release 10:59): the Council agreed its position on targeted amendments to the methane Regulation, postponing the import-related monitoring rules for one year.** Only the press release's summary was read (consilium pages are walled); the Council's text and the exact new dates were NOT read. **Status: a Council position, NOT law;** Parliament's position and the agreement still to come.
-- **EARLIER (Thursday 22 October 2026): Parliament adopted its first-reading position on this proposal (2026/0325(COD)) by 341 votes to 225 with 6 abstentions, asking for a THREE-year postponement instead of the Commission's one year:** importers' equivalence evidence and reporting on older contracts by 31 May 2031; first methane-intensity reports by 5 August 2031; operators' combined source- and site-level verified reports by February 2030 (operated) and August 2031 (non-operated); no extra time for fossil fuels from countries under EU import sanctions; Commission implementation and security-of-supply report by 1 July 2029. Council position and trilogue next; nothing amended yet. Source: EP press release 22 Oct 2026 (20261021IPR48321). Same facts in `eu_methane_regulation`.
-- **What:** on **14 October 2026** the Commission proposed a targeted amendment to **Regulation (EU) 2024/1787** on the reduction of methane emissions in the energy sector: **COM(2026) 569 final**, a proposal for a Regulation of the European Parliament and of the Council (press release IP/26/2119, Q&A QANDA/26/2120). It is a PROPOSAL: Parliament and Council must adopt it.
-- **Why (Commission's words):** the prolonged closure of the **Strait of Hormuz (since 27 February 2026)**, which carries about 20% of world LNG and 25% of seaborne oil, a "potentially very difficult winter" of high energy prices, and the risk of extra pressure on the security of supply of imported oil, gas and coal.
-- **What changes, read in the proposal's Article 1 (it amends Articles 28 and 29 only):**
-  - **Article 28(1), importers' equivalence demonstration:** today it applies **from 1 January 2027**; the proposal makes it an annual report **by 31 May 2029 and every year after**, covering the previous year's supply under contracts concluded or renewed on or after 4 August 2024. Article 28(2) reporting on efforts moves to the same 31 May 2029 date.
-  - **Article 29(1), methane intensity reporting** by Union producers and importers: **5 August 2028 becomes 5 August 2029**, then by 31 May every year.
-  - **Article 29(2), demonstrating intensity below the maximum values:** **5 August 2030 becomes 5 August 2031** (for contracts concluded or renewed after 5 August 2030).
-  - Entry into force: twentieth day after OJ publication (Article 2).
-- **What does NOT change:** the domestic monitoring, reporting, verification and mitigation duties on EU operators, and the Regulation's scope. The Commission says the ambition "remains steadfast".
-- **Related Commission steps:** two Recommendations of July 2026 (compliance solutions, Recommendation (EU) 2026/1834, and penalties); a call for feedback launched **12 October 2026** on a draft Implementing Act with reporting templates for oil, gas and coal methane emissions; work on delegated acts on a methane-intensity methodology.
-- **First reaction read (social signal, not a position of Parliament):** Greens/EFA MEP **Jutta Paulus** called it, on 14 October, a departure from fact-based policy ("Vorschlag, Methan-Verordnung um 1 Jahr zu verschieben").
-- **Procedure number:** 2026/0325(COD) (OEIL, checked 25 November 2026).
+- **Is it law? YES. Regulation (EU) 2026/2825** was published in the Official Journal on **18 December 2026** and enters into force on **19 December 2026**. It amends the Methane Regulation, (EU) 2024/1787. Procedure 2026/0325(COD).
+- **Importers of crude oil, gas and coal:** the duty to prove that contracts concluded or renewed since 4 August 2024 cover only fuel monitored, reported and verified to a standard equivalent to the EU's is now due **by 31 May 2030, then every year**. It would have applied from 1 January 2027.
+- **Older contracts (before 4 August 2024):** importers report yearly on their efforts, also from 31 May 2030.
 
-## How to answer
-"Is the EU delaying the Methane Regulation?": the Commission PROPOSED on 14 October 2026 (COM(2026) 569) to push the importer obligations back by about a year: equivalence reporting by 31 May 2029 instead of applying from 1 January 2027, intensity reporting from 5 August 2029 instead of 2028, intensity limits from 5 August 2031 instead of 2030. Not adopted yet; the domestic rules stay as they are.
+## NEW DATES (all read in Article 1)
+- **Methane intensity reports** (EU producers and importers): first by **5 August 2030**, then every 31 May.
+- **Proof that the intensity is below the maximum value:** by **5 August 2031**, then every 31 May, for contracts concluded or renewed after 5 August 2030.
+- **EU operators, source-level reports:** assets they operate, 5 February 2026, 2027 and 2028; assets they do not operate, 5 February 2027, 2028 and 2029.
+- **EU operators, source-level plus site-level reports, checked by a verifier:** operated assets by **5 February 2029**; non-operated assets by **5 August 2030**; then every 31 May.
+- **The Commission must adopt exactly three implementing acts by 31 December 2027:** how producers and importers pass on methane data; what counts as equivalent verification; and the act under Article 28(6) on equivalence.
 
-## Related guides
-`eu_methane_regulation`, `eu_energy_policy`, `accelerateeu_fossil_energy_crisis`.
+## WHAT DOES NOT CHANGE
+- Leak detection and repair, and the limits on venting and flaring, stay as they were.
+- **No relief for Russian fuel:** new Article 29a says the Regulation does not affect EU sanctions or Regulation (EU) 2026/261 on ending Russian gas imports.
 
-## Search words (other languages)
-report du règlement méthane, importateurs (FR); uitstel methaanverordening, importeurs (NL); aplazamiento del reglamento sobre el metano, importadores (ES); ajornament del reglament sobre el metà, importadors (CA); rinvio del regolamento metano, importatori (IT); Methanverordnung verschieben (DE).
+## HOW IT GOT HERE
+- The Commission proposed a one-year delay on 14 October 2026 (COM(2026) 569), because of the closure of the Strait of Hormuz and high energy prices. Parliament asked for three years. Both sides agreed on **two years** on 19 November. Parliament approved it on 26 November by 341 votes to 224, with 31 abstentions.
 
-## Sources (read on 15 October 2026)
-- Proposal COM(2026) 569 final, full text (DG ENER publication page): https://energy.ec.europa.eu/publications/proposal-amending-regulation-eu-20241787-reduction-methane-emissions-energy-sector_en
-- Press release IP/26/2119 and Q&A QANDA/26/2120, 14 October 2026: https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2119
+## LIMITS AND SOURCES
+- **What was NOT read:** the review clause in full, and national penalties.
+- **Source:** https://eur-lex.europa.eu/eli/reg/2026/2825/oj
+- **Search words (other languages):** report du règlement méthane, importateurs; uitstel methaanverordening, importeurs; aplazamiento del reglamento sobre el metano, importadores; ajornament del reglament sobre el metà, importadors; rinvio del regolamento metano, importatori.
+
+**Related guides:** `eu_methane_regulation`, `eu_energy_policy`, `accelerateeu_fossil_energy_crisis`.

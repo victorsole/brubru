@@ -1,7 +1,8 @@
 # EU budget expenditure tracking and performance framework (post-2027 budget): 2025/0545(COD), COM(2025) 545
 
 ## QUICK FACTS
-- **STATUS AS OF 10 DECEMBER 2026: A PROPOSAL, NOT LAW; still in committee.** Proposal for a Regulation **"establishing a budget expenditure tracking and performance framework and other horizontal rules for the Union programmes and activities"**, **COM(2025) 545 of 16 July 2025**, procedure **2025/0545(COD)**; part of the **2028-2034 multiannual financial framework (MFF) package**. Legal basis TFEU Article 322(1) and Euratom Treaty Article 106a.
+
+- **STATUS AS OF 18 DECEMBER 2026: A PROPOSAL, NOT LAW. Parliament's budget committees voted on 17 December 2026 and decided to open talks with the Council (tally not read).** Proposal for a Regulation **"establishing a budget expenditure tracking and performance framework and other horizontal rules for the Union programmes and activities"**, **COM(2025) 545 of 16 July 2025**, procedure **2025/0545(COD)**; part of the **2028-2034 multiannual financial framework (MFF) package**. Legal basis TFEU Article 322(1) and Euratom Treaty Article 106a.
 - **What it does (explanatory memorandum, read):** one framework, from the post-2027 MFF, for:
   - **horizontal principles across all EU programmes**, e.g. "do no significant harm" (DNSH) to environmental objectives, working conditions, gender equality;
   - **one system to track spending and performance**, replacing **over 5,000 different, non-aggregable indicators** used by programmes today;

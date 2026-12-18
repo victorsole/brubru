@@ -1,7 +1,7 @@
 # Fair Labour Mobility Package (adopted 15 September 2026)
 
 ## QUICK FACTS
-
+- **LATEST (16 December 2026): the Council has its negotiating position on ONE of the five proposals, the stronger European Labour Authority.** Parliament still needs its own. NOT law. Only the Council's headline was read, so give no details of the position. https://www.consilium.europa.eu/en/press/press-releases/2026/12/16/fair-labour-mobility-council-agrees-position-on-strengthening-the-european-labour-authority/
 - **What it is**: a Commission package on working and moving across borders in the EU, made of **one Communication and five legislative proposals**. Adopted by the College on **Tuesday 15 September 2026** at its 2578th meeting in Strasbourg.
 - **Responsible**: Executive Vice-President for Social Rights and Skills, Quality Jobs and Preparedness, **Roxana Mînzatu**.
 - **Status: PROPOSALS, NOT LAW.** All five instruments must still be adopted by the European Parliament and the Council under the ordinary legislative procedure. None has a CELEX of its own yet. Never describe any part of this package as being in force, and never invent a CELEX or an entry-into-force date for it.

@@ -1,6 +1,8 @@
 # Directive on Administrative Cooperation in Tax (DAC1 to DAC9): Information Exchange and Reporting
 
 ## QUICK FACTS
+- **LATEST (11 December 2026): finance ministers AGREED on one recast directive that replaces the DAC texts (a "general approach"). NOT adopted, NOT law.** Parliament's opinion is expected in the first half of 2027; then the Council can adopt it. The Commission proposed the recast in June 2026.
+- **What would change:** fewer reports on cross-border tax arrangements from **1 January 2029** (none, until 1 January 2035, for groups already under the Pillar 2 minimum tax); a higher reporting threshold for **online sales of goods from 1 January 2030**; lighter country-by-country notifications; a tool to check tax identification numbers. Savings: about EUR 1.2 billion a year (Commission estimate). Source: https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2806
 - **EPRS Briefing (22 October 2026): "Simplifying and recasting the Directive on administrative cooperation in taxation (DAC) framework"** (EPRS_BRI(2026)796996). Finding not read: cite title and reference only.
 - **Base act**: Council Directive 2011/16/EU on administrative cooperation in the field of taxation ("DAC"), adopted 15 February 2011, repealing the 1977 Mutual Assistance Directive. Legal basis **Article 115 TFEU** (approximation of laws affecting the internal market) -- Council unanimity, European Parliament consulted only (no co-decision).
 - **Nine amendments to date (DAC1-DAC9)**, each adding a new automatic-exchange category or cooperation tool:

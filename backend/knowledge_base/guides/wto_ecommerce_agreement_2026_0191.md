@@ -1,7 +1,8 @@
 # WTO Agreement on Electronic Commerce: EU conclusion, 2026/0191(NLE), COM(2026) 356
 
 ## QUICK FACTS
-- **STATUS AS OF 10 DECEMBER 2026: NOT CONCLUDED BY THE EU.** Commission proposal for a **Council Decision on the conclusion of the Agreement on Electronic Commerce**, **COM(2026) 356 of 13 July 2026**, procedure **2026/0191(NLE)**; Council document 13403/2026 (13 October 2026).
+
+- **STATUS AS OF 18 DECEMBER 2026: NOT CONCLUDED BY THE EU; Parliament's committee has not decided yet.** Commission proposal for a **Council Decision on the conclusion of the Agreement on Electronic Commerce**, **COM(2026) 356 of 13 July 2026**, procedure **2026/0191(NLE)**; Council document 13403/2026 (13 October 2026).
 - **What the Agreement is:** the **first global rules on digital trade**, negotiated by WTO members as a **plurilateral** agreement (not all 166 members). Timeline per the proposal:
   - December 2017: **71** WTO members start exploratory work; January 2019: **77** confirm negotiations;
   - December 2024: **71** members circulate the agreed text;

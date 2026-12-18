@@ -1,42 +1,34 @@
 # ECB Monetary Policy and Interest Rates
 
 ## QUICK FACTS
-- **LATEST (6 November 2026): ECB President Christine Lagarde will resign by 7 February 2027** (she informed the President of the European Council on 29 October 2026). Two candidates were nominated to succeed her: **Pablo Hernández de Cos (Spain) and Klaas Knot (the Netherlands)**. NO successor chosen as of 11 November 2026; she remains President until she leaves. Procedure and majority: guide `ecb_presidency_succession_2027`.
-- **LATEST (24 September 2026): ECB Executive Board member Isabel Schnabel will step down on 3 January 2027** to become the IMF's Financial Counsellor and Director of the Monetary and Capital Markets Department from 4 January 2027 (announced by IMF Managing Director Kristalina Georgieva). She stays on the Executive Board and Governing Council until then; the Governing Council, after an Ethics Committee opinion, decided no cooling-off period is required, and she will not deal with IMF matters for the rest of her term. Her successor is appointed by the European Council under the TFEU procedure (Article 283(2): on a Council recommendation, after consulting the European Parliament and the ECB Governing Council). Source: ECB press release, 24 September 2026, https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260924~bea1dd9824.en.html
-Institution: European Central Bank (ECB), Frankfurt
-Primary mandate: Price stability (inflation target: 2% over the medium term)
-Key rate: Deposit Facility Rate (DFR), currently 2.00% (since 11 June 2025)
-Main refinancing rate (MRO): 2.15% (since 11 June 2025)
-Marginal lending facility: 2.40% (since 11 June 2025)
-Interest rate corridor: DFR to MRO = 15 bps; MRO to MLF = 25 bps (asymmetric)
-Current cycle: Easing -- five consecutive 25 bps cuts from December 2024 to June 2025
-Treaty basis: Article 127 TFEU, Protocol No. 4 (Statute of the ESCB and ECB)
-President: Christine Lagarde (since November 2019)
-Governing Council: 6 Executive Board members + 20 national central bank governors (euro area)
-Legal framework: CELEX 12016E127 (TFEU Art. 127), CELEX 12016HP04 (Statute)
-- EP Policy Department Briefings (5 November 2026): "Communicating monetary policy in high uncertainty: Lessons from the ECB" (ECTI_BRI(2026)795831) and "The evolution of central banks' communication" (ECTI_BRI(2026)795832) -- forward guidance versus meeting-by-meeting, data-dependent communication.
+- **LATEST: on 17 December 2026 the European Central Bank RAISED its three key interest rates by 0.25 points. The new rates apply from 23 December 2026:** deposit facility **2.75%**, main refinancing operations **2.90%**, marginal lending facility **3.15%**.
+- **Rates in force until 22 December 2026:** deposit 2.50%, main refinancing 2.65%, marginal lending 2.90% (since 16 September 2026).
+- **This is the third increase of 2026, exactly:** 17 June, 16 September and 23 December 2026 (dates of effect). Before that the deposit rate stood at 2.00% from 11 June 2025.
+- **Why:** the energy shock that started in March 2026 has lasted longer than expected and pushes prices up.
+- **Inflation forecast (Eurosystem staff, December 2026):** **3.1% in 2026, 3.1% in 2027, 2.3% in 2028, 2.0% in 2029.** Without energy and food: 2.4%, 2.8%, 2.4%, 2.3%.
+- **Growth forecast (euro area):** 1.1% in 2026, then 1.4% a year in 2027, 2028 and 2029.
+- **What comes next?** The ECB does not commit in advance: it decides meeting by meeting on the data. Do not predict the next step.
+- **Which rate matters most?** The **deposit facility rate**: what banks earn on money left overnight at the central bank. It steers market rates, and through them mortgages (Euribor) and savings. The ECB does not set the rate of a mortgage.
+- **Target:** inflation of 2% over the medium term (Article 127 of the Treaty on the Functioning of the European Union).
+- **President: Christine Lagarde until 7 February 2027. Pablo Hernández de Cos takes over on 8 February 2027** (appointed 16 December 2026): see `ecb_presidency_succession_2027`. Isabel Schnabel leaves the Executive Board on 3 January 2027.
+- **New euro banknotes:** on 14 December 2026 the ECB chose the design "Rivers and birds". They arrive in the early 2030s; today's notes stay valid.
+- **Sources:** ECB decision of 17 December 2026, https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html ; rate history from the ECB Data Portal, read 18 December 2026.
+- **Search words (other languages):** tipos de interés del BCE, subida de tipos, taux d'intérêt de la BCE, hausse des taux, tassi di interesse della BCE, aumento dei tassi, rente van de ECB, renteverhoging, tipus d'interès del BCE, pujada de tipus.
 
-## Current Interest Rates
+## RATE HISTORY (date of effect; deposit / main refinancing / marginal lending)
 
-| Rate | Current | Effective Since |
-|------|---------|-----------------|
-| Deposit Facility (DFR) | 2.00% | 11 June 2025 |
-| Main Refinancing (MRO) | 2.15% | 11 June 2025 |
-| Marginal Lending (MLF) | 2.40% | 11 June 2025 |
+| From | Deposit | Main refinancing | Marginal lending | Change |
+|---|---|---|---|---|
+| **23 December 2026** | **2.75%** | **2.90%** | **3.15%** | +0.25 |
+| 16 September 2026 | 2.50% | 2.65% | 2.90% | +0.25 |
+| 17 June 2026 | 2.25% | 2.40% | 2.65% | +0.25 |
+| 11 June 2025 | 2.00% | 2.15% | 2.40% | -0.25 |
+| 23 April 2025 | 2.25% | 2.40% | 2.65% | -0.25 |
+| 12 March 2025 | 2.50% | 2.65% | 2.90% | -0.25 |
+| 5 February 2025 | 2.75% | 2.90% | 3.15% | -0.25 |
+| 18 December 2024 | 3.00% | 3.15% | 3.40% | -0.25 |
 
-The deposit facility rate is the ECB's primary policy rate and the floor of the interest rate corridor.
-
-## Recent Rate History (Easing Cycle 2024-2025)
-
-| Effective Date | Deposit | MRO | Marginal | Change |
-|----------------|---------|-----|----------|--------|
-| 11 Jun 2025 | 2.00% | 2.15% | 2.40% | -25 bps |
-| 23 Apr 2025 | 2.25% | 2.40% | 2.65% | -25 bps |
-| 12 Mar 2025 | 2.50% | 2.65% | 2.90% | -25 bps |
-| 5 Feb 2025 | 2.75% | 2.90% | 3.15% | -25 bps |
-| 18 Dec 2024 | 3.00% | 3.15% | 3.40% | -25 bps |
-
-Five consecutive 25 bps cuts brought the DFR from 3.00% to 2.00%.
+Governing Council: 6 Executive Board members plus the governors of the euro area's national central banks. Parliament briefings of 5 November 2026 on central bank communication: ECTI_BRI(2026)795831 and ECTI_BRI(2026)795832.
 
 ## Key ECB Instruments
 
