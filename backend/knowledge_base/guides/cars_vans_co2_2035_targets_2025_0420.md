@@ -1,6 +1,7 @@
 # CO2 limits for new cars and vans, 2035: Parliament's position of 15 December 2026, NOT law
 
 ## QUICK FACTS
+- **Can I buy a petrol or diesel car after 2035? A NEW one: in practice NO, under today's law. A USED one: YES.** The law does not name a ban on sales: it obliges each manufacturer to bring the average CO2 of its new cars to zero, which leaves no room for new petrol, diesel or hybrid cars. Parliament wants 95% instead of 100%, so a few could still be sold; that is NOT law.
 - **THE LAW TODAY (18 December 2026) HAS NOT CHANGED: new cars and vans must emit 100% less CO2 from 2035** than in 2021 (Regulation (EU) 2019/631, as amended by Regulation (EU) 2023/851). The targets in force for 2030 are 55% for cars and 50% for vans. Cars already on the road are NOT affected.
 - **LATEST: on 15 December 2026 Parliament adopted its POSITION on a change, 2025/0420(COD): 363 votes in favour, 189 against, 102 abstentions.** Next: talks with the Council. Nothing is law until both agree.
 - **What Parliament wants for CARS: a cut of 95% in 2035 instead of 100%.** Up to **7.5%** would have to be compensated with credits for **low-carbon steel made in the EU**.

@@ -14,6 +14,52 @@
     },
     {
       "date": "2026-12-18",
+      "action": "updated",
+      "guide": "eu_sanctions_implementation_framework",
+      "title": "EU sanctions framework",
+      "summary": "Now says the 22nd package against Russia is in force since 18 December 2026.",
+      "refs": [
+        "32026R2846"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "action": "updated",
+      "guide": "eu_sanctions_listings_16_november_2026",
+      "title": "Sanctions listings of 16 November 2026",
+      "summary": "Corrected: the 22nd package came later and is in force.",
+      "refs": [
+        "32026R2846"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "action": "updated",
+      "guide": "eu_trade_policy",
+      "title": "EU trade policy",
+      "summary": "Indonesia and India are now signed, neither is in force; Australia is not signed.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-18",
+      "action": "updated",
+      "guide": "soteu_2026_address",
+      "title": "State of the Union 2026",
+      "summary": "Trade deals: what has been signed since the speech.",
+      "refs": []
+    },
+    {
+      "date": "2026-12-18",
+      "action": "updated",
+      "guide": "csam_regulation_online",
+      "title": "Child abuse material online",
+      "summary": "The separate Directive was approved by Parliament on 15 December 2026.",
+      "refs": [
+        "2024/0035(COD)"
+      ]
+    },
+    {
+      "date": "2026-12-18",
       "action": "added",
       "guide": "cjeu_c_337_24_fehmarn_belt_state_aid",
       "title": "Fehmarn Belt tunnel: no State aid",
