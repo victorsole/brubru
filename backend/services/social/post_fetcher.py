@@ -347,10 +347,17 @@ def run(db, *, platforms=FETCHABLE, limit_accounts=None, per_account=10, pace=0.
         # cycle in ~6.6 days on the same throughput, while the unverified tail
         # lags. A Commissioner announcing a proposal is worth more than an
         # unconfirmed handle, and until today both waited the same 16 days.
+        #
+        # Commissioners nobody has looked at for three days go before everyone else
+        # (18 Dec 2026): 28 X accounts, some unread since 27 November while they were
+        # announcing proposals. Three days, not "always first", or 28 accounts would take
+        # every throttled run and the other verified ones would never be reached.
         q = ("SELECT id, platform, account_url, platform_account_id, entity_name "
              "FROM social_accounts "
              "WHERE content_fetch_enabled = true AND platform = ANY(:plats) "
-             "ORDER BY verified DESC, last_checked_at ASC NULLS FIRST")
+             "ORDER BY (entity_type = 'commissioner' AND (last_checked_at IS NULL "
+             "OR last_checked_at < now() - interval '3 days')) DESC, "
+             "verified DESC, last_checked_at ASC NULLS FIRST")
     else:
         q = ("SELECT id, platform, account_url, platform_account_id, entity_name "
              "FROM social_accounts "

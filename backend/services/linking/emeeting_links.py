@@ -15,7 +15,7 @@ memory/reference_ep_emeeting.md):
 """
 
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
 
 from sqlalchemy import text
@@ -236,6 +236,42 @@ def voting_list_documents(
     return {"items": [dict(r) for r in rows], "total": int(total)}
 
 
+_MONTHS = {m: i for i, m in enumerate(
+    ("January", "February", "March", "April", "May", "June", "July", "August",
+     "September", "October", "November", "December"), start=1)}
+_LONG_DATE = re.compile(r"\b(\d{1,2}) (" + "|".join(_MONTHS) + r") (\d{4})\b")
+_JOINT_CODES = re.compile(r"\(Rule \d+\) of ([A-Z0-9]{3,5}(?:, [A-Z0-9]{3,5})+) ")
+
+
+def meetings_minuted(title: Optional[str], committee_code: str) -> List[tuple]:
+    """The (committee, 'YYYY-MM-DD') pairs a set of minutes records, read from its title.
+
+    Minutes sit on the agenda of the meeting that APPROVES them, weeks later, so the row's
+    ``meeting_date`` is the approval date. The title names the meeting itself: "Committee meeting
+    of INTA from Wednesday, 4 November 2026 to Thursday, 5 November 2026", or "Joint committee
+    procedure (Rule 59) of BUDG, CONT of Monday, 19 October 2026". A title without a date (a bare
+    file number) gives an empty list: which meeting it records is then unknown.
+    """
+    days = []
+    for d, m, y in _LONG_DATE.findall(title or ""):
+        try:
+            days.append(date(int(y), _MONTHS[m], int(d)))
+        except ValueError:
+            continue
+    if not days:
+        return []
+    first, last = min(days), max(days)
+    span = (last - first).days
+    if span <= 6:
+        days = [first + timedelta(days=i) for i in range(span + 1)]
+    joint = _JOINT_CODES.search(title or "")
+    codes = [committee_code]
+    for code in (joint.group(1).split(", ") if joint else []):
+        if code not in codes:
+            codes.append(code)
+    return [(code, d.isoformat()) for code in codes for d in days]
+
+
 def docs_by_committee_date(db: Session, doc_kind: str) -> Dict[tuple, List[dict]]:
     """eMeeting docs of one kind grouped by (committee_code, meeting_date).
 
@@ -259,7 +295,21 @@ def docs_by_committee_date(db: Session, doc_kind: str) -> Dict[tuple, List[dict]
         return {}
     out: Dict[tuple, List[dict]] = {}
     for r in rows:
-        out.setdefault((r["committee_code"], r["meeting_date"]), []).append(dict(r))
+        doc = dict(r)
+        if doc_kind == "minutes":
+            # Filed under the meeting they record, not the one that approved them (18 Dec 2026).
+            doc["approved_on"] = doc["meeting_date"]
+            keys = meetings_minuted(doc["title"], doc["committee_code"])
+        else:
+            keys = [(doc["committee_code"], doc["meeting_date"])]
+        for key in keys:
+            held = out.setdefault(key, [])
+            # The same file is stored once per agenda that lists it, each time in that meeting's
+            # folder: .../PV/2026/12-14/1354040EN.pdf and .../PV/2026/12-17/1354040EN.pdf.
+            name = (doc["pdf_url"] or "").rsplit("/", 1)[-1]
+            if doc_kind != "minutes" or not name or all(
+                    (h["pdf_url"] or "").rsplit("/", 1)[-1] != name for h in held):
+                held.append({**doc, "meeting_date": key[1]})
     return out
 
 
