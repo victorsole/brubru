@@ -27146,6 +27146,20 @@ GUIDE_KEYWORD_TRIGGERS: Dict[str, List[str]] = {
     'nvidia contra la comissió': ['cjeu_t_15_25_nvidia_run_ai_merger_referral'],
     'nvidia contro la commissione': ['cjeu_t_15_25_nvidia_run_ai_merger_referral'],
     'hybrids': ['cars_vans_co2_2035_targets_2025_0420'],
+    'trade deals has the eu signed': ['eu_trade_policy'],
+    'trade deals signed': ['eu_trade_policy'],
+    'trade agreements signed': ['eu_trade_policy'],
+    'trade agreements has the eu signed': ['eu_trade_policy'],
+    'accords commerciaux signés': ['eu_trade_policy'],
+    "accords commerciaux l'ue a-t-elle signés": ['eu_trade_policy'],
+    'handelsakkoorden ondertekend': ['eu_trade_policy'],
+    'handelsakkoorden heeft de eu': ['eu_trade_policy'],
+    'acuerdos comerciales ha firmado': ['eu_trade_policy'],
+    'acuerdos comerciales firmados': ['eu_trade_policy'],
+    'acords comercials ha signat': ['eu_trade_policy'],
+    'acords comercials signats': ['eu_trade_policy'],
+    'accordi commerciali firmati': ['eu_trade_policy'],
+    'accordi commerciali ha firmato': ['eu_trade_policy'],
 }
 
 
