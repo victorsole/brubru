@@ -212,3 +212,11 @@ def test_every_integer_item_parameter_is_bounded_to_64_bits():
                 if not any(x is not None and x <= INT64 for x in limits):
                     unbounded.append(f"{route.path} {field.name}")
     assert not unbounded, f"{len(unbounded)} unbounded: {unbounded[:10]}"
+
+
+@pytest.mark.parametrize("prefix", ["/api/v1/specialised", "/api/v2/commission"])
+def test_a_case_number_the_search_would_fuzzy_match_is_refused(client, outbound, prefix):
+    """DG COMP's search ignores punctuation: "a b';--" answered 200 with another case."""
+    outbound.clear()
+    response = client.get(f"{prefix}/competition-cases/a%20b%27%3B--")
+    assert response.status_code == 422 and not outbound

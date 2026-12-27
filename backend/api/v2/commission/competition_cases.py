@@ -86,7 +86,8 @@ Live pass-through.""",
 )
 async def get_competition_case(
     request: Request,
-    case_number: str = Path(..., description="Case number, e.g. SA.105841 or M.10999."),
+    case_number: str = Path(..., pattern=r"^[A-Za-z]{1,4}\.[0-9]{1,7}$",
+                           description="Case number, e.g. SA.105841 or M.10999."),
     user: User = Depends(api_user_with_rate_limit),
 ) -> CompetitionCaseItem:
     return await _v1.get_case(request=request, case_number=case_number, user=user)

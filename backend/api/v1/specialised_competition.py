@@ -338,7 +338,8 @@ Live pass-through (no cache; hits api.tech.ec.europa.eu/search-api/prod/rest/sea
 )
 async def get_case(
     request: Request,
-    case_number: str = Path(..., description="Case number, e.g. SA.105841 or M.10999."),
+    case_number: str = Path(..., pattern=r"^[A-Za-z]{1,4}\.[0-9]{1,7}$",
+                           description="Case number, e.g. SA.105841 or M.10999."),
     user: User = Depends(api_user_with_rate_limit),
 ) -> CompetitionCaseItem:
     upstream = _upstream_search(
