@@ -239,6 +239,11 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("calendar_ft_events","Calendar - Funding & Tenders","warm","scripts/sync_ft_events.py",           timeout=600,  stale_after_hours=14),
     SourceSpec("transcripts",       "Transcripts (committee)",   "warm", "scripts/sync_committee_transcripts.py", ("--max", "10", "--days", "7"), timeout=1200, stale_after_hours=14),
     SourceSpec("lobby_meetings",    "Lobby Meetings",            "warm", "scripts/sync_mep_lobby_meetings.py",    ("--procedures", "20", "--profiles", "10"), timeout=1200, stale_after_hours=14),
+    # Minutes eMeeting lists that the committee pages never gave (27 Dec 2026): newest
+    # held was 16 July. Metadata only; the committee_minutes job extracts the PDF text.
+    SourceSpec("committee_minutes_emeeting", "Committee minutes (eMeeting)", "warm",
+               "scripts/sync_committee_minutes_emeeting.py", ("--apply",),
+               timeout=300, stale_after_hours=48),
     # Budgets keep the warm tier near its usual length: until 25 Sep 2026 this
     # job took seconds because it stored nothing (a walled HTML page); on EP
     # Open Data it paces ~0.5 questions/s. Then one job per field: the text job
