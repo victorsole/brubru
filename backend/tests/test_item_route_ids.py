@@ -151,8 +151,9 @@ def client(outbound):
     # the empty database here has none, so they are answered as after the migration (A2's 350/351).
     import sys
     from api.v1 import _column_probe
+    real = _column_probe.has_columns
     for module in list(sys.modules.values()):
-        if getattr(module, "has_columns", None) is _column_probe.has_columns:
+        if getattr(module, "has_columns", None) is real:
             patch.setattr(module, "has_columns", lambda *a, **k: True)
 
     saved = dict(main.app.dependency_overrides)
