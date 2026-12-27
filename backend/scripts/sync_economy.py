@@ -193,7 +193,7 @@ INGESTORS = {
     ("commission", "third_country_gi"): eambrosia.ingest_eambrosia_third_country,
     ("commission", "agri_data_series"): commission_agridata.ingest_agridata_catalogue,
     ("commission", "cap_beneficiary_portal"): commission_cap_beneficiaries.ingest_cap_beneficiaries,
-    ("commission", "trade_defence_case"): commission_trade_defence.ingest_trade_defence,
+    # trade_defence_case: scripts/sync_trade_defence.py is its one writer (27 Dec 2026).
     # comitology_committee and expert_group: scripts/sync_commission_registers.py is their one writer (27 Dec 2026).
     # state_aid_case and dma_case: scripts/sync_competition_cases.py is their one writer (27 Dec 2026).
     ("commission", "rasff_notification"): commission_rasff.ingest_rasff,

@@ -45,9 +45,13 @@ def ingest_trade_defence(*, fetch_bodies: bool = True, **_) -> list[Item]:
         ongoing = (c.get("ongoingInvestigation") or "").upper() == "Y"
         countries = [cc.get("countryName") for cc in (c.get("caseCountries") or [])
                      if cc.get("countryName")]
-        related = [rc.get("caseNumber") for rc in (c.get("relatedCases") or [])
-                   if rc.get("caseNumber")]
-        case_no = related[0] if related else ""
+        # TRON lists a case's relatives in no fixed order. The case's own number is the one
+        # whose id is this case's; taking the first one renamed cases from read to read.
+        rels = c.get("relatedCases") or []
+        related = sorted(rc.get("caseNumber") for rc in rels if rc.get("caseNumber"))
+        own = next((rc.get("caseNumber") for rc in rels
+                    if rc.get("caseNumber") and str(rc.get("caseId")) == str(cid)), None)
+        case_no = own or (related[0] if related else "")
         title = clean(f"{case_no} - {product}") if case_no and product else (product or f"Case {cid}")
         lines = [
             f"Case reference: {', '.join(dict.fromkeys(related))}" if related else "",
