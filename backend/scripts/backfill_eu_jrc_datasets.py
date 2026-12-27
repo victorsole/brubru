@@ -26,6 +26,7 @@ Run:
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import time
 from pathlib import Path
@@ -178,6 +179,25 @@ _HTML_TEMPLATE = """<article>
 </article>"""
 
 
+# A dataset of the portal, whatever the shape of its id. Until 27 Dec 2026 an id had to be 20
+# characters or more, which dropped the 673 JRC datasets named like jrc-esdac-85 (O321).
+_DATASET_URI = re.compile(r"https?://data\.europa\.eu/88u/dataset/([A-Za-z0-9][A-Za-z0-9._~-]*)")
+
+
+def dataset_id(uri) -> str | None:
+    match = _DATASET_URI.fullmatch(str(uri or ""))
+    return match.group(1) if match else None
+
+
+def held_uuids() -> set:
+    db = ChunkedDb()
+    db.conn.set_session(readonly=True)
+    db.execute("SELECT uuid FROM eu_jrc_datasets")
+    held = {r[0] for r in db.fetchall()}
+    db.close()
+    return held
+
+
 def backfill_via_dpe(dry_run: bool, limit_total: int = 0) -> None:
     """Federated path: data.europa.eu publishes the full JRC catalogue
     (~4,215 datasets) as DCAT-AP — REST-accessible without WAF.
@@ -218,9 +238,11 @@ def backfill_via_dpe(dry_run: bool, limit_total: int = 0) -> None:
             break
         for uri in chunk:
             # URI format: http://data.europa.eu/88u/dataset/<uuid>
-            uuid = uri.rsplit("/", 1)[-1]
-            if len(uuid) >= 20:
+            uuid = dataset_id(uri)
+            if uuid:
                 uuids.append(uuid)
+            else:
+                print(f"[warn]   not a dataset URI, left out: {uri!r}", flush=True)
         print(f"[INFO]   offset={offset:5d}: +{len(chunk)} (running {len(uuids)})", flush=True)
         if len(chunk) < PAGE:
             break
@@ -231,7 +253,10 @@ def backfill_via_dpe(dry_run: bool, limit_total: int = 0) -> None:
 
     print(f"[INFO] {len(uuids):,} JRC datasets discovered", flush=True)
     if dry_run:
-        uuids = uuids[:5]
+        held = held_uuids()
+        new = [u for u in dict.fromkeys(uuids) if u not in held]
+        print(f"[DRY-RUN] listed {len(set(uuids)):,}, held {len(held):,}, would add {len(new):,}; nothing written")
+        uuids = new[:5]
 
     # Phase 2: per-dataset detail
     db = ChunkedDb() if not dry_run else None
