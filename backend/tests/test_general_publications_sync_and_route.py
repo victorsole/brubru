@@ -53,13 +53,15 @@ def _held(factory, pid, title="Old title", day=date(2026, 11, 2), body="PDF text
 
 
 def _cellar(*works):
-    """A fake Cellar: each call returns the next answer, cycling, to imitate replicas."""
-    def binding(pid, title, day):
-        return {"w": f"http://publications.europa.eu/resource/cellar/{pid}", "title": title, "date": day}
-    full = [binding(*w) for w in works]
+    """A fake Cellar: each call returns the next answer, cycling, to imitate replicas. It answers the
+    date read (?d) and the title read (?t) with their own columns."""
+    def binding(pid, value, var):
+        return {"w": f"http://publications.europa.eu/resource/cellar/{pid}", var: value}
     calls = {"n": 0}
 
-    def ask(_query):
+    def ask(query):
+        var = "t" if "LANG(?t)" in query else "d"
+        full = [binding(pid, title if var == "t" else day, var) for pid, title, day in works]
         calls["n"] += 1
         return full[:-1] if calls["n"] % 3 == 1 else full
     return ask
@@ -155,3 +157,34 @@ def test_routes_and_writer_work_before_migration_350(monkeypatch):
         assert out.total == 2 and all(i.updated_date is None for i in out.data)
         assert _list(db, updated_from=T0 - timedelta(days=1), updated_to=T0 + timedelta(hours=1)).total == 1
         assert asyncio.run(v1.get_general_publication(item_id=row_id, user=None, db=db)).title == "Corrected"
+
+
+def test_the_date_is_the_smallest_read_ungrouped_and_the_english_title_wins():
+    asked = []
+    w = "http://publications.europa.eu/resource/cellar/x1"
+
+    def ask(query):
+        asked.append(query)
+        if "LANG(?t)" in query:
+            return [{"w": w, "t": "A titre", "l": "bg"}, {"w": w, "t": "C title", "l": "en"},
+                    {"w": w, "t": "B title", "l": "en"}]
+        return [{"w": w, "d": "2026-10-20"}, {"w": w, "d": "1996-03-01"},
+                {"w": "http://publications.europa.eu/resource/cellar/untitled", "d": "2026-10-01"}]
+
+    [row] = sync.gp.fetch_window(date(2026, 10, 1), date(2026, 10, 31), ask=ask)
+    assert row["publication_date"] == date(1996, 3, 1) and row["title"] == "B title"
+    assert all("GROUP BY" not in q for q in asked)
+
+
+def test_a_work_missing_from_the_date_read_is_not_written_dateless():
+    def ask(query):
+        if "LANG(?t)" in query:
+            return [{"w": "http://publications.europa.eu/resource/cellar/x2", "t": "Title"}]
+        return []
+
+    assert sync.gp.fetch_window(date(2026, 10, 1), date(2026, 10, 31), ask=ask) == []
+
+
+def test_a_work_whose_english_title_is_tagged_otherwise_is_still_read():
+    assert sync.gp._best_title([("fr", "Study : executive summary")]) == "Study : executive summary"
+    assert sync.gp._best_title([("fr", "A"), ("mul", "B")]) == "B"
