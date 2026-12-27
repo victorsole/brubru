@@ -93,6 +93,10 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("treaties", "EU international agreements (Cellar)", "warm",
                "scripts/sync_treaties.py", ("--apply", "--max-seconds", "420"), timeout=700,
                stale_after_hours=48),
+    # The press releases the infringement register names, with their text.
+    SourceSpec("infringement_releases", "Infringement press releases (press corner)", "warm",
+               "scripts/sync_infringement_press_releases.py", ("--apply", "--max-seconds", "300"), timeout=480,
+               stale_after_hours=48),
     # ingest_council_documents.py is NOT scheduled. It reads the register's search and
     # listing pages on www.consilium.europa.eu, which answer 403 to the Railway
     # container: 13 of 13 container runs failed in the week to 28 Sep 2026 and the only
