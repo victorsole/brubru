@@ -871,16 +871,52 @@ def _norm_ref(text: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", (text or "").upper())
 
 
-def _same_procedure(own: Item, notice_id: str, call_ref: str, title: str) -> bool:
-    """Whether a row of the body's own page and a portal notice are one procedure: the page carries
-    the notice's id or the buyer's reference, or the two titles are one."""
+def _same_by_id(row: Item, notice_id: str, call_ref: str) -> bool:
+    """The row carries the notice's id or the buyer's reference."""
     text = _norm_ref(" ".join(str(x or "") for x in (
-        (own.extras or {}).get("tender_reference"), own.public_url, own.title, own.body_txt)))
+        (row.extras or {}).get("tender_reference"), row.public_url, row.title, row.body_txt)))
     root, call = _norm_ref(notice_id.rsplit("-", 1)[0]), _norm_ref(call_ref)
-    if (len(root) >= 8 and root in text) or (len(call) >= 8 and call in text):
-        return True
-    a, b = _title_key(own.title or ""), _title_key(title or "")
-    return min(len(a), len(b)) >= 25 and (a in b or b in a)
+    return (len(root) >= 8 and root in text) or (len(call) >= 8 and call in text)
+
+
+def _same_by_title(row: Item, call_ref: str, title: str, published: date) -> bool:
+    """One title, and the row was still running when the notice was published. The same title comes
+    back every few years, so a row that had closed by then is another procedure."""
+    own_ref = _norm_ref((row.extras or {}).get("tender_reference"))
+    if own_ref and call_ref and own_ref != _norm_ref(call_ref):
+        return False
+    a, b = _title_key(row.title or ""), _title_key(title or "")
+    if min(len(a), len(b)) < 25 or not (a in b or b in a):
+        return False
+    deadline = (row.extras or {}).get("deadline")
+    if deadline is None:
+        return (row.extras or {}).get("status") != "closed"
+    return (deadline.date() if isinstance(deadline, datetime) else deadline) >= published
+
+
+def _listed_row(own: list[Item], notice_id: str, call_ref: str, title: str, published: date) -> Item | None:
+    """The page's row of this notice: by id or reference first, else the latest still-running title."""
+    for row in own:
+        if _same_by_id(row, notice_id, call_ref):
+            return row
+    titled = [r for r in own if _same_by_title(r, call_ref, title, published)]
+    far = datetime.min.replace(tzinfo=timezone.utc)
+    return max(titled, key=lambda r: (r.extras or {}).get("deadline") or far, default=None)
+
+
+def _take_portal_state(row: Item, notice: Item) -> None:
+    """The portal says open: a page row that reads otherwise, or with an older deadline (an
+    extension), takes the portal's status and deadline."""
+    mine, theirs = (row.extras or {}).get("deadline"), notice.extras.get("deadline")
+    later = theirs is not None and (mine is None or theirs.date() > mine.date())     # the page gives no hour
+    if (row.extras or {}).get("status") == "open" and not later:
+        return
+    row.extras = {**(row.extras or {}), "status": "open", "deadline": theirs if later else mine}
+    said = "Open on the Funding & Tenders portal" + (
+        f", deadline {theirs.date().isoformat()}" if theirs else "") + "."
+    row.body_txt = clean(f"{re.sub(r'(?m)^(Status|Deadline): .*$[\n]?', '', row.body_txt or '')}\n{said}")
+    row.body_html = clean(re.sub(r"<li>(Status|Deadline): [^<]*</li>", "", row.body_html or "")
+                          + f"<p>{_html.escape(said)}</p>")
 
 
 def _held_rows(body_code: str) -> list:
@@ -891,23 +927,25 @@ def _held_rows(body_code: str) -> list:
     session = SessionLocal()
     try:
         return session.execute(text(
-            "SELECT tender_reference, public_url, title, body_txt, status FROM economy_items "
+            "SELECT tender_reference, public_url, title, body_txt, status, deadline FROM economy_items "
             "WHERE body_code = :b AND item_type IN ('tender', 'eoi_call') AND removed_at IS NULL "
             "AND coalesce(source_kind, '') NOT LIKE '%\\_ft\\_notice'"), {"b": body_code}).all()
     finally:
         session.close()
 
 
-def _held_elsewhere(held: list, notice_id: str, call_ref: str, title: str, reference: str) -> bool:
+def _held_elsewhere(held: list, notice_id: str, call_ref: str, title: str, reference: str,
+                    published: date) -> bool:
     """A stored page row of this procedure that the upsert could not merge with the notice (it has
     no reference, or another): adding the notice would make a second row. A closed row is matched on
-    the id or reference only, because a title comes back every few years."""
-    for ref, url, held_title, body, status in held:
+    the id or reference only."""
+    for ref, url, held_title, body, status, deadline in held:
         if ref == reference:
             continue          # same reference: the upsert moves that row, one procedure stays one row
-        row = Item(body_code="", item_type="tender", title=held_title if status != "closed" else "",
-                   public_url=url or "", body_txt=body or "", extras={"tender_reference": ref})
-        if _same_procedure(row, notice_id, call_ref, title):
+        row = Item(body_code="", item_type="tender", title=held_title or "", public_url=url or "",
+                   body_txt=body or "", extras={"tender_reference": ref, "status": status, "deadline": deadline})
+        if _same_by_id(row, notice_id, call_ref) or (
+                status != "closed" and _same_by_title(row, call_ref, title, published)):
             return True
     return False
 
@@ -927,13 +965,17 @@ def _open_portal_notices(body_code: str, own: list[Item], *, item_type: str, spl
         call = calls.get(notice) or ""
         day = it.document_date.date() if it.document_date else None
         if (it.extras["status"] != "open" or (split_eoi and it.item_type != item_type)
-                or expired_item(it.item_type, day, it.extras.get("deadline"))
-                or any(_same_procedure(o, notice, call, it.title) for o in own)):
+                or expired_item(it.item_type, day, it.extras.get("deadline"))):
+            continue
+        published = day or datetime.now(timezone.utc).date()
+        row = _listed_row(own, notice, call, it.title, published)
+        if row is not None:
+            _take_portal_state(row, it)
             continue
         it.item_type = item_type
         if call.upper().startswith(_UNION_REFERENCES[body_code]):
             it.extras["tender_reference"] = call
-        if _held_elsewhere(held, notice, call, it.title, it.extras["tender_reference"]):
+        if _held_elsewhere(held, notice, call, it.title, it.extras["tender_reference"], published):
             continue
         out.append(it)
     return out

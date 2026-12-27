@@ -140,10 +140,10 @@ _TITLE = "Secure destruction of classified IT material and documents"
 
 
 @pytest.mark.parametrize("held,added", [
-    ((None, "https://x/a", "Another name altogether", "Ref: EEAS/2099/OP/0001", None), False),  # no reference, names it
-    ((None, "https://x/a", _TITLE, "card only", "open"), False),                                # an open row, same title
-    ((None, "https://x/a", _TITLE, "card only", "closed"), True),       # an old round with the same title
-    (("EEAS/2099/OP/0001", "https://x/a", _TITLE, "", "open"), True),   # same reference: the upsert merges them
+    ((None, "https://x/a", "Another name altogether", "Ref: EEAS/2099/OP/0001", None, None), False),  # no reference, names it
+    ((None, "https://x/a", _TITLE, "card only", "open", None), False),                                # an open row, same title
+    ((None, "https://x/a", _TITLE, "card only", "closed", None), True),       # an old round with the same title
+    (("EEAS/2099/OP/0001", "https://x/a", _TITLE, "", "open", None), True),   # same reference: the upsert merges them
 ], ids=["names the reference", "open same title", "closed same title", "same reference"])
 def test_a_row_the_page_dropped_is_not_written_a_second_time(portal, monkeypatch, held, added):
     monkeypatch.setattr(ap, "_held_rows", lambda body: [held])
@@ -167,3 +167,70 @@ def test_the_held_rows_read_leaves_portal_rows_out(monkeypatch):
     monkeypatch.setattr(core.database, "SessionLocal", Session)
     assert ap._held_rows("eeas") == []
     assert "NOT LIKE '%\\_ft\\_notice'" in seen[0][0] and seen[0][1] == {"b": "eeas"}
+
+
+_SEE = "In-country support services – South Eastern Europe and Türkiye"
+
+
+def _page(status, deadline, title=_SEE, url="https://www.etf.europa.eu/en/about/procurement/see"):
+    row = _own(title, url=url)
+    row.body_txt = f"{title}\nStatus: {status}\nDeadline: {deadline}"
+    row.extras.update(status=status, deadline=datetime.fromisoformat(deadline).replace(tzinfo=timezone.utc))
+    return row
+
+
+def _see_notice():
+    """ETF/2026/OP/0006: published in October, open until 14 January 2027."""
+    n = _notice("88888888aa", "ETF/2026/OP/0006", title=_SEE, deadline="2027-01-14T12:00:00.000+0000")
+    n["metadata"]["startDate"] = ["2026-10-20T00:00:00.000+0000"]
+    return n
+
+
+def test_a_closed_page_row_still_running_at_publication_takes_the_portals_deadline(portal, monkeypatch):
+    portal.append(_see_notice())
+    row = _page("closed", "2026-12-04")
+    out = ap.with_portal_notices("etf", lambda: [row])
+    assert len(out) == 1 and row.extras["status"] == "open"
+    assert row.extras["deadline"].date().isoformat() == "2027-01-14"
+    assert "Status: closed" not in row.body_txt and "deadline 2027-01-14" in row.body_txt
+
+
+def test_an_old_round_with_the_same_title_never_hides_the_open_notice(portal):
+    portal.append(_see_notice())
+    old = [_page("closed", "2018-05-01", url="https://x/2018"), _page("closed", "2022-06-01", url="https://x/2022")]
+    out = ap.with_portal_notices("etf", lambda: list(old))
+    assert [i.extras["tender_reference"] for i in out[2:]] == ["ETF/2026/OP/0006"]
+    assert [r.extras["status"] for r in old] == ["closed", "closed"]
+
+
+def test_of_three_rounds_only_the_running_one_takes_the_portals_state(portal):
+    portal.append(_see_notice())
+    rows = [_page("closed", "2018-05-01", url="https://x/2018"), _page("closed", "2022-06-01", url="https://x/2022"),
+            _page("closed", "2026-12-04")]
+    assert len(ap.with_portal_notices("etf", lambda: rows)) == 3
+    assert [r.extras["status"] for r in rows] == ["closed", "closed", "open"]
+
+
+def test_a_title_inside_a_longer_one_is_the_same_procedure(portal):
+    portal.append(_notice("99999999aa", "ETF/2099/OP/0005", title="SEC/260994 - Big data analytics for skills intelligence"))
+    assert _added([_own("Big data analytics for skills intelligence")]) == []
+
+
+def test_a_page_row_with_another_reference_is_not_the_notice_however_alike_the_title(portal):
+    portal.append(_notice("99999999bb", "ETF/2099/OP/0006", title=_SEE))
+    assert _added([_own(_SEE, ref="ETF/2099/OP/0001")]) == ["ETF/2099/OP/0006"]
+
+
+def test_a_closed_page_row_with_no_deadline_does_not_hide_an_open_notice_by_title(portal):
+    portal.append(_see_notice())
+    row = _own(_SEE, url="https://x/undated")
+    row.extras["status"] = "closed"
+    assert _added([row]) == ["ETF/2026/OP/0006"]
+
+
+def test_an_open_page_row_with_the_same_deadline_day_is_left_as_the_page_wrote_it(portal):
+    portal.append(_see_notice())
+    row = _page("open", "2027-01-14")
+    body = row.body_txt
+    assert _added([row]) == [] and row.body_txt == body
+    assert row.extras["deadline"].hour == 0
