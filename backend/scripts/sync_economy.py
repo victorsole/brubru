@@ -847,7 +847,7 @@ def _load_known(db: ChunkedDb, body: str, itype: str) -> None:
 
 
 def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_limit: int,
-             refetch_all: bool = False) -> int:
+             refetch_all: bool = False, full_year: bool = False) -> int:
     from services.scrapers import economy_common as ec
     fn = INGESTORS[(body, itype)]
     if fetch_bodies and (body, itype) in _USES_KNOWN:
@@ -862,7 +862,9 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
         if itype == "legal":
             items = fn(limit=legal_limit)
         else:
-            items = fn(fetch_bodies=fetch_bodies)
+            # --full-year only means something to the CJEU case-law read.
+            extra = {"full_year": True} if full_year and (body, itype) == ("cjeu", "case_law") else {}
+            items = fn(fetch_bodies=fetch_bodies, **extra)
     finally:
         ec.clear_scope()
     _keep_stored_type(items)
@@ -1034,6 +1036,8 @@ def main() -> None:
     ap.add_argument("--no-bodies", action="store_true", help="skip detail-page body fetch (faster)")
     ap.add_argument("--refetch-all", action="store_true",
                     help="fetch every listed item's page again, including the ones stored complete")
+    ap.add_argument("--full-year", action="store_true",
+                    help="cjeu case_law: read the whole year, not only the last two months (weekly)")
     ap.add_argument("--legal-limit", type=int, default=200)
     ap.add_argument("--max-seconds", type=float, default=0,
                     help="stop at this many seconds, keep what is stored and report the run "
@@ -1057,7 +1061,8 @@ def main() -> None:
         total, stopped, not_started = _run_targets(
             db, targets,
             lambda body, itype: _run_one(db, body, itype, fetch_bodies=not args.no_bodies,
-                                         legal_limit=args.legal_limit, refetch_all=args.refetch_all),
+                                         legal_limit=args.legal_limit, refetch_all=args.refetch_all,
+                                         full_year=args.full_year),
             args.max_seconds or None)
         print(f"[DONE] total upserted: {total}", flush=True)
         if stopped or not_started:

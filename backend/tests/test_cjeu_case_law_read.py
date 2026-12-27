@@ -31,12 +31,14 @@ def _cellar():
 
 
 def test_months_cover_the_year_and_last_december_in_january():
-    assert [m[0].month for m in cjeu._months(date(2026, 3, 5))] == [1, 2, 3]
+    assert [m[0].month for m in cjeu._months(date(2026, 3, 5), full_year=True)] == [1, 2, 3]
+    assert [m[0].month for m in cjeu._months(date(2026, 3, 5))] == [2, 3]
     assert cjeu._months(date(2027, 1, 5))[0] == (date(2026, 12, 1), date(2026, 12, 31))
+    assert cjeu._months(date(2027, 1, 5), full_year=True)[0] == (date(2026, 12, 1), date(2026, 12, 31))
 
 
 def test_items_merge_fields_across_runs_and_keep_the_day():
-    items = cjeu.ingest_cjeu_case_law(today=date(2026, 3, 5), ask=_cellar())
+    items = cjeu.ingest_cjeu_case_law(today=date(2026, 3, 5), full_year=True, ask=_cellar())
     by = {i.guid: i for i in items}
     assert set(by) == {"62026CJ0001", "62026CJ0002"}
     assert by["62026CJ0002"].title == "Order"
@@ -53,3 +55,8 @@ def test_union_stops_when_rows_alternate_and_no_single_run_holds_them_all():
     answers = iter([[{"k": "a"}], [{"k": "b"}]] * 10)
     rows = cu.union_select("q", "k", ask=lambda q: next(answers))
     assert sorted(r["k"] for r in rows) == ["a", "b"]
+
+
+def test_the_frequent_run_reads_only_the_last_two_months():
+    items = cjeu.ingest_cjeu_case_law(today=date(2026, 3, 5), ask=_cellar())
+    assert [i.guid for i in items] == ["62026CJ0002"]

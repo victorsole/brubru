@@ -168,22 +168,26 @@ _CASE_LAW_QUERY = """SELECT DISTINCT ?celex ?date ?ecli ?title WHERE {{
 }}"""
 
 
-def _months(today: date) -> list[tuple[date, date]]:
-    """This year month by month up to today; in January, last December too (late arrivals)."""
-    firsts = [date(today.year, m, 1) for m in range(1, today.month + 1)]
-    if today.month == 1:
-        firsts.insert(0, date(today.year - 1, 12, 1))
+def _months(today: date, full_year: bool = False) -> list[tuple[date, date]]:
+    """The previous and current month; with `full_year`, this year month by month up to today
+    (in January, last December too, for late arrivals)."""
+    previous = date(today.year - (today.month == 1), (today.month - 2) % 12 + 1, 1)
+    firsts = [previous, date(today.year, today.month, 1)]
+    if full_year:
+        firsts = [date(today.year, m, 1) for m in range(1, today.month + 1)]
+        if today.month == 1:
+            firsts.insert(0, previous)
     return [(f, date(f.year + (f.month == 12), f.month % 12 + 1, 1) - timedelta(days=1)) for f in firsts]
 
 
-def read_case_law(today: date, *, ask=cu.post_query) -> dict[str, dict]:
+def read_case_law(today: date, *, full_year: bool = False, ask=cu.post_query) -> dict[str, dict]:
     """celex -> {date, ecli, title}, every month the union of repeated runs.
 
     Cellar answers one query with different row counts (27 Dec 2026), and a title or ECLI can
     be missing from one answer and present in the next, so the fields are merged across runs.
     """
     found: dict[str, dict] = {}
-    for first, last in _months(today):
+    for first, last in _months(today, full_year):
         query = cu.PREFIXES + _CASE_LAW_QUERY.format(first=first.isoformat(), last=last.isoformat())
         try:
             rows = cu.union_select(query, ("celex", "date", "ecli", "title"), ask=ask)
@@ -201,20 +205,24 @@ def read_case_law(today: date, *, ask=cu.post_query) -> dict[str, dict]:
 
 
 def ingest_cjeu_case_law(*, fetch_bodies: bool = True, today: date | None = None,
-                         ask=cu.post_query, **_) -> list[Item]:
+                         ask=cu.post_query, full_year: bool = False, **_) -> list[Item]:
     """Current-year CJEU case-law (sector-6 CELEX) via the Cellar SPARQL endpoint
     that backs InfoCuria/EUR-Lex. Catalogue-style: structured metadata + the
     EUR-Lex link, no per-document text fetch (the full judgments are large and
     EUR-Lex WAFs unauthenticated clients).
 
-    Read month by month with no ceiling on the year (until 27 Dec 2026 only the newest 4,000
-    were read, and 2026 has over 4,500). A failed or empty year raises: nothing stored must
-    not look like success.
+    The frequent run reads the previous and current month; `full_year` (weekly) reads the whole
+    year, which takes about fifteen minutes and catches what Cellar adds late. No ceiling on
+    either (until 27 Dec 2026 only the newest 4,000 were read, and 2026 has over 4,500). An empty
+    read raises: nothing stored must not look like success.
     """
     now = datetime.now(timezone.utc)
-    found = read_case_law(today or now.date(), ask=ask)
+    today = today or now.date()
+    scope = "the year" if full_year else "the last two months"
+    found = read_case_law(today, full_year=full_year, ask=ask)
     if not found:
-        raise RuntimeError("Cellar returned no case-law at all for the year")
+        raise RuntimeError(f"Cellar returned no case-law at all for {scope}")
+    print(f"[INFO] cjeu case law: {len(found)} documents read for {scope}", flush=True)
     items: list[Item] = []
     for celex, row in sorted(found.items()):
         title = clean(row["title"]) or f"Case-law document {celex}"
