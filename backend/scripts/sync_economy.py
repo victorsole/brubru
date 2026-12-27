@@ -870,7 +870,9 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
             items = fn(limit=legal_limit)
         else:
             # --full-year only means something to the CJEU case-law read.
-            extra = {"full_year": True} if full_year and (body, itype) == ("cjeu", "case_law") else {}
+            covered: list[str] = []
+            extra = ({"full_year": True, "coverage": covered}
+                     if full_year and (body, itype) == ("cjeu", "case_law") else {})
             items = fn(fetch_bodies=fetch_bodies, **extra)
     finally:
         ec.clear_scope()
@@ -928,6 +930,8 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
             print(f"    {body}/{itype}: {n}/{len(rows)} upserted", flush=True)
     _record_feed_reads(db, rows)
     if full_year and (body, itype) == ("cjeu", "case_law"):
+        if covered:
+            print(f"[INFO] cjeu case law reconcile covered {covered[0]}", flush=True)   # in the run's output tail
         if missing:
             print(f"[SYNC_STATUS] degraded: CJEU case law reconcile found {len(missing)} document(s) the "
                   "table lacked (inserted)", flush=True)
@@ -1051,7 +1055,7 @@ def main() -> None:
     ap.add_argument("--refetch-all", action="store_true",
                     help="fetch every listed item's page again, including the ones stored complete")
     ap.add_argument("--full-year", action="store_true",
-                    help="cjeu case_law: the weekly reconcile, everything since 2026 read twice (not only the last two months)")
+                    help="cjeu case_law: the weekly reconcile, the last 24 months twice and one older year (not only the last two months)")
     ap.add_argument("--legal-limit", type=int, default=200)
     ap.add_argument("--max-seconds", type=float, default=0,
                     help="stop at this many seconds, keep what is stored and report the run "
