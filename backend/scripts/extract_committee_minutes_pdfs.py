@@ -40,7 +40,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ENV = ROOT / ".env"
 if str(ROOT / "backend") not in sys.path:
     sys.path.insert(0, str(ROOT / "backend"))
-USER_AGENT = "Mozilla/5.0 (compatible; BrubruIngest/1.0)"
+
+from services.scrapers.user_agent import BOT_UA  # noqa: E402
 
 
 def get_env(k: str) -> str:
@@ -55,9 +56,10 @@ def get_env(k: str) -> str:
 def fetch_pdf(url: str, timeout: int = 60) -> bytes:
     """The PDF at `url`. www.europarl.europa.eu answers a plain client with a 202 script
     challenge or a 403 (27 Dec 2026: why no text had been extracted since 3 May, O311), so
-    anything that is not a PDF is asked for again through a headless browser. Raises when
-    neither gives a PDF, so a wall is never parsed as a document."""
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    anything that is not a PDF is asked for again through a headless browser, which runs the
+    script and still names itself as Brubru's bot. Raises when neither gives a PDF, so a wall
+    is never parsed as a document."""
+    req = urllib.request.Request(url, headers={"User-Agent": BOT_UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             body = r.read()
@@ -68,7 +70,7 @@ def fetch_pdf(url: str, timeout: int = 60) -> bytes:
     if body[:4] == b"%PDF":
         return body
     from services.scrapers.waf_browser_fetcher import fetch_bytes_isolated
-    status, body, error = fetch_bytes_isolated([url])[url]
+    status, body, error = fetch_bytes_isolated([url], user_agent=BOT_UA)[url]
     if body[:4] != b"%PDF":
         raise ValueError(f"no PDF at {url}: browser status {status}, {len(body)} bytes, {error}")
     return body

@@ -6,8 +6,9 @@ already writes (those rows are not touched, so their ids keep resolving):
 
   * conflict-of-interest declarations: EP Open Data /meps-declarations, the signed PDF;
   * financial-interest declarations: not in EP Open Data. The PDF links are read from each
-    Member's declarations page on the Parliament website (a browser, because the site
-    challenges plain clients). A rotating slice of Members is read on each run.
+    Member's declarations page on the Parliament website with a browser that names itself
+    as Brubru's bot. Parliament answered it 403 on 27 December 2026, so the scheduled job
+    reads no Member pages (--meps 0).
 
 Dry run by default.
 
@@ -30,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import _ep_open_data as epod  # noqa: E402
 from services.scrapers.economy_common import Item, clean  # noqa: E402
+from services.scrapers.user_agent import BOT_UA  # noqa: E402
 
 FIRST_YEAR = 2024  # start of the 10th term
 BODY, ITEM_TYPE = "parliament", "mep_declaration"
@@ -126,7 +128,7 @@ def read_member_pages(members: list[tuple[str, str, str]]) -> tuple[list[Item], 
     from services.scrapers.waf_browser_fetcher import WafBrowserFetcher
 
     items, failed = [], 0
-    with WafBrowserFetcher() as fetcher:
+    with WafBrowserFetcher(user_agent=BOT_UA) as fetcher:
         page = fetcher._ctx.new_page()
         for mid, name, url in members:
             try:
@@ -180,7 +182,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--apply", action="store_true", help="write (default: dry run)")
     ap.add_argument("--all-years", action="store_true", help="every year of the term, not the last two")
-    ap.add_argument("--meps", type=int, default=60, help="Member pages to read this run (0 = none)")
+    ap.add_argument("--meps", type=int, default=0, help="Member pages to read this run (0 = none)")
     args = ap.parse_args(argv)
 
     import psycopg2

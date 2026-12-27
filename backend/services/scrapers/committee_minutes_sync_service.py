@@ -40,6 +40,8 @@ class CommitteeMinutesSyncService:
         self._db = db
         self._owns_db = db is None
         self.enable_pdf_extraction = enable_pdf_extraction
+        self.pdfs_tried = 0
+        self.extractor_error = None
 
     @property
     def db(self) -> Session:
@@ -145,6 +147,7 @@ class CommitteeMinutesSyncService:
             )
         except Exception as exc:
             logger.warning(f"[WARN] PDF extractor unavailable: {exc}")
+            self.extractor_error = str(exc)
             return 0
 
         pending = (
@@ -158,6 +161,7 @@ class CommitteeMinutesSyncService:
         if not pending:
             return 0
 
+        self.pdfs_tried = len(pending)
         ok = 0
         for row in pending:
             try:
