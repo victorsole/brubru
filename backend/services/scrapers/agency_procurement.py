@@ -30,7 +30,7 @@ from urllib.parse import quote, unquote
 import requests
 
 from services.funding.agency_status import from_source
-from services.scrapers.economy_common import Item, clean, raise_if_blocked
+from services.scrapers.economy_common import Item, clean, note_partial_read, raise_if_blocked
 
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
@@ -2058,7 +2058,11 @@ _EEA = "https://www.eea.europa.eu"
 # shared procurement shape; add EEA's own calls for interest (published on its Plone
 # site, whose pages have a JSON form at /++api++/), the kind in the body.
 _EEA_FT_BUYER_ID = "47352390"
-_EEA_CALLS = ("remunerated-scientific-experts", "topic-centres-call-for-interest")
+# slug -> where the page is now (the EEA moved both under /work-with-us before 27 Dec 2026, and the
+# old JSON address answers with HTML). The stored public_url keeps the old address, which redirects,
+# so an item keeps its id.
+_EEA_CALLS = {"remunerated-scientific-experts": "work-with-us/procurement-and-grants/remunerated-scientific-experts",
+              "topic-centres-call-for-interest": "work-with-us/topic-centres-call-for-interest"}
 _SEDIA_STATUS = {"forthcoming": "forthcoming", "open": "open", "closed": "closed"}
 
 
@@ -2231,9 +2235,9 @@ def _ft_buyer_notices(*, body_code: str, buyer_id: str, source_kind: str, now: d
 def _eea_own_calls(now: datetime) -> list[Item]:
     """EEA's own calls for interest, read from its Plone JSON API."""
     items = []
-    for sub in _EEA_CALLS:
+    for sub, path in _EEA_CALLS.items():
         page = f"{_EEA}/en/about/procurement-and-grants/{sub}"
-        r = requests.get(f"{_EEA}/++api++/en/about/procurement-and-grants/{sub}",
+        r = requests.get(f"{_EEA}/++api++/en/about/{path}",
                          headers={**_HEADERS, "Accept": "application/json"}, timeout=40)
         r.raise_for_status()
         d = r.json()
@@ -2268,9 +2272,16 @@ def _eea_own_calls(now: datetime) -> list[Item]:
 
 def ingest_eea_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
     now = datetime.now(timezone.utc)
-    return (_ft_buyer_notices(body_code="eea", buyer_id=_EEA_FT_BUYER_ID,
-                              source_kind="eea_ft_notice", now=now)
-            + _eea_own_calls(now))
+    portal = _ft_buyer_notices(body_code="eea", buyer_id=_EEA_FT_BUYER_ID,
+                               source_kind="eea_ft_notice", now=now)
+    try:
+        own = _eea_own_calls(now)
+    except (requests.RequestException, ValueError) as exc:
+        # The EEA's two calls for interest are a few rows; a moved page must not take the
+        # portal's hundreds of notices with it, as it did from 5 December 2026.
+        note_partial_read(f"EEA's own calls for interest not read ({type(exc).__name__})")
+        own = []
+    return portal + own
 
 
 # --- EU-OSHA — Drupal Views views-row + per-year archive ------------------ #
