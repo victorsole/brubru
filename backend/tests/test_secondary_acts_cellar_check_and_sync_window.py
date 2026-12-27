@@ -109,3 +109,20 @@ def test_list_window_and_order(factory):
         assert [i.celex for i in go(updated_from=T0 + timedelta(days=1)).data] == ["32026R0002"]
         assert go(created_to=T0 - timedelta(days=1)).total == 0
         assert all(i.updated_date for i in go().data)
+
+
+def test_implementing_route_takes_the_same_window(factory):
+    import asyncio
+
+    from api.v2.legislative import secondary_acts as v2
+
+    _act(factory, "32026R0005", act_type="implementing", changed=T0 + timedelta(days=60))
+    _act(factory, "32026R0006", act_type="implementing")
+    with factory() as db:
+        out = asyncio.run(v2.list_implementing_acts(
+            request=None, parent_celex=None, celex=None, proposing_dg=None, status=None, q=None,
+            published_from=None, published_to=None, updated_from=T0 + timedelta(days=1), updated_to=None,
+            created_from=None, created_to=None, order="updated_asc", limit=50, page=1,
+            body_threshold=200, include_body=True, user=None, db=db))
+    assert [i.celex for i in out.data] == ["32026R0005"]
+    assert "Not here: implementing acts of the Council" in v2.implementing_router.routes[0].description

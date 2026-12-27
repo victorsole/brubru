@@ -1218,6 +1218,8 @@ To follow the implementing acts under a law you track (`parent_celex`), for exam
 - `q`: words in the title or summary.
 - `published_from`, `published_to`: the Official Journal date (`publication_date`).
 - `updated_from`, `updated_to`: incremental sync on `updated_date`. A bare date in `updated_to` covers the whole day.
+- `created_from`, `created_to`: when Brubru first recorded the act (a bare date as `_to` covers the whole day).
+- `order`: `updated_asc`, `updated_desc`, `created_asc`, `created_desc`; default newest publication first. Page an incremental window with `updated_asc`.
 - `limit` (default 50, max 100), `page`.
 
 **Try it**
@@ -1231,7 +1233,7 @@ GET /api/v1/implementing-acts?q=residue
 A paginated envelope of acts in the same shape as `/delegated-acts`. The scrutiny fields (`scrutiny_period`, `ep_scrutiny`, `council_scrutiny`, `objection_deadline_earliest`) are empty: Parliament and the Council do not scrutinise implementing acts the way they scrutinise delegated ones. `body_source` says where the text comes from (`official_journal` or `commission_document`); an announced or cancelled act has none.
 
 **Coverage and freshness**
-Every implementing act in the register, about 5,600 since 2009, plus about 600 published ones the Publications Office lists. Updated three times a day, at about 08:00, 14:00 and 20:00 UTC; an act's text arrives in the same run.""",
+The Commission's implementing acts in the Register of Delegated Acts (about 5,600 since 2009), about 600 published ones found in the Publications Office, and three measures adopted under the regulatory procedure with scrutiny that the register holds (for example amendments to REACH annexes, published as plain Commission Regulations). Not here: implementing acts of the Council, and Commission implementing decisions adopted outside the committee procedure, which the register does not list. Updated three times a day, at about 08:00, 14:00 and 20:00 UTC; an act's text arrives in the same run.""",
 )
 async def list_implementing_acts(
     request: Request,
@@ -1244,6 +1246,9 @@ async def list_implementing_acts(
     published_to: Optional[date] = Query(None),
     updated_from: Optional[datetime] = Query(None),
     updated_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the incremental-sync window, on the same change date as updated_from. A bare date covers that whole day."),
+    created_from: Optional[datetime] = Query(None),
+    created_to: Optional[UpperBoundDatetime] = Query(None),
+    order: Optional[str] = Query(None, pattern="^(updated|created)_(asc|desc)$"),
     limit: int = Query(50, ge=1, le=100),
     page: int = Query(1, ge=1),
     body_threshold: int = Depends(body_threshold_param),
@@ -1253,7 +1258,8 @@ async def list_implementing_acts(
 ) -> PaginatedResponse[SecondaryActItem]:
     return _list_secondary_acts(db, "implementing", parent_celex, proposing_dg, status, q, celex,
                                 published_from, published_to, updated_from, limit, page,
-                                body_threshold=body_threshold, updated_to=updated_to, include_body=include_body)
+                                body_threshold=body_threshold, updated_to=updated_to, include_body=include_body,
+                                created_from=created_from, created_to=created_to, order=order)
 
 
 # ============================================================================
