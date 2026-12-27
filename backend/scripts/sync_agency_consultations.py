@@ -31,6 +31,7 @@ from core.database import SessionLocal
 from models.public_consultation import (
     PublicConsultation, ConsultationTypeEnum, ConsultationStatusEnum,
 )
+from services.retention import expired_consultation
 from services.scrapers.agency_consultations import parse_body_facts
 from services.tracking.policy_area_classifier import classify
 
@@ -136,6 +137,8 @@ def _upsert(db, r) -> str:
             existing.source = "agency"; existing.source_body = body; changed = True
         return "updated" if changed else "skipped"
 
+    if expired_consultation(status, start=start_date, end=end_date):
+        return "skipped"            # the retention rule deletes it: never bring it back
     db.add(PublicConsultation(
         initiative_id=initiative_id,
         title=title,

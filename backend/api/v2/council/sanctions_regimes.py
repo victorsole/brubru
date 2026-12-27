@@ -21,6 +21,7 @@ register_resource(
            "and explanatory notes.",
     extra="One entry per sanctions regime: the official specification, target country/theme, "
           "the measure types imposed (asset freeze, arms embargo, travel ban, sector bans, etc.), "
+          "who adopted it (EU or UN), its expiry date and guidance, "
           "explanatory notes, and the underlying Council Decisions and Regulations with their "
           "EUR-Lex links. Filter with q (e.g. a country such as Russia or Belarus, or a measure type).",
 )

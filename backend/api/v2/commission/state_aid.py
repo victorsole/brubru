@@ -16,9 +16,10 @@ register_resource(
     slug="state-aid", noun="State aid cases",
     body_name="the State aid case register (DG COMP)", acronym="DG COMP",
     tag="v2-commission",
-    source="the EU competition case database, State aid cases (the full set, by member state).",
-    extra="The Commission's State aid cases (SA.*): the case number, title, case type, member State, "
-          "lead Directorate-General, economic sector, aid category and last decision date, linking to "
-          "the case page. Covers all member states. Filter with q (e.g. a company, a sector such as "
-          "'aviation', a member State or a case number such as 'SA.100000').",
+    source="DG Competition's open-data file of State aid cases, listed on data.europa.eu (the whole register; checked weekly).",
+    extra="The Commission's State aid cases (SA.*): the case number, title, member State, aid category and "
+          "instruments, objectives, sectors, notification, initiation, measure and last decision dates, "
+          "expenditure by year, legal bases and decisions with their documents, linking to the case page. "
+          "Covers all member states. Filter with q (e.g. a company, a sector such as 'aviation', a member "
+          "State or a case number such as 'SA.100000').",
 )

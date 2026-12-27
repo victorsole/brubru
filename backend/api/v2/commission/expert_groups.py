@@ -16,8 +16,6 @@ register_resource(
     slug="expert-groups", noun="expert groups",
     body_name="the Register of Commission Expert Groups", acronym="the EC",
     tag="v2-commission",
-    source="the Register of Commission Expert Groups (all groups and sub-groups).",
-    extra="The expert groups and sub-groups that advise the Commission in preparing legislation and "
-          "policy: the group code, name, lead Directorate-General and type (formal, informal, "
-          "sub-group). ~2,047 entries. Filter with q (e.g. a topic such as 'AI' or a DG name).",
+    source="the Register of Commission Expert Groups (every group and sub-group; the list is read weekly, full records in turn).",
+    extra="The expert groups and sub-groups that advise the Commission in preparing legislation and policy: the group code, name, status (Active, Closed or On Hold), lead and associated Directorates-General, policy areas, mission, tasks, creating act and publication date. Closed groups stay, marked Closed. Filter with q (e.g. a topic such as 'AI' or a DG name).",
 )

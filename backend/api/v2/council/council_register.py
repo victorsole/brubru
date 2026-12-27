@@ -76,14 +76,34 @@ def get_council_meeting(
 
 @votes_router.get(
     "",
-    response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="Council of the EU voting results — results of public Council votes",
-    description=_DESC(
-        "Returns the results of public Council votes from the Council's public document register — the document number (ST/CM), the act being voted, the interinstitutional procedure file, the subject matters, and a link to the full voting-result PDF on the un-walled data.consilium store.",
-        "To see how the Council voted on a legislative act (the per-member-state for/against/abstain tally is in the linked PDF), and to join a Council vote to its EP co-decision file via the interinstitutional reference.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of voting-result documents.",
-        "GET /api/v2/council/council-voting-results?interinstitutional_ref=2021/0297(COD)",
-    ),
+    response_model=PaginatedResponse[CouncilVotingResultModel],
+    summary="Council of the EU voting results: how each Member State voted on a legislative act",
+    description="""**What it does**
+Returns the voting-result sheets of the Council of the EU, newest first: the act voted on, the procedure file, the Council configuration, the sheet's text and PDF, and, where Brubru has read it, how each Member State voted.
+
+**What it covers, and what it does not**
+- One item for every voting-result sheet Brubru holds from the Council's public register, which it collects three times a day.
+- The vote of each Member State is a picture on the sheet. Brubru reads it by machine for some sheets only; the others give null and say so. The reading can be wrong: check `tally_confidence` and the PDF.
+- Explanations of vote and statements are not included.
+
+**When to use it**
+To see which acts the Council voted on, find the vote on one procedure file, or check how a Member State voted.
+
+**Input**
+- `q`: words in the act's title, the Council reference or the sheet's text.
+- `council_configuration`: GAC, FAC, ECOFIN, JHA, EPSCO, COMPET, TTE, AGRIFISH, ENVI, EYCS.
+- `interinstitutional_ref`: a procedure file (format `YYYY/NNNN(COD)`).
+- `published_from`, `published_to`: the date of the sheet.
+- `updated_from`, `updated_to`: when the item last changed in Brubru, for incremental sync.
+- `limit` (default 25, max 100), `page` (1-indexed).
+
+**Try it**
+```
+GET /api/v2/council/council-voting-results?limit=5
+```
+
+**You get back**
+A `PaginatedResponse` of items with `id`, `title`, `document_ref`, `interinstitutional_ref`, `council_configuration`, `votes_for`, `votes_against`, `votes_abstention`, `country_votes`, `pdf_url`, `public_url`, `body_txt`, `body_html`, `document_date`, `creation_date` and `updated_date`.""",
 )
 async def list_council_voting_results(
     request: Request,
@@ -98,21 +118,36 @@ async def list_council_voting_results(
     page: int = Query(1, ge=1),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
-) -> PaginatedResponse[CouncilRegisterItemModel]:
+) -> PaginatedResponse[CouncilVotingResultModel]:
     return await _v1.list_council_voting_results(request=request, q=q, council_configuration=council_configuration, interinstitutional_ref=interinstitutional_ref, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, limit=limit, page=page, user=user, db=db)
 
 
 @votes_router.get(
     "/{item_id}",
-    response_model=CouncilRegisterItemModel,
-    summary="One Council voting result by id — full text",
-    description="Fetch a single Council voting-result document by the reference the list gives it. Returns the five datapoints; the per-member-state tally is in the linked PDF. 404 if absent.",
+    response_model=CouncilVotingResultModel,
+    summary="One Council voting result by id: full text and the votes",
+    description="""**What it does**
+Returns one voting-result sheet with its text and, where Brubru has read it, the vote of each Member State.
+
+**When to use it**
+To open a result found in the list, or to refresh one you saved.
+
+**Input**
+- `item_id`: the `id` the list gives. An id saved before 27 December 2026 still works.
+
+**Try it**
+```
+GET /api/v2/council/council-voting-results/{id from the list}
+```
+
+**You get back**
+One item with the fields the list returns. 404 if there is no such result.""",
 )
 async def get_council_voting_result(
     item_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
-) -> CouncilRegisterItemModel:
+) -> CouncilVotingResultModel:
     return await _v1.get_council_voting_result(item_id=item_id, user=user, db=db)
 
 

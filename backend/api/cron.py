@@ -406,6 +406,7 @@ _DAILY_TIER_RECORDED = (
     "transparency_register", "cor", "eesc", "jrc",
     "carriage_status_notifications", "tris_titles", "eu_laws_in_force", "eu_laws_oj_reference",
     "eu_laws_legal_basis", "ted_awards", "partner_search", "ecb_reference_rates", "retention_before_2019",
+    "commission_comitology_committee", "council_sanctions_regime",
 )
 # "tbt" left this list on 17 Oct 2026: sync_dg_grow.py records its own run as wto_tbt, so every
 # night wrote two rows for one run (tests/test_sync_health_jobs.py checks no script here records).
@@ -889,6 +890,16 @@ async def cron_sync_daily(
     # were re-read three times a day while ~19,700 on later pages were never visited once.
     # 720s leaves headroom inside the 900s timeout for the committee pass and the final commit.
     results["comitology"] = await _run_script_async("comitology", "scripts/backfill_eu_comitology.py", ["--apply", "--limit", "100", "--max-seconds", "720"], timeout=900)
+    # The Comitology register's committees (economy_items, /commission/comitology-committees): no
+    # scheduler had ever run them; they stood at a manual run of 17 Aug 2026. Not the job above,
+    # which reads comitology documents.
+    results["commission_comitology_committee"] = await _run_script_async(
+        "commission_comitology_committee", "scripts/sync_commission_registers.py",
+        ["--register", "comitology", "--apply"],
+        timeout=900)
+    # The EU Sanctions Map's regimes (27 Dec 2026: their own writer, out of the economy batch).
+    results["council_sanctions_regime"] = await _run_script_async(
+        "council_sanctions_regime", "scripts/sync_council_sanctions.py", ["--apply"], timeout=300)
     # TRIS (25 Sep 2026): a time budget below the timeout, or a killed run records
     # nothing (it had NEVER written a Railway row). TRIS throttles hard and walks
     # a sparse id space, so a run may end early; it resumes from the frontier, and
@@ -1182,7 +1193,7 @@ _ECONOMY_BATCHES: list[list[str]] = [
     # batch 0 (10:00 UTC) — financial-sector + early-alphabet bodies
     # Playwright-fed body for this window: cepol (one heavy Chromium body per
     # window so renders never overlap; see note below).
-    ["dpp", "acer", "amla", "berec", "cedefop", "council", "cpvo", "eba", "ecb", "ecb_ssm", "ecdc", "echa",
+    ["dpp", "acer", "amla", "berec", "cedefop", "cpvo", "eba", "ecb", "ecb_ssm", "ecdc", "echa",
      "cinea", "easa", "ela", "cepol", "eismea", "cdt", "cjeu", "eesc", "edps", "euiss", "esdc", "hydrogen", "euratom", "chips", "sesar",
      "interoperable"],
     # batch 1 (15:00 UTC) — Playwright-fed bodies for this window: europol, rail.
@@ -1372,58 +1383,59 @@ async def cron_sync_economy(
 # reconnect-on-drop), so a 100k-row upsert stays gentle on the pooled connection.
 _COMMISSION_HEAVY_TYPES: list[str] = [
     "rasff_notification",  # RASFF food-safety alerts (~32k)
-    "state_aid_case",      # DG COMP state-aid cases (~62k)
     "tariff_ruling",       # EBTI binding tariff rulings (~76k; slow EBTI export)
     "tariff_code",         # TARIC tariff codes (~13k)
     "funding_recipient",   # FTS funding recipients (~186k)
-    # Added 5 Oct 2026: the expert-groups register (~2,060 groups, incl. the Ecodesign
-    # Forum) had NO scheduler -- `commission` is excluded from _ECONOMY_BATCHES -- so
-    # it stood at its one manual run of 17 Aug and the Terraqui source ledger went STALE
-    # (49 d vs a 45 d limit). Small and fast; weekly is far inside the 45 d limit.
-    "expert_group",
 ]
+# DG COMP cases: state aid (weekly since June) and DMA, which had no scheduler (last read 17 Aug 2026).
+_COMPETITION_CASE_TYPES: tuple = ("state_aid_case", "dma_case")
 _commission_heavy_running: set = set()
 _commission_heavy_tasks: set = set()
 
 
 async def _run_commission_heavy_bg() -> None:
-    """Run the 6 heavy commission sub-datasets sequentially, fail-soft per type."""
+    """Run the heavy commission datasets one after another, each recorded on its own.
+
+    One sync_runs row per type (commission_<type>), written as each finishes, so a push that kills
+    the tier keeps what already ran and a failure is named. The dispatcher's own row is `degraded`
+    when any type failed: it used to be `success` when one type of six worked (27 Dec 2026: state
+    aid did not run and nothing said so).
+    """
     from datetime import datetime, timezone
     from services.sync.freshness import record_run
 
     started = datetime.now(timezone.utc)
-    results: dict = {}
-    ok_count = 0
-    first_fail = ""
+    jobs = [(f"commission_{t}", "scripts/sync_economy.py",
+             ["--body", "commission", "--type", t, "--no-bodies", "--fail-on-error"])
+            for t in _COMMISSION_HEAVY_TYPES]
+    # RASFF against the only independent official list (27 Dec 2026); read-only.
+    jobs.append(("commission_rasff_check", "scripts/check_rasff_irasff.py", []))
+    # The expert groups register has its own writer (27 Dec 2026).
+    jobs.append(("commission_expert_group", "scripts/sync_commission_registers.py",
+                 ["--register", "expert_groups", "--apply"]))
+    # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
+    jobs += [(f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"])
+             for t in _COMPETITION_CASE_TYPES]
+    # The FTS file's own columns (migration 313) beside the rows just loaded (26 Oct 2026).
+    jobs.append(("fts_commitments", "scripts/sync_fts_commitments.py", ["--apply"]))
+    failed: list = []
     try:
-        for t in _COMMISSION_HEAVY_TYPES:
-            res = await _run_script_async(
-                f"commission_{t}", "scripts/sync_economy.py",
-                ["--body", "commission", "--type", t, "--no-bodies"], timeout=1800,
-            )
-            results[t] = res.get("status")
-            if res.get("status") == "success":
-                ok_count += 1
-            elif not first_fail:
-                _detail = (res.get("stderr_tail") or res.get("error")
-                           or res.get("reason") or f"rc={res.get('returncode')}")
-                first_fail = f"{t}: {str(_detail)[:400]}"
-        # The FTS file's own columns (migration 313) beside the rows just loaded; recorded under
-        # its own name, so a failure shows on /sync/health (26 Oct 2026).
-        fts = {"fts_commitments": await _run_script_async(
-            "fts_commitments", "scripts/sync_fts_commitments.py", ["--apply"], timeout=1800)}
-        results["fts_commitments"] = fts["fts_commitments"].get("status")
-        _record_tier_results("commission_heavy", fts, ("fts_commitments",))
-        logger.info(f"[CRON] commission-heavy sync complete: {results}")
+        for key, script, args in jobs:
+            res = await _run_script_async(key, script, args, timeout=1800)
+            _record_tier_results("commission_heavy", {key: res}, (key,))
+            if res.get("status") != "success":
+                detail = (res.get("stderr_tail") or res.get("error")
+                          or res.get("reason") or f"rc={res.get('returncode')}")
+                failed.append(f"{key}: {str(detail)[:200]}")
+        logger.info(f"[CRON] commission-heavy sync complete: {len(jobs) - len(failed)}/{len(jobs)} ok")
         db = SessionLocal()
         try:
             record_run(
                 db, source_key="cron_dispatch", tier="commission_heavy",
-                status=("success" if ok_count else "failed"),
-                items_added=ok_count, started_at=started,
+                status=("success" if not failed else "degraded" if len(failed) < len(jobs) else "failed"),
+                items_added=len(jobs) - len(failed), started_at=started,
                 finished_at=datetime.now(timezone.utc),
-                error=(None if ok_count else
-                       f"{ok_count}/{len(_COMMISSION_HEAVY_TYPES)} types ok; first_fail {first_fail}"),
+                error=(f"{len(failed)}/{len(jobs)} jobs failed; " + "; ".join(failed))[:1000] if failed else None,
             )
         finally:
             db.close()
@@ -1468,6 +1480,108 @@ async def cron_sync_commission_heavy(authorization: str = Header(...)):
     _track_background(task, "/api/cron/sync/commission-heavy")
     task.add_done_callback(_commission_heavy_tasks.discard)
     return {"status": "started", "tier": "commission_heavy", "types": len(_COMMISSION_HEAVY_TYPES)}
+
+
+# ---- Weekly Cellar reconciles --------------------------------------------
+# Each sync reads its whole span again and inserts what a rolling window missed (the Cellar query
+# answers short at random). One after the other, on Saturday night, away from the warm Cellar
+# syncs and from each other; at worst 2 h 40. The --reconcile flags come with 71587d2e.
+_CELLAR_RECONCILE_JOBS: tuple = (
+    # (ledger key, script, arguments, seconds)
+    ("cjeu_case_law_full_year", "scripts/sync_economy.py",
+     ("--body", "cjeu", "--type", "case_law", "--full-year", "--fail-on-error"), 3600),
+    ("reconcile_register_documents", "scripts/sync_register_documents_cellar.py", ("--apply", "--reconcile"), 2700),
+    ("reconcile_register_bodies", "scripts/fetch_register_bodies_from_cellar.py", ("--apply", "--limit", "200"), 900),
+    ("reconcile_secondary_acts", "scripts/sync_secondary_acts_cellar.py", ("--apply", "--reconcile"), 900),
+    ("reconcile_general_publications", "scripts/sync_general_publications.py", ("--apply", "--reconcile"), 600),
+    ("reconcile_general_publication_bodies", "scripts/fetch_general_publication_bodies.py",
+     ("--apply", "--limit", "50", "--workers", "2"), 900),
+)
+_cellar_reconcile_running: set = set()
+# The warm and fast tiers read Cellar too, and the pause between requests holds inside one process
+# only: the reconcile waits for them, for at most this long.
+_TIERS_READING_CELLAR = ("/api/cron/sync/tier/warm", "/api/cron/sync/tier/fast")
+_RECONCILE_WAIT_MAX = 600
+_RECONCILE_WAIT_STEP = 60
+
+
+def _brussels_now():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Europe/Brussels"))
+
+
+def _reconcile_deadline(start):
+    """The next 01:55 Brussels time: the 02:00 hot tier needs the one worker."""
+    from datetime import timedelta
+    end = start.replace(hour=1, minute=55, second=0, microsecond=0)
+    return end if end > start else end + timedelta(days=1)
+
+
+async def _wait_for_the_cellar_tiers() -> None:
+    """Wait while the warm or fast tier runs, up to the cap, and record how long."""
+    import asyncio
+    from datetime import datetime, timezone
+    from services.sync.freshness import record_run
+
+    started, waited, seen = datetime.now(timezone.utc), 0, set()
+    while True:
+        running = {key.split("#")[0] for key in _IN_FLIGHT if key.split("#")[0] in _TIERS_READING_CELLAR}
+        if not running or waited >= _RECONCILE_WAIT_MAX:
+            break
+        seen |= running
+        await asyncio.sleep(_RECONCILE_WAIT_STEP)
+        waited += _RECONCILE_WAIT_STEP
+    note = None
+    if waited:
+        note = f"waited {waited} s for {', '.join(sorted(seen))}"
+        if running:
+            note += "; still running at the cap, started anyway"
+        logger.info(f"[CRON] cellar reconcile {note}")
+    db = SessionLocal()
+    try:
+        record_run(db, source_key="cellar_reconcile_wait", tier="cellar_reconcile",
+                   status="degraded" if running else "success", error=note,
+                   started_at=started, finished_at=datetime.now(timezone.utc))
+    finally:
+        db.close()
+
+
+async def _run_cellar_reconcile_bg() -> None:
+    """One job at a time, each with its own run row; a failure never stops the next. A job whose
+    time limit reaches past 01:55 is not started: next week reads the same span again."""
+    from datetime import timedelta
+    deadline = _reconcile_deadline(_brussels_now())
+    try:
+        try:
+            await _wait_for_the_cellar_tiers()
+        except Exception as exc:  # noqa: BLE001 - the wait is a courtesy; its failure never skips the jobs
+            logger.warning(f"[CRON] cellar reconcile: wait not completed or recorded: {exc}")
+        for key, script, args, timeout in _CELLAR_RECONCILE_JOBS:
+            if _brussels_now() + timedelta(seconds=timeout) > deadline:
+                why = f"skipped: its {timeout} s limit would run past 01:55 Brussels time"
+                logger.warning(f"[CRON] cellar reconcile: {key} {why}")
+                res = {"status": "degraded", "stderr_tail": why}
+            else:
+                res = await _run_script_async(key, script, list(args), timeout=timeout)
+            _record_tier_results("cellar_reconcile", {key: res}, (key,))
+    finally:
+        _cellar_reconcile_running.discard(0)
+
+
+@router.post("/sync/cellar-reconcile")
+async def cron_sync_cellar_reconcile(authorization: str = Header(...)):
+    """Weekly full reconcile of the Cellar syncs (Saturday 23:00 Brussels time), in the background."""
+    _verify_cron_secret(authorization)
+    import asyncio
+    if 0 in _cellar_reconcile_running:
+        return {"status": "already_running", "tier": "cellar_reconcile"}
+    _cellar_reconcile_running.add(0)
+    task = asyncio.create_task(_run_cellar_reconcile_bg())
+    _commission_heavy_tasks.add(task)
+    _track_background(task, "/api/cron/sync/cellar-reconcile")
+    task.add_done_callback(_commission_heavy_tasks.discard)
+    return {"status": "started", "tier": "cellar_reconcile", "jobs": len(_CELLAR_RECONCILE_JOBS)}
 
 
 # ---- Scraper-health detector (nightly) -------------------------------------

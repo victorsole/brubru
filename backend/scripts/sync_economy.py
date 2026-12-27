@@ -51,14 +51,11 @@ from services.scrapers import eambrosia as eambrosia  # noqa: E402
 from services.scrapers import commission_agridata as commission_agridata  # noqa: E402
 from services.scrapers import commission_cap_beneficiaries as commission_cap_beneficiaries  # noqa: E402
 from services.scrapers import commission_trade_defence as commission_trade_defence  # noqa: E402
-from services.scrapers import commission_comitology as commission_comitology  # noqa: E402
-from services.scrapers import commission_expert_groups as commission_expert_groups  # noqa: E402
-from services.scrapers import commission_competition_search as commission_competition_search  # noqa: E402
 from services.scrapers import commission_rasff as commission_rasff  # noqa: E402
+from services.scrapers.economy_common import brussels_day  # noqa: E402
 from services.scrapers import ep_mep_declarations as ep_mep_declarations  # noqa: E402
 from services.scrapers import ep_mep_assistants as ep_mep_assistants  # noqa: E402
 from services.scrapers import ep_supporting_analyses as ep_supporting_analyses  # noqa: E402
-from services.scrapers import council_sanctions as council_sanctions  # noqa: E402
 from services.scrapers import eea_indicators as eea_indicators  # noqa: E402
 from services.scrapers import eea_content as eea_content  # noqa: E402
 from services.scrapers import eige_content as eige_content  # noqa: E402
@@ -197,15 +194,13 @@ INGESTORS = {
     ("commission", "agri_data_series"): commission_agridata.ingest_agridata_catalogue,
     ("commission", "cap_beneficiary_portal"): commission_cap_beneficiaries.ingest_cap_beneficiaries,
     ("commission", "trade_defence_case"): commission_trade_defence.ingest_trade_defence,
-    ("commission", "comitology_committee"): commission_comitology.ingest_comitology,
-    ("commission", "expert_group"): commission_expert_groups.ingest_expert_groups,
-    ("commission", "dma_case"): commission_competition_search.ingest_dma_cases,
-    ("commission", "state_aid_case"): commission_competition_search.ingest_state_aid,
+    # comitology_committee and expert_group: scripts/sync_commission_registers.py is their one writer (27 Dec 2026).
+    # state_aid_case and dma_case: scripts/sync_competition_cases.py is their one writer (27 Dec 2026).
     ("commission", "rasff_notification"): commission_rasff.ingest_rasff,
     ("parliament", "mep_declaration"): ep_mep_declarations.ingest_mep_declarations,
     ("parliament", "mep_assistant_register"): ep_mep_assistants.ingest_mep_assistants,
     ("parliament", "supporting_analysis"): ep_supporting_analyses.ingest_supporting_analyses,
-    ("council", "sanctions_regime"): council_sanctions.ingest_council_sanctions,
+    # council sanctions_regime: scripts/sync_council_sanctions.py is its one writer (27 Dec 2026).
     ("eea", "environmental_indicator"): eea_indicators.ingest_eea_indicators,
     ("eea", "news"): eea_content.ingest_eea_news,
     ("eea", "editorial"): eea_content.ingest_eea_editorials,
@@ -645,7 +640,7 @@ def _reject_future_news_date(it) -> None:
 
 # A NEW news row is dated or not written (11 September 2026). Same rule, same
 # resolver, as the eu_news_items writers: services/news/write_guard.py explains why
-# a refusal goes to the sync_runs ledger instead of the exit code. News types only;
+# a refusal goes to the run ledger instead of the exit code. News types only;
 # publications, events and tenders are outside this rule.
 _NEWS_TYPES = {"news", "press_release"}
 _UNDATED_REFUSED: list = []
@@ -907,7 +902,7 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
     _repoint_by_reference(db, by_url.values())
     _drop_references_held_elsewhere(db, by_url.values())
     rows = [(it.body_code, it.item_type, it.title, it.summary, it.public_url, it.body_txt,
-             it.body_html, it.document_date, it.creation_date, it.source_kind, it.guid,
+             it.body_html, brussels_day(it.document_date), it.creation_date, it.source_kind, it.guid,
              (it.extras or {}).get("tender_reference"), (it.extras or {}).get("status"),
              (it.extras or {}).get("deadline"))
             for it in by_url.values()]
@@ -1074,6 +1069,9 @@ def main() -> None:
     ap.add_argument("--max-seconds", type=float, default=0,
                     help="stop at this many seconds, keep what is stored and report the run "
                          "degraded (0 = no limit; the cron passes one below its kill)")
+    ap.add_argument("--fail-on-error", action="store_true",
+                    help="exit 1 when a resource raised, was blocked or listed no item at all "
+                         "(for a job that runs one resource and is recorded by it)")
     args = ap.parse_args()
 
     if args.all_ecb:
@@ -1089,13 +1087,18 @@ def main() -> None:
         ap.error("pass --body or --all-ecb")
 
     db = ChunkedDb(autocommit=False)
+    read_something: set = set()
+
+    def one(body: str, itype: str) -> int:
+        n = _run_one(db, body, itype, fetch_bodies=not args.no_bodies,
+                     legal_limit=args.legal_limit, refetch_all=args.refetch_all,
+                     full_year=args.full_year)
+        if n:
+            read_something.add((body, itype))
+        return n
+
     try:
-        total, stopped, not_started = _run_targets(
-            db, targets,
-            lambda body, itype: _run_one(db, body, itype, fetch_bodies=not args.no_bodies,
-                                         legal_limit=args.legal_limit, refetch_all=args.refetch_all,
-                                         full_year=args.full_year),
-            args.max_seconds or None)
+        total, stopped, not_started = _run_targets(db, targets, one, args.max_seconds or None)
         print(f"[DONE] total upserted: {total}", flush=True)
         if stopped or not_started:
             # Before 14 Oct 2026 the cron killed this run at 600 s: recorded `failed`, with
@@ -1143,6 +1146,12 @@ def main() -> None:
         except Exception as exc:  # noqa: BLE001 - reporting must never break a sync
             print(f"[WARN] could not report future-dated rejects: "
                   f"{type(exc).__name__}", flush=True)
+        if args.fail_on_error and not (stopped or not_started):
+            empty = [f"{b}/{t}" for b, t in targets if (b, t) not in read_something]
+            if empty:
+                print(f"[ERROR] nothing was read for {', '.join(empty)}: it raised, was blocked or "
+                      f"listed no item", flush=True)
+                sys.exit(1)
     finally:
         db.close()
 

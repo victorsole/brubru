@@ -66,6 +66,11 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("council_register_discovery", "Documents - Council register (by reference)", "warm",
                "scripts/discover_council_documents.py", ("--apply", "--max-seconds", "420"),
                timeout=600, stale_after_hours=14),
+    # Council press releases from the Council's RSS feed. Written on 14 Oct 2026 and never
+    # scheduled: nothing arrived after 15 Oct. The feed holds four or five days.
+    SourceSpec("council_press", "Council press releases", "warm",
+               "scripts/sync_council_press_releases.py", ("--apply",),
+               timeout=300, stale_after_hours=24),
     # ingest_council_documents.py is NOT scheduled. It reads the register's search and
     # listing pages on www.consilium.europa.eu, which answer 403 to the Railway
     # container: 13 of 13 container runs failed in the week to 28 Sep 2026 and the only
@@ -231,7 +236,7 @@ MEUB_SOURCES: List[SourceSpec] = [
     # a 1,200s budget. 6 sittings is 6 x 3 x 29 = ~520s, comfortably under half.
     # Newest-first, so the tail still catches up across runs.
     SourceSpec("votes_ep",     "Votes - Parliament",            "fast", "scripts/sync_ep_votes.py",       ("--apply", "--max-sittings", "6", "--deadline-seconds", "900"), timeout=1200),
-    SourceSpec("votes_council","Votes - Council",               "fast", "scripts/sync_council_votes.py",  ("--max", "20"), timeout=900),
+    SourceSpec("votes_council","Votes - Council",               "fast", "scripts/sync_council_votes.py",  ("--apply", "--max", "20"), timeout=900),
 
     # ---- WARM (~6h): slower-moving institutional feeds --------------------
     SourceSpec("calendar",          "My EU Calendar",            "warm", "scripts/sync_eu_calendar.py",          timeout=1200, stale_after_hours=14),
@@ -334,6 +339,11 @@ MEUB_SOURCES: List[SourceSpec] = [
                ("--apply", "--free-only", "--concurrency", "1", "--limit", "400", "--max-seconds", "900"),
                timeout=1200, stale_after_hours=30),
     SourceSpec("agency_consultations","Consultations - EU agencies","warm","scripts/sync_agency_consultations.py", timeout=600,  stale_after_hours=14),
+    # The one writer of Commission proposals (PC) and joint communications (JC), besides DC and SC
+    # (27 Dec 2026): the EUR-Lex feed no longer adds them, so without this no new proposal arrives.
+    # PC and JC come with the script's change (75c80a99); deploy both together.
+    SourceSpec("commission_register_cellar", "Commission register - proposals and communications", "warm",
+               "scripts/sync_register_documents_cellar.py", ("--apply",), timeout=900, stale_after_hours=14),
     # The text of each new institutional news item (15 Oct 2026). The newsroom scrapers store
     # a title-and-link placeholder; the job that reads the article ran only by hand, so 160
     # press releases (EEAS 87, Council 45, Commission 20, Parliament 17) reached GovClipping

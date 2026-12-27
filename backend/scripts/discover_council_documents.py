@@ -25,6 +25,8 @@ Each run now does three things, per series:
   versions  for documents in that window, the next REV, ADD and COR not held
 `--sweep` asks every unheld number in a range, with its versions: the backfill, run
 by hand, resumable because a held document is never asked for again.
+The scheduled run also asks one part of the older unheld numbers (OLD_DEPTH, a week per round);
+`--check` reports held and unheld counts without asking anything.
 
 Each series stops after a run of consecutive misses (a 404 is "not published", not an
 error). Documents are written with the register ingest's own upsert, so rows are
@@ -72,6 +74,12 @@ MISS_LIMIT = {"CM": 30, "ST": 100, "WK": 60}
 GAP_WINDOW = {"CM": 400, "ST": 800, "WK": 400}
 # The window is split across the day's runs: the warm tier, at 09, 15 and 21 Brussels time.
 SLOTS = 3
+# Older unheld numbers are asked again too (27 Dec 2026): the Council releases some papers weeks
+# after their number has left the window above (of 1,173 ST numbers unheld in November's range,
+# 55 were served, released between 15 and 17 December). Each run asks one part; 21 runs (a week)
+# cover the whole depth.
+OLD_DEPTH = 4_000
+OLD_PARTS = 21
 VERSION_KINDS = ("REV", "ADD", "COR")
 # The whole text, not a 200,000-character slice of it: 31 documents were cut there.
 MAX_TEXT = 2_000_000
@@ -162,8 +170,22 @@ def _body_name(m) -> str:
     return " ".join(w.lower() if i and w in _SMALL else w for i, w in enumerate(words))
 
 
+# The cover: "... (OR. en) 16638 /26 VOTE 79 INF 371 LIMITE CODEC 2338 Interinstitutional File: 2026/0044 (COD)".
+_CODES_RE = re.compile(r"\(OR\.\s*[a-z]{2}(?:\s*,\s*[a-z]{2})*\)\s+\d{3,6}\s*/\s*(?:\d+\s*/\s*)?\d{2}"
+                       r"(?:\s+(?:REV|ADD|COR|EXT)\s*\d+)*((?:\s+(?:LIMITE|[A-Z][A-Z\-]{0,11}\s+\d{1,5}(?!\s*/)))+)")
+_FILE_RE = re.compile(r"Interinstitutional Files?\s*:\s*(\d{4}/\d{3,4}\s*\(\s*[A-Z]{2,4}\s*\))")
+
+
+def cover(head: str) -> tuple[list, str | None]:
+    """(subject-matter codes, interinstitutional file) printed on the first page."""
+    codes = _CODES_RE.search(head)
+    ref = _FILE_RE.search(head)
+    return (re.findall(r"\b([A-Z][A-Z\-]{0,11})\s+\d", codes.group(1)) if codes else [],
+            re.sub(r"\s+", "", ref.group(1)) if ref else None)
+
+
 def parse(ref: str, body: str) -> dict:
-    """Title, document date and (for meetings) meeting date, from the text itself."""
+    """Title, document date, subject codes, procedure file and (for meetings) meeting date."""
     head = " ".join(body[:5000].split())
     title = None
     m = _SUBJECT_RE.search(head)
@@ -179,7 +201,7 @@ def parse(ref: str, body: str) -> dict:
         if not title:
             title = f"{_KINDS[h.group(1)]}: {_body_name(h)}" + (f", {words}" if when else "")
     return {"title": (title or ref)[:400], "published": _d(_DATE_RE.search(head)),
-            "meeting_date": meeting}
+            "meeting_date": meeting, **dict(zip(("subject_matters", "interinstitutional_ref"), cover(head)))}
 
 
 # The titles the Council meetings routes read (api/v1/_council_meetings_from_register.py, _SQL_TITLE:
@@ -255,6 +277,13 @@ def next_versions(refs: set[str], series: str, n: int, year: int) -> list[str]:
     return out
 
 
+def older_part(have: set, top: int, series: str, day: date, slot: int) -> list:
+    """This run's part of the unheld numbers below the recent window."""
+    part = (day.toordinal() * SLOTS + slot) % OLD_PARTS
+    return [k for k in range(max(1, top - OLD_DEPTH), top - GAP_WINDOW[series] + 1)
+            if k % OLD_PARTS == part and k not in have]
+
+
 def slot_now(now: datetime | None = None) -> int:
     """Which third of the gap window this run asks: morning, afternoon or evening in Brussels,
     so the warm tier's three runs (09, 15 and 21 Brussels) ask each number once a day.
@@ -301,17 +330,20 @@ def store(engine, ref: str, apply: bool) -> bool:
     body = _clean(fetch_document_text(doc, max_chars=MAX_TEXT)) or ""
     meta = parse(ref, body)
     doc.title, doc.published = meta["title"], meta["published"]
+    doc.subject_matters = meta["subject_matters"]
     print(f"  {ref}: {doc.published} {doc.title[:80]}")
     if not apply:
         return False
     with engine.begin() as conn:
         _persist(conn, doc, SOURCE_REGISTER, body or None)
-        if meta["meeting_date"]:
+        extra = {k: v for k, v in (("meeting_date", meta["meeting_date"] and meta["meeting_date"].isoformat()),
+                                   ("interinstitutional_ref", meta["interinstitutional_ref"])) if v}
+        if extra:
             conn.execute(text(
                 "UPDATE institutional_publications SET extra_metadata = "
                 "coalesce(extra_metadata, '{}'::jsonb) || CAST(:m AS jsonb) "
                 "WHERE source_slug = :s AND external_id = :e"),
-                {"m": json.dumps({"meeting_date": meta["meeting_date"].isoformat()}),
+                {"m": json.dumps(extra),
                  "s": SOURCE_REGISTER, "e": ref})
     return True
 
@@ -344,6 +376,7 @@ def main(argv=None) -> int:
     ap.add_argument("--sweep", action="store_true", help="ask every unheld number in a range (backfill)")
     ap.add_argument("--from-number", type=int, default=1)
     ap.add_argument("--to-number", type=int)
+    ap.add_argument("--check", action="store_true", help="only report held and unheld numbers; no requests")
     ap.add_argument("--reparse-stored", action="store_true",
                     help="only re-title the stored Council meeting papers from their text (O272); no requests")
     args = ap.parse_args(argv)
@@ -356,6 +389,18 @@ def main(argv=None) -> int:
         return 0
 
     series_list = args.series or ["CM", "ST", "WK"]
+    if args.check:
+        engine = _engine()
+        for series in series_list:
+            with engine.connect() as conn:
+                have = init_numbers(held(conn, series, args.year))
+            top = max(have, default=0)
+            for label, low in (("recent window", top - GAP_WINDOW[series] + 1), (f"last {OLD_DEPTH:,}", top - OLD_DEPTH)):
+                numbers = range(max(1, low), top + 1)
+                unheld = sum(1 for k in numbers if k not in have)
+                print(f"[check] {series}-{args.year}: {label} {numbers.start}-{top}: {len(numbers) - unheld} held, "
+                      f"{unheld} unheld (an unheld number may be unpublished, restricted or unused)")
+        return 0
     deadline = time.monotonic() + (args.max_seconds or 10 ** 9)
     slot = args.slot if args.slot is not None else slot_now()
     written = 0
@@ -421,6 +466,27 @@ def main(argv=None) -> int:
                         unfinished.append(series)
                     break
                 written += chase_versions(asker, engine, refs, series, k, args.year, args.apply, deadline)
+
+        # Older numbers, after every series has had its forward and recent pass: what the budget
+        # leaves unasked here comes round again next week.
+        if not (args.sweep or args.no_gaps):
+            today = datetime.now(timezone.utc).date()
+            for series in series_list:
+                with engine.connect() as conn:
+                    refs = held(conn, series, args.year)
+                have = init_numbers(refs)
+                part = older_part(have, max(have, default=0), series, today, slot)
+                asked = 0
+                for k in part:
+                    if time.monotonic() > deadline:
+                        break
+                    asked += 1
+                    ref = ref_of(series, k, args.year)
+                    if asker.exists(ref):
+                        written += store(engine, ref, args.apply)
+                        refs.add(ref)
+                        written += chase_versions(asker, engine, refs, series, k, args.year, args.apply, deadline)
+                print(f"[older] {series}-{args.year}: asked {asked} of {len(part)} unheld numbers in this run's part")
     finally:
         client.close()
 

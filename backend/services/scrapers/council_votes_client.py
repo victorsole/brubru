@@ -1,15 +1,15 @@
 """
 Council of the EU voting-results client (MEUB Votes — Council results tab).
 
-The Council publishes legislative voting results in its PUBLIC REGISTER
-(/documents/public-register/votes/). The list page is Cloudflare-walled (needs the
-WAF browser), but each result links to a clean PDF on the data.consilium subdomain
-(plain httpx, no WAF). PDF page 1 = text (procedure ref, act, configuration, meeting);
-PDF page 2 = a single IMAGE of the per-member-state result (green-up = in favour,
-red-down = against, yellow circle = abstention) + QMV figures — pixels, not text.
+The Council publishes each legislative voting result in its public register as a clean PDF on the
+data.consilium subdomain (plain httpx, no WAF); which sheets exist comes from the register papers
+Brubru already holds. PDF page 1 = text (procedure ref, act, configuration, meeting); PDF page 2 = a
+single IMAGE of the per-member-state result (green-up = in favour, red-down = against, yellow circle =
+abstention) + QMV figures.
 
-So we vision-parse the page-2 image (Pixtral, EU-sovereign; GPT-4o fallback) into
+So we vision-parse the page-2 image (Pixtral, EU-sovereign) into
 structured per-country votes, with a self-consistency check against the QMV figures.
+Mistral only (27 Dec 2026: the OpenAI fallback was removed, its credits are out).
 NO Anthropic (non-chat). Always keep the source PDF URL so the UI can link/verify.
 """
 
@@ -23,7 +23,6 @@ from typing import Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
-LIST_URL = "https://www.consilium.europa.eu/en/documents/public-register/votes/"
 _TAG = re.compile(r"<[^>]+>")
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/151.0 Safari/537.36")
@@ -41,40 +40,6 @@ EU27 = {
 
 def _clean(s: str) -> str:
     return re.sub(r"\s+", " ", _TAG.sub(" ", s or "")).strip()
-
-
-# ---------------------------------------------------------------------------
-# 1. List page (WAF browser) -> entries
-# ---------------------------------------------------------------------------
-
-def parse_list(html: str) -> List[Dict]:
-    """Parse the public-register votes list into entries (text fields only)."""
-    out: List[Dict] = []
-    for block in re.split(r"gsc-public-register__result-item", html or "")[1:]:
-        b = block[:4000]
-        pdf = re.search(r"(https://data\.consilium\.europa\.eu/doc/document/([^/\"]+)/en/pdf)", b)
-        if not pdf:
-            continue
-        pdf_url, st_id = pdf.group(1), pdf.group(2)
-        det = re.search(r"gsc-public-register__result-details(.*?)$", b, re.S)
-        text = _clean(det.group(1)) if det else _clean(b)
-        # date dd/mm/yyyy after the doc ref
-        dm = re.search(r"(\d{2}/\d{2}/\d{4})", text)
-        # act type + title between "Voting result" and " - Adoption"
-        act = re.search(r"Voting result\s*-?\s*(.*?)\s*-\s*Adoption of the legislative act", text, re.I)
-        # configuration + meeting: "NNNNth meeting of the COUNCIL ... (CONFIG) <date>, <place>"
-        meet = re.search(r"(\d{3,4})\w{0,2}\s+meeting of the COUNCIL OF THE EUROPEAN UNION\s*\(([^)]+)\)", text, re.I)
-        out.append({
-            "st_id": st_id,
-            "pdf_url": pdf_url,
-            "doc_ref": st_id.replace("-", " "),
-            "pub_date": dm.group(1) if dm else None,
-            "act_title": _clean(act.group(1)) if act else text[:300],
-            "config_raw": _clean(meet.group(2)) if meet else None,
-            "meeting_no": meet.group(1) if meet else None,
-            "details": text[:600],
-        })
-    return out
 
 
 # ---------------------------------------------------------------------------
@@ -153,46 +118,42 @@ _VISION_PROMPT = (
 )
 
 
-def _vision_call(png_b64: str, model: str, key: str, provider: str) -> Optional[dict]:
+def _vision_call(png_b64: str, model: str, key: str, answered: Optional[list] = None) -> Optional[dict]:
     import httpx
-    if provider == "mistral":
-        url = "https://api.mistral.ai/v1/chat/completions"
-        payload = {"model": model, "temperature": 0, "max_tokens": 2000,
-                   "messages": [{"role": "user", "content": [
-                       {"type": "text", "text": _VISION_PROMPT},
-                       {"type": "image_url", "image_url": f"data:image/png;base64,{png_b64}"}]}]}
-    else:  # openai
-        url = "https://api.openai.com/v1/chat/completions"
-        payload = {"model": model, "temperature": 0, "max_tokens": 2000,
-                   "messages": [{"role": "user", "content": [
-                       {"type": "text", "text": _VISION_PROMPT},
-                       {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{png_b64}"}}]}]}
+    url = "https://api.mistral.ai/v1/chat/completions"
+    payload = {"model": model, "temperature": 0, "max_tokens": 2000,
+               "messages": [{"role": "user", "content": [
+                   {"type": "text", "text": _VISION_PROMPT},
+                   {"type": "image_url", "image_url": f"data:image/png;base64,{png_b64}"}]}]}
     r = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, json=payload, timeout=120)
     if r.status_code != 200:
         logger.warning("[COUNCIL-VOTES] vision %s HTTP %s: %s", model, r.status_code, r.text[:160])
         return None
+    if answered is not None:
+        answered.append(model)          # a reading was made (and billed), readable or not
     content = r.json()["choices"][0]["message"]["content"]
     m = re.search(r"\{.*\}", content, re.S)
     return json.loads(m.group(0)) if m else None
 
 
-def vision_extract(png_bytes: bytes, mistral_key: Optional[str], openai_key: Optional[str]) -> Optional[Dict]:
+_CONFIDENCE_RANK = {"low": 0, "medium": 1, "unchecked": 2, "high": 3}
+
+
+def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
+                   answered: Optional[list] = None) -> Optional[Dict]:
     """Vision-parse the vote image into per-country votes + tally + a confidence flag.
 
-    Tries Pixtral (EU-sovereign) then GPT-4o; cross-checks the per-country tally
-    against the QMV member-states %. confidence='high' when they reconcile."""
+    Two Pixtral models in turn. confidence: 'high' when the per-country tally matches the sheet's
+    member-states %, 'medium' when it does not, 'unchecked' when the sheet's figure was not read (no
+    cross-check ran), 'low' when fewer than 27 States were read. `answered` collects the models that
+    gave a reply, so a caller can tell an unreadable sheet from a service that is down."""
     b64 = base64.b64encode(png_bytes).decode()
-    engines = []
-    if mistral_key:
-        engines += [("mistral", "pixtral-large-latest", mistral_key),
-                    ("mistral", "pixtral-12b-2409", mistral_key)]
-    if openai_key:
-        engines += [("openai", "gpt-4o", openai_key)]
+    engines = ["pixtral-large-latest", "pixtral-12b-2409"] if mistral_key else []
 
     best = None
-    for provider, model, key in engines:
+    for model in engines:
         try:
-            data = _vision_call(b64, model, key, provider)
+            data = _vision_call(b64, model, mistral_key, answered)
         except Exception as e:
             logger.warning("[COUNCIL-VOTES] vision err %s: %s", model, str(e)[:120])
             continue
@@ -216,13 +177,14 @@ def vision_extract(png_bytes: bytes, mistral_key: Optional[str], openai_key: Opt
         confidence = "low"
         if len(countries) == 27:
             implied = round((ms_pct or 0) / 100 * 27) if ms_pct else None
-            confidence = "high" if (implied is None or implied == f) else "medium"
+            confidence = "unchecked" if implied is None else "high" if implied == f else "medium"
         result = {
             "country_breakdown": countries, "votes_for": f, "votes_against": a,
             "votes_abstention": ab, "qmv": qmv, "model": model, "confidence": confidence,
             "n_countries": len(countries),
         }
-        best = result
+        if best is None or _CONFIDENCE_RANK[confidence] > _CONFIDENCE_RANK[best["confidence"]]:
+            best = result
         if confidence == "high":
             break  # good enough; stop escalating engines
     return best

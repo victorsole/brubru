@@ -14,6 +14,7 @@ import time
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from typing import Optional
 
 import requests
@@ -61,6 +62,17 @@ class Item:
     source_kind: str | None = None
     guid: str | None = None
     extras: dict = field(default_factory=dict)
+
+
+def brussels_day(value):
+    """A stated day must not reach the table as Brussels midnight, which is served as the day before
+    (O307): exactly 00:00:00 in Brussels becomes that date at 00:00 UTC. Every other value is kept."""
+    if not isinstance(value, datetime) or value.tzinfo is None:
+        return value
+    local = value.astimezone(ZoneInfo("Europe/Brussels"))
+    if (local.hour, local.minute, local.second, local.microsecond) != (0, 0, 0, 0):
+        return value
+    return datetime(local.year, local.month, local.day, tzinfo=timezone.utc)
 
 
 @dataclass(frozen=True)

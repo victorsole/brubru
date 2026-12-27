@@ -88,7 +88,7 @@ ON CONFLICT (source_slug, external_id) DO UPDATE SET
     published_date= COALESCE(EXCLUDED.published_date, institutional_publications.published_date),
     policy_areas  = EXCLUDED.policy_areas,
     tags          = EXCLUDED.tags,
-    extra_metadata= EXCLUDED.extra_metadata,
+    extra_metadata= coalesce(institutional_publications.extra_metadata, '{}'::jsonb) || EXCLUDED.extra_metadata,
     fetched_at    = now()
 RETURNING (xmax = 0) AS inserted
 """
@@ -145,7 +145,8 @@ def unmojibake(t: Optional[str]) -> Optional[str]:
     return fixed if len(_MOJIBAKE.findall(fixed)) < len(_MOJIBAKE.findall(t)) else t
 
 
-def _persist(conn, doc: CouncilDoc, source: str, body: Optional[str] = None) -> bool:
+def _persist(conn, doc: CouncilDoc, source: str, body: Optional[str] = None,
+             extra: Optional[dict] = None) -> bool:
     body = _clean(body) or None
     row = conn.execute(text(_UPSERT), {
         "source": source,
@@ -163,6 +164,7 @@ def _persist(conn, doc: CouncilDoc, source: str, body: Optional[str] = None) -> 
             "doc_type": doc.doc_type,
             "subject_matters": doc.subject_matters,
             "register_ref": doc.external_id,
+            **(extra or {}),
         }),
     }).fetchone()
     return bool(row.inserted) if row else False

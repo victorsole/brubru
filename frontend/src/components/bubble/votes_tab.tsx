@@ -97,7 +97,7 @@ interface VoteVotingList {
 interface CouncilBreakdown {
   votes?: Record<string, 'for' | 'against' | 'abstain'>;
   qmv?: { member_states_pct?: number | null; population_pct?: number | null };
-  confidence?: 'high' | 'medium' | 'low' | null;
+  confidence?: 'high' | 'medium' | 'low' | 'unchecked' | null;
   vision_model?: string | null;
   meeting_no?: string | null;
   config?: string | null;

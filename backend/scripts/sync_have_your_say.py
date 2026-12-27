@@ -56,8 +56,11 @@ from sqlalchemy import text
 
 from core.database import SessionLocal
 from services.api_clients.have_your_say_periods import (  # noqa: E402  one rule for every reader of a record
-    period_type as _period_type, pick_period as _pick_period,
+    parse_portal_date, period_type as _period_type, pick_period as _pick_period,
 )
+from services.retention import FLOOR, expired_consultation  # noqa: E402
+
+FLOOR_DATE = date.fromisoformat(FLOOR)
 
 API = "https://ec.europa.eu/info/law/better-regulation/brpapi/searchInitiatives"
 DETAIL = "https://ec.europa.eu/info/law/better-regulation/brpapi/groupInitiatives/{id}"
@@ -208,48 +211,110 @@ def _fetch_page(page: int, page_size: int, attempts: int = 4) -> Optional[Dict[s
 
 
 SWEEP_COMPLETE = False
+# The search is unsorted: paging repeats some initiatives and so skips others (4,198 results,
+# 4,175 distinct ids on 27 Dec 2026). Under this share of totalElements a sweep is not complete.
+MIN_DISTINCT = 0.99
 
 
-def fetch_all(page_size: int = 100, delay: float = 0.4) -> List[Dict[str, Any]]:
-    """Page through every initiative.
-
-    A failed page is skipped, never treated as the end of the run: the portal throws
-    an intermittent 500 that succeeds on retry, and breaking out of the loop on it
-    silently truncated the sweep to 700 of 4,091 records with no error.
-    """
-    out: List[Dict[str, Any]] = []
-    failed: List[int] = []
-
+def _sweep(page_size: int, delay: float) -> tuple[List[Dict[str, Any]], List[int], int]:
+    """(hits, pages that never answered, totalElements). Pages that fail are skipped, never the end."""
     first = _fetch_page(0, page_size)
     if first is None:
-        print("  [ERROR] could not fetch the first page; aborting")
-        return []
-    total_pages = first.get("totalPages") or 1
-    print(f"  upstream: {first.get('totalElements')} initiatives across "
-          f"{total_pages} pages of {page_size}")
-    out.extend(first.get("content") or [])
-
+        return [], [0], 0
+    total_pages, total = first.get("totalPages") or 1, int(first.get("totalElements") or 0)
+    print(f"  upstream: {total} initiatives across {total_pages} pages of {page_size}")
+    out, failed = list(first.get("content") or []), []
     for page in range(1, total_pages):
         pg = _fetch_page(page, page_size)
         if pg is None:
             failed.append(page)
             continue
         out.extend(pg.get("content") or [])
-        if (page + 1) % 10 == 0:
-            print(f"    fetched {len(out)} ...")
         time.sleep(delay)
+    return out, failed, total
 
-    if failed:
-        print(f"  [WARN] {len(failed)} page(s) never returned: {failed}. "
-              f"Coverage is incomplete; re-run to pick them up.")
-    # A short sweep must not be read as "these initiatives left the portal". The
-    # reconciliation below decides that a row the sweep did not return is unlisted,
-    # and on a rate-limited run (29 Sep 2026) that turned 4 unlisted rows into 373.
-    # Nothing was wrongly closed because the guard also requires an expired or absent
-    # deadline, but the decision itself is only sound on a COMPLETE sweep.
+
+def _distinct(hits: List[Dict[str, Any]]) -> Dict[int, Dict[str, Any]]:
+    return {int(float(h["id"])): h for h in hits if h.get("id") is not None}
+
+
+def fetch_all(page_size: int = 100, delay: float = 0.4) -> List[Dict[str, Any]]:
+    """Every initiative, once. A second sweep is added when the first one repeated some.
+
+    A short sweep must not be read as "these initiatives left the portal": the
+    reconciliation below decides that a row the sweep did not return is unlisted,
+    and on a rate-limited run (29 Sep 2026) that turned 4 unlisted rows into 373.
+    """
     global SWEEP_COMPLETE
-    SWEEP_COMPLETE = not failed
-    return out
+    SWEEP_COMPLETE = False
+    hits, failed, total = _sweep(page_size, delay)
+    if not hits:
+        print("  [ERROR] could not fetch the first page; aborting")
+        return []
+    found = _distinct(hits)
+    if failed or len(found) < total:
+        again, failed_again, total_again = _sweep(page_size, delay)
+        found.update(_distinct(again))
+        failed, total = sorted(set(failed) & set(failed_again)), max(total, total_again)
+    if failed:
+        print(f"  [WARN] {len(failed)} page(s) never returned in either sweep: {failed}")
+    SWEEP_COMPLETE = not failed and len(found) >= MIN_DISTINCT * total
+    print(f"  {len(found)} distinct initiatives of {total} results"
+          f"{'' if SWEEP_COMPLETE else ': the sweep is INCOMPLETE'}")
+    return list(found.values())
+
+
+def publication_days(initiative_id: str) -> tuple:
+    """(first published, last closed) from the initiative's own record: the search gives no date for
+    a closed initiative. (None, None) when the record states none or cannot be read."""
+    try:
+        r = requests.get(DETAIL.format(id=initiative_id), headers=HEADERS, timeout=60)
+        r.raise_for_status()
+        pubs = r.json().get("publications") or []
+    except (requests.RequestException, ValueError):
+        return None, None
+    published = [parse_portal_date(p.get("publishedDate")) for p in pubs]
+    ended = [parse_portal_date(p.get("endDate")) for p in pubs]
+    return (min((d for d in published if d), default=None), max((d for d in ended if d), default=None))
+
+
+# The job has 1,800 s and one record per undated closed initiative does not fit in it. Ids grow with
+# time, so the newest are read first and the walk stops once a long run of them is past the floor.
+RECORDS_MAX = 400
+EXPIRED_IN_A_ROW = 50
+
+
+def drop_expired(rows: list, existing: set, pause: float = 0.3) -> tuple[list, int, int]:
+    """(rows to write, new rows left out as expired, new undated closed rows not read or without a date).
+
+    Only rows Brubru does not hold are ever left out: a stored one (a user may track it) is updated.
+    An undated row older than where the walk stopped is left out; one whose record was read and
+    gave no date is written."""
+    keep, undated, expired = [], [], 0
+    for r in rows:
+        if r["initiative_id"] in existing or r["status"] != "closed":
+            keep.append(r)
+        elif r["end_date"] is None and r["start_date"] is None:
+            undated.append(r)
+        elif expired_consultation("closed", start=r["start_date"], end=r["end_date"]):
+            expired += 1
+        else:
+            keep.append(r)
+    undated.sort(key=lambda r: int(r["initiative_id"]) if str(r["initiative_id"]).isdigit() else 0, reverse=True)
+    in_a_row = unread = 0
+    for n, r in enumerate(undated):
+        if n >= RECORDS_MAX or in_a_row >= EXPIRED_IN_A_ROW:
+            unread += len(undated) - n
+            break
+        published, end = publication_days(r["initiative_id"])
+        time.sleep(pause)
+        if expired_consultation("closed", published, end=end):
+            expired, in_a_row = expired + 1, in_a_row + 1
+            continue
+        unread += published is None
+        in_a_row = 0
+        keep.append(r)
+    return keep, expired, unread
 
 
 def fetch_one(initiative_id: str) -> List[Dict[str, Any]]:
@@ -289,8 +354,8 @@ def fetch_one(initiative_id: str) -> List[Dict[str, Any]]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--dry-run", action="store_true")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--dry-run", action="store_true", help="the default: nothing is written")
     g.add_argument("--apply", action="store_true")
     ap.add_argument("--initiative", help="sync a single initiative id via the detail API")
     args = ap.parse_args()
@@ -341,12 +406,17 @@ def main() -> int:
             by_status[r["status"]] = by_status.get(r["status"], 0) + 1
         print(f"  status split: {by_status}")
 
-        if args.dry_run:
+        rows, expired, unread = drop_expired(rows, existing)
+        print(f"  [INFO] not inserted: {expired} new initiative(s) closed before {FLOOR_DATE.year} (the retention "
+              f"rule deletes them); {unread} undated one(s) older than the walk or without a date")
+        verdict = 0 if args.initiative or SWEEP_COMPLETE else 1
+
+        if not args.apply:
             print("\n[DRY-RUN] nothing written")
             for r in rows[:3]:
                 print(f"    {r['initiative_id']}: {r['title'][:60]} "
                       f"[{r['consultation_type']}/{r['status']}] dg={r['dg_responsible']}")
-            return 0
+            return verdict
 
         now = datetime.now(timezone.utc)
         written = 0
@@ -381,6 +451,7 @@ def main() -> int:
                 "AND initiative_id <> ALL(:ids)"), {"ids": ids}).fetchall()]
         print(f"\n=== {len(stale)} live row(s) the portal no longer lists; re-reading each ===")
         refreshed = failed = 0
+        reread = []
         for iid in stale:
             try:
                 one = fetch_one(iid)
@@ -393,6 +464,7 @@ def main() -> int:
                 failed += 1
                 continue
             db.execute(_UPSERT, {**m, "now": datetime.now(timezone.utc)})
+            reread.append(iid)
             refreshed += 1
             time.sleep(0.3)
         db.commit()
@@ -411,7 +483,7 @@ def main() -> int:
             "WHERE source = 'commission' AND status = 'open' AND ("
             "  (end_date IS NOT NULL AND end_date < CURRENT_DATE)"
             "  OR (:complete AND end_date IS NULL AND initiative_id <> ALL(:ids))"
-            ") RETURNING initiative_id"), {"ids": ids, "complete": SWEEP_COMPLETE}).fetchall()
+            ") RETURNING initiative_id"), {"ids": ids + reread, "complete": SWEEP_COMPLETE}).fetchall()
         db.commit()
         print(f"  closed {len(shut)} unverifiable or expired row(s): "
               f"{[r[0] for r in shut][:8]}")
@@ -449,10 +521,12 @@ def main() -> int:
         stored = {r[0] for r in db.execute(
             text("SELECT initiative_id FROM public_consultations "
                  "WHERE initiative_id = ANY(:ids)"), {"ids": ids}).fetchall()}
-        missing = [i for i in ids if i not in stored]
+        missing = [r["initiative_id"] for r in rows if r["initiative_id"] not in stored]
         print(f"  fetched ids not stored: {len(missing)}   "
               f"{'OK' if not missing else 'FAIL ' + str(missing[:5])}")
-        return 0 if not missing else 1
+        if verdict:
+            print("[ERROR] the sweep was incomplete: what was read is stored, the run fails")
+        return 1 if missing or verdict else 0
     finally:
         db.close()
 

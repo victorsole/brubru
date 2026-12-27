@@ -140,7 +140,7 @@
   padding: .12rem .4rem; font-size: .68rem; font-weight: 700;
   background: #fdf0e6; color: #b5651d; cursor: help;
 }
-.votes-prov.is-medium { background: #fff6db; color: #a07a06; }
+.votes-prov.is-medium, .votes-prov.is-unchecked { background: #fff6db; color: #a07a06; }
 .votes-prov.is-low { background: #fdeaea; color: #b5302a; }
 
 .votes-card__council { display: flex; flex-direction: column; gap: .55rem; }

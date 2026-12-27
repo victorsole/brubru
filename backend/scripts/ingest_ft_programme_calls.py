@@ -41,6 +41,7 @@ from ingest_funding_sedia import fetch_sedia_page, normalise_row, get_env, PORTA
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from services.funding.agency_status import from_source  # noqa: E402
+from services.scrapers.economy_common import brussels_day  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +285,7 @@ def ingest_programme(cur, slug: str, *, apply: bool) -> int:
             "public_url": public_url,
             "body_txt": body_txt,
             "body_html": body_html,
-            "document_date": row.get("published_at"),
+            "document_date": brussels_day(row.get("published_at")),
             "guid": topic_id,
             "tender_reference": topic_id,
             # normalise_row has read SEDIA's word against the dates; 'unknown' is no status.

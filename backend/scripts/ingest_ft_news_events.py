@@ -27,6 +27,7 @@ import json
 import re
 import sys
 import time
+from pathlib import Path
 import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional
@@ -35,6 +36,8 @@ import psycopg2
 from bs4 import BeautifulSoup
 
 from ingest_funding_sedia import get_env
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from services.scrapers.economy_common import brussels_day  # noqa: E402
 
 UA = "Mozilla/5.0 (compatible; BrubruIngest/1.0; +https://brubru.beresol.eu)"
 BOUNDARY = "----WebKitFormBoundaryBrubru"
@@ -167,7 +170,7 @@ def normalise(kind: str, result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         "public_url": url,
         "body_txt": body_txt,
         "body_html": body_html,
-        "document_date": doc_date,
+        "document_date": brussels_day(doc_date),
         "guid": _first(md.get("id")) or _first(md.get("REFERENCE")) or url,
     }
 

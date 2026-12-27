@@ -16,8 +16,6 @@ register_resource(
     slug="comitology", noun="comitology committees",
     body_name="the Comitology register", acronym="the EC",
     tag="v2-commission",
-    source="the EU Comitology register (the full list of comitology committees).",
-    extra="The Member-State committees that assist the Commission when it adopts implementing acts: "
-          "the committee code, title, lead Directorate-General and whether it is active or abolished. "
-          "~628 committees. Filter with q (e.g. a topic such as 'food' or a DG such as 'SANTE').",
+    source="the EU Comitology register (the full list of committees, read daily; full records in turn).",
+    extra="The Member-State committees that assist the Commission when it adopts implementing acts: the committee code, title, lead Directorate-General, whether it is Active or Abolished since a date, its rules of procedure and its titles in other languages. Abolished committees stay, marked Abolished. Filter with q (e.g. a topic such as 'food' or a DG such as 'SANTE').",
 )
