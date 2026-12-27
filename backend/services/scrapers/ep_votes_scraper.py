@@ -62,7 +62,11 @@ EP_GROUPS = frozenset({
 # "Recital C", "Proposal to vote on amendments", "Motion for adjournment of the vote".
 _NOT_A_FINAL_VOTE = re.compile(
     r"(?i)^\s*(am\b|amendment|§|recital|citation|after\b|before\b|proposal to vote on amendments"
-    r"|motion for adjournment|proposal for rejection|request\b|split\b|separate\b|unamended\))")
+    r"|motion for adjournment|proposal for rejection|request\b|split\b|separate\b|unamended\)"
+    # The roll-call minutes label sub-items in French (27 Dec 2026: "Demande d'ajournement
+    # du vote" and "Demande de procéder au vote sur les amendements", both rejected, stood
+    # as the vote of two adopted texts).
+    r"|demande\b|proposition de rejet|amendement|considérant|après\b|avant\b|visa\b)")
 
 _FINAL_SUBJECT_HINTS = (
     "draft council decision", "commission proposal", "provisional agreement",
