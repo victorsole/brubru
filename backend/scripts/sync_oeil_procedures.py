@@ -236,7 +236,7 @@ RETRY_UNFOUND_DAYS = 30
 
 
 def _keeps_unfound() -> bool:
-    """True once the oeil_unfound_refs migration is applied."""
+    """True once migration 352 (oeil_unfound_refs) is applied."""
     db = SessionLocal()
     try:
         return inspect(db.connection()).has_table("oeil_unfound_refs")

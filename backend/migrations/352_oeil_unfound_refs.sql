@@ -1,4 +1,4 @@
--- NNN: procedure references other tables name that OEIL answered "not found" to (27 Dec 2026).
+-- 352: procedure references other tables name that OEIL answered "not found" to (27 Dec 2026).
 -- sync_oeil_procedures.py reads such a reference again only after a month. The script works
 -- before and after this runs.
 
