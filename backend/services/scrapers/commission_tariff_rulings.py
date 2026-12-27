@@ -33,6 +33,8 @@ _DOWNLOAD = ("https://ec.europa.eu/taxation_customs/dds2/ebti/downloadcsv"
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
 _RECENT_YEARS = 2
+# The last complete year held 40,000+ rulings on 27 Dec 2026. Fewer means a cut or changed file.
+_FULL_YEAR_FLOOR = 20_000
 
 
 def _date(s: str):
@@ -71,20 +73,22 @@ def _download_zip(dest: str, tries: int = 3) -> bool:
 
 
 def ingest_tariff_rulings(*, fetch_bodies: bool = True, recent_years: int = _RECENT_YEARS,
-                          **_) -> list[Item]:
+                          source_zip: str | None = None, **_) -> list[Item]:
     tmp = tempfile.NamedTemporaryFile(suffix=".zip", delete=False)
     tmp.close()
     try:
-        if not _download_zip(tmp.name):
-            return []
-        z = zipfile.ZipFile(tmp.name)
+        if not source_zip and not _download_zip(tmp.name):
+            raise IOError("the EBTI bulk file could not be downloaded")
+        z = zipfile.ZipFile(source_zip or tmp.name)
         years = sorted(n for n in z.namelist()
                        if n.startswith("EBTI_") and n.endswith(".csv"))
         targets = years[-recent_years:]
         now = datetime.now(timezone.utc)
         items: list[Item] = []
         seen: set[str] = set()
+        per_file: dict[str, int] = {}
         for member in targets:
+            before = len(items)
             with z.open(member) as f:
                 reader = csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig"))
                 for row in reader:
@@ -114,6 +118,11 @@ def ingest_tariff_rulings(*, fetch_bodies: bool = True, recent_years: int = _REC
                         if row.get("END_DATE_OF_VALIDITY") else "",
                         f"Description of goods: {desc}" if desc else "",
                         f"Keywords: {keywords}" if keywords else "",
+                        f"Language of the description: {row['LANGUAGE'].strip()}" if row.get("LANGUAGE") else "",
+                        f"Invalidation reason code: {row['INVALIDATION_REASON'].strip()}"
+                        if row.get("INVALIDATION_REASON") else "",
+                        f"Invalidation justification: {clean(row['INVALIDATION_JUSTIFICATION'])}"
+                        if row.get("INVALIDATION_JUSTIFICATION") else "",
                         f"Classification justification: {just}" if just else "",
                         f"Place of issue: {clean(row.get('PLACE_OF_ISSUE'))}"
                         if row.get("PLACE_OF_ISSUE") else "",
@@ -127,6 +136,10 @@ def ingest_tariff_rulings(*, fetch_bodies: bool = True, recent_years: int = _REC
                         body_txt=clean("\n".join(lines)),
                         body_html=clean("<ul>" + "".join(f"<li>{l}</li>" for l in lines) + "</ul>"),
                         document_date=doc_dt, creation_date=now, source_kind="ebti", guid=ref))
+            per_file[member] = len(items) - before
+        print(f"[INFO] EBTI rulings read per file: {per_file}")
+        if len(targets) < 2 or per_file[targets[-2]] < _FULL_YEAR_FLOOR:
+            raise IOError(f"the last complete year of the EBTI file is short: {per_file}")
         return items
     finally:
         try:

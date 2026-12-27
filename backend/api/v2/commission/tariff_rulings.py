@@ -16,9 +16,11 @@ register_resource(
     slug="tariff-rulings", noun="binding tariff rulings",
     body_name="EBTI (European Binding Tariff Information)", acronym="the EC",
     tag="v2-commission",
-    source="EBTI — the European Binding Tariff Information bulk extract (DDS2), most recent two years.",
+    source="EBTI — the European Binding Tariff Information bulk extract (DDS2), rulings issued in 2025 and 2026.",
+    coverage_note="Rulings issued in 2025 and 2026 only. The source also holds those of 2004 to 2024, which are "
+                  "not loaded: an empty result for an older ruling does not mean it does not exist.",
     extra="Binding customs-classification rulings issued by Member State customs authorities — the "
           "goods description, assigned CN/TARIC nomenclature code, issuing country, validity dates, "
-          "status, classification justification and English keywords. Filter with q (e.g. a product, "
+          "status, classification and invalidation justification and English keywords. Filter with q (e.g. a product, "
           "keyword or nomenclature code).",
 )

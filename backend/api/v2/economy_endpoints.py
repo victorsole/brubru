@@ -423,14 +423,15 @@ FUNDING_LISTS: dict = {}
 
 def register_resource(router, *, body_code, item_type, slug, noun, body_name, acronym,
                       source, tag, extra="", procurement=False, documents=False, funding_standard=False,
-                      reference_name=None, deprecated=False):
+                      reference_name=None, deprecated=False, coverage_note=None):
     """Add list + detail GET routes for one (body, resource) onto `router`.
     documents=True (procurement routes whose files are written to procurement_documents)
     adds {slug}/{item_id}/documents and {slug}/{item_id}/documents/{document_id}.
     funding_standard=True applies the funding standard's defaults to the list (Victor, 23 Oct 2026:
     50 items per page, at most 200, bodies included); every other body folder keeps its own.
     reference_name ('topic_id' | 'call_id') names a grant list's reference as the calls do.
-    deprecated=True marks both routes deprecated in the schema: a legacy route that still answers."""
+    deprecated=True marks both routes deprecated in the schema: a legacy route that still answers.
+    coverage_note: how the corpus is bounded; the list then says coverage_complete false."""
     limit_default, limit_max = (50, 200) if funding_standard else (20, 100)
     if funding_standard:
         FUNDING_LISTS[(body_code, item_type)] = {"procurement": procurement, "reference_name": reference_name}
@@ -490,7 +491,8 @@ def register_resource(router, *, body_code, item_type, slug, noun, body_name, ac
         if funding_standard:
             items = _as_funding(db, items, procurement, reference_name)
         return build_envelope(items, total, page, limit,
-                              updated_from=window["updated_from"], updated_to=window["updated_to"])
+                              updated_from=window["updated_from"], updated_to=window["updated_to"],
+                              coverage_complete=coverage_note is None, coverage_note=coverage_note)
 
     def detail_ep(
         request: Request,
