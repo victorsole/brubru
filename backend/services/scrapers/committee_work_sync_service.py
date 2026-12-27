@@ -132,6 +132,10 @@ class CommitteeWorkSyncService:
             )
 
             logger.info(f"[INFO] Scraped {len(items)} items from committees")
+            if not items:      # 26 committees always have work in progress: nothing read is a failure
+                errors = getattr(self.scraper, "errors", [])
+                raise RuntimeError(f"no committee work page could be read ({len(errors)} failed"
+                                   + (f", e.g. {errors[-1][:200]})" if errors else ")"))
 
             # Remove duplicates by (procedure_ref, committee_code)
             seen_keys: Set[str] = set()
