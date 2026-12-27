@@ -150,12 +150,36 @@ def own_page_procedure(ta_reference: str, url: str | None) -> str | None:
     return detail.procedure_ref if detail else None
 
 
+_PACE_SECONDS = 1.0      # EP Open Data: at most one request a second from one job
+_RETRY_AFTER_CAP = 90    # never sit longer than this on one Retry-After
+_last_call = 0.0
+
+
+def _pace() -> None:
+    global _last_call
+    wait = _last_call + _PACE_SECONDS - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _last_call = time.monotonic()
+
+
+def _wait_after(err: urllib.error.HTTPError, attempt: int) -> float:
+    """Seconds to wait after a refusal: the server's Retry-After when it sends one."""
+    try:
+        asked = float((err.headers or {}).get("Retry-After") or "")
+    except ValueError:
+        asked = 0.0
+    return min(asked, _RETRY_AFTER_CAP) if asked > 0 else 10.0 * (attempt + 1)
+
+
 def _get(path: str, attempts: int = 4) -> dict | None:
     """GET a JSON-LD resource. The API refuses bursts ('Pending acquire queue has
-    reached its maximum size'), so back off and retry rather than read an error
-    body as data."""
+    reached its maximum size', or 429), so requests are spaced, a refusal is waited out and
+    an error body is never read as data."""
     url = f"{API}/{path}{'&' if '?' in path else '?'}format=application%2Fld%2Bjson"
     for i in range(attempts):
+        pause = 3.0 * (i + 1)
+        _pace()
         try:
             with urllib.request.urlopen(
                     urllib.request.Request(url, headers={"User-Agent": "Brubru/1.0"}), timeout=90) as r:
@@ -172,9 +196,12 @@ def _get(path: str, attempts: int = 4) -> dict | None:
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
+            if e.code in (429, 503):
+                pause = _wait_after(e, i)
         except Exception:  # noqa: BLE001 -- retried below, reported by the caller
             pass
-        time.sleep(3 * (i + 1))
+        if i < attempts - 1:
+            time.sleep(pause)
     raise RuntimeError(f"EP API unreachable for {path}")
 
 
