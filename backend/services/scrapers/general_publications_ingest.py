@@ -1,9 +1,12 @@
-"""EU general publications ingest — Cellar PUB_GEN works via the EU SPARQL endpoint.
+"""EU general publications from Cellar (works of resource type PUB_GEN).
 
-The EU Publications Office's general publications (brochures, reports, studies)
-are Cellar works of resource-type PUB_GEN. One SPARQL query (paginated) returns
-them with title + date + Cellar URI. No WAF.
+Two questions are asked, each as the union of repeated runs (Cellar answers the same
+query with different row counts, see services/sync/cellar_union):
 
+* a document-date window, which is how months are reconciled and backfilled;
+* works modified since a moment, which is how late corrections arrive.
+
+Nothing here removes anything: a publication Cellar did not return is not gone.
 Feeds eu_general_publications (migration 114).
 """
 
@@ -12,28 +15,28 @@ from __future__ import annotations
 import html as _html
 import logging
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
+
+from services.sync import cellar_union as cu
 
 logger = logging.getLogger(__name__)
 
-SPARQL = "http://publications.europa.eu/webapi/rdf/sparql"
 DETAIL = "https://op.europa.eu/en/publication-detail/-/publication/{uuid}"
-_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; BrubruBot/1.0)"}
 _ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
+_PUB_GEN = "<http://publications.europa.eu/resource/authority/resource-type/PUB_GEN>"
+_ENG = "<http://publications.europa.eu/resource/authority/language/ENG>"
 
-_QUERY = """PREFIX cdm:<http://publications.europa.eu/ontology/cdm#>
-PREFIX lang:<http://publications.europa.eu/resource/authority/language/>
-SELECT ?w ?title (MIN(?d) as ?date) WHERE {{
- ?w cdm:work_has_resource-type <http://publications.europa.eu/resource/authority/resource-type/PUB_GEN> .
- ?exp cdm:expression_belongs_to_work ?w ;
-      cdm:expression_uses_language lang:ENG ;
-      cdm:expression_title ?title .
- OPTIONAL {{ ?w cdm:work_date_document ?d . }}
-}} GROUP BY ?w ?title ORDER BY DESC(?date) LIMIT {limit} OFFSET {offset}"""
+_SELECT = cu.PREFIXES + (
+    "SELECT ?w (MIN(?t) AS ?title) (MIN(?d) AS ?date) WHERE {{\n"
+    f" ?w cdm:work_has_resource-type {_PUB_GEN} .\n"
+    f" ?e cdm:expression_belongs_to_work ?w ; cdm:expression_uses_language {_ENG} ; cdm:expression_title ?t .\n"
+    " {where}\n}} GROUP BY ?w"
+)
 
 
 def _date(s) -> Optional[date]:
+    """A date-only value stays that calendar day: no time zone is applied to it."""
     m = _ISO.match(s or "")
     if not m:
         return None
@@ -43,44 +46,50 @@ def _date(s) -> Optional[date]:
         return None
 
 
-def fetch(limit_total: int = 6000, page: int = 1000) -> list:
-    import httpx
-    rows = []
-    seen = set()
-    with httpx.Client(timeout=120, headers=_HEADERS, follow_redirects=True) as c:
-        offset = 0
-        while offset < limit_total:
-            q = _QUERY.format(limit=page, offset=offset)
-            r = c.get(SPARQL, params={"query": q, "format": "application/sparql-results+json"})
-            if r.status_code != 200:
-                logger.warning("[gen-pub] SPARQL HTTP %s at offset %d", r.status_code, offset)
-                break
-            binds = r.json().get("results", {}).get("bindings", [])
-            if not binds:
-                break
-            for b in binds:
-                w = (b.get("w") or {}).get("value")
-                title = (b.get("title") or {}).get("value")
-                if not w or not title:
-                    continue
-                uuid = w.rstrip("/").split("/")[-1]
-                if uuid in seen:
-                    continue
-                seen.add(uuid)
-                d = _date((b.get("date") or {}).get("value"))
-                row = {
-                    "publication_id": uuid, "cellar_uri": w, "title": title.strip()[:1000],
-                    "publication_date": d, "public_url": DETAIL.format(uuid=uuid),
-                    "source_url": w,
-                }
-                row["body_txt"], row["body_html"] = _body(row)
-                rows.append(row)
-            logger.info("[gen-pub] offset %d -> %d total", offset, len(rows))
-            offset += page
-    return rows
+def _rows(bindings: list[dict]) -> list[dict]:
+    out = []
+    for b in bindings:
+        w, title = b.get("w"), (b.get("title") or "").strip()
+        if not w or not title:
+            continue
+        uuid = w.rstrip("/").split("/")[-1]
+        row = {
+            "publication_id": uuid, "cellar_uri": w, "title": title[:1000],
+            "publication_date": _date(b.get("date")), "public_url": DETAIL.format(uuid=uuid),
+            "source_url": w,
+        }
+        row["body_txt"], row["body_html"] = _body(row)
+        out.append(row)
+    return out
+
+
+def _ask(where: str, ask) -> list[dict]:
+    try:
+        found = cu.union_select(_SELECT.format(where=where), "w", ask=ask)
+    except cu.UnstableAnswer as exc:
+        # The union is a lower bound, and this feed only adds and updates, so it is safe.
+        logger.warning("[WARN] Cellar answer did not settle (%s); using the %d rows seen", exc, len(exc.rows))
+        found = exc.rows
+    return _rows(found)
+
+
+def fetch_window(start: date, end: date, *, ask=cu.post_query) -> list[dict]:
+    """Publications whose document date lies in [start, end]."""
+    return _ask(
+        f' ?w cdm:work_date_document ?d . FILTER(?d >= "{start.isoformat()}"^^xsd:date '
+        f'&& ?d <= "{end.isoformat()}"^^xsd:date)', ask)
+
+
+def fetch_modified(since: datetime, *, ask=cu.post_query) -> list[dict]:
+    """Publications Cellar modified since `since` (UTC), whatever their document date."""
+    stamp = since.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return _ask(
+        " ?w cmr:lastModificationDate ?m . OPTIONAL { ?w cdm:work_date_document ?d . }"
+        f' FILTER(?m >= "{stamp}"^^xsd:dateTime)', ask)
 
 
 def _body(r: dict) -> tuple:
+    """The short stand-in body until fetch_general_publication_bodies.py reads the PDF."""
     lines = [r["title"], "EU general publication (Publications Office of the European Union)."]
     if r.get("publication_date"):
         lines.append(f"Date: {r['publication_date'].isoformat()}")

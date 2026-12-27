@@ -12,6 +12,7 @@ from core.database import get_db  # noqa: F401
 from models.user import User  # noqa: F401
 from api.v1._deps import api_user_with_rate_limit  # noqa: F401
 from api.v1._envelope import PaginatedResponse, build_envelope  # noqa: F401
+from api.v1._change_window import UpperBoundDatetime  # noqa: F401
 from api.v1 import general_publications as _v1
 from api.v1.general_publications import *  # noqa: F401,F403
 
@@ -24,7 +25,7 @@ router = APIRouter(prefix="/general-publications")
     response_model=PaginatedResponse[GeneralPublicationItem],
     summary="EU general publications — brochures, reports and studies",
     description="""**What it does**
-Returns the EU Publications Office's general publications (brochures, reports, studies) — Cellar works of resource-type PUB_GEN — each with its title, publication date, and the read/download page.
+Returns the EU Publications Office's general publications (Cellar resource type PUB_GEN): reports, studies and brochures, and also newsletters, factsheets and infographics. Each has its title, publication date and read/download page.
 
 **When to use it**
 To search the EU's catalogue of general (non-legal) publications across all policy areas.
@@ -32,6 +33,9 @@ To search the EU's catalogue of general (non-legal) publications across all poli
 **Input**
 - `q` — substring search over the title.
 - `published_from`, `published_to` — bound on the publication date.
+- `created_from`, `created_to`: when Brubru first recorded the item (a bare date as `_to` covers the whole day).
+- `updated_from`, `updated_to`: when the item last changed. A re-sync that finds the same content does not move it.
+- `order`: `updated_asc`, `updated_desc`, `created_asc`, `created_desc`; default newest publication first. Use `updated_asc` to page an incremental window.
 - `limit` (default 25, max 100), `page` (1-indexed).
 
 **Try it**
@@ -40,29 +44,49 @@ GET /api/v2/general-publications?q=artificial+intelligence
 ```
 
 **You get back**
-A `PaginatedResponse[GeneralPublicationItem]` with the five envelope datapoints filled (`public_url` = the publication page, `body_txt`/`body_html` composed, `document_date` = publication date, `creation_date`).
+A `PaginatedResponse[GeneralPublicationItem]` with the five envelope datapoints filled (`public_url` = the publication page, `document_date` = publication date, `creation_date`, `updated_date`). `body_txt` is the text of the publication where it has been read from the PDF, otherwise a short description with the link.
 
 **Data freshness**
-Synced from the EU SPARQL endpoint (Cellar). Bodies composed at ingest."""
+Read from the Publications Office (Cellar). Titles in English; works without an English title are not listed."""
 )
 async def list_general_publications(
     request: Request,
     q: Optional[str] = Query(None),
     published_from: Optional[date] = Query(None),
     published_to: Optional[date] = Query(None),
+    created_from: Optional[datetime] = Query(None),
+    created_to: Optional[UpperBoundDatetime] = Query(None),
+    updated_from: Optional[datetime] = Query(None),
+    updated_to: Optional[UpperBoundDatetime] = Query(None),
+    order: Optional[str] = Query(None, pattern="^(updated|created)_(asc|desc)$"),
     limit: int = Query(25, ge=1, le=100),
     page: int = Query(1, ge=1),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[GeneralPublicationItem]:
-    return await _v1.list_general_publications(request=request, q=q, published_from=published_from, published_to=published_to, limit=limit, page=page, user=user, db=db)
+    return await _v1.list_general_publications(request=request, q=q, published_from=published_from, published_to=published_to, created_from=created_from, created_to=created_to, updated_from=updated_from, updated_to=updated_to, order=order, limit=limit, page=page, user=user, db=db)
 
 
 @router.get(
     "/{item_id}",
     response_model=GeneralPublicationItem,
     summary="One EU general publication by id",
-    description="Fetch a single EU general publication by the reference the list gives it. 404 with `reason_code: not_found` if absent.",
+    description="""**What it does**
+Returns one general publication.
+
+**When to use it**
+After a list call, to read one item again.
+
+**Input**
+The item's `id`, or its `publication_id` (the Publications Office identifier).
+
+**Try it**
+```
+GET /api/v2/general-publications/{id}
+```
+
+**You get back**
+The same fields as a list item. 404 with `reason_code: not_found` if there is no such publication.""",
 )
 async def get_general_publication(item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db)) -> GeneralPublicationItem:
     return await _v1.get_general_publication(item_id=item_id, user=user, db=db)

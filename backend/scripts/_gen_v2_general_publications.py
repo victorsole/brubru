@@ -19,6 +19,7 @@ from core.database import get_db  # noqa: F401
 from models.user import User  # noqa: F401
 from api.v1._deps import api_user_with_rate_limit  # noqa: F401
 from api.v1._envelope import PaginatedResponse, build_envelope  # noqa: F401
+from api.v1._change_window import UpperBoundDatetime  # noqa: F401
 from api.v1 import general_publications as _v1
 from api.v1.general_publications import *  # noqa: F401,F403
 '''
