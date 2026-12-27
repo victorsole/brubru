@@ -8,6 +8,8 @@ W5 P2 endpoints: /research-publications (unified), /officials, /tenders.
 - /tenders                — TED public-procurement notices (existing tenders table).
 """
 
+from core.identifiers import resolve_row
+from core.identifiers import PkInt
 import logging
 from datetime import date, datetime, time
 from typing import List, Optional
@@ -394,7 +396,8 @@ def get_official_detail(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> OfficialItem:
-    r = db.query(EUOfficial).filter(EUOfficial.slug == slug).first()
+    # The list publishes `id`; the slug keeps working.
+    r = resolve_row(db, EUOfficial, slug, natural_keys=("slug",))
     if not r:
         raise HTTPException(status_code=404, detail={
             "error": f"Official slug={slug} not found",
@@ -798,7 +801,7 @@ Same as the list endpoint — daily 04:00 UTC sync from ted.europa.eu.""",
 )
 async def get_tender_detail(
     request: Request,
-    tender_id: int,
+    tender_id: PkInt,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> TenderItem:
