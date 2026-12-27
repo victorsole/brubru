@@ -62,7 +62,9 @@ def test_default_serves_only_oeil_files_with_a_page(monkeypatch):
     assert "legislative_carriages.source = " in sql
     assert "oeil_missing_since IS NULL" in sql
     assert "length(legislative_carriages.oeil_text_body) >=" in sql
-    assert " OR " not in sql
+    # Since 27 Dec 2026 a Train or EUR-Lex row may stand in, only for a legislative file with no
+    # OEIL_DIRECT row (the behaviour is in test_oeil_procedures_served_and_carriages.py).
+    assert "NOT (EXISTS" in sql and "oeil_procedures" in sql
 
 
 def test_other_sources_are_opt_in_and_still_drop_missing_pages(monkeypatch):
