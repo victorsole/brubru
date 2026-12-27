@@ -1,0 +1,48 @@
+"""EIGE rows hold the item's text, not only "title / date" (800 of 1,255 did, 27 Dec 2026), and one
+page is one row."""
+from types import SimpleNamespace
+
+from services.scrapers import eige_content as e
+
+LISTING = ('<div class="teaser-title"> <a href="/newsroom/news/forum?language_content_entity=en">Forum</a></div>15 Dec 2026'
+           '<div class="teaser-title"> <a href="/newsroom/news/forum">Forum</a></div>15 Dec 2026')
+TEXT = "Hundreds of gender equality champions joined EIGE for its third biennial gathering in Brussels, to explore growth as an engine."
+PAGE = (f'<main><div class="field--name-body"><p>EIGE boilerplate.</p></div><div class="field--name-body">'
+        f"<p>{TEXT}</p><script>x()</script></div></main>")
+
+
+def listing(monkeypatch, html=LISTING):
+    class Session:
+        headers = {}
+
+        def get(self, url, params=None, timeout=None):
+            return SimpleNamespace(status_code=200, text=html if params["page"] == 0 else "")
+
+    monkeypatch.setattr(e.requests, "Session", Session)
+    monkeypatch.setattr(e.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(e, "stored_complete", lambda url: False)
+    asked = []
+    monkeypatch.setattr(e, "http_get", lambda url: asked.append(url) or SimpleNamespace(text=PAGE))
+    return asked
+
+
+def test_the_text_is_read_from_the_page_and_the_language_query_is_not_a_second_row(monkeypatch):
+    asked = listing(monkeypatch)
+    [it] = e.ingest_eige_news()
+    assert it.public_url == "https://eige.europa.eu/newsroom/news/forum" == asked[0]
+    assert it.body_txt == TEXT and it.source_kind == "html" and "<script>" not in it.body_html
+
+
+def test_a_row_stored_with_its_text_is_not_read_again(monkeypatch):
+    asked = listing(monkeypatch)
+    monkeypatch.setattr(e, "stored_complete", lambda url: True)
+    [it] = e.ingest_eige_news()
+    assert asked == [] and it.source_kind == "eige_drupal"
+
+
+def test_the_run_reads_at_most_its_budget(monkeypatch):
+    many = "".join(f'<div class="teaser-title"> <a href="/newsroom/news/{i}">T{i}</a></div>15 Dec 2026' for i in range(30))
+    asked = listing(monkeypatch, many)
+    monkeypatch.setattr(e, "PAGES_PER_RUN", 25)
+    e.ingest_eige_news()
+    assert len(asked) == 25 and asked[:20] == [f"{e._BASE}/newsroom/news/{i}" for i in range(20)]
