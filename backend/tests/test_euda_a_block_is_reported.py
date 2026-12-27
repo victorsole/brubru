@@ -43,6 +43,7 @@ def test_a_refused_tender_page_is_said_and_the_open_notices_come_from_the_portal
     monkeypatch.setattr(agency_procurement, "_ft_buyer_results", lambda body, buyer: [
         _notice("aaa-CN", "EUDA/2099/OP/0001", "2099-02-08T00:00:00.000+0000"),
         _notice("bbb-CN", "EUDA/2020/OP/0001", "2020-02-08T00:00:00.000+0000")])
+    monkeypatch.setattr(agency_procurement, "_held_rows", lambda body: [])
     items = agency_procurement.ingest_euda_tenders(fetch_bodies=False)
     assert [i.extras["tender_reference"] for i in items] == ["EUDA/2099/OP/0001"]
     assert items[0].public_url.startswith("https://ec.europa.eu/info/funding-tenders/")

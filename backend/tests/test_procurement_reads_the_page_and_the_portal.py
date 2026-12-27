@@ -30,6 +30,7 @@ def portal(monkeypatch):
     economy_common.take_partial_reads()
     notices = []
     monkeypatch.setattr(ap, "_ft_buyer_results", lambda body, buyer: notices)
+    monkeypatch.setattr(ap, "_held_rows", lambda body: [])
     return notices
 
 
@@ -133,3 +134,36 @@ def test_a_pre_2019_notice_stays_out_even_if_the_portal_calls_it_open(portal, mo
     old.extras.update(status="open", deadline=None)
     monkeypatch.setattr(ap, "_ft_notice_items", lambda *a, **kw: [old])
     assert _added([_own()]) == []
+
+
+_TITLE = "Secure destruction of classified IT material and documents"
+
+
+@pytest.mark.parametrize("held,added", [
+    ((None, "https://x/a", "Another name altogether", "Ref: EEAS/2099/OP/0001", None), False),  # no reference, names it
+    ((None, "https://x/a", _TITLE, "card only", "open"), False),                                # an open row, same title
+    ((None, "https://x/a", _TITLE, "card only", "closed"), True),       # an old round with the same title
+    (("EEAS/2099/OP/0001", "https://x/a", _TITLE, "", "open"), True),   # same reference: the upsert merges them
+], ids=["names the reference", "open same title", "closed same title", "same reference"])
+def test_a_row_the_page_dropped_is_not_written_a_second_time(portal, monkeypatch, held, added):
+    monkeypatch.setattr(ap, "_held_rows", lambda body: [held])
+    portal.append(_notice("77777777aa", "EEAS/2099/OP/0001", title=_TITLE))
+    out = ap.with_portal_notices("eeas", lambda: [_own("Something else entirely on the page")])
+    assert (len(out) == 2) is added
+
+
+def test_the_held_rows_read_leaves_portal_rows_out(monkeypatch):
+    import core.database
+    seen = []
+
+    class Session:
+        def execute(self, sql, params):
+            seen.append((str(sql), params))
+            return type("R", (), {"all": lambda self: []})()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(core.database, "SessionLocal", Session)
+    assert ap._held_rows("eeas") == []
+    assert "NOT LIKE '%\\_ft\\_notice'" in seen[0][0] and seen[0][1] == {"b": "eeas"}

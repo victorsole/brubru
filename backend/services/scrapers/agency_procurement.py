@@ -883,6 +883,35 @@ def _same_procedure(own: Item, notice_id: str, call_ref: str, title: str) -> boo
     return min(len(a), len(b)) >= 25 and (a in b or b in a)
 
 
+def _held_rows(body_code: str) -> list:
+    """The body's procurement rows that came from its own page (a portal row must not suppress its
+    own update). A page lists what is current; an older row it dropped is still the same procedure."""
+    from sqlalchemy import text
+    from core.database import SessionLocal
+    session = SessionLocal()
+    try:
+        return session.execute(text(
+            "SELECT tender_reference, public_url, title, body_txt, status FROM economy_items "
+            "WHERE body_code = :b AND item_type IN ('tender', 'eoi_call') AND removed_at IS NULL "
+            "AND coalesce(source_kind, '') NOT LIKE '%\\_ft\\_notice'"), {"b": body_code}).all()
+    finally:
+        session.close()
+
+
+def _held_elsewhere(held: list, notice_id: str, call_ref: str, title: str, reference: str) -> bool:
+    """A stored page row of this procedure that the upsert could not merge with the notice (it has
+    no reference, or another): adding the notice would make a second row. A closed row is matched on
+    the id or reference only, because a title comes back every few years."""
+    for ref, url, held_title, body, status in held:
+        if ref == reference:
+            continue          # same reference: the upsert moves that row, one procedure stays one row
+        row = Item(body_code="", item_type="tender", title=held_title if status != "closed" else "",
+                   public_url=url or "", body_txt=body or "", extras={"tender_reference": ref})
+        if _same_procedure(row, notice_id, call_ref, title):
+            return True
+    return False
+
+
 def _open_portal_notices(body_code: str, own: list[Item], *, item_type: str, split_eoi: bool) -> list[Item]:
     """The buyer's notices still open on the portal that the own page did not list. Open ones only:
     old procedures are referenced differently on a page and on the portal."""
@@ -890,6 +919,7 @@ def _open_portal_notices(body_code: str, own: list[Item], *, item_type: str, spl
     results = _ft_buyer_results(body_code, _UNION_BUYER_IDS[body_code])
     calls = {((r.get("metadata") or {}).get("identifier") or [None])[0]:
              clean(((r.get("metadata") or {}).get("callIdentifier") or [""])[0] or "") for r in results}
+    held = _held_rows(body_code)
     out = []
     for it in _ft_notice_items(results, body_code=body_code, source_kind=f"{body_code}_ft_notice",
                                now=datetime.now(timezone.utc), split_eoi=split_eoi):
@@ -903,6 +933,8 @@ def _open_portal_notices(body_code: str, own: list[Item], *, item_type: str, spl
         it.item_type = item_type
         if call.upper().startswith(_UNION_REFERENCES[body_code]):
             it.extras["tender_reference"] = call
+        if _held_elsewhere(held, notice, call, it.title, it.extras["tender_reference"]):
+            continue
         out.append(it)
     return out
 
