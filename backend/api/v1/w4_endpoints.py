@@ -570,7 +570,7 @@ A negative RSB opinion is a red flag that a forthcoming proposal has methodologi
 - `opinion_type` — `impact_assessment` / `evaluation` / `fitness_check`.
 - `q` — substring search on title + summary.
 - `published_from`, `published_to` — date filter on `opinion_date`.
-- `updated_from`, `updated_to` — incremental sync.
+- `updated_from`, `updated_to`, `created_from`, `created_to`, `order` — incremental sync.
 - `limit` (default 50, max 100), `page` (1-indexed).
 
 **Try it**
@@ -596,6 +596,9 @@ async def list_rsb_opinions(
     published_to: Optional[date] = Query(None),
     updated_from: Optional[datetime] = Query(None),
     updated_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the incremental-sync window, on the same change date as updated_from. A bare date covers that whole day."),
+    created_from: Optional[datetime] = Query(None, description="Only opinions Brubru first stored from this moment."),
+    created_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the same window. A bare date covers that whole day."),
+    order: Optional[str] = Query(None, description="`updated_asc`, `updated_desc`, `created_asc` or `created_desc`. Default: newest opinion first."),
     limit: int = Query(50, ge=1, le=100),
     page: int = Query(1, ge=1),
     user: User = Depends(api_user_with_rate_limit),
@@ -622,12 +625,18 @@ async def list_rsb_opinions(
         filters.append(RSBOpinion.last_updated >= updated_from)
     if updated_to:
         filters.append(RSBOpinion.last_updated <= updated_to)
+    if created_from:
+        filters.append(RSBOpinion.first_seen >= created_from)
+    if created_to:
+        filters.append(RSBOpinion.first_seen <= created_to)
     if filters:
         query = query.filter(and_(*filters))
 
     total = query.count()
+    sync = orm_order(order, RSBOpinion.first_seen, RSBOpinion.last_updated, RSBOpinion.id) if order else None
+    ordered = query.order_by(*sync) if sync else stable(query.order_by(RSBOpinion.opinion_date.desc()))
     rows = (
-        stable(query.order_by(RSBOpinion.opinion_date.desc()))
+        ordered
         .offset((page - 1) * limit).limit(limit).all()
     )
     data = [
@@ -1367,7 +1376,7 @@ Critical for anyone tracking single-market barriers — a French draft law on pa
 - `sector` — TRIS sector code (substring).
 - `q` — substring search on title + short summary + main content.
 - `published_from`, `published_to` — date filter on `notification_date`.
-- `updated_from`, `updated_to` — incremental sync.
+- `updated_from`, `updated_to`, `created_from`, `created_to`, `order` — incremental sync.
 - `limit` (default 50, max 100), `page` (1-indexed).
 
 **Try it**
