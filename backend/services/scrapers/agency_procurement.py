@@ -30,7 +30,7 @@ from urllib.parse import quote, unquote
 import requests
 
 from services.funding.agency_status import from_source
-from services.scrapers.economy_common import Item, clean, note_partial_read, raise_if_blocked
+from services.scrapers.economy_common import Item, SourceBlocked, clean, note_partial_read, raise_if_blocked
 
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
@@ -933,12 +933,36 @@ _EUDA = "https://www.euda.europa.eu"
 
 def ingest_euda_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
     r = requests.get(_EUDA + "/about/procurement_en", headers=_HEADERS, timeout=40)
-    raise_if_blocked("procurement page", r.status_code, r.text)    # until 2 Nov 2026 it parsed to nothing, in silence
+    try:
+        raise_if_blocked("procurement page", r.status_code, r.text)    # until 2 Nov 2026 it parsed to nothing, in silence
+    except SourceBlocked as exc:
+        note_partial_read(f"EUDA's own procurement page is refused ({exc}); open notices read from the F&T portal")
+        return _euda_open_portal_notices()
     return _from_item_pages(parse_positional_table(
         r.text, _EUDA,
         body_code="euda", item_type="tender", source_kind="euda_procurement",
         title_col=1, ref_col=0, deadline_col=3, status="",   # the deadline decides, as for ETF
     ), fetch_bodies=fetch_bodies)
+
+
+_EUDA_FT_BUYER_ID = "47352422"   # EUDA on the Funding & Tenders portal (read 27 Dec 2026)
+
+
+def _euda_open_portal_notices() -> list[Item]:
+    """EUDA's notices still open on the portal, under EUDA's own reference (EUDA/2026/OP/0009),
+    which is what the rows read from its page carry, so one procedure stays one row. Only open
+    ones: the old EMCDDA procedures are referenced differently on the page and on the portal."""
+    now = datetime.now(timezone.utc)
+    results = _ft_buyer_results("euda", _EUDA_FT_BUYER_ID)
+    refs = {((r.get("metadata") or {}).get("identifier") or [None])[0]:
+            clean(((r.get("metadata") or {}).get("callIdentifier") or [""])[0] or "") for r in results}
+    out = []
+    for it in _ft_notice_items(results, body_code="euda", source_kind="euda_ft_notice", now=now):
+        ref = refs.get(it.extras["tender_reference"]) or ""
+        if it.extras["status"] == "open" and ref.startswith(("EUDA/", "EMCDDA/")):
+            it.extras["tender_reference"] = ref
+            out.append(it)
+    return out
 
 
 # --- ENISA — Drupal Views with positional headers + <time datetime> ------- #
@@ -2171,8 +2195,13 @@ def _ft_buyer_notices(*, body_code: str, buyer_id: str, source_kind: str, now: d
     """Every Funding & Tenders notice of one EU buyer (SEDIA cftPartyLegalEntityId), in the
     shared procurement shape. One reader for every agency that publishes on the portal
     (Victor, 30 Sep 2026: EEA and EFSA first)."""
+    return _ft_notice_items(_ft_buyer_results(body_code, buyer_id), body_code=body_code,
+                            source_kind=source_kind, now=now, split_eoi=split_eoi)
+
+
+def _ft_notice_items(results: list[dict], *, body_code: str, source_kind: str, now: datetime,
+                     split_eoi: bool = False) -> list[Item]:
     sedia = _sedia_helpers()
-    results = _ft_buyer_results(body_code, buyer_id)
     items, seen = [], set()
     for res in results:
         row = sedia.normalise_row(res)
