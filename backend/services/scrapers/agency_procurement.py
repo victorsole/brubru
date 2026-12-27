@@ -914,7 +914,8 @@ def _take_portal_state(row: Item, notice: Item) -> None:
     row.extras = {**(row.extras or {}), "status": "open", "deadline": theirs if later else mine}
     said = "Open on the Funding & Tenders portal" + (
         f", deadline {theirs.date().isoformat()}" if theirs else "") + "."
-    row.body_txt = clean(f"{re.sub(r'(?m)^(Status|Deadline): .*$[\n]?', '', row.body_txt or '')}\n{said}")
+    kept = re.sub(r"(?m)^(Status|Deadline): .*$[\n]?", "", row.body_txt or "")
+    row.body_txt = clean(f"{kept}\n{said}")
     row.body_html = clean(re.sub(r"<li>(Status|Deadline): [^<]*</li>", "", row.body_html or "")
                           + f"<p>{_html.escape(said)}</p>")
 
