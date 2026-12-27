@@ -71,3 +71,20 @@ def test_the_amendment_sync_runs_in_a_child_and_a_dead_child_is_recorded(monkeyp
     asyncio.run(amend._run_amendment_sync_in_a_child())
     assert calls[0][1] == "scripts/sync_ep_amendments.py" and (BACKEND / calls[0][1]).exists()
     assert rows[0]["source_key"] == "ep_amendments" and rows[0]["status"] == "failed"
+
+
+def test_neither_sync_starts_in_the_daily_tiers_hours(monkeypatch):
+    import cron_dispatch
+    hours = [h for h in range(24)
+             if any(label == "authority_labels" for label, _ in cron_dispatch.decide_tiers(
+                 datetime.datetime(2027, 1, 5, h)))]
+    assert hours == [17]
+    jobs = []
+    monkeypatch.setattr(amend, "_amendment_scheduler", None)
+    monkeypatch.setattr(amend.AsyncIOScheduler, "add_job", lambda self, fn, **kw: jobs.append((fn, kw["trigger"])))
+    monkeypatch.setattr(amend.AsyncIOScheduler, "start", lambda self: None)
+    amend.start_amendment_sync_scheduler()
+    fn, trigger = jobs[0]
+    assert fn is amend._run_amendment_sync_in_a_child
+    assert str(next(f for f in trigger.fields if f.name == "hour")) == "22"
+    amend._amendment_scheduler = None

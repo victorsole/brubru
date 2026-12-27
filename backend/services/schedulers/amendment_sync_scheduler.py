@@ -3,7 +3,7 @@ Amendment Sync Scheduler
 
 Daily incremental sync of EP amendment documents from the EP Open Data API.
 
-Schedule: Daily at 04:00 UTC, as a child process (scripts/sync_ep_amendments.py), so parsing
+Schedule: Daily at 22:00 UTC, as a child process (scripts/sync_ep_amendments.py), so parsing
 documents never holds the web process's memory or event loop.
 Fetches new AM/PR documents for the current year and parses their DOCX files.
 
@@ -134,7 +134,7 @@ def start_amendment_sync_scheduler():
 
     _amendment_scheduler = AsyncIOScheduler()
 
-    # Daily at 04:00 UTC
+    # Daily at 22:00 UTC (04:00 until 27 Dec 2026, inside the daily tier's hours)
     _amendment_scheduler.add_job(
         _run_amendment_sync_in_a_child,
     # timezone pinned explicitly (10 Sep 2026). A bare `hour=` resolves against
@@ -142,7 +142,7 @@ def start_amendment_sync_scheduler():
     # this file has always documented and logged UTC. Production is a
     # python:3.11-slim container with no TZ set, so it is UTC and this was
     # accidentally correct there; on any other host it silently shifts.
-        trigger=CronTrigger(hour=4, minute=0, timezone="UTC"),
+        trigger=CronTrigger(hour=22, minute=0, timezone="UTC"),
         id="daily_amendment_sync",
         name="Daily EP Amendment Sync",
         replace_existing=True,
@@ -150,7 +150,7 @@ def start_amendment_sync_scheduler():
     )
 
     _amendment_scheduler.start()
-    logger.info("[AMENDMENT-SCHEDULER] Started (runs daily at 04:00 UTC, as a child process)")
+    logger.info("[AMENDMENT-SCHEDULER] Started (runs daily at 22:00 UTC, as a child process)")
 
 
 def stop_amendment_sync_scheduler():
