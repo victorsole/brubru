@@ -60,17 +60,26 @@ def post_query(query: str, timeout: int = 120) -> list[dict]:
 
 
 def union_select(query: str, keys: tuple[str, ...] | str, *, min_runs: int = 3, max_runs: int = 20,
-                 ask=post_query, pause: float = PACE_SECONDS, sleep=time.sleep) -> list[dict]:
+                 ask=post_query, pause: float = PACE_SECONDS, sleep=None) -> list[dict]:
     """The union of at least `min_runs` identical runs, keyed by `keys`.
 
     Stops once at least `min_runs` have run and two of them returned as many rows as the
     union holds. Raises UnstableAnswer after `max_runs`.
     """
+    sleep = sleep or time.sleep
     keys = (keys,) if isinstance(keys, str) else tuple(keys)
     union: dict[tuple, dict] = {}
     sizes: list[int] = []
+    failures = 0
     for run in range(1, max_runs + 1):
-        rows = ask(query)
+        try:
+            rows = ask(query)
+        except CellarError:
+            failures += 1
+            if failures > 2:
+                raise
+            sleep(pause * 5)
+            continue
         found = {tuple(r.get(k) for k in keys): r for r in rows}
         sizes.append(len(found))
         for key, row in found.items():
@@ -81,9 +90,10 @@ def union_select(query: str, keys: tuple[str, ...] | str, *, min_runs: int = 3, 
     raise UnstableAnswer(f"union {len(union)} after runs of {sizes}", list(union.values()))
 
 
-def confirm_uris(celexes, *, ask=post_query, pause: float = PACE_SECONDS, sleep=time.sleep,
+def confirm_uris(celexes, *, ask=post_query, pause: float = PACE_SECONDS, sleep=None,
                  batch: int = 60) -> set[str]:
     """The CELEX numbers Cellar resolves by resource URI (the reliable lookup)."""
+    sleep = sleep or time.sleep
     celexes = sorted(set(celexes))
     found: set[str] = set()
     for i in range(0, len(celexes), batch):

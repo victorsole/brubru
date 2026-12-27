@@ -14,8 +14,10 @@ PROPOSED: /directories/legal-acts is served today via /authority/directories.
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime
 from typing import Optional
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from pydantic import BaseModel, Field
@@ -29,6 +31,7 @@ from api.v1 import cellar_discover as _v1_cellar
 from api.v1 import vocabularies as _v1_vocab
 from api.v1._deps import api_user_with_rate_limit
 from api.v1._envelope import PaginatedResponse, build_envelope
+from api.v1._change_window import UpperBoundDatetime, sql_order, sql_window, validate_window
 from api.v1.cellar_discover import CellarRecentItem, EuroVocConcept
 from api.v1.vocabularies import VocabularyConcept
 
@@ -233,6 +236,8 @@ async def directories_legal_acts(
 # ===========================================================================
 
 class EuroVocTaxonomyConcept(BaseModel):
+    id: str = Field(..., description="EuroVoc's identifier: the last part of the concept URI. For a descriptor it equals `notation`.")
+    self: Optional[str] = Field(None, alias="self", description="The URL of this concept on this API.")
     uri: str
     notation: Optional[str] = None
     concept_type: str = Field(..., description="domain | microthesaurus | descriptor")
@@ -241,6 +246,8 @@ class EuroVocTaxonomyConcept(BaseModel):
     domain_uri: Optional[str] = None
     microthesaurus_uri: Optional[str] = None
     broader_uri: Optional[str] = None
+    deprecated: bool = Field(False, description="True when EuroVoc has withdrawn the concept from use.")
+    replaced_by: Optional[str] = Field(None, description="The concept URI EuroVoc gives as its replacement, when it gives one.")
     # 5 mandatory Brubru datapoints
     public_url: Optional[str] = Field(None, description="The concept's EuroVoc URI (stable key; links to EUR-Lex tagging).")
     body_txt: Optional[str] = Field(None, description="Preferred label in the requested language.")
@@ -250,27 +257,50 @@ class EuroVocTaxonomyConcept(BaseModel):
     updated_date: Optional[datetime] = Field(None, description="When this record last changed, for incremental sync. Null when the source table keeps no change signal.")
 
 
-def _tx_item(r, lang: str) -> EuroVocTaxonomyConcept:
-    labels = r["labels"] or {}
+_TX_COLUMNS = ("concept_uri, notation, concept_type, labels, alt_labels, domain_uri, "
+               "microthesaurus_uri, broader_uri, deprecated, replaced_by, created_at, updated_at")
+
+
+def _json(value):
+    return json.loads(value) if isinstance(value, str) else value
+
+
+def _tx_item(r, lang: str, request: Request) -> EuroVocTaxonomyConcept:
+    labels = _json(r["labels"]) or {}
     pref = labels.get(lang) or labels.get("en") or ""
+    link = None
+    if r["notation"]:
+        link = (f"{str(request.base_url).rstrip('/')}/api/v2/legislative/eurovoc/taxonomy/concept/"
+                f"{quote(r['notation'], safe='')}?type={r['concept_type']}")
     return EuroVocTaxonomyConcept(
+        id=r["concept_uri"].rsplit("/", 1)[-1], self=link,
         uri=r["concept_uri"], notation=r["notation"], concept_type=r["concept_type"],
-        labels=labels, alt_labels=r["alt_labels"], domain_uri=r["domain_uri"],
+        labels=labels, alt_labels=_json(r["alt_labels"]), domain_uri=r["domain_uri"],
         microthesaurus_uri=r["microthesaurus_uri"], broader_uri=r["broader_uri"],
+        deprecated=bool(r["deprecated"]), replaced_by=r["replaced_by"],
         public_url=r["concept_uri"], body_txt=pref, body_html=f"<p>{pref}</p>",
+        creation_date=str(r["created_at"]) if r["created_at"] else None, updated_date=r["updated_at"],
     )
 
 
-def _tx_page(db: Session, where: str, params: dict, page: int, limit: int, lang: str):
+def _tx_page(db: Session, request: Request, where: str, params: dict, page: int, limit: int, lang: str,
+             *, include_deprecated: bool = True, window: Optional[dict] = None, order: Optional[str] = None):
+    clauses, params = [where], dict(params)
+    if not include_deprecated:
+        clauses.append("NOT deprecated")
+    if window:
+        sql_window(clauses, params, window, "created_at", "updated_at")
+    where = " AND ".join(clauses)
     off = (page - 1) * limit
     total = db.execute(_sql(f"SELECT count(*) FROM eurovoc_concepts WHERE {where}"), params).scalar() or 0
+    order_by = (sql_order(order, "created_at", "updated_at") if order else None) or "notation, concept_uri"
     rows = db.execute(_sql(
-        "SELECT concept_uri, notation, concept_type, labels, alt_labels, domain_uri, "
-        "microthesaurus_uri, broader_uri FROM eurovoc_concepts WHERE " + where +
-        " ORDER BY notation, concept_uri LIMIT :lim OFFSET :off"),
+        f"SELECT {_TX_COLUMNS} FROM eurovoc_concepts WHERE {where} ORDER BY {order_by} LIMIT :lim OFFSET :off"),
         {**params, "lim": limit, "off": off}).mappings().all()
-    items = [_tx_item(r, lang) for r in rows]
-    return build_envelope(items, total, page, limit, op_core_title="EuroVoc taxonomy", op_core_type="Thesaurus")
+    items = [_tx_item(r, lang, request) for r in rows]
+    window = window or {}
+    return build_envelope(items, total, page, limit, op_core_title="EuroVoc taxonomy", op_core_type="Thesaurus",
+                          updated_from=window.get("updated_from"), updated_to=window.get("updated_to"))
 
 
 _TX_DESC = """**What it does**
@@ -280,13 +310,13 @@ Walks the EuroVoc thesaurus tree top-down: {level}. Labels in en/es/fr/it/nl (ca
 Build a subject navigator over the acquis, or export the taxonomy to translate/re-use as an official classification.
 
 **Input**
-{inp}`lang` (en|es|fr|it|nl|ca, default en) selects which label to surface in `body_txt`; `labels` always carries every language. Pagination via `page`/`limit`.
+{inp}`lang` (en|es|fr|it|nl|ca, default en) selects which label to surface in `body_txt`; `labels` always carries every language. `include_deprecated=false` leaves out concepts EuroVoc has withdrawn (they are included by default). `created_from`/`created_to`, `updated_from`/`updated_to` and `order` (`updated_asc`, `updated_desc`, `created_asc`, `created_desc`) keep a copy in step. Pagination via `page`/`limit`.
 
 **Try it**
 `GET /api/v2/legislative/eurovoc/taxonomy/{ex}`
 
 **You get back**
-A `PaginatedResponse[EuroVocTaxonomyConcept]`: each concept's stable `uri` (== `public_url`), `notation`, `concept_type`, the multilingual `labels`, and its `domain_uri`/`microthesaurus_uri`/`broader_uri` for walking the hierarchy."""
+A `PaginatedResponse[EuroVocTaxonomyConcept]`: each concept's `id`, `self`, stable `uri` (== `public_url`), `notation`, `concept_type`, the multilingual `labels`, `deprecated` and `replaced_by`, `updated_date`, and its `domain_uri`/`microthesaurus_uri`/`broader_uri` for walking the hierarchy."""
 
 
 @router.get("/taxonomy/domains", response_model=PaginatedResponse[EuroVocTaxonomyConcept],
@@ -296,9 +326,14 @@ def taxonomy_domains(
     request: Request,
     lang: str = Query("en", description="Label language (en|es|fr|it|nl|ca)"),
     limit: int = Query(50, ge=1, le=200), page: int = Query(1, ge=1),
+    include_deprecated: bool = Query(True, description="false leaves out concepts EuroVoc has withdrawn"),
+    created_from: Optional[datetime] = Query(None), created_to: Optional[UpperBoundDatetime] = Query(None),
+    updated_from: Optional[datetime] = Query(None), updated_to: Optional[UpperBoundDatetime] = Query(None),
+    order: Optional[str] = Query(None, pattern="^(updated|created)_(asc|desc)$"),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[EuroVocTaxonomyConcept]:
-    return _tx_page(db, "concept_type='domain'", {}, page, limit, lang)
+    return _tx_page(db, request, "concept_type='domain'", {}, page, limit, lang, include_deprecated=include_deprecated, order=order,
+                    window=validate_window(created_from, created_to, updated_from, updated_to))
 
 
 @router.get("/taxonomy/microthesauri", response_model=PaginatedResponse[EuroVocTaxonomyConcept],
@@ -310,13 +345,18 @@ def taxonomy_microthesauri(
     request: Request,
     domain: Optional[str] = Query(None, description="Domain notation (e.g. 28) to filter"),
     lang: str = Query("en"), limit: int = Query(200, ge=1, le=200), page: int = Query(1, ge=1),
+    include_deprecated: bool = Query(True, description="false leaves out concepts EuroVoc has withdrawn"),
+    created_from: Optional[datetime] = Query(None), created_to: Optional[UpperBoundDatetime] = Query(None),
+    updated_from: Optional[datetime] = Query(None), updated_to: Optional[UpperBoundDatetime] = Query(None),
+    order: Optional[str] = Query(None, pattern="^(updated|created)_(asc|desc)$"),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[EuroVocTaxonomyConcept]:
     where, params = "concept_type='microthesaurus'", {}
     if domain:
         where += " AND domain_uri = (SELECT concept_uri FROM eurovoc_concepts WHERE concept_type='domain' AND notation=:d)"
         params["d"] = domain
-    return _tx_page(db, where, params, page, limit, lang)
+    return _tx_page(db, request, where, params, page, limit, lang, include_deprecated=include_deprecated, order=order,
+                    window=validate_window(created_from, created_to, updated_from, updated_to))
 
 
 @router.get("/taxonomy/descriptors", response_model=PaginatedResponse[EuroVocTaxonomyConcept],
@@ -329,6 +369,10 @@ def taxonomy_descriptors(
     microthesaurus: Optional[str] = Query(None, description="Microthesaurus notation (e.g. 2826)"),
     q: Optional[str] = Query(None, description="Label substring search (in `lang`)"),
     lang: str = Query("en"), limit: int = Query(50, ge=1, le=200), page: int = Query(1, ge=1),
+    include_deprecated: bool = Query(True, description="false leaves out concepts EuroVoc has withdrawn"),
+    created_from: Optional[datetime] = Query(None), created_to: Optional[UpperBoundDatetime] = Query(None),
+    updated_from: Optional[datetime] = Query(None), updated_to: Optional[UpperBoundDatetime] = Query(None),
+    order: Optional[str] = Query(None, pattern="^(updated|created)_(asc|desc)$"),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[EuroVocTaxonomyConcept]:
     where, params = "concept_type='descriptor'", {}
@@ -339,7 +383,8 @@ def taxonomy_descriptors(
         where += " AND labels->>:lg ILIKE :q"
         params["lg"] = lang if lang in ("en", "es", "fr", "it", "nl", "ca") else "en"
         params["q"] = f"%{q}%"
-    return _tx_page(db, where, params, page, limit, lang)
+    return _tx_page(db, request, where, params, page, limit, lang, include_deprecated=include_deprecated, order=order,
+                    window=validate_window(created_from, created_to, updated_from, updated_to))
 
 
 @router.get("/taxonomy/concept/{notation}", response_model=PaginatedResponse[EuroVocTaxonomyConcept],
@@ -351,40 +396,48 @@ Returns one EuroVoc concept (domain, microthesaurus or descriptor) by its `notat
 Resolve a EuroVoc code to its multilingual labels and place in the tree.
 
 **Input**
-`notation` — the EuroVoc code (descriptor id like `1764`, microthesaurus `2826`, or domain `28`). `lang` selects `body_txt`.
+`notation` — the EuroVoc code (descriptor id like `1764`, microthesaurus `2826`, or domain `28`), or an item's `id`. `type` (`domain`, `microthesaurus`, `descriptor`) picks one when a code is both. `lang` selects `body_txt`.
 
 **Try it**
 `GET /api/v2/legislative/eurovoc/taxonomy/concept/1764`
 
 **You get back**
-A `PaginatedResponse[EuroVocTaxonomyConcept]` whose `data` is the concept followed by its ancestors, root-last.""")
+A `PaginatedResponse[EuroVocTaxonomyConcept]` whose `data` is the concept followed by its ancestors, root-last. A withdrawn concept still answers, with `deprecated: true` and `replaced_by` when EuroVoc names one.""")
 def taxonomy_concept(
     request: Request,
     notation: str = Path(..., description="EuroVoc notation (e.g. 1764, 2826, 28)"),
     lang: str = Query("en"),
+    concept_type: Optional[str] = Query(None, alias="type", pattern="^(domain|microthesaurus|descriptor)$",
+                                        description="Which one, when a code is both a domain or microthesaurus and a descriptor"),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[EuroVocTaxonomyConcept]:
+    where, params = "notation=:n", {"n": notation}
+    if concept_type:
+        where += " AND concept_type=:t"
+        params["t"] = concept_type
+    # 116 codes are both a descriptor and a domain or microthesaurus: the tree level answers first.
     row = db.execute(_sql(
-        "SELECT concept_uri, notation, concept_type, labels, alt_labels, domain_uri, "
-        "microthesaurus_uri, broader_uri FROM eurovoc_concepts WHERE notation=:n LIMIT 1"),
-        {"n": notation}).mappings().first()
+        f"SELECT {_TX_COLUMNS} FROM eurovoc_concepts WHERE {where} ORDER BY CASE concept_type "
+        "WHEN 'domain' THEN 0 WHEN 'microthesaurus' THEN 1 ELSE 2 END LIMIT 1"), params).mappings().first()
+    if not row and not concept_type:
+        # `id` of a domain or microthesaurus is not its notation: resolve it by its URI.
+        row = db.execute(_sql(f"SELECT {_TX_COLUMNS} FROM eurovoc_concepts WHERE concept_uri=:u"),
+                         {"u": f"http://eurovoc.europa.eu/{notation}"}).mappings().first()
     if not row:
         raise HTTPException(status_code=404, detail={"reason_code": "not_found", "notation": notation})
     chain = [row]
     # walk broader-terms, then microthesaurus, then domain
     seen = {row["concept_uri"]}
-    cur_uri = row["broader_uri"]
     for uri in (row["broader_uri"], row["microthesaurus_uri"], row["domain_uri"]):
         while uri and uri not in seen:
-            anc = db.execute(_sql(
-                "SELECT concept_uri, notation, concept_type, labels, alt_labels, domain_uri, "
-                "microthesaurus_uri, broader_uri FROM eurovoc_concepts WHERE concept_uri=:u LIMIT 1"),
-                {"u": uri}).mappings().first()
+            anc = db.execute(_sql(f"SELECT {_TX_COLUMNS} FROM eurovoc_concepts WHERE concept_uri=:u LIMIT 1"),
+                             {"u": uri}).mappings().first()
             if not anc:
                 break
-            chain.append(anc); seen.add(uri)
+            chain.append(anc)
+            seen.add(uri)
             uri = anc["broader_uri"] if anc["concept_type"] == "descriptor" else None
-    items = [_tx_item(r, lang) for r in chain]
+    items = [_tx_item(r, lang, request) for r in chain]
     return build_envelope(items, len(items), 1, len(items) or 1,
                           op_core_title="EuroVoc concept path", op_core_type="Thesaurus")
 
