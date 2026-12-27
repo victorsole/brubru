@@ -62,3 +62,8 @@ def test_unread_texts_are_degraded_and_none_read_fails(monkeypatch, capsys):
     assert "[SYNC_STATUS] degraded: 1 texts unread" in capsys.readouterr().out
     rc, stored, _ = _run(monkeypatch, unread=("*",))
     assert rc == 1 and not stored["texts"]
+
+
+def test_only_agreements_are_asked_for_not_the_acts_of_parliamentary_bodies():
+    for query in job.QUERIES.values():
+        assert '"^2[0-9]{4}A"' in query and "[AP]" not in query

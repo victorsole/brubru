@@ -1,9 +1,10 @@
 #!/usr/bin/env python3.12
-"""The EU's international agreements and protocols (Cellar, CELEX sector 2, types A and P) into
+"""The EU's international agreements (Cellar, CELEX sector 2, type A) into
 council_register_items, which /council/council-treaties-agreements reads.
 
 Why (27 Dec 2026): the route served one row, a link to the Council's treaties database. Cellar
-holds 4,878 agreements and protocols as published, 4,595 with an English title.
+holds about 4,100 agreements as published. Type P is left out: it is not protocols but the acts of
+parliamentary bodies set up by agreements (ACP-EU and Euronest resolutions), which are not treaties.
 
 Each run inserts the ones not held (title, CELEX, date) and then fills full texts, newest first,
 one a second until the time budget ends; the next run goes on. The pointer row stays; nothing is
@@ -26,12 +27,12 @@ import requests  # noqa: E402
 from bs4 import BeautifulSoup  # noqa: E402
 from psycopg2.extras import Json  # noqa: E402
 
-from scripts.sync_legissum_cellar import UA, Unanswered, select  # noqa: E402 - paged, all or nothing
+from scripts.sync_legissum_cellar import UA, Unanswered, select, union_of  # noqa: E402 - paged
 from services.sync import register_writer as rw  # noqa: E402
 
 TYPE = "treaty_agreement"
-FLOOR = 4000          # Cellar held 4,595 with an English title on 27 Dec 2026
-_WHERE = """?w cdm:resource_legal_id_celex ?celex . FILTER(REGEX(STR(?celex), "^2[0-9]{4}[AP]") && !CONTAINS(STR(?celex), "R("))
+FLOOR = 3500          # Cellar held 4,065 type A on 27 Dec 2026
+_WHERE = """?w cdm:resource_legal_id_celex ?celex . FILTER(REGEX(STR(?celex), "^2[0-9]{4}A") && !CONTAINS(STR(?celex), "R("))
   ?e cdm:expression_belongs_to_work ?w ;
      cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> ."""
 QUERIES = {
@@ -51,7 +52,7 @@ def url_of(celex: str) -> str:
 def read_source() -> dict:
     """celex -> {title, date, item, rank}."""
     out = {}
-    for r in select(QUERIES["works"]):
+    for r in union_of(select, QUERIES["works"]):
         day = None
         try:
             day = date.fromisoformat((r.get("date") or "")[:10])
@@ -60,7 +61,7 @@ def read_source() -> dict:
         out[r["celex"]] = {"title": " ".join(r["title"].split()), "date": day, "item": None, "rank": 9}
     if len(out) < FLOOR:
         raise Unanswered(f"Cellar listed {len(out)} agreements, under {FLOOR}")
-    for r in select(QUERIES["items"]):
+    for r in sorted(union_of(select, QUERIES["items"]), key=lambda r: r["item"]):
         s = out.get(r["celex"])
         if s and _RANK[r["type"]] < s["rank"]:
             s["item"], s["rank"] = r["item"], _RANK[r["type"]]
@@ -132,7 +133,7 @@ def main(argv=None) -> int:
     new = sorted(c for c in source if c not in held)
     todo = sorted((c for c, s in source.items() if s["item"] and not held.get(c)),
                   key=lambda c: (source[c]["date"] or date.min, c), reverse=True)
-    print(f"[INFO] Cellar {len(source)} agreements and protocols; held {len(held)}; to add {len(new)}; "
+    print(f"[INFO] Cellar {len(source)} agreements; held {len(held)}; to add {len(new)}; "
           f"texts to read {len(todo)}; without a readable file {sum(1 for s in source.values() if not s['item'])}")
     if args.apply:
         store([row_of(c, source[c]) for c in new], [])

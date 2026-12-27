@@ -873,9 +873,9 @@ async def get_council_research_paper(
 @treaties_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="International agreements and protocols of the EU",
+    summary="International agreements of the EU",
     description=_DESC(
-        "Lists the international agreements and protocols of the European Union as published (from the Publications Office), newest first, plus one entry that links to the Council's treaties database.",
+        "Lists the international agreements of the European Union as published (from the Publications Office), newest first, plus one entry that links to the Council's treaties database.",
         "To find an agreement by name, date or CELEX number and read its text. Signature, ratification and entry-into-force details are in the Council's database, not here.",
         "A `PaginatedResponse[CouncilRegisterItemModel]`: `document_ref` is the CELEX number, `document_date` the date of the act, `public_url` the EUR-Lex page, `body_txt` the text (title and number only until the text has been read, or where no readable file exists).",
         "GET /api/v1/council-treaties-agreements",
