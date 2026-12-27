@@ -1498,11 +1498,49 @@ _CELLAR_RECONCILE_JOBS: tuple = (
      ("--apply", "--limit", "50", "--workers", "2"), 900),
 )
 _cellar_reconcile_running: set = set()
+# The warm and fast tiers read Cellar too, and the pause between requests holds inside one process
+# only: the reconcile waits for them, for at most this long.
+_TIERS_READING_CELLAR = ("/api/cron/sync/tier/warm", "/api/cron/sync/tier/fast")
+_RECONCILE_WAIT_MAX = 1800
+_RECONCILE_WAIT_STEP = 60
+
+
+async def _wait_for_the_cellar_tiers() -> None:
+    """Wait while the warm or fast tier runs, up to the cap, and record how long."""
+    import asyncio
+    from datetime import datetime, timezone
+    from services.sync.freshness import record_run
+
+    started, waited, seen = datetime.now(timezone.utc), 0, set()
+    while True:
+        running = {key.split("#")[0] for key in _IN_FLIGHT if key.split("#")[0] in _TIERS_READING_CELLAR}
+        if not running or waited >= _RECONCILE_WAIT_MAX:
+            break
+        seen |= running
+        await asyncio.sleep(_RECONCILE_WAIT_STEP)
+        waited += _RECONCILE_WAIT_STEP
+    note = None
+    if waited:
+        note = f"waited {waited} s for {', '.join(sorted(seen))}"
+        if running:
+            note += "; still running at the cap, started anyway"
+        logger.info(f"[CRON] cellar reconcile {note}")
+    db = SessionLocal()
+    try:
+        record_run(db, source_key="cellar_reconcile_wait", tier="cellar_reconcile",
+                   status="degraded" if running else "success", error=note,
+                   started_at=started, finished_at=datetime.now(timezone.utc))
+    finally:
+        db.close()
 
 
 async def _run_cellar_reconcile_bg() -> None:
     """One job at a time, each with its own run row; a failure never stops the next."""
     try:
+        try:
+            await _wait_for_the_cellar_tiers()
+        except Exception as exc:  # noqa: BLE001 - the wait is a courtesy; its failure never skips the jobs
+            logger.warning(f"[CRON] cellar reconcile: wait not completed or recorded: {exc}")
         for key, script, args, timeout in _CELLAR_RECONCILE_JOBS:
             res = await _run_script_async(key, script, list(args), timeout=timeout)
             _record_tier_results("cellar_reconcile", {key: res}, (key,))

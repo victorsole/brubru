@@ -5,6 +5,8 @@ import datetime
 import pathlib
 import sys
 
+import pytest
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -25,6 +27,7 @@ def test_one_at_a_time_with_the_stated_timeouts_and_a_failure_does_not_stop_the_
         return {"status": "failed" if len(seen) == 1 else "success"}
 
     monkeypatch.setattr(cron, "_run_script_async", runner)
+    monkeypatch.setattr(cron, "_wait_for_the_cellar_tiers", lambda: asyncio.sleep(0))
     monkeypatch.setattr(cron, "_record_tier_results", lambda tier, res, keys: rows.append((tier, keys[0], res[keys[0]]["status"])))
     asyncio.run(cron._run_cellar_reconcile_bg())
     assert [(k, t) for k, _, t in seen] == [
@@ -41,3 +44,28 @@ def test_the_slot_is_saturday_23_brussels_and_no_other_hour():
         fired = [first + datetime.timedelta(hours=h) for h in range(7 * 24)
                  if "cellar_reconcile" in dict(cron_dispatch.decide_tiers(first + datetime.timedelta(hours=h)))]
         assert len(fired) == 1 and fired[0].weekday() == 5 and fired[0].hour in (21, 22)
+
+
+@pytest.mark.parametrize("ends_after, waited, status", [(0, 0, "success"), (3, 180, "success"),
+                                                        (999, 1800, "degraded")])
+def test_the_reconcile_waits_for_the_tiers_that_read_cellar_up_to_the_cap(monkeypatch, ends_after, waited, status):
+    from services.sync import freshness
+
+    flight, rows, naps = {}, [], []
+    if ends_after:
+        flight["/api/cron/sync/tier/warm#1.0"] = 1.0
+    flight["/api/cron/sync/daily#2.0"] = 2.0                      # another tier is not waited for
+
+    async def nap(seconds):
+        naps.append(seconds)
+        if len(naps) >= ends_after:
+            flight.pop("/api/cron/sync/tier/warm#1.0", None)
+
+    monkeypatch.setattr(cron, "_IN_FLIGHT", flight)
+    monkeypatch.setattr(asyncio, "sleep", nap)
+    monkeypatch.setattr(cron, "SessionLocal", lambda: type("Db", (), {"close": lambda self: None})())
+    monkeypatch.setattr(freshness, "record_run", lambda db, **k: rows.append(k))
+    asyncio.run(cron._wait_for_the_cellar_tiers())
+    assert sum(naps) == waited and [r["status"] for r in rows] == [status]
+    assert rows[0]["source_key"] == "cellar_reconcile_wait"
+    assert (rows[0]["error"] is None) == (waited == 0)
