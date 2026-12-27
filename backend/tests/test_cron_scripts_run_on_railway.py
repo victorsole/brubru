@@ -24,7 +24,9 @@ import pytest
 
 _BACKEND = pathlib.Path(__file__).resolve().parents[1]
 _CRON = (_BACKEND / "api" / "cron.py").read_text()
-_CRON_SCRIPTS = sorted(set(re.findall(r'"(scripts/[a-z0-9_]+\.py)"', _CRON)))
+# Everything a schedule launches: the jobs named in cron.py and the feed registry's.
+_REGISTRY = (_BACKEND / "services" / "sync" / "source_registry.py").read_text()
+_CRON_SCRIPTS = sorted(set(re.findall(r'"(scripts/[a-z0-9_]+\.py)"', _CRON + _REGISTRY)))
 
 
 def _get_env_fn(path: pathlib.Path):
@@ -46,8 +48,8 @@ def test_the_cron_launches_scripts():
 @pytest.mark.parametrize("rel", _CRON_SCRIPTS)
 def test_cron_script_reads_database_url_from_the_environment(rel, monkeypatch):
     path = _BACKEND / rel
-    if not path.exists():
-        pytest.skip(f"{rel} not on disk")
+    # Missing is a FAILURE: a scheduled script that is not there fails every run it is due.
+    assert path.exists(), f"{rel} is scheduled and not on disk"
     fn = _get_env_fn(path)
     if fn is None:
         src = path.read_text()
