@@ -74,6 +74,47 @@ def _run(monkeypatch, register=REGISTER, broken=(), held=(), argv=("--apply", "-
     return job.main(list(argv)), db, asked
 
 
+def _held_row(n, concl):
+    return SimpleNamespace(document_ref=f"ST {n} 2026 INIT", extra={"concl": concl} if concl else {},
+                           item_key=f"euco_conclusions:st-{n}-2026-init", title="old", public_url="", pdf_url="",
+                           source_url="", body_txt="", body_html="", document_date=None, fetched_at=None)
+
+
+class _Weekday(job.datetime):
+    day = 28                                  # 28 Dec 2026 is a Monday, 27 a Sunday
+
+    @classmethod
+    def now(cls, tz=None):
+        return job.datetime(2026, 12, cls.day, 8, 0, tzinfo=tz)
+
+
+@pytest.fixture(autouse=True)
+def _monday(monkeypatch):
+    monkeypatch.setattr(_Weekday, "day", 28)
+    monkeypatch.setattr(job, "datetime", _Weekday)
+
+
+def test_a_document_already_read_is_not_downloaded_again(monkeypatch, capsys):
+    rc, db, asked = _run(monkeypatch, held=[_held_row(1, 1), _held_row(8, 2)])
+    out = capsys.readouterr().out
+    assert rc == 0 and "ST-1-2026-INIT" not in asked and "ST-8-2026-INIT" not in asked
+    assert not db.added and "[SYNC_STATUS]" not in out and "2 held and not re-read" in out
+
+
+def test_a_held_number_still_counts_towards_completeness(monkeypatch, capsys):
+    rc, db, _ = _run(monkeypatch, held=[_held_row(1, 1)])
+    assert [r.document_ref for r in db.added] == ["ST 8 2026 INIT"]
+    assert "[SYNC_STATUS]" not in capsys.readouterr().out
+
+
+def test_sunday_morning_and_a_row_without_its_number_are_read(monkeypatch):
+    _, _, asked = _run(monkeypatch, held=[_held_row(1, None)], argv=("--from-year", "2026", "--to-year", "2026"))
+    assert "ST-1-2026-INIT" in asked
+    monkeypatch.setattr(_Weekday, "day", 27)
+    _, _, asked = _run(monkeypatch, held=[_held_row(8, 2)], argv=("--from-year", "2026", "--to-year", "2026"))
+    assert "ST-8-2026-INIT" in asked
+
+
 def test_only_conclusions_are_stored_with_the_old_key_form(monkeypatch):
     rc, db, asked = _run(monkeypatch)
     assert rc == 0

@@ -13,6 +13,9 @@ absences, keeps the documents whose cover is a conclusions cover, and checks tha
 each year have no hole. A 404 is an answer (the number is unused or restricted); a timeout, a 403, a 5xx or a
 200 that is not a PDF is not one, and is never read as absence. Nothing is ever removed.
 
+A conclusions document already read is not downloaded again, except on the Sunday morning run
+(or with --full), which reads the whole span anew.
+
     python3.12 scripts/sync_euco_conclusions.py                         # dry run, last two years
     python3.12 scripts/sync_euco_conclusions.py --apply
     python3.12 scripts/sync_euco_conclusions.py --from-year 2019 --apply --max-seconds 0   # backfill
@@ -120,6 +123,10 @@ def read_year(client, year: int, deadline: float, out: dict) -> None:
         if misses >= MISS_LIMIT:
             return
         ref = f"ST-{n}-{year}-INIT"
+        if ref in out["held"]:            # read before: no download, and the series goes on
+            out["skipped"].append((year, out["held"][ref]))
+            misses = 0
+            continue
         try:
             data = fetch(client, ref)
         except Unanswered as exc:
@@ -170,6 +177,20 @@ def plan(db, rows: list) -> tuple[list, list, int]:
     return new, changed, same
 
 
+def held_conclusions() -> dict:
+    """ST-n-year-INIT -> CONCL number, of the rows this script has read (the first load's rows
+    carry no CONCL number, so they are read)."""
+    from core.database import SessionLocal
+    from models.council_register_item import CouncilRegisterItem
+    db = SessionLocal()
+    try:
+        rows = db.query(CouncilRegisterItem).filter(CouncilRegisterItem.content_type == CONTENT_TYPE).all()
+        return {r.document_ref.replace(" ", "-"): r.extra["concl"] for r in rows
+                if r.document_ref and (r.extra or {}).get("concl")}
+    finally:
+        db.close()
+
+
 def write(db, new: list, changed: list) -> None:
     from models.council_register_item import CouncilRegisterItem
     now = datetime.now(timezone.utc)
@@ -188,10 +209,14 @@ def main(argv=None) -> int:
     ap.add_argument("--from-year", type=int, default=date.today().year - 1)
     ap.add_argument("--to-year", type=int, default=date.today().year)
     ap.add_argument("--max-seconds", type=int, default=360, help="time budget; 0 = none")
+    ap.add_argument("--full", action="store_true", help="download the documents already held too")
     args = ap.parse_args(argv)
+    now = datetime.now(timezone.utc)
+    full = args.full or (now.weekday() == 6 and now.hour < 12)
 
     deadline = time.monotonic() + (args.max_seconds or 10 ** 9)
-    out = {"rows": [], "unanswered": [], "answered": 0, "cut": []}
+    out = {"rows": [], "unanswered": [], "answered": 0, "cut": [], "skipped": [],
+           "held": {} if full else held_conclusions()}
     with httpx.Client(timeout=40, headers=_UA, follow_redirects=True) as client:
         # Newest year first: a cut run has read what matters.
         for year in range(args.to_year, args.from_year - 1, -1):
@@ -199,7 +224,7 @@ def main(argv=None) -> int:
     if not out["answered"]:
         print(f"[ERROR] data.consilium answered nothing: {out['unanswered'][:3]}")
         return 1
-    if not out["rows"]:
+    if not out["rows"] and not out["skipped"]:
         print(f"[ERROR] {out['answered']} answers and not one conclusions document: "
               "the cover or the numbering has changed")
         return 1
@@ -209,7 +234,7 @@ def main(argv=None) -> int:
     try:
         new, changed, same = plan(db, out["rows"])
         print(f"[euco] read {len(out['rows'])} conclusions documents from {args.from_year}-{args.to_year}; "
-              f"{len(new)} new, {len(changed)} changed, {same} unchanged")
+              f"{len(new)} new, {len(changed)} changed, {same} unchanged, {len(out['skipped'])} held and not re-read")
         for row in new[:8]:
             print(f"  new {row['document_ref']}: {row['document_date']} {row['title'][:80]}")
         if args.apply:
@@ -225,6 +250,8 @@ def main(argv=None) -> int:
     found: dict = {}
     for row in out["rows"]:
         found.setdefault(int(row["document_ref"].split()[2]), []).append(row["extra"]["concl"])
+    for year, concl in out["skipped"]:
+        found.setdefault(year, []).append(concl)
     gaps = numbering_gaps(found)
     print(f"[euco] CONCL numbers read per year: { {y: sorted(n) for y, n in sorted(found.items())} }")
     if gaps:
