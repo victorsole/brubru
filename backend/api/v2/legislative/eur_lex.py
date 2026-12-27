@@ -1080,8 +1080,9 @@ async def relationships(
     request: Request,
     celex: str = Path(...),
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> PaginatedResponse[CellarRelation]:
-    return await _v1_cellar.cellar_celex_relationships(request, celex=celex, user=user)
+    return await _v1_cellar.cellar_celex_relationships(request, celex=celex, user=user, db=db)
 
 
 @router.get(

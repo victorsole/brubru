@@ -93,10 +93,10 @@ def test_the_title_is_a_latin_name_and_the_other_names_are_kept(monkeypatch):
 
 
 def test_the_title_is_the_oldest_latin_name_whatever_order_the_file_gives():
-    names = [("Ahya Ul Turas", "EN", 896), ("Afghan Support Committee", "EN", 891),
+    names = [("Ahya Ul Turas", "EN", 891), ("Afghan Support Committee", "EN", 896),
              ("Comite", "FR", 10), ("Αφγανική", "EL", 5)]
     for order in (names, names[::-1]):
-        assert commission_sanctions._title_name(order, []) == "Afghan Support Committee"
+        assert commission_sanctions._title_name(order, []) == "Ahya Ul Turas"   # oldest, not first A to Z
 
 
 def test_the_regulation_day_is_stored_at_midnight_utc(monkeypatch):
@@ -106,3 +106,19 @@ def test_the_regulation_day_is_stored_at_midnight_utc(monkeypatch):
     monkeypatch.setattr(commission_sanctions.requests, "get", lambda *a, **k: _Resp(xml))
     when = commission_sanctions.ingest_financial_sanctions()[0].document_date
     assert when.isoformat() == "2003-07-07T00:00:00+00:00"
+
+
+def test_the_order_of_the_files_elements_does_not_change_the_text(monkeypatch):
+    parts = [b'<birthdate birthdate="1966-01-01"/>', b'<birthdate birthdate="1965-01-01"/>',
+             b'<identification number="Z9"/>', b'<identification number="A1"/>',
+             b'<address countryDescription="SYRIA"/>', b'<address countryDescription="IRAQ"/>',
+             b'<nameAlias wholeName="Zed" strong="false"/>', b'<nameAlias wholeName="Abu" strong="false"/>',
+             b'<nameAlias wholeName="Main Name" strong="true" logicalId="1"/>']
+
+    def read(order):
+        xml = (b'<export xmlns="x"><sanctionEntity euReferenceNumber="EU.1.1">' + b"".join(order)
+               + b"</sanctionEntity></export>")
+        monkeypatch.setattr(commission_sanctions.requests, "get", lambda *a, **k: _Resp(xml))
+        return commission_sanctions.ingest_financial_sanctions()[0].body_txt
+
+    assert read(parts) == read(parts[::-1])

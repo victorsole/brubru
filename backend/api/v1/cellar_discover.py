@@ -30,6 +30,7 @@ from sqlalchemy.orm import Session
 
 from core.database import get_db
 
+from models.eu_law import EULaw
 from models.user import User
 from services.api_clients.cellar_sparql_client import CellarSPARQLClient
 
@@ -369,6 +370,7 @@ async def cellar_celex_relationships(
     request: Request,
     celex: str = Path(...),
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> PaginatedResponse[CellarRelation]:
     celex = require_celex(celex)
     # The body fetch + relationship discovery are independent, so kick them
@@ -388,12 +390,17 @@ async def cellar_celex_relationships(
 
     async with CellarSPARQLClient() as client:
         try:
-            if not await client.celex_exists(celex):
-                raise not_found(celex)
-        except HTTPException:
-            raise
+            in_cellar = await client.celex_exists(celex)
         except Exception as exc:
             raise unavailable("its relationships") from exc
+        if not in_cellar:
+            # Brubru serves acts before Cellar has a record of them (same-day corrigenda).
+            if db.query(EULaw.celex).filter(EULaw.celex == celex).first() is None:
+                raise not_found(celex)
+            return build_envelope(items=[], total=0, page=1, limit=1, coverage_complete=False,
+                                  public_url=_eurlex_url(celex), creation_date=datetime.utcnow(),
+                                  coverage_note="The Publications Office holds no record of this act yet, "
+                                                "so its relationships are not known.")
         rows_task = _asyncio.create_task(client.get_related_acts(celex, strict=True))
         meta_task = _asyncio.create_task(client.get_celex_metadata(celex, language="ENG"))
         body_task = _asyncio.create_task(_body_pair())

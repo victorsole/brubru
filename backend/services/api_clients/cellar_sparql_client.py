@@ -32,6 +32,7 @@ Schema notes (verified live against the endpoint, May 2026):
 """
 
 import hashlib
+import asyncio
 import logging
 import re
 from datetime import date, datetime, timedelta
@@ -328,6 +329,11 @@ class CellarSPARQLClient(BaseSPARQLClient):
             FILTER(STR(?celexLit) = "{celex}")
         }} LIMIT 1
         """
+        # An empty answer is never cached (_cached_select) and Cellar answers short at random on
+        # its newest acts, so "no" is asked twice before it is believed.
+        if await self._cached_select(query, cache_ttl=86400):
+            return True
+        await asyncio.sleep(1.0)
         return bool(await self._cached_select(query, cache_ttl=86400))
 
     async def get_celex_metadata(

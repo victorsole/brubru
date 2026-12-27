@@ -158,3 +158,30 @@ def test_a_known_act_is_answered_without_an_in_force_claim_when_cellar_is_down(c
     assert r.status_code == 200, r.text
     assert r.json()["in_force"] is None and r.json()["celex"] == "32016R0679"
     assert client.get(f"{L}/32016R0679/consolidated").status_code == 503
+
+
+def test_an_act_brubru_holds_and_cellar_does_not_yet_is_an_empty_list_with_a_note(client):
+    from types import SimpleNamespace
+    app.dependency_overrides[get_db] = lambda: type(
+        "D", (_Db,), {"query": lambda self, *a: _Query(SimpleNamespace(celex="32026D2847R(01)"))})()
+    r = client.get(f"{L}/32026D2847R(01)/relationships")
+    assert r.status_code == 200, r.text
+    assert r.json()["data"] == [] and r.json()["coverage_complete"] is False
+    assert "no record" in r.json()["coverage_note"]
+
+
+def test_a_no_from_cellar_is_asked_twice(client, monkeypatch):
+    answers = [[], [{"work": "w"}]]
+
+    async def select(self, query):
+        return answers.pop(0)
+
+    monkeypatch.undo()
+    monkeypatch.setattr(CellarSPARQLClient, "select", select)
+    import asyncio
+
+    async def ask():
+        async with CellarSPARQLClient(enable_cache=False) as c:
+            return await c.celex_exists("32099R9999")
+
+    assert asyncio.run(ask()) is True and not answers
