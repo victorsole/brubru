@@ -98,6 +98,7 @@ def test_the_list_and_its_total_leave_removed_rows_out_unless_asked(name, includ
     for name, p in inspect.signature(route).parameters.items():
         default = getattr(p.default, "default", p.default)
         kwargs[name] = None if default is inspect.Parameter.empty or default is ... else default
+    getattr(module, "_TOTALS", {}).clear()
     db = Db()
     kwargs.update(request=SimpleNamespace(base_url="http://x/"), db=db, user=None, page=1, limit=5,
                   include_body=False, include_removed=include_removed)

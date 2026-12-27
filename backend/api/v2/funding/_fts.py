@@ -78,6 +78,7 @@ FILE_COLUMNS = (
     "programme", "dg", "lc_reference", "year", "subject", "is_coordinator", "beneficiary_type", "is_nfpo", "is_ngo",
     "registration_number", "vat_number", "call_id", "project_id", "project_acronym", "project_start", "project_end",
     "budget_line_name", "management_type",
+    "removed_at",  # the item's own, read with them
 )
 
 

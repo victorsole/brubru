@@ -106,7 +106,8 @@ def test_the_writer_puts_the_columns_beside_the_stored_rows():
     conn = SimpleNamespace(cursor=lambda: _Cur(), commit=lambda: executed.append(("commit",)))
     written = []
     with mock.patch.object(sfc, "read_fts_file", lambda y: (y, _raw())), \
-         mock.patch.object(sfc.psycopg2.extras, "execute_values", lambda cur, sql, rows, page_size: written.extend(rows)):
+         mock.patch.object(sfc.psycopg2.extras, "execute_values", lambda cur, sql, rows, page_size: written.extend(rows)), \
+         mock.patch.object(sfc, "MAX_REMOVED_SHARE", 0.6):     # two stored rows, one gone
         assert sfc.sync_year(conn, 2025, apply=True) == (1, 2, 1)                      # written, unstored, stale
     row = dict(zip(("economy_item_id",) + sfc.COLUMNS, written[0]))
     assert row["economy_item_id"] == 11 and row["vat_key"] == "ESQ2818002D" and row["country_code"] == "ES"
