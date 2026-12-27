@@ -17,7 +17,6 @@ import logging
 import re
 from datetime import date, datetime, time
 from typing import Any, Dict, List, Optional
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -625,17 +624,6 @@ def _vote_row_to_item(r: "EPVote") -> "VoteItem":
     )
 
 
-def _require_vote_uuid(vote_id: str) -> None:
-    """An id that is not a UUID names no vote: the database would raise on it (500)."""
-    try:
-        UUID(vote_id)
-    except ValueError:
-        raise HTTPException(status_code=404, detail={
-            "error": f"Vote {vote_id} not found", "reason_code": "not_found",
-            "resource": "vote", "id": vote_id,
-        })
-
-
 @votes_router.get(
     "",
     response_model=PaginatedResponse[VoteItem],
@@ -828,7 +816,6 @@ async def list_member_votes(
     # ep_roll_call_records (178,542 rows), written by the same doceo sync as the votes.
     from models.ep_vote import EpVote as RollCallVote, EpVoteRecord as RollCallRecord
 
-    _require_vote_uuid(vote_id)
     vote = (db.query(RollCallVote)
               .filter(RollCallVote.id == vote_id,
                       RollCallVote.level.in_(("plenary", "committee")))
@@ -929,7 +916,6 @@ async def get_vote_detail(
     # Same store as the list, or every id the list hands out would 404 here.
     from models.ep_vote import EpVote as RollCallVote
 
-    _require_vote_uuid(vote_id)
     r = (db.query(RollCallVote)
            .filter(RollCallVote.id == vote_id,
                    RollCallVote.level.in_(("plenary", "committee")))
