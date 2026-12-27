@@ -97,3 +97,31 @@ def test_job_creates_only_the_missing_row_and_only_with_apply(factory, caplog):
 def test_empty_ep_list_is_an_error(factory):
     with pytest.raises(RuntimeError):
         job.run(factory, ep_years=(2026,), epod=lambda year: (set(), None))
+
+
+def _add(factory, ref, source, file_id, title=None, celex=None):
+    with factory() as s:
+        row = _carriage(ref, source, file_id)
+        row.title, row.celex_numbers = title or file_id, celex
+        s.add(row)
+        s.commit()
+
+
+def test_one_stand_in_per_procedure_the_train_row_and_never_a_corrigendum(factory):
+    _add(factory, "2026/0003(COD)", Source.EURLEX, "eurlex-3")
+    _add(factory, "2026/0003(COD)", Source.LEGISLATIVE_TRAIN, "train-3")
+    _add(factory, "2026/0003(COD)", Source.EURLEX, "eurlex-3b")
+    assert _served(factory) == ["direct", "train-3", "train-only"]
+
+
+def test_a_corrigendum_never_stands_in(factory):
+    _add(factory, "2026/0003(COD)", Source.EURLEX, "by-title", title="Corrigendum to the Regulation")
+    _add(factory, "2026/0003(COD)", Source.EURLEX, "by-celex", celex=["32026R0001R(01)"])
+    assert _served(factory) == ["direct", "train-only"]
+
+
+def test_a_non_legislative_eurlex_act_is_never_served_by_default(factory):
+    _add(factory, None, Source.EURLEX, "act-without-procedure", celex=["32026D0001"])
+    _add(factory, "2026/0003(RSP)", Source.EURLEX, "resolution-act")
+    assert _served(factory) == ["direct", "train-only"]
+    assert {"act-without-procedure", "resolution-act"} <= set(_served(factory, other=True))

@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from api.v1._search import orm_all_words
 from api.v1._date_bounds import UpperBoundDatetime
 from pydantic import BaseModel, Field
-from sqlalchemy import Text, and_, cast, column, exists, func, or_, table
+from sqlalchemy import Text, and_, case, cast, column, exists, func, or_, table
 from sqlalchemy.orm import Session, aliased
 
 from core.database import get_db
@@ -185,20 +185,41 @@ def _oeil_served():
     """Which carriages are OEIL procedures: an OEIL page held (200+ characters, not answering 404).
 
     Normally the OEIL_DIRECT row. A legislative file (COD, CNS, APP, NLE) that Brubru first met
-    in the Legislative Train or on EUR-Lex has no such row, so its carriage stands for it and
-    keeps its id (27 Dec 2026: 2026/0013(COD), the Digital Networks Act, answered nothing).
+    in the Legislative Train or on EUR-Lex has no such row, so one of its carriages stands for it
+    and keeps its id (27 Dec 2026: 2026/0013(COD), the Digital Networks Act, answered nothing).
+    One per procedure: the Train row if there is one, never a corrigendum.
     """
     other = aliased(LegislativeCarriage)
     in_oeil_procedures = exists().where(
         _OEIL_PROCEDURES.c.procedure_ref == LegislativeCarriage.oeil_procedure_ref,
         _OEIL_PROCEDURES.c.served.is_(True),
     )
+
+    def may_stand(c):
+        return and_(
+            c.source != CarriageSourceEnum.OEIL_DIRECT,
+            c.oeil_missing_since.is_(None),
+            func.length(c.oeil_text_body) >= 200,
+            ~func.lower(c.title).like("corrigend%"),
+            ~and_(c.source == CarriageSourceEnum.EURLEX,
+                  func.coalesce(cast(c.celex_numbers, Text), "").like("%R(%")),
+        )
+
+    def rank(c):
+        return case((c.source == CarriageSourceEnum.LEGISLATIVE_TRAIN, 0), else_=1)
+
     stands_in = and_(
         or_(*[LegislativeCarriage.oeil_procedure_ref.like(f"%({t})") for t in ("COD", "CNS", "APP", "NLE")]),
+        may_stand(LegislativeCarriage),
         in_oeil_procedures,
         ~exists().where(
             other.oeil_procedure_ref == LegislativeCarriage.oeil_procedure_ref,
-            other.source == CarriageSourceEnum.OEIL_DIRECT,
+            or_(
+                other.source == CarriageSourceEnum.OEIL_DIRECT,
+                and_(may_stand(other),
+                     or_(rank(other) < rank(LegislativeCarriage),
+                         and_(rank(other) == rank(LegislativeCarriage), other.id < LegislativeCarriage.id))),
+            ),
         ),
     )
     return and_(
