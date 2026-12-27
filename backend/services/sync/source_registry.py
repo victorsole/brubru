@@ -66,6 +66,11 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("council_register_discovery", "Documents - Council register (by reference)", "warm",
                "scripts/discover_council_documents.py", ("--apply", "--max-seconds", "420"),
                timeout=600, stale_after_hours=14),
+    # Council press releases from the Council's RSS feed. Written on 14 Oct 2026 and never
+    # scheduled: nothing arrived after 15 Oct. The feed holds four or five days.
+    SourceSpec("council_press", "Council press releases", "warm",
+               "scripts/sync_council_press_releases.py", ("--apply",),
+               timeout=300, stale_after_hours=24),
     # ingest_council_documents.py is NOT scheduled. It reads the register's search and
     # listing pages on www.consilium.europa.eu, which answer 403 to the Railway
     # container: 13 of 13 container runs failed in the week to 28 Sep 2026 and the only
@@ -229,7 +234,7 @@ MEUB_SOURCES: List[SourceSpec] = [
     # a 1,200s budget. 6 sittings is 6 x 3 x 29 = ~520s, comfortably under half.
     # Newest-first, so the tail still catches up across runs.
     SourceSpec("votes_ep",     "Votes - Parliament",            "fast", "scripts/sync_ep_votes.py",       ("--apply", "--max-sittings", "6", "--deadline-seconds", "900"), timeout=1200),
-    SourceSpec("votes_council","Votes - Council",               "fast", "scripts/sync_council_votes.py",  ("--max", "20"), timeout=900),
+    SourceSpec("votes_council","Votes - Council",               "fast", "scripts/sync_council_votes.py",  ("--apply", "--max", "20"), timeout=900),
 
     # ---- WARM (~6h): slower-moving institutional feeds --------------------
     SourceSpec("calendar",          "My EU Calendar",            "warm", "scripts/sync_eu_calendar.py",          timeout=1200, stale_after_hours=14),
