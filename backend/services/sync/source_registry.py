@@ -89,6 +89,10 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("legissum", "Summaries of EU legislation (Cellar)", "warm",
                "scripts/sync_legissum_cellar.py", ("--apply", "--max-seconds", "420"), timeout=700,
                stale_after_hours=48),
+    # EU international agreements and protocols from Cellar sector 2.
+    SourceSpec("treaties", "EU international agreements (Cellar)", "warm",
+               "scripts/sync_treaties.py", ("--apply", "--max-seconds", "420"), timeout=700,
+               stale_after_hours=48),
     # ingest_council_documents.py is NOT scheduled. It reads the register's search and
     # listing pages on www.consilium.europa.eu, which answer 403 to the Railway
     # container: 13 of 13 container runs failed in the week to 28 Sep 2026 and the only
