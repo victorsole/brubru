@@ -36,6 +36,7 @@ DEFAULT_TYPES = ("DC", "SC", "PC", "JC")
 # Proposals and joint communications are taken over from July 2024; earlier ones are not added.
 _PROPOSALS = ("PC", "JC")
 PROPOSALS_FROM = "2024-07-01"
+RECONCILE_FROM = date(2024, 7, 1)    # the whole span the backfill covers
 # A "(01)" CELEX is a further document under the same number; "R(01)" is a corrigendum, kept for
 # proposals and joint communications only.
 _CELEX = re.compile(r"^5(\d{4})(DC|SC|PC|JC)(\d{4})((?:\(\d\d\))?(?:R\(\d\d\))?)$")
@@ -123,8 +124,16 @@ def document(celex: str, meta: dict, now: datetime) -> CommissionDocument:
 
 
 def run(session_factory, *, start: date, end: date, types=DEFAULT_TYPES, apply: bool = False,
-        ask=cu.post_query) -> int:
-    found, suffixed = read_cellar(start, end, types, ask)
+        ask=cu.post_query, passes: int = 1, reconcile: bool = False) -> int:
+    counts = []
+
+    def one_pass():
+        rows, left_out = read_cellar(start, end, types, ask)
+        counts.append(left_out)
+        return rows
+
+    found = cu.read_passes(one_pass, passes)
+    suffixed = max(counts)
     if not found:
         log.error("[ERROR] Cellar returned no document for %s..%s", start, end)
         return 1
@@ -156,6 +165,9 @@ def run(session_factory, *, start: date, end: date, types=DEFAULT_TYPES, apply: 
                 session.add_all([document(c, found[c], now) for c in new[i:i + 200]])
                 session.commit()
             log.info("[OK] inserted %d", len(new))
+        if reconcile and new:
+            print(f"[SYNC_STATUS] degraded: register reconcile found {len(new)} document(s) the table lacked"
+                  f" ({'inserted' if apply else 'not written, dry run'})", flush=True)
     finally:
         session.close()
     return 0
@@ -169,11 +181,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--from", dest="start", type=date.fromisoformat, help="default: 90 days ago")
     ap.add_argument("--to", dest="end", type=date.fromisoformat, default=today)
     ap.add_argument("--type", action="append", choices=sorted(TYPES), help="repeatable; default DC, SC, PC and JC")
+    ap.add_argument("--reconcile", action="store_true",
+                    help="weekly: read everything from July 2024 twice; report degraded if anything was missing")
     a = ap.parse_args(argv)
     from core.database import SessionLocal
 
-    return run(SessionLocal, start=a.start or today - timedelta(days=90), end=a.end,
-               types=tuple(a.type or DEFAULT_TYPES), apply=a.apply and not a.dry_run)
+    start = a.start or (RECONCILE_FROM if a.reconcile else today - timedelta(days=90))
+    return run(SessionLocal, start=start, end=a.end,
+               types=tuple(a.type or DEFAULT_TYPES), apply=a.apply and not a.dry_run,
+               passes=2 if a.reconcile or a.start else 1, reconcile=a.reconcile)   # a backfill reads twice
 
 
 if __name__ == "__main__":

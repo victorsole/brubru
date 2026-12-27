@@ -28,6 +28,7 @@ log = logging.getLogger("sync_general_publications")
 
 UPDATABLE = ("title", "publication_date", "cellar_uri")
 CHUNK = 500
+RECONCILE_FROM = date(2026, 6, 1)    # the whole span the backfill covers
 
 
 def months(start: date, end: date):
@@ -84,8 +85,8 @@ def write(session, inserts: list[dict], updates: list[tuple]) -> None:
 
 
 def run(session_factory, *, start: date, end: date, modified_since: datetime | None,
-        apply: bool, ask=gp.cu.post_query) -> int:
-    found = collect(start, end, modified_since, ask=ask)
+        apply: bool, ask=gp.cu.post_query, passes: int = 1, reconcile: bool = False) -> int:
+    found = gp.cu.read_passes(lambda: collect(start, end, modified_since, ask=ask), passes)
     if not found:
         log.error("[ERROR] Cellar returned no publication for %s..%s: refusing to report a clean run", start, end)
         return 1
@@ -93,6 +94,8 @@ def run(session_factory, *, start: date, end: date, modified_since: datetime | N
     session = session_factory()
     try:
         inserts, updates = plan(session, found)
+        if reconcile:
+            updates = []                 # it adds what is missing; corrections are the frequent run's
         log.info("[%s] source=%d insert=%d update=%d",
                  "APPLY" if apply else "DRY-RUN", len(found), len(inserts), len(updates))
         for row in inserts[:5]:
@@ -102,6 +105,9 @@ def run(session_factory, *, start: date, end: date, modified_since: datetime | N
         if apply:
             write(session, inserts, updates)
             log.info("[OK] inserted=%d updated=%d", len(inserts), len(updates))
+        if reconcile and inserts:
+            print(f"[SYNC_STATUS] degraded: general publications reconcile found {len(inserts)} publication(s) "
+                  f"the table lacked ({'inserted' if apply else 'not written, dry run'})", flush=True)
     finally:
         session.close()
     return 0
@@ -115,14 +121,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--from", dest="start", type=date.fromisoformat, help="first document date (default: 45 days ago)")
     ap.add_argument("--to", dest="end", type=date.fromisoformat, default=today)
     ap.add_argument("--modified-days", type=int, default=7, help="0 skips the modification pass")
+    ap.add_argument("--reconcile", action="store_true",
+                    help="weekly: read everything from June 2026 twice; report degraded if anything was missing")
     a = ap.parse_args(argv)
     if a.apply and a.dry_run:
         ap.error("--apply and --dry-run exclude each other")
     from core.database import SessionLocal
 
-    since = (datetime.now(timezone.utc) - timedelta(days=a.modified_days)) if a.modified_days else None
-    return run(SessionLocal, start=a.start or today - timedelta(days=45), end=a.end,
-               modified_since=since, apply=a.apply)
+    days = 0 if a.reconcile else a.modified_days
+    since = (datetime.now(timezone.utc) - timedelta(days=days)) if days else None
+    start = a.start or (RECONCILE_FROM if a.reconcile else today - timedelta(days=45))
+    return run(SessionLocal, start=start, end=a.end, modified_since=since, apply=a.apply,
+               passes=2 if a.reconcile or a.start else 1, reconcile=a.reconcile)   # a backfill reads twice
 
 
 if __name__ == "__main__":

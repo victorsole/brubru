@@ -41,6 +41,7 @@ TYPES = {"delegated": ("REG_DEL", "DIR_DEL", "DEC_DEL"), "implementing": ("REG_I
 _RT = "<http://publications.europa.eu/resource/authority/resource-type/{}>"
 _BASE_RE = re.compile(r"^3\d{4}[RLD]\d{4}$")
 BATCH = 40
+RECONCILE_FROM = date(2026, 1, 1)    # the whole span the backfill covers
 
 
 def _union(query: str, keys, ask) -> list[dict]:
@@ -144,10 +145,12 @@ def basic_acts(celexes: list[str], ask=cu.post_query, sleep=None) -> dict[str, s
 
 
 def run(session_factory, *, types: list[str], start: date, end: date, all_parents: bool,
-        apply: bool, ask=cu.post_query) -> int:
+        apply: bool, ask=cu.post_query, passes: int = 1, reconcile: bool = False) -> int:
     rc = 0
+    findings = 0
     for act_type in types:
-        source = published(act_type, start, end, ask)
+        source = list(cu.read_passes(
+            lambda: {r["celex"]: r for r in published(act_type, start, end, ask)}, passes).values())
         if not source:
             log.error("[ERROR] %s: Cellar returned no published act for %s..%s", act_type, start, end)
             rc = 1
@@ -172,6 +175,9 @@ def run(session_factory, *, types: list[str], start: date, end: date, all_parent
         for r in sorted(acts, key=lambda x: x["celex"]):
             log.info("  missing %s %s %s", r["celex"], author(r.get("ref")), r.get("ref", ""))
 
+        if act_type == "delegated":
+            findings += len(acts)         # reported, never inserted here: the register lists them
+
         if act_type == "implementing":
             new = commission_decisions([r for r in acts if r["celex"] not in celex_anywhere], references)
             meta = describe([r["celex"] for r in new], ask) if new else {}
@@ -180,6 +186,7 @@ def run(session_factory, *, types: list[str], start: date, end: date, all_parent
             log.info("[%s] Commission implementing decisions: insert=%d, left out without an English title=%d, "
                      "by month of publication %s", "APPLY" if apply else "DRY-RUN", len(titled),
                      len(new) - len(titled), dict(sorted(by_month.items())))
+            findings += len(titled)
             for r in titled[:5]:
                 log.info("  insert %s %s %s", r["number"], r["celex"], meta[r["celex"]]["title"][:90])
             if apply and titled:
@@ -192,7 +199,9 @@ def run(session_factory, *, types: list[str], start: date, end: date, all_parent
                     session.close()
 
         empty = [r for r in rows if not r.parent_celex and (all_parents or r.celex in {s["celex"] for s in source})]
-        parents = basic_acts(sorted(r.celex for r in empty), ask)
+        parents: dict = {}
+        for _ in range(2 if all_parents else passes):
+            parents.update(basic_acts(sorted(r.celex for r in empty if r.celex not in parents), ask))
         real = cu.confirm_uris(set(parents.values()), ask=ask) if parents else set()
         fills = [(r, parents[r.celex]) for r in empty if parents.get(r.celex) in real]
         log.info("[%s] %s: acts without a parent law=%d, fill=%d", "APPLY" if apply else "DRY-RUN",
@@ -212,6 +221,10 @@ def run(session_factory, *, types: list[str], start: date, end: date, all_parent
                 log.info("[OK] %s: filled %d", act_type, len(fills))
             finally:
                 session.close()
+    if reconcile and findings:
+        print(f"[SYNC_STATUS] degraded: secondary acts reconcile found {findings} published act(s) the table "
+              f"lacked (Commission implementing decisions {'inserted' if apply else 'not written, dry run'}; "
+              "delegated acts only reported)", flush=True)
     return rc
 
 
@@ -224,13 +237,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--from", dest="start", type=date.fromisoformat, help="default: 45 days ago")
     ap.add_argument("--to", dest="end", type=date.fromisoformat, default=today)
     ap.add_argument("--all-parents", action="store_true", help="fill every empty parent, not only the window's")
+    ap.add_argument("--reconcile", action="store_true",
+                    help="weekly: read everything from January 2026 twice; report degraded if anything was missing")
     a = ap.parse_args(argv)
     if a.apply and a.dry_run:
         ap.error("--apply and --dry-run exclude each other")
     from core.database import SessionLocal
 
-    return run(SessionLocal, types=a.type or sorted(TYPES), start=a.start or today - timedelta(days=45),
-               end=a.end, all_parents=a.all_parents, apply=a.apply)
+    start = a.start or (RECONCILE_FROM if a.reconcile else today - timedelta(days=45))
+    return run(SessionLocal, types=a.type or sorted(TYPES), start=start,
+               end=a.end, all_parents=a.all_parents, apply=a.apply,
+               passes=2 if a.reconcile or a.start else 1, reconcile=a.reconcile)   # a backfill reads twice
 
 
 if __name__ == "__main__":

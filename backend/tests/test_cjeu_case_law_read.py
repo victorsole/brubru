@@ -34,7 +34,7 @@ def test_months_cover_the_year_and_last_december_in_january():
     assert [m[0].month for m in cjeu._months(date(2026, 3, 5), full_year=True)] == [1, 2, 3]
     assert [m[0].month for m in cjeu._months(date(2026, 3, 5))] == [2, 3]
     assert cjeu._months(date(2027, 1, 5))[0] == (date(2026, 12, 1), date(2026, 12, 31))
-    assert cjeu._months(date(2027, 1, 5), full_year=True)[0] == (date(2026, 12, 1), date(2026, 12, 31))
+    assert len(cjeu._months(date(2027, 1, 5), full_year=True)) == 13
 
 
 def test_items_merge_fields_across_runs_and_keep_the_day():

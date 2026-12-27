@@ -70,6 +70,8 @@ _TOPIC_PATHS = [
     "/site/jcms/d2_5141/en/other-publications-and-reports",
 ]
 
+RECONCILE_FROM = date(2026, 1, 1)    # the first year held
+
 _DMY = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
 
 
@@ -169,14 +171,12 @@ _CASE_LAW_QUERY = """SELECT DISTINCT ?celex ?date ?ecli ?title WHERE {{
 
 
 def _months(today: date, full_year: bool = False) -> list[tuple[date, date]]:
-    """The previous and current month; with `full_year`, this year month by month up to today
-    (in January, last December too, for late arrivals)."""
+    """The previous and current month; with `full_year`, every month since RECONCILE_FROM."""
     previous = date(today.year - (today.month == 1), (today.month - 2) % 12 + 1, 1)
     firsts = [previous, date(today.year, today.month, 1)]
     if full_year:
-        firsts = [date(today.year, m, 1) for m in range(1, today.month + 1)]
-        if today.month == 1:
-            firsts.insert(0, previous)
+        firsts = [date(y, m, 1) for y in range(RECONCILE_FROM.year, today.year + 1)
+                  for m in range(1, 13) if (y, m) <= (today.year, today.month)]
     return [(f, date(f.year + (f.month == 12), f.month % 12 + 1, 1) - timedelta(days=1)) for f in firsts]
 
 
@@ -211,15 +211,17 @@ def ingest_cjeu_case_law(*, fetch_bodies: bool = True, today: date | None = None
     EUR-Lex link, no per-document text fetch (the full judgments are large and
     EUR-Lex WAFs unauthenticated clients).
 
-    The frequent run reads the previous and current month; `full_year` (weekly) reads the whole
-    year, which takes about fifteen minutes and catches what Cellar adds late. No ceiling on
+    The frequent run reads the previous and current month; `full_year` (weekly) reads everything
+    since RECONCILE_FROM twice, which takes about forty minutes a year held, and catches what
+    Cellar adds late or left out. No ceiling on
     either (until 27 Dec 2026 only the newest 4,000 were read, and 2026 has over 4,500). An empty
     read raises: nothing stored must not look like success.
     """
     now = datetime.now(timezone.utc)
     today = today or now.date()
-    scope = "the year" if full_year else "the last two months"
-    found = read_case_law(today, full_year=full_year, ask=ask)
+    scope = f"everything since {RECONCILE_FROM.year}" if full_year else "the last two months"
+    found = cu.read_passes(lambda: read_case_law(today, full_year=full_year, ask=ask),
+                           2 if full_year else 1)
     if not found:
         raise RuntimeError(f"Cellar returned no case-law at all for {scope}")
     print(f"[INFO] cjeu case law: {len(found)} documents read for {scope}", flush=True)

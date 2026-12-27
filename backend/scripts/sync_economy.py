@@ -841,6 +841,13 @@ def _known_rows(db: ChunkedDb, body: str, itype: str) -> list:
     return rows
 
 
+def _public_urls(db: ChunkedDb, body: str, itype: str) -> list:
+    db.execute("SELECT public_url FROM economy_items WHERE body_code = %s AND item_type = %s", (body, itype))
+    rows = db.fetchall()
+    db.rollback()
+    return rows
+
+
 def _load_known(db: ChunkedDb, body: str, itype: str) -> None:
     from services.scrapers.economy_common import set_known
     set_known(body, itype, _known_rows(db, body, itype))
@@ -888,6 +895,9 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
              (it.extras or {}).get("tender_reference"), (it.extras or {}).get("status"),
              (it.extras or {}).get("deadline"))
             for it in by_url.values()]
+    if full_year and (body, itype) == ("cjeu", "case_law"):
+        held = {r[0] for r in _public_urls(db, body, itype)}
+        missing = [url for (_, _, url) in by_url if url not in held]
     # Batched multi-row upsert via execute_values — orders of magnitude fewer
     # round-trips than row-by-row (essential for large datasets like FTS ~118k).
     batch = 500
@@ -917,6 +927,10 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
         if n % 5000 == 0 or i + batch >= len(rows):
             print(f"    {body}/{itype}: {n}/{len(rows)} upserted", flush=True)
     _record_feed_reads(db, rows)
+    if full_year and (body, itype) == ("cjeu", "case_law"):
+        if missing:
+            print(f"[SYNC_STATUS] degraded: CJEU case law reconcile found {len(missing)} document(s) the "
+                  "table lacked (inserted)", flush=True)
     print(f"[OK] {body}/{itype}: upserted {n} items ({written} written, {n - written} unchanged)", flush=True)
     return n
 
@@ -1037,7 +1051,7 @@ def main() -> None:
     ap.add_argument("--refetch-all", action="store_true",
                     help="fetch every listed item's page again, including the ones stored complete")
     ap.add_argument("--full-year", action="store_true",
-                    help="cjeu case_law: read the whole year, not only the last two months (weekly)")
+                    help="cjeu case_law: the weekly reconcile, everything since 2026 read twice (not only the last two months)")
     ap.add_argument("--legal-limit", type=int, default=200)
     ap.add_argument("--max-seconds", type=float, default=0,
                     help="stop at this many seconds, keep what is stored and report the run "
