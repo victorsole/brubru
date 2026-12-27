@@ -1504,7 +1504,7 @@ _CELLAR_RECONCILE_JOBS: tuple = (
     # Agency publications by corporate author (/<body>/publications), last 180 days. Last, so it is
     # the one left to next week when the night runs out.
     ("cellar_body_publications", "scripts/sync_cellar_body_publications.py",
-     ("--apply", "--body-limit", "60", "--max-seconds", "450"), 900),
+     ("--apply", "--body-limit", "60", "--max-seconds", "350", "--body-seconds", "300"), 900),
 )
 _cellar_reconcile_running: set = set()
 # The warm and fast tiers read Cellar too, and the pause between requests holds inside one process
