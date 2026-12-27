@@ -34,10 +34,16 @@ FORMS = {
     "long_300": "a" * 300,
     "punct_enc": "a%20b%27%3B--",
 }
-# Routes answered by another institution's service: with it unreachable (as here) they may
-# say so, with `upstream_error`, after their own id check.
-PROXIES = ("/meps/{mep_id}", "/competition-cases/{case_number}", "/eurostat-series/{dataset_code}",
-           "/discover/cellar/celex/{celex}")
+# Routes answered by another institution's service, with what a well-formed id looks like.
+# Only such an id may be sent out (and, the service being unreachable here, answer
+# `upstream_error`); any other must be refused with no outbound request. Written here and
+# not imported, so that dropping a route's own check fails this test.
+PROXIES = {
+    "/meps/{mep_id}": r"[0-9]{1,9}",
+    "/competition-cases/{case_number}": r"[A-Za-z]{1,4}\.[0-9]{1,7}",
+    "/eurostat-series/{dataset_code}": r"[A-Za-z][A-Za-z0-9_$]{1,59}",
+    "/discover/cellar/celex/{celex}": r"[0-9CEce][0-9]{4}[A-Za-z]{1,2}[A-Za-z0-9()_/-]{0,40}",
+}
 # A verifier answers 200 with status "unknown" for a reference it cannot resolve: its job.
 ANSWERS_UNKNOWN = ("/verify-citation/",)
 INT64 = 2**63 - 1
@@ -150,7 +156,7 @@ def client(outbound):
     patch.undo()
 
 
-def _wrong(client, path_template, value):
+def _wrong(client, path_template, value, may_be_upstream=False):
     import re
 
     url = re.sub(r"\{[^}]+\}", value, path_template)
@@ -163,7 +169,7 @@ def _wrong(client, path_template, value):
         return f"{response.status_code} not JSON: {response.text[:60]!r}"
     reason = str(body.get("reason_code"))
     status = response.status_code
-    if status in (502, 504) and reason == "upstream_error" and path_template.endswith(PROXIES):
+    if status in (502, 504) and reason == "upstream_error" and may_be_upstream:
         return None
     fine = (status == 404 and reason == "not_found") or (status == 422 and reason.startswith("invalid"))
     if status not in (404, 422):
@@ -179,15 +185,20 @@ ELSEWHERE = {"/api/v1/general-publications/{item_id}"}
 
 @pytest.mark.parametrize("path", [r.path for r in ROUTES if _is_item(r) and r.path not in ELSEWHERE])
 def test_an_id_that_names_nothing_is_a_json_404_or_422(client, outbound, path):
-    outbound.clear()
+    import re
+    from urllib.parse import unquote
+
+    pattern = next((p for suffix, p in PROXIES.items() if path.endswith(suffix)), None)
     wrong = {}
     for name, value in FORMS.items():
-        problem = _wrong(client, path, value)
+        outbound.clear()
+        well_formed = bool(pattern and re.fullmatch(pattern, unquote(value)))
+        problem = _wrong(client, path, value, may_be_upstream=well_formed)
+        if not problem and outbound and not well_formed:
+            problem = f"outbound request: {outbound[:2]}"
         if problem:
             wrong[name] = problem
     assert not wrong, wrong
-    if not path.endswith(PROXIES):
-        assert not outbound, f"outbound requests: {outbound[:3]}"
 
 
 @pytest.mark.parametrize("path", [r.path for r in ROUTES if not _is_item(r)])

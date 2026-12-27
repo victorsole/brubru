@@ -496,7 +496,8 @@ An `EurostatSeriesItem` with `payload` (JSON-stat 2.0), `dimensions`, `sample_ob
 Live every call. Eurostat's own `updated` field is surfaced as `document_date`.""",
 )
 async def get_eurostat_series(
-    dataset_code: str = Path(..., description="Eurostat dataset code, e.g. 'hlth_ehis_pe9e' or 'sport_emp_sex'."),
+    dataset_code: str = Path(..., pattern=r"^[A-Za-z][A-Za-z0-9_$]{1,59}$",  # it goes into Eurostat's URL
+                             description="Eurostat dataset code, e.g. 'hlth_ehis_pe9e' or 'sport_emp_sex'."),
     geo: Optional[str] = Query(None, description="Single geo code filter (e.g. ES, FR, EU27_2020)."),
     time: Optional[str] = Query(None, description="Single year filter, e.g. '2023'."),
     sex: Optional[str] = Query(None, description="Single sex code filter, e.g. T, F, M."),

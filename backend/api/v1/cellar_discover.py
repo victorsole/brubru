@@ -289,7 +289,8 @@ Live pass-through (no cache; hits the Cellar SPARQL endpoint on every request). 
 )
 async def cellar_celex_metadata(
     request: Request,
-    celex: str = Path(..., description="CELEX number, e.g. 32016R0679"),
+    celex: str = Path(..., pattern=r"^[0-9CEce][0-9]{4}[A-Za-z]{1,2}[A-Za-z0-9()_/-]{0,40}$",
+                      description="CELEX number, e.g. 32016R0679"),
     language: str = Query("ENG", description="ISO-3 language code (uppercase) for titles"),
     user: User = Depends(api_user_with_rate_limit),
 ) -> CellarMetadata:
