@@ -5,7 +5,7 @@ consilium.europa.eu (fresh-context Playwright) + the un-walled data.consilium PD
 store.
 
     /council-meetings            Council ministerial meetings (agenda + outcomes)
-    /council-voting-results      results of public Council votes (+ procedure ref)
+    /council-voting-results      voting-result sheets and the Member States' votes (_council_votes_from_register)
     /council-register            latest documents in the Council public register
     /council-oj-agendas          OJ-of-the-Council meeting agendas
     /council-preparatory-bodies  COREPER + working-party meetings
@@ -20,11 +20,13 @@ stored, so the API never scrapes on the request path and the body is always pres
 Since 15 Dec 2026 (B027) /council-meetings and /council-oj-agendas no longer read
 ``council_register_items``, which was filled once on 5 June 2026 and never again: they
 read the Council's public register papers Brubru collects three times a day
-(``_council_meetings_from_register``). The other six routes still read the table.
+(``_council_meetings_from_register``). /council-voting-results followed on 27 Dec 2026
+(``_council_votes_from_register``). The other five routes still read the table.
 """
 
 from __future__ import annotations
 
+import uuid
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -43,6 +45,7 @@ from ._envelope import PaginatedResponse, build_envelope
 from api.v1._pagination import stable
 from ._row_dates import row_updated
 from . import _council_meetings_from_register as reg
+from . import _council_votes_from_register as votes_reg
 
 
 # --------------------------------------------------------------------------- #
@@ -500,18 +503,56 @@ def get_council_meeting(
 
 
 # --------------------------------------------------------------------------- #
-# 2. Council voting results                                                   #
+# 2. Council voting results: the voting-result sheets (27 Dec 2026)          #
 # --------------------------------------------------------------------------- #
+class CouncilVotingResultModel(CouncilRegisterItemModel):
+    votes_for: Optional[int] = Field(None, description="Member States in favour. Null until the sheet's picture has been read.")
+    votes_against: Optional[int] = None
+    votes_abstention: Optional[int] = None
+    country_votes: Optional[dict] = Field(None, description="Country code to 'for', 'against' or 'abstain'. Read by machine from the picture on the sheet.")
+    tally_confidence: Optional[str] = Field(None, description="'high', 'medium' or 'low': how well the machine reading agrees with the percentages on the sheet.")
+
+
+def _vote_item(s: "votes_reg.Sheet") -> CouncilVotingResultModel:
+    return CouncilVotingResultModel(
+        id=s.id, content_type="voting_result", title=s.title, council_configuration=s.configuration,
+        document_ref=s.reference, interinstitutional_ref=s.procedure, pdf_url=s.url, source_url=s.url,
+        public_url=s.url, body_txt=s.body_txt, body_html=s.body_html, document_date=s.day,
+        creation_date=s.created, updated_date=s.updated, votes_for=s.votes_for,
+        votes_against=s.votes_against, votes_abstention=s.votes_abstention,
+        country_votes=s.country_votes, tally_confidence=s.tally_confidence)
+
+
 @votes_router.get(
     "",
-    response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="Council of the EU voting results — results of public Council votes",
-    description=_DESC(
-        "Returns the results of public Council votes from the Council's public document register — the document number (ST/CM), the act being voted, the interinstitutional procedure file, the subject matters, and a link to the full voting-result PDF on the un-walled data.consilium store.",
-        "To see how the Council voted on a legislative act (the per-member-state for/against/abstain tally is in the linked PDF), and to join a Council vote to its EP co-decision file via the interinstitutional reference.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of voting-result documents.",
-        "GET /api/v1/council-voting-results?interinstitutional_ref=2021/0297(COD)",
-    ),
+    response_model=PaginatedResponse[CouncilVotingResultModel],
+    summary="Council of the EU voting results: how each Member State voted on a legislative act",
+    description="""**What it does**
+Returns the voting-result sheets of the Council of the EU, newest first: the act voted on, the procedure file, the Council configuration, the sheet's text and PDF, and, where Brubru has read it, how each Member State voted.
+
+**What it covers, and what it does not**
+- One item for every voting-result sheet Brubru holds from the Council's public register, which it collects three times a day.
+- The vote of each Member State is a picture on the sheet. Brubru reads it by machine for some sheets only; the others give null and say so. The reading can be wrong: check `tally_confidence` and the PDF.
+- Explanations of vote and statements are not included.
+
+**When to use it**
+To see which acts the Council voted on, find the vote on one procedure file, or check how a Member State voted.
+
+**Input**
+- `q`: words in the act's title, the Council reference or the sheet's text.
+- `council_configuration`: GAC, FAC, ECOFIN, JHA, EPSCO, COMPET, TTE, AGRIFISH, ENVI, EYCS.
+- `interinstitutional_ref`: a procedure file (format `YYYY/NNNN(COD)`).
+- `published_from`, `published_to`: the date of the sheet.
+- `updated_from`, `updated_to`: when the item last changed in Brubru, for incremental sync.
+- `limit` (default 25, max 100), `page` (1-indexed).
+
+**Try it**
+```
+GET /api/v2/council/council-voting-results?limit=5
+```
+
+**You get back**
+A `PaginatedResponse` of items with `id`, `title`, `document_ref`, `interinstitutional_ref`, `council_configuration`, `votes_for`, `votes_against`, `votes_abstention`, `country_votes`, `pdf_url`, `public_url`, `body_txt`, `body_html`, `document_date`, `creation_date` and `updated_date`.""",
 )
 async def list_council_voting_results(
     request: Request,
@@ -526,25 +567,66 @@ async def list_council_voting_results(
     page: int = Query(1, ge=1),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
-) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return _list(db, request, "voting_result", q=q, council_configuration=council_configuration,
-                 interinstitutional_ref=interinstitutional_ref, published_from=published_from,
-                 published_to=published_to, updated_from=updated_from, updated_to=updated_to,
-                 limit=limit, page=page, op_title="Council of the EU voting results", op_type="Council voting result")
+) -> PaginatedResponse[CouncilVotingResultModel]:
+    code, needle = _code(council_configuration), (q or "").strip().lower()
+    found = [s for s in votes_reg.load(db)
+             if (not code or s.configuration == code)
+             and (not interinstitutional_ref or s.procedure == interinstitutional_ref.strip())
+             and (not needle or needle in f"{s.title} {s.reference} {s.body_txt}".lower())
+             and _within(s.day, published_from, published_to)
+             and _changed_within(s.updated, updated_from, updated_to)]
+    data = [_vote_item(s) for s in found[(page - 1) * limit: page * limit]]
+    return build_envelope(
+        data, total=len(found), page=page, limit=limit,
+        published_from=published_from, published_to=published_to,
+        updated_from=updated_from, updated_to=updated_to,
+        op_core_title="Council of the EU voting results", op_core_type="Council voting result",
+        op_core_identifier=str(request.url),
+    )
 
 
 @votes_router.get(
     "/{item_id}",
-    response_model=CouncilRegisterItemModel,
-    summary="One Council voting result by id — full text",
-    description="Fetch a single Council voting-result document by the reference the list gives it. Returns the five datapoints; the per-member-state tally is in the linked PDF. 404 if absent.",
+    response_model=CouncilVotingResultModel,
+    summary="One Council voting result by id: full text and the votes",
+    description="""**What it does**
+Returns one voting-result sheet with its text and, where Brubru has read it, the vote of each Member State.
+
+**When to use it**
+To open a result found in the list, or to refresh one you saved.
+
+**Input**
+- `item_id`: the `id` the list gives. An id saved before 27 December 2026 still works.
+
+**Try it**
+```
+GET /api/v2/council/council-voting-results/{id from the list}
+```
+
+**You get back**
+One item with the fields the list returns. 404 if there is no such result.""",
 )
 async def get_council_voting_result(
     item_id: str,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
-) -> CouncilRegisterItemModel:
-    return _detail(db, item_id, "voting_result")
+) -> CouncilVotingResultModel:
+    sheets = votes_reg.load(db)
+    found = next((s for s in sheets if s.id == item_id), None)
+    if found is None:
+        try:
+            uuid.UUID(item_id)
+            old = (db.query(CouncilRegisterItem)
+                   .filter(CouncilRegisterItem.id == item_id,
+                           CouncilRegisterItem.content_type == "voting_result").first())
+        except ValueError:
+            old = None
+        if old is not None and old.document_ref:
+            found = next((s for s in sheets if s.reference == old.document_ref), None)
+    if found is None:
+        raise HTTPException(status_code=404, detail={
+            "reason_code": "not_found", "message": f"No voting result with id {item_id}"})
+    return _vote_item(found)
 
 
 # --------------------------------------------------------------------------- #

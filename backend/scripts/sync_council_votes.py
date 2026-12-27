@@ -2,21 +2,22 @@
 Sync Council of the EU legislative voting results into ep_roll_call_votes
 (level='council') for the MEUB Votes "Council results" tab.
 
-Pipeline: WAF-fetch the public-register list -> per entry, httpx the clean PDF ->
-page-1 text (procedure ref / act / config) + page-2 vote image -> vision-parse the
-arrows into per-country votes (with self-consistency confidence) -> store. The
-per-country breakdown is auto-read from the Council's image-only result sheet; the
-source PDF URL is kept so the UI can link/verify. NO Anthropic.
+Work list: the voting-result sheets already held from the Council's public register
+(institutional_publications, source consilium_register; 27 Dec 2026, no browser listing) that have no
+tally yet. Per sheet: fetch the PDF -> page-1 text (procedure ref / act / configuration) + page-2 vote
+picture -> machine reading into per-country votes (with a self-consistency confidence) -> store. The
+source PDF URL is kept so the UI can link and verify. NO Anthropic.
 
 Usage:
-    python3.12 -m scripts.sync_council_votes --max 20
+    python3.12 -m scripts.sync_council_votes                  # dry run: what would be read
+    python3.12 -m scripts.sync_council_votes --apply --max 20
 """
 
 import argparse
 import os
 import sys
 import uuid
-from datetime import datetime, date
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -28,10 +29,12 @@ import logging
 logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
 
 from core.config import settings
+from sqlalchemy import text
 from core.database import SessionLocal
+from api.v1._council_votes_from_register import _SHEETS
 from models.ep_vote import EpVote, EpVoteRecord
 from services.scrapers.council_votes_client import (
-    LIST_URL, parse_list, fetch_pdf, parse_pdf, vision_extract, EU27,
+    fetch_pdf, parse_pdf, vision_extract, EU27,
 )
 
 # Council configuration -> short code (best-effort, for display/filter)
@@ -52,72 +55,83 @@ def _config_code(raw):
     return raw[:20]
 
 
-def _to_date(s):
-    try:
-        d, m, y = s.split("/")
-        return date(int(y), int(m), int(d))
-    except Exception:
-        return None
+SINCE_DAYS = 120            # older sheets are read only when asked (--since-days): each read is a paid vision call
+STALE_DAYS = 90             # no sheet this recent means the register collection has stopped
 
 
-def main():
-    ap = argparse.ArgumentParser()
+def work_list(db, since_days: int, today: date) -> tuple[list[dict], date | None]:
+    """(sheets of the last `since_days` days with no tally yet, newest first; the newest sheet's date)."""
+    newest = db.execute(text(f"SELECT max(published_date) AS newest FROM ({_SHEETS}) s")).scalar()
+    rows = db.execute(text(f"""
+        SELECT s.external_id, s.url, s.title, s.published_date FROM ({_SHEETS}) s
+         WHERE s.published_date >= :since
+           AND NOT EXISTS (SELECT 1 FROM ep_roll_call_votes v WHERE v.vote_key = 'council-' || s.external_id)
+         ORDER BY s.published_date DESC, s.external_id DESC"""),
+        {"since": today - timedelta(days=since_days)}).mappings()
+    return [dict(r) for r in rows], newest.date() if newest else None
+
+
+def main(argv=None, today: date | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--max", type=int, default=20)
-    ap.add_argument("--dry-run", action="store_true")
-    args = ap.parse_args()
+    ap.add_argument("--since-days", type=int, default=SINCE_DAYS)
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="read the pictures and store (default: list only)")
+    mode.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args(argv)
+    today = today or date.today()
 
     mistral = os.getenv("MISTRAL_API_KEY") or getattr(settings, "MISTRAL_API_KEY", None)
     openai = os.getenv("OPENAI_API_KEY") or getattr(settings, "OPENAI_API_KEY", None)
 
-    from services.scrapers.waf_browser_fetcher import WafBrowserFetcher
-    with WafBrowserFetcher(settle_ms=10000, networkidle_ms=22000) as f:
-        html = (f.fetch(LIST_URL, expand_accordions=False, strip_chrome=False).html) or ""
-    entries = parse_list(html)
-    print(f"[council-votes] {len(entries)} entries parsed; processing up to {args.max}")
-
     db = SessionLocal()
-    added = skipped = no_image = 0
+    added = unread = no_image = 0
     try:
-        for e in entries[:args.max]:
-            vote_key = f"council-{e['st_id']}"
-            if db.query(EpVote.id).filter(EpVote.vote_key == vote_key).first():
-                skipped += 1
-                continue
-            pdf = fetch_pdf(e["pdf_url"])
+        sheets, newest = work_list(db, args.since_days, today)
+        stale = newest is None or (today - newest).days > STALE_DAYS
+        print(f"[INFO] council votes: newest sheet {newest}, {len(sheets)} of the last {args.since_days} days "
+              f"without a tally; this run takes {min(args.max, len(sheets))}")
+        if stale:
+            print(f"[ERROR] no voting-result sheet in {STALE_DAYS} days: the register collection has stopped")
+        if not args.apply:
+            print(f"[INFO] sample: {[s['external_id'] for s in sheets[:5]]}")
+            print("[OK] dry run: nothing read, nothing written")
+            return 1 if stale else 0
+        for sheet in sheets[:args.max]:
+            pdf = fetch_pdf(sheet["url"])
             if not pdf:
+                unread += 1
                 continue
             meta = parse_pdf(pdf)
             breakdown, vf, va, vab, conf, model = {}, None, None, None, None, None
             qmv = {}
             if meta["has_vote_image"]:
                 vis = vision_extract(meta["vote_image"], mistral, openai)
-                if vis:
-                    breakdown = vis["country_breakdown"]; vf = vis["votes_for"]
-                    va = vis["votes_against"]; vab = vis["votes_abstention"]
-                    conf = vis["confidence"]; model = vis["model"]; qmv = vis["qmv"]
+                if not vis:
+                    unread += 1      # no row: the sheet stays on the list and is read again
+                    continue
+                breakdown = vis["country_breakdown"]; vf = vis["votes_for"]
+                va = vis["votes_against"]; vab = vis["votes_abstention"]
+                conf = vis["confidence"]; model = vis["model"]; qmv = vis["qmv"]
             else:
                 no_image += 1
-            # PDF page-1 fields are authoritative; fall back to the list-page parse.
-            act_title = meta.get("act_title") or e["act_title"]
-            config_raw = meta.get("config_raw") or e.get("config_raw")
-            meeting_no = meta.get("meeting_no") or e.get("meeting_no")
+            act_title = meta.get("act_title") or sheet["title"]
+            config_raw = meta.get("config_raw")
             config = _config_code(config_raw)
-            tag = f"[{conf}]" if conf else "(no vote image / decision)"
-            print(f"  {e['st_id']:22s} {config or '-':8s} "
+            tag = f"[{conf}]" if conf else "(no vote image)"
+            print(f"  {sheet['external_id']:22s} {config or '-':8s} "
                   f"for={vf} against={va} abs={vab} {tag} :: {(act_title or '')[:46]}")
-            if args.dry_run:
-                continue
             vote = EpVote(
-                id=uuid.uuid4(), vote_key=vote_key, level="council",
+                id=uuid.uuid4(), vote_key=f"council-{sheet['external_id']}", level="council",
                 procedure_ref=meta.get("procedure_ref"),
                 title=act_title, subject=config_raw,
-                committee_code=config, vote_date=_to_date(e.get("pub_date")),
+                committee_code=config, vote_date=sheet["published_date"].date(),
                 result="adopted", votes_for=vf, votes_against=va, votes_abstention=vab,
                 vote_type="qmv", country_breakdown={
                     "votes": breakdown, "qmv": qmv, "confidence": conf, "vision_model": model,
-                    "meeting_no": meeting_no, "config": config_raw,
+                    "meeting_no": meta.get("meeting_no"), "config": config_raw,
                 },
-                total_records=len(breakdown), source_url=e["pdf_url"],
+                total_records=len(breakdown), source_url=sheet["url"],
             )
             db.add(vote)
             db.flush()
@@ -132,8 +146,10 @@ def main():
             added += 1
     finally:
         db.close()
-    print(f"[council-votes] added={added} skipped={skipped} no_image={no_image}")
+    print(f"[{'ERROR' if stale or (unread and not added) else 'OK'}] council votes: added={added} "
+          f"unread={unread} no_image={no_image}")
+    return 1 if stale or (unread and not added) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

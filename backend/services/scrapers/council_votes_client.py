@@ -1,12 +1,11 @@
 """
 Council of the EU voting-results client (MEUB Votes — Council results tab).
 
-The Council publishes legislative voting results in its PUBLIC REGISTER
-(/documents/public-register/votes/). The list page is Cloudflare-walled (needs the
-WAF browser), but each result links to a clean PDF on the data.consilium subdomain
-(plain httpx, no WAF). PDF page 1 = text (procedure ref, act, configuration, meeting);
-PDF page 2 = a single IMAGE of the per-member-state result (green-up = in favour,
-red-down = against, yellow circle = abstention) + QMV figures — pixels, not text.
+The Council publishes each legislative voting result in its public register as a clean PDF on the
+data.consilium subdomain (plain httpx, no WAF); which sheets exist comes from the register papers
+Brubru already holds. PDF page 1 = text (procedure ref, act, configuration, meeting); PDF page 2 = a
+single IMAGE of the per-member-state result (green-up = in favour, red-down = against, yellow circle =
+abstention) + QMV figures.
 
 So we vision-parse the page-2 image (Pixtral, EU-sovereign; GPT-4o fallback) into
 structured per-country votes, with a self-consistency check against the QMV figures.
@@ -23,7 +22,6 @@ from typing import Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
-LIST_URL = "https://www.consilium.europa.eu/en/documents/public-register/votes/"
 _TAG = re.compile(r"<[^>]+>")
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/151.0 Safari/537.36")
@@ -41,40 +39,6 @@ EU27 = {
 
 def _clean(s: str) -> str:
     return re.sub(r"\s+", " ", _TAG.sub(" ", s or "")).strip()
-
-
-# ---------------------------------------------------------------------------
-# 1. List page (WAF browser) -> entries
-# ---------------------------------------------------------------------------
-
-def parse_list(html: str) -> List[Dict]:
-    """Parse the public-register votes list into entries (text fields only)."""
-    out: List[Dict] = []
-    for block in re.split(r"gsc-public-register__result-item", html or "")[1:]:
-        b = block[:4000]
-        pdf = re.search(r"(https://data\.consilium\.europa\.eu/doc/document/([^/\"]+)/en/pdf)", b)
-        if not pdf:
-            continue
-        pdf_url, st_id = pdf.group(1), pdf.group(2)
-        det = re.search(r"gsc-public-register__result-details(.*?)$", b, re.S)
-        text = _clean(det.group(1)) if det else _clean(b)
-        # date dd/mm/yyyy after the doc ref
-        dm = re.search(r"(\d{2}/\d{2}/\d{4})", text)
-        # act type + title between "Voting result" and " - Adoption"
-        act = re.search(r"Voting result\s*-?\s*(.*?)\s*-\s*Adoption of the legislative act", text, re.I)
-        # configuration + meeting: "NNNNth meeting of the COUNCIL ... (CONFIG) <date>, <place>"
-        meet = re.search(r"(\d{3,4})\w{0,2}\s+meeting of the COUNCIL OF THE EUROPEAN UNION\s*\(([^)]+)\)", text, re.I)
-        out.append({
-            "st_id": st_id,
-            "pdf_url": pdf_url,
-            "doc_ref": st_id.replace("-", " "),
-            "pub_date": dm.group(1) if dm else None,
-            "act_title": _clean(act.group(1)) if act else text[:300],
-            "config_raw": _clean(meet.group(2)) if meet else None,
-            "meeting_no": meet.group(1) if meet else None,
-            "details": text[:600],
-        })
-    return out
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,120 @@
+"""
+Council voting results from the voting-result sheets in the Council's public register (27 Dec 2026).
+
+/council-voting-results read 20 rows filled once on 5 June 2026. The register papers Brubru collects
+three times a day (institutional_publications, source consilium_register) include every voting-result
+sheet, with its text. The vote of each Member State is a picture on page 2 of the sheet: it is read by
+scripts/sync_council_votes.py into ep_roll_call_votes (level 'council') and joined here by the
+sheet's document number. A sheet not read yet says so.
+"""
+from __future__ import annotations
+
+import html
+import re
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Optional
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from . import _council_meetings_from_register as reg
+
+# Every sheet carries "Voting result" in its title and a VOTE code on its cover.
+_SHEETS = """
+    SELECT CAST(id AS text) AS id, external_id, url, title, html_content AS body, published_date,
+           updated_at, created_at
+      FROM institutional_publications
+     WHERE source_slug = 'consilium_register' AND title ILIKE '%voting result%'
+       AND html_content ~ 'VOTE [0-9]+'"""
+_TALLIES = """
+    SELECT vote_key, votes_for, votes_against, votes_abstention, country_breakdown, created_at
+      FROM ep_roll_call_votes WHERE level = 'council'"""
+
+_FILE = re.compile(r"Interinstitutional File\s*:\s*(\d{4}/\d{3,4})\s*\(\s*([A-Z]{2,4})\s*\)")
+_PREFIX = re.compile(r"^\W*voting result\W*", re.I)
+_TAIL = re.compile(r"\s*\W?\s*(?:Adoption of the legislative act|\d{4}\w{0,2}\s+meeting of the Council).*$",
+                   re.I | re.S)
+
+
+_CONFIGURATIONS = (("generalaffairs", "GAC"), ("foreignaffairs", "FAC"), ("economicandfinancial", "ECOFIN"),
+                   ("justiceandhome", "JHA"), ("employment", "EPSCO"), ("competitiveness", "COMPET"),
+                   ("transporttelecommunication", "TTE"), ("agricultureandfisheries", "AGRIFISH"),
+                   ("environment", "ENVI"), ("education", "EYCS"))
+
+
+@dataclass
+class Sheet:
+    id: str
+    reference: str
+    url: str
+    title: str
+    body_txt: str
+    body_html: str
+    procedure: Optional[str]
+    configuration: Optional[str]
+    day: Optional[date]
+    created: Optional[datetime]
+    updated: Optional[datetime]
+    votes_for: Optional[int] = None
+    votes_against: Optional[int] = None
+    votes_abstention: Optional[int] = None
+    country_votes: Optional[dict] = None
+    tally_confidence: Optional[str] = None
+
+
+def configuration_code(body: str) -> Optional[str]:
+    """The configuration of the meeting named on the sheet, as the other Council routes code it.
+
+    The PDF text splits words at random ("Foreign Affa irs", "UNI ON"), so only the letters count."""
+    m = re.search(r"m\s*e\s*e\s*t\s*i\s*n\s*g\s+of\s+the\s+COUNCIL(.{0,160})", body or "", re.I | re.S)
+    if not m:
+        return None
+    letters = re.sub(r"[^a-z]", "", m.group(1).lower())
+    letters = re.sub(r"^(?:oftheeuropeanunion|oftheeu)", "", letters)
+    return next((code for start, code in _CONFIGURATIONS if letters.startswith(start)), None)
+
+
+def title_of(raw: str) -> str:
+    cut = _TAIL.sub("", _PREFIX.sub("", " ".join((raw or "").split()))).strip(" -•·")
+    return cut or " ".join((raw or "").split())
+
+
+def sheet_from(row: dict, tally: Optional[dict]) -> Sheet:
+    body = " ".join((row["body"] or "").split())
+    ref = _FILE.search(body)
+    parts, extra = [body] if body else [row["title"]], []
+    s = Sheet(id=row["id"], reference=reg.reference(row["external_id"]), url=row["url"],
+              title=title_of(row["title"]), body_txt="", body_html="",
+              procedure=f"{ref.group(1)}({ref.group(2)})" if ref else None,
+              configuration=configuration_code(body),
+              day=row["published_date"].date() if row["published_date"] else None,
+              created=row["created_at"], updated=row["updated_at"] or row["created_at"])
+    breakdown = (tally or {}).get("country_breakdown") or {}
+    votes = breakdown.get("votes") or {}
+    if tally and votes:
+        s.votes_for, s.votes_against = tally["votes_for"], tally["votes_against"]
+        s.votes_abstention, s.country_votes = tally["votes_abstention"], votes
+        s.tally_confidence = breakdown.get("confidence")
+        if tally["created_at"] and (s.updated is None or tally["created_at"] > s.updated):
+            s.updated = tally["created_at"]
+        by_choice = {c: sorted(k for k, v in votes.items() if v == c) for c in ("for", "against", "abstain")}
+        extra = [f"Votes by Member State (read by machine from the picture on the sheet, confidence "
+                 f"{s.tally_confidence or 'not stated'}; check against the PDF): "
+                 + "; ".join(f"{label}: {len(by_choice[c])} ({', '.join(by_choice[c]) or 'none'})"
+                             for c, label in (("for", "in favour"), ("against", "against"),
+                                              ("abstain", "abstained")))]
+    else:
+        extra = ["Votes by Member State: not read yet; they are a picture on page 2 of the PDF."]
+    s.body_txt = "\n\n".join(parts + extra)
+    s.body_html = "".join(f"<p>{html.escape(p)}</p>" for p in parts + extra)
+    return s
+
+
+def load(db: Session) -> list[Sheet]:
+    """Every voting-result sheet held, newest first (234 on 27 Dec 2026, about 1 KB each)."""
+    tallies = {r["vote_key"]: dict(r) for r in db.execute(text(_TALLIES)).mappings()}
+    sheets = [sheet_from(dict(r), tallies.get(f"council-{r['external_id']}"))
+              for r in db.execute(text(_SHEETS)).mappings()]
+    sheets.sort(key=lambda s: (s.day or date.min, s.reference), reverse=True)
+    return sheets
