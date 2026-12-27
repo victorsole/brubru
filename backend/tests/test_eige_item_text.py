@@ -73,3 +73,20 @@ def test_the_twin_repair_writes_only_with_apply():
     db = Db()
     assert r.main([], conn=db) == 0 and db.updates == []
     assert r.main(["--apply"], conn=db) == 0 and db.updates == [(7, 11)]
+
+
+def test_past_events_are_read_although_their_addresses_are_not_under_past(monkeypatch):
+    pages = {"/newsroom/events": '<div class="teaser-title"> <a href="/newsroom/events/next">N</a></div>15 Dec 2026',
+             "/newsroom/events/past": '<div class="teaser-title"> <a href="/newsroom/events/done">D</a></div>1 Dec 2026'
+                                      '<div class="teaser-title"> <a href="/newsroom/news/other">O</a></div>1 Dec 2026'}
+
+    class Session:
+        headers = {}
+
+        def get(self, url, params=None, timeout=None):
+            return SimpleNamespace(status_code=200, text=pages[url.split("europa.eu")[1]] if params["page"] == 0 else "")
+
+    monkeypatch.setattr(e.requests, "Session", Session)
+    monkeypatch.setattr(e.time, "sleep", lambda _s: None)
+    got = e.ingest_eige_events(fetch_bodies=False)
+    assert [i.public_url.split("europa.eu")[1] for i in got] == ["/newsroom/events/next", "/newsroom/events/done"]

@@ -73,7 +73,8 @@ def _date(seg: str) -> datetime | None:
         return None
 
 
-def _walk(path: str, item_type: str, max_pages: int = 120) -> list[Item]:
+def _walk(path: str, item_type: str, max_pages: int = 120, under: str | None = None) -> list[Item]:
+    under = under or path
     s = requests.Session()
     s.headers.update(_HEADERS)
     now = datetime.now(timezone.utc)
@@ -93,7 +94,7 @@ def _walk(path: str, item_type: str, max_pages: int = 120) -> list[Item]:
             # without the query: "?language_content_entity=en" is the same page, and was stored twice
             url = (href if href.startswith("http") else _BASE + href).split("?", 1)[0]
             # only items under the listing's own path (skip sidebar/related links)
-            if not title or path not in url or url in out:
+            if not title or f"{under}/" not in url or url.endswith("/past") or url in out:
                 continue
             window = r.text[tm.end(): matches[i + 1].start() if i + 1 < len(matches) else tm.end() + 600]
             dt = _date(window)
@@ -165,7 +166,11 @@ def ingest_eige_news(*, fetch_bodies: bool = True, **_) -> list[Item]:
 
 
 def ingest_eige_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return _with_text(_walk("/newsroom/events", "event"), "event", fetch_bodies)
+    # /newsroom/events lists what is coming; everything held is under /newsroom/events/past, whose
+    # item addresses are /newsroom/events/<name> (27 Dec 2026: 1 event read against 60 stored).
+    found = {i.public_url: i for path in ("/newsroom/events", "/newsroom/events/past")
+             for i in _walk(path, "event", max_pages=200, under="/newsroom/events")}
+    return _with_text(list(found.values()), "event", fetch_bodies)
 
 
 def ingest_eige_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:
