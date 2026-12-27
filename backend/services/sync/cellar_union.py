@@ -7,6 +7,11 @@ A single answer is therefore only a lower bound. `union_select` sends the query 
 least three times, keeps the union, and accepts it only when the union's size was
 returned by at least two of the runs.
 
+The stop rule can accept a short answer. On 27 Dec 2026 Cellar gave November's proposals as 43
+rows or 44, about half the time each, the same query, one date on the missing work (52025PC0714):
+three short answers in a row look settled. No query change helps. So a backfill and a weekly
+reconcile read their whole span twice (`read_passes`), and the reconcile reports what it finds.
+
 Absence from a result is never proof that something was withdrawn: confirm one item
 by its resource URI (`confirm_uris`) before acting on it.
 """
@@ -107,6 +112,20 @@ def union_select(query: str, keys: tuple[str, ...] | str, *, min_runs: int = 3, 
         if run >= min_runs and (sum(s == len(union) for s in sizes) >= 2 or quiet >= 5):
             return list(union.values())
     raise UnstableAnswer(f"union {len(union)} after runs of {sizes}", list(union.values()))
+
+
+def read_passes(read, passes: int) -> dict:
+    """`read()` (key -> row dict) run `passes` times: every key any pass saw, empty fields filled
+    from the later ones."""
+    merged: dict = {}
+    for _ in range(passes):
+        for key, row in read().items():
+            held = merged.setdefault(key, row)
+            if held is not row:
+                for field, value in row.items():
+                    if value and not held.get(field):
+                        held[field] = value
+    return merged
 
 
 def confirm_uris(celexes, *, ask=post_query, pause: float = PACE_SECONDS, sleep=None,
