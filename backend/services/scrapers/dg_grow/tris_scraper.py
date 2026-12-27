@@ -124,8 +124,8 @@ class TRISScraper(BaseScraper):
         self.last_frontier: Optional[int] = None
 
     async def search(self, query: str, **kwargs) -> List[Dict[str, Any]]:
-        """Not offered: TRIS's robots.txt disallows its search page (/en/search)."""
-        raise NotImplementedError("TRIS search is disallowed by robots.txt; read notifications by id")
+        """Not offered: TRIS answers 403 to a sorted search and asks crawlers to leave search alone."""
+        raise NotImplementedError("TRIS search is not used; read notifications by id")
 
     async def get_document(self, document_id: str) -> Dict[str, Any]:
         """Get a specific notification by number."""

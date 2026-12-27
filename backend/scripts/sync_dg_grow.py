@@ -163,7 +163,7 @@ async def main():
             stats = await service.sync_nando(country=args.country)
         elif args.source == "tris":
             if args.country:
-                parser.error("--country does not apply to tris: its search page is disallowed by robots.txt")
+                parser.error("--country does not apply to tris: notifications are read one by one, not searched")
             import datetime as _dt
             started = _dt.datetime.now(_dt.timezone.utc)
             try:

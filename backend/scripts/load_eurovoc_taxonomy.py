@@ -186,7 +186,7 @@ def run(session_factory, *, apply: bool, ask=cu.post_query, minimum: int = MIN_D
         return 1
     session = session_factory()
     try:
-        # Before migration NNN the two mark columns do not exist: read without them.
+        # Before migration 351 the two mark columns do not exist: read without them.
         have = {c["name"] for c in inspect(session.connection()).get_columns("eurovoc_concepts")}
         cols = [c for c in concepts.columns if c.name in have]
         held = {r["concept_uri"]: dict(r) for r in session.execute(select(*cols)).mappings()}
@@ -201,7 +201,7 @@ def run(session_factory, *, apply: bool, ask=cu.post_query, minimum: int = MIN_D
             log.info("  update %s %s", uri, sorted(changes))
         if apply:
             if not set(MARKS) <= have:
-                log.error("[ERROR] migration NNN is not applied: the deprecated columns are missing")
+                log.error("[ERROR] migration 351 is not applied: the deprecated columns are missing")
                 return 1
             now = datetime.now(timezone.utc)
             for i in range(0, len(inserts), 500):

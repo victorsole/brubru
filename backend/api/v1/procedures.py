@@ -200,7 +200,7 @@ def _oeil_served():
             c.source != CarriageSourceEnum.OEIL_DIRECT,
             c.oeil_missing_since.is_(None),
             func.length(c.oeil_text_body) >= 200,
-            ~func.lower(c.title).like("corrigend%"),
+            ~func.lower(func.coalesce(c.title, "")).like("corrigend%"),
             ~and_(c.source == CarriageSourceEnum.EURLEX,
                   func.coalesce(cast(c.celex_numbers, Text), "").like("%R(%")),
         )
