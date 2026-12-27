@@ -179,11 +179,7 @@ def _wrong(client, path_template, value, may_be_upstream=False):
     return None
 
 
-# general-publications v1 is guarded on the branch that rebuilds it (odp-reform-a2).
-ELSEWHERE = {"/api/v1/general-publications/{item_id}"}
-
-
-@pytest.mark.parametrize("path", [r.path for r in ROUTES if _is_item(r) and r.path not in ELSEWHERE])
+@pytest.mark.parametrize("path", [r.path for r in ROUTES if _is_item(r)])
 def test_an_id_that_names_nothing_is_a_json_404_or_422(client, outbound, path):
     import re
     from urllib.parse import unquote
