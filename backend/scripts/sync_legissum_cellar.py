@@ -56,13 +56,19 @@ class Unanswered(Exception):
     pass
 
 
+def _paged(query: str, offset: int) -> str:
+    """Virtuoso refuses OFFSET past 10,000 on a sorted query unless the sort is in a subquery."""
+    head = query[:query.index("WHERE")].replace("DISTINCT ", "")
+    return f"{head}WHERE {{ {{ {query} }} }} LIMIT {PAGE} OFFSET {offset}"
+
+
 def select(query: str) -> list:
     """Every row of a query, in pages. Raises Unanswered rather than returning part."""
     rows, offset = [], 0
     while True:
         for attempt in range(3):
             try:
-                r = requests.post(SPARQL, data={"query": f"{_PREFIX}{query} LIMIT {PAGE} OFFSET {offset}",
+                r = requests.post(SPARQL, data={"query": f"{_PREFIX}{_paged(query, offset)}",
                                                 "format": "application/sparql-results+json"},
                                   headers={**UA, "Accept": "application/sparql-results+json"}, timeout=120)
                 r.raise_for_status()
