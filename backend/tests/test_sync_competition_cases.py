@@ -141,3 +141,42 @@ def test_apply_refuses_before_the_migration(tmp_path, world):
     conn = connect(_Conn([], has_column=False))
     assert sync.run("dma_case", apply=True, source_file=_file(tmp_path, cases)) == 1
     assert not sent and not _writes(conn)
+
+
+def _state_aid(monkeypatch, cases):
+    """41 state-aid cases in the file and one stored case that is not (the floor lowered to 40)."""
+    monkeypatch.setitem(sync.REGISTERS["state_aid_case"], "floor", 40)
+    rows = []
+    for n, (number, record) in enumerate(cases.items()):
+        it = case_item(number, record, "state_aid_case", NOW)
+        rows.append((n, it.public_url, it.title, it.summary, hashlib.md5(it.body_txt.encode()).hexdigest(),
+                     it.document_date, None))
+    gone = case_item("SA.999", _record("gone"), "state_aid_case", NOW)
+    rows.append((999, gone.public_url, gone.title, gone.summary, "x", gone.document_date, None))
+    return rows
+
+
+@pytest.mark.parametrize("mark,marked", [(None, False), (False, False), (True, True)])
+def test_state_aid_marks_only_when_told_to(tmp_path, world, monkeypatch, mark, marked):
+    _, _, connect = world
+    cases = {f"SA.{n}": _record(f"Case {n}") for n in range(100, 141)}
+    conn = connect(_Conn(_state_aid(monkeypatch, cases)))
+    assert sync.run("state_aid_case", apply=True, source_file=_file(tmp_path, cases), mark=mark) == 0
+    assert bool([s for s, _ in _writes(conn) if "removed_at = now()" in s]) is marked
+
+
+def test_no_room_for_the_file_fails_before_anything_is_written(world, monkeypatch, capsys):
+    _, sent, connect = world
+    conn = connect(_Conn([]))
+
+    class _Response:
+        headers = {"Content-Length": "1000"}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def raise_for_status(self): pass
+        def iter_content(self, size): raise AssertionError("nothing may be written to a full disk")
+
+    monkeypatch.setattr(sync.requests, "get", lambda *a, **k: _Response())
+    monkeypatch.setattr(sync.shutil, "disk_usage", lambda folder: type("U", (), {"free": 1999})())
+    assert sync.run("state_aid_case", apply=True) == 1
+    assert "1,999 bytes free" in capsys.readouterr().out and not sent and not conn.sql

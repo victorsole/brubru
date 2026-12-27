@@ -20,10 +20,12 @@ from services.scrapers.economy_common import Item, clean
 _S3 = "https://compcases-open-data-portal-files-prod.s3.eu-west-1.amazonaws.com/"
 
 # floor: fewer cases than this is a truncated file, not a smaller register (63,119 and 55 on 27 Dec 2026).
+# mark: whether a run marks absent cases removed without being told to. State aid does not yet: 20 held
+# cases are not in the file and have not been read on the case portal (down until 4 Jan 2027).
 REGISTERS = {
-    "state_aid_case": {"url": _S3 + "case-data-SA.json", "floor": 55_000,
+    "state_aid_case": {"url": _S3 + "case-data-SA.json", "floor": 55_000, "mark": False,
                        "case_url": "https://competition-cases.ec.europa.eu/cases/"},
-    "dma_case": {"url": _S3 + "case-data-DMA.json", "floor": 40,
+    "dma_case": {"url": _S3 + "case-data-DMA.json", "floor": 40, "mark": True,
                  "case_url": "https://digital-markets-act-cases.ec.europa.eu/cases/"},
 }
 
