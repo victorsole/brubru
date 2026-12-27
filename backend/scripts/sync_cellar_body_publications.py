@@ -22,6 +22,7 @@ import argparse
 import os
 import re
 import sys
+import time
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -262,7 +263,6 @@ def held_rows(cur, body: str, marks: bool) -> list[tuple]:
 
 def fill_bodies(cur, conn, limit: int, deadline_seconds: float = 600) -> tuple[int, int]:
     """PDF text for our rows that have none, newest first. (filled, without text)."""
-    import time
     from scripts.fetch_general_publication_bodies import _q_batch, clean_text, fetch_one, pick
 
     cur.execute("SELECT id, guid FROM economy_items WHERE item_type = 'publication' "
@@ -313,20 +313,33 @@ def read_only(cur, apply: bool) -> None:
         cur.execute("SET TRANSACTION READ ONLY")
 
 
+def rotated(bodies: list[str], week: int) -> list[str]:
+    """The same bodies, starting somewhere else each week, so a run that stops at its time budget
+    does not leave the same ones unread for ever."""
+    start = (week * 13) % len(bodies)
+    return bodies[start:] + bodies[:start]
+
+
 def run(args, *, conn=None, ask=cu.post_query) -> int:
     conn = conn or connect()
     cur = conn.cursor()
     today = datetime.now(timezone.utc).date()
     since = date.fromisoformat(args.since) if args.since else today - timedelta(days=args.days)
     passes = 2 if (today - since).days > 200 else 1
-    bodies = args.body or list(BODIES)
+    bodies = args.body or rotated(list(BODIES), today.isocalendar().week)
+    started = time.monotonic()
+    not_read: list[str] = []
     read_only(cur, args.apply)
     marks = has_removed(cur)
     conn.rollback()
 
     totals = {"read": 0, "new": 0, "changed": 0, "superseded": 0, "near_twins": 0}
     failed, unsettled = [], []
-    for body in bodies:
+    for n_done, body in enumerate(bodies):
+        if args.max_seconds and time.monotonic() - started >= args.max_seconds:
+            not_read = bodies[n_done:]
+            break
+        t0 = time.monotonic()
         try:
             found, settled = read_body(body, since, today, ask=ask, passes=passes)
         except cu.CellarError as exc:
@@ -344,7 +357,7 @@ def run(args, *, conn=None, ask=cu.post_query) -> int:
             totals[key] += n
         sample = "; ".join(f"{r['document_date'].date()} {r['title'][:60]}" for r in new[:2])
         print(f"[INFO] {body}: cellar={len(found)} new={len(new)} changed={len(changed)} "
-              f"superseded={len(superseded)} near_twins={len(twins)}" + (f" e.g. {sample}" if sample else ""), flush=True)
+              f"superseded={len(superseded)} near_twins={len(twins)} seconds={time.monotonic() - t0:.0f}" + (f" e.g. {sample}" if sample else ""), flush=True)
         if args.twins:
             for mine, theirs in twins:
                 print(f"    [TWIN] {mine[:110]}  ~  {theirs[:110]}")
@@ -366,8 +379,8 @@ def run(args, *, conn=None, ask=cu.post_query) -> int:
     if args.apply and args.body_limit:
         filled, empty = fill_bodies(cur, conn, args.body_limit)
         print(f"[INFO] bodies: filled={filled} without_text={empty}")
-    if failed or unsettled:
-        print(f"[SYNC_STATUS] degraded: not read: {', '.join(failed) or 'none'}; "
+    if failed or unsettled or not_read:
+        print(f"[SYNC_STATUS] degraded: not read: {', '.join(failed + not_read) or 'none'}; "
               f"unsettled: {', '.join(unsettled) or 'none'}")
     return 0
 
@@ -378,6 +391,8 @@ def main(argv=None, *, conn=None, ask=cu.post_query) -> int:
     ap.add_argument("--body", action="append", choices=sorted(BODIES), help="repeatable; default all")
     ap.add_argument("--since", help="document date from (YYYY-MM-DD); default --days ago")
     ap.add_argument("--days", type=int, default=180)
+    ap.add_argument("--max-seconds", type=float, default=0,
+                    help="start no new body after this many seconds; the rest is reported not read")
     ap.add_argument("--twins", action="store_true", help="list each near-twin held under another title")
     ap.add_argument("--body-limit", type=int, default=100,
                     help="with --apply, read the PDF text of at most this many of our rows without one")

@@ -217,3 +217,24 @@ def test_a_publication_list_says_the_publications_office_adds_to_it_and_a_news_l
                           acronym="ECA", source="the ECA website", tag="x")
     by_path = {r.path: r.description for r in router.routes}
     assert "cellar_pub" in by_path["/publications"] and "cellar_pub" not in by_path["/news"]
+
+
+def test_a_run_out_of_time_says_which_bodies_it_did_not_read(monkeypatch, capsys):
+    ticks = iter([0, 0, 0, 0, 0, 1000, 1000, 1000])
+    monkeypatch.setattr(s.time, "monotonic", lambda: next(ticks, 1000))
+    s.main(["--body", "eca", "--body", "ecdc", "--since", "2026-12-01", "--max-seconds", "450"],
+           conn=FakeDb(), ask=FakeCellar(ROWS))
+    assert "[SYNC_STATUS] degraded: not read: ecdc" in capsys.readouterr().out
+
+
+def test_the_cron_passes_a_time_budget_under_its_timeout():
+    from api import cron
+
+    job = {k: (a, t) for k, _s, a, t in cron._CELLAR_RECONCILE_JOBS}["cellar_body_publications"]
+    assert float(job[0][job[0].index("--max-seconds") + 1]) < job[1] - 300
+
+
+def test_the_start_of_the_list_moves_each_week():
+    bodies = list(s.BODIES)
+    assert {s.rotated(bodies, w)[0] for w in range(1, 6)}.__len__() == 5
+    assert sorted(s.rotated(bodies, 7)) == sorted(bodies)
