@@ -13,7 +13,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from fastapi import Depends, HTTPException, Path as PathParam, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_serializer
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -79,6 +79,15 @@ class EconomyItem(_DataPoints):
     title: str
     summary: Optional[str] = None
     source_kind: Optional[str] = Field(None, description="How the item was ingested: rss | html | pdf | cellar.")
+    removed_date: Optional[datetime] = Field(None, description="Present only when the source no longer serves this item: when Brubru found it gone. Lists hide such items unless include_removed=true.")
+
+    @model_serializer(mode="wrap")
+    def _omit_unremoved(self, handler):
+        # An item still at its source carries no removed_date key at all, so its answer is unchanged.
+        data = handler(self)
+        if data.get("removed_date") is None:
+            data.pop("removed_date", None)
+        return data
 
 
 class ProcurementItem(EconomyItem):
@@ -178,7 +187,7 @@ def _row_to_item(r, *, with_body: bool, procurement: bool = False) -> EconomyIte
         body_txt=(r.body_txt if with_body else None),
         body_html=(r.body_html if with_body else None),
         document_date=r.document_date, creation_date=r.creation_date,
-        updated_date=row_updated(r),
+        updated_date=row_updated(r), removed_date=getattr(r, "removed_at", None),
     )
 
 
@@ -186,15 +195,17 @@ def _row_to_item(r, *, with_body: bool, procurement: bool = False) -> EconomyIte
 # without it in the SELECT, row_updated() found nothing and every item served
 # updated_date = null (API audit, 16 Oct 2026: 451 of 451 Cedefop tenders, 3,299 of 3,299
 # of their files). Modules that reuse these lists over another table must project it too.
-_LIST_COLS = "id, body_code, item_type, title, summary, public_url, document_date, creation_date, source_kind, updated_at"
-_DETAIL_COLS = "id, body_code, item_type, title, summary, public_url, body_txt, body_html, document_date, creation_date, source_kind, updated_at"
+_LIST_COLS = "id, body_code, item_type, title, summary, public_url, document_date, creation_date, source_kind, updated_at, removed_at"
+_DETAIL_COLS = "id, body_code, item_type, title, summary, public_url, body_txt, body_html, document_date, creation_date, source_kind, updated_at, removed_at"
 _PROCUREMENT_COLS = ", tender_reference, status, deadline"
 
 
 def _list_items(db: Session, body_code: str, item_type: str, q, since, until, order,
                 page, limit, include_body: bool = False, procurement: bool = False, window=None,
-                status=None, deadline_from=None, deadline_to=None):
+                status=None, deadline_from=None, deadline_to=None, include_removed: bool = False):
     where = ["body_code = :bc", "item_type = :it"]
+    if not include_removed:              # migration 360: gone from the source, kept by id
+        where.append("removed_at IS NULL")
     params = {"bc": body_code, "it": item_type, "limit": limit, "offset": (page - 1) * limit}
     date_sort = _PROC_DATE_SORT if procurement else _DATE_SORT
     # The incremental-sync window and orders (23 Oct 2026): every factory list carried
@@ -290,7 +301,7 @@ The {noun} this body publishes, newest first. {extra}
 Track what {acro} is publishing without scraping its website. Filter by free text or date, page through the archive, then call the detail endpoint for an item's full body.
 
 **Input**
-`q` free-text search, `since` / `until` (YYYY-MM-DD) on the item date{filters}, `order` (recent | oldest | title), `page`, `limit` ({limits}), `include_body`.
+`q` free-text search, `since` / `until` (YYYY-MM-DD) on the item date{filters}, `order` (recent | oldest | title), `page`, `limit` ({limits}), `include_body`, `include_removed` (also list items the source no longer serves).
 <<SYNC_PARAMS>>
 
 **Try it**
@@ -455,6 +466,7 @@ def register_resource(router, *, body_code, item_type, slug, noun, body_name, ac
                 "funding lists; false elsewhere, where bodies dominate the payload)."
             ),
         ),
+        include_removed: bool = Query(False, description="Also list items the source no longer serves; each carries removed_date."),
         standard: dict = Depends(filters),
     ):
         if order not in _ORDERS and order not in SYNC_ORDERS:
@@ -466,6 +478,7 @@ def register_resource(router, *, body_code, item_type, slug, noun, body_name, ac
         items, total = _list_items(db, body_code, item_type, q, since, until, order,
                                    page, limit, include_body=include_body,
                                    procurement=procurement, window=window, status=standard.get("status"),
+                                   include_removed=include_removed is True,   # a direct call passes the Query object
                                    deadline_from=standard.get("deadline_from"), deadline_to=standard.get("deadline_to"))
         if funding_standard:
             items = _as_funding(db, items, procurement, reference_name)
