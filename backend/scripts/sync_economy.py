@@ -509,7 +509,12 @@ _SET_CLAUSE = """
   -- COALESCE keeps the stored value when the incoming one is empty; a scrape that
   -- HAS a value still overwrites normally, so genuine updates are not blocked.
   -- creation_date was already protected this way; the content columns were the gap.
-  title         = COALESCE(NULLIF(btrim(EXCLUDED.title), ''), economy_items.title),
+  -- Cellar answers the same case-law query with and without the English title; its stand-in
+  -- ("Case-law document <CELEX>") never replaces a title already held (27 Dec 2026).
+  title         = CASE WHEN left(EXCLUDED.title, 18) = 'Case-law document '
+                         AND NULLIF(btrim(economy_items.title), '') IS NOT NULL
+                       THEN economy_items.title
+                       ELSE COALESCE(NULLIF(btrim(EXCLUDED.title), ''), economy_items.title) END,
   summary       = COALESCE(NULLIF(btrim(EXCLUDED.summary), ''), economy_items.summary),
   -- The LONGER body wins, which is not the same rule as "not empty wins".
   -- The backfill fetched 348 EEA articles in full; this sync ran at 15:01 the same day
@@ -836,13 +841,34 @@ def _known_rows(db: ChunkedDb, body: str, itype: str) -> list:
     return rows
 
 
+def _public_urls(db: ChunkedDb, body: str, itype: str) -> list:
+    db.execute("SELECT public_url FROM economy_items WHERE body_code = %s AND item_type = %s", (body, itype))
+    rows = db.fetchall()
+    db.rollback()
+    return rows
+
+
+def _unread_last_time(db: ChunkedDb) -> list[str]:
+    """The months the last CJEU reconcile did not reach, from its run row: the job that ever named
+    some is found by the text, and only its latest finished run counts."""
+    from services.scrapers.economy_cjeu import UNREAD_MARK
+    db.execute("SELECT error FROM sync_runs WHERE status IN ('success', 'degraded') AND source_key = "
+               "(SELECT source_key FROM sync_runs WHERE error LIKE %s ORDER BY finished_at DESC LIMIT 1) "
+               "ORDER BY finished_at DESC LIMIT 1", (f"%{UNREAD_MARK}%",))
+    rows = db.fetchall()
+    db.rollback()
+    text = (rows[0][0] or "") if rows else ""
+    listed = text.split(UNREAD_MARK, 1)[1].split(";")[0] if UNREAD_MARK in text else ""
+    return re.findall(r"\d{4}-\d{2}", listed)
+
+
 def _load_known(db: ChunkedDb, body: str, itype: str) -> None:
     from services.scrapers.economy_common import set_known
     set_known(body, itype, _known_rows(db, body, itype))
 
 
 def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_limit: int,
-             refetch_all: bool = False) -> int:
+             refetch_all: bool = False, full_year: bool = False) -> int:
     from services.scrapers import economy_common as ec
     fn = INGESTORS[(body, itype)]
     if fetch_bodies and (body, itype) in _USES_KNOWN:
@@ -857,7 +883,11 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
         if itype == "legal":
             items = fn(limit=legal_limit)
         else:
-            items = fn(fetch_bodies=fetch_bodies)
+            # --full-year only means something to the CJEU case-law read.
+            covered: list[str] = []
+            extra = ({"full_year": True, "coverage": covered, "first_months": _unread_last_time(db)}
+                     if full_year and (body, itype) == ("cjeu", "case_law") else {})
+            items = fn(fetch_bodies=fetch_bodies, **extra)
     finally:
         ec.clear_scope()
     _keep_stored_type(items)
@@ -881,6 +911,9 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
              (it.extras or {}).get("tender_reference"), (it.extras or {}).get("status"),
              (it.extras or {}).get("deadline"))
             for it in by_url.values()]
+    if full_year and (body, itype) == ("cjeu", "case_law"):
+        held = {r[0] for r in _public_urls(db, body, itype)}
+        missing = [url for (_, _, url) in by_url if url not in held]
     # Batched multi-row upsert via execute_values — orders of magnitude fewer
     # round-trips than row-by-row (essential for large datasets like FTS ~118k).
     batch = 500
@@ -910,6 +943,12 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
         if n % 5000 == 0 or i + batch >= len(rows):
             print(f"    {body}/{itype}: {n}/{len(rows)} upserted", flush=True)
     _record_feed_reads(db, rows)
+    if full_year and (body, itype) == ("cjeu", "case_law"):
+        if covered:
+            print(f"[INFO] cjeu case law reconcile covered {covered[0]}", flush=True)   # in the run's output tail
+        if missing:
+            print(f"[SYNC_STATUS] degraded: CJEU case law reconcile found {len(missing)} document(s) the "
+                  "table lacked (inserted)", flush=True)
     print(f"[OK] {body}/{itype}: upserted {n} items ({written} written, {n - written} unchanged)", flush=True)
     return n
 
@@ -1029,6 +1068,8 @@ def main() -> None:
     ap.add_argument("--no-bodies", action="store_true", help="skip detail-page body fetch (faster)")
     ap.add_argument("--refetch-all", action="store_true",
                     help="fetch every listed item's page again, including the ones stored complete")
+    ap.add_argument("--full-year", action="store_true",
+                    help="cjeu case_law: the weekly reconcile, the last 24 months and one older quarter, read twice (not only the last two months)")
     ap.add_argument("--legal-limit", type=int, default=200)
     ap.add_argument("--max-seconds", type=float, default=0,
                     help="stop at this many seconds, keep what is stored and report the run "
@@ -1052,7 +1093,8 @@ def main() -> None:
         total, stopped, not_started = _run_targets(
             db, targets,
             lambda body, itype: _run_one(db, body, itype, fetch_bodies=not args.no_bodies,
-                                         legal_limit=args.legal_limit, refetch_all=args.refetch_all),
+                                         legal_limit=args.legal_limit, refetch_all=args.refetch_all,
+                                         full_year=args.full_year),
             args.max_seconds or None)
         print(f"[DONE] total upserted: {total}", flush=True)
         if stopped or not_started:

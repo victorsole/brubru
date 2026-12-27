@@ -15,8 +15,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from api.v1._search import orm_all_words
 from api.v1._date_bounds import UpperBoundDatetime
 from pydantic import BaseModel, Field
-from sqlalchemy import Text, and_, cast, func, or_
-from sqlalchemy.orm import Session
+from sqlalchemy import Text, and_, case, cast, column, exists, func, or_, table
+from sqlalchemy.orm import Session, aliased
 
 from core.database import get_db
 from models.legislative_train import CarriageSourceEnum, LegislativeCarriage
@@ -181,6 +181,57 @@ _STAGE_RE = re.compile(r"Stage reached in procedure\s*\n?\s*([^\n]+)")
 _STATUS_RE = re.compile(r"\bStatus\s*\n+\s*([^\n]+)")
 
 
+def _oeil_served():
+    """Which carriages are OEIL procedures: an OEIL page held (200+ characters, not answering 404).
+
+    Normally the OEIL_DIRECT row. A legislative file (COD, CNS, APP, NLE) that Brubru first met
+    in the Legislative Train or on EUR-Lex has no such row, so one of its carriages stands for it
+    and keeps its id (27 Dec 2026: 2026/0013(COD), the Digital Networks Act, answered nothing).
+    One per procedure: the Train row if there is one, never a corrigendum.
+    """
+    other = aliased(LegislativeCarriage)
+    in_oeil_procedures = exists().where(
+        _OEIL_PROCEDURES.c.procedure_ref == LegislativeCarriage.oeil_procedure_ref,
+        _OEIL_PROCEDURES.c.served.is_(True),
+    )
+
+    def may_stand(c):
+        return and_(
+            c.source != CarriageSourceEnum.OEIL_DIRECT,
+            c.oeil_missing_since.is_(None),
+            func.length(c.oeil_text_body) >= 200,
+            ~func.lower(func.coalesce(c.title, "")).like("corrigend%"),
+            ~and_(c.source == CarriageSourceEnum.EURLEX,
+                  func.coalesce(cast(c.celex_numbers, Text), "").like("%R(%")),
+        )
+
+    def rank(c):
+        return case((c.source == CarriageSourceEnum.LEGISLATIVE_TRAIN, 0), else_=1)
+
+    stands_in = and_(
+        or_(*[LegislativeCarriage.oeil_procedure_ref.like(f"%({t})") for t in ("COD", "CNS", "APP", "NLE")]),
+        may_stand(LegislativeCarriage),
+        in_oeil_procedures,
+        ~exists().where(
+            other.oeil_procedure_ref == LegislativeCarriage.oeil_procedure_ref,
+            or_(
+                other.source == CarriageSourceEnum.OEIL_DIRECT,
+                and_(may_stand(other),
+                     or_(rank(other) < rank(LegislativeCarriage),
+                         and_(rank(other) == rank(LegislativeCarriage), other.id < LegislativeCarriage.id))),
+            ),
+        ),
+    )
+    return and_(
+        or_(LegislativeCarriage.source == CarriageSourceEnum.OEIL_DIRECT, stands_in),
+        LegislativeCarriage.oeil_missing_since.is_(None),
+        func.length(LegislativeCarriage.oeil_text_body) >= 200,
+    )
+
+
+_OEIL_PROCEDURES = table("oeil_procedures", column("procedure_ref"), column("served"))
+
+
 def _oeil_stage(r) -> Optional[str]:
     """OEIL's 'Stage reached in procedure' line, read from the stored page."""
     body = getattr(r, "oeil_text_body", None) or ""
@@ -278,7 +329,7 @@ GET /api/v1/procedures?reference=2024/0079(COD)
 A `PaginatedResponse[ProcedureItem]` envelope. Each item carries the procedure metadata + envelope datapoints.
 
 **Data freshness**
-Synced every 6 hours (00:00 / 06:00 / 12:00 / 18:00 UTC, hot tier) from OEIL XML feeds (oeil.secure.europarl.europa.eu). Procedure stages move on EP committee + Council cadences; 6h sync catches stage transitions inside a quarter-day.""",
+Synced every 6 hours (00:00 / 06:00 / 12:00 / 18:00 UTC, hot tier) from OEIL XML feeds (oeil.secure.europarl.europa.eu). Procedure stages move on EP committee + Council cadences; 6h sync catches stage transitions inside a quarter-day. A legislative file Brubru first met in the Legislative Train or on EUR-Lex is included once its OEIL page is held, under the id it already had.""",
 )
 async def list_procedures(
     request: Request,
@@ -309,11 +360,7 @@ async def list_procedures(
     # corrigenda linked the base act instead (7 Oct 2026). Adopted acts are /laws.
     # A procedure is served once Brubru holds its OEIL page, and not while OEIL answers
     # 404 (migration 277): otherwise its public_url is dead and its body null.
-    oeil_served = and_(
-        LegislativeCarriage.source == CarriageSourceEnum.OEIL_DIRECT,
-        LegislativeCarriage.oeil_missing_since.is_(None),
-        func.length(LegislativeCarriage.oeil_text_body) >= 200,
-    )
+    oeil_served = _oeil_served()
     if include_other_sources is not True:
         filters.append(oeil_served)
     else:

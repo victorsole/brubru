@@ -166,9 +166,10 @@ class DGGrowSyncService:
         logger.info(f"[OK] NANDO sync: {stats['new']} new, {stats['updated']} updated, {stats['errors']} errors")
         return stats
 
-    async def sync_tris(self, days: int = 7, country: Optional[str] = None,
+    async def sync_tris(self, days: int = 7,
                         from_id: Optional[int] = None, max_new: int = 400,
-                        max_seconds: Optional[int] = None) -> Dict[str, int]:
+                        max_seconds: Optional[int] = None,
+                        dry_run: bool = False) -> Dict[str, int]:
         """
         Sync TRIS technical regulation notifications.
 
@@ -178,20 +179,13 @@ class DGGrowSyncService:
 
         Args:
             days: Look back period (default: 7)
-            country: Optional country filter
+            dry_run: read TRIS and the table, say what would be written, write nothing
 
         Returns:
             Stats dict
         """
-        logger.info(f"[START] TRIS sync (days={days}, country={country})")
+        logger.info(f"[START] TRIS sync (days={days})")
         stats = {"synced": 0, "new": 0, "updated": 0, "errors": 0}
-
-        if country:
-            notifications = await self.tris.search_notifications(country=country)
-            for notif in notifications:
-                self._write_tris(self.db, notif, stats)
-            self.db.commit()
-            return stats
 
         # Frontier = the highest TRIS page id already stored, read from the
         # source URL (/en/notification/<id>). See get_recent_notifications.
@@ -218,6 +212,10 @@ class DGGrowSyncService:
 
         def flush() -> None:
             if not batch:
+                return
+            if dry_run:
+                self._count_tris(batch, stats)
+                batch.clear()
                 return
             wdb = SessionLocal()
             try:
@@ -254,10 +252,26 @@ class DGGrowSyncService:
         stats["frontier_after"] = getattr(self.tris, "last_frontier", frontier)
         stats["throttled"] = bool(getattr(self.tris, "throttled", False))
         stats["budget_hit"] = bool(getattr(self.tris, "budget_hit", False))
-        stats["paid_fetches"] = getattr(self.tris, "paid_fetches", 0)
-        stats["uncertain_ids"] = len(getattr(self.tris, "uncertain_ids", []) or [])
+        stats["blocked"] = bool(getattr(self.tris, "blocked", False))
+        stats["fetch_error"] = getattr(self.tris, "fetch_error", None)
         logger.info(f"[OK] TRIS sync: {stats['new']} new, {stats['updated']} updated, {stats['errors']} errors")
         return stats
+
+    def _count_tris(self, notifications: List[Dict[str, Any]], stats: Dict[str, Any]) -> None:
+        """Dry run: which of these the table holds, by the key _write_tris uses."""
+        from core.database import SessionLocal
+        numbers = [str(n.get("reference") or n.get("notification_number")) for n in notifications]
+        db = SessionLocal()
+        try:
+            held = {r[0] for r in db.query(TRISNotification.notification_number).filter(
+                TRISNotification.notification_number.in_(numbers)).all()}
+        finally:
+            db.close()
+        new = [x for x in numbers if x not in held]
+        stats["synced"] += len(numbers)
+        stats["new"] += len(new)
+        stats["updated"] += len(numbers) - len(new)
+        stats.setdefault("sample_new", []).extend(new[:5 - len(stats.get("sample_new", []))])
 
     def _write_tris(self, db, notif: Dict[str, Any], stats: Dict[str, Any]) -> None:
         """Upsert one TRIS notification (tris_notifications + the legacy mirror)."""

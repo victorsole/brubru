@@ -20,3 +20,5 @@ class EuGeneralPublication(Base):
     source_url = Column(Text)
     first_seen = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     fetched_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Migration 350 adds last_updated and scraped_at, kept by the database (defaults and the
+    # brubru_touch_if_changed trigger). Deliberately not mapped: the model must load before it.

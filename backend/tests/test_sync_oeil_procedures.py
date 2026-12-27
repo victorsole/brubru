@@ -137,3 +137,65 @@ def test_the_hook_hands_over_only_the_page_of_the_reference_asked_for():
 def test_pages_never_kept_are_read_first():
     src = (BACKEND / "scripts" / "sync_oeil_procedures.py").read_text()
     assert "return (no_page + open_ + stale_done)[:limit]" in src
+
+
+def test_a_procedure_named_elsewhere_but_not_listed_is_read_and_an_unfound_one_waits(monkeypatch):
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import sessionmaker
+    from services.scrapers.oeil_probe import ProbeResult
+
+    engine = create_engine("sqlite://")
+    with engine.begin() as c:
+        c.execute(text("CREATE TABLE legislative_carriages (oeil_procedure_ref TEXT)"))
+        c.execute(text("CREATE TABLE ep_resolutions (procedure_ref TEXT)"))
+        c.execute(text("CREATE TABLE oeil_procedures (procedure_ref TEXT)"))
+        for ref in ("2026/2137(INI)", "2026/2160(INI)", "2026/0013(COD)", "2024/2001(INI)", "2026/2001(RSP)"):
+            c.execute(text("INSERT INTO legislative_carriages VALUES (:r)"), {"r": ref})
+        c.execute(text("INSERT INTO ep_resolutions VALUES ('2026/2929(RSP)')"))
+        c.execute(text("INSERT INTO oeil_procedures VALUES ('2026/2001(RSP)')"))
+    monkeypatch.setattr(s, "SessionLocal", sessionmaker(bind=engine))
+    every = ["2026/0013(COD)", "2026/2137(INI)", "2026/2160(INI)", "2026/2929(RSP)"]
+    assert s.unlisted_refs([2026]) == every                   # before the migration
+
+    asked, written = [], []
+
+    class Prober:
+        requests = 4
+
+        def __init__(self, **_):
+            pass
+
+        def probe(self, ref):
+            asked.append(ref)
+            if ref == "2026/2160(INI)":
+                return ProbeResult(ref, "miss")
+            return ProbeResult(ref, "hit", {"ref": ref, "status": "Awaiting committee decision"})
+
+    class Writer:
+        inserted = updated = unserved = 0
+
+        def __init__(self, apply):
+            pass
+
+        def upsert(self, ref, record, served_at=None, html=None):
+            written.append(ref)
+
+        def mark_unserved(self, ref):
+            raise AssertionError("a number never listed is not marked")
+
+    monkeypatch.setattr(s, "OeilProber", Prober)
+    monkeypatch.setattr(s, "Writer", Writer)
+    monkeypatch.setattr(s, "refresh_queue", lambda limit: [])
+    monkeypatch.setattr(s, "audit_targets", lambda *a, **k: [])
+    monkeypatch.setattr(s, "held_refs", set)
+    monkeypatch.setattr(s, "discovery_years", lambda today: [2026])
+    with engine.begin() as c:
+        c.execute(text("CREATE TABLE oeil_unfound_refs (procedure_ref TEXT PRIMARY KEY, first_seen TIMESTAMP, "
+                       "last_updated TIMESTAMP, scraped_at TIMESTAMP)"))
+    assert s.main(["--apply"]) == 0
+    assert asked == every
+    assert written == [r for r in every if r != "2026/2160(INI)"]
+    assert "2026/2160(INI)" not in s.unlisted_refs([2026])    # waits a month
+    with engine.begin() as c:
+        c.execute(text("UPDATE oeil_unfound_refs SET scraped_at = '2000-01-01'"))
+    assert "2026/2160(INI)" in s.unlisted_refs([2026])

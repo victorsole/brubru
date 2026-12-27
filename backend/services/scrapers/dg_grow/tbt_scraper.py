@@ -119,8 +119,10 @@ class TBTScraper(BaseScraper):
                 self.refused = None
                 break
             except ScraperError as e:
-                self.refused = f"{self.LATEST_TRIES} tries, last: {e}"
+                self.refused = f"try {attempt} of {self.LATEST_TRIES}, last: {e}"
                 logger.warning(f"TBT: try {attempt} of {self.LATEST_TRIES} failed: {e}")
+                if getattr(e.__cause__, "status", None) in (403, 429):
+                    break          # the site says no: asking again is not our call
                 if attempt < self.LATEST_TRIES:
                     await asyncio.sleep(self.RETRY_PAUSE_SECONDS)
         if content is None:

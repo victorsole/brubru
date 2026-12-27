@@ -120,6 +120,7 @@ def get_items(
                 or_(
                     CommissionDocument.title.ilike(search_term),
                     CommissionDocument.reference.ilike(search_term),
+                    CommissionDocument.celex.ilike(search_term),
                     CommissionDocument.procedure_ref.ilike(search_term)
                 )
             )

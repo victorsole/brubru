@@ -51,6 +51,8 @@ beautifulsoup4==4.12.3
 # services/scrapers/euda_content.py (_cffi_session).
 curl_cffi>=0.7,<1.0
 lxml==5.1.0
+# TRIS fetcher (services/scrapers/dg_grow/tris_scrapy.py)
+scrapy==2.18.0
 tenacity==8.2.3
 feedparser==6.0.11
 # Headless-browser fallback for JS-WAF-walled EU pages (eur-lex.europa.eu returns

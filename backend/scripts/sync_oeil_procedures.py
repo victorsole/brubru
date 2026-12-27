@@ -32,9 +32,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Iterable, List, Optional, Set
 
@@ -47,7 +48,7 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(BACKEND_DIR / ".env")
 load_dotenv(BACKEND_DIR.parent / ".env")
 
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import inspect, text  # noqa: E402
 
 import httpx  # noqa: E402
 
@@ -231,6 +232,48 @@ def held_refs() -> Set[str]:
         | set(_refs("SELECT procedure_ref FROM ep_resolutions"))
 
 
+RETRY_UNFOUND_DAYS = 30
+
+
+def _keeps_unfound() -> bool:
+    """True once migration 352 (oeil_unfound_refs) is applied."""
+    db = SessionLocal()
+    try:
+        return inspect(db.connection()).has_table("oeil_unfound_refs")
+    finally:
+        db.close()
+
+
+def note_unfound(ref: str) -> None:
+    db = SessionLocal()
+    try:
+        db.execute(text(
+            "INSERT INTO oeil_unfound_refs (procedure_ref, first_seen, last_updated, scraped_at) "
+            "VALUES (:ref, :now, :now, :now) "
+            "ON CONFLICT (procedure_ref) DO UPDATE SET scraped_at = :now, last_updated = :now"),
+            {"ref": ref, "now": datetime.now(timezone.utc)})
+        db.commit()
+    finally:
+        db.close()
+
+
+def unlisted_refs(years: Iterable[int]) -> List[str]:
+    """Procedures another table names but oeil_procedures lacks, of every type.
+
+    Discovery skips every number some table holds and the re-reads only cover oeil_procedures,
+    so these were never read at all (27 Dec 2026: 73 resolutions of 2026 with an OEIL page).
+    They are read by their exact reference; one OEIL did not find waits RETRY_UNFOUND_DAYS.
+    """
+    named = set(_refs("SELECT oeil_procedure_ref FROM legislative_carriages WHERE oeil_procedure_ref IS NOT NULL")) \
+        | set(_refs("SELECT procedure_ref FROM ep_resolutions"))
+    wanted = re.compile(r"^(?:%s)/\d{4}[A-Z]?\([A-Z]{3}\)$" % "|".join(str(y) for y in years))
+    skip = set(_refs("SELECT procedure_ref FROM oeil_procedures"))
+    if _keeps_unfound():
+        skip |= set(_refs("SELECT procedure_ref FROM oeil_unfound_refs WHERE scraped_at > :since",
+                          since=datetime.now(timezone.utc) - timedelta(days=RETRY_UNFOUND_DAYS)))
+    return sorted(r for r in named - skip if wanted.match(r))
+
+
 def discovery_years(today: date) -> List[int]:
     return [today.year - 1, today.year] if today.month <= 2 else [today.year]
 
@@ -293,6 +336,21 @@ def main(argv: Optional[List[str]] = None) -> int:
                 writer.mark_unserved(ref)
 
         if not args.refs:
+            unlisted = unlisted_refs(discovery_years(date.today()))[:args.discover_requests]
+            info(f"[INFO] reading {len(unlisted)} procedure(s) named elsewhere and not listed")
+            remember = args.apply and _keeps_unfound()
+            for ref in unlisted:
+                if time.monotonic() > deadline:
+                    info("[INFO] time budget reached during unlisted procedures")
+                    break
+                res = prober.probe(ref)
+                if res.kind == "hit":
+                    new += 1
+                    writer.upsert(ref, res.record, html=page.html_for(ref))
+                    info(f"  new: {ref} {res.record.get('status')!r}")
+                elif remember:
+                    note_unfound(ref)
+
             held = held_refs()
             bands = derive_bands(held)
             for year in discovery_years(date.today()):

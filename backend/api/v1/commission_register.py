@@ -168,7 +168,7 @@ def _row_to_item(
     response_model=PaginatedResponse[CommissionRegisterItem],
     summary="Commission Transparency Register — College agendas, minutes, COM proposals, SWD, impact assessments",
     description="""**What it does**
-Returns documents from the Commission Transparency Register — College of Commissioners agendas (tentative + final), College minutes (PV), Commission proposals (COM), staff working documents (SWD), inter-service consultations (SEC), joint proposals (JOIN), and Regulatory Scrutiny Board opinions on impact assessments. Each row exposes the direct PDF URL where available, falling back to the Cellar resolver for adopted acts with a CELEX (returns the canonical EN PDF).
+Returns documents from the Commission Transparency Register — College of Commissioners agendas (tentative + final), College minutes (PV), Commission proposals (COM), staff working documents (SWD), inter-service consultations (SEC), joint proposals (JOIN), and Regulatory Scrutiny Board opinions on impact assessments. Each row exposes the direct PDF URL where available, falling back to the Cellar resolver for adopted acts with a CELEX (returns the canonical EN PDF). Commission communications and reports are `COM` documents too: their `celex` reads `5YYYYDC...`, a proposal's `5YYYYPC...`. Proposals, joint communications, communications and staff working documents are also read from the Publications Office. From there, corrigenda (CELEX ending `R(01)`) are kept for proposals and joint communications, and left out for communications and staff working documents.
 
 **When to use it**
 The single most useful surface for College-of-Commissioners tracking. Filter by `document_register_category=TENTAT_AGENDA_COM_MEETING` to see the upcoming tentative College agendas (which signal what's about to be adopted); by `PV` to see the post-meeting minutes (which confirm what WAS adopted); by `OPIN_IMPACT_ASSESS` to see RSB scrutiny on the file before it lands.
@@ -261,6 +261,7 @@ async def list_commission_register_documents(
         filters.append(or_(
             CommissionDocument.title.ilike(like),
             CommissionDocument.reference.ilike(like),
+            CommissionDocument.celex.ilike(like),
         ))
     if filters:
         query = query.filter(and_(*filters))
@@ -291,7 +292,7 @@ Fetches a single document from the Commission Transparency Register by its refer
 After locating a document via the list endpoint, use this for the deep-link. Common pattern: chat user asks about "COM(2025)87", you call this, get back the PDF URL + body, and embed it in the answer.
 
 **Input**
-- `reference` (path) — Commission document reference (e.g. `COM(2025) 87`, `SWD(2024) 123`, `SEC(2026) 2564`, `OJ(2026) 2565`, `PV(2026) 2562`). The `:path` matcher accepts parentheses + spaces verbatim — no URL-encoding needed.
+- `reference` (path) — Commission document reference or CELEX (e.g. `COM(2025) 87`, `SWD(2024) 123`, `SEC(2026) 2564`, `OJ(2026) 2565`, `PV(2026) 2562`). The `:path` matcher accepts parentheses + spaces verbatim — no URL-encoding needed.
 
 **Try it**
 ```
@@ -311,7 +312,7 @@ async def get_commission_register_detail(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CommissionRegisterItem:
-    r = resolve_row(db, CommissionDocument, reference, natural_keys=("reference",))
+    r = resolve_row(db, CommissionDocument, reference, natural_keys=("reference", "celex"))
     if not r:
         raise HTTPException(status_code=404, detail={
             "error": f"Commission document {reference} not found",

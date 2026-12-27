@@ -16,40 +16,7 @@ from types import SimpleNamespace
 BACKEND = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
-from services.scrapers.dg_grow.tris_scraper import TRISScraper, TrisRateLimited  # noqa: E402
-
-
-def _throttled_scraper(monkeypatch, scrapedo):
-    monkeypatch.setenv("SCRAPEDO_API_KEY", "x")
-    s = TRISScraper()
-
-    async def throttled(nid):
-        raise TrisRateLimited("HTTP 429")
-    s.get_notification = throttled
-    s._fetch_scrapedo = scrapedo
-    return s
-
-
-def test_a_fresh_scraper_reads_a_throttled_id_through_scrapedo(monkeypatch):
-    s = _throttled_scraper(monkeypatch, lambda url, retries=1: "<html></html>")
-    monkeypatch.setattr(s, "_parse_notification_detail",
-                        lambda soup, nid: {"reference": f"2026/{nid}/DE", "title": "Airworthiness Notice"})
-    detail = asyncio.run(s._safe_notification(27990))
-    assert detail["reference"] == "2026/27990/DE"
-    assert s.paid_fetches == 1
-
-
-def test_a_fresh_scraper_stops_when_scrapedo_fails_too(monkeypatch):
-    def scrapedo_502(url, retries=1):
-        raise RuntimeError("502 rotation failure")
-    s = _throttled_scraper(monkeypatch, scrapedo_502)
-    try:
-        asyncio.run(s._safe_notification(27990))
-    except TrisRateLimited:
-        pass
-    else:
-        raise AssertionError("expected TrisRateLimited")
-    assert s.uncertain_ids == [27990]
+from services.scrapers.dg_grow.tris_scraper import TRISScraper  # noqa: E402
 
 
 def test_the_refresh_records_a_throttled_run_as_degraded_not_failed(monkeypatch, capsys):
@@ -69,9 +36,11 @@ def test_the_refresh_records_a_throttled_run_as_degraded_not_failed(monkeypatch,
         def __exit__(self, *a): return False
         def commit(self): raise AssertionError("nothing to write")
 
-    def scrapedo_502(url, retries=1):
-        raise RuntimeError("502 rotation failure")
-    tris = _throttled_scraper(monkeypatch, scrapedo_502)
+    tris = TRISScraper()
+
+    async def refused(plan):
+        yield {"type": "end", "throttled": True, "stopped_at": plan["ids"][0]}
+    tris._run_spider = refused
     sync = importlib.import_module("services.scrapers.dg_grow.dg_grow_sync_service")
     monkeypatch.setattr(sync, "DGGrowSyncService", lambda db: SimpleNamespace(tris=tris))
     monkeypatch.setattr(mod, "create_engine", lambda url, **kw: SimpleNamespace(connect=_Conn))
@@ -81,7 +50,7 @@ def test_the_refresh_records_a_throttled_run_as_degraded_not_failed(monkeypatch,
     assert asyncio.run(mod.run(apply=True, limit=30, max_seconds=240)) == 0
     out = capsys.readouterr().out
     degraded = [ln for ln in out.splitlines() if ln.startswith("[SYNC_STATUS] degraded:")]
-    assert degraded and "throttled at notification 27990" in degraded[-1]
+    assert degraded and "rate limited (429)" in degraded[-1] and "read 0" in degraded[-1]
     # Not a time-budget stop: two of those in a row are red, a throttled TRIS is not.
     from services.sync.freshness import BUDGET_STOP
     assert BUDGET_STOP not in degraded[-1]

@@ -23,16 +23,16 @@ datapoints. Scope: read:economy. No LLM is used.
 """
 from __future__ import annotations
 
-import json
 import re
-from datetime import datetime, timezone
+import time
+from datetime import date, datetime, timedelta, timezone
 
-import requests
 from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import (
     Item, clean, norm_url, http_get, fetch_detail, snapshot_topics,
 )
+from services.sync import cellar_union as cu
 
 _BASE = "https://curia.europa.eu"
 _SITE = "https://curia.europa.eu/site/"  # the page <base href> for relative links
@@ -42,7 +42,6 @@ _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 PRESS_PAGE = f"{_BASE}/site/jcms/d2_5158/en/press-releases"
 EVENTS_PAGE = f"{_BASE}/site/jcms/d2_5160/en/events"
 
-_SPARQL = "http://publications.europa.eu/webapi/rdf/sparql"
 _EURLEX_CELEX = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{celex}"
 
 _TOPIC_PATHS = [
@@ -71,6 +70,15 @@ _TOPIC_PATHS = [
     "/site/jcms/d2_5140/en/annual-report",
     "/site/jcms/d2_5141/en/other-publications-and-reports",
 ]
+
+RECONCILE_FROM = date(2026, 1, 1)    # the first year held
+RECENT_MONTHS = 24                   # read in full, twice, by every weekly reconcile
+# With one older quarter that is 27 months. Timed 27 Dec 2026 at about 111 s a month for both
+# passes, so about 3000 s of the 3600 s cron slot; a year's 36 months (about 4000 s) do not fit.
+# A killed run writes nothing, so no month is started after this; the rest are named in the run row
+# and read first next time.
+RECONCILE_DEADLINE_SECONDS = 3000
+UNREAD_MARK = "CJEU case law reconcile unread months: "
 
 _DMY = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
 
@@ -156,10 +164,7 @@ def ingest_cjeu_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
     return items
 
 
-_CASE_LAW_QUERY = """
-PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-SELECT DISTINCT ?celex ?date ?ecli ?title WHERE {{
+_CASE_LAW_QUERY = """SELECT DISTINCT ?celex ?date ?ecli ?title WHERE {{
   ?work cdm:resource_legal_id_celex ?celex .
   ?work cdm:work_date_document ?date .
   OPTIONAL {{ ?work cdm:case-law_ecli ?ecli . }}
@@ -169,61 +174,134 @@ SELECT DISTINCT ?celex ?date ?ecli ?title WHERE {{
           cdm:expression_title ?title .
   }}
   FILTER(STRSTARTS(STR(?celex), "6"))
-  FILTER(?date >= "{since}"^^xsd:date)
-}}
-ORDER BY DESC(?date) STR(?celex)
-LIMIT {limit} OFFSET {offset}
-"""
+  FILTER(?date >= "{first}"^^xsd:date && ?date <= "{last}"^^xsd:date)
+}}"""
 
 
-def ingest_cjeu_case_law(*, fetch_bodies: bool = True, **_) -> list[Item]:
+def _month(first: date) -> tuple[date, date]:
+    return first, date(first.year + (first.month == 12), first.month % 12 + 1, 1) - timedelta(days=1)
+
+
+def _months(today: date, full_year: bool = False) -> list[tuple[date, date]]:
+    """The previous and current month; with `full_year`, the last RECENT_MONTHS months held."""
+    count = RECENT_MONTHS if full_year else 2
+    last = today.year * 12 + today.month - 1
+    firsts = [date(n // 12, n % 12 + 1, 1) for n in range(last - count + 1, last + 1)]
+    return [_month(f) for f in firsts if not full_year or f >= RECONCILE_FROM]
+
+
+def older_quarter(today: date) -> tuple[str, list[tuple[date, date]]] | None:
+    """The one quarter from before the recent months that this week's reconcile also reads, with
+    its months outside them. The quarters take turns week by week; None while there is none."""
+    oldest_recent = _months(today, full_year=True)[0][0]
+    starts = [date(y, m, 1) for y in range(RECONCILE_FROM.year, oldest_recent.year + 1) for m in (1, 4, 7, 10)]
+    starts = [f for f in starts if RECONCILE_FROM <= f < oldest_recent]
+    if not starts:
+        return None
+    first = starts[(today.toordinal() // 7) % len(starts)]
+    months = [date(first.year, first.month + i, 1) for i in range(3)]
+    return (f"{first.year} Q{(first.month + 2) // 3}",
+            [_month(m) for m in months if m < oldest_recent])
+
+
+def read_case_law(today: date, *, full_year: bool = False, ask=cu.post_query,
+                  months: list[tuple[date, date]] | None = None) -> dict[str, dict]:
+    """celex -> {date, ecli, title}, every month the union of repeated runs.
+
+    Cellar answers one query with different row counts (27 Dec 2026), and a title or ECLI can
+    be missing from one answer and present in the next, so the fields are merged across runs.
+    """
+    found: dict[str, dict] = {}
+    for first, last in _months(today, full_year) if months is None else months:
+        query = cu.PREFIXES + _CASE_LAW_QUERY.format(first=first.isoformat(), last=last.isoformat())
+        try:
+            rows = cu.union_select(query, ("celex", "date", "ecli", "title"), ask=ask)
+        except cu.UnstableAnswer as exc:
+            print(f"[WARN] cjeu case law {first:%Y-%m}: {exc}; using the rows seen", flush=True)
+            rows = exc.rows
+        for r in rows:
+            entry = found.setdefault(r["celex"], {"date": "", "ecli": "", "title": ""})
+            for key in ("date", "ecli", "title"):
+                value = r.get(key, "")
+                # the smallest non-empty value: the same answer whichever run came first
+                if value and (not entry[key] or value < entry[key]):
+                    entry[key] = value
+    return found
+
+
+def read_reconcile(today: date, months: list[tuple[date, date]], *, ask=cu.post_query,
+                   deadline: float | None = None) -> tuple[dict[str, dict], list[date]]:
+    """(celex -> row, the months not started). Each month is read twice before the next, so a run
+    out of time still has whole months, not one pass over all of them."""
+    found: dict[str, dict] = {}
+    unread: list[date] = []
+    for month in months:
+        if deadline is not None and time.monotonic() > deadline:
+            unread.append(month[0])
+            continue
+        rows = cu.read_passes(lambda: read_case_law(today, ask=ask, months=[month]), 2)
+        for celex, row in rows.items():
+            found.setdefault(celex, row)
+    return found, unread
+
+
+def ingest_cjeu_case_law(*, fetch_bodies: bool = True, today: date | None = None,
+                         ask=cu.post_query, full_year: bool = False,
+                         coverage: list[str] | None = None, first_months: list[str] | None = None,
+                         **_) -> list[Item]:
     """Current-year CJEU case-law (sector-6 CELEX) via the Cellar SPARQL endpoint
     that backs InfoCuria/EUR-Lex. Catalogue-style: structured metadata + the
     EUR-Lex link, no per-document text fetch (the full judgments are large and
-    EUR-Lex WAFs unauthenticated clients)."""
-    items: list[Item] = []
-    seen: set[str] = set()
+    EUR-Lex WAFs unauthenticated clients).
+
+    The frequent run reads the previous and current month. `full_year` (weekly) reads the last
+    RECENT_MONTHS months and one older quarter (the quarters take turns), all twice, and catches
+    what Cellar adds late or left out. No ceiling on
+    either (until 27 Dec 2026 only the newest 4,000 were read, and 2026 has over 4,500). An empty
+    read raises: nothing stored must not look like success.
+    """
     now = datetime.now(timezone.utc)
-    since = f"{now.year}-01-01"
-    page = 500
-    for offset in range(0, 4000, page):
-        q = _CASE_LAW_QUERY.format(since=since, limit=page, offset=offset)
+    today = today or now.date()
+    months = _months(today, full_year)
+    scope = f"{months[0][0]:%Y-%m} to {months[-1][0]:%Y-%m}" if full_year else "the last two months"
+    older = older_quarter(today) if full_year else None
+    if older:
+        label, older_months = older
+        months = older_months + months
+        scope += f", plus older quarter {label} ({older_months[0][0]:%Y-%m} to {older_months[-1][0]:%Y-%m})"
+    unread: list[date] = []
+    if full_year:
+        # what last week's run did not reach comes first, also when this week's span has moved on
+        carried = [_month(date(int(m[:4]), int(m[5:7]), 1)) for m in first_months or []]
+        months = carried + [m for m in months if m not in carried]
+        found, unread = read_reconcile(today, months, ask=ask,
+                                       deadline=time.monotonic() + RECONCILE_DEADLINE_SECONDS)
+    else:
+        found = read_case_law(today, ask=ask, months=months)
+    if unread:
+        print(f"[SYNC_STATUS] degraded: {UNREAD_MARK}{', '.join(f'{m:%Y-%m}' for m in unread)}", flush=True)
+        scope += f", {len(unread)} month(s) not reached"
+    if not found:
+        raise RuntimeError(f"Cellar returned no case-law at all for {scope}")
+    print(f"[INFO] cjeu case law: {len(found)} documents read for {scope}", flush=True)
+    if coverage is not None:
+        coverage.append(scope)
+    items: list[Item] = []
+    for celex, row in sorted(found.items()):
+        title = clean(row["title"]) or f"Case-law document {celex}"
+        doc_dt = None
         try:
-            resp = requests.get(_SPARQL, params={"query": q, "format": "application/sparql-results+json"},
-                                headers={"User-Agent": _UA, "Accept": "application/sparql-results+json"},
-                                timeout=90)
-        except requests.RequestException:
-            break
-        if resp.status_code != 200:
-            break
-        try:
-            rows = json.loads(resp.text)["results"]["bindings"]
-        except (ValueError, KeyError):
-            break
-        if not rows:
-            break
-        for b in rows:
-            celex = b.get("celex", {}).get("value")
-            if not celex or celex in seen:
-                continue
-            seen.add(celex)
-            ecli = b.get("ecli", {}).get("value", "")
-            dt = b.get("date", {}).get("value", "")
-            title = clean(b.get("title", {}).get("value", "")) or f"Case-law document {celex}"
-            doc_dt = None
-            try:
-                doc_dt = datetime.strptime(dt[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
-            except ValueError:
-                pass
-            url = _EURLEX_CELEX.format(celex=celex)
-            body = (f"{title}\nECLI: {ecli}\nCELEX: {celex}\nDate: {dt[:10]}\n"
-                    f"EUR-Lex: {url}")
-            items.append(Item(body_code="cjeu", item_type="case_law", title=title[:300],
-                              public_url=url, summary=(ecli or celex)[:200], document_date=doc_dt,
-                              creation_date=now, source_kind="cellar_sparql", guid=celex,
-                              body_txt=body, body_html=f"<pre>{body}</pre>"))
-        if len(rows) < page:
-            break
+            # a date with no time is that day at 00:00 UTC, never shifted by a time zone
+            doc_dt = datetime.strptime(row["date"][:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        except ValueError:
+            pass
+        url = _EURLEX_CELEX.format(celex=celex)
+        body = (f"{title}\nECLI: {row['ecli']}\nCELEX: {celex}\nDate: {row['date'][:10]}\n"
+                f"EUR-Lex: {url}")
+        items.append(Item(body_code="cjeu", item_type="case_law", title=title[:300],
+                          public_url=url, summary=(row["ecli"] or celex)[:200], document_date=doc_dt,
+                          creation_date=now, source_kind="cellar_sparql", guid=celex,
+                          body_txt=body, body_html=f"<pre>{body}</pre>"))
     return items
 
 

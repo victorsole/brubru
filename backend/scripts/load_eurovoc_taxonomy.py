@@ -1,182 +1,231 @@
-"""
-Backfill eurovoc_concepts: the full EuroVoc thesaurus tree from Cellar SPARQL.
+"""Keep eurovoc_concepts level with EuroVoc at Cellar: domains, microthesauri, descriptors.
 
-  21 domains  ->  ~128 microthesauri  ->  ~7,029 descriptors  (+ skos:broader tree)
+Every answer is the union of repeated runs (Cellar answers one query with different row
+counts, see services/sync/cellar_union). The whole thesaurus is read each time: about
+twenty small queries, and EuroVoc releases about twice a year.
 
-Labels loaded in en/es/fr/it/nl (EuroVoc's languages; Catalan is added later by
-the Catalan-translation session, keyed by concept_uri). Idempotent upsert.
+It adds concepts, updates what changed, and marks deprecated concepts with the concept
+that replaces them. It never removes a concept, never empties a value the source did not
+send this time, and keeps labels added here (Catalan).
 
-Run:  python3.12 scripts/load_eurovoc_taxonomy.py            # full backfill
-      python3.12 scripts/load_eurovoc_taxonomy.py --dry-run  # counts only, no DB
+    python3.12 scripts/load_eurovoc_taxonomy.py            # dry run
+    python3.12 scripts/load_eurovoc_taxonomy.py --apply
 """
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
-import time
-from collections import defaultdict
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import psycopg2
-import requests
-from psycopg2.extras import Json, execute_values
+from sqlalchemy import JSON, BigInteger, Boolean, Column, DateTime, Integer, MetaData, String, Table, Text, insert, inspect, select, update
 
-from core.config import settings
+from services.sync import cellar_union as cu
 
-EP = "http://publications.europa.eu/webapi/rdf/sparql"
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+log = logging.getLogger("load_eurovoc_taxonomy")
+
 LANGS = ("en", "es", "fr", "it", "nl")
-S_DOMAIN = "http://eurovoc.europa.eu/schema#Domain"
-S_MT = "http://eurovoc.europa.eu/schema#MicroThesaurus"
-EUROVOC_SCHEME = "http://eurovoc.europa.eu/100141"
-LANG_FILTER = 'FILTER(lang(?label) IN ("en","es","fr","it","nl"))'
+SCHEME = "<http://eurovoc.europa.eu/100141>"
+S_DOMAIN = "<http://eurovoc.europa.eu/schema#Domain>"
+S_MT = "<http://eurovoc.europa.eu/schema#MicroThesaurus>"
+PREFIXES = cu.PREFIXES + (
+    "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n"
+    "PREFIX dct: <http://purl.org/dc/terms/>\n"
+    "PREFIX euvoc: <http://publications.europa.eu/ontology/euvoc#>\n"
+)
+ROW_CAP = 9000
+MIN_DESCRIPTORS = 7000
+
+concepts = Table(
+    "eurovoc_concepts", MetaData(),
+    Column("id", BigInteger().with_variant(Integer, "sqlite"), primary_key=True),
+    Column("concept_uri", Text, nullable=False, unique=True),
+    Column("notation", String(24)), Column("concept_type", String(16), nullable=False),
+    Column("labels", JSON, nullable=False), Column("alt_labels", JSON),
+    Column("domain_uri", Text), Column("microthesaurus_uri", Text), Column("broader_uri", Text),
+    Column("deprecated", Boolean, nullable=False, default=False), Column("replaced_by", Text),
+    Column("created_at", DateTime(timezone=True)), Column("updated_at", DateTime(timezone=True)),
+)
+FIELDS = ("notation", "concept_type", "labels", "domain_uri", "microthesaurus_uri", "broader_uri")
+MARKS = ("deprecated", "replaced_by")
 
 
-def sparql(query: str, tries: int = 4):
-    for _ in range(tries):
-        try:
-            r = requests.get(EP, params={"query": query, "format": "application/sparql-results+json"},
-                             headers={"Accept": "application/sparql-results+json", "User-Agent": "Mozilla/5.0"},
-                             timeout=120)
-            if r.status_code == 200:
-                return r.json().get("results", {}).get("bindings", [])
-            time.sleep(2)
-        except Exception:
-            time.sleep(2)
-    return []
+def _union(query: str, keys, ask) -> list[dict]:
+    try:
+        return cu.union_select(PREFIXES + query, keys, ask=ask)
+    except cu.UnstableAnswer as exc:
+        log.warning("[WARN] Cellar answer did not settle (%s); using the %d rows seen", exc, len(exc.rows))
+        return exc.rows
 
 
-def _notation(label: str) -> str:
-    """MT/domain prefLabels are 'CODE name' (e.g. '2826 social affairs', '04 POLITICS')."""
-    return (label or "").split(" ", 1)[0].strip()
+def _bucketed(select_clause: str, where: str, keys, ask) -> list[dict]:
+    """The same question in eleven slices, by the last character of the concept's URI.
 
-
-def fetch_domains() -> dict:
-    q = f"""PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
-SELECT ?d ?label WHERE {{ ?d a <{S_DOMAIN}> . ?d skos:prefLabel ?label . {LANG_FILTER} }}"""
-    out = defaultdict(lambda: {"labels": {}})
-    for b in sparql(q):
-        uri, lab = b["d"]["value"], b["label"]["value"]
-        out[uri]["labels"][b["label"]["xml:lang"]] = lab
-    for uri, d in out.items():
-        d["notation"] = _notation(d["labels"].get("en", ""))
+    Cellar answers at most 10,000 rows and refuses (HTTP 500) a sorted page that reaches past
+    them, so paging with OFFSET cannot walk the thesaurus.
+    """
+    out: list[dict] = []
+    slices = [f'FILTER(STRENDS(STR(?c), "{d}"))' for d in "0123456789"] + ['FILTER(!REGEX(STR(?c), "[0-9]$"))']
+    for part in slices:
+        rows = _union(f"SELECT {select_clause} WHERE {{ {where} . {part} }}", keys, ask)
+        if len(rows) >= ROW_CAP:
+            raise cu.CellarError(f"a slice returned {len(rows)} rows: the answer may be cut")
+        out += rows
     return out
 
 
-def fetch_microthesauri() -> dict:
-    q = f"""PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
-PREFIX euvoc:<http://publications.europa.eu/ontology/euvoc#>
-SELECT ?m ?label ?domain WHERE {{
-  ?m a <{S_MT}> . ?m skos:prefLabel ?label . {LANG_FILTER}
-  OPTIONAL {{ ?m euvoc:domain ?domain }} }}"""
-    out = defaultdict(lambda: {"labels": {}, "domain": None})
-    for b in sparql(q):
-        uri = b["m"]["value"]
-        out[uri]["labels"][b["label"]["xml:lang"]] = b["label"]["value"]
-        if b.get("domain"):
-            out[uri]["domain"] = b["domain"]["value"]
-    for uri, m in out.items():
-        m["notation"] = _notation(m["labels"].get("en", ""))
+def _labels(rows, uri_key: str) -> dict:
+    out: dict = defaultdict(dict)
+    for r in rows:
+        out[r[uri_key]][r["lg"]] = r["label"]
     return out
 
 
-def fetch_descriptor_structure(mt_uris: set) -> dict:
-    """Each descriptor -> its microthesaurus (inScheme, filtered to MT set) and broader parent."""
-    q = f"""PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
-SELECT ?c ?scheme ?broader WHERE {{
-  ?c a skos:Concept ; skos:inScheme <{EUROVOC_SCHEME}> .
-  OPTIONAL {{ ?c skos:inScheme ?scheme }}
-  OPTIONAL {{ ?c skos:broader ?broader }} }}"""
-    out = defaultdict(lambda: {"mt": None, "broader": None})
-    for b in sparql(q):
-        uri = b["c"]["value"]
-        sch = b.get("scheme", {}).get("value")
-        if sch in mt_uris:
-            out[uri]["mt"] = sch
-        if b.get("broader"):
-            out[uri]["broader"] = b["broader"]["value"]
-    return out
+def read_source(ask=cu.post_query) -> dict[str, dict]:
+    """uri -> the concept as EuroVoc has it now. Absent keys mean 'not sent', not 'empty'."""
+    langs = ", ".join(f'"{l}"' for l in LANGS)
+    out: dict[str, dict] = {}
+    for kind, klass in (("domain", S_DOMAIN), ("microthesaurus", S_MT)):
+        rows = _union(f"SELECT ?c ?label (LANG(?label) AS ?lg) WHERE {{ ?c a {klass} ; skos:prefLabel ?label . "
+                      f"FILTER(LANG(?label) IN ({langs})) }}", ("c", "lg"), ask)
+        for uri, lab in _labels(rows, "c").items():
+            out[uri] = {"concept_type": kind, "labels": lab,
+                        "notation": (lab.get("en", "") or "").split(" ", 1)[0].strip() or None}
+    for r in _union(f"SELECT ?c ?d WHERE {{ ?c a {S_MT} ; euvoc:domain ?d }}", "c", ask):
+        out.setdefault(r["c"], {"concept_type": "microthesaurus", "labels": {}})["domain_uri"] = r["d"]
 
-
-def fetch_descriptor_labels() -> dict:
-    """All descriptor prefLabels, ONE LANGUAGE PER QUERY (a 5-language filter blows
-    Cellar's ~10k result-row cap; per-language is ~7k rows, comfortably under it).
-    Page each language too, in case a single language exceeds the cap."""
-    labels = defaultdict(dict)
+    in_scheme = f"?c a skos:Concept ; skos:inScheme {SCHEME}"
     for lg in LANGS:
-        offset, page = 0, 10000
-        while True:
-            q = f"""PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
-SELECT ?c ?label WHERE {{
-  ?c a skos:Concept ; skos:inScheme <{EUROVOC_SCHEME}> ; skos:prefLabel ?label .
-  FILTER(lang(?label) = "{lg}")
-}} ORDER BY ?c OFFSET {offset} LIMIT {page}"""
-            rows = sparql(q)
-            for b in rows:
-                labels[b["c"]["value"]][lg] = b["label"]["value"]
-            if len(rows) < page:
-                break
-            offset += page
-    return labels
+        rows = _bucketed("?c ?label", f'{in_scheme} ; skos:prefLabel ?label . FILTER(LANG(?label) = "{lg}")',
+                         ("c", "label"), ask)
+        for r in rows:
+            c = out.setdefault(r["c"], {"concept_type": "descriptor", "labels": {},
+                                        "notation": r["c"].rsplit("/", 1)[-1]})
+            c["labels"][lg] = r["label"]
+    mts = {u for u, c in out.items() if c["concept_type"] == "microthesaurus"}
+    for field, pattern in (("microthesaurus_uri", f"{in_scheme} ; skos:inScheme ?o . ?o a {S_MT}"),
+                           ("broader_uri", f"{in_scheme} ; skos:broader ?o")):
+        seen: dict = defaultdict(set)
+        for r in _bucketed("?c ?o", pattern, ("c", "o"), ask):
+            seen[r["c"]].add(r["o"])
+        for uri, values in seen.items():
+            if uri in out:
+                out[uri][field + "_all"] = values
+    dep = _union(f"SELECT ?c ?r WHERE {{ {in_scheme} ; owl:deprecated ?d . FILTER(STR(?d) IN (\"true\", \"1\")) "
+                 f"OPTIONAL {{ ?c dct:isReplacedBy ?r }} }}", ("c", "r"), ask)
+    for uri, c in out.items():
+        if c["concept_type"] == "descriptor":
+            c["deprecated"] = False
+    replaced: dict = defaultdict(list)
+    for r in dep:
+        if r["c"] in out:
+            out[r["c"]]["deprecated"] = True
+            if r.get("r"):
+                replaced[r["c"]].append(r["r"])
+    for uri, values in replaced.items():
+        out[uri]["replaced_by"] = sorted(values)[0]
+    mt_domain = {u: out[u].get("domain_uri") for u in mts}
+    for c in out.values():
+        c.setdefault("microthesaurus_uri_all", set())
+        c.setdefault("broader_uri_all", set())
+        c["_mt_domain"] = mt_domain
+    return out
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true")
-    a = ap.parse_args()
+def _pick(current, values: set):
+    """Keep what is stored while the source still says it; otherwise a stable choice."""
+    if not values:
+        return current
+    return current if current in values else sorted(values)[0]
 
-    print("[eurovoc] fetching domains...", flush=True)
-    domains = fetch_domains()
-    print(f"  domains: {len(domains)}")
-    print("[eurovoc] fetching microthesauri...", flush=True)
-    mts = fetch_microthesauri()
-    print(f"  microthesauri: {len(mts)}")
-    print("[eurovoc] fetching descriptor structure...", flush=True)
-    struct = fetch_descriptor_structure(set(mts))
-    print(f"  descriptors (structure): {len(struct)}")
-    print("[eurovoc] fetching descriptor labels (paged)...", flush=True)
-    labels = fetch_descriptor_labels()
-    print(f"  descriptors (labelled): {len(labels)}")
 
-    # assemble rows: (uri, notation, type, labels, alt, domain_uri, mt_uri, broader_uri)
-    rows = []
-    for uri, d in domains.items():
-        rows.append((uri, d["notation"], "domain", Json(d["labels"]), None, None, None, None))
-    for uri, m in mts.items():
-        rows.append((uri, m["notation"], "microthesaurus", Json(m["labels"]), None, m["domain"], None, None))
-    desc_uris = set(struct) | set(labels)
-    for uri in desc_uris:
-        lab = labels.get(uri, {})
-        st = struct.get(uri, {})
-        mt_uri = st.get("mt")
-        dom_uri = mts.get(mt_uri, {}).get("domain") if mt_uri else None
-        notation = uri.rstrip("/").split("/")[-1]
-        rows.append((uri, notation, "descriptor", Json(lab), None, dom_uri, mt_uri, st.get("broader")))
+def merged(source: dict, old: dict | None) -> dict:
+    old = old or {}
+    row = {
+        "concept_type": source["concept_type"],
+        "notation": source.get("notation") or old.get("notation"),
+        "labels": {**(old.get("labels") or {}), **source["labels"]},
+        "broader_uri": _pick(old.get("broader_uri"), source["broader_uri_all"]),
+        "microthesaurus_uri": _pick(old.get("microthesaurus_uri"), source["microthesaurus_uri_all"]),
+        "domain_uri": source.get("domain_uri") or old.get("domain_uri"),
+        "deprecated": source.get("deprecated", False),
+        "replaced_by": source.get("replaced_by") or (old.get("replaced_by") if source.get("deprecated") else None),
+    }
+    if row["concept_type"] == "descriptor" and row["microthesaurus_uri"]:
+        row["domain_uri"] = source["_mt_domain"].get(row["microthesaurus_uri"]) or row["domain_uri"]
+    return row
 
-    from collections import Counter
-    print(f"\n[eurovoc] total rows: {len(rows)} | by type:",
-          dict(Counter(r[2] for r in rows)))
-    if a.dry_run:
-        print("dry-run: not writing.")
-        return
 
-    conn = psycopg2.connect(settings.DATABASE_URL, connect_timeout=20); conn.autocommit = True
-    cur = conn.cursor()
-    execute_values(cur, """
-        INSERT INTO eurovoc_concepts
-          (concept_uri, notation, concept_type, labels, alt_labels, domain_uri, microthesaurus_uri, broader_uri)
-        VALUES %s
-        ON CONFLICT (concept_uri) DO UPDATE SET
-          notation=EXCLUDED.notation, concept_type=EXCLUDED.concept_type,
-          labels = eurovoc_concepts.labels || EXCLUDED.labels,   -- keep any 'ca' already added
-          domain_uri=EXCLUDED.domain_uri, microthesaurus_uri=EXCLUDED.microthesaurus_uri,
-          broader_uri=EXCLUDED.broader_uri, updated_at=NOW();
-    """, rows, page_size=1000)
-    cur.execute("SELECT concept_type, count(*) FROM eurovoc_concepts GROUP BY 1 ORDER BY 2 DESC")
-    print("[eurovoc] eurovoc_concepts written:", cur.fetchall())
-    conn.close()
+def plan(held: dict[str, dict], source: dict[str, dict]) -> tuple[list[dict], list[tuple[str, dict]]]:
+    inserts, updates = [], []
+    for uri, s in source.items():
+        old = held.get(uri)
+        row = merged(s, old)
+        if old is None:
+            inserts.append({"concept_uri": uri, **row})
+            continue
+        # A column the table does not have yet (before the migration) counts as its default.
+        changes = {k: v for k, v in row.items() if old.get(k, False if k == "deprecated" else None) != v}
+        if changes:
+            updates.append((uri, changes))
+    return inserts, updates
+
+
+def run(session_factory, *, apply: bool, ask=cu.post_query, minimum: int = MIN_DESCRIPTORS) -> int:
+    source = read_source(ask)
+    kinds = Counter(c["concept_type"] for c in source.values())
+    log.info("[INFO] EuroVoc at Cellar: %s, deprecated %d", dict(kinds),
+             sum(1 for c in source.values() if c.get("deprecated")))
+    if kinds["descriptor"] < minimum:
+        log.error("[ERROR] only %d descriptors read (expected at least %d): refusing", kinds["descriptor"], minimum)
+        return 1
+    session = session_factory()
+    try:
+        # Before migration 351 the two mark columns do not exist: read without them.
+        have = {c["name"] for c in inspect(session.connection()).get_columns("eurovoc_concepts")}
+        cols = [c for c in concepts.columns if c.name in have]
+        held = {r["concept_uri"]: dict(r) for r in session.execute(select(*cols)).mappings()}
+        inserts, updates = plan(held, source)
+        fields = Counter(k for _, ch in updates for k in ch)
+        log.info("[%s] held=%d insert=%d update=%d by field=%s not_in_source=%d",
+                 "APPLY" if apply else "DRY-RUN", len(held), len(inserts), len(updates), dict(fields),
+                 len(set(held) - set(source)))
+        for row in inserts[:5]:
+            log.info("  insert %s %s | %s", row["concept_type"], row["concept_uri"], row["labels"].get("en"))
+        for uri, changes in updates[:5]:
+            log.info("  update %s %s", uri, sorted(changes))
+        if apply:
+            if not set(MARKS) <= have:
+                log.error("[ERROR] migration 351 is not applied: the deprecated columns are missing")
+                return 1
+            now = datetime.now(timezone.utc)
+            for i in range(0, len(inserts), 500):
+                session.execute(insert(concepts), [{**r, "created_at": now, "updated_at": now} for r in inserts[i:i + 500]])
+            for uri, changes in updates:
+                session.execute(update(concepts).where(concepts.c.concept_uri == uri).values(updated_at=now, **changes))
+            session.commit()
+            log.info("[OK] inserted=%d updated=%d", len(inserts), len(updates))
+    finally:
+        session.close()
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--apply", action="store_true", help="write; without it nothing is written")
+    ap.add_argument("--dry-run", action="store_true", help="the default")
+    a = ap.parse_args(argv)
+    if a.apply and a.dry_run:
+        ap.error("--apply and --dry-run exclude each other")
+    from core.database import SessionLocal
+
+    return run(SessionLocal, apply=a.apply)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

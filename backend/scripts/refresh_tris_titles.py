@@ -29,7 +29,7 @@ for p in (str(BACKEND.parent), str(BACKEND)):
 from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from services.scrapers.dg_grow.tris_scraper import SECTION_HEADINGS, TrisRateLimited  # noqa: E402
+from services.scrapers.dg_grow.tris_scraper import SECTION_HEADINGS  # noqa: E402
 
 _ENGLISH = set("the of and for on to in amending amendment regulation regulations draft decree law "
                "act order rules concerning on requirements technical with by ordinance bill".split())
@@ -78,30 +78,31 @@ async def run(apply: bool, limit: int, max_seconds: int) -> int:
         for r in rows[:5]:
             print(f"   {r.notification_number}: {r.title[:80]!r}")
         return 0
-    started, read, fixed, still = time.monotonic(), 0, 0, 0
+    ids = [int(re.search(r"/notification/(\d+)", r.source_url).group(1)) for r in rows[:limit]]
+    read, fixed, still = 0, 0, 0
     stats = {"new": 0, "updated": 0, "errors": 0, "synced": 0}
+    deadline = time.monotonic() + max_seconds if max_seconds else None
     with Session(engine) as db:
         svc = DGGrowSyncService(db)
-        for r in rows[:limit]:
-            if max_seconds and time.monotonic() - started > max_seconds:
-                print("[INFO] time budget reached")
-                break
-            nid = int(re.search(r"/notification/(\d+)", r.source_url).group(1))
-            try:
-                notif = await svc.tris._safe_notification(nid)
-            except TrisRateLimited:
-                # TRIS refused us and Scrape.do could not read the page either. The titles
-                # wait for the next run; refusing access is not a failure of this job.
-                print(f"[SYNC_STATUS] degraded: TRIS throttled at notification {nid} (directly and via "
-                      f"Scrape.do); read {read}, {fixed} fixed, the rest wait for the next run")
-                break
+
+        def take(notif: dict) -> None:
+            nonlocal read, fixed, still
             read += 1
-            if not notif or needs_title(notif.get("title")):
+            if needs_title(notif.get("title")):
                 still += 1
-                continue
+                return
             svc._write_tris(db, notif, stats)
             db.commit()
             fixed += 1
+
+        await svc.tris.get_notifications_by_id(ids, on_item=take, deadline=deadline)
+        if svc.tris.throttled or svc.tris.blocked or svc.tris.fetch_error:
+            why = ("rate limited (429)" if svc.tris.throttled else "answered 403" if svc.tris.blocked
+                   else svc.tris.fetch_error)
+            # The titles wait for the next run; TRIS refusing access is not a failure of this job.
+            print(f"[SYNC_STATUS] degraded: TRIS {why}; read {read}, {fixed} fixed, the rest wait for the next run")
+        elif svc.tris.budget_hit:
+            print("[INFO] time budget reached")
     print(f"[DONE] read {read}: {fixed} now carry their English title, {still} not yet translated at TRIS")
     return 0
 

@@ -13,7 +13,8 @@ import pathlib
 
 import pytest
 
-from services.scrapers.dg_grow.tris_scraper import TRISScraper, TrisRateLimited
+from services.scrapers.dg_grow.tris_scraper import TRISScraper
+from services.scrapers.dg_grow.tris_scrapy import Walk, retry_after_seconds
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "tris_notification_27983.html"
 
@@ -56,85 +57,38 @@ def test_a_passed_standstill_is_never_called_adopted():
 
 # --- enumeration -----------------------------------------------------------
 
-def _scraper_with(existing_ids, throttled_ids=()):
-    s = TRISScraper()
-    calls = []
-
-    async def fake(nid):
-        calls.append(nid)
-        if nid in throttled_ids:
-            raise TrisRateLimited("HTTP 429")
-        return {"reference": f"2026/{nid}/XX", "notification_number": nid} if nid in existing_ids else None
-
-    s._safe_notification = fake
-    return s, calls
+def _walk(existing, **kw):
+    w, asked = Walk(**kw), []
+    while (nid := w.next_id()) is not None:
+        asked.append(nid)
+        w.record(nid, nid in existing)
+    return w, asked
 
 
 def test_counts_up_from_the_frontier_past_gaps():
-    s, _ = _scraper_with({101, 102, 105, 130})
-    out = asyncio.run(s.get_recent_notifications(frontier=100, recheck=0, miss_limit=25))
-    refs = sorted(int(r["reference"].split("/")[1]) for r in out)
-    assert refs == [101, 102, 105, 130]      # a 24-id gap does not stop it
-    assert s.last_frontier == 130
+    w, asked = _walk({101, 102, 105, 130}, frontier=100, recheck=0, miss_limit=25)
+    assert w.frontier == 130 and w.new == 4 and asked[-1] == 155
 
 
 def test_stops_after_miss_limit_and_keeps_frontier_when_nothing_new():
-    s, calls = _scraper_with(set())
-    asyncio.run(s.get_recent_notifications(frontier=500, recheck=0, miss_limit=5))
-    assert calls == [501, 502, 503, 504, 505]
-    assert s.last_frontier == 500
+    w, asked = _walk(set(), frontier=500, recheck=0, miss_limit=5)
+    assert asked == [501, 502, 503, 504, 505] and w.frontier == 500
 
 
 def test_rechecks_below_the_frontier():
-    s, calls = _scraper_with({98, 99, 100})
-    out = asyncio.run(s.get_recent_notifications(frontier=100, recheck=3, miss_limit=2))
-    assert [c for c in calls if c <= 100] == [100, 99, 98]
-    assert len(out) == 3
+    _, asked = _walk({98, 99, 100}, frontier=100, recheck=3, miss_limit=2)
+    assert asked == [101, 102, 100, 99, 98]
 
 
 def test_max_new_caps_one_run():
-    s, _ = _scraper_with(set(range(1, 1000)))
-    out = asyncio.run(s.get_recent_notifications(frontier=0, recheck=0, max_new=10))
-    assert len(out) == 10
+    w, asked = _walk(set(range(1, 1000)), frontier=0, recheck=0, max_new=10)
+    assert len(asked) == 10 and w.frontier == 10
 
 
-def test_throttling_stops_the_run_without_counting_misses():
-    s, calls = _scraper_with({101, 102, 103}, throttled_ids={102})
-    out = asyncio.run(s.get_recent_notifications(frontier=100, recheck=5))
-    assert s.throttled is True
-    assert [r["notification_number"] for r in out] == [101]    # no recheck after a throttle
-    assert s.last_frontier == 101                              # resumes from 101 next run
-    assert 103 not in calls
-
-
-def test_backoff_retries_then_succeeds(monkeypatch):
-    import asyncio as _a
-    monkeypatch.delenv("SCRAPEDO_API_KEY", raising=False)  # the unpaid, waiting path
-    s = TRISScraper()
-    s.RATE_LIMIT_BACKOFF = (0, 0)
-    n = {"calls": 0}
-
-    async def flaky(nid):
-        n["calls"] += 1
-        if n["calls"] < 3:
-            raise TrisRateLimited("HTTP 429")
-        return {"reference": "2026/0001/ES", "notification_number": nid}
-
-    s.get_notification = flaky
-    assert _a.run(s._safe_notification(5))["reference"] == "2026/0001/ES"
-    assert n["calls"] == 3
-
-
-def test_a_429_from_the_site_is_raised_not_swallowed(monkeypatch):
-    from services.scrapers.base_scraper import ScraperError
-    s = TRISScraper()
-
-    async def boom(url, **k):
-        raise ScraperError("HTTP 429: Too Many Requests")
-
-    s._fetch = boom
-    with pytest.raises(TrisRateLimited):
-        asyncio.run(s.get_notification(1))
+def test_retry_after_is_honoured_else_the_backoff_step():
+    assert retry_after_seconds("90", 0) == 90
+    assert retry_after_seconds(None, 1) == 120
+    assert retry_after_seconds("not a date", 9) == 240
 
 
 # --- run recording -----------------------------------------------------------
@@ -188,54 +142,6 @@ def test_throttled_run_is_degraded(record):
 
 def test_crash_is_failed(record):
     assert record({"error": "ConnectionError: TRIS down"})["status"] == "failed"
-
-
-# --- the paid fallback on a 429 ----------------------------------------------
-
-def test_429_with_a_scrapedo_key_fetches_through_scrapedo(monkeypatch):
-    monkeypatch.setenv("SCRAPEDO_API_KEY", "test")
-    s = TRISScraper()
-    s.uncertain_ids, s.paid_fetches = [], 0
-
-    async def throttled(nid):
-        raise TrisRateLimited("HTTP 429")
-
-    s.get_notification = throttled
-    s._fetch_scrapedo = lambda url, retries=1: FIXTURE.read_text(encoding="utf-8")
-    d = asyncio.run(s._safe_notification(27983))
-    assert d["reference"] == "2026/0266/ES" and s.paid_fetches == 1
-
-
-def test_scrapedo_failure_is_a_miss_recorded_as_uncertain(monkeypatch):
-    monkeypatch.setenv("SCRAPEDO_API_KEY", "test")
-    s = TRISScraper()
-    s.uncertain_ids, s.paid_fetches = [], 0
-
-    async def throttled(nid):
-        raise TrisRateLimited("HTTP 429")
-
-    def fails(url, retries=1):
-        raise RuntimeError("ROTATION_FAILED")
-
-    s.get_notification = throttled
-    s._fetch_scrapedo = fails
-    # 25 Sep 2026: throttled directly AND unreadable through Scrape.do now STOPS
-    # the run (raise) instead of counting a miss and walking on at ~57 s per id,
-    # which is what got the job killed before it could record. The id is still
-    # kept as uncertain, and the frontier only advances past ids actually read.
-    try:
-        asyncio.run(s._safe_notification(99999))
-        raise AssertionError("expected TrisRateLimited")
-    except TrisRateLimited:
-        pass
-    assert s.uncertain_ids == [99999]
-
-
-def test_each_notification_is_handed_over_as_it_arrives():
-    s, _ = _scraper_with({101, 102, 99})
-    got = []
-    asyncio.run(s.get_recent_notifications(frontier=100, recheck=2, miss_limit=3, on_item=got.append))
-    assert [r["notification_number"] for r in got] == [101, 102, 99]
 
 
 def test_sync_writes_in_batches_and_survives_a_failed_batch(monkeypatch):
@@ -292,3 +198,8 @@ def test_sync_writes_in_batches_and_survives_a_failed_batch(monkeypatch):
     assert len(sessions) == 3                      # batches of 10, 10, 5
     assert 101 in written and 125 in written       # batches around the failure landed
     assert stats["errors"] == 10                   # only the failed batch is lost
+
+
+def test_a_403_run_is_degraded(record):
+    r = record({"synced": 0, "new": 0, "errors": 0, "blocked": True, "frontier_after": 9})
+    assert r["status"] == "degraded" and "403" in r["error"]
