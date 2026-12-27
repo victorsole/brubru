@@ -6,6 +6,11 @@ The nightly job reads the pages of what the listings show now; this reads the st
 with under 200 characters of text are read, and a text is written only if longer than what is
 held. Dry run by default; stops when the site answers its anti-bot stub.
 
+ORDER (production): 1. the dates (backfill_cedefop_publication_days.py --apply for publications,
+backfill_event_dates.py --body cedefop for events: 632 publications and 888 events of the title-only
+rows are undated, some from 2005); 2. one retention run, which removes what is older than 2019;
+3. this script, about 700 pages a run at --max-seconds 1500, so 3 runs.
+
     python3.12 scripts/backfill_cedefop_bodies.py --limit 40                    # read and count
     python3.12 scripts/backfill_cedefop_bodies.py --apply --max-seconds 1500    # write, resumable
 """

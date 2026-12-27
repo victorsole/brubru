@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
 
-from services.scrapers.economy_common import Item, clean, http_get, extract_html, stored_complete
+from services.scrapers.economy_common import Item, clean, http_get, extract_html, stored_complete, _BODY_CAP
 from services.scrapers.eu_agency_listing import walk
 
 _BASE = "https://www.cedefop.europa.eu"
@@ -252,7 +252,10 @@ def page_body(html: str) -> tuple[str | None, str | None]:
         tag.decompose()
     blocks = [b for b in field.find_all(["p", "li", "h2", "h3", "h4", "td"]) if not b.find_parent(["p", "li", "td"])]
     text = "\n".join(t for t in (" ".join(b.get_text().split()) for b in blocks) if t)
-    return clean(text or " ".join(field.get_text(" ").split())), str(field)
+    text = clean(text or " ".join(field.get_text(" ").split()))
+    html = str(field)
+    # The giant-body rule: the text is cut at the cap; markup over it is dropped, not cut mid-tag.
+    return text[:_BODY_CAP], html if len(html) <= _BODY_CAP else None
 
 
 def read_item_page(item: Item) -> None:

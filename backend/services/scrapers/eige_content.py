@@ -147,7 +147,10 @@ def page_body(html: str) -> tuple[str | None, str | None]:
         tag.decompose()
     blocks = [b for b in field.find_all(["p", "li", "h2", "h3", "h4", "td"]) if not b.find_parent(["p", "li", "td"])]
     text = "\n".join(t for t in (" ".join(b.get_text().split()) for b in blocks) if t)
-    return clean(text or " ".join(field.get_text(" ").split())), str(field)
+    text = clean(text or " ".join(field.get_text(" ").split()))
+    html = str(field)
+    cap = economy_common._BODY_CAP      # the giant-body rule
+    return text[:cap], html if len(html) <= cap else None
 
 
 def _with_text(items: list[Item], item_type: str, fetch_bodies: bool) -> list[Item]:

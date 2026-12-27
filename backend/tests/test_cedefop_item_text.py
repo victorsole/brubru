@@ -62,3 +62,21 @@ def test_the_backfill_writes_only_with_apply_and_fails_when_the_site_gives_nothi
     assert run(good) == (0, [])
     assert run(good, "--apply") == (0, [1, 2])
     assert run(lambda u: SimpleNamespace(text="stub"), "--apply") == (1, [])
+
+
+def test_a_giant_page_is_capped():
+    para = "<p>" + "word " * 200 + "</p>"
+    text, html = c.page_body(f'<div class="field-node--body">{para * (c._BODY_CAP // 900)}</div>')
+    assert len(text) == c._BODY_CAP and html is None
+
+
+def test_five_stubs_in_a_row_stop_the_run_and_say_so(capsys):
+    class Many(Db):
+        def fetchall(self):
+            return [(i, str(i)) for i in range(20)]
+
+    asked = []
+    code = b.main(["--apply"], conn=Many(), sleep=lambda _s: None,
+                  get=lambda u: asked.append(u) or SimpleNamespace(text="stub"))
+    assert len(asked) == b.MAX_STUBS == 5 and code == 1
+    assert "[SYNC_STATUS] degraded" in capsys.readouterr().out
