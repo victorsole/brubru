@@ -1,6 +1,6 @@
 -- 340: committee minutes are keyed by committee, day AND paper number (ODP reform, 27 Dec 2026).
 --
--- APPLY THIS BEFORE deploying code that relies on the new key.
+-- Either order: the minutes code works with or without this migration.
 --
 -- A committee can approve two sets of minutes for one day (its own meeting and a joint
 -- committee procedure, Rule 59): 82 such sets are listed by eMeeting and the old key
