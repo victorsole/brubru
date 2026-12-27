@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from datetime import date, datetime, timezone
@@ -231,6 +232,20 @@ def held_refs() -> Set[str]:
         | set(_refs("SELECT procedure_ref FROM ep_resolutions"))
 
 
+def unlisted_resolutions(years: Iterable[int]) -> List[str]:
+    """Resolution procedures (INI, RSP, INL) another table names but oeil_procedures lacks.
+
+    Discovery skips every number some table holds and the re-reads only cover oeil_procedures,
+    so these were never read at all (27 Dec 2026: 73 procedures of 2026 with an OEIL page).
+    They are read by their exact reference.
+    """
+    named = set(_refs("SELECT oeil_procedure_ref FROM legislative_carriages WHERE oeil_procedure_ref IS NOT NULL")) \
+        | set(_refs("SELECT procedure_ref FROM ep_resolutions"))
+    wanted = re.compile(r"^(?:%s)/\d{4}[A-Z]?\((?:INI|RSP|INL)\)$" % "|".join(str(y) for y in years))
+    listed = set(_refs("SELECT procedure_ref FROM oeil_procedures"))
+    return sorted(r for r in named - listed if wanted.match(r))
+
+
 def discovery_years(today: date) -> List[int]:
     return [today.year - 1, today.year] if today.month <= 2 else [today.year]
 
@@ -293,6 +308,18 @@ def main(argv: Optional[List[str]] = None) -> int:
                 writer.mark_unserved(ref)
 
         if not args.refs:
+            unlisted = unlisted_resolutions(discovery_years(date.today()))[:args.discover_requests]
+            info(f"[INFO] reading {len(unlisted)} resolution procedure(s) named elsewhere and not listed")
+            for ref in unlisted:
+                if time.monotonic() > deadline:
+                    info("[INFO] time budget reached during unlisted resolutions")
+                    break
+                res = prober.probe(ref)
+                if res.kind == "hit":      # a number OEIL does not know is left alone
+                    new += 1
+                    writer.upsert(ref, res.record, html=page.html_for(ref))
+                    info(f"  new: {ref} {res.record.get('status')!r}")
+
             held = held_refs()
             bands = derive_bands(held)
             for year in discovery_years(date.today()):

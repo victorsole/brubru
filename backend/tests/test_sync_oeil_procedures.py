@@ -137,3 +137,55 @@ def test_the_hook_hands_over_only_the_page_of_the_reference_asked_for():
 def test_pages_never_kept_are_read_first():
     src = (BACKEND / "scripts" / "sync_oeil_procedures.py").read_text()
     assert "return (no_page + open_ + stale_done)[:limit]" in src
+
+
+def test_a_resolution_named_elsewhere_but_not_listed_is_read_by_its_reference(monkeypatch):
+    from services.scrapers.oeil_probe import ProbeResult
+
+    def refs(sql, **_):
+        if "legislative_carriages" in sql:
+            return ["2026/2137(INI)", "2026/2160(INI)", "2026/0013(COD)", "2024/2001(INI)", "2026/2001(RSP)"]
+        if "ep_resolutions" in sql:
+            return ["2026/2929(RSP)"]
+        return ["2026/2001(RSP)"]          # oeil_procedures
+
+    monkeypatch.setattr(s, "_refs", refs)
+    assert s.unlisted_resolutions([2026]) == ["2026/2137(INI)", "2026/2160(INI)", "2026/2929(RSP)"]
+
+    asked, written = [], []
+
+    class Prober:
+        requests = 3
+
+        def __init__(self, **_):
+            pass
+
+        def probe(self, ref):
+            asked.append(ref)
+            if ref == "2026/2160(INI)":
+                return ProbeResult(ref, "miss")
+            return ProbeResult(ref, "hit", {"ref": ref, "status": "Awaiting committee decision"})
+
+        def sweep(self, *a):
+            return None
+
+    class Writer:
+        inserted = updated = unserved = 0
+
+        def __init__(self, apply):
+            pass
+
+        def upsert(self, ref, record, served_at=None, html=None):
+            written.append(ref)
+
+        def mark_unserved(self, ref):
+            raise AssertionError("a number never listed is not marked")
+
+    monkeypatch.setattr(s, "OeilProber", Prober)
+    monkeypatch.setattr(s, "Writer", Writer)
+    monkeypatch.setattr(s, "refresh_queue", lambda limit: [])
+    monkeypatch.setattr(s, "audit_targets", lambda *a, **k: [])
+    monkeypatch.setattr(s, "discovery_years", lambda today: [2026])
+    assert s.main([]) == 0
+    assert asked == ["2026/2137(INI)", "2026/2160(INI)", "2026/2929(RSP)"]
+    assert written == ["2026/2137(INI)", "2026/2929(RSP)"]
