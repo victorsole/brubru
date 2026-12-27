@@ -54,7 +54,10 @@ from sqlalchemy.orm import Session
 # The two types an item route's path parameter takes when it accepts the primary key only.
 # A value that cannot be the key answers 422 `invalid_query` before any query runs; without
 # them PostgreSQL raised (a 500) or compared a bigint column as numeric, without its index.
-PkInt = Annotated[int, Ge(0), Le(9_223_372_036_854_775_807)]
+# On a parameter that already has a `Path(...)` default, FastAPI drops these two bounds:
+# write `Path(..., ge=0, le=PK_MAX)` there instead.
+PK_MAX = 9_223_372_036_854_775_807
+PkInt = Annotated[int, Ge(0), Le(PK_MAX)]
 
 
 def _canonical_uuid(value: str) -> str:
