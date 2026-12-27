@@ -646,6 +646,11 @@ _NEWS_TYPES = {"news", "press_release"}
 _UNDATED_REFUSED: list = []
 # Resources a site refused this run (economy_common.SourceBlocked): "body/type: why".
 _BLOCKED: list = []
+# Resources this run did not read in full (they raised, a part of them did, or a procurement list
+# that holds rows listed nothing): reported as degraded. Until 27 Dec 2026 an exception only printed
+# a line and the run was recorded `success`; EEA tenders had not been read since 5 December.
+_FAILED: list = []
+_PROCUREMENT_TYPES = ("tender", "eoi_call", "grant")
 
 
 def _existing_urls(keys) -> set:
@@ -885,6 +890,12 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
             items = fn(fetch_bodies=fetch_bodies, **extra)
     finally:
         ec.clear_scope()
+    _FAILED.extend(f"{body}/{itype}: {note}" for note in ec.take_partial_reads())
+    if not items and itype in _PROCUREMENT_TYPES:
+        held_n = len(_public_urls(db, body, itype))
+        db.rollback()
+        if held_n:
+            _FAILED.append(f"{body}/{itype}: listed nothing, {held_n} item(s) held")
     _keep_stored_type(items)
     # Dedupe within this run by the conflict target so a single multi-row INSERT
     # never tries to upsert the same (body_code, item_type, public_url) twice
@@ -1049,6 +1060,7 @@ def _run_targets(db, targets, run_one, max_seconds: float | None) -> tuple[int, 
             print(f"[WARN] blocked by the site: {body}/{itype}: {exc}", flush=True)
         except Exception as exc:  # one resource failing must not abort the rest
             db.rollback()
+            _FAILED.append(f"{body}/{itype}: {type(exc).__name__}: {str(exc).splitlines()[0][:160] if str(exc) else ''}")
             print(f"[ERROR] {body}/{itype}: {exc}", flush=True)
     return total, stopped, not_started
 
@@ -1108,9 +1120,13 @@ def main() -> None:
             print(f"[SYNC_STATUS] degraded: {BUDGET_STOP} ({args.max_seconds:.0f}s) during "
                   f"{stopped or 'none'}; not started: {', '.join(not_started) or 'none'}; "
                   f"{total} item(s) stored", flush=True)
-        elif _BLOCKED:
-            print(f"[SYNC_STATUS] degraded: blocked by the site ({'; '.join(_BLOCKED)[:500]}); "
-                  f"{total} item(s) stored", flush=True)
+        elif _BLOCKED or _FAILED:
+            why = []
+            if _FAILED:
+                why.append(f"not read in full ({'; '.join(_FAILED)[:500]})")
+            if _BLOCKED:
+                why.append(f"blocked by the site ({'; '.join(_BLOCKED)[:500]})")
+            print(f"[SYNC_STATUS] degraded: {'; '.join(why)}; {total} item(s) stored", flush=True)
 
         # New news items nobody could date were NOT upserted. Record them in the
         # ledger (never the exit code; see services/news/write_guard.py).
