@@ -46,3 +46,30 @@ def test_the_run_reads_at_most_its_budget(monkeypatch):
     monkeypatch.setattr(e, "PAGES_PER_RUN", 25)
     e.ingest_eige_news()
     assert len(asked) == 25 and asked[:20] == [f"{e._BASE}/newsroom/news/{i}" for i in range(20)]
+
+
+def test_the_twin_repair_writes_only_with_apply():
+    from scripts import repair_eige_query_twins as r
+
+    class Db:
+        updates = []
+
+        def cursor(self):
+            return self
+
+        def execute(self, sql, params=None):
+            if sql.startswith("UPDATE"):
+                self.updates.append(params)
+
+        def fetchall(self):
+            return [(11, 7)]
+
+        def commit(self):
+            pass
+
+        def rollback(self):
+            pass
+
+    db = Db()
+    assert r.main([], conn=db) == 0 and db.updates == []
+    assert r.main(["--apply"], conn=db) == 0 and db.updates == [(7, 11)]
