@@ -5,6 +5,7 @@ Proxies https://data.europarl.europa.eu/api/v2/meps with 6h in-memory cache.
 """
 
 import logging
+import re
 import time
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional
@@ -911,6 +912,12 @@ async def get_mep(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> MEPItem:
+    if not re.fullmatch(r"[0-9]{1,9}", mep_id):  # MEP ids are numbers: ask the EP nothing else
+        raise HTTPException(
+            status_code=404,
+            detail={"error": f"MEP {mep_id[:80]} not found", "reason_code": "not_found",
+                    "resource": "mep", "id": mep_id[:80]},
+        )
     try:
         profile = await _read_profile(mep_id)
     except EPUnavailable as exc:
