@@ -172,12 +172,17 @@ def _list(
 
 
 def _detail(db: Session, item_id: str, content_type: str) -> CouncilRegisterItemModel:
-    row = (
-        db.query(CouncilRegisterItem)
-        .filter(CouncilRegisterItem.id == item_id,
-                CouncilRegisterItem.content_type == content_type)
-        .first()
-    )
+    try:
+        uuid.UUID(item_id)          # anything else would be a database error, served as a plain 500
+    except ValueError:
+        row = None
+    else:
+        row = (
+            db.query(CouncilRegisterItem)
+            .filter(CouncilRegisterItem.id == item_id,
+                    CouncilRegisterItem.content_type == content_type)
+            .first()
+        )
     if row is None:
         raise HTTPException(status_code=404, detail={
             "reason_code": "not_found",
