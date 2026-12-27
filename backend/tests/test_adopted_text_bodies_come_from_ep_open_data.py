@@ -82,3 +82,28 @@ def test_the_route_does_not_serve_the_notice_as_the_body():
         first_seen=datetime(2026, 12, 18), last_updated=datetime(2026, 12, 18), document_date=None)
     item = _row_to_item(row)
     assert "still being processed" not in (item.body_txt or "")
+
+
+def test_an_unheld_text_of_the_ninth_term_is_never_inserted(monkeypatch):
+    _source(monkeypatch, {"TA-9-2024-0001": XML, "TA-10-2026-0451": XML})
+    conn = Conn(held=[], needing=[])
+    assert job.run(conn, True, 0, [2026]) == 0
+    assert [(w, p["ref"]) for w, p in conn.writes] == [("INSERT", "P10_TA(2026)0451")]
+
+
+def test_one_failed_read_leaves_the_run_green_and_most_failing_turns_it_red(monkeypatch):
+    _source(monkeypatch, {"TA-10-2026-0450": XML, "TA-10-2026-0451": XML, "TA-10-2026-0452": XML})
+    refs = [f"P10_TA(2026)045{n}" for n in (0, 1, 2)]
+    good = job.ep.get_bytes
+
+    def broken(bad):
+        def get(url, **kw):
+            if any(x in url for x in bad):
+                raise OSError("reset")
+            return good(url, **kw)
+        return get
+
+    monkeypatch.setattr(job.ep, "get_bytes", broken(["0450"]))
+    assert job.run(Conn(refs, refs), True, 0, [2026]) == 0
+    monkeypatch.setattr(job.ep, "get_bytes", broken(["0450", "0451"]))
+    assert job.run(Conn(refs, refs), True, 0, [2026]) == 1

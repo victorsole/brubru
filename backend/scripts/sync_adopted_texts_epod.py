@@ -179,7 +179,8 @@ def run(conn, apply: bool, limit: int, years: list[int]) -> int:
           f"no English XML yet {len(none_yet)} {none_yet[:5]}; failed {len(failed)}"
           + ("" if apply else " (DRY RUN, nothing written)"))
     print(f"[INFO] sample written: {updated[:5]}")
-    return 1 if failed else 0
+    # One unreadable file is read again next run; most of them failing is an outage.
+    return 1 if len(failed) > len(todo) / 2 else 0
 
 
 def main(argv=None) -> int:
