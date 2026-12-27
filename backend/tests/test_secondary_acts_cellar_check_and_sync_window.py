@@ -126,3 +126,40 @@ def test_implementing_route_takes_the_same_window(factory):
             body_threshold=200, include_body=True, user=None, db=db))
     assert [i.celex for i in out.data] == ["32026R0005"]
     assert "Not here: implementing acts of the Council" in v2.implementing_router.routes[0].description
+
+
+def _decisions(query: str) -> list[dict]:
+    if "?published WHERE" in query:
+        return [{"celex": "32026D2001", "title": "Commission Implementing Decision (EU) 2026/2001",
+                 "adopted": "2026-11-02", "published": "2026-11-05"}]
+    if "SAMPLE(?ms)" in query:
+        if '"2026-11-01"' not in query:
+            return []
+        return [{"celex": "32026D2001", "ref": "C(2026)07001 final"},   # new Commission decision
+                {"celex": "32026D2002", "ref": "C(2026)7002"},          # held under its number, no CELEX yet
+                {"celex": "32026D2003", "ref": "ST 1234 2026"},         # Council: never inserted
+                {"celex": "32026R2004", "ref": "C(2026)7004"}]          # a regulation: not this gap
+    return []
+
+
+def test_only_new_commission_implementing_decisions_are_inserted(factory, caplog):
+    with factory() as s:
+        s.add(SecondaryAct(act_type="implementing", reference="C(2026)7002", title="t", status="adopted",
+                           source_url="https://example.invalid", id=uuid.uuid4()))
+        s.commit()
+
+    def run(apply):
+        return sync.run(factory, types=["implementing"], start=date(2026, 11, 1), end=date(2026, 11, 30),
+                        all_parents=False, apply=apply, ask=_decisions)
+
+    with caplog.at_level("INFO"):
+        assert run(False) == 0
+    assert "insert=1," in caplog.text and "{'2026-11': 1}" in caplog.text
+    with factory() as s:
+        assert s.query(SecondaryAct).count() == 1
+    run(True)
+    run(True)
+    with factory() as s:
+        row = s.query(SecondaryAct).filter(SecondaryAct.celex == "32026D2001").one()
+        assert row.reference == "C(2026)7001" and row.adoption_date == date(2026, 11, 2)
+        assert s.query(SecondaryAct).count() == 2

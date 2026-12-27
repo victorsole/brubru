@@ -4,7 +4,9 @@ and fill the law each act comes from where Brubru has none.
 Three things, per act type:
 
 1. reports published acts (corrigenda aside) that secondary_acts does not hold, split by
-   author (Commission or Council). It reports them; it does not insert them.
+   author (Commission or Council). It inserts one kind only: the Commission's implementing
+   decisions, which the register does not list when no committee was involved. Council acts
+   are never inserted.
 2. fills `parent_celex`, only where it is empty, from Cellar's basic act, only when Cellar
    gives exactly one and that law resolves by its own address.
 3. `--all-parents` does the same for every held act without a parent, not only the window.
@@ -72,6 +74,60 @@ def author(ref: str | None) -> str:
     return "Council" if (ref or "").startswith("ST") else "unknown"
 
 
+_C_NUMBER = re.compile(r"^C\((\d{4})\)\s*0*(\d+)")
+_DECISION = re.compile(r"^3\d{4}D\d{4}$")
+_EURLEX = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{}"
+
+
+def c_number(ref: str | None) -> str | None:
+    m = _C_NUMBER.match((ref or "").strip())
+    return f"C({m.group(1)}){m.group(2)}" if m else None
+
+
+def commission_decisions(missing: list[dict], held_references: set[str]) -> list[dict]:
+    """The missing Commission implementing decisions that can be stored: a Commission number
+    no row already has. A row with that number and no CELEX is the same act, which the text
+    job gives its CELEX."""
+    taken, out = set(held_references), []
+    for r in sorted(missing, key=lambda x: x["celex"]):
+        number = c_number(r.get("ref"))
+        if number and _DECISION.match(r["celex"]) and number not in taken:
+            taken.add(number)
+            out.append(dict(r, number=number))
+    return out
+
+
+def describe(celexes: list[str], ask=cu.post_query, sleep=None) -> dict[str, dict]:
+    """celex -> {title, adopted, published}, fields merged across runs."""
+    found: dict[str, dict] = {}
+    for i in range(0, len(celexes), BATCH):
+        values = " ".join(f'"{c}"^^xsd:string' for c in celexes[i:i + BATCH])
+        rows = _union(
+            "SELECT ?celex ?title ?adopted ?published WHERE { VALUES ?celex { " + values + " } "
+            "?w cdm:resource_legal_id_celex ?celex . "
+            "OPTIONAL { ?w cdm:work_date_document ?adopted } "
+            "OPTIONAL { ?w cdm:official-journal-act_date_publication ?published } "
+            "OPTIONAL { ?e cdm:expression_belongs_to_work ?w ; cdm:expression_uses_language "
+            "<http://publications.europa.eu/resource/authority/language/ENG> ; cdm:expression_title ?title } }",
+            ("celex", "title", "adopted", "published"), ask)
+        for r in rows:
+            entry = found.setdefault(r["celex"], {"title": "", "adopted": "", "published": ""})
+            for key in entry:
+                value = r.get(key, "")
+                if value and (not entry[key] or value < entry[key]):
+                    entry[key] = value
+        (sleep or __import__("time").sleep)(cu.PACE_SECONDS)
+    return found
+
+
+def decision_row(item: dict, meta: dict) -> SecondaryAct:
+    day = lambda v: date.fromisoformat(v[:10]) if v else None
+    return SecondaryAct(
+        act_type="implementing", reference=item["number"], celex=item["celex"], title=meta["title"],
+        status="published", adoption_date=day(meta["adopted"]), publication_date=day(meta["published"]),
+        source_url=_EURLEX.format(item["celex"]), ep_scrutiny={}, council_scrutiny={}, policy_areas=[])
+
+
 def basic_acts(celexes: list[str], ask=cu.post_query, sleep=None) -> dict[str, str]:
     """act celex -> its one basic act. Acts with none or several are left out."""
     found: dict[str, set] = {}
@@ -100,6 +156,9 @@ def run(session_factory, *, types: list[str], start: date, end: date, all_parent
         try:
             rows = session.query(SecondaryAct.id, SecondaryAct.celex, SecondaryAct.parent_celex).filter(
                 SecondaryAct.act_type == act_type, SecondaryAct.celex.isnot(None)).all()
+            # both act types: reference is unique across the table
+            references = {r[0] for r in session.query(SecondaryAct.reference).all()}
+            celex_anywhere = {r[0] for r in session.query(SecondaryAct.celex).all() if r[0]}
         finally:
             session.close()
         held = {r.celex: r for r in rows}
@@ -112,6 +171,25 @@ def run(session_factory, *, types: list[str], start: date, end: date, all_parent
                  len(corrigenda), len(acts), dict(by_author))
         for r in sorted(acts, key=lambda x: x["celex"]):
             log.info("  missing %s %s %s", r["celex"], author(r.get("ref")), r.get("ref", ""))
+
+        if act_type == "implementing":
+            new = commission_decisions([r for r in acts if r["celex"] not in celex_anywhere], references)
+            meta = describe([r["celex"] for r in new], ask) if new else {}
+            titled = [r for r in new if meta.get(r["celex"], {}).get("title")]
+            by_month = Counter((meta[r["celex"]]["published"] or "")[:7] for r in titled)
+            log.info("[%s] Commission implementing decisions: insert=%d, left out without an English title=%d, "
+                     "by month of publication %s", "APPLY" if apply else "DRY-RUN", len(titled),
+                     len(new) - len(titled), dict(sorted(by_month.items())))
+            for r in titled[:5]:
+                log.info("  insert %s %s %s", r["number"], r["celex"], meta[r["celex"]]["title"][:90])
+            if apply and titled:
+                session = session_factory()
+                try:
+                    session.add_all([decision_row(r, meta[r["celex"]]) for r in titled])
+                    session.commit()
+                    log.info("[OK] implementing: inserted %d decisions", len(titled))
+                finally:
+                    session.close()
 
         empty = [r for r in rows if not r.parent_celex and (all_parents or r.celex in {s["celex"] for s in source})]
         parents = basic_acts(sorted(r.celex for r in empty), ask)
