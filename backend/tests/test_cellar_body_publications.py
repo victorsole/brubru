@@ -238,3 +238,23 @@ def test_the_start_of_the_list_moves_each_week():
     bodies = list(s.BODIES)
     assert {s.rotated(bodies, w)[0] for w in range(1, 6)}.__len__() == 5
     assert sorted(s.rotated(bodies, 7)) == sorted(bodies)
+
+
+@pytest.mark.parametrize("cellar,held,twin", [
+    ("2025 SIS annual statistics", "Eurodac Annual Statistics 2025", False),
+    # long titles that differ in one token only: the systems and the years must decide
+    ("Annual statistics report on the operation of the central system SIS in 2025",
+     "Annual statistics report on the operation of the central system Eurodac in 2025", False),
+    ("Technical report on the functioning of the central system and its security 2023-2024",
+     "Technical report on the functioning of the central system and its security 2024", False),
+    ("SIS statistics 2024 : factsheet.", "Eurodac - 2024 Statistics - Factsheet", False),
+    ("Eurodac 2023 annual report : factsheet December 2024.", "Eurodac Annual Activity Report 2024 - Factsheet", False),
+    ("Home care workers : safety and health risks : report", "Summary - Residential care workers: safety and health risks", False),
+    ("Annual statistics of asylum in Uzbekistan and Europe", "Annual statistics of asylum in Kazakhstan and Europe", False),
+    ("Economic bulletin, Issue 4.", "Economic Bulletin Issue 7, 2026", False),
+    ("ENISA threat landscape : September 2026", "ENISA Threat Landscape 2026", True),
+    ("SESAR 3 JU consolidated annual activity report 2024.", "SESAR JU Consolidated Annual Activity Report 2024", True),
+    ("Spotlight on jobs and skills : Slovakia", "Spotlights on skills and jobs - Slovakia", True),
+])
+def test_reports_of_other_systems_years_countries_or_subjects_are_not_twins(cellar, held, twin):
+    assert bool(s.near_twin(cellar, [(held, s._words(held))])) is twin

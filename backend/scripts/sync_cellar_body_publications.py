@@ -111,15 +111,25 @@ def is_held(title: str, held_keys: set[str]) -> bool:
 
 
 # Two titles that share most of their words are one publication under another title ("Spotlight on
-# jobs and skills" / "Spotlights on skills and jobs"), unless they name different numbers or
-# places: those are different editions or different country reports.
+# jobs and skills" / "Spotlights on skills and jobs"), unless they name different numbers, places or
+# IT systems, or swap a word: those are different editions or different reports.
 TWIN_JACCARD = 0.6
+_YEAR = re.compile(r"(19|20)\d\d$")
 _PLACES = frozenset((
     "austria belgium bulgaria croatia cyprus czechia czech denmark estonia finland france germany "
     "greece hungary ireland italy latvia lithuania luxembourg malta netherlands poland portugal "
     "romania slovakia slovenia spain sweden iceland norway liechtenstein switzerland albania bosnia "
     "montenegro macedonia serbia turkey turkiye ukraine moldova georgia kosovo israel jordan lebanon "
-    "egypt tunisia morocco algeria balkans kingdom usa cesee").split())
+    "egypt tunisia morocco algeria balkans kingdom usa cesee china india japan brazil canada mexico "
+    "africa asia pacific america russia belarus armenia azerbaijan kazakhstan uzbekistan kyrgyzstan "
+    "tajikistan turkmenistan vietnam indonesia korea australia zealand argentina chile colombia peru "
+    "ecuador bolivia uruguay paraguay venezuela cuba senegal kenya nigeria ethiopia ghana rwanda "
+    "tanzania uganda angola mozambique zambia zimbabwe namibia botswana cameroon congo libya sudan "
+    "mali niger chad somalia iraq iran syria yemen afghanistan pakistan bangladesh nepal lanka "
+    "thailand philippines malaysia singapore cambodia laos myanmar mongolia gulf mediterranean sahel "
+    "caribbean arctic").split())
+# The EU's large IT systems: their yearly reports read alike and are never each other's.
+_SYSTEMS = frozenset("sis vis eurodac ees etias ecris prum dublinet".split())
 # A quarter or a month names the edition as much as a number does.
 _PERIODS = frozenset(("first second third fourth january february march april may june july august "
                       "september october november december").split())
@@ -127,11 +137,41 @@ _PERIODS = frozenset(("first second third fourth january february march april ma
 
 def _words(title: str) -> set[str]:
     folded = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode().lower()
-    return set(re.findall(r"[a-z]{2,}|\d+", folded.replace("united states", "usa")))
+    for long, short in (("united states", "usa"), ("european investment bank", "eib"),
+                        ("european union", "eu"), ("sesar 3", "sesar"), ("joint undertaking", "ju")):   # one name, two spellings
+        folded = folded.replace(long, short)
+    return set(re.findall(r"[a-z]{2,}|\d+", folded))
 
 
 def _marks(words: set[str]) -> tuple[set[str], set[str]]:
-    return {w for w in words if w.isdigit() or w in _PERIODS}, words & _PLACES
+    return {w for w in words if w.isdigit() or w in _PERIODS}, words & (_PLACES | _SYSTEMS)
+
+
+def _variants(word: str, others: set[str]) -> bool:
+    """True when `others` holds a form of the same word (token / tokenisation, spotlight / spotlights)."""
+    return any(word[:4] == other[:4] for other in others)
+
+
+def _substituted(mine: set[str], theirs: set[str]) -> bool:
+    """Each side has a word of its own that the other has no form of ("home care" / "residential care")."""
+    only_mine, only_theirs = mine - theirs, theirs - mine
+    return (any(not _variants(w, only_theirs) for w in only_mine)
+            and any(not _variants(w, only_mine) for w in only_theirs))
+
+
+# Below this share of words, one substituted word makes it another work.
+SURE_TWIN = 0.8
+
+
+def _same_edition(mine: set[str], theirs: set[str]) -> bool:
+    """The same numbers, the same years and compatible months. A year or a month given on one side
+    only says nothing; two different sets of years ({2023, 2024} and {2024}) are two editions."""
+    for pick in (lambda w: w.isdigit() and not _YEAR.match(w), lambda w: bool(_YEAR.match(w)),
+                 lambda w: w in _PERIODS):
+        a, b = {w for w in mine if pick(w)}, {w for w in theirs if pick(w)}
+        if a != b and (a and b or pick("1")):   # a plain number on one side only is another work
+            return False
+    return True
 
 
 def near_twin(title: str, held: list[tuple[str, set[str]]]) -> str | None:
@@ -139,12 +179,13 @@ def near_twin(title: str, held: list[tuple[str, set[str]]]) -> str | None:
     words = _words(title)
     numbers, places = _marks(words)
     for other, theirs in held:
-        if not words or len(words & theirs) / len(words | theirs) < TWIN_JACCARD:
+        share = len(words & theirs) / len(words | theirs) if words else 0
+        if share < TWIN_JACCARD or (share < SURE_TWIN and _substituted(words, theirs)):
             continue
         their_numbers, their_places = _marks(theirs)
         if places != their_places:
             continue
-        if numbers and their_numbers and not (numbers <= their_numbers or their_numbers <= numbers):
+        if not _same_edition(numbers, their_numbers):
             continue
         return other
     return None
