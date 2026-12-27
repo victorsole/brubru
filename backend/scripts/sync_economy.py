@@ -1100,7 +1100,14 @@ def main() -> None:
     ap.add_argument("--fail-on-error", action="store_true",
                     help="exit 1 when a resource raised, was blocked or listed no item at all "
                          "(for a job that runs one resource and is recorded by it)")
+    ap.add_argument("--fts-previous-year", action="store_true",
+                    help="commission funding_recipient: read the file of two calendar years ago instead of the "
+                         "latest one, which the Commission re-saves after it is published")
     args = ap.parse_args()
+    if args.fts_previous_year:
+        key = ("commission", "funding_recipient")
+        INGESTORS[key] = partial(commission_funding.ingest_eu_funding_recipients,
+                                           year=_dt.datetime.now(_dt.timezone.utc).year - 2)
 
     if args.all_ecb:
         targets = [k for k in INGESTORS]

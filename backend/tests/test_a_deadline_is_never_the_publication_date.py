@@ -92,8 +92,8 @@ def test_an_fts_row_starting_in_the_future_keeps_its_start_in_the_body(monkeypat
                "Beneficiary country", "Type of contract*"])
     ws.append(["MESSETURM PROPCO", 31678, "DA/JU/EUI", "2028-04-01", "Luxembourg", "Building rental"])
     ws.append(["UNIVERSITA DI ROMA", 1000, "Horizon Europe", "2025-01-01", "Italy", "Action Grant"])
-    buf = io.BytesIO(); wb.save(buf)
-    monkeypatch.setattr(cf.requests, "get", lambda *a, **k: SimpleNamespace(content=buf.getvalue()))
+    buf = io.BytesIO(); wb.save(buf)   # an xlsx is a zip: it starts "PK", which the reader checks
+    monkeypatch.setattr(cf.requests, "get", lambda *a, **k: SimpleNamespace(content=buf.getvalue(), status_code=200))
     items = {i.title: i for i in cf.ingest_eu_funding_recipients(year=2025)}
     future, past = items["MESSETURM PROPCO"], items["UNIVERSITA DI ROMA"]
     assert future.document_date is None and "Project start: 2028-04-01" in future.body_txt
