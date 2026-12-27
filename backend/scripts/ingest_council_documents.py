@@ -88,7 +88,7 @@ ON CONFLICT (source_slug, external_id) DO UPDATE SET
     published_date= COALESCE(EXCLUDED.published_date, institutional_publications.published_date),
     policy_areas  = EXCLUDED.policy_areas,
     tags          = EXCLUDED.tags,
-    extra_metadata= EXCLUDED.extra_metadata,
+    extra_metadata= coalesce(institutional_publications.extra_metadata, '{}'::jsonb) || EXCLUDED.extra_metadata,
     fetched_at    = now()
 RETURNING (xmax = 0) AS inserted
 """

@@ -106,7 +106,7 @@ class _Session:
 
     def execute(self, statement, params=None):
         sql = str(statement)
-        return type("R", (), {"scalar": lambda _: self.newest,
+        return type("R", (), {"scalar": lambda _: self.newest, "scalars": lambda _: [],
                               "mappings": lambda _: self.rows if "NOT EXISTS" in sql else []})()
 
     def add(self, row):

@@ -57,6 +57,16 @@ def _config_code(raw):
 
 SINCE_DAYS = 120            # older sheets are read only when asked (--since-days): each read is a paid vision call
 STALE_DAYS = 90             # no sheet this recent means the register collection has stopped
+MAX_ATTEMPTS = 3            # an unreadable sheet is given up after this many readings, not paid for for ever
+
+_ATTEMPTS = """coalesce((SELECT (p.extra_metadata->>'vote_read_attempts')::int FROM institutional_publications p
+                 WHERE p.source_slug = 'consilium_register' AND p.external_id = s.external_id), 0)"""
+_COUNT_ATTEMPT = """
+    UPDATE institutional_publications SET extra_metadata = coalesce(extra_metadata, '{}'::jsonb)
+           || jsonb_build_object('vote_read_attempts',
+                                 coalesce((extra_metadata->>'vote_read_attempts')::int, 0) + 1,
+                                 'vote_read_last', CAST(:day AS text))
+     WHERE source_slug = 'consilium_register' AND external_id = :e"""
 
 
 def work_list(db, since_days: int, today: date) -> tuple[list[dict], date | None]:
@@ -66,9 +76,20 @@ def work_list(db, since_days: int, today: date) -> tuple[list[dict], date | None
         SELECT s.external_id, s.url, s.title, s.published_date FROM ({_SHEETS}) s
          WHERE s.published_date >= :since
            AND NOT EXISTS (SELECT 1 FROM ep_roll_call_votes v WHERE v.vote_key = 'council-' || s.external_id)
+           AND {_ATTEMPTS} < {MAX_ATTEMPTS}
          ORDER BY s.published_date DESC, s.external_id DESC"""),
         {"since": today - timedelta(days=since_days)}).mappings()
     return [dict(r) for r in rows], newest.date() if newest else None
+
+
+def given_up(db, since_days: int, today: date) -> list[str]:
+    """Sheets of the window with no tally that are no longer read."""
+    return list(db.execute(text(f"""
+        SELECT s.external_id FROM ({_SHEETS}) s
+         WHERE s.published_date >= :since
+           AND NOT EXISTS (SELECT 1 FROM ep_roll_call_votes v WHERE v.vote_key = 'council-' || s.external_id)
+           AND {_ATTEMPTS} >= {MAX_ATTEMPTS}
+         ORDER BY s.external_id"""), {"since": today - timedelta(days=since_days)}).scalars())
 
 
 def main(argv=None, today: date | None = None) -> int:
@@ -82,12 +103,15 @@ def main(argv=None, today: date | None = None) -> int:
     today = today or date.today()
 
     mistral = os.getenv("MISTRAL_API_KEY") or getattr(settings, "MISTRAL_API_KEY", None)
-    openai = os.getenv("OPENAI_API_KEY") or getattr(settings, "OPENAI_API_KEY", None)
 
     db = SessionLocal()
     added = unread = no_image = 0
     try:
         sheets, newest = work_list(db, args.since_days, today)
+        dropped = given_up(db, args.since_days, today)
+        if dropped:
+            print(f"[SYNC_STATUS] degraded: {len(dropped)} voting-result sheet(s) given up after "
+                  f"{MAX_ATTEMPTS} unreadable readings: {', '.join(dropped[:10])}")
         stale = newest is None or (today - newest).days > STALE_DAYS
         print(f"[INFO] council votes: newest sheet {newest}, {len(sheets)} of the last {args.since_days} days "
               f"without a tally; this run takes {min(args.max, len(sheets))}")
@@ -106,9 +130,13 @@ def main(argv=None, today: date | None = None) -> int:
             breakdown, vf, va, vab, conf, model = {}, None, None, None, None, None
             qmv = {}
             if meta["has_vote_image"]:
-                vis = vision_extract(meta["vote_image"], mistral, openai)
+                answered: list = []
+                vis = vision_extract(meta["vote_image"], mistral, answered)
                 if not vis:
-                    unread += 1      # no row: the sheet stays on the list and is read again
+                    unread += 1      # no row: the sheet is read again, up to MAX_ATTEMPTS
+                    if answered:     # a service that did not reply is not the sheet's fault
+                        db.execute(text(_COUNT_ATTEMPT), {"e": sheet["external_id"], "day": today.isoformat()})
+                        db.commit()
                     continue
                 breakdown = vis["country_breakdown"]; vf = vis["votes_for"]
                 va = vis["votes_against"]; vab = vis["votes_abstention"]

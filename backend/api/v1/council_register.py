@@ -510,7 +510,7 @@ class CouncilVotingResultModel(CouncilRegisterItemModel):
     votes_against: Optional[int] = None
     votes_abstention: Optional[int] = None
     country_votes: Optional[dict] = Field(None, description="Country code to 'for', 'against' or 'abstain'. Read by machine from the picture on the sheet.")
-    tally_confidence: Optional[str] = Field(None, description="'high', 'medium' or 'low': how well the machine reading agrees with the percentages on the sheet.")
+    tally_confidence: Optional[str] = Field(None, description="'high', 'medium', 'unchecked' (the sheet's figure was not read, so nothing was compared) or 'low': how well the machine reading agrees with the percentages on the sheet.")
 
 
 def _vote_item(s: "votes_reg.Sheet") -> CouncilVotingResultModel:
