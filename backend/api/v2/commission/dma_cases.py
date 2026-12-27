@@ -16,9 +16,10 @@ register_resource(
     slug="dma-cases", noun="Digital Markets Act cases",
     body_name="the Digital Markets Act case register (DG COMP)", acronym="DG COMP",
     tag="v2-commission",
-    source="the Digital Markets Act cases portal (the full DMA case set).",
-    extra="The Commission's Digital Markets Act cases — gatekeeper designations, specification and "
+    source="DG Competition's open-data file of Digital Markets Act cases, listed on data.europa.eu (checked weekly).",
+    extra="The Commission's Digital Markets Act cases: gatekeeper designations, specification and "
           "non-compliance proceedings against the designated gatekeepers (Alphabet, Amazon, Apple, "
-          "Booking, ByteDance, Meta, Microsoft): the case number, title, type and core platform "
-          "service concerned, linking to the case page. Filter with q (e.g. 'Apple' or 'app stores').",
+          "Booking, ByteDance, Meta, Microsoft). Each gives the case number, title, core platform service, "
+          "obligations concerned, dates and decisions with their documents, linking to the case page. "
+          "Filter with q (e.g. 'Apple' or 'app stores').",
 )

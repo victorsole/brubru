@@ -1372,7 +1372,6 @@ async def cron_sync_economy(
 # reconnect-on-drop), so a 100k-row upsert stays gentle on the pooled connection.
 _COMMISSION_HEAVY_TYPES: list[str] = [
     "rasff_notification",  # RASFF food-safety alerts (~32k)
-    "state_aid_case",      # DG COMP state-aid cases (~62k)
     "tariff_ruling",       # EBTI binding tariff rulings (~76k; slow EBTI export)
     "tariff_code",         # TARIC tariff codes (~13k)
     "funding_recipient",   # FTS funding recipients (~186k)
@@ -1408,6 +1407,15 @@ async def _run_commission_heavy_bg() -> None:
                 _detail = (res.get("stderr_tail") or res.get("error")
                            or res.get("reason") or f"rc={res.get('returncode')}")
                 first_fail = f"{t}: {str(_detail)[:400]}"
+        # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
+        for t in ("state_aid_case", "dma_case"):
+            res = await _run_script_async(
+                f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"], timeout=1800)
+            results[t] = res.get("status")
+            if res.get("status") == "success":
+                ok_count += 1
+            elif not first_fail:
+                first_fail = f"{t}: {str(res.get('stderr_tail') or res.get('error') or res.get('returncode'))[:400]}"
         # The FTS file's own columns (migration 313) beside the rows just loaded; recorded under
         # its own name, so a failure shows on /sync/health (26 Oct 2026).
         fts = {"fts_commitments": await _run_script_async(
@@ -1423,7 +1431,7 @@ async def _run_commission_heavy_bg() -> None:
                 items_added=ok_count, started_at=started,
                 finished_at=datetime.now(timezone.utc),
                 error=(None if ok_count else
-                       f"{ok_count}/{len(_COMMISSION_HEAVY_TYPES)} types ok; first_fail {first_fail}"),
+                       f"{ok_count}/{len(_COMMISSION_HEAVY_TYPES) + 2} types ok; first_fail {first_fail}"),
             )
         finally:
             db.close()

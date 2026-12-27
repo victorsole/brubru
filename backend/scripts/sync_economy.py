@@ -53,7 +53,6 @@ from services.scrapers import commission_cap_beneficiaries as commission_cap_ben
 from services.scrapers import commission_trade_defence as commission_trade_defence  # noqa: E402
 from services.scrapers import commission_comitology as commission_comitology  # noqa: E402
 from services.scrapers import commission_expert_groups as commission_expert_groups  # noqa: E402
-from services.scrapers import commission_competition_search as commission_competition_search  # noqa: E402
 from services.scrapers import commission_rasff as commission_rasff  # noqa: E402
 from services.scrapers import ep_mep_declarations as ep_mep_declarations  # noqa: E402
 from services.scrapers import ep_mep_assistants as ep_mep_assistants  # noqa: E402
@@ -199,8 +198,7 @@ INGESTORS = {
     ("commission", "trade_defence_case"): commission_trade_defence.ingest_trade_defence,
     ("commission", "comitology_committee"): commission_comitology.ingest_comitology,
     ("commission", "expert_group"): commission_expert_groups.ingest_expert_groups,
-    ("commission", "dma_case"): commission_competition_search.ingest_dma_cases,
-    ("commission", "state_aid_case"): commission_competition_search.ingest_state_aid,
+    # state_aid_case and dma_case: scripts/sync_competition_cases.py is their one writer (27 Dec 2026).
     ("commission", "rasff_notification"): commission_rasff.ingest_rasff,
     ("parliament", "mep_declaration"): ep_mep_declarations.ingest_mep_declarations,
     ("parliament", "mep_assistant_register"): ep_mep_assistants.ingest_mep_assistants,
