@@ -1489,7 +1489,8 @@ async def cron_sync_commission_heavy(authorization: str = Header(...)):
 # ---- Weekly Cellar reconciles --------------------------------------------
 # Each sync reads its whole span again and inserts what a rolling window missed (the Cellar query
 # answers short at random). One after the other, on Saturday night, away from the warm Cellar
-# syncs and from each other; at worst 2 h 40. The --reconcile flags come with 71587d2e.
+# syncs and from each other; at worst 2 h 55, within the 01:55
+# cut-off from 23:00. The --reconcile flags come with 71587d2e.
 _CELLAR_RECONCILE_JOBS: tuple = (
     # (ledger key, script, arguments, seconds)
     ("cjeu_case_law_full_year", "scripts/sync_economy.py",
@@ -1500,6 +1501,10 @@ _CELLAR_RECONCILE_JOBS: tuple = (
     ("reconcile_general_publications", "scripts/sync_general_publications.py", ("--apply", "--reconcile"), 600),
     ("reconcile_general_publication_bodies", "scripts/fetch_general_publication_bodies.py",
      ("--apply", "--limit", "50", "--workers", "2"), 900),
+    # Agency publications by corporate author (/<body>/publications), last 180 days. Last, so it is
+    # the one left to next week when the night runs out.
+    ("cellar_body_publications", "scripts/sync_cellar_body_publications.py",
+     ("--apply", "--body-limit", "60"), 900),
 )
 _cellar_reconcile_running: set = set()
 # The warm and fast tiers read Cellar too, and the pause between requests holds inside one process
