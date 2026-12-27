@@ -401,7 +401,7 @@ GET /api/v2/legislative/eur-lex/laws/summaries?q=data%20protection
 A `PaginatedResponse[SummaryItem]` (`summary_id` = slug, `celex`, `title`, `lsu_url`). Backed by the harvested LEGISSUM catalogue (`public.legissum_summaries`).
 
 **Data freshness**
-Read from the LEGISSUM catalogue harvested from EUR-Lex (sync via `scripts/sync_legissum.py`). Empty only until the first sync runs.""",
+Read from the Publications Office repository (Cellar) on the warm tier: new and revised summaries arrive within a day. Older summaries collected from the EUR-Lex pages are kept.""",
 )
 def list_summaries(
     request: Request,
