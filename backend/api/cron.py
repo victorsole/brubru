@@ -1501,8 +1501,21 @@ _cellar_reconcile_running: set = set()
 # The warm and fast tiers read Cellar too, and the pause between requests holds inside one process
 # only: the reconcile waits for them, for at most this long.
 _TIERS_READING_CELLAR = ("/api/cron/sync/tier/warm", "/api/cron/sync/tier/fast")
-_RECONCILE_WAIT_MAX = 1800
+_RECONCILE_WAIT_MAX = 600
 _RECONCILE_WAIT_STEP = 60
+
+
+def _brussels_now():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Europe/Brussels"))
+
+
+def _reconcile_deadline(start):
+    """The next 01:55 Brussels time: the 02:00 hot tier needs the one worker."""
+    from datetime import timedelta
+    end = start.replace(hour=1, minute=55, second=0, microsecond=0)
+    return end if end > start else end + timedelta(days=1)
 
 
 async def _wait_for_the_cellar_tiers() -> None:
@@ -1535,14 +1548,22 @@ async def _wait_for_the_cellar_tiers() -> None:
 
 
 async def _run_cellar_reconcile_bg() -> None:
-    """One job at a time, each with its own run row; a failure never stops the next."""
+    """One job at a time, each with its own run row; a failure never stops the next. A job whose
+    time limit reaches past 01:55 is not started: next week reads the same span again."""
+    from datetime import timedelta
+    deadline = _reconcile_deadline(_brussels_now())
     try:
         try:
             await _wait_for_the_cellar_tiers()
         except Exception as exc:  # noqa: BLE001 - the wait is a courtesy; its failure never skips the jobs
             logger.warning(f"[CRON] cellar reconcile: wait not completed or recorded: {exc}")
         for key, script, args, timeout in _CELLAR_RECONCILE_JOBS:
-            res = await _run_script_async(key, script, list(args), timeout=timeout)
+            if _brussels_now() + timedelta(seconds=timeout) > deadline:
+                why = f"skipped: its {timeout} s limit would run past 01:55 Brussels time"
+                logger.warning(f"[CRON] cellar reconcile: {key} {why}")
+                res = {"status": "degraded", "stderr_tail": why}
+            else:
+                res = await _run_script_async(key, script, list(args), timeout=timeout)
             _record_tier_results("cellar_reconcile", {key: res}, (key,))
     finally:
         _cellar_reconcile_running.discard(0)
