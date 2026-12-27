@@ -16,10 +16,17 @@ longer text keeps it.
 Rows are written with the register ingest's own upsert and the listing reader's identity
 (PR-YYYYMMDD-slug), so a release is one row whichever route found it.
 
+Releases older than the feed (27 Dec 2026): the news job reads the Council's press pages daily and
+keeps each release in eu_news_items with its address and, where it could, its text. A release held
+there and not in the Council corpus is added from that copy, with no request to the Council. The
+scheduled run looks back NEWS_DAYS; `--since 2026-10-15` fills the gap left while this job was in no
+schedule.
+
 Exit 1 when the feed cannot be read or lists nothing; 0 otherwise.
 
     python3.12 scripts/sync_council_press_releases.py            # dry run
     python3.12 scripts/sync_council_press_releases.py --apply
+    python3.12 scripts/sync_council_press_releases.py --since 2026-10-15      # dry run of the gap, by week
 """
 from __future__ import annotations
 
@@ -28,7 +35,7 @@ import html
 import re
 import sys
 import xml.etree.ElementTree as ET
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -48,6 +55,14 @@ FEED = "https://www.consilium.europa.eu/en/rss/pressreleases.ashx"
 _UA = {"User-Agent": "Brubru/1.0 (+https://brubru.beresol.eu)"}
 _PATH_RE = re.compile(r"/en/press/press-releases/(\d{4})/(\d{2})/(\d{2})/([^/?#]+)")
 _ATOM_UPDATED = "{http://www.w3.org/2005/Atom}updated"
+NEWS_DAYS = 14
+_PRESS_PATH = "https://www.consilium.europa.eu/en/press/press-releases/"
+NEWS_RELEASES = """
+    SELECT source_url, title, summary, news_date,
+           CASE WHEN body_source = 'fetched:article' AND length(body_txt) >= 500 THEN body_txt END AS body
+      FROM eu_news_items
+     WHERE news_date >= :since AND source_url LIKE :prefix
+     ORDER BY news_date, source_url"""
 
 
 def _clean(value: str | None) -> str:
@@ -90,10 +105,41 @@ COPY_ARTICLE = """
        AND length(coalesce(p.html_content, '')) < length(n.body_txt)"""
 
 
-def main(argv=None) -> int:
+def from_news(rows) -> list[tuple[CouncilDoc, str | None]]:
+    """(document, text) per release the news job holds, one per release, the copy with text kept."""
+    found: dict[str, tuple[CouncilDoc, str | None]] = {}
+    for r in rows:
+        link = r["source_url"].rstrip("/")
+        m = _PATH_RE.search(link)
+        title = _clean(r["title"])
+        if not (m and title):
+            continue
+        y, mo, d, slug = m.groups()
+        ext_id = f"PR-{y}{mo}{d}-{slug[:80]}"
+        if ext_id in found and found[ext_id][1]:
+            continue
+        found[ext_id] = (CouncilDoc(external_id=ext_id, title=title, url=link + "/", published=date(int(y), int(mo), int(d)),
+                                    subject_matters=[], category="press_release"),
+                         r["body"] or _clean(r["summary"]) or None)
+    return list(found.values())
+
+
+def missing_from_corpus(conn, since: date) -> list[tuple[CouncilDoc, str | None]]:
+    rows = conn.execute(text(NEWS_RELEASES), {"since": since, "prefix": _PRESS_PATH + "%"}).mappings().all()
+    releases = from_news(rows)
+    held = set(conn.execute(text(
+        "SELECT external_id FROM institutional_publications WHERE source_slug = :s AND external_id = ANY(:ids)"),
+        {"s": SOURCE_PRESS, "ids": [d.external_id for d, _ in releases]}).scalars())
+    return [(d, body) for d, body in releases if d.external_id not in held]
+
+
+def main(argv=None, today: date | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--since", type=date.fromisoformat,
+                    help=f"add releases held by the news job from this day (default: the last {NEWS_DAYS} days)")
     args = ap.parse_args(argv)
+    since = args.since or (today or date.today()) - timedelta(days=NEWS_DAYS)
     try:
         r = httpx.get(FEED, headers=_UA, timeout=40, follow_redirects=True)
         r.raise_for_status()
@@ -117,6 +163,18 @@ def main(argv=None) -> int:
     for doc, desc in releases:
         mark = "new " if doc.external_id not in stored else "held"
         print(f"  {mark} {doc.published} {doc.title[:90]}")
+    with engine.connect() as conn:
+        in_feed = {d.external_id for d, _ in releases}
+        older = [(d, body) for d, body in missing_from_corpus(conn, since) if d.external_id not in in_feed]
+    weeks: dict = {}
+    for d, body in older:
+        monday = d.published - timedelta(days=d.published.weekday())
+        n, with_text = weeks.get(monday, (0, 0))
+        weeks[monday] = (n + 1, with_text + bool(body and len(body) >= 500))
+    print(f"[press] held by the news job since {since} and not in the corpus: {len(older)}")
+    for monday, (n, with_text) in sorted(weeks.items()):
+        print(f"  week of {monday}: {n} ({with_text} with full text)")
+    print(f"  sample: {[d.external_id for d, _ in older[-5:]]}")
     if not args.apply:
         print("[press] dry run: nothing written")
         return 0
@@ -130,8 +188,10 @@ def main(argv=None) -> int:
         # release, at the same address, reaches eu_news_items, whose job reads Council pages
         # through a browser, while this feed carries one paragraph or none. 24 of 77 releases
         # were served with no text; 20 had it there.
+        for doc, body in older:
+            inserted += _persist(conn, doc, SOURCE_PRESS, body)
         copied = conn.execute(text(COPY_ARTICLE), {"s": SOURCE_PRESS}).rowcount
-    print(f"[press] written {len(releases)}, of which new {inserted}; article text copied for {copied}")
+    print(f"[press] written {len(releases) + len(older)}, of which new {inserted}; article text copied for {copied}")
     return 0
 
 
