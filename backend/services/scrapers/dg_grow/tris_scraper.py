@@ -124,8 +124,8 @@ class TRISScraper(BaseScraper):
         self.last_frontier: Optional[int] = None
 
     async def search(self, query: str, **kwargs) -> List[Dict[str, Any]]:
-        """Search technical regulation notifications."""
-        return await self.search_notifications(query=query, **kwargs)
+        """Not offered: TRIS's robots.txt disallows its search page (/en/search)."""
+        raise NotImplementedError("TRIS search is disallowed by robots.txt; read notifications by id")
 
     async def get_document(self, document_id: str) -> Dict[str, Any]:
         """Get a specific notification by number."""
@@ -219,56 +219,6 @@ class TRISScraper(BaseScraper):
             if process.returncode is None:
                 process.kill()
 
-    async def search_notifications(
-        self,
-        query: Optional[str] = None,
-        year: Optional[int] = None,
-        country: Optional[str] = None,
-        number: Optional[int] = None,
-        limit: int = 50,
-    ) -> List[Dict[str, Any]]:
-        """
-        Search TRIS notifications by year, country, or number.
-
-        Args:
-            query: Free-text search (searches title)
-            year: Notification year (2001-2026)
-            country: Country code (ISO alpha-2) or full name
-            number: Specific notification number
-            limit: Max results
-
-        Returns:
-            List of notification records
-        """
-        params = {}
-        if year:
-            params["year"] = str(year)
-        if country:
-            # TRIS uses full country names
-            if len(country) == 2:
-                for name, code in TRIS_COUNTRY_MAP.items():
-                    if code == country.upper():
-                        params["country"] = name
-                        break
-            else:
-                params["country"] = country
-
-        url = f"{self.BASE_URL}/en/search"
-        try:
-            content = await self._fetch(url, params=params)
-            soup = self._parse_html(content)
-            results = self._parse_notification_list(soup)
-
-            # Filter by query if provided
-            if query:
-                query_lower = query.lower()
-                results = [r for r in results if query_lower in r.get("title", "").lower()]
-
-            return results[:limit]
-        except Exception as e:
-            logger.error(f"Failed to search TRIS notifications: {e}")
-            return []
-
     async def get_notification(self, notification_number: int) -> Dict[str, Any]:
         """
         Get detailed information for a specific notification.
@@ -283,125 +233,6 @@ class TRISScraper(BaseScraper):
         if self.throttled or self.blocked:
             raise TrisRateLimited(f"TRIS refused id {notification_number}")
         return found[0] if found else {}
-
-    def _parse_notification_list(self, soup) -> List[Dict[str, Any]]:
-        """Parse a list of notifications from TRIS HTML."""
-        results = []
-
-        # TRIS lists notifications in tables or card layouts
-        rows = soup.select("table tbody tr, .notification-item, .tris-notification")
-
-        for row in rows:
-            try:
-                notification = self._extract_notification_from_row(row)
-                if notification:
-                    results.append(notification)
-            except Exception as e:
-                logger.debug(f"Failed to parse TRIS row: {e}")
-                continue
-
-        # Also try to find notifications in links
-        if not results:
-            links = soup.find_all("a", href=re.compile(r"/notification/\d+"))
-            for link in links:
-                try:
-                    href = link.get("href", "")
-                    number_match = re.search(r"/notification/(\d+)", href)
-                    if number_match:
-                        number = int(number_match.group(1))
-                        # Get surrounding text for title
-                        parent = link.find_parent(["tr", "div", "li", "article"])
-                        title = ""
-                        if parent:
-                            title = parent.get_text(separator=" ", strip=True)
-                        else:
-                            title = link.get_text(strip=True)
-
-                        # Try to extract country and date
-                        country = ""
-                        date_str = ""
-                        if parent:
-                            text = parent.get_text(separator="|", strip=True)
-                            parts = text.split("|")
-                            for part in parts:
-                                part = part.strip()
-                                # Check if it's a country
-                                if part in TRIS_COUNTRY_MAP:
-                                    country = part
-                                # Check if it's a date
-                                date_match = re.match(r"\d{2}/\d{2}/\d{4}", part)
-                                if date_match:
-                                    date_str = date_match.group()
-
-                        country_code = TRIS_COUNTRY_MAP.get(country, "")
-                        notification_date = None
-                        if date_str:
-                            try:
-                                notification_date = datetime.strptime(date_str, "%d/%m/%Y")
-                            except ValueError:
-                                pass
-
-                        # Map to CPV
-                        cpv_codes = self._map_title_to_cpv(title)
-
-                        results.append({
-                            "notification_number": number,
-                            "reference": f"{datetime.now().year}/{number}/{country_code}" if country_code else str(number),
-                            "title": title,
-                            "country": country_code,
-                            "country_name": country,
-                            "notification_date": notification_date.isoformat() if notification_date else None,
-                            "standstill_end_date": (notification_date + timedelta(days=90)).isoformat() if notification_date else None,
-                            "status": "notified",
-                            "cpv_mapping": cpv_codes,
-                            "source_url": f"{self.BASE_URL}/en/notification/{number}",
-                        })
-                except Exception as e:
-                    logger.debug(f"Failed to parse TRIS link: {e}")
-
-        logger.info(f"[OK] TRIS: parsed {len(results)} notifications")
-        return results
-
-    def _extract_notification_from_row(self, row) -> Optional[Dict[str, Any]]:
-        """Extract a notification from a table row or card element."""
-        cols = row.find_all("td") if row.name == "tr" else []
-
-        if len(cols) >= 3:
-            number_text = cols[0].get_text(strip=True)
-            number_match = re.search(r"(\d+)", number_text)
-            if not number_match:
-                return None
-
-            number = int(number_match.group(1))
-            country_text = cols[1].get_text(strip=True) if len(cols) > 1 else ""
-            title = cols[2].get_text(strip=True) if len(cols) > 2 else ""
-            date_text = cols[3].get_text(strip=True) if len(cols) > 3 else ""
-
-            country_code = TRIS_COUNTRY_MAP.get(country_text, country_text[:2] if len(country_text) >= 2 else "")
-
-            notification_date = None
-            if date_text:
-                try:
-                    notification_date = datetime.strptime(date_text, "%d/%m/%Y")
-                except ValueError:
-                    pass
-
-            cpv_codes = self._map_title_to_cpv(title)
-
-            return {
-                "notification_number": number,
-                "reference": f"{datetime.now().year}/{number}/{country_code}",
-                "title": title,
-                "country": country_code,
-                "country_name": country_text,
-                "notification_date": notification_date.isoformat() if notification_date else None,
-                "standstill_end_date": (notification_date + timedelta(days=90)).isoformat() if notification_date else None,
-                "status": "notified",
-                "cpv_mapping": cpv_codes,
-                "source_url": f"{self.BASE_URL}/en/notification/{number}",
-            }
-
-        return None
 
     def _parse_notification_detail(self, soup, notification_number: int) -> Dict[str, Any]:
         """
@@ -546,10 +377,6 @@ class TRISScraper(BaseScraper):
                 cpv_codes.update(codes)
 
         return list(cpv_codes)
-
-    async def get_notifications_for_country(self, country_code: str, year: Optional[int] = None) -> List[Dict[str, Any]]:
-        """Get all notifications for a specific country."""
-        return await self.search_notifications(country=country_code, year=year or datetime.now().year)
 
     async def get_notifications_affecting_sector(self, cpv_code: str, days: int = 30) -> List[Dict[str, Any]]:
         """

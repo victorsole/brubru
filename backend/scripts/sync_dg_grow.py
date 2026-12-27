@@ -162,10 +162,12 @@ async def main():
         if args.source == "nando":
             stats = await service.sync_nando(country=args.country)
         elif args.source == "tris":
+            if args.country:
+                parser.error("--country does not apply to tris: its search page is disallowed by robots.txt")
             import datetime as _dt
             started = _dt.datetime.now(_dt.timezone.utc)
             try:
-                stats = await service.sync_tris(days=args.days, country=args.country,
+                stats = await service.sync_tris(days=args.days,
                                                 from_id=args.from_id, max_new=args.max_new,
                                                 max_seconds=args.max_seconds, dry_run=args.dry_run)
             except Exception as exc:
@@ -175,8 +177,7 @@ async def main():
             if args.dry_run:
                 print(f"\n[DRY-RUN] TRIS, nothing written: {stats}")
                 return
-            if not args.country:
-                _record_tris(db, stats, started)
+            _record_tris(db, stats, started)
         elif args.source == "tbt":
             import datetime as _dt
             started = _dt.datetime.now(_dt.timezone.utc)

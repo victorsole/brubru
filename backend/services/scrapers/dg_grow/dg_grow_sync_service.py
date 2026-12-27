@@ -166,7 +166,7 @@ class DGGrowSyncService:
         logger.info(f"[OK] NANDO sync: {stats['new']} new, {stats['updated']} updated, {stats['errors']} errors")
         return stats
 
-    async def sync_tris(self, days: int = 7, country: Optional[str] = None,
+    async def sync_tris(self, days: int = 7,
                         from_id: Optional[int] = None, max_new: int = 400,
                         max_seconds: Optional[int] = None,
                         dry_run: bool = False) -> Dict[str, int]:
@@ -179,21 +179,13 @@ class DGGrowSyncService:
 
         Args:
             days: Look back period (default: 7)
-            country: Optional country filter
             dry_run: read TRIS and the table, say what would be written, write nothing
 
         Returns:
             Stats dict
         """
-        logger.info(f"[START] TRIS sync (days={days}, country={country})")
+        logger.info(f"[START] TRIS sync (days={days})")
         stats = {"synced": 0, "new": 0, "updated": 0, "errors": 0}
-
-        if country and not dry_run:
-            notifications = await self.tris.search_notifications(country=country)
-            for notif in notifications:
-                self._write_tris(self.db, notif, stats)
-            self.db.commit()
-            return stats
 
         # Frontier = the highest TRIS page id already stored, read from the
         # source URL (/en/notification/<id>). See get_recent_notifications.

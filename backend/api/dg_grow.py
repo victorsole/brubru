@@ -251,7 +251,7 @@ async def sync_dg_grow(
     if source == "nando":
         stats = await service.sync_nando(country=country)
     elif source == "tris":
-        stats = await service.sync_tris(days=days, country=country)
+        stats = await service.sync_tris(days=days)
     elif source == "tbt":
         stats = await service.sync_tbt()
     elif source == "emi":
