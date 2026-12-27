@@ -3,7 +3,8 @@ Amendment Sync Scheduler
 
 Daily incremental sync of EP amendment documents from the EP Open Data API.
 
-Schedule: Daily at 04:00 UTC (low-traffic hours).
+Schedule: Daily at 04:00 UTC, as a child process (scripts/sync_ep_amendments.py), so parsing
+documents never holds the web process's memory or event loop.
 Fetches new AM/PR documents for the current year and parses their DOCX files.
 
 Follows the same singleton pattern as rss_scheduler.py and email_scheduler.py.
@@ -103,6 +104,26 @@ async def _daily_amendment_sync():
         db.close()
 
 
+async def _run_amendment_sync_in_a_child():
+    """Run the sync in its own process. The child records its own run; a child that dies or
+    times out cannot, so that run row is written here."""
+    from datetime import datetime, timezone
+    from api.cron import _run_script_async
+    from services.sync.freshness import record_run
+
+    started = datetime.now(timezone.utc)
+    res = await _run_script_async("ep_amendments", "scripts/sync_ep_amendments.py", [], timeout=3600)
+    if res.get("status") in ("success", "degraded"):
+        return
+    db = SessionLocal()
+    try:
+        record_run(db, source_key="ep_amendments", tier="warm", status="failed",
+                   error=str(res.get("stderr_tail") or res.get("error") or res.get("reason") or "")[:1000],
+                   started_at=started)
+    finally:
+        db.close()
+
+
 def start_amendment_sync_scheduler():
     """Start the amendment sync scheduler (called from app lifespan)."""
     global _amendment_scheduler
@@ -115,7 +136,7 @@ def start_amendment_sync_scheduler():
 
     # Daily at 04:00 UTC
     _amendment_scheduler.add_job(
-        _daily_amendment_sync,
+        _run_amendment_sync_in_a_child,
     # timezone pinned explicitly (10 Sep 2026). A bare `hour=` resolves against
     # the scheduler's default timezone, which is the HOST's local zone, while
     # this file has always documented and logged UTC. Production is a
@@ -129,7 +150,7 @@ def start_amendment_sync_scheduler():
     )
 
     _amendment_scheduler.start()
-    logger.info("[AMENDMENT-SCHEDULER] Started (runs daily at 04:00 UTC)")
+    logger.info("[AMENDMENT-SCHEDULER] Started (runs daily at 04:00 UTC, as a child process)")
 
 
 def stop_amendment_sync_scheduler():

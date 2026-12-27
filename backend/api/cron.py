@@ -459,6 +459,25 @@ def _record_tier_results(tier: str, results: dict, keys) -> None:
         logger.error(f"[CRON] {tier}: could not record its jobs: {e}")
 
 
+class _RecordedAsDone(dict):
+    """A tier's results that write each job's run row the moment the job ends. The daily and weekly
+    tiers recorded all of theirs at the end until 27 Dec 2026, so a container restarted mid-tier
+    (03:07 on 21 Dec and four more nights) left no trace of the jobs that had run."""
+
+    def __init__(self, tier: str, keys) -> None:
+        super().__init__()
+        self.tier, self.keys_recorded, self.written = tier, frozenset(keys), set()
+
+    def __setitem__(self, key, value) -> None:
+        super().__setitem__(key, value)
+        if key in self.keys_recorded:
+            _record_tier_results(self.tier, {key: value}, (key,))
+            self.written.add(key)
+
+    def unrecorded(self) -> dict:
+        return {k: v for k, v in self.items() if k not in self.written}
+
+
 def _last_cause(stderr: str, stdout: str) -> str:
     """The line that says why: the last [ERROR] line printed (stdout, then stderr), else the
     last stderr line that is not a warning or a warning's indented source line."""
@@ -875,7 +894,7 @@ async def cron_sync_daily(
     Cadence: once per day. Sources that move a few times per week.
     """
     _verify_cron_secret(authorization)
-    results = {}
+    results = _RecordedAsDone("daily", _TENDERATOR_CHAIN + _DAILY_TIER_RECORDED)
 
     results["consultations"] = await _run_script_async("consultations", "scripts/sync_consultations.py", [], timeout=900)
     # eu_laws.in_force follows Cellar's flag daily (16 Oct 2026: the export's snapshot of 11 Oct went stale in days);
@@ -1181,7 +1200,8 @@ async def cron_sync_daily(
     # /api/sync/health nor the morning routine reads. A failed or incomplete
     # day would have been invisible. Recorded here from the runner's result,
     # whose failure detail now carries stdout and the return code.
-    _record_tier_results("daily", results, _TENDERATOR_CHAIN + _DAILY_TIER_RECORDED)
+    # Each row is written as its job ends (_RecordedAsDone); this takes any that were not.
+    _record_tier_results("daily", results.unrecorded(), _TENDERATOR_CHAIN + _DAILY_TIER_RECORDED)
 
     # The jobs' verdict, every judged tier, mailed once a day when it is not healthy (17 Oct 2026).
     # /sync/health showed a job that stopped or stayed degraded, but nobody reads a page at night, and
@@ -1772,7 +1792,7 @@ async def cron_sync_weekly(
     Cadence: once per week. Slow-moving universes.
     """
     _verify_cron_secret(authorization)
-    results = {}
+    results = _RecordedAsDone("weekly", _WEEKLY_TIER_RECORDED)
 
     # Council ART research papers. The corpus held four HAND-WRITTEN ART rows until
     # 24 Sep 2026 and none of them were real: the first URL checked answered "Page not
@@ -1861,7 +1881,7 @@ async def cron_sync_weekly(
     results["commissioner_agendas"] = await _run_script_async("commissioner_agendas", "scripts/backfill_commissioner_agenda_bodies.py", ["--apply", "--limit", "50"], timeout=600)
 
     logger.info(f"[CRON] weekly tier sync complete: {results}")
-    _record_tier_results("weekly", results, _WEEKLY_TIER_RECORDED)
+    _record_tier_results("weekly", results.unrecorded(), _WEEKLY_TIER_RECORDED)
     return {"status": "success", "tier": "weekly", "results": results}
 
 
@@ -2191,52 +2211,23 @@ async def cron_sync_authority_labels(
     limit: int = Query(default=None, ge=1, le=100000, description="Cap concepts per NAL"),
 ):
     """
-    Nightly EU authority-label sync (Phase 1, EU Vocabularies arc).
+    Daily EU authority-label sync (Phase 1, EU Vocabularies arc).
 
-    Pulls skos:prefLabel + skos:altLabel for the 12 hot NALs in 6 languages
-    from the Cellar SPARQL endpoint and upserts into eu_authority_labels.
-
-    Idempotent. Fail-soft: if Cellar returns 5xx for some queries, those
-    NAL/lang pairs are skipped and the rest still write. Returns 200 with
-    a result summary regardless — this is an internal cron, not a user
-    surface, so the operator reads the body to see partial success.
-
-    Recommended Railway cron schedule: 0 3 * * *  (daily 03:00 UTC)
+    Runs scripts/sync_eu_authority_labels.py as a child process and records the run. Until
+    27 Dec 2026 it ran inside the web process, where its row-by-row writes held the only event
+    loop and a kill for memory took the web server, and the tier running in it, with it.
     """
     _verify_cron_secret(authorization)
-
-    try:
-        from scripts.sync_eu_authority_labels import run as run_sync
-
-        logger.info(
-            f"[CRON] Authority-label sync started (nal={nal or 'all'}, "
-            f"lang={lang or 'all'}, limit={limit or 'unlimited'})"
-        )
-
-        exit_code = await run_sync(
-            nal_filter=nal,
-            lang_filter=lang,
-            force=False,
-            dry_run=False,
-            limit=limit,
-        )
-
-        # exit_code 0 = full success; 1 = partial (some NAL/lang failed but others wrote)
-        status = "success" if exit_code == 0 else "partial"
-        logger.info(f"[CRON] Authority-label sync done: status={status}")
-
-        return {
-            "status": status,
-            "source": "eu_authority_labels",
-            "exit_code": exit_code,
-        }
-
-    except Exception as e:
-        logger.error(f"[CRON] Authority-label sync failed: {str(e)}")
-        raise HTTPException(
-            status_code=500,
-            detail=f"Authority-label sync failed: {str(e)}",
-        )
+    args: list[str] = []
+    if nal:
+        args += ["--nal", nal]
+    if lang:
+        args += ["--lang", lang]
+    if limit:
+        args += ["--limit", str(limit)]
+    res = await _run_script_async("authority_labels", "scripts/sync_eu_authority_labels.py", args, timeout=1500)
+    _record_tier_results("daily", {"authority_labels": res}, ("authority_labels",))
+    return {"status": res.get("status", "failed"), "source": "eu_authority_labels"}
 
 
 @router.post("/daily-brief")
