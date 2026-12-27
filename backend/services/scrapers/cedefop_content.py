@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
 
-from services.scrapers.economy_common import Item, clean, http_get, extract_html, needs_fetch
+from services.scrapers.economy_common import Item, clean, http_get, extract_html, stored_complete
 from services.scrapers.eu_agency_listing import walk
 
 _BASE = "https://www.cedefop.europa.eu"
@@ -86,7 +86,7 @@ def _fetch_listing(path: str, item_type: str, link_substr: str) -> list[Item]:
 
 
 def ingest_cedefop_news(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return _fetch_listing("/en/news", "news", "/en/news/")
+    return _with_text(_fetch_listing("/en/news", "news", "/en/news/"), fetch_bodies)
 
 
 def _event_start_date(card) -> datetime | None:
@@ -163,7 +163,7 @@ def ingest_cedefop_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
         if r.status_code == 200 and "/challenge" not in r.url:
             _parse_event_cards(r.text, out, now)
         time.sleep(0.3)
-    return list(out.values())
+    return _with_text(list(out.values()), fetch_bodies)
 
 
 async def _cedefop_dates_async(urls, on_result, *, pace: float = 4.0,
@@ -236,12 +236,46 @@ def publication_day(html: str) -> datetime | None:
     return datetime(int(m[1]), int(m[2]), int(m[3]), tzinfo=timezone.utc)
 
 
-def ingest_cedefop_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    items = _fetch_listing("/en/publications", "publication", "/en/publications/")
-    for it in items:
-        if re.search(r"/en/publications/\d+$", it.public_url) and needs_fetch(
-                "cedefop", "publication", it.public_url, want_body=False):
-            r = http_get(it.public_url)
-            if r is not None:
-                it.document_date = publication_day(r.text) or it.document_date
+_ITEM_PAGE = re.compile(r"/en/(publications/\d+|news/[^/?]+|events/[^/?]+)$")
+STUB_CHARS = 40000      # the anti-bot stub is about 10 KB
+_MIN_TEXT = 60
+
+
+def page_body(html: str) -> tuple[str | None, str | None]:
+    """An item page's own text (the node's body field, not the side blocks')."""
+    soup = BeautifulSoup(html, "html.parser")
+    fields = sorted(soup.select(".field-node--body"), key=lambda d: -len(d.get_text(strip=True)))
+    if not fields or len(fields[0].get_text(strip=True)) < _MIN_TEXT:
+        return None, None
+    field = fields[0]
+    for tag in field(["script", "style", "noscript", "form", "iframe"]):
+        tag.decompose()
+    blocks = [b for b in field.find_all(["p", "li", "h2", "h3", "h4", "td"]) if not b.find_parent(["p", "li", "td"])]
+    text = "\n".join(t for t in (" ".join(b.get_text().split()) for b in blocks) if t)
+    return clean(text or " ".join(field.get_text(" ").split())), str(field)
+
+
+def read_item_page(item: Item) -> None:
+    """The listing gives a title and a date; the text (and a publication's date) is on the page."""
+    if not _ITEM_PAGE.search(item.public_url) or item.public_url.removeprefix(_BASE) in _EVENT_NAV or stored_complete(item.public_url):
+        return
+    r = http_get(item.public_url)
+    if r is None or len(r.text) < STUB_CHARS:
+        return
+    text, html = page_body(r.text)
+    if text:
+        item.body_txt, item.body_html, item.source_kind = text, html, "html"
+    if item.item_type == "publication":
+        item.document_date = publication_day(r.text) or item.document_date
+    time.sleep(2.0)
+
+
+def _with_text(items: list[Item], fetch_bodies: bool) -> list[Item]:
+    if fetch_bodies:
+        for item in items:
+            read_item_page(item)
     return items
+
+
+def ingest_cedefop_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    return _with_text(_fetch_listing("/en/publications", "publication", "/en/publications/"), fetch_bodies)

@@ -63,7 +63,8 @@ def test_a_site_that_answers_nothing_fails_the_run():
 def test_the_nightly_listing_dates_a_new_publication_and_leaves_category_pages(monkeypatch, url, fetched):
     item = c.Item(body_code="cedefop", item_type="publication", title="t", public_url=url)
     monkeypatch.setattr(c, "_fetch_listing", lambda *a: [item])
-    monkeypatch.setattr(c, "http_get", lambda u: SimpleNamespace(text=page("2026-12-24")))
+    monkeypatch.setattr(c, "http_get", lambda u: SimpleNamespace(text=page("2026-12-24") + PAD))
+    monkeypatch.setattr(c.time, "sleep", lambda _s: None)
     [out] = c.ingest_cedefop_publications()
     assert bool(out.document_date) is fetched
 
