@@ -59,6 +59,22 @@ def post_query(query: str, timeout: int = 120) -> list[dict]:
         raise CellarError(f"{type(exc).__name__}: {str(exc)[:200]}") from exc
 
 
+_last_request: float | None = None   # shared by every union and lookup in this process
+
+
+def _paced(ask, query: str, pause: float, sleep) -> list[dict]:
+    """One request, no sooner than `pause` after the previous one ended, whoever sent it."""
+    global _last_request
+    if _last_request is not None:
+        wait = _last_request + pause - time.monotonic()
+        if wait > 0:
+            sleep(wait)
+    try:
+        return ask(query)
+    finally:
+        _last_request = time.monotonic()
+
+
 def union_select(query: str, keys: tuple[str, ...] | str, *, min_runs: int = 3, max_runs: int = 20,
                  ask=post_query, pause: float = PACE_SECONDS, sleep=None) -> list[dict]:
     """The union of at least `min_runs` identical runs, keyed by `keys`.
@@ -75,7 +91,7 @@ def union_select(query: str, keys: tuple[str, ...] | str, *, min_runs: int = 3, 
     quiet = 0
     for run in range(1, max_runs + 1):
         try:
-            rows = ask(query)
+            rows = _paced(ask, query, pause, sleep)
         except CellarError:
             failures += 1
             if failures > 2:
@@ -90,7 +106,6 @@ def union_select(query: str, keys: tuple[str, ...] | str, *, min_runs: int = 3, 
         quiet = 0 if added else quiet + 1
         if run >= min_runs and (sum(s == len(union) for s in sizes) >= 2 or quiet >= 5):
             return list(union.values())
-        sleep(pause)
     raise UnstableAnswer(f"union {len(union)} after runs of {sizes}", list(union.values()))
 
 
@@ -105,5 +120,4 @@ def confirm_uris(celexes, *, ask=post_query, pause: float = PACE_SECONDS, sleep=
         rows = union_select(PREFIXES + f"SELECT ?s WHERE {{ VALUES ?s {{ {values} }} ?w owl:sameAs ?s }}",
                             "s", ask=ask, pause=pause, sleep=sleep, max_runs=6)
         found |= {r["s"].rsplit("/", 1)[-1] for r in rows}
-        sleep(pause)
     return found

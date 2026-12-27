@@ -163,3 +163,25 @@ def test_only_new_commission_implementing_decisions_are_inserted(factory, caplog
         row = s.query(SecondaryAct).filter(SecondaryAct.celex == "32026D2001").one()
         assert row.reference == "C(2026)7001" and row.adoption_date == date(2026, 11, 2)
         assert s.query(SecondaryAct).count() == 2
+
+
+def test_a_council_implementing_act_is_never_inserted(factory):
+    missing = [{"celex": "32026D3001", "ref": "ST(2026)5810"},      # Council document number
+               {"celex": "32026D3002", "ref": "ST 5810 2026 INIT"},
+               {"celex": "32026D3003", "ref": ""},                  # no number at all
+               {"celex": "32026D3004", "ref": "5810/26"},
+               {"celex": "32026D3005", "ref": "C(2026)3005"}]
+    assert [r["celex"] for r in sync.commission_decisions(missing, set())] == ["32026D3005"]
+
+    def cellar(query: str) -> list[dict]:
+        if "?published WHERE" in query:
+            return [{"celex": m["celex"], "title": "Implementing Decision", "adopted": "2026-11-02",
+                     "published": "2026-11-05"} for m in missing]
+        if "SAMPLE(?ms)" in query and '"2026-11-01"' in query:
+            return missing
+        return []
+
+    sync.run(factory, types=["implementing"], start=date(2026, 11, 1), end=date(2026, 11, 30),
+             all_parents=False, apply=True, ask=cellar)
+    with factory() as s:
+        assert [r.celex for r in s.query(SecondaryAct).all()] == ["32026D3005"]
