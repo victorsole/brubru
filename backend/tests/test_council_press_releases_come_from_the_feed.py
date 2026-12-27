@@ -62,9 +62,11 @@ class _Conn:
         return False
 
     def execute(self, stmt, params):
-        if "eu_news_items" in str(stmt):
+        if "UPDATE institutional_publications" in str(stmt):
             self.writes.append(("copy_article", str(stmt)))
-        return SimpleNamespace(fetchall=lambda: list(self.stored.items()), rowcount=0)
+        none = SimpleNamespace(all=lambda: [])                 # the news job holds nothing older here
+        return SimpleNamespace(fetchall=lambda: list(self.stored.items()), rowcount=0,
+                               mappings=lambda: none, scalars=lambda: [])
 
 
 class _Engine:
