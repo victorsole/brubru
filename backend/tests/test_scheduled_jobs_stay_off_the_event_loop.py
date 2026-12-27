@@ -136,3 +136,31 @@ def test_a_failed_child_still_answers_500(monkeypatch):
         with pytest.raises(HTTPException) as err:
             asyncio.run(call)
         assert err.value.status_code == 500 and "boom" in err.value.detail
+
+
+def test_a_successful_childs_counts_reach_the_log_and_the_run_row(monkeypatch, caplog, tmp_path):
+    """The counts were in a line the parent threw away on success."""
+    import logging
+    from api import cron
+    from scripts import run_scheduled_service as r
+    from services.sync import freshness
+
+    line = r.count_line("oeil", {"added": 3, "updated": 5, "errors": [], "skipped": 7})
+    assert line == "[OK] oeil: added=3 updated=5 skipped=7"
+    child = tmp_path / "child.py"
+    child.write_text(f"print('noise added=99')\nprint({line!r})\n")
+    with caplog.at_level(logging.INFO):
+        res = cron._run_script("oeil", str(child), timeout=60)
+    assert res["status"] == "success" and res["added"] == 3 and res["updated"] == 5
+    assert "[CRON] oeil: " + line in caplog.text and "noise" not in caplog.text
+
+    rows = []
+
+    class Db:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(cron, "SessionLocal", Db)
+    monkeypatch.setattr(freshness, "record_run", lambda db, **kw: rows.append((kw["source_key"], kw["items_added"])))
+    cron._record_tier_results("hot_6h", {"oeil": res, "eurlex": {"status": "success"}}, ("oeil", "eurlex"))
+    assert rows == [("oeil", 3), ("eurlex", None)]

@@ -254,7 +254,7 @@ def _record_tier_results(tier: str, results: dict, keys) -> None:
                 if not isinstance(res, dict):
                     continue
                 status = res.get("status", "failed")
-                record_run(db, source_key=key, tier=tier, status=status,
+                record_run(db, source_key=key, tier=tier, status=status, items_added=res.get("added"),
                            error=(None if status == "success" else
                                   str(res.get("stderr_tail") or res.get("error") or res.get("reason") or "")[:1000]))
         finally:
@@ -317,6 +317,23 @@ def _failure_detail(stderr: str | None, stdout: str | None, returncode=None) -> 
     return rc + body
 
 
+def _child_lines(name: str, stdout: str | None) -> dict:
+    """What a child that did not fail said: its [OK] and [SYNC_STATUS] lines, logged here (its
+    output reaches Railway no other way), and the counts of the last [OK] line that gives them."""
+    lines = [ln.strip()[:500] for ln in (stdout or "").splitlines()
+             if ln.startswith(("[OK]", "[SYNC_STATUS]"))]
+    for ln in lines[-40:]:
+        logger.info(f"[CRON] {name}: {ln}")
+    counts = {}
+    for key in ("added", "updated"):
+        for ln in reversed(lines):
+            found = re.search(rf"\b{key}=(\d+)\b", ln) if ln.startswith("[OK]") else None
+            if found:
+                counts[key] = int(found.group(1))
+                break
+    return counts
+
+
 def _run_script(name: str, script_relpath: str, args: list[str] | None = None, timeout: int = 600):
     """Run a CLI sync script as a subprocess. Fail-soft + log.
 
@@ -365,14 +382,15 @@ def _run_script(name: str, script_relpath: str, args: list[str] | None = None, t
             # Tenderator translator detects languages on Railway but has no engine
             # to translate with). It says so with "[SYNC_STATUS] degraded: <why>"
             # on stdout; a clean exit must not turn that into a success.
+            counts = _child_lines(name, stdout)
             degraded = [ln.split(":", 1)[1].strip() for ln in (stdout or "").splitlines()
                         if ln.startswith("[SYNC_STATUS] degraded:")]
             if degraded:
                 logger.warning(f"[CRON] Tier sync: {name} degraded: {degraded[-1][:200]}")
                 return {"status": "degraded", "stderr_tail": "; ".join(degraded)[:1000],
-                        "stdout_tail": (stdout or "")[-500:]}
+                        "stdout_tail": (stdout or "")[-500:], **counts}
             logger.info(f"[CRON] Tier sync: {name} done")
-            return {"status": "success", "stdout_tail": (stdout or "")[-500:]}
+            return {"status": "success", "stdout_tail": (stdout or "")[-500:], **counts}
         detail = _failure_detail(stderr, stdout, proc.returncode)
         logger.error(f"[CRON] Tier sync: {name} exited {proc.returncode}: {detail[-300:]}")
         return {"status": "failed", "returncode": proc.returncode, "stderr_tail": detail}

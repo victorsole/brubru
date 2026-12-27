@@ -62,6 +62,13 @@ SERVICES = {
 }
 
 
+def count_line(service: str, out) -> str:
+    """The line api/cron reads the run's counts from: every number the service returned, as k=v."""
+    counts = " ".join(f"{k}={v}" for k, v in (out.items() if isinstance(out, dict) else ())
+                      if isinstance(v, int) and not isinstance(v, bool))
+    return f"[OK] {service}: {counts or str(out)[:300]}"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("service", choices=sorted(SERVICES))
@@ -72,7 +79,7 @@ def main(argv=None) -> int:
     db = SessionLocal()
     try:
         out = asyncio.run(SERVICES[args.service](db, args))
-        print(f"[OK] {args.service}: {str(out)[:500]}", flush=True)
+        print(count_line(args.service, out), flush=True)
         return 0
     except Exception as exc:  # noqa: BLE001 -- the runner reads the reason from this line
         print(f"[ERROR] {args.service}: {type(exc).__name__}: {exc}", flush=True)
