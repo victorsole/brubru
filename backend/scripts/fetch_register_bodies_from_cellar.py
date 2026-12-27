@@ -53,6 +53,10 @@ STORE = text("""
 GAP = text("SELECT count(*) FROM commission_documents WHERE coalesce(text_body, '') = ''")
 
 
+# Answers that mean Cellar has no text for the act, as against refusing or failing.
+NO_TEXT = frozenset({"http_404", "too", "empty", "http_300_nodocs"})
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     g = ap.add_mutually_exclusive_group(required=True)
@@ -95,6 +99,9 @@ def main() -> int:
     print(f"[INFO] stored  : {stored}")
     print(f"[INFO] skipped : {sum(why.values())}  {dict(why)}")
     print(f"[INFO] no body : {before} -> {after}")
+    if rows and stored == 0 and all(k in NO_TEXT for k in why):
+        print(f"[SYNC_STATUS] degraded: Cellar holds no text for any of the {len(rows)} register document(s)")
+        return 0
     if rows and stored == 0:
         print("[ERROR] nothing stored; Cellar refused us, which is not an absence of text")
         return 1

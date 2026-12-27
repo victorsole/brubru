@@ -65,6 +65,9 @@ def run(session_factory, *, years: list[int], ask=cu.post_query) -> int:
              years, len(works), len(listed), unnumbered, len(set(listed) & held), len(missing))
     for ref in missing:
         log.info("  missing %s (Cellar date %s) %s", ref, listed[ref].get("d"), listed[ref]["w"])
+    if missing:
+        print(f"[SYNC_STATUS] degraded: Cellar lists {len(missing)} Board opinion(s) rsb_opinions lacks: "
+              f"{', '.join(missing[:10])}", flush=True)
     return 0
 
 

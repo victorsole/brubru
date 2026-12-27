@@ -8,6 +8,7 @@ Railway cron service calls these endpoints on a schedule.
 """
 
 import logging
+import re
 import time as _time
 from html import escape as html_escape
 from typing import Optional
@@ -458,19 +459,37 @@ def _record_tier_results(tier: str, results: dict, keys) -> None:
         logger.error(f"[CRON] {tier}: could not record its jobs: {e}")
 
 
+def _last_cause(stderr: str, stdout: str) -> str:
+    """The line that says why: the last [ERROR] line printed (stdout, then stderr), else the
+    last stderr line that is not a warning or a warning's indented source line."""
+    for text in (stdout, stderr):
+        errors = [ln.strip() for ln in text.splitlines() if "[ERROR]" in ln]
+        if errors:
+            return errors[-1]
+    kept, in_warning = [], False
+    for ln in stderr.splitlines():
+        if re.search(r"\b\w*Warning: ", ln):
+            in_warning = True
+        elif not (in_warning and ln[:1].isspace()):
+            in_warning = False
+            if ln.strip():
+                kept.append(ln.strip())
+    return kept[-1] if kept else ""
+
+
 def _failure_detail(stderr: str | None, stdout: str | None, returncode=None) -> str:
     """What a failed child said, for the sync_runs error column.
 
-    stderr first. When stderr is EMPTY, the stdout tail: scripts that fail on
-    purpose print "[ERROR] ..." to stdout and exit 1, and this runner used to
-    keep stdout only on success, so the reason was thrown away. The Catalan OJ
-    jobs failed four times in a row on Railway with an empty error for exactly
-    that reason (24 Sep 2026). The return code is always named, so a failure
-    can never be recorded as a blank.
+    The cause first (see _last_cause): a library's deprecation warning on stderr was
+    recorded as the reason while the "[ERROR]" line sat on stdout (27 Dec 2026). With
+    no such line, the stdout tail: scripts that fail on purpose used to leave an empty
+    error (24 Sep 2026). The return code is always named, so a failure can never be
+    recorded as a blank.
     """
     err = (stderr or "").strip()
     out = (stdout or "").strip()
-    body = err[-500:] if err else (("[stdout] " + out[-480:]) if out else "(no output)")
+    cause = _last_cause(err, out)
+    body = cause[-500:] if cause else (("[stdout] " + out[-480:]) if out else "(no output)")
     rc = f"rc={returncode}: " if returncode is not None else ""
     return rc + body
 
@@ -2123,7 +2142,8 @@ async def cron_sync_tier(
     if tier not in ("fast", "warm"):
         raise HTTPException(status_code=400, detail="tier must be 'fast' or 'warm'")
 
-    specs = sources_for_tier(tier)
+    at = _brussels_now()
+    specs = [s for s in sources_for_tier(tier) if s.due(at)]
     results: dict = {}
     stale: list[dict] = []
     db = SessionLocal()

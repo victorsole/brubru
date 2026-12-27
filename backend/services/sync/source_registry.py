@@ -43,6 +43,19 @@ class SourceSpec:
     # red build stops meaning anything. Auditors record `degraded`: visible in
     # /api/sync/health and in sync_runs, but not counted as a broken job.
     is_audit: bool = False
+    # A tier fires several times a day. These narrow a source to some of those runs, by
+    # the Brussels hour the tier run starts and the weekday (Monday 0). Empty = every run.
+    hours: Tuple[int, ...] = ()
+    weekdays: Tuple[int, ...] = ()
+
+    def due(self, at) -> bool:
+        """Whether a tier run starting at `at` (Brussels time) includes this source."""
+        return (not self.hours or at.hour in self.hours) and (not self.weekdays or at.weekday() in self.weekdays)
+
+
+# The one warm run of the day that takes the daily and weekly sources: it ends before the
+# 21:00 run starts, and well before the Saturday 23:00 Cellar reconcile.
+_ONCE_A_DAY: Tuple[int, ...] = (15,)
 
 
 # fmt: off
@@ -153,9 +166,6 @@ MEUB_SOURCES: List[SourceSpec] = [
                # ~1,000 files a day, the whole Train about every 1.7 days.
                ("--stalest-first", "--limit", "500", "--budget", "1300"),
                timeout=1500, stale_after_hours=48),
-    SourceSpec("oeil_roles", "Carriages - committee roles", "warm",
-               "scripts/backfill_oeil_committee_roles.py", ("--apply",),
-               timeout=900, stale_after_hours=48),
     # OEIL procedure files (9 Oct 2026): the only writer of oeil_procedures (migration 288),
     # which /resolution-procedures needs to hold EVERY INI/RSP/INL procedure, debate-only RSPs
     # included (Victor, 9 Oct). Carriages cannot say which procedures exist: they missed all of
@@ -167,6 +177,15 @@ MEUB_SOURCES: List[SourceSpec] = [
                "scripts/sync_oeil_procedures.py",
                ("--apply", "--refresh-limit", "120", "--discover-requests", "240", "--budget", "300"),
                timeout=480, stale_after_hours=48),
+    # A carriage for each legislative procedure OEIL has and the Train never listed, so
+    # /legislative/oeil answers for it. After oeil_procedures (it reads those rows), before
+    # oeil_roles. Database only: the EP Open Data label list stays a hand run.
+    SourceSpec("oeil_stand_ins", "OEIL - procedures without a carriage", "warm",
+               "scripts/sync_oeil_carriages_from_procedures.py", ("--apply", "--no-ep-list"),
+               timeout=300, stale_after_hours=48, hours=_ONCE_A_DAY),
+    SourceSpec("oeil_roles", "Carriages - committee roles", "warm",
+               "scripts/backfill_oeil_committee_roles.py", ("--apply",),
+               timeout=900, stale_after_hours=48),
     # Corpus BEFORE dates (9 Oct 2026): the corpus now also adds every INI/RSP/INL procedure
     # OEIL serves, with status NULL, and resolution_dates (the only writer of status) sets it
     # in the same run. In the old order a new row waited a whole run with no status.
@@ -375,6 +394,30 @@ MEUB_SOURCES: List[SourceSpec] = [
     # the model provider's rate limit, which answers a 429 by sleeping ~60s
     # rather than falling through.
     SourceSpec("carriage_short_titles","File names (AI)",         "warm", "scripts/backfill_carriage_short_titles.py", ("--limit", "40", "--sleep", "4"), timeout=900, stale_after_hours=48),
+    # Cellar, last in the warm list and one after the other, so none runs beside another
+    # Cellar job of this tier and the fast tier that started with it has finished. Daily so
+    # that a new item does not wait for the Saturday reconcile.
+    SourceSpec("general_publications", "General publications (Publications Office)", "warm",
+               "scripts/sync_general_publications.py", ("--apply",),
+               timeout=600, stale_after_hours=48, hours=_ONCE_A_DAY),
+    SourceSpec("general_publication_bodies", "General publications - full text", "warm",
+               "scripts/fetch_general_publication_bodies.py",
+               ("--apply", "--newest", "--limit", "60", "--workers", "1"),
+               timeout=900, stale_after_hours=48, hours=_ONCE_A_DAY),
+    SourceSpec("secondary_acts_cellar", "Delegated and implementing acts (Official Journal)", "warm",
+               "scripts/sync_secondary_acts_cellar.py", ("--apply",),
+               timeout=600, stale_after_hours=48, hours=_ONCE_A_DAY),
+    SourceSpec("register_bodies", "Commission register - full text", "warm",
+               "scripts/fetch_register_bodies_from_cellar.py", ("--apply", "--limit", "40"),
+               timeout=600, stale_after_hours=48, hours=_ONCE_A_DAY),
+    # Weekly, on the same run: the check on Monday, the thesaurus on Wednesday (it needs
+    # migration 351 and fails, saying so, without it).
+    SourceSpec("check_rsb_opinions", "Regulatory Scrutiny Board opinions - Cellar check", "warm",
+               "scripts/check_rsb_opinions_cellar.py", timeout=300, stale_after_hours=192,
+               is_audit=True, hours=_ONCE_A_DAY, weekdays=(0,)),
+    SourceSpec("eurovoc_taxonomy", "EuroVoc thesaurus", "warm",
+               "scripts/load_eurovoc_taxonomy.py", ("--apply",),
+               timeout=1800, stale_after_hours=192, hours=_ONCE_A_DAY, weekdays=(2,)),
     # Full-text Catalan for the day's OJ. "oj_catalan" above translates each
     # entry's TITLE + explanation; these two translate the ACT ITSELF, which is
     # what makes a My OJ card link to Catalan instead of falling back to the

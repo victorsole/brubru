@@ -52,3 +52,26 @@ def test_success_is_unchanged(tmp_path):
 def test_detail_helper():
     assert _failure_detail("", "x" * 2000, 1).startswith("rc=1: [stdout] ")
     assert len(_failure_detail("", "x" * 2000, 1)) < 520
+
+
+_WARNING = ('sys.stderr.write("/x/pypdf/_crypt.py:19: CryptographyDeprecationWarning: ARC4 has been moved\\n'
+            '  from cryptography.hazmat.primitives import ARC4\\n")\n')
+
+
+def test_the_error_line_beats_a_library_warning(tmp_path):
+    s = _script(tmp_path, 'import sys\n' + _WARNING +
+                          'print("[ERROR] first")\nprint("[ERROR] nothing stored")\nprint("bye")\n'
+                          'raise SystemExit(1)\n')
+    assert _run_script("probe", s, timeout=30)["stderr_tail"] == "rc=1: [ERROR] nothing stored"
+
+
+def test_without_an_error_line_the_warning_is_still_skipped(tmp_path):
+    s = _script(tmp_path, 'import sys\nsys.stderr.write("ValueError: the real one\\n")\n' + _WARNING +
+                          'raise SystemExit(1)\n')
+    assert _run_script("probe", s, timeout=30)["stderr_tail"] == "rc=1: ValueError: the real one"
+
+
+def test_warnings_alone_fall_back_to_stdout_and_the_size_is_capped(tmp_path):
+    s = _script(tmp_path, 'import sys\n' + _WARNING + 'print("stopped early")\nraise SystemExit(1)\n')
+    assert _run_script("probe", s, timeout=30)["stderr_tail"] == "rc=1: [stdout] stopped early"
+    assert len(_failure_detail("", "[ERROR] " + "x" * 2000, 1)) < 520
