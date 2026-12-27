@@ -462,6 +462,7 @@ INGESTORS = {
     ("sesar", "publication"):   sesar_agency.ingest_sesar_publications,
     ("sesar", "event"):         sesar_agency.ingest_sesar_events,
     ("sesar", "topic"):         sesar_agency.ingest_sesar_topics,
+    ("f4e", "news"):            f4e_agency.ingest_f4e_news,
     ("f4e", "press_release"):   f4e_agency.ingest_f4e_press_releases,
     ("f4e", "publication"):     f4e_agency.ingest_f4e_publications,
     ("f4e", "topic"):           f4e_agency.ingest_f4e_topics,
