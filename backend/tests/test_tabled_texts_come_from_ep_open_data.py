@@ -43,7 +43,7 @@ def test_the_write_never_blanks_text_or_committees():
     sql = str(job.UPSERT)
     assert "length(coalesce(EXCLUDED.full_text, '')) >= 500" in sql
     assert "cardinality(EXCLUDED.committees) > 0" in sql
-    assert "document_date = EXCLUDED.document_date" in sql
+    assert "document_date = coalesce(EXCLUDED.document_date, plenary_tabled_texts.document_date)" in sql
 
 
 def test_a_reports_committee_is_read_from_the_author_organisation_and_rc_is_a_tabled_text():

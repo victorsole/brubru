@@ -66,7 +66,7 @@ UPSERT = text("""
         procedure_ref = coalesce(EXCLUDED.procedure_ref, plenary_tabled_texts.procedure_ref),
         full_text = CASE WHEN length(coalesce(EXCLUDED.full_text, '')) >= 500
                          THEN EXCLUDED.full_text ELSE plenary_tabled_texts.full_text END,
-        document_date = EXCLUDED.document_date,
+        document_date = coalesce(EXCLUDED.document_date, plenary_tabled_texts.document_date),
         committees = CASE WHEN cardinality(EXCLUDED.committees) > 0
                           THEN EXCLUDED.committees ELSE plenary_tabled_texts.committees END,
         rapporteur_name = coalesce(EXCLUDED.rapporteur_name, plenary_tabled_texts.rapporteur_name),
