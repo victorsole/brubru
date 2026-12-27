@@ -1,0 +1,219 @@
+"""Agency publications from Cellar by corporate author (sync_cellar_body_publications).
+
+The job is run through main(), the way the schedule runs it, against a fake Cellar and a fake
+database that records what it is asked to write."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+import pytest
+
+from scripts import sync_cellar_body_publications as s
+
+W = "http://publications.europa.eu/resource/cellar/"
+
+
+def cellar_row(uuid, title, day="2026-11-03"):
+    return {"w": W + uuid, "title": title, "date": day, "type": "x"}
+
+
+class FakeCellar:
+    def __init__(self, rows):
+        self.rows, self.queries = rows, []
+
+    def __call__(self, query, timeout=120):
+        self.queries.append(query)
+        return list(self.rows) if "corporate-body/ECA>" in query else []
+
+
+class FakeDb:
+    """Holds (id, source_kind, guid, title, document_date, removed) per body."""
+
+    def __init__(self, held=()):
+        self.held, self.writes, self.result = list(held), [], []
+
+    def cursor(self):
+        return self
+
+    def execute(self, sql, params=None):
+        if sql.lstrip().upper().startswith(("INSERT", "UPDATE")):
+            self.writes.append((sql.split()[0].upper(), params))
+        if "information_schema" in sql:
+            self.result = [(1,)]
+        elif "SELECT id, source_kind" in sql:
+            self.result = self.held if params == ("eca",) else []
+        else:
+            self.result = []
+
+    def fetchone(self):
+        return self.result[0] if self.result else None
+
+    def fetchall(self):
+        return self.result
+
+    def commit(self):
+        pass
+
+    def rollback(self):
+        pass
+
+
+@pytest.fixture(autouse=True)
+def _no_pacing(monkeypatch):
+    monkeypatch.setattr(s.cu.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(s.cu, "PACE_SECONDS", 0)
+
+
+ROWS = [
+    cellar_row("aaa", "EU transport infrastructure : further delays and some cost increases"),
+    cellar_row("bbb", "Gender gaps in care : Ireland"),
+    cellar_row("ccc", "A wholly new report on the management of the recovery facility"),
+    cellar_row("ddd", "Официален бюлетин на Службата за сортовете растения"),
+]
+HELD = [
+    (1, "html", "x1", "Special report 02/2026: EU transport infrastructure – Further delays and some cost increases", None, False),
+    (2, "html", "x2", "Factsheet: Gender gaps in care - Ireland", None, False),
+]
+
+
+def inserted(db):
+    return [p["guid"] for op, p in db.writes if op == "INSERT"]
+
+
+def test_dry_run_writes_nothing():
+    db = FakeDb(HELD)
+    assert s.main(["--body", "eca", "--since", "2026-07-01"], conn=db, ask=FakeCellar(ROWS)) == 0
+    assert db.writes == []
+
+
+def test_apply_inserts_only_what_the_body_does_not_hold_and_never_a_foreign_title():
+    db = FakeDb(HELD)
+    assert s.main(["--body", "eca", "--since", "2026-07-01", "--apply", "--body-limit", "0"],
+                  conn=db, ask=FakeCellar(ROWS)) == 0
+    assert inserted(db) == ["cellar:ccc"]
+    row = db.writes[0][1]
+    assert row["document_date"] == datetime(2026, 11, 3, tzinfo=timezone.utc)
+    assert row["public_url"].endswith("/publication/ccc")
+
+
+def test_a_row_of_ours_is_marked_removed_when_the_website_row_arrives():
+    held = HELD + [(9, "cellar_pub", "cellar:bbb", "Gender gaps in care : Ireland", None, False)]
+    db = FakeDb(held)
+    s.main(["--body", "eca", "--since", "2026-07-01", "--apply", "--body-limit", "0"],
+           conn=db, ask=FakeCellar(ROWS))
+    updates = [p for op, p in db.writes if op == "UPDATE"]
+    assert updates == [([9],)]
+    assert "cellar:bbb" not in inserted(db)
+
+
+def test_an_empty_source_fails_the_job():
+    db = FakeDb()
+    assert s.main(["--body", "eca", "--since", "2026-07-01"], conn=db, ask=FakeCellar([])) == 1
+
+
+def test_one_body_failing_is_degraded_not_silent(capsys):
+    def ask(query, timeout=120):
+        if "corporate-body/ECDC>" in query:
+            raise s.cu.CellarError("HTTP 500")
+        return ROWS if "corporate-body/ECA>" in query else []
+
+    assert s.main(["--body", "eca", "--body", "ecdc", "--since", "2026-07-01"], conn=FakeDb(), ask=ask) == 0
+    assert "[SYNC_STATUS] degraded: not read: ecdc" in capsys.readouterr().out
+
+
+def test_a_backfill_reads_the_span_twice_and_keeps_what_either_read_saw():
+    calls = []
+
+    def ask(query, timeout=120):
+        calls.append(query)
+        # the second pass (runs 4-6) alone has the extra work
+        return ROWS[:1] if len(calls) <= 3 else ROWS[:3]
+
+    found, _ = s.read_body("eca", s.date(2025, 1, 1), s.date(2026, 12, 27), ask=ask, passes=2)
+    assert len(found) == 3 and len(calls) == 6
+
+
+def test_every_type_asked_for_is_a_publication_not_a_legal_act():
+    q = s.query(("ECB",), s.date(2026, 1, 1), s.date(2026, 2, 1))
+    for legal in ("DEC", "GUIDELINE>", "OPIN>", "CORRIGENDUM", "REG>"):
+        assert f"resource-type/{legal}" not in q
+
+
+@pytest.mark.parametrize("since,runs", [("2025-01-01", 6), ("2026-12-01", 3)])
+def test_main_reads_a_backfill_twice_and_a_short_window_once(since, runs):
+    ask = FakeCellar(ROWS)
+    s.main(["--body", "eca", "--since", since], conn=FakeDb(), ask=ask)
+    assert len(ask.queries) == runs
+
+
+def test_a_series_name_before_the_colon_does_not_hide_a_held_title():
+    held = [(1, "html", "x", "ECDC Public Health Emergency Preparedness Assessment for Cyprus, 2025", None, False)]
+    row = {"title": "Country report : public health emergency preparedness assessment for Cyprus, 2025",
+           "guid": "cellar:t", "document_date": datetime(2026, 9, 1, tzinfo=timezone.utc)}
+    new, _c, _s, twins = s.plan([row], held)
+    assert new == []
+
+
+@pytest.mark.parametrize("cellar,held,twin", [
+    ("Spotlight on jobs and skills : Slovakia", "Spotlights on skills and jobs - Slovakia", True),
+    ("Spotlight on jobs and skills : Sweden", "Spotlights on skills and jobs - Slovakia", False),
+    ("Gender gaps in care : Spain", "Factsheet: Gender gaps in care - Ireland", False),
+    ("Economic bulletin. Issue 1 / 2026", "Economic Bulletin Issue 7, 2026", False),
+    ("Introduction to the ECB tokenisation reference model", "Introduction to the ECB Token Reference Model", True),
+    ("The ECB survey of professional forecasters. First quarter of 2026", "The ECB Survey of Professional Forecasters - Fourth quarter of 2026", False),
+    ("ECB staff macroeconomic projections for the euro area. March 2026", "Eurosystem staff macroeconomic projections for the euro area, December 2026", False),
+    ("EIB investment survey 2025 : USA overview", "EIB Investment Survey 2025: CESEE overview", False),
+    ("EIB investment survey 2024 : USA overview.", "EIB Investment Survey 2024: United States overview", True),
+])
+def test_near_twins_are_held_but_other_countries_and_editions_are_not(cellar, held, twin):
+    assert bool(s.near_twin(cellar, [(held, s._words(held))])) is twin
+
+
+@pytest.mark.live
+def test_every_corporate_body_code_has_a_label_at_cellar():
+    codes = sorted({c for v in s.BODIES.values() for c in v})
+    values = " ".join(f"<{s._AUTH}corporate-body/{c}>" for c in codes)
+    rows = s.cu.union_select(
+        "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n"
+        f'SELECT DISTINCT ?a WHERE {{ VALUES ?a {{ {values} }} ?a skos:prefLabel ?l . FILTER(lang(?l)="en") }}', "a")
+    assert sorted(r["a"].rsplit("/", 1)[1] for r in rows) == codes
+
+
+def test_every_code_is_one_the_authority_table_had_on_27_december_2026():
+    """The offline half of the live check: a new code must be read at Cellar first."""
+    checked = set("ECB EBA ESMA EIOPA ESRB SRB EIB AMLA EPPO ESM BEREC ACER ENISA LISA LISA_2011_0 CPVO ECDC "
+                  "EFSA EUDA EMCDDA EIGE CEDEFOP OSHA EEAS EASA EMSA ERA EUSPA EUROFOUND EACEA EISMEA ERC REA "
+                  "EAS CERT-EU ECA EDPS EUISS EDA CHJU FCH FCH_2008_0 SESAR FUSEN SNSJU".split())
+    assert {c for v in s.BODIES.values() for c in v} <= checked
+
+
+def test_the_title_after_a_series_name_is_a_key_of_its_own():
+    held = s.title_keys("ECDC Public Health Emergency Preparedness Assessment for Cyprus, 2025")
+    assert s.is_held("Country report : public health emergency preparedness assessment for Cyprus, 2025", held)
+
+
+def test_one_country_report_never_hides_another_however_alike_their_titles():
+    held = [("Gender gaps in unpaid care among young parents in work : Ireland",
+             s._words("Gender gaps in unpaid care among young parents in work : Ireland"))]
+    assert s.near_twin("Gender gaps in unpaid care among young parents in work : Spain", held) is None
+    assert s.near_twin("Gender gaps in unpaid care of young parents in work : Ireland", held)
+
+
+def test_apply_never_inserts_a_near_twin():
+    held = [(1, "html", "x", "Introduction to the ECB Token Reference Model", None, False)]
+    rows = [cellar_row("eee", "Introduction to the ECB tokenisation reference model"), cellar_row("ccc", ROWS[2]["title"])]
+    db = FakeDb(held)
+    s.main(["--body", "eca", "--since", "2026-07-01", "--apply", "--body-limit", "0"], conn=db, ask=FakeCellar(rows))
+    assert inserted(db) == ["cellar:ccc"]
+
+
+def test_a_publication_list_says_the_publications_office_adds_to_it_and_a_news_list_does_not():
+    from fastapi import APIRouter
+    from api.v2.economy_endpoints import register_resource
+
+    router = APIRouter()
+    for itype, slug in (("publication", "publications"), ("news", "news")):
+        register_resource(router, body_code="eca", item_type=itype, slug=slug, noun=slug, body_name="ECA",
+                          acronym="ECA", source="the ECA website", tag="x")
+    by_path = {r.path: r.description for r in router.routes}
+    assert "cellar_pub" in by_path["/publications"] and "cellar_pub" not in by_path["/news"]

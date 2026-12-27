@@ -1,0 +1,388 @@
+#!/usr/bin/env python3.12
+"""
+Agency and body publications from the Publications Office (Cellar), by corporate author.
+
+Fills the `publication` folders of the bodies (economy_items) with the publications Cellar
+holds under each body's corporate-body code and Brubru does not hold yet. The body's own
+website reader stays the writer of its rows; this job writes only rows of source_kind
+'cellar_pub' and never changes another writer's row. When the website reader later stores the
+same title, the Cellar row is marked removed (kept by id), so a list shows it once.
+
+Cellar answers one query with a different number of rows from one call to the next, so each
+body is read as a union of repeated answers, twice for a backfill (services/sync/cellar_union).
+
+Usage (from backend/):
+    python3.12 scripts/sync_cellar_body_publications.py                      # dry run, last 180 days
+    python3.12 scripts/sync_cellar_body_publications.py --since 2025-01-01   # dry run, the backfill
+    python3.12 scripts/sync_cellar_body_publications.py --apply --body-limit 100
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import sys
+import unicodedata
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from services.sync import cellar_union as cu  # noqa: E402
+
+SOURCE_KIND = "cellar_pub"
+ITEM_TYPE = "publication"
+DETAIL = "https://op.europa.eu/en/publication-detail/-/publication/{uuid}"
+_AUTH = "http://publications.europa.eu/resource/authority/"
+_ENG = f"<{_AUTH}language/ENG>"
+
+# body_code of economy_items -> corporate-body authority codes. Only bodies that have a
+# /publications route. Cellar spells several differently (LISA, ERC, CHJU, FUSEN, SNSJU, OSHA);
+# renamed bodies keep their predecessor codes. A code Cellar does not know returns no row, which
+# reads as "nothing missing": tests/test_cellar_body_publications.py checks every code.
+BODIES: dict[str, tuple[str, ...]] = {
+    "ecb": ("ECB",), "eba": ("EBA",), "esma": ("ESMA",), "eiopa": ("EIOPA",), "esrb": ("ESRB",),
+    "srb": ("SRB",), "eib": ("EIB",), "amla": ("AMLA",), "eppo": ("EPPO",), "esm": ("ESM",),
+    "berec": ("BEREC",), "acer": ("ACER",), "enisa": ("ENISA",), "eu_lisa": ("LISA", "LISA_2011_0"),
+    "cpvo": ("CPVO",), "ecdc": ("ECDC",), "efsa": ("EFSA",), "euda": ("EUDA", "EMCDDA"),
+    "eige": ("EIGE",), "cedefop": ("CEDEFOP",), "eu_osha": ("OSHA",), "eeas": ("EEAS",),
+    "easa": ("EASA",), "emsa": ("EMSA",), "era": ("ERA",), "euspa": ("EUSPA",),
+    "eurofound": ("EUROFOUND",), "eacea": ("EACEA",), "eismea": ("EISMEA",), "ercea": ("ERC",),
+    "rea": ("REA",), "eas": ("EAS",), "cert_eu": ("CERT-EU",), "eca": ("ECA",), "edps": ("EDPS",),
+    "euiss": ("EUISS",), "eda": ("EDA",), "hydrogen": ("CHJU", "FCH", "FCH_2008_0"), "sesar": ("SESAR",),
+    "f4e": ("FUSEN",), "sns": ("SNSJU",),
+}
+
+# Publication resource types only. Legal acts, opinions, notices, budgets and corrigenda have
+# their own routes (ECB legal, EUR-Lex), so they are not publications here.
+TYPES = (
+    "PUB_GEN", "REPORT", "REPORT_TEC", "REPORT_ANNUAL", "REPORT_AAR", "REPORT_SPECIAL",
+    "REPORT_ANNUAL_DAS", "REPORT_ANNUAL_SPECIF", "REPORT_SPECIF", "REPORT_FINAL",
+    "REPORT_PROGRESS", "REPORT_SURV", "JOINT_REPORT", "STU", "STU_EVL", "STU_CASE",
+    "STU_SUM_EXE", "FACTSHEET", "GUIDE", "GUIDELINE_GEN", "EDUCATIONAL", "SUM_EXE",
+    "NEWSLETTER", "MONO", "GUIDELINE_LIGNES",
+)
+
+_QUERY = cu.PREFIXES + (
+    "SELECT ?w (MIN(?t) AS ?title) (MIN(?d) AS ?date) (MIN(?rt) AS ?type) WHERE {{\n"
+    " VALUES ?a {{ {agents} }} VALUES ?rt {{ {types} }}\n"
+    " ?w cdm:work_created_by_agent ?a ; cdm:work_has_resource-type ?rt ; cdm:work_date_document ?d .\n"
+    " ?e cdm:expression_belongs_to_work ?w ; cdm:expression_uses_language " + _ENG + " ; cdm:expression_title ?t .\n"
+    ' FILTER(?d >= "{since}"^^xsd:date && ?d <= "{until}"^^xsd:date)\n'
+    "}} GROUP BY ?w"
+)
+
+
+def norm(title: str | None) -> str:
+    folded = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "", folded)
+
+
+def title_keys(title: str) -> set[str]:
+    """The full title, and either side of the first ' : ' when long enough to identify a work.
+    Cellar writes "<title> : <subtitle>" but also "<series> : <title>" ("Country report : ...")."""
+    keys = {norm(title)}
+    parts = title.split(" : ", 1)
+    if len(parts) == 2:
+        keys.update(k for k in map(norm, parts) if len(k) >= 25)
+    # "Special report 12/2026: <title>", "Factsheet: <title>": the bodies' sites prefix a series
+    # label (no space before the colon, unlike Cellar's " : " before a subtitle).
+    labelled = re.match(r"[^:]{1,40}[^\s:]:\s+(.+)$", title)
+    if labelled and len(norm(labelled[1])) >= 15:
+        keys.add(norm(labelled[1]))
+    return keys - {""}
+
+
+# A head this long identifies one work, so a held title that contains it is the same publication
+# ("Special report 30/2026: <head> – <subtitle>" on the body's site; "<head> : <subtitle>" in Cellar).
+CONTAINED_HEAD = 30
+
+
+def is_held(title: str, held_keys: set[str]) -> bool:
+    if title_keys(title) & held_keys:
+        return True
+    full, head = norm(title), norm(title.split(" : ")[0])
+    if len(full) >= CONTAINED_HEAD and any(full in key or (len(key) >= CONTAINED_HEAD and key in full)
+                                           for key in held_keys):
+        return True
+    tail = norm(title.split(" : ", 1)[1]) if " : " in title else ""
+    return any(len(part) >= CONTAINED_HEAD and any(part in key for key in held_keys) for part in (head, tail))
+
+
+# Two titles that share most of their words are one publication under another title ("Spotlight on
+# jobs and skills" / "Spotlights on skills and jobs"), unless they name different numbers or
+# places: those are different editions or different country reports.
+TWIN_JACCARD = 0.6
+_PLACES = frozenset((
+    "austria belgium bulgaria croatia cyprus czechia czech denmark estonia finland france germany "
+    "greece hungary ireland italy latvia lithuania luxembourg malta netherlands poland portugal "
+    "romania slovakia slovenia spain sweden iceland norway liechtenstein switzerland albania bosnia "
+    "montenegro macedonia serbia turkey turkiye ukraine moldova georgia kosovo israel jordan lebanon "
+    "egypt tunisia morocco algeria balkans kingdom usa cesee").split())
+# A quarter or a month names the edition as much as a number does.
+_PERIODS = frozenset(("first second third fourth january february march april may june july august "
+                      "september october november december").split())
+
+
+def _words(title: str) -> set[str]:
+    folded = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode().lower()
+    return set(re.findall(r"[a-z]{2,}|\d+", folded.replace("united states", "usa")))
+
+
+def _marks(words: set[str]) -> tuple[set[str], set[str]]:
+    return {w for w in words if w.isdigit() or w in _PERIODS}, words & _PLACES
+
+
+def near_twin(title: str, held: list[tuple[str, set[str]]]) -> str | None:
+    """The held title this one is a near-twin of, or None. `held`: (title, its words)."""
+    words = _words(title)
+    numbers, places = _marks(words)
+    for other, theirs in held:
+        if not words or len(words & theirs) / len(words | theirs) < TWIN_JACCARD:
+            continue
+        their_numbers, their_places = _marks(theirs)
+        if places != their_places:
+            continue
+        if numbers and their_numbers and not (numbers <= their_numbers or their_numbers <= numbers):
+            continue
+        return other
+    return None
+
+
+def latin_title(title: str) -> bool:
+    """False for a title mostly in Greek or Cyrillic: Cellar files some other-language titles
+    under the English expression (CPVO's gazette), and they are not served as English."""
+    letters = [c for c in title if c.isalpha()]
+    return not letters or sum(unicodedata.name(c, "").startswith("LATIN") for c in letters) * 2 > len(letters)
+
+
+def query(codes, since: date, until: date) -> str:
+    return _QUERY.format(
+        agents=" ".join(f"<{_AUTH}corporate-body/{c}>" for c in codes),
+        types=" ".join(f"<{_AUTH}resource-type/{t}>" for t in TYPES),
+        since=since.isoformat(), until=until.isoformat())
+
+
+def _row(body: str, b: dict) -> dict | None:
+    w, title = b.get("w"), (b.get("title") or "").strip()
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", b.get("date") or "")
+    if not w or not title or not m or not latin_title(title):
+        return None
+    uuid = w.rstrip("/").split("/")[-1]
+    try:
+        day = datetime(int(m[1]), int(m[2]), int(m[3]), tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    return {"body_code": body, "uuid": uuid, "cellar_uri": w, "title": title[:1000],
+            "public_url": DETAIL.format(uuid=uuid), "document_date": day,
+            "guid": f"cellar:{uuid}"}
+
+
+def read_body(body: str, since: date, until: date, *, ask=cu.post_query, passes: int = 1):
+    """(rows by Cellar uri, settled). `settled` False = the union is a lower bound."""
+    settled = True
+
+    def one() -> dict:
+        nonlocal settled
+        try:
+            found = cu.union_select(query(BODIES[body], since, until), "w", ask=ask)
+        except cu.UnstableAnswer as exc:
+            settled = False
+            print(f"[WARN] {body}: Cellar answer did not settle ({exc}); using {len(exc.rows)} rows seen")
+            found = exc.rows
+        out = {}
+        for b in found:
+            r = _row(body, b)
+            if r:
+                out[r["cellar_uri"]] = r
+        return out
+
+    return cu.read_passes(one, passes), settled
+
+
+def plan(rows: list[dict], held: list[tuple]) -> tuple[list[dict], list[dict], list[int], list[tuple]]:
+    """(new rows, our rows whose title or date changed, ids of our rows now superseded,
+    near-twins as (Cellar title, held title): held under another title, never inserted).
+
+    `held`: (id, source_kind, guid, title, document_date, removed) for every row of the body."""
+    ours = {g: (i, t, d, rm) for i, k, g, t, d, rm in held if k == SOURCE_KIND and g}
+    others: set[str] = set()
+    others_words: list[tuple[str, set[str]]] = []
+    for _i, k, _g, t, _d, _rm in held:
+        if k != SOURCE_KIND and t:
+            others |= title_keys(t)
+            others_words.append((t, _words(t)))
+    new, changed, twins = [], [], []
+    for r in rows:
+        if r["guid"] in ours:
+            _i, t, d, _rm = ours[r["guid"]]
+            if t != r["title"] or (d and d.date() != r["document_date"].date()):
+                changed.append(r)
+            continue
+        if is_held(r["title"], others):
+            continue
+        twin = near_twin(r["title"], others_words)
+        if twin:
+            twins.append((r["title"], twin))
+            continue
+        new.append(r)
+    superseded = [i for i, t, _d, rm in ours.values() if not rm and t and is_held(t, others)]
+    return new, changed, superseded, twins
+
+
+# ---------------------------------------------------------------------------
+# Database and bodies
+# ---------------------------------------------------------------------------
+_INSERT = """
+INSERT INTO economy_items (body_code, item_type, title, public_url, document_date, creation_date,
+                           source_kind, guid)
+VALUES (%(body_code)s, 'publication', %(title)s, %(public_url)s, %(document_date)s, now(),
+        'cellar_pub', %(guid)s)
+ON CONFLICT (body_code, item_type, public_url) DO NOTHING
+"""
+_UPDATE = """
+UPDATE economy_items SET title = %(title)s, document_date = %(document_date)s
+WHERE body_code = %(body_code)s AND item_type = 'publication' AND source_kind = 'cellar_pub'
+  AND guid = %(guid)s AND (title, document_date) IS DISTINCT FROM (%(title)s, %(document_date)s)
+"""
+
+
+def has_removed(cur) -> bool:
+    cur.execute("SELECT 1 FROM information_schema.columns WHERE table_name = 'economy_items' "
+                "AND column_name = 'removed_at'")
+    return cur.fetchone() is not None
+
+
+def held_rows(cur, body: str, marks: bool) -> list[tuple]:
+    removed = "removed_at IS NOT NULL" if marks else "false"
+    cur.execute(f"SELECT id, source_kind, guid, title, document_date, {removed} FROM economy_items "
+                "WHERE body_code = %s AND item_type = 'publication'", (body,))
+    return cur.fetchall()
+
+
+def fill_bodies(cur, conn, limit: int, deadline_seconds: float = 600) -> tuple[int, int]:
+    """PDF text for our rows that have none, newest first. (filled, without text)."""
+    import time
+    from scripts.fetch_general_publication_bodies import _q_batch, clean_text, fetch_one, pick
+
+    cur.execute("SELECT id, guid FROM economy_items WHERE item_type = 'publication' "
+                "AND source_kind = 'cellar_pub' AND body_txt IS NULL "
+                "ORDER BY document_date DESC, id DESC LIMIT %s", (limit,))
+    todo = {f"http://publications.europa.eu/resource/cellar/{g.split(':', 1)[1]}": i
+            for i, g in cur.fetchall() if g}
+    conn.rollback()
+    filled = empty = 0
+    end = time.monotonic() + deadline_seconds
+    uris = list(todo)
+    for start in range(0, len(uris), 30):
+        if time.monotonic() > end:
+            break
+        chunk = uris[start:start + 30]
+        manifs: dict[str, list] = {}
+        for sr in cu.post_query(_q_batch(chunk)):
+            manifs.setdefault(sr.get("w"), []).append((sr.get("type"), sr.get("manif")))
+        for uri in chunk:
+            manif, mtype = pick(manifs.get(uri, []))
+            txt = html = None
+            if manif:
+                time.sleep(cu.PACE_SECONDS)
+                txt, html, _reason = fetch_one(manif, mtype)
+            txt = clean_text(txt)
+            if not txt:
+                empty += 1
+                continue
+            cur.execute("UPDATE economy_items SET body_txt = %s, body_html = %s WHERE id = %s",
+                        (txt, clean_text(html), todo[uri]))
+            conn.commit()
+            filled += 1
+    return filled, empty
+
+
+def connect():
+    import psycopg2
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        from core.config import settings
+        url = settings.DATABASE_URL
+    return psycopg2.connect(url.replace("postgresql+psycopg2://", "postgresql://"))
+
+
+def read_only(cur, apply: bool) -> None:
+    """A dry run's transactions cannot write (per transaction: the pooler drops session settings)."""
+    if not apply:
+        cur.execute("SET TRANSACTION READ ONLY")
+
+
+def run(args, *, conn=None, ask=cu.post_query) -> int:
+    conn = conn or connect()
+    cur = conn.cursor()
+    today = datetime.now(timezone.utc).date()
+    since = date.fromisoformat(args.since) if args.since else today - timedelta(days=args.days)
+    passes = 2 if (today - since).days > 200 else 1
+    bodies = args.body or list(BODIES)
+    read_only(cur, args.apply)
+    marks = has_removed(cur)
+    conn.rollback()
+
+    totals = {"read": 0, "new": 0, "changed": 0, "superseded": 0, "near_twins": 0}
+    failed, unsettled = [], []
+    for body in bodies:
+        try:
+            found, settled = read_body(body, since, today, ask=ask, passes=passes)
+        except cu.CellarError as exc:
+            failed.append(body)
+            print(f"[ERROR] {body}: {exc}")
+            continue
+        if not settled:
+            unsettled.append(body)
+        read_only(cur, args.apply)
+        held = held_rows(cur, body, marks)
+        conn.rollback()
+        new, changed, superseded, twins = plan(list(found.values()), held)
+        for key, n in (("read", len(found)), ("new", len(new)), ("changed", len(changed)),
+                       ("superseded", len(superseded)), ("near_twins", len(twins))):
+            totals[key] += n
+        sample = "; ".join(f"{r['document_date'].date()} {r['title'][:60]}" for r in new[:2])
+        print(f"[INFO] {body}: cellar={len(found)} new={len(new)} changed={len(changed)} "
+              f"superseded={len(superseded)} near_twins={len(twins)}" + (f" e.g. {sample}" if sample else ""), flush=True)
+        if args.twins:
+            for mine, theirs in twins:
+                print(f"    [TWIN] {mine[:110]}  ~  {theirs[:110]}")
+        if args.apply:
+            for r in new:
+                cur.execute(_INSERT, r)
+            for r in changed:
+                cur.execute(_UPDATE, r)
+            if marks and superseded:
+                cur.execute("UPDATE economy_items SET removed_at = now() WHERE id = ANY(%s) "
+                            "AND source_kind = 'cellar_pub' AND removed_at IS NULL", (superseded,))
+            conn.commit()
+
+    print(f"[DONE] {'APPLIED' if args.apply else 'DRY RUN'} since {since}: " +
+          " ".join(f"{k}={v}" for k, v in totals.items()))
+    if not totals["read"]:
+        print("[ERROR] Cellar gave no publication for any body: the source or the query is broken")
+        return 1
+    if args.apply and args.body_limit:
+        filled, empty = fill_bodies(cur, conn, args.body_limit)
+        print(f"[INFO] bodies: filled={filled} without_text={empty}")
+    if failed or unsettled:
+        print(f"[SYNC_STATUS] degraded: not read: {', '.join(failed) or 'none'}; "
+              f"unsettled: {', '.join(unsettled) or 'none'}")
+    return 0
+
+
+def main(argv=None, *, conn=None, ask=cu.post_query) -> int:
+    ap = argparse.ArgumentParser(description="Publications of EU bodies from Cellar.")
+    ap.add_argument("--apply", action="store_true", help="write (default: dry run)")
+    ap.add_argument("--body", action="append", choices=sorted(BODIES), help="repeatable; default all")
+    ap.add_argument("--since", help="document date from (YYYY-MM-DD); default --days ago")
+    ap.add_argument("--days", type=int, default=180)
+    ap.add_argument("--twins", action="store_true", help="list each near-twin held under another title")
+    ap.add_argument("--body-limit", type=int, default=100,
+                    help="with --apply, read the PDF text of at most this many of our rows without one")
+    return run(ap.parse_args(argv), conn=conn, ask=ask)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

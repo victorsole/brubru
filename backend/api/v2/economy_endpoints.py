@@ -26,6 +26,7 @@ from api.v1._body import plain_summary
 from api.v1._search import title_first
 from api.v1._row_dates import row_updated
 from api.v2._removed_column import has_removed_at
+from scripts.sync_cellar_body_publications import BODIES as CELLAR_BODIES
 from services.funding.shared_fields import legacy, with_body_names
 from api.v1._change_window import (SYNC_ORDERS, SYNC_PARAMS_DOC, UpperBoundDatetime, sql_order,
                                    sql_window, validate_window)
@@ -80,7 +81,7 @@ class EconomyItem(_DataPoints):
     item_type: str = Field(..., description="news | publication | event | legal.")
     title: str
     summary: Optional[str] = None
-    source_kind: Optional[str] = Field(None, description="How the item was ingested: rss | html | pdf | cellar.")
+    source_kind: Optional[str] = Field(None, description="How the item was ingested: rss | html | pdf | cellar | cellar_pub (a publication read from the Publications Office by corporate author).")
     removed_date: Optional[datetime] = Field(None, description="Present only when the source no longer serves this item: when Brubru found it gone. Lists hide such items unless include_removed=true.")
 
     @model_serializer(mode="wrap")
@@ -434,6 +435,9 @@ def register_resource(router, *, body_code, item_type, slug, noun, body_name, ac
     deprecated=True marks both routes deprecated in the schema: a legacy route that still answers.
     coverage_note: how the corpus is bounded; the list then says coverage_complete false."""
     limit_default, limit_max = (50, 200) if funding_standard else (20, 100)
+    if item_type == "publication" and body_code in CELLAR_BODIES:
+        source = (f"{source}; publications the Publications Office files under the body's name, which the "
+                  "website list lacks, are added weekly (`source_kind` cellar_pub)")
     if funding_standard:
         FUNDING_LISTS[(body_code, item_type)] = {"procurement": procurement, "reference_name": reference_name}
     filters = (_funding_procurement_filters if procurement else _funding_filters) if funding_standard else _no_filters
