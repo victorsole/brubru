@@ -1187,8 +1187,8 @@ async def cron_sync_daily(
 # three daily batches fired at 10:00 / 15:00 / 21:00 UTC (otherwise-quiet hours)
 # so the scraper load is spread rather than hitting every EU site at once.
 # `commission` is intentionally excluded: its sources (sanctions, comitology,
-# GIs, trade defence, JRC, transparency register) are already on the daily and
-# weekly tiers via their dedicated backfill scripts.
+# trade defence, JRC, transparency register) are on the daily and weekly tiers
+# via their dedicated scripts; its geographical indications are in commission_heavy.
 _ECONOMY_BATCHES: list[list[str]] = [
     # batch 0 (10:00 UTC) — financial-sector + early-alphabet bodies
     # Playwright-fed body for this window: cepol (one heavy Chromium body per
@@ -1386,6 +1386,10 @@ _COMMISSION_HEAVY_TYPES: list[str] = [
     "tariff_ruling",       # EBTI binding tariff rulings (~76k; slow EBTI export)
     "tariff_code",         # TARIC tariff codes (~13k)
     "funding_recipient",   # FTS funding recipients (~186k)
+    # eAmbrosia's two full lists (/geographical-indications/eu-register and /third-country). No job
+    # read them: frozen since 17 Aug 2026, 19 entries behind the register on 27 Dec.
+    "geographical_indication",
+    "third_country_gi",
 ]
 # DG COMP cases: state aid (weekly since June) and DMA, which had no scheduler (last read 17 Aug 2026).
 _COMPETITION_CASE_TYPES: tuple = ("state_aid_case", "dma_case")
