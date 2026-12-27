@@ -45,7 +45,7 @@ class CommissionDocSyncService:
 
     Uses get_latest_with_fallback() which:
     - Tries the RegDoc API first
-    - Falls back to EUR-Lex RSS feeds (COM proposals + OJ legislation)
+    - Falls back to EUR-Lex (OJ legislation) and Cellar (SWD); proposals have their own writer
     """
 
     def __init__(self, db: Optional[Session] = None):
@@ -68,8 +68,8 @@ class CommissionDocSyncService:
         """
         Sync all available Commission documents to the database.
 
-        Fetches COM proposals and OJ legislation via EUR-Lex fallback
-        (or RegDoc API when available), deduplicates by reference,
+        Fetches OJ legislation and SWD documents (or the RegDoc API when
+        available), deduplicates by reference,
         and writes to the commission_documents table.
 
         Args:
@@ -82,12 +82,8 @@ class CommissionDocSyncService:
         logger.info(f"[START] Commission doc sync (days={days})...")
 
         try:
-            # Fetch COM proposals
-            com_items = await self.client.get_latest_with_fallback(
-                doc_type=CommissionDocType.COM,
-                days=days
-            )
-            logger.info(f"[INFO] Fetched {len(com_items)} COM proposals")
+            # COM proposals and joint communications are not read here since 27 Dec 2026: their one
+            # writer is scripts/sync_register_documents_cellar.py (Cellar).
 
             # Fetch OJ legislation
             oj_items = await self.client.get_latest_with_fallback(
@@ -103,15 +99,8 @@ class CommissionDocSyncService:
             )
             logger.info(f"[INFO] Fetched {len(swd_items)} SWD documents")
 
-            # Fetch JOIN documents via SPARQL
-            join_items = await self.client.get_latest_with_fallback(
-                doc_type=CommissionDocType.JOIN,
-                days=days
-            )
-            logger.info(f"[INFO] Fetched {len(join_items)} JOIN documents")
-
             # Combine and deduplicate by reference
-            all_items = com_items + oj_items + swd_items + join_items
+            all_items = oj_items + swd_items
             seen_refs: Set[str] = set()
             unique_items: List[CommissionDocItem] = []
             for item in all_items:

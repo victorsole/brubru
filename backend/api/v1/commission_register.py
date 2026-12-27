@@ -261,6 +261,7 @@ async def list_commission_register_documents(
         filters.append(or_(
             CommissionDocument.title.ilike(like),
             CommissionDocument.reference.ilike(like),
+            CommissionDocument.celex.ilike(like),
         ))
     if filters:
         query = query.filter(and_(*filters))
@@ -291,7 +292,7 @@ Fetches a single document from the Commission Transparency Register by its refer
 After locating a document via the list endpoint, use this for the deep-link. Common pattern: chat user asks about "COM(2025)87", you call this, get back the PDF URL + body, and embed it in the answer.
 
 **Input**
-- `reference` (path) — Commission document reference (e.g. `COM(2025) 87`, `SWD(2024) 123`, `SEC(2026) 2564`, `OJ(2026) 2565`, `PV(2026) 2562`). The `:path` matcher accepts parentheses + spaces verbatim — no URL-encoding needed.
+- `reference` (path) — Commission document reference or CELEX (e.g. `COM(2025) 87`, `SWD(2024) 123`, `SEC(2026) 2564`, `OJ(2026) 2565`, `PV(2026) 2562`). The `:path` matcher accepts parentheses + spaces verbatim — no URL-encoding needed.
 
 **Try it**
 ```
@@ -311,7 +312,7 @@ async def get_commission_register_detail(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CommissionRegisterItem:
-    r = resolve_row(db, CommissionDocument, reference, natural_keys=("reference",))
+    r = resolve_row(db, CommissionDocument, reference, natural_keys=("reference", "celex"))
     if not r:
         raise HTTPException(status_code=404, detail={
             "error": f"Commission document {reference} not found",

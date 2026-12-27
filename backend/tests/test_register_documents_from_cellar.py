@@ -77,3 +77,69 @@ def test_apply_inserts_once_with_the_stated_day(factory):
 
 def test_an_empty_source_fails(factory):
     assert sync.run(factory, start=date(2019, 1, 1), end=date(2019, 1, 31), ask=_cellar) == 1
+
+
+def _proposals(query: str) -> list[dict]:
+    if '"2026-11-01"' not in query:
+        return []
+    day = "2026-11-10"
+    return [{"celex": "52026PC0392", "date": day, "title": "Proposal held under its CELEX"},
+            {"celex": "52026PC0393", "date": day, "title": "Proposal new"},
+            {"celex": "52026PC0393R(01)", "date": day},
+            {"celex": "52022PC0712(01)", "date": "2024-06-30", "title": "Proposal before July 2024"},
+            {"celex": "52026JC0016", "date": day, "title": "Joint Communication"}]
+
+
+def _hold_as_the_feed_did(factory, celex):
+    with factory() as s:
+        now = datetime(2026, 12, 1)
+        s.add(CommissionDocument(id=uuid.uuid4(), reference=celex, title="t", doc_type="COM", celex=celex,
+                                 first_seen=now, last_updated=now))
+        s.commit()
+
+
+def test_a_proposal_held_under_its_celex_is_never_inserted_twice(factory):
+    _hold_as_the_feed_did(factory, "52026PC0392")
+    for _ in range(2):
+        sync.run(factory, start=date(2026, 11, 1), end=date(2026, 11, 30), apply=True, ask=_proposals)
+    with factory() as s:
+        rows = {r.celex: r for r in s.query(CommissionDocument).all() if r.celex}
+        assert s.query(CommissionDocument).filter(CommissionDocument.celex == "52026PC0392").count() == 1
+    assert rows["52026PC0393"].reference == "COM(2026) 393"
+    assert rows["52026PC0393R(01)"].reference == "COM(2026) 393R(01)"
+    assert rows["52026PC0393R(01)"].title == "CELEX:52026PC0393R(01)"
+    assert rows["52026JC0016"].reference == "JOIN(2026) 16"
+    assert "52022PC0712(01)" not in rows
+
+
+def test_converting_the_old_references_then_reading_again_adds_nothing(factory):
+    from scripts import convert_proposal_references as convert
+    _hold_as_the_feed_did(factory, "52026PC0392")
+    convert.run(factory)                                    # dry run
+    with factory() as s:
+        assert s.query(CommissionDocument).filter(CommissionDocument.reference == "52026PC0392").count() == 1
+    convert.run(factory, apply=True)
+    sync.run(factory, start=date(2026, 11, 1), end=date(2026, 11, 30), apply=True, ask=_proposals)
+    with factory() as s:
+        row = s.query(CommissionDocument).filter(CommissionDocument.celex == "52026PC0392").one()
+        assert row.reference == "COM(2026) 392"
+        from core.identifiers import resolve_row
+        for key in ("52026PC0392", "COM(2026) 392", str(row.id)):
+            assert resolve_row(s, CommissionDocument, key, natural_keys=("reference", "celex")).id == row.id
+
+
+def test_the_feed_no_longer_reads_proposals():
+    import asyncio
+    from services.scrapers.commission_doc_sync_service import CommissionDocSyncService
+
+    asked = []
+
+    class Client:
+        async def get_latest_with_fallback(self, doc_type, days):
+            asked.append(doc_type.value)
+            return []
+
+    service = CommissionDocSyncService(db=object())
+    service.client = Client()
+    asyncio.run(service.sync_all(days=7))
+    assert asked == ["OJ", "SWD"]

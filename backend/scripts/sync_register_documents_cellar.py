@@ -1,6 +1,7 @@
-"""Commission communications and staff working documents from the Publications Office.
+"""Commission communications, staff working documents and proposals from the Publications Office.
 
-The register table (commission_documents) had never held a communication (CELEX 5YYYYDC...) and
+Since 27 Dec 2026 this is the only writer of proposals (PC) and joint communications (JC), from
+July 2024; the EUR-Lex feed no longer adds them. The register table (commission_documents) had never held a communication (CELEX 5YYYYDC...) and
 missed many staff working documents (5YYYYSC...). This adds the ones Cellar lists and the table
 lacks. It never changes or removes a row. A row that already has the same document number but no
 CELEX is taken to be the document and left alone. Text is added afterwards by
@@ -29,12 +30,15 @@ from services.sync import cellar_union as cu
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("sync_register_documents_cellar")
 
-# CELEX letters -> (register doc_type, reference prefix). PC and JC are accepted with --type but
-# other writers own them, so they are not read by default.
+# CELEX letters -> (register doc_type, reference prefix).
 TYPES = {"DC": ("COM", "COM"), "SC": ("SWD", "SWD"), "PC": ("COM", "COM"), "JC": ("JOIN", "JOIN")}
-DEFAULT_TYPES = ("DC", "SC")
-# A "(01)" CELEX is a further document under the same number; "R(01)" is a corrigendum (left out).
-_CELEX = re.compile(r"^5(\d{4})(DC|SC|PC|JC)(\d{4})(\(\d\d\))?$")
+DEFAULT_TYPES = ("DC", "SC", "PC", "JC")
+# Proposals and joint communications are taken over from July 2024; earlier ones are not added.
+_PROPOSALS = ("PC", "JC")
+PROPOSALS_FROM = "2024-07-01"
+# A "(01)" CELEX is a further document under the same number; "R(01)" is a corrigendum, kept for
+# proposals and joint communications only.
+_CELEX = re.compile(r"^5(\d{4})(DC|SC|PC|JC)(\d{4})((?:\(\d\d\))?(?:R\(\d\d\))?)$")
 # A further document is kept only if its title says it is what its CELEX letters say: Cellar files
 # scrutiny board opinions and meeting conclusions that way too.
 _FURTHER = {"SC": ("COMMISSION STAFF WORKING DOCUMENT",), "DC": ("COMMUNICATION", "REPORT FROM THE COMMISSION")}
@@ -73,7 +77,8 @@ def read_cellar(start: date, end: date, types, ask=cu.post_query) -> tuple[dict[
             log.warning("[WARN] %s: Cellar answer did not settle; using the %d rows seen", first, len(exc.rows))
             rows = exc.rows
         for r in rows:
-            if not _CELEX.match(r["celex"]):
+            match = _CELEX.match(r["celex"])
+            if not match or ("R(" in match.group(4) and match.group(2) not in _PROPOSALS):
                 other.add(r["celex"])
                 continue
             entry = found.setdefault(r["celex"], {"date": "", "title": ""})
@@ -81,7 +86,10 @@ def read_cellar(start: date, end: date, types, ask=cu.post_query) -> tuple[dict[
                 value = r.get(key, "")
                 if value and (not entry[key] or value < entry[key]):
                     entry[key] = value
-    for celex in [c for c in found if _CELEX.match(c).group(4)]:
+    for celex in [c for c in found if _CELEX.match(c).group(2) in _PROPOSALS
+                  and found[c]["date"][:10] < PROPOSALS_FROM]:
+        del found[celex]
+    for celex in [c for c in found if _CELEX.match(c).group(4) and _CELEX.match(c).group(2) not in _PROPOSALS]:
         wanted = _FURTHER.get(_CELEX.match(celex).group(2), ())
         if not found[celex]["title"].upper().startswith(wanted or ("\0",)):
             other.add(celex)
@@ -98,7 +106,7 @@ def split(found: dict[str, dict], celexes: set[str], references: set[str]):
             continue
         if re.sub(r"\s+", "", reference_of(celex)) in compact or celex in compact:
             by_number.append(celex)
-        elif not found[celex]["title"]:
+        elif not found[celex]["title"] and "R(" not in celex:
             untitled.append(celex)
         else:
             new.append(celex)
@@ -108,7 +116,8 @@ def split(found: dict[str, dict], celexes: set[str], references: set[str]):
 def document(celex: str, meta: dict, now: datetime) -> CommissionDocument:
     day = datetime.fromisoformat(meta["date"][:10])  # naive midnight: the day Cellar states, unshifted
     return CommissionDocument(
-        id=uuid.uuid4(), reference=reference_of(celex), title=" ".join(meta["title"].split()),
+        id=uuid.uuid4(), reference=reference_of(celex), # a corrigendum with no English title takes the placeholder complete_commission_documents.py fills
+        title=" ".join(meta["title"].split()) or f"CELEX:{celex}",
         doc_type=TYPES[_CELEX.match(celex).group(2)][0], publication_date=day, languages=["EN"],
         portal_url=_PORTAL.format(celex), celex=celex, scraped_at=now, first_seen=now, last_updated=now)
 
@@ -123,6 +132,13 @@ def run(session_factory, *, start: date, end: date, types=DEFAULT_TYPES, apply: 
     try:
         held = session.query(CommissionDocument.celex, CommissionDocument.reference).all()
         new, by_number, untitled = split(found, {c for c, _ in held if c}, {r for _, r in held})
+        first_of: dict[str, str] = {}      # `reference` is unique: one row per reference
+        for c in new:
+            first_of.setdefault(reference_of(c), c)
+        if len(first_of) < len(new):
+            log.warning("[WARN] %d CELEX share a reference with another new one and are left out",
+                        len(new) - len(first_of))
+            new = sorted(first_of.values())
         letters = lambda items: dict(Counter(_CELEX.match(c).group(2) for c in items))
         log.info("[%s] %s..%s source=%d %s held=%d insert=%d %s held under the number only=%d "
                  "no English title=%d corrigenda and other suffixed CELEX left out=%d", "APPLY" if apply else "DRY-RUN",
@@ -152,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="the default")
     ap.add_argument("--from", dest="start", type=date.fromisoformat, help="default: 90 days ago")
     ap.add_argument("--to", dest="end", type=date.fromisoformat, default=today)
-    ap.add_argument("--type", action="append", choices=sorted(TYPES), help="repeatable; default DC and SC")
+    ap.add_argument("--type", action="append", choices=sorted(TYPES), help="repeatable; default DC, SC, PC and JC")
     a = ap.parse_args(argv)
     from core.database import SessionLocal
 
