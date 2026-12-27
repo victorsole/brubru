@@ -89,7 +89,7 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("legissum", "Summaries of EU legislation (Cellar)", "warm",
                "scripts/sync_legissum_cellar.py", ("--apply", "--max-seconds", "420"), timeout=700,
                stale_after_hours=48),
-    # EU international agreements and protocols from Cellar sector 2.
+    # EU international agreements from Cellar sector 2.
     SourceSpec("treaties", "EU international agreements (Cellar)", "warm",
                "scripts/sync_treaties.py", ("--apply", "--max-seconds", "420"), timeout=700,
                stale_after_hours=48),
