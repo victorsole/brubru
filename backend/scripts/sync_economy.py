@@ -55,7 +55,6 @@ from services.scrapers import commission_rasff as commission_rasff  # noqa: E402
 from services.scrapers import ep_mep_declarations as ep_mep_declarations  # noqa: E402
 from services.scrapers import ep_mep_assistants as ep_mep_assistants  # noqa: E402
 from services.scrapers import ep_supporting_analyses as ep_supporting_analyses  # noqa: E402
-from services.scrapers import council_sanctions as council_sanctions  # noqa: E402
 from services.scrapers import eea_indicators as eea_indicators  # noqa: E402
 from services.scrapers import eea_content as eea_content  # noqa: E402
 from services.scrapers import eige_content as eige_content  # noqa: E402
@@ -200,7 +199,7 @@ INGESTORS = {
     ("parliament", "mep_declaration"): ep_mep_declarations.ingest_mep_declarations,
     ("parliament", "mep_assistant_register"): ep_mep_assistants.ingest_mep_assistants,
     ("parliament", "supporting_analysis"): ep_supporting_analyses.ingest_supporting_analyses,
-    ("council", "sanctions_regime"): council_sanctions.ingest_council_sanctions,
+    # council sanctions_regime: scripts/sync_council_sanctions.py is its one writer (27 Dec 2026).
     ("eea", "environmental_indicator"): eea_indicators.ingest_eea_indicators,
     ("eea", "news"): eea_content.ingest_eea_news,
     ("eea", "editorial"): eea_content.ingest_eea_editorials,

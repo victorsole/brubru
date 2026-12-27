@@ -406,7 +406,7 @@ _DAILY_TIER_RECORDED = (
     "transparency_register", "cor", "eesc", "jrc",
     "carriage_status_notifications", "tris_titles", "eu_laws_in_force", "eu_laws_oj_reference",
     "eu_laws_legal_basis", "ted_awards", "partner_search", "ecb_reference_rates", "retention_before_2019",
-    "commission_comitology_committee",
+    "commission_comitology_committee", "council_sanctions_regime",
 )
 # "tbt" left this list on 17 Oct 2026: sync_dg_grow.py records its own run as wto_tbt, so every
 # night wrote two rows for one run (tests/test_sync_health_jobs.py checks no script here records).
@@ -897,6 +897,9 @@ async def cron_sync_daily(
         "commission_comitology_committee", "scripts/sync_commission_registers.py",
         ["--register", "comitology", "--apply"],
         timeout=900)
+    # The EU Sanctions Map's regimes (27 Dec 2026: their own writer, out of the economy batch).
+    results["council_sanctions_regime"] = await _run_script_async(
+        "council_sanctions_regime", "scripts/sync_council_sanctions.py", ["--apply"], timeout=300)
     # TRIS (25 Sep 2026): a time budget below the timeout, or a killed run records
     # nothing (it had NEVER written a Railway row). TRIS throttles hard and walks
     # a sparse id space, so a run may end early; it resumes from the frontier, and
@@ -1190,7 +1193,7 @@ _ECONOMY_BATCHES: list[list[str]] = [
     # batch 0 (10:00 UTC) — financial-sector + early-alphabet bodies
     # Playwright-fed body for this window: cepol (one heavy Chromium body per
     # window so renders never overlap; see note below).
-    ["dpp", "acer", "amla", "berec", "cedefop", "council", "cpvo", "eba", "ecb", "ecb_ssm", "ecdc", "echa",
+    ["dpp", "acer", "amla", "berec", "cedefop", "cpvo", "eba", "ecb", "ecb_ssm", "ecdc", "echa",
      "cinea", "easa", "ela", "cepol", "eismea", "cdt", "cjeu", "eesc", "edps", "euiss", "esdc", "hydrogen", "euratom", "chips", "sesar",
      "interoperable"],
     # batch 1 (15:00 UTC) — Playwright-fed bodies for this window: europol, rail.

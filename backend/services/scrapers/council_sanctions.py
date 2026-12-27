@@ -6,10 +6,12 @@ The Council decides the EU's restrictive measures. The EU Sanctions Map
 its legal basis, the measures imposed, the target country/theme and explanatory
 notes, via a public JSON API. One row per regime (55 of them). Row IS the content
 (specification + notes + country + legal acts + measure types).
+scripts/sync_council_sanctions.py is the one writer (27 Dec 2026).
 """
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -23,9 +25,16 @@ _HEADERS = {"User-Agent": _UA, "Accept": "application/json",
             "Referer": "https://www.sanctionsmap.eu/"}
 
 
+BRUSSELS = ZoneInfo("Europe/Brussels")
+
+
 def _ts(v) -> datetime | None:
+    """The source's epoch is Brussels midnight: the day is the Brussels one, stored as that date."""
     try:
-        return datetime.fromtimestamp(int(v), tz=timezone.utc) if v else None
+        if not v:
+            return None
+        day = datetime.fromtimestamp(int(v), tz=BRUSSELS).date()
+        return datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
     except (TypeError, ValueError, OSError):
         return None
 
@@ -37,9 +46,24 @@ def _data(node) -> list:
     return node if isinstance(node, list) else []
 
 
-def ingest_council_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    j = requests.get(_API, headers=_HEADERS, timeout=60).json()
-    regimes = j.get("data") or []
+def _titles(node) -> str:
+    return ", ".join(clean(e["title"]) for e in _data(node) if isinstance(e, dict) and e.get("title"))
+
+
+def _entries(node) -> list[str]:
+    """"title url" for each entry of one of the source's lists."""
+    return [" ".join(x for x in (clean(e["title"]), clean(e.get("url") or "")) if x)
+            for e in _data(node) if isinstance(e, dict) and e.get("title")]
+
+
+def fetch_regimes() -> list[dict]:
+    r = requests.get(_API, headers=_HEADERS, timeout=60)
+    r.raise_for_status()
+    return r.json().get("data") or []
+
+
+def ingest_council_sanctions(regimes: list[dict] | None = None) -> list[Item]:
+    regimes = fetch_regimes() if regimes is None else regimes
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     for r in regimes:
@@ -63,6 +87,9 @@ def ingest_council_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
         lines = [f"Sanctions regime: {spec}",
                  f"Target: {country}" if country else "",
                  f"Acronym: {acronym}" if acronym else "",
+                 f"Adopted by: {_titles(r.get('adopted_by'))}" if _titles(r.get("adopted_by")) else "",
+                 f"Category: {_titles(r.get('category'))}" if _titles(r.get("category")) else "",
+                 "Programme codes: " + ", ".join(str(x) for x in r["programme"]) if r.get("programme") else "",
                  f"Last amended: {_ts(r.get('amendment')).date()}" if _ts(r.get("amendment")) else "",
                  f"Expires: {_ts(r.get('expiration')).date()}" if _ts(r.get("expiration")) else ""]
         if measure_types:
@@ -78,6 +105,12 @@ def ingest_council_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
                 num = clean(la.get("number") or "")
                 url = clean(la.get("url") or "")
                 lines.append(f"  - {t}{' (' + num + ')' if num else ''}{' ' + url if url else ''}")
+        for label, key in (("Court rulings", "court_rulings"), ("Guidance", "guidances"),
+                           ("General guidance", "general_guidances")):
+            entries = _entries(r.get(key))
+            if entries:
+                lines.append(f"{label}:")
+                lines += [f"  - {e}" for e in entries]
         lines = [l for l in lines if l]
         summary = clean(" | ".join(x for x in [
             country, acronym, f"{len(legal)} legal acts", f"{len(measure_types)} measure types"] if x))
