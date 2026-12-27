@@ -101,10 +101,6 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("commission_calendar_urls", "Commissioners' agenda links", "warm",
                "scripts/sync_commission_calendar_urls_all.py", (), timeout=600,
                stale_after_hours=48),
-    # data.europa.eu catalogues and High-Value Datasets; a full walk, Sundays only.
-    SourceSpec("open_data_hvd", "High-Value Datasets (data.europa.eu)", "warm",
-               "scripts/sync_open_data_hvd.py", ("--apply", "--on-weekday", "6"), timeout=1500,
-               stale_after_hours=48),
     # ingest_council_documents.py is NOT scheduled. It reads the register's search and
     # listing pages on www.consilium.europa.eu, which answer 403 to the Railway
     # container: 13 of 13 container runs failed in the week to 28 Sep 2026 and the only
