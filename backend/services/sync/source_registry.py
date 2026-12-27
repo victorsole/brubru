@@ -322,6 +322,11 @@ MEUB_SOURCES: List[SourceSpec] = [
                ("--apply", "--free-only", "--concurrency", "1", "--limit", "400", "--max-seconds", "900"),
                timeout=1200, stale_after_hours=30),
     SourceSpec("agency_consultations","Consultations - EU agencies","warm","scripts/sync_agency_consultations.py", timeout=600,  stale_after_hours=14),
+    # The one writer of Commission proposals (PC) and joint communications (JC), besides DC and SC
+    # (27 Dec 2026): the EUR-Lex feed no longer adds them, so without this no new proposal arrives.
+    # PC and JC come with the script's change (75c80a99); deploy both together.
+    SourceSpec("commission_register_cellar", "Commission register - proposals and communications", "warm",
+               "scripts/sync_register_documents_cellar.py", ("--apply",), timeout=900, stale_after_hours=14),
     # The text of each new institutional news item (15 Oct 2026). The newsroom scrapers store
     # a title-and-link placeholder; the job that reads the article ran only by hand, so 160
     # press releases (EEAS 87, Council 45, Commission 20, Parliament 17) reached GovClipping
