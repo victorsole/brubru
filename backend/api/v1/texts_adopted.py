@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session, defer
 from core.database import get_db
 from models.text_adopted import PlenaryTabledText, TextAdopted
 from models.user import User
+from services.scrapers.texts_adopted_scraper import is_page_furniture
 
 from ._body import body_from_pdf_text, body_threshold_param, deprecated_body
 from ._deps import api_user_with_rate_limit
@@ -93,7 +94,7 @@ def _row_to_item(
     with_body: bool = True,
 ) -> TextItem:
     # with_body=False: the query left the text out, and reading it here would fetch each row's text one by one.
-    body_html, body_text, has_body = body_from_pdf_text(r.full_text, threshold=body_threshold) if with_body else (None, None, False)
+    body_html, body_text, has_body = body_from_pdf_text(None if is_page_furniture(r.full_text) else r.full_text, threshold=body_threshold) if with_body else (None, None, False)
     # Tier-2 fallback when full_text is null (typical for /texts-submitted —
     # tabled but not yet adopted, so no PDF to extract). Compose body from
     # the structured row: title + procedure + committees + rapporteur + dates.

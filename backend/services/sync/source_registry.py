@@ -93,7 +93,9 @@ MEUB_SOURCES: List[SourceSpec] = [
                "scripts/sync_texts_adopted.py", ("--recent-days", "30"),
                timeout=1800, stale_after_hours=48),
     SourceSpec("texts_adopted_bodies", "Texts adopted - full text", "warm",
-               "scripts/backfill_texts_adopted_bodies.py", ("--apply", "--limit", "150"),
+               # EP Open Data XML, not the doceo page (27 Dec 2026): the page says "still being
+               # processed" for weeks and that sentence was stored as the text.
+               "scripts/sync_adopted_texts_epod.py", ("--apply", "--limit", "150"),
                timeout=1800, stale_after_hours=48),
     # CELEX numbers for adopted texts, read from Cellar (8 Oct 2026). 97 rows held
     # a 5YYYYAT type Cellar never issued and others a CITED act's number. Cellar
