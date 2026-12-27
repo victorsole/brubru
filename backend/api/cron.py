@@ -1416,10 +1416,6 @@ async def _run_commission_heavy_bg() -> None:
     # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
     jobs += [(f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"])
              for t in _COMPETITION_CASE_TYPES]
-    # CJEU case law for the whole year, weekly; the frequent run reads the last two months only
-    # (1,165 s measured 27 Dec 2026, so keep the 1,800 s below). --full-year lands with that change.
-    jobs.append(("cjeu_case_law_full_year", "scripts/sync_economy.py",
-                 ["--body", "cjeu", "--type", "case_law", "--full-year", "--fail-on-error"]))
     # The FTS file's own columns (migration 313) beside the rows just loaded (26 Oct 2026).
     jobs.append(("fts_commitments", "scripts/sync_fts_commitments.py", ["--apply"]))
     failed: list = []
@@ -1484,6 +1480,49 @@ async def cron_sync_commission_heavy(authorization: str = Header(...)):
     _track_background(task, "/api/cron/sync/commission-heavy")
     task.add_done_callback(_commission_heavy_tasks.discard)
     return {"status": "started", "tier": "commission_heavy", "types": len(_COMMISSION_HEAVY_TYPES)}
+
+
+# ---- Weekly Cellar reconciles --------------------------------------------
+# Each sync reads its whole span again and inserts what a rolling window missed (the Cellar query
+# answers short at random). One after the other, on Saturday night, away from the warm Cellar
+# syncs and from each other; at worst 2 h 40. The --reconcile flags come with 71587d2e.
+_CELLAR_RECONCILE_JOBS: tuple = (
+    # (ledger key, script, arguments, seconds)
+    ("cjeu_case_law_full_year", "scripts/sync_economy.py",
+     ("--body", "cjeu", "--type", "case_law", "--full-year", "--fail-on-error"), 3600),
+    ("reconcile_register_documents", "scripts/sync_register_documents_cellar.py", ("--apply", "--reconcile"), 2700),
+    ("reconcile_register_bodies", "scripts/fetch_register_bodies_from_cellar.py", ("--apply", "--limit", "200"), 900),
+    ("reconcile_secondary_acts", "scripts/sync_secondary_acts_cellar.py", ("--apply", "--reconcile"), 900),
+    ("reconcile_general_publications", "scripts/sync_general_publications.py", ("--apply", "--reconcile"), 600),
+    ("reconcile_general_publication_bodies", "scripts/fetch_general_publication_bodies.py",
+     ("--apply", "--limit", "50", "--workers", "2"), 900),
+)
+_cellar_reconcile_running: set = set()
+
+
+async def _run_cellar_reconcile_bg() -> None:
+    """One job at a time, each with its own run row; a failure never stops the next."""
+    try:
+        for key, script, args, timeout in _CELLAR_RECONCILE_JOBS:
+            res = await _run_script_async(key, script, list(args), timeout=timeout)
+            _record_tier_results("cellar_reconcile", {key: res}, (key,))
+    finally:
+        _cellar_reconcile_running.discard(0)
+
+
+@router.post("/sync/cellar-reconcile")
+async def cron_sync_cellar_reconcile(authorization: str = Header(...)):
+    """Weekly full reconcile of the Cellar syncs (Saturday 23:00 Brussels time), in the background."""
+    _verify_cron_secret(authorization)
+    import asyncio
+    if 0 in _cellar_reconcile_running:
+        return {"status": "already_running", "tier": "cellar_reconcile"}
+    _cellar_reconcile_running.add(0)
+    task = asyncio.create_task(_run_cellar_reconcile_bg())
+    _commission_heavy_tasks.add(task)
+    _track_background(task, "/api/cron/sync/cellar-reconcile")
+    task.add_done_callback(_commission_heavy_tasks.discard)
+    return {"status": "started", "tier": "cellar_reconcile", "jobs": len(_CELLAR_RECONCILE_JOBS)}
 
 
 # ---- Scraper-health detector (nightly) -------------------------------------

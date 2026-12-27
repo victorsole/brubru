@@ -20,6 +20,7 @@ Schedule (from backend/config/sync_cadence.json):
     weekly    → Sunday hour 05 UTC                        (once per week)
     monthly   → 1st of month hour 02 UTC                  (once per month)
     daily-brief         → 10 Brussels time                (saves the day's headlines)
+    cellar-reconcile    → Saturday 23 Brussels time               (once per week)
     authority-labels    → hour 03 UTC                     (NAL sync)
     journey-precompute  → hours 01, 09, 17 UTC            (legislative-journey AI, limit=8)
 
@@ -503,6 +504,11 @@ def decide_tiers(now: datetime.datetime) -> list[tuple[str, str]]:
     # Weekly tier: Sunday 05:00 UTC
     if weekday == 6 and hour == 5:
         fires.append(("weekly", "/api/cron/sync/weekly"))
+
+    # Weekly Cellar reconciles: Saturday 23:00 Brussels time, after the last warm run (21:00) and
+    # before the Sunday tiers; one job at a time inside, at worst 2 h 40.
+    if weekday == 5 and lh == 23:
+        fires.append(("cellar_reconcile", "/api/cron/sync/cellar-reconcile"))
 
     # Commission heavy bulk datasets: Sunday 07:00 UTC. The 5 large commission
     # sub-types (CORDIS research / RASFF alerts / DG COMP state-aid / EBTI tariff
