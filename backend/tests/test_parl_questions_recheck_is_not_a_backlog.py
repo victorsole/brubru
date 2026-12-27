@@ -21,6 +21,9 @@ sys.path.insert(0, str(BACKEND))
 mod = importlib.import_module("scripts.ingest_parl_questions")
 
 
+_SAVED = []
+
+
 def _ident(n):            # E-10-2026-00NNNN  ->  reference E-00NNNN/2026
     return f"E-10-2026-{n:06d}"
 
@@ -30,9 +33,11 @@ class _Cur:
         self.held, self.stale, self._last = held, stale, None
     def execute(self, sql, params=None):
         self._last = sql
+    def fetchone(self):
+        return None
     def fetchall(self):
         if "FROM parliamentary_questions" in self._last and "answered_date IS NULL" in self._last:
-            return [(r,) for r in self.stale]
+            return [(r, 10) for r in self.stale]
         if "FROM parliamentary_questions" in self._last:
             return [(r,) for r in self.held]
         return []
@@ -72,7 +77,8 @@ def _run(monkeypatch, capsys, *, listed, held, stale, fetch_budget):
     db_url = importlib.import_module("scripts._db_url")
     monkeypatch.setattr(db_url, "get_database_url", lambda: "postgresql://fake")
     monkeypatch.setattr(sys, "argv", ["ingest_parl_questions.py", "--year", "2026",
-                                      "--max-seconds", str(fetch_budget)])
+                                      "--max-seconds", str(fetch_budget), "--apply"])
+    monkeypatch.setattr(mod, "_save_cursor", lambda url, ref: _SAVED.append(ref))
     rc = mod.main()
     return rc, capsys.readouterr().out, fetched
 
@@ -94,10 +100,21 @@ def test_unread_new_questions_still_degrade_the_run(monkeypatch, capsys):
     assert "degraded:" in out and "new question(s) left" in out, out
 
 
-def test_the_recheck_is_shuffled_so_the_newest_are_reached(monkeypatch, capsys):
+def test_the_recheck_goes_on_from_the_last_run_and_saves_where_it_stopped(monkeypatch, capsys):
+    """No age limit and no random order: every unanswered question is reached in turn."""
     ids = [_ident(n) for n in range(1, 21)]
     held = [mod.reference(i) for i in ids]
-    stale = held[:12]                                       # oldest first, as the query returns
-    monkeypatch.setattr(mod.random, "shuffle", lambda xs: xs.reverse())
-    rc, out, fetched = _run(monkeypatch, capsys, listed=ids, held=held, stale=stale, fetch_budget=4)
-    assert fetched and fetched[0] == ids[11], f"re-check did not start from the shuffled order: {fetched}"
+    _SAVED.clear()
+    rc, out, fetched = _run(monkeypatch, capsys, listed=ids, held=held, stale=held[:12], fetch_budget=3)
+    assert fetched == ids[:len(fetched)] and _SAVED == [held[len(fetched) - 1]]
+    assert mod.rotate(held[:12], held[3])[0] == held[4] and mod.rotate(held[:12], held[11]) == held[:12]
+
+
+def test_an_unanswered_question_of_another_year_is_reread_by_its_own_identifier():
+    assert mod.identifier_of("E-001357/2024", 9) == "E-9-2024-001357"
+    assert mod.identifier_of("P-005043/2025", 10) == "P-10-2025-005043"
+
+
+def test_new_and_recheck_work_are_taken_in_turn():
+    q = mod.in_turn(["n1", "n2", "n3"], [("r1", "R1")])
+    assert [x[0] for x in q] == ["n1", "r1", "n2", "n3"]

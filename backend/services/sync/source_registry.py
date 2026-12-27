@@ -246,7 +246,7 @@ MEUB_SOURCES: List[SourceSpec] = [
     # until 28 Sep 2026, and that job's answer resolver was a stub returning None,
     # so text_answer went unfilled from 7 May while every run reported success and
     # 1,563 answered rows were re-read every night to fill nothing.
-    SourceSpec("parl_questions",    "Parliamentary Questions",   "warm", "scripts/ingest_parl_questions.py",      ("--max-seconds", "420"), timeout=600,  stale_after_hours=14),
+    SourceSpec("parl_questions",    "Parliamentary Questions",   "warm", "scripts/ingest_parl_questions.py",      ("--apply", "--max-seconds", "420"), timeout=600,  stale_after_hours=14),
     SourceSpec("parl_question_text","Parliamentary Questions - question text","warm","scripts/backfill_parl_question_text.py", ("--apply", "--limit", "300", "--max-seconds", "420"), timeout=600, stale_after_hours=14),
     SourceSpec("parl_question_answers","Parliamentary Questions - answer text","warm","scripts/backfill_parl_question_answers.py", ("--apply", "--limit", "300", "--max-seconds", "420"), timeout=600, stale_after_hours=14),
     # The Commission's RSB page lists opinions on evaluations and fitness checks: 44

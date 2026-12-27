@@ -15,24 +15,29 @@ Source: https://data.europarl.europa.eu/api/v2/parliamentary-questions
     person ids) and the answer's date when there is one.
 
 Each run:
-  1. lists this year's questions (and last year's in January), inserts every id
-     we do not hold, newest first;
-  2. refreshes the answer date of recent unanswered questions;
-  3. stops starting new fetches after --max-seconds, so a run always records.
+  1. lists last year's and this year's questions (all types) and inserts every id we do
+     not hold, newest first (27 Dec 2026: last year was listed only in January, so
+     532 priority, 47 oral and 75 written questions of 2025 never came in);
+  2. re-reads unanswered written and priority questions for an answer, with NO age limit,
+     in reference order from where the last run stopped (`job_cursors`): an answer filed
+     after 120 days used never to arrive (O298);
+  3. takes new and re-check work in turn, and stops starting new fetches after
+     --max-seconds, so a run always records.
+
+A question EP Open Data no longer serves (404) is counted and left as it is.
 
 Exit status is the verdict: 1 when the list cannot be read (the source is down
 or walled: never "success" with nothing), `[SYNC_STATUS] degraded` while ids
 are left for the next run, 0 otherwise.
 
 Usage:
-    python3.12 scripts/ingest_parl_questions.py                  # scheduled form
-    python3.12 scripts/ingest_parl_questions.py --dry-run
-    python3.12 scripts/ingest_parl_questions.py --year 2026 --max-seconds 780
+    python3.12 scripts/ingest_parl_questions.py                  # dry run
+    python3.12 scripts/ingest_parl_questions.py --apply          # scheduled form
+    python3.12 scripts/ingest_parl_questions.py --year 2024 --apply --max-seconds 6000
 """
 
 import argparse
 import datetime as dt
-import random
 import sys
 import time
 from pathlib import Path
@@ -47,6 +52,7 @@ if str(BACKEND) not in sys.path:
 API = "https://data.europarl.europa.eu/api/v2/parliamentary-questions"
 DOCEO = "https://www.europarl.europa.eu/doceo/document/{id}_EN.html"
 PAGE = 500
+CURSOR_KEY = "parl_questions_recheck"
 
 _TYPES = {
     "QUESTION_WRITTEN": "written",
@@ -202,21 +208,59 @@ def _flush(db_url: str, rows: list[dict]) -> None:
             time.sleep(3)
 
 
+def rotate(refs: list[str], after: str | None) -> list[str]:
+    """`refs` (sorted), starting just past `after`, then wrapping round."""
+    ahead = [r for r in refs if after is None or r > after]
+    return ahead + [r for r in refs if after is not None and r <= after]
+
+
+def identifier_of(ref: str, term: int) -> str:
+    """'E-001683/2026', 10 -> 'E-10-2026-001683'."""
+    letter, rest = ref.split("-", 1)
+    num, year = rest.split("/")
+    return f"{letter}-{term}-{year}-{num}"
+
+
+def in_turn(new: list, refresh: list) -> list[tuple]:
+    """(identifier, is_new, reference) taking one of each while both last."""
+    queue = []
+    for n in range(max(len(new), len(refresh))):
+        if n < len(new):
+            queue.append((new[n], True, None))
+        if n < len(refresh):
+            queue.append((refresh[n][0], False, refresh[n][1]))
+    return queue
+
+
+def _save_cursor(db_url: str, ref: str) -> None:
+    conn = psycopg2.connect(db_url)
+    try:
+        with conn, conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO job_cursors (job_key, cursor_value, note, updated_at) "
+                "VALUES (%s, %s, 'last question re-read for an answer', now()) "
+                "ON CONFLICT (job_key) DO UPDATE SET cursor_value = EXCLUDED.cursor_value, "
+                "updated_at = now()", (CURSOR_KEY, ref))
+    finally:
+        conn.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--year", type=int, action="append",
-                    help="Year to list (repeatable). Default: this year, plus last year in January.")
+                    help="Year to list (repeatable). Default: last year and this year.")
     ap.add_argument("--max-seconds", type=int, default=780,
                     help="Stop starting new fetches after this long (scheduled timeout is 900).")
-    ap.add_argument("--refresh-days", type=int, default=120,
-                    help="Re-check the answer of unanswered questions submitted in this window.")
     ap.add_argument("--pace", type=float, default=0.35,
                     help="Seconds between item fetches (EP Open Data throttles with 429).")
-    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--apply", action="store_true", help="persist (default: dry run)")
+    ap.add_argument("--dry-run", action="store_true", help="the default; wins over --apply")
+    ap.add_argument("--sample", type=int, default=30, help="items a dry run reads")
     args = ap.parse_args()
+    args.dry_run = args.dry_run or not args.apply
 
     today = dt.date.today()
-    years = args.year or ([today.year - 1, today.year] if today.month == 1 else [today.year])
+    years = args.year or [today.year - 1, today.year]
     started = time.monotonic()
 
     from scripts._db_url import get_database_url   # env first; .env is a dev fallback
@@ -227,10 +271,13 @@ def main() -> int:
     cur.execute("SELECT htv_id::text, full_name FROM ep_members WHERE htv_id IS NOT NULL")
     names = dict(cur.fetchall())
     cur.execute(
-        "SELECT question_reference FROM parliamentary_questions "
-        "WHERE answered_date IS NULL AND submitted_date >= %s "
-        "ORDER BY submitted_date", (today - dt.timedelta(days=args.refresh_days),))
-    stale = [r[0] for r in cur.fetchall()]
+        "SELECT question_reference, parliamentary_term FROM parliamentary_questions "
+        "WHERE answered_date IS NULL AND question_reference ~ '^[EP]-' "
+        "ORDER BY question_reference")
+    stale = dict(cur.fetchall())
+    cur.execute("SELECT cursor_value FROM job_cursors WHERE job_key = %s", (CURSOR_KEY,))
+    cursor = cur.fetchone()
+    cursor = cursor[0] if cursor else None
     # No connection is held across network work (25 Sep 2026: the server
     # dropped one mid-run while EP Open Data was slow). Writes go out in
     # batches, each on a fresh connection.
@@ -276,20 +323,21 @@ def main() -> int:
         # Newest first across all question types: E-10-2026-001683 -> (2026, 1683).
         new = sorted((i for i in listed if reference(i) not in held),
                      key=lambda i: (i.split("-")[2], int(i.split("-")[3])), reverse=True)
-        by_ref = {reference(i): i for i in listed}
-        # The answer re-check is rolling work, and it used to run oldest first: with ~730
-        # unanswered questions and room for ~400 per run, the newest ~300 were NEVER
-        # re-checked, run after run (18 Oct 2026). Shuffled, every question is reached
-        # within a couple of runs (three a day).
-        refresh = [by_ref[r] for r in stale if r in by_ref]
-        random.shuffle(refresh)
+        refresh = [(identifier_of(r, stale[r] or 10), r) for r in rotate(sorted(stale), cursor)]
         print(f"[INFO] listed {len(listed)} for {years}; held {len(held)}; "
-              f"new {len(new)}; unanswered to re-check {len(refresh)}")
+              f"new {len(new)}; unanswered to re-check {len(refresh)} (after {cursor})")
 
-        queue = [(i, True) for i in new] + [(i, False) for i in refresh]
+        queue = in_turn(new, refresh)
+        if args.dry_run:
+            queue = queue[:args.sample]
+            print(f"[INFO] dry run: would insert {len(new)} and re-check {len(refresh)}; "
+                  f"reading the first {len(queue)}")
+            print(f"[INFO] sample new: {[reference(i) for i in new[:5]]}")
+        checked = None
+        gone: list[str] = []
         done = 0
         pending: list[dict] = []
-        for identifier, is_new in queue:
+        for identifier, is_new, ref in queue:
             if time.monotonic() - started > args.max_seconds:
                 break
             done += 1
@@ -301,8 +349,10 @@ def main() -> int:
                 errors += 1
                 print(f"[WARN] {identifier}: {type(exc).__name__}: {exc}")
                 continue
+            checked = ref or checked
             if item is None:
                 missing_upstream += 1
+                gone.append(identifier)
                 continue
             row = to_row(item, names)
             if not is_new and not row["answered_date"]:
@@ -318,14 +368,21 @@ def main() -> int:
             refreshed += (not is_new)
         if not args.dry_run:
             _flush(db_url, pending)
+            if checked:
+                _save_cursor(db_url, checked)
+        if gone:
+            print(f"[INFO] EP Open Data answered 404 for {len(gone)}: {gone[:5]}")
 
-    left = len(queue) - done
-    # Only NEW questions not yet read make a run partial. The re-check backlog is rolling
-    # work that never empties; reporting it as "degraded" made every run look stalled
-    # ("385-473 question(s) left for the next run", 18 Oct 2026) while EP Open Data
-    # listed nothing we did not hold.
-    left_new = max(0, len(new) - min(done, len(new)))
-    left_recheck = left - left_new
+    if args.dry_run:
+        print(f"[OK] DRY RUN, nothing written: of {done} read, {inserted} would be inserted, "
+              f"{refreshed} answers found on re-check, {missing_upstream} 404, {errors} errors")
+        return 1 if errors and errors > done // 2 else 0
+
+    # Only NEW questions not yet read make a run partial. The re-check is rolling work that
+    # never empties; reporting it as "degraded" made every run look stalled (18 Oct 2026).
+    new_read = sum(1 for q in queue[:done] if q[1])
+    left_new = len(new) - new_read
+    left_recheck = len(refresh) - (done - new_read)
     print(f"\n=== DONE === inserted={inserted} answers_refreshed={refreshed} "
           f"missing_upstream={missing_upstream} errors={errors} new_left={left_new} "
           f"rechecks_left={left_recheck} ({time.monotonic() - started:.0f}s)")
