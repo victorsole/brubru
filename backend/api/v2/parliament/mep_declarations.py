@@ -13,11 +13,14 @@ router = APIRouter()
 
 register_resource(
     router, body_code="parliament", item_type="mep_declaration",
-    slug="mep-declarations", noun="MEP declarations of financial interests",
+    slug="mep-declarations", noun="MEP declarations (financial interests and conflicts of interest)",
     body_name="the European Parliament", acronym="the EP",
     tag="v2-parliament",
-    source="the EP Open Data Portal (current Members) plus the per-MEP declarations pages.",
-    extra="One entry per current Member of the European Parliament with a direct link to that MEP's "
-          "declaration of financial (private) interests for the current term, plus the MEP's name and "
-          "country. Filter with q (e.g. an MEP name or a country code such as 'DEU').",
+    source="EP Open Data (conflict-of-interest declarations) and the Parliament's per-Member "
+           "declarations pages (financial interests).",
+    extra="Three kinds of entry, all for the current parliamentary term: one per Member linking to "
+          "their declarations page; one per declaration of financial (private) interests, whose text is "
+          "the linked PDF; and one per declaration on awareness of conflicts of interest, filed for a "
+          "role such as rapporteur or delegation member, with its date and signed PDF. Filter with q "
+          "(e.g. a Member's name).",
 )
