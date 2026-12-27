@@ -124,3 +124,12 @@ def test_every_short_route_reads_both(monkeypatch, reader, body, kind):
                         lambda b, read_own, *, item_type="tender", split_eoi=False: asked.append((b, item_type)) or [])
     reader(fetch_bodies=False)
     assert asked == [(body, kind)] and body in ap._UNION_BUYER_IDS
+
+
+def test_a_pre_2019_notice_stays_out_even_if_the_portal_calls_it_open(portal, monkeypatch):
+    """The retention rule, on its own: the portal's label must not bring a deleted row back."""
+    old = _own("A 2017 procedure still labelled open", ref="66666666ff-CN")
+    old.document_date = datetime(2017, 3, 1, tzinfo=timezone.utc)
+    old.extras.update(status="open", deadline=None)
+    monkeypatch.setattr(ap, "_ft_notice_items", lambda *a, **kw: [old])
+    assert _added([_own()]) == []
