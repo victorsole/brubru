@@ -186,8 +186,11 @@ async def _fetch_eurostat(code: str, params: Optional[Dict[str, str]] = None) ->
     qp = {"format": "JSON", "lang": "en"}
     if params:
         qp.update(params)
-    async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
-        r = await client.get(url, params=qp)
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            r = await client.get(url, params=qp)
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=502, detail={"reason_code": "upstream_error", "message": "Eurostat did not answer."}) from e
     if r.status_code == 404:
         raise HTTPException(status_code=404, detail={"reason_code": "not_found", "message": f"Eurostat dataset '{code}' not found at {url}."})
     if r.status_code >= 500:

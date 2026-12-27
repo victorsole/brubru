@@ -80,11 +80,11 @@ def _upstream_search(text: str, page_number: int, page_size: int,
             "reason_code": "upstream_error",
             "upstream_body": body,
         })
-    except urllib_error.URLError as e:
-        raise HTTPException(status_code=504, detail={
-            "error": f"DG COMP upstream unreachable: {e.reason}",
-            "reason_code": "upstream_unreachable",
-        })
+    except (urllib_error.URLError, TimeoutError) as e:  # no answer, or none in time (C4)
+        raise HTTPException(status_code=502, detail={
+            "error": f"DG COMP upstream did not answer: {getattr(e, 'reason', e)}",
+            "reason_code": "upstream_error",
+        }) from e
 
 
 # ─────────────────────── response shapes ─────────────────────────────────
