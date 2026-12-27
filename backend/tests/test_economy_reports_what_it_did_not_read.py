@@ -5,6 +5,7 @@ the EEA's tender list had not been read since 5 December (a moved EEA page took 
 notices with it), and Funding & Tenders reads had failed for days."""
 import importlib
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -75,3 +76,21 @@ def test_an_empty_list_with_nothing_held_is_not_a_fault(monkeypatch, capsys):
     out = _main(monkeypatch, capsys, ["x", "--body", "euaa", "--type", "eoi_call", "--no-bodies"],
                 {("euaa", "eoi_call"): lambda fetch_bodies=True, **_: []}, held=0)
     assert "[SYNC_STATUS]" not in out
+
+
+def test_what_retention_deleted_is_not_written_again(monkeypatch, capsys):
+    written = []
+    monkeypatch.setattr(se, "execute_values", lambda cur, sql, chunk, **kw: written.extend(chunk) or chunk)
+
+    def listing(fetch_bodies=True, **_):
+        def item(url, day, deadline=None):
+            return ec.Item(body_code="eea", item_type="tender", title=url, public_url=url, summary="",
+                           body_txt="x", body_html="<p>x</p>", document_date=day, creation_date=day,
+                           source_kind="t", guid=url, extras={"deadline": deadline})
+        old = datetime(2016, 5, 1, tzinfo=timezone.utc)
+        return [item("u9", old, old), item("u0", old, old), item("new", datetime(2026, 1, 1, tzinfo=timezone.utc)),
+                item("standing", old, datetime(2030, 1, 1, tzinfo=timezone.utc))]
+    out = _main(monkeypatch, capsys, ["x", "--body", "eea", "--type", "tender", "--no-bodies"],
+                {("eea", "tender"): listing}, held=1)   # "u0" is still held
+    assert sorted(r[4] for r in written if len(r) > 4) == ["new", "standing", "u0"]
+    assert "1 item(s) from before 2019 not written again" in out

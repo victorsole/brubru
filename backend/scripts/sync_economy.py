@@ -31,6 +31,7 @@ from psycopg2.extras import execute_values  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from services import retention  # noqa: E402
 from services.scrapers.economy_common import SourceBlocked  # noqa: E402
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
 from services.scrapers import economy_ecb as e          # noqa: E402
@@ -756,6 +757,20 @@ def _repoint_by_reference(db: "ChunkedDb", items) -> None:
 # which would otherwise move the stored row to each page in turn); nor is an item whose reference
 # another row already holds and the repoint could not move. The rest of each item is written.
 
+def _leave_expired_out(db: "ChunkedDb", body: str, itype: str, by_url: dict) -> None:
+    """Drop the items retention deletes (before 2019) unless the row is still held."""
+    old = [k for k, it in by_url.items() if retention.expired_item(
+        it.item_type, brussels_day(it.document_date), (it.extras or {}).get("deadline"))]
+    if not old:
+        return
+    held = {r[0] for r in _public_urls(db, body, itype)}
+    left = [k for k in old if by_url[k].public_url not in held]
+    for k in left:
+        del by_url[k]
+    if left:
+        print(f"[retention] {body}/{itype}: {len(left)} item(s) from before 2019 not written again", flush=True)
+
+
 def _shared_references_to_none(items) -> None:
     from collections import Counter
     counts = Counter((it.body_code, (it.extras or {}).get("tender_reference")) for it in items)
@@ -909,6 +924,7 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
             _drop_furniture_bodies(it)
             by_url[(it.body_code, it.item_type, it.public_url)] = it
     _refuse_undated_new_news(by_url)
+    _leave_expired_out(db, body, itype, by_url)
     _shared_references_to_none(by_url.values())
     _repoint_by_reference(db, by_url.values())
     _drop_references_held_elsewhere(db, by_url.values())
