@@ -182,3 +182,10 @@ def test_no_room_for_the_file_fails_before_anything_is_written(world, monkeypatc
     monkeypatch.setattr(sync.shutil, "disk_usage", lambda folder: type("U", (), {"free": 1999})())
     assert sync.run("state_aid_case", apply=True) == 1
     assert "1,999 bytes free" in capsys.readouterr().out and not sent and not conn.sql
+
+
+def test_a_row_another_job_writes_is_never_marked_removed():
+    from services.sync import register_writer
+    row = lambda i, kind: {"id": i, "public_url": f"u{i}", "removed_at": None, "source_kind": kind}
+    held = {r["public_url"]: r for r in (row(1, "ep_od_dci"), row(2, "ep_dpi_pdf"), row(3, "html"), row(4, None))}
+    assert [r["id"] for r in register_writer.plan([], held)["missing"]] == [3, 4]

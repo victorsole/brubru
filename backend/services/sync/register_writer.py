@@ -6,7 +6,8 @@ Rows are keyed by public_url, so ids stay. The source is authoritative: a shorte
 longer one, and a row that would not change is not written. An item carrying no body or no date
 keeps the stored one. A stored date that differs from the source's is replaced, the old local-midnight
 form included (27 Dec 2026: repaired in the first run, and the row shows as changed). Rows the source no longer
-lists get removed_at (migration 360) under the owner rule written in that migration.
+lists get removed_at (migration 360) under the owner rule written in that migration; only for the
+(body, type) pairs a caller lists in full, and never a row another job writes (OTHER_OWNERS).
 """
 from __future__ import annotations
 
@@ -20,6 +21,9 @@ from psycopg2.extras import execute_values
 
 MAX_REMOVED_SHARE = 0.05
 BATCH = 500
+# Rows another job writes under a (body, type) this module may also write: they are never in this
+# job's listing, so their absence says nothing and they are never marked removed (MEP declarations).
+OTHER_OWNERS = ("ep_od_dci", "ep_dpi_pdf")
 
 
 def connect():
@@ -68,7 +72,8 @@ def plan(items, held: dict) -> dict:
         for name, moved in differs.items():
             reasons[name] += moved
         changed.append((row["id"], it, it.document_date if date_moves else row["document_date"]))
-    missing = [row for url, row in held.items() if url not in seen and row.get("removed_at") is None]
+    missing = [row for url, row in held.items() if url not in seen and row.get("removed_at") is None
+               and row.get("source_kind") not in OTHER_OWNERS]
     return {"source": len(seen), "new": new, "changed": changed, "unchanged": unchanged, "back": back,
             "missing": missing, "reasons": reasons}
 
