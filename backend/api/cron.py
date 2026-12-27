@@ -1408,6 +1408,8 @@ async def _run_commission_heavy_bg() -> None:
     jobs = [(f"commission_{t}", "scripts/sync_economy.py",
              ["--body", "commission", "--type", t, "--no-bodies", "--fail-on-error"])
             for t in _COMMISSION_HEAVY_TYPES]
+    # RASFF against the only independent official list (27 Dec 2026); read-only.
+    jobs.append(("commission_rasff_check", "scripts/check_rasff_irasff.py", []))
     # The expert groups register has its own writer (27 Dec 2026).
     jobs.append(("commission_expert_group", "scripts/sync_commission_registers.py",
                  ["--register", "expert_groups", "--apply"]))
