@@ -1455,6 +1455,10 @@ async def _run_commission_heavy_bg() -> None:
     # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
     jobs += [(f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"])
              for t in _COMPETITION_CASE_TYPES]
+    # The year before is re-saved too: 556 of its rows were never loaded (read 27 Dec 2026).
+    jobs.append(("commission_funding_recipient_previous", "scripts/sync_economy.py",
+                 ["--body", "commission", "--type", "funding_recipient", "--no-bodies", "--fail-on-error",
+                  "--fts-previous-year"]))
     # The FTS file's own columns (migration 313) beside the rows just loaded (26 Oct 2026).
     jobs.append(("fts_commitments", "scripts/sync_fts_commitments.py", ["--apply"]))
     failed: list = []
