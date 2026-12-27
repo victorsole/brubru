@@ -388,6 +388,8 @@ async def list_texts_submitted(
     procedure_ref: Optional[str] = Query(None),
     parliamentary_term: Optional[int] = Query(None),
     committee: Optional[str] = Query(None),
+    published_from: Optional[date] = Query(None, description="tabled on or after (document_date)"),
+    published_to: Optional[date] = Query(None, description="tabled on or before (document_date)"),
     updated_from: Optional[datetime] = Query(None),
     updated_to: Optional[UpperBoundDatetime] = Query(None),
     updated_end: Optional[UpperBoundDatetime] = Query(None),
@@ -398,6 +400,11 @@ async def list_texts_submitted(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[TextItem]:
+    if published_from and published_to and published_from > published_to:
+        raise HTTPException(status_code=422, detail={
+            "error": f"Invalid date range: published_from={published_from} after published_to={published_to}.",
+            "reason_code": "invalid_date_range",
+        })
     if updated_end and updated_to and updated_end != updated_to:
         raise HTTPException(status_code=422, detail={
             "error": f"Conflicting upper-bound parameters: updated_to={updated_to} and updated_end={updated_end}.",
@@ -420,6 +427,10 @@ async def list_texts_submitted(
         filters.append(PlenaryTabledText.parliamentary_term == parliamentary_term)
     if committee:
         filters.append(PlenaryTabledText.committees.any(committee.upper()))
+    if published_from:
+        filters.append(PlenaryTabledText.document_date >= published_from)
+    if published_to:
+        filters.append(PlenaryTabledText.document_date <= published_to)
     if updated_from:
         filters.append(PlenaryTabledText.last_updated >= updated_from)
     if updated_to:
@@ -443,3 +454,17 @@ async def list_texts_submitted(
         total=total, page=page, limit=limit,
         updated_from=updated_from, updated_to=updated_to,
     )
+
+
+async def get_text_tabled_detail(
+    ta_reference: str,
+    body_threshold: int = 500,
+    user: User = None,
+    db: Session = None,
+) -> TextItem:
+    """One tabled text, by the `id` its list publishes or by its reference (A10/2025/0136)."""
+    row = resolve_row(db, PlenaryTabledText, ta_reference, natural_keys=("ta_reference",))
+    if row is None:
+        raise HTTPException(status_code=404, detail={
+            "error": f"No tabled text {ta_reference}.", "reason_code": "not_found"})
+    return _row_to_item(row, body_threshold=body_threshold)
