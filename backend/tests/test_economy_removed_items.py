@@ -21,6 +21,7 @@ sys.path.insert(0, str(BACKEND))
 
 from api.v1._deps import api_user_with_rate_limit  # noqa: E402
 from core.database import get_db  # noqa: E402
+from api.v2 import _removed_column  # noqa: E402
 
 GOLDEN = pathlib.Path(__file__).parent / "fixtures" / "economy_factory_answers.json"
 T = datetime(2026, 10, 22, 9, 30, tzinfo=timezone.utc)
@@ -107,6 +108,46 @@ def test_with_nothing_marked_the_answers_are_what_they_were():
         GOLDEN.write_text(json.dumps(_answers(), indent=1, sort_keys=True))
         pytest.skip("golden written")
     assert _answers() == json.loads(GOLDEN.read_text())
+
+
+@pytest.fixture(autouse=True)
+def _column_present():
+    """The migration applied, unless a test says otherwise."""
+    _removed_column.reset(present=True)
+    yield
+    _removed_column.reset()
+
+
+class _NoColumn(_Db):
+    """A database without migration 360: the check finds no column, and naming it is an error."""
+
+    def execute(self, stmt, params=None):
+        sql = str(stmt)
+        if "information_schema" in sql:
+            self.sql.append(sql)
+            return _Result([])
+        assert "removed_at IS NULL" not in sql and ", removed_at" not in sql, sql
+        return super().execute(stmt, params)
+
+
+def test_without_the_column_every_route_answers_as_before(monkeypatch):
+    _removed_column.reset()
+    monkeypatch.setattr(sys.modules[__name__], "_Db", _NoColumn)
+    assert _answers() == json.loads(GOLDEN.read_text())
+    _removed_column.reset()
+    for prefix, router, path in _routers():
+        _get(prefix, router, path, {"include_removed": "true"})
+
+
+def test_the_column_is_asked_once_and_again_only_after_a_no(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(_removed_column.time, "monotonic", lambda: now[0])
+    _removed_column.reset()
+    db = _NoColumn()
+    assert [_removed_column.has_removed_at(db) for _ in range(3)] == [False] * 3 and len(db.sql) == 1
+    now[0] += _removed_column.RECHECK_SECONDS
+    there = _Db()
+    assert _removed_column.has_removed_at(there) and _removed_column.has_removed_at(there) and len(there.sql) == 1
 
 
 def test_lists_hide_removed_items_unless_asked():

@@ -3,8 +3,8 @@
 -- Why: the writers only insert and update. A committee that was abolished, an expert group the register
 -- dropped or a state aid case withdrawn from DG COMP's file stayed in the API as current.
 --
--- APPLY THIS BEFORE DEPLOYING the factory change that reads the column (api/v2/economy_endpoints.py):
--- without it every route built on economy_items fails.
+-- Either order: the factory (api/v2/economy_endpoints.py) works without the column and takes it up
+-- within ten minutes of this migration, with no restart (api/v2/_removed_column.py).
 --
 -- Owner rule. Only the job that owns a type's COMPLETE source listing may set or clear removed_at:
 --   * only after it has read the source completely (source count at or above the type's floor);
@@ -18,9 +18,13 @@
 -- (brubru_touch_if_changed) moves updated_at when removed_at is set or cleared, so incremental
 -- sync sees it.
 
+BEGIN;
+
 SET LOCAL lock_timeout = '10s';
 
 ALTER TABLE public.economy_items ADD COLUMN IF NOT EXISTS removed_at timestamptz;
 
 COMMENT ON COLUMN public.economy_items.removed_at IS
   'When the job owning this type''s full source listing found the item gone; NULL while the source serves it.';
+
+COMMIT;

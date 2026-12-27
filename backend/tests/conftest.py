@@ -353,3 +353,13 @@ def _purge_test_rows_from_mcp_requests():
             db.close()
     except Exception:  # noqa: BLE001
         pass
+
+
+@pytest.fixture(autouse=True)
+def _economy_removed_column(request):
+    """Unit tests answer queries with fake sessions: state that migration 360 is applied, so the
+    factory does not ask the fake for the column (api/v2/_removed_column.py). A live test asks."""
+    from api.v2 import _removed_column
+    _removed_column.reset(present=not request.node.get_closest_marker("live"))
+    yield
+    _removed_column.reset()

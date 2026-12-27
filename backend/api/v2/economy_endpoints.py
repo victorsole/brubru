@@ -24,6 +24,7 @@ from api.v1._envelope import PaginatedResponse, build_envelope
 from api.v1._body import plain_summary
 from api.v1._search import title_first
 from api.v1._row_dates import row_updated
+from api.v2._removed_column import has_removed_at
 from services.funding.shared_fields import legacy, with_body_names
 from api.v1._change_window import (SYNC_ORDERS, SYNC_PARAMS_DOC, UpperBoundDatetime, sql_order,
                                    sql_window, validate_window)
@@ -195,16 +196,21 @@ def _row_to_item(r, *, with_body: bool, procurement: bool = False) -> EconomyIte
 # without it in the SELECT, row_updated() found nothing and every item served
 # updated_date = null (API audit, 16 Oct 2026: 451 of 451 Cedefop tenders, 3,299 of 3,299
 # of their files). Modules that reuse these lists over another table must project it too.
-_LIST_COLS = "id, body_code, item_type, title, summary, public_url, document_date, creation_date, source_kind, updated_at, removed_at"
-_DETAIL_COLS = "id, body_code, item_type, title, summary, public_url, body_txt, body_html, document_date, creation_date, source_kind, updated_at, removed_at"
+_LIST_COLS = "id, body_code, item_type, title, summary, public_url, document_date, creation_date, source_kind, updated_at"
+_DETAIL_COLS = "id, body_code, item_type, title, summary, public_url, body_txt, body_html, document_date, creation_date, source_kind, updated_at"
 _PROCUREMENT_COLS = ", tender_reference, status, deadline"
+
+
+def _removed_select(marks: bool) -> str:
+    return ", removed_at" if marks else ", NULL AS removed_at"
 
 
 def _list_items(db: Session, body_code: str, item_type: str, q, since, until, order,
                 page, limit, include_body: bool = False, procurement: bool = False, window=None,
                 status=None, deadline_from=None, deadline_to=None, include_removed: bool = False):
     where = ["body_code = :bc", "item_type = :it"]
-    if not include_removed:              # migration 360: gone from the source, kept by id
+    marks = has_removed_at(db)           # migration 360: gone from the source, kept by id
+    if marks and not include_removed:
         where.append("removed_at IS NULL")
     params = {"bc": body_code, "it": item_type, "limit": limit, "offset": (page - 1) * limit}
     date_sort = _PROC_DATE_SORT if procurement else _DATE_SORT
@@ -243,6 +249,7 @@ def _list_items(db: Session, body_code: str, item_type: str, q, since, until, or
     cols = _DETAIL_COLS if include_body else _LIST_COLS
     if procurement:
         cols += _PROCUREMENT_COLS
+    cols += _removed_select(marks)
     # A search shows what has the words in its title before what only mentions them.
     if q and order == "recent":
         order_sql = f"{title_first(q, params)}, {order_sql}"
@@ -254,7 +261,7 @@ def _list_items(db: Session, body_code: str, item_type: str, q, since, until, or
 
 
 def _get_item(db: Session, body_code: str, item_type: str, item_id: int, procurement: bool = False):
-    cols = _DETAIL_COLS + (_PROCUREMENT_COLS if procurement else "")
+    cols = _DETAIL_COLS + (_PROCUREMENT_COLS if procurement else "") + _removed_select(has_removed_at(db))
     r = db.execute(
         text(f"SELECT {cols} FROM economy_items "
              "WHERE id = :id AND body_code = :bc AND item_type = :it"),
