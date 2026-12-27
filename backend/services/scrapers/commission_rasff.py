@@ -149,10 +149,32 @@ def ingest_rasff(*, fetch_bodies: bool = True, detail_days: int = DETAIL_DAYS, *
     return items
 
 
+def _already_read(since: datetime) -> set[str]:
+    """Addresses of the recent notifications whose stored text already holds their own record.
+    Empty when the table cannot be read: the order is then newest first, as without it."""
+    from sqlalchemy import text
+
+    from core.database import SessionLocal
+    try:
+        with SessionLocal() as db:
+            return set(db.execute(text(
+                "SELECT public_url FROM economy_items WHERE body_code = 'commission' "
+                "AND item_type = 'rasff_notification' AND document_date >= :since "
+                "AND (body_txt LIKE '%Last updated: %' OR body_txt LIKE '%Notification basis: %')"),
+                {"since": since - timedelta(days=1)}).scalars())
+    except Exception as exc:  # noqa: BLE001 - an ordering aid, never a reason to lose the run
+        print(f"[INFO] RASFF: stored notifications not read ({type(exc).__name__}); newest first")
+        return set()
+
+
 def _add_details(items: list[Item], since: datetime) -> None:
-    """Read the own record of the recent notifications, newest first, within the job's budget."""
+    """Read the own record of the recent notifications within the job's budget: those never read
+    first, then the newest again (for updates). Newest-only left the rest to age out unread."""
     recent = sorted((i for i in items if i.document_date and i.document_date >= since),
                     key=lambda i: i.document_date, reverse=True)
+    done = _already_read(since) if recent else set()
+    unread = sum(i.public_url not in done for i in recent)
+    recent.sort(key=lambda i: i.public_url in done)          # stable: newest first within each group
     deadline, read, failed = time.monotonic() + DETAIL_SECONDS, 0, 0
     for item in recent[:DETAIL_MAX]:
         if time.monotonic() > deadline:
@@ -166,4 +188,5 @@ def _add_details(items: list[Item], since: datetime) -> None:
         read += 1
         item.body_txt = "\n".join([item.body_txt] + lines)
         item.body_html = "<ul>" + "".join(f"<li>{html.escape(l)}</li>" for l in item.body_txt.split("\n")) + "</ul>"
-    print(f"[INFO] RASFF: {len(recent):,} notifications since {since.date()}, {read:,} read in full, {failed:,} not read")
+    print(f"[INFO] RASFF: {len(recent):,} notifications since {since.date()}, {read:,} read in full, {failed:,} not read; "
+          f"{unread:,} had no record stored before this run")

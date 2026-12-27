@@ -2,7 +2,7 @@
 the iRASFF check says "not run" when the API fails, never "nothing missing" (27 Dec 2026)."""
 import pathlib
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
@@ -32,6 +32,7 @@ class _Response:
 
 def test_only_recent_notifications_are_read_in_full(monkeypatch):
     asked = []
+    monkeypatch.setattr(rasff, "_already_read", lambda since: set())
     monkeypatch.setattr(rasff.requests, "post", lambda *a, **k: _Response(LIST))
     monkeypatch.setattr(rasff.requests, "get", lambda url, **k: asked.append(url) or _Response(RECORD))
     monkeypatch.setattr(rasff.time, "sleep", lambda s: None)
@@ -62,3 +63,23 @@ def test_an_api_that_answers_is_compared(monkeypatch, capsys):
     monkeypatch.setattr(check.requests, "get", lambda *a, **k: _Response([{"NOTIF_ID": 1}, {"NOTIF_ID": 2}]))
     assert check.run(today=date(2026, 12, 27)) == 1
     assert "not stored 1" in capsys.readouterr().out
+
+
+def test_notifications_without_a_record_are_read_before_the_newest(monkeypatch):
+    today = datetime.now(timezone.utc)
+    items = [rasff.Item(body_code="commission", item_type="rasff_notification", title=str(n), summary="",
+                        public_url=f"u{n}", body_txt="Reference: x", body_html="", guid=str(n),
+                        document_date=today - timedelta(days=n)) for n in range(1, 6)]
+    asked = []
+    monkeypatch.setattr(rasff, "_already_read", lambda since: {"u1", "u2", "u4"})
+    monkeypatch.setattr(rasff, "_detail", lambda nid: asked.append(nid) or RECORD)
+    monkeypatch.setattr(rasff.time, "sleep", lambda s: None)
+    monkeypatch.setattr(rasff, "DETAIL_MAX", 3)
+    rasff._add_details(items, today - timedelta(days=45))
+    assert asked == ["3", "5", "1"]
+
+
+def test_an_unreadable_table_keeps_newest_first(monkeypatch):
+    import core.database
+    monkeypatch.setattr(core.database, "SessionLocal", lambda: (_ for _ in ()).throw(RuntimeError("down")))
+    assert rasff._already_read(datetime.now(timezone.utc)) == set()
