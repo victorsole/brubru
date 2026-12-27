@@ -509,7 +509,12 @@ _SET_CLAUSE = """
   -- COALESCE keeps the stored value when the incoming one is empty; a scrape that
   -- HAS a value still overwrites normally, so genuine updates are not blocked.
   -- creation_date was already protected this way; the content columns were the gap.
-  title         = COALESCE(NULLIF(btrim(EXCLUDED.title), ''), economy_items.title),
+  -- Cellar answers the same case-law query with and without the English title; its stand-in
+  -- ("Case-law document <CELEX>") never replaces a title already held (27 Dec 2026).
+  title         = CASE WHEN left(EXCLUDED.title, 18) = 'Case-law document '
+                         AND NULLIF(btrim(economy_items.title), '') IS NOT NULL
+                       THEN economy_items.title
+                       ELSE COALESCE(NULLIF(btrim(EXCLUDED.title), ''), economy_items.title) END,
   summary       = COALESCE(NULLIF(btrim(EXCLUDED.summary), ''), economy_items.summary),
   -- The LONGER body wins, which is not the same rule as "not empty wins".
   -- The backfill fetched 348 EEA articles in full; this sync ran at 15:01 the same day

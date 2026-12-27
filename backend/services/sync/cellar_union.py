@@ -63,14 +63,16 @@ def union_select(query: str, keys: tuple[str, ...] | str, *, min_runs: int = 3, 
                  ask=post_query, pause: float = PACE_SECONDS, sleep=None) -> list[dict]:
     """The union of at least `min_runs` identical runs, keyed by `keys`.
 
-    Stops once at least `min_runs` have run and two of them returned as many rows as the
-    union holds. Raises UnstableAnswer after `max_runs`.
+    Stops once at least `min_runs` have run and either two of them returned as many rows as the
+    union holds, or the last five added nothing (when rows alternate between answers no
+    single run ever holds them all). Raises UnstableAnswer after `max_runs`.
     """
     sleep = sleep or time.sleep
     keys = (keys,) if isinstance(keys, str) else tuple(keys)
     union: dict[tuple, dict] = {}
     sizes: list[int] = []
     failures = 0
+    quiet = 0
     for run in range(1, max_runs + 1):
         try:
             rows = ask(query)
@@ -82,9 +84,11 @@ def union_select(query: str, keys: tuple[str, ...] | str, *, min_runs: int = 3, 
             continue
         found = {tuple(r.get(k) for k in keys): r for r in rows}
         sizes.append(len(found))
+        added = found.keys() - union.keys()
         for key, row in found.items():
             union.setdefault(key, row)
-        if run >= min_runs and sum(s == len(union) for s in sizes) >= 2:
+        quiet = 0 if added else quiet + 1
+        if run >= min_runs and (sum(s == len(union) for s in sizes) >= 2 or quiet >= 5):
             return list(union.values())
         sleep(pause)
     raise UnstableAnswer(f"union {len(union)} after runs of {sizes}", list(union.values()))

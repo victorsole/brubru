@@ -23,16 +23,15 @@ datapoints. Scope: read:economy. No LLM is used.
 """
 from __future__ import annotations
 
-import json
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
-import requests
 from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import (
     Item, clean, norm_url, http_get, fetch_detail, snapshot_topics,
 )
+from services.sync import cellar_union as cu
 
 _BASE = "https://curia.europa.eu"
 _SITE = "https://curia.europa.eu/site/"  # the page <base href> for relative links
@@ -42,7 +41,6 @@ _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 PRESS_PAGE = f"{_BASE}/site/jcms/d2_5158/en/press-releases"
 EVENTS_PAGE = f"{_BASE}/site/jcms/d2_5160/en/events"
 
-_SPARQL = "http://publications.europa.eu/webapi/rdf/sparql"
 _EURLEX_CELEX = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{celex}"
 
 _TOPIC_PATHS = [
@@ -156,10 +154,7 @@ def ingest_cjeu_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
     return items
 
 
-_CASE_LAW_QUERY = """
-PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-SELECT DISTINCT ?celex ?date ?ecli ?title WHERE {{
+_CASE_LAW_QUERY = """SELECT DISTINCT ?celex ?date ?ecli ?title WHERE {{
   ?work cdm:resource_legal_id_celex ?celex .
   ?work cdm:work_date_document ?date .
   OPTIONAL {{ ?work cdm:case-law_ecli ?ecli . }}
@@ -169,61 +164,73 @@ SELECT DISTINCT ?celex ?date ?ecli ?title WHERE {{
           cdm:expression_title ?title .
   }}
   FILTER(STRSTARTS(STR(?celex), "6"))
-  FILTER(?date >= "{since}"^^xsd:date)
-}}
-ORDER BY DESC(?date) STR(?celex)
-LIMIT {limit} OFFSET {offset}
-"""
+  FILTER(?date >= "{first}"^^xsd:date && ?date <= "{last}"^^xsd:date)
+}}"""
 
 
-def ingest_cjeu_case_law(*, fetch_bodies: bool = True, **_) -> list[Item]:
+def _months(today: date) -> list[tuple[date, date]]:
+    """This year month by month up to today; in January, last December too (late arrivals)."""
+    firsts = [date(today.year, m, 1) for m in range(1, today.month + 1)]
+    if today.month == 1:
+        firsts.insert(0, date(today.year - 1, 12, 1))
+    return [(f, date(f.year + (f.month == 12), f.month % 12 + 1, 1) - timedelta(days=1)) for f in firsts]
+
+
+def read_case_law(today: date, *, ask=cu.post_query) -> dict[str, dict]:
+    """celex -> {date, ecli, title}, every month the union of repeated runs.
+
+    Cellar answers one query with different row counts (27 Dec 2026), and a title or ECLI can
+    be missing from one answer and present in the next, so the fields are merged across runs.
+    """
+    found: dict[str, dict] = {}
+    for first, last in _months(today):
+        query = cu.PREFIXES + _CASE_LAW_QUERY.format(first=first.isoformat(), last=last.isoformat())
+        try:
+            rows = cu.union_select(query, ("celex", "date", "ecli", "title"), ask=ask)
+        except cu.UnstableAnswer as exc:
+            print(f"[WARN] cjeu case law {first:%Y-%m}: {exc}; using the rows seen", flush=True)
+            rows = exc.rows
+        for r in rows:
+            entry = found.setdefault(r["celex"], {"date": "", "ecli": "", "title": ""})
+            for key in ("date", "ecli", "title"):
+                value = r.get(key, "")
+                # the smallest non-empty value: the same answer whichever run came first
+                if value and (not entry[key] or value < entry[key]):
+                    entry[key] = value
+    return found
+
+
+def ingest_cjeu_case_law(*, fetch_bodies: bool = True, today: date | None = None,
+                         ask=cu.post_query, **_) -> list[Item]:
     """Current-year CJEU case-law (sector-6 CELEX) via the Cellar SPARQL endpoint
     that backs InfoCuria/EUR-Lex. Catalogue-style: structured metadata + the
     EUR-Lex link, no per-document text fetch (the full judgments are large and
-    EUR-Lex WAFs unauthenticated clients)."""
-    items: list[Item] = []
-    seen: set[str] = set()
+    EUR-Lex WAFs unauthenticated clients).
+
+    Read month by month with no ceiling on the year (until 27 Dec 2026 only the newest 4,000
+    were read, and 2026 has over 4,500). A failed or empty year raises: nothing stored must
+    not look like success.
+    """
     now = datetime.now(timezone.utc)
-    since = f"{now.year}-01-01"
-    page = 500
-    for offset in range(0, 4000, page):
-        q = _CASE_LAW_QUERY.format(since=since, limit=page, offset=offset)
+    found = read_case_law(today or now.date(), ask=ask)
+    if not found:
+        raise RuntimeError("Cellar returned no case-law at all for the year")
+    items: list[Item] = []
+    for celex, row in sorted(found.items()):
+        title = clean(row["title"]) or f"Case-law document {celex}"
+        doc_dt = None
         try:
-            resp = requests.get(_SPARQL, params={"query": q, "format": "application/sparql-results+json"},
-                                headers={"User-Agent": _UA, "Accept": "application/sparql-results+json"},
-                                timeout=90)
-        except requests.RequestException:
-            break
-        if resp.status_code != 200:
-            break
-        try:
-            rows = json.loads(resp.text)["results"]["bindings"]
-        except (ValueError, KeyError):
-            break
-        if not rows:
-            break
-        for b in rows:
-            celex = b.get("celex", {}).get("value")
-            if not celex or celex in seen:
-                continue
-            seen.add(celex)
-            ecli = b.get("ecli", {}).get("value", "")
-            dt = b.get("date", {}).get("value", "")
-            title = clean(b.get("title", {}).get("value", "")) or f"Case-law document {celex}"
-            doc_dt = None
-            try:
-                doc_dt = datetime.strptime(dt[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
-            except ValueError:
-                pass
-            url = _EURLEX_CELEX.format(celex=celex)
-            body = (f"{title}\nECLI: {ecli}\nCELEX: {celex}\nDate: {dt[:10]}\n"
-                    f"EUR-Lex: {url}")
-            items.append(Item(body_code="cjeu", item_type="case_law", title=title[:300],
-                              public_url=url, summary=(ecli or celex)[:200], document_date=doc_dt,
-                              creation_date=now, source_kind="cellar_sparql", guid=celex,
-                              body_txt=body, body_html=f"<pre>{body}</pre>"))
-        if len(rows) < page:
-            break
+            # a date with no time is that day at 00:00 UTC, never shifted by a time zone
+            doc_dt = datetime.strptime(row["date"][:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        except ValueError:
+            pass
+        url = _EURLEX_CELEX.format(celex=celex)
+        body = (f"{title}\nECLI: {row['ecli']}\nCELEX: {celex}\nDate: {row['date'][:10]}\n"
+                f"EUR-Lex: {url}")
+        items.append(Item(body_code="cjeu", item_type="case_law", title=title[:300],
+                          public_url=url, summary=(row["ecli"] or celex)[:200], document_date=doc_dt,
+                          creation_date=now, source_kind="cellar_sparql", guid=celex,
+                          body_txt=body, body_html=f"<pre>{body}</pre>"))
     return items
 
 
