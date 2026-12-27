@@ -406,6 +406,7 @@ _DAILY_TIER_RECORDED = (
     "transparency_register", "cor", "eesc", "jrc",
     "carriage_status_notifications", "tris_titles", "eu_laws_in_force", "eu_laws_oj_reference",
     "eu_laws_legal_basis", "ted_awards", "partner_search", "ecb_reference_rates", "retention_before_2019",
+    "commission_comitology_committee",
 )
 # "tbt" left this list on 17 Oct 2026: sync_dg_grow.py records its own run as wto_tbt, so every
 # night wrote two rows for one run (tests/test_sync_health_jobs.py checks no script here records).
@@ -889,6 +890,13 @@ async def cron_sync_daily(
     # were re-read three times a day while ~19,700 on later pages were never visited once.
     # 720s leaves headroom inside the 900s timeout for the committee pass and the final commit.
     results["comitology"] = await _run_script_async("comitology", "scripts/backfill_eu_comitology.py", ["--apply", "--limit", "100", "--max-seconds", "720"], timeout=900)
+    # The Comitology register's committees (economy_items, /commission/comitology-committees): no
+    # scheduler had ever run them; they stood at a manual run of 17 Aug 2026. Not the job above,
+    # which reads comitology documents.
+    results["commission_comitology_committee"] = await _run_script_async(
+        "commission_comitology_committee", "scripts/sync_economy.py",
+        ["--body", "commission", "--type", "comitology_committee", "--no-bodies", "--fail-on-error"],
+        timeout=900)
     # TRIS (25 Sep 2026): a time budget below the timeout, or a killed run records
     # nothing (it had NEVER written a Railway row). TRIS throttles hard and walks
     # a sparse id space, so a run may end early; it resumes from the frontier, and
@@ -1381,57 +1389,50 @@ _COMMISSION_HEAVY_TYPES: list[str] = [
     # (49 d vs a 45 d limit). Small and fast; weekly is far inside the 45 d limit.
     "expert_group",
 ]
+# DG COMP cases: state aid (weekly since June) and DMA, which had no scheduler (last read 17 Aug 2026).
+_COMPETITION_CASE_TYPES: tuple = ("state_aid_case", "dma_case")
 _commission_heavy_running: set = set()
 _commission_heavy_tasks: set = set()
 
 
 async def _run_commission_heavy_bg() -> None:
-    """Run the 6 heavy commission sub-datasets sequentially, fail-soft per type."""
+    """Run the heavy commission datasets one after another, each recorded on its own.
+
+    One sync_runs row per type (commission_<type>), written as each finishes, so a push that kills
+    the tier keeps what already ran and a failure is named. The dispatcher's own row is `degraded`
+    when any type failed: it used to be `success` when one type of six worked (27 Dec 2026: state
+    aid did not run and nothing said so).
+    """
     from datetime import datetime, timezone
     from services.sync.freshness import record_run
 
     started = datetime.now(timezone.utc)
-    results: dict = {}
-    ok_count = 0
-    first_fail = ""
+    jobs = [(f"commission_{t}", "scripts/sync_economy.py",
+             ["--body", "commission", "--type", t, "--no-bodies", "--fail-on-error"])
+            for t in _COMMISSION_HEAVY_TYPES]
+    # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
+    jobs += [(f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"])
+             for t in _COMPETITION_CASE_TYPES]
+    # The FTS file's own columns (migration 313) beside the rows just loaded (26 Oct 2026).
+    jobs.append(("fts_commitments", "scripts/sync_fts_commitments.py", ["--apply"]))
+    failed: list = []
     try:
-        for t in _COMMISSION_HEAVY_TYPES:
-            res = await _run_script_async(
-                f"commission_{t}", "scripts/sync_economy.py",
-                ["--body", "commission", "--type", t, "--no-bodies"], timeout=1800,
-            )
-            results[t] = res.get("status")
-            if res.get("status") == "success":
-                ok_count += 1
-            elif not first_fail:
-                _detail = (res.get("stderr_tail") or res.get("error")
-                           or res.get("reason") or f"rc={res.get('returncode')}")
-                first_fail = f"{t}: {str(_detail)[:400]}"
-        # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
-        for t in ("state_aid_case", "dma_case"):
-            res = await _run_script_async(
-                f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"], timeout=1800)
-            results[t] = res.get("status")
-            if res.get("status") == "success":
-                ok_count += 1
-            elif not first_fail:
-                first_fail = f"{t}: {str(res.get('stderr_tail') or res.get('error') or res.get('returncode'))[:400]}"
-        # The FTS file's own columns (migration 313) beside the rows just loaded; recorded under
-        # its own name, so a failure shows on /sync/health (26 Oct 2026).
-        fts = {"fts_commitments": await _run_script_async(
-            "fts_commitments", "scripts/sync_fts_commitments.py", ["--apply"], timeout=1800)}
-        results["fts_commitments"] = fts["fts_commitments"].get("status")
-        _record_tier_results("commission_heavy", fts, ("fts_commitments",))
-        logger.info(f"[CRON] commission-heavy sync complete: {results}")
+        for key, script, args in jobs:
+            res = await _run_script_async(key, script, args, timeout=1800)
+            _record_tier_results("commission_heavy", {key: res}, (key,))
+            if res.get("status") != "success":
+                detail = (res.get("stderr_tail") or res.get("error")
+                          or res.get("reason") or f"rc={res.get('returncode')}")
+                failed.append(f"{key}: {str(detail)[:200]}")
+        logger.info(f"[CRON] commission-heavy sync complete: {len(jobs) - len(failed)}/{len(jobs)} ok")
         db = SessionLocal()
         try:
             record_run(
                 db, source_key="cron_dispatch", tier="commission_heavy",
-                status=("success" if ok_count else "failed"),
-                items_added=ok_count, started_at=started,
+                status=("success" if not failed else "degraded" if len(failed) < len(jobs) else "failed"),
+                items_added=len(jobs) - len(failed), started_at=started,
                 finished_at=datetime.now(timezone.utc),
-                error=(None if ok_count else
-                       f"{ok_count}/{len(_COMMISSION_HEAVY_TYPES) + 2} types ok; first_fail {first_fail}"),
+                error=(f"{len(failed)}/{len(jobs)} jobs failed; " + "; ".join(failed))[:1000] if failed else None,
             )
         finally:
             db.close()

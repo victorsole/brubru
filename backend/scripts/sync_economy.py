@@ -638,7 +638,7 @@ def _reject_future_news_date(it) -> None:
 
 # A NEW news row is dated or not written (11 September 2026). Same rule, same
 # resolver, as the eu_news_items writers: services/news/write_guard.py explains why
-# a refusal goes to the sync_runs ledger instead of the exit code. News types only;
+# a refusal goes to the run ledger instead of the exit code. News types only;
 # publications, events and tenders are outside this rule.
 _NEWS_TYPES = {"news", "press_release"}
 _UNDATED_REFUSED: list = []
@@ -1031,6 +1031,9 @@ def main() -> None:
     ap.add_argument("--max-seconds", type=float, default=0,
                     help="stop at this many seconds, keep what is stored and report the run "
                          "degraded (0 = no limit; the cron passes one below its kill)")
+    ap.add_argument("--fail-on-error", action="store_true",
+                    help="exit 1 when a resource raised, was blocked or listed no item at all "
+                         "(for a job that runs one resource and is recorded by it)")
     args = ap.parse_args()
 
     if args.all_ecb:
@@ -1046,12 +1049,17 @@ def main() -> None:
         ap.error("pass --body or --all-ecb")
 
     db = ChunkedDb(autocommit=False)
+    read_something: set = set()
+
+    def one(body: str, itype: str) -> int:
+        n = _run_one(db, body, itype, fetch_bodies=not args.no_bodies,
+                     legal_limit=args.legal_limit, refetch_all=args.refetch_all)
+        if n:
+            read_something.add((body, itype))
+        return n
+
     try:
-        total, stopped, not_started = _run_targets(
-            db, targets,
-            lambda body, itype: _run_one(db, body, itype, fetch_bodies=not args.no_bodies,
-                                         legal_limit=args.legal_limit, refetch_all=args.refetch_all),
-            args.max_seconds or None)
+        total, stopped, not_started = _run_targets(db, targets, one, args.max_seconds or None)
         print(f"[DONE] total upserted: {total}", flush=True)
         if stopped or not_started:
             # Before 14 Oct 2026 the cron killed this run at 600 s: recorded `failed`, with
@@ -1099,6 +1107,12 @@ def main() -> None:
         except Exception as exc:  # noqa: BLE001 - reporting must never break a sync
             print(f"[WARN] could not report future-dated rejects: "
                   f"{type(exc).__name__}", flush=True)
+        if args.fail_on_error and not (stopped or not_started):
+            empty = [f"{b}/{t}" for b, t in targets if (b, t) not in read_something]
+            if empty:
+                print(f"[ERROR] nothing was read for {', '.join(empty)}: it raised, was blocked or "
+                      f"listed no item", flush=True)
+                sys.exit(1)
     finally:
         db.close()
 
