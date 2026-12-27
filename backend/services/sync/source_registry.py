@@ -81,6 +81,10 @@ MEUB_SOURCES: List[SourceSpec] = [
                "scripts/sync_financial_sanctions.py", ("--apply",), timeout=600, stale_after_hours=48),
     SourceSpec("trade_defence_cases", "Trade defence cases (TRON)", "warm",
                "scripts/sync_trade_defence.py", ("--apply",), timeout=300, stale_after_hours=48),
+    # Committee opinions and draft opinions from EP Open Data; needs migration 380.
+    SourceSpec("ep_opinions", "Committee opinions (EP Open Data)", "warm",
+               "scripts/sync_ep_opinions.py", ("--apply", "--max-seconds", "420"), timeout=600,
+               stale_after_hours=48),
     # ingest_council_documents.py is NOT scheduled. It reads the register's search and
     # listing pages on www.consilium.europa.eu, which answer 403 to the Railway
     # container: 13 of 13 container runs failed in the week to 28 Sep 2026 and the only
