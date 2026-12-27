@@ -427,7 +427,7 @@ _WARM_TIER_RECORDED = (
     "committee_minutes", "committee_transcripts", "auto_archive", "statement_statistics",
 )
 _WEEKLY_TIER_RECORDED = (
-    "cordis_projects", "ft_projects_nonh2020", "project_status_weekly", "org_identities",
+    "eic_fund_portfolio", "cordis_projects", "ft_projects_nonh2020", "project_status_weekly", "org_identities",
     "ft_participants", "fta", "trade_defence", "trade_defence_bodies", "howtheyvote_members", "gi",
     "cohesion", "cohesion_finances", "cohesion_outcomes", "eusf", "cap_payments", "commissioner_agendas",
 )
@@ -1796,6 +1796,10 @@ async def cron_sync_weekly(
     # The VAT -> PIC pairing /funding/partners joins FTS beneficiaries with, from the consortia just read.
     results["org_identities"] = await _run_script_async(
         "org_identities", "scripts/refresh_org_identities.py", ["--apply"], timeout=600)
+
+    # The EIC Fund's investees (Tenderator's EIC drawer). Unscheduled until 27 Dec 2026.
+    results["eic_fund_portfolio"] = await _run_script_async(
+        "eic_fund_portfolio", "scripts/scrape_eic_fund_portfolio.py", ["--apply"], timeout=600)
 
     # ft_participants, derived from the participant payload already stored on
     # ft_funded_projects. Weekly because its source (funded projects) moves
