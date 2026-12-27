@@ -181,11 +181,12 @@ def main(argv=None) -> int:
         return 1
     todo = [i for i in listed if reference_of(i) not in held]
     new = [i for i in todo if reference_of(i) not in with_text]
-    if args.limit or not args.apply:
-        todo = todo[:args.limit or 12]
     print(f"[INFO] {years}: listed {len(listed)}; {len(todo)} to read ({len(new)} new or without text, "
           f"{len(todo) - len(new)} only lacking a committee); {len(held)} complete")
     print(f"[INFO] sample new: {new[:5]}")
+    # A dry run reads a few records only: the counts above come from the list.
+    if args.limit or not args.apply:
+        todo = todo[:args.limit or 12]
     added = updated = no_text = failed = 0
     for n, identifier in enumerate(todo, 1):
         if deadline and time.monotonic() > deadline:
