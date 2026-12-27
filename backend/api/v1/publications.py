@@ -9,6 +9,7 @@ institution, source, category, policy area, free-text search, and
 publication-date range.
 """
 
+from core.identifiers import PkUuid
 import logging
 from datetime import date, datetime
 from typing import Optional
@@ -356,7 +357,7 @@ A single `PublicationItem` (same shape as the list endpoint's `data[i]`), or HTT
 Same as the list endpoint — synced every 6 hours from 26+ institutional RSS feeds.""",
 )
 def get_publication_detail(
-    publication_id: str,
+    publication_id: PkUuid,
     body_threshold: int = Depends(body_threshold_param),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),

@@ -25,6 +25,7 @@ list default `limit` is small (10) and capped at 50; partners page through.
 
 from __future__ import annotations
 
+from core.identifiers import PkUuid
 import html as _html
 from datetime import date, datetime
 from typing import Any, Optional
@@ -310,7 +311,7 @@ A single `CommitteeTranscriptOut` (same shape as the list endpoint's `data[i]`),
 Transcribed from EP Multimedia Centre recordings via OpenAI Whisper. Re-transcription updates `creation_date` (transcribed_at).""",
 )
 async def get_committee_transcript_detail(
-    transcript_id: str,
+    transcript_id: PkUuid,
     body_threshold: int = Depends(body_threshold_param),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),

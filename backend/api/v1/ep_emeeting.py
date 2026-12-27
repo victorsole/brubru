@@ -11,6 +11,7 @@ filtering and for the MEUB anchor-linking layer.
 
 from __future__ import annotations
 
+from core.identifiers import PkUuid
 from datetime import date, datetime
 from typing import Optional, List, Any
 
@@ -197,7 +198,7 @@ A single `EmeetingAgendaItem` with the five datapoints filled and the full `item
 Synced from the eMeeting open JSON API.""",
 )
 async def get_emeeting_agenda(
-    item_id: str,
+    item_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> EmeetingAgendaItem:
@@ -384,7 +385,7 @@ A single `EmeetingDocumentItem` with the five datapoints and `pdf_urls` (all lan
 Synced from the eMeeting open JSON API.""",
 )
 async def get_emeeting_document(
-    item_id: str,
+    item_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> EmeetingDocumentItem:

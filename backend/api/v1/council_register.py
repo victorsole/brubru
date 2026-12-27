@@ -25,6 +25,7 @@ read the Council's public register papers Brubru collects three times a day
 
 from __future__ import annotations
 
+from core.identifiers import PkUuid
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -540,7 +541,7 @@ async def list_council_voting_results(
     description="Fetch a single Council voting-result document by the reference the list gives it. Returns the five datapoints; the per-member-state tally is in the linked PDF. 404 if absent.",
 )
 async def get_council_voting_result(
-    item_id: str,
+    item_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
@@ -588,7 +589,7 @@ async def list_council_register(
     description="Fetch a single Council public-register document by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_council_register_document(
-    item_id: str,
+    item_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
@@ -679,7 +680,7 @@ async def list_council_preparatory_bodies(
     description="Fetch a single Council preparatory-body (COREPER / working party) meeting by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_council_preparatory_body(
-    item_id: str,
+    item_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
@@ -727,7 +728,7 @@ async def list_council_press_releases(
     description="Fetch a single Council press release by the reference the list gives it. The body is the full press-release text. Returns the five datapoints. 404 if absent.",
 )
 async def get_council_press_release(
-    item_id: str,
+    item_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
@@ -775,7 +776,7 @@ async def list_council_research_papers(
     description="Fetch a single Council ART research paper by the reference the list gives it. Returns the five datapoints; `pdf_url` is the paper PDF. 404 if absent.",
 )
 async def get_council_research_paper(
-    item_id: str,
+    item_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
@@ -823,7 +824,7 @@ async def list_council_treaties_agreements(
     description="Fetch a single Council treaties-&-agreements entry by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_council_treaty_agreement(
-    item_id: str,
+    item_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:

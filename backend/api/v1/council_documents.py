@@ -9,6 +9,7 @@ Two sources:
   2) with source=meetings or all, eu_calendar_events for COUNCIL / EUROPEAN_COUNCIL.
 """
 
+from core.identifiers import PkUuid
 import logging
 from datetime import date, datetime, timezone
 from typing import Optional
@@ -542,7 +543,7 @@ A single `CouncilDocumentItem`, or HTTP 404 with `reason_code: not_found`.
 Same sources as the list endpoint (publications sync + calendar sync).""",
 )
 async def get_council_document_detail(
-    doc_id: str,
+    doc_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CouncilDocumentItem:

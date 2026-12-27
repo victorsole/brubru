@@ -13,6 +13,7 @@ sync_committee_transcripts.py scraper. Each row carries:
 Partners can use this to build per-committee streaming dashboards.
 """
 
+from core.identifiers import PkUuid
 import logging
 from datetime import date, datetime
 from typing import Optional
@@ -308,7 +309,7 @@ Synced every 12 hours (02:00 / 14:00 UTC) from EP committee + plenary webstreams
 """,
 )
 async def get_webstream_detail(
-    stream_id: str,
+    stream_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> WebstreamItem:

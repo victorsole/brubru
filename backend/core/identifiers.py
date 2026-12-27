@@ -48,6 +48,7 @@ from typing import Annotated, Any, Optional, Sequence
 
 from annotated_types import Ge, Le
 from pydantic import AfterValidator, WithJsonSchema
+from pydantic_core import PydanticCustomError
 from sqlalchemy import inspect as _sa_inspect
 from sqlalchemy.orm import Session
 
@@ -64,11 +65,21 @@ def _canonical_uuid(value: str) -> str:
     try:
         return str(_uuid.UUID(value))
     except ValueError:
-        raise ValueError("Input should be a valid UUID") from None
+        # Not a ValueError: the app's validation handler cannot serialise the exception
+        # pydantic then carries in `ctx`, and would answer 500.
+        raise PydanticCustomError("uuid_parsing", "Input should be a valid UUID") from None
 
 
 # Stays a `str` for the function, so the v1 function and its v2 wrapper are unchanged.
 PkUuid = Annotated[str, AfterValidator(_canonical_uuid), WithJsonSchema({"type": "string", "format": "uuid"})]
+
+
+def is_uuid(value: str) -> bool:
+    try:
+        _uuid.UUID(str(value))
+    except ValueError:
+        return False
+    return True
 
 
 def _pk_column(model):

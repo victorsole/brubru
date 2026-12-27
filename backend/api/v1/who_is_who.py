@@ -10,6 +10,7 @@ ingested by ``scripts/sync_who_is_who.py`` from the EU SPARQL endpoint.
 
 from __future__ import annotations
 
+from core.identifiers import PkUuid
 from datetime import date, datetime
 from typing import Dict, Optional, List
 
@@ -220,7 +221,7 @@ async def list_departments(
     summary="One EU department by id",
     description="Fetch a single EU department by the reference the list gives it. 404 with `reason_code: not_found` if absent.",
 )
-async def get_department(item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db)) -> WhoIsWhoDepartmentItem:
+async def get_department(item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db)) -> WhoIsWhoDepartmentItem:
     row = db.query(WhoIsWhoDepartment).filter(WhoIsWhoDepartment.id == item_id).first()
     if row is None:
         raise HTTPException(status_code=404, detail={"reason_code": "not_found", "message": f"No department with id {item_id}"})
@@ -296,7 +297,7 @@ async def list_officials(
     summary="One EU official by id",
     description="Fetch a single EU official by the reference the list gives it. 404 with `reason_code: not_found` if absent.",
 )
-async def get_official(item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db)) -> WhoIsWhoOfficialItem:
+async def get_official(item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db)) -> WhoIsWhoOfficialItem:
     row = db.query(WhoIsWhoOfficial).filter(WhoIsWhoOfficial.id == item_id).first()
     if row is None:
         raise HTTPException(status_code=404, detail={"reason_code": "not_found", "message": f"No official with id {item_id}"})
