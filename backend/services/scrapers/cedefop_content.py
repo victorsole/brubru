@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
 
-from services.scrapers.economy_common import Item, clean, http_get, extract_html
+from services.scrapers.economy_common import Item, clean, http_get, extract_html, needs_fetch
 from services.scrapers.eu_agency_listing import walk
 
 _BASE = "https://www.cedefop.europa.eu"
@@ -223,5 +223,25 @@ def cedefop_event_date(url: str, *, retries: int = 3) -> datetime | None:
     return None
 
 
+# The date the site migration stamped on publications whose own date it lost (also seen on tenders).
+_MIGRATION_STAMPS = {"2009-11-27", "2009-11-30"}
+
+
+def publication_day(html: str) -> datetime | None:
+    """A publication page's own date (article:published_time). None for the site-migration stamp:
+    that day is when the site moved, not when the document came out."""
+    m = re.search(r'article:published_time" content="(\d{4})-(\d{2})-(\d{2})', html)
+    if not m or "-".join(m.groups()) in _MIGRATION_STAMPS:
+        return None
+    return datetime(int(m[1]), int(m[2]), int(m[3]), tzinfo=timezone.utc)
+
+
 def ingest_cedefop_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return _fetch_listing("/en/publications", "publication", "/en/publications/")
+    items = _fetch_listing("/en/publications", "publication", "/en/publications/")
+    for it in items:
+        if re.search(r"/en/publications/\d+$", it.public_url) and needs_fetch(
+                "cedefop", "publication", it.public_url, want_body=False):
+            r = http_get(it.public_url)
+            if r is not None:
+                it.document_date = publication_day(r.text) or it.document_date
+    return items
