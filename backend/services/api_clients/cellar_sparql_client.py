@@ -319,8 +319,19 @@ class CellarSPARQLClient(BaseSPARQLClient):
     # Single-act metadata
     # ------------------------------------------------------------------
 
+    async def celex_exists(self, celex: str) -> bool:
+        """Whether Cellar holds a work with this CELEX. Raises when it cannot be asked."""
+        query = f"""
+        PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+        SELECT ?work WHERE {{
+            ?work cdm:resource_legal_id_celex ?celexLit .
+            FILTER(STR(?celexLit) = "{celex}")
+        }} LIMIT 1
+        """
+        return bool(await self._cached_select(query, cache_ttl=86400))
+
     async def get_celex_metadata(
-        self, celex: str, language: str = "ENG"
+        self, celex: str, language: str = "ENG", strict: bool = False
     ) -> Optional[Dict[str, Any]]:
         """
         Full metadata for one CELEX number.
@@ -370,6 +381,8 @@ class CellarSPARQLClient(BaseSPARQLClient):
             return None
         except Exception as e:
             logger.error(f"Cellar SPARQL metadata query failed for {celex}: {e}")
+            if strict:
+                raise
             return None
 
     async def get_eli(self, celex: str) -> Optional[str]:
@@ -412,7 +425,7 @@ class CellarSPARQLClient(BaseSPARQLClient):
     # Relationships
     # ------------------------------------------------------------------
 
-    async def get_related_acts(self, celex: str) -> List[Dict[str, Any]]:
+    async def get_related_acts(self, celex: str, strict: bool = False) -> List[Dict[str, Any]]:
         """
         Get acts related to this CELEX (amendments, repeals, corrigenda,
         consolidations) — both directions.
@@ -450,9 +463,11 @@ class CellarSPARQLClient(BaseSPARQLClient):
             return results
         except Exception as e:
             logger.error(f"Cellar SPARQL relationships query failed for {celex}: {e}")
+            if strict:
+                raise
             return []
 
-    async def get_consolidated_versions(self, base_celex: str) -> List[Dict[str, Any]]:
+    async def get_consolidated_versions(self, base_celex: str, strict: bool = False) -> List[Dict[str, Any]]:
         """
         Get all consolidated versions of a base act, newest first.
         E.g. base_celex = '32016R0679' (GDPR base) returns all dated consolidations.
@@ -483,6 +498,8 @@ class CellarSPARQLClient(BaseSPARQLClient):
             results = await self._cached_select(query, cache_ttl=86400)
         except Exception as e:
             logger.error(f"Cellar SPARQL consolidations query failed: {e}")
+            if strict:
+                raise
             return []
         return filter_consolidated_versions(base_celex, results)
 
@@ -535,6 +552,7 @@ class CellarSPARQLClient(BaseSPARQLClient):
         date_from: Optional[date] = None,
         language: str = "ENG",
         limit: int = 200,
+        strict: bool = False,
     ) -> List[Dict[str, Any]]:
         """
         Acts tagged with a EuroVoc concept.
@@ -580,6 +598,8 @@ class CellarSPARQLClient(BaseSPARQLClient):
             return results
         except Exception as e:
             logger.error(f"Cellar SPARQL EuroVoc query failed: {e}")
+            if strict:
+                raise
             return []
 
     # ------------------------------------------------------------------

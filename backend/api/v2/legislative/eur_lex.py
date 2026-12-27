@@ -43,6 +43,7 @@ from api.v1 import identify as _v1_identify
 from api.v1 import legal_text as _v1_legal_text
 from api.v1 import citations as _v1_citations
 from api.v1 import cellar_discover as _v1_cellar
+from api.v1._act_ids import require_act, require_celex, unavailable
 from api.v1._body import body_threshold_param
 from api.v1._deps import api_user_with_rate_limit
 from core.body_sources import body_select
@@ -1048,7 +1049,7 @@ async def cellar_metadata(
     language: str = Query("ENG", description="ISO-3 language code (uppercase) for titles"),
     user: User = Depends(api_user_with_rate_limit),
 ) -> CellarMetadata:
-    return await _v1_cellar.cellar_celex_metadata(request, celex=celex, language=language, user=user)
+    return await _v1_cellar.cellar_celex_metadata(request, celex=require_celex(celex), language=language, user=user)
 
 
 @router.get(
@@ -1172,7 +1173,7 @@ async def law_xref(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> XrefResult:
-    celex = celex.upper()
+    celex = require_celex(celex)
 
     if not _admin_asks_to_refresh(request, user):
         # Look up created_at BEFORE the raw law_xref SELECT (ORM query after a
@@ -1198,18 +1199,21 @@ async def law_xref(
     rels: list = []
     eurovoc: list = []
     type_label: Optional[str] = None
+    asked = True
     try:
         async with CellarSPARQLClient() as client:
-            meta = await client.get_celex_metadata(celex, language="ENG") or {}
+            meta = await client.get_celex_metadata(celex, language="ENG", strict=True) or {}
             if meta:
-                rels = await client.get_related_acts(celex)
+                rels = await client.get_related_acts(celex, strict=True)
                 eurovoc = await client.get_eurovoc_concepts(celex)
                 if meta.get("resourceTypeUri"):
                     type_label = await client.resolve_resource_type(meta["resourceTypeUri"])
     except Exception:
-        pass
+        asked = False
 
     row = db.query(EULaw).filter(EULaw.celex == celex).first()
+    if not asked and not row:
+        raise unavailable("its cross-references")
     if not meta and not row:
         raise HTTPException(
             status_code=404,
@@ -1261,7 +1265,8 @@ async def law_xref(
         "relation_counts": counts,
         "relation_total": len(rels),
     }
-    _write_law_xref(db, celex, result)
+    if asked:          # a partial answer must not be cached as the act's cross-references
+        _write_law_xref(db, celex, result)
 
     return XrefResult(
         celex=celex,
@@ -1311,12 +1316,13 @@ A `ViewsResult` with `celex`, `eli` (from cache when present), `views{}` (the li
 **Data freshness**
 Live: deterministic URL construction (ELI is read from the law_xref cache when available).""",
 )
-def law_views(
+async def law_views(
     celex: str,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> ViewsResult:
-    celex = celex.upper()
+    celex = require_celex(celex)
+    await require_act(db, celex)
     base = "https://eur-lex.europa.eu/legal-content/EN"
     views = {
         "txt": f"{base}/TXT/?uri=CELEX:{celex}",
@@ -1376,19 +1382,18 @@ async def law_lifecycle(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> LifecycleResult:
-    celex = celex.upper()
-    status: dict = {}
+    celex = require_celex(celex)
+    row = await require_act(db, celex)
     try:
         async with CellarSPARQLClient() as client:
             status = await client.get_force_status(celex) or {}
-    except Exception:
+    except Exception as exc:
+        status = {"error": str(exc)}
+    if status.get("error"):
+        # "in_force: false" for a question that was never answered would be a wrong statement of law.
         status = {}
-    row = db.query(EULaw).filter(EULaw.celex == celex).first()
-    if not status and not row:
-        raise HTTPException(
-            status_code=404,
-            detail={"error": f"CELEX {celex} not found", "reason_code": "not_found", "resource": "law", "id": celex},
-        )
+        if row is None:
+            raise unavailable("its status")
     end_validity = status.get("date_end_validity")
     return LifecycleResult(
         celex=celex,
@@ -1437,20 +1442,18 @@ Live SPARQL pass-through against the Cellar consolidation graph.""",
 async def law_consolidated(
     celex: str,
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> ConsolidatedResult:
-    celex = celex.upper()
-    versions = []
+    celex = require_celex(celex)
     try:
         async with CellarSPARQLClient() as client:
-            rows = await client.get_consolidated_versions(celex)
-        for r in rows:
-            versions.append({
-                "celex": r.get("consolidatedCelex"),
-                "date": r.get("date"),
-                "uri": r.get("consolidated"),
-            })
-    except Exception:
-        versions = []
+            rows = await client.get_consolidated_versions(celex, strict=True)
+    except Exception as exc:
+        raise unavailable("its consolidated versions") from exc
+    if not rows:             # no consolidation: an empty list only for an act that exists
+        await require_act(db, celex)
+    versions = [{"celex": r.get("consolidatedCelex"), "date": r.get("date"), "uri": r.get("consolidated")}
+                for r in rows]
     return ConsolidatedResult(
         base_celex=celex,
         count=len(versions),
