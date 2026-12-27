@@ -41,6 +41,8 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 from sqlalchemy import create_engine, text  # noqa: E402
 
+from scripts import _ep_open_data as ep  # noqa: E402
+
 API = "https://data.europarl.europa.eu/api/v2/plenary-documents"
 BASE = "https://data.europarl.europa.eu/"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -97,7 +99,10 @@ def list_year(year: int) -> list[str]:
     """Every A-, B- and RC- identifier of the 10th term EP Open Data lists for a year."""
     ids, offset = [], 0
     while True:
-        d = json.loads(_get(f"{API}?year={year}&format=application%2Fld%2Bjson&offset={offset}&limit=500"))
+        # Paced, and a 429 is waited out (27 Dec 2026: three quick retries gave up).
+        raw = ep.get_bytes(f"{API}?year={year}&format=application%2Fld%2Bjson&offset={offset}&limit=500",
+                           accept="application/ld+json")
+        d = json.loads(raw) if raw else {}
         rows = d.get("data") or []
         ids += [r["identifier"] for r in rows if _ID.match(r.get("identifier", ""))]
         if len(rows) < 500:
@@ -193,7 +198,8 @@ def main(argv=None) -> int:
             print(f"[INFO] time budget reached; {len(todo) - n + 1} left for the next run")
             break
         try:
-            rec = json.loads(_get(f"{API}/{identifier}?format=application%2Fld%2Bjson&language=en"))["data"][0]
+            rec = json.loads(ep.get_bytes(f"{API}/{identifier}?format=application%2Fld%2Bjson&language=en",
+                                          accept="application/ld+json"))["data"][0]
         except Exception as exc:  # noqa: BLE001
             failed += 1
             print(f"  [{identifier}] record unreadable: {type(exc).__name__}")
