@@ -210,10 +210,16 @@ def test_a_publication_list_says_the_publications_office_adds_to_it_and_a_news_l
 
 
 def test_a_run_out_of_time_says_which_bodies_it_did_not_read(monkeypatch, capsys):
-    ticks = iter([0, 0, 0, 0, 0, 1000, 1000, 1000])
-    monkeypatch.setattr(s.time, "monotonic", lambda: next(ticks, 1000))
-    s.main(["--body", "eca", "--body", "ecdc", "--since", "2026-12-01", "--max-seconds", "450"],
-           conn=FakeDb(), ask=FakeCellar(ROWS))
+    clock = [0.0]
+    monkeypatch.setattr(s.time, "monotonic", lambda: clock[0])
+    fast = FakeCellar(ROWS)
+
+    def ask(q):
+        clock[0] += 150
+        return fast(q)
+
+    s.main(["--body", "eca", "--body", "ecdc", "--since", "2026-07-01", "--max-seconds", "450"],
+           conn=FakeDb(), ask=ask)
     assert "[SYNC_STATUS] degraded: not read: ecdc" in capsys.readouterr().out
 
 
@@ -289,3 +295,31 @@ def test_the_weekly_slot_holds_the_two_time_budgets():
     name, _script, args, timeout = next(j for j in cron._CELLAR_RECONCILE_JOBS if j[0] == "cellar_body_publications")
     budget = sum(float(args[args.index(flag) + 1]) for flag in ("--max-seconds", "--body-seconds"))
     assert budget <= timeout - 150
+
+
+def test_a_slow_cellar_is_cut_inside_a_body_and_the_half_read_body_is_carried_over(monkeypatch, capsys):
+    clock = [1000.0]
+    calls = []
+    monkeypatch.setattr(s.time, "monotonic", lambda: clock[0])
+    fast = FakeCellar(ROWS)
+
+    def slow(q):
+        calls.append(q)
+        clock[0] += 100
+        return fast(q)
+
+    db = FakeDb(HELD)
+    assert s.main(["--apply", "--since", "2026-07-01", "--body", "eca", "--body", "f4e", "--max-seconds", "350",
+                   "--body-limit", "0"], conn=db, ask=slow) == 0
+    # three reads settle eca (300 s); the first for f4e starts inside the budget, its second does not
+    assert len(calls) == 4 and clock[0] - 1000 == 400
+    assert inserted(db) == ["cellar:ccc"]
+    assert "not read: f4e" in capsys.readouterr().out
+
+
+def test_a_real_request_waits_no_longer_than_the_time_left(monkeypatch):
+    seen = []
+    monkeypatch.setattr(s.time, "monotonic", lambda: 0.0)
+    monkeypatch.setattr(s.cu, "post_query", lambda q, timeout=120: seen.append(timeout) or [])
+    s.within(s.cu.post_query, 30)("q")
+    assert seen == [30]

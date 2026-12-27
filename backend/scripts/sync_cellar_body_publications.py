@@ -372,6 +372,22 @@ def rotated(bodies: list[str], week: int) -> list[str]:
     return bodies[start:] + bodies[:start]
 
 
+class OutOfTime(Exception):
+    """The Cellar budget ran out inside a body. Not a CellarError: union_select must not retry it."""
+
+
+def within(ask, deadline: float):
+    """`ask`, refused from `deadline` on; a real request never waits longer than the time left."""
+    def asking(q: str):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise OutOfTime
+        if ask is cu.post_query:
+            return ask(q, timeout=max(5, min(120, int(left))))
+        return ask(q)
+    return asking
+
+
 def run(args, *, conn=None, ask=cu.post_query) -> int:
     conn = conn or connect()
     cur = conn.cursor()
@@ -381,6 +397,8 @@ def run(args, *, conn=None, ask=cu.post_query) -> int:
     bodies = args.body or rotated(list(BODIES), today.isocalendar().week)
     started = time.monotonic()
     not_read: list[str] = []
+    if args.max_seconds:
+        ask = within(ask, started + args.max_seconds)
     read_only(cur, args.apply)
     marks = has_supersede_column(cur)
     conn.rollback()
@@ -394,6 +412,9 @@ def run(args, *, conn=None, ask=cu.post_query) -> int:
         t0 = time.monotonic()
         try:
             found, settled = read_body(body, since, today, ask=ask, passes=passes)
+        except OutOfTime:
+            not_read = bodies[n_done:]      # this body too: half a read is not written
+            break
         except cu.CellarError as exc:
             failed.append(body)
             print(f"[ERROR] {body}: {exc}")
@@ -445,7 +466,7 @@ def main(argv=None, *, conn=None, ask=cu.post_query) -> int:
     ap.add_argument("--since", help="document date from (YYYY-MM-DD); default --days ago")
     ap.add_argument("--days", type=int, default=180)
     ap.add_argument("--max-seconds", type=float, default=0,
-                    help="start no new body after this many seconds; the rest is reported not read")
+                    help="stop reading Cellar after this many seconds, also inside a body; the rest is reported not read")
     ap.add_argument("--body-seconds", type=float, default=300,
                     help="stop reading PDF text after this many seconds; the rest waits")
     ap.add_argument("--twins", action="store_true", help="list each near-twin held under another title")
