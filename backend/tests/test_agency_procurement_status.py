@@ -109,7 +109,7 @@ def test_the_programme_calls_write_the_columns(monkeypatch):
     for col in ("tender_reference", "status", "deadline"):
         assert f"{col} = COALESCE(EXCLUDED.{col}, economy_items.{col})" in conflict
     pages = iter([{"results": [{"raw": 1}]}])
-    monkeypatch.setattr(mod, "fetch_sedia_page", lambda *a, **kw: next(pages, None))
+    monkeypatch.setattr(mod, "fetch_sedia_page", lambda *a, **kw: next(pages, {"results": []}))   # {} is a failed read
     monkeypatch.setattr(mod, "normalise_row", lambda r: {
         "topic_id": "JUST-2027-JTRA", "title": "Judicial training", "status": "forthcoming",
         "deadline": datetime(2027, 3, 4), "published_at": None, "record_type": "1"})
