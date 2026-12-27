@@ -2085,8 +2085,13 @@ def _ft_buyer_results(body_code: str, buyer_id: str) -> list[dict]:
     while True:
         # A TOTAL order, or paging repeats some notices and skips others: unsorted,
         # SEDIA returned 212 results holding 210 distinct notices (30 Sep 2026).
-        batch = sedia.fetch_sedia_page(page, page_size=100, query=query,
-                                       sort={"field": "identifier", "order": "ASC"}).get("results") or []
+        data = sedia.fetch_sedia_page(page, page_size=100, query=query,
+                                      sort={"field": "identifier", "order": "ASC"})
+        if "results" not in (data or {}):
+            # A failed page is not the end of the list: until 27 Dec 2026 it read as one, so a
+            # buyer's list could arrive cut short, or "no notices" for a buyer that has hundreds.
+            raise RuntimeError(f"SEDIA page {page} for {body_code} (buyer {buyer_id}) could not be read")
+        batch = data["results"] or []
         results += batch
         if len(batch) < 100:
             break

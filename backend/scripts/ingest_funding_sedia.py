@@ -145,6 +145,11 @@ def _multipart(fields: Dict[str, Any]) -> tuple[bytes, str]:
     return b"".join(out), f"multipart/form-data; boundary={boundary}"
 
 
+_RETRY_HTTP = (429, 500, 502, 503, 504)
+_RETRY_WAITS = (5, 20)          # seconds before the second and third try
+_FAILED_IN_A_ROW = 0
+
+
 def fetch_sedia_page(page: int, page_size: int = 100, status_filter: Optional[str] = None,
                      text: str = "***", *, query: Optional[Dict[str, Any]] = None,
                      languages: Optional[List[str]] = ("en",),
@@ -193,15 +198,28 @@ def fetch_sedia_page(page: int, page_size: int = 100, status_filter: Optional[st
             "User-Agent": USER_AGENT,
         },
     )
-    try:
-        with urllib_request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read())
-    except urllib_error.HTTPError as e:
-        print(f"  [HTTP {e.code}] page={page}: {e.read()[:200]}")
-        return {}
-    except Exception as e:  # noqa: BLE001
-        print(f"  [{type(e).__name__}] page={page}: {str(e)[:80]}")
-        return {}
+    # Up to three tries: the search API answers 502/504 and times out for a few seconds at a time
+    # (26 Dec 2026: cascade calls, proposals and partner search all failed on one bad patch, and
+    # agency reads returned "no notices" from the 24th). After three failed pages in a row the
+    # service is down: one try each from then on, so a job does not sleep its whole timeout away.
+    global _FAILED_IN_A_ROW
+    attempts = 1 if _FAILED_IN_A_ROW >= 3 else len(_RETRY_WAITS) + 1
+    for attempt in range(attempts):
+        try:
+            with urllib_request.urlopen(req, timeout=60) as r:
+                out = json.loads(r.read())
+            _FAILED_IN_A_ROW = 0
+            return out
+        except urllib_error.HTTPError as e:
+            print(f"  [HTTP {e.code}] page={page}: {e.read()[:200]}")
+            if e.code not in _RETRY_HTTP:
+                break
+        except Exception as e:  # noqa: BLE001
+            print(f"  [{type(e).__name__}] page={page}: {str(e)[:80]}")
+        if attempt + 1 < attempts:
+            time.sleep(_RETRY_WAITS[attempt])
+    _FAILED_IN_A_ROW += 1
+    return {}
 
 
 # ---------------------------------------------------------------------------
