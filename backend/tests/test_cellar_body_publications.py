@@ -14,7 +14,7 @@ W = "http://publications.europa.eu/resource/cellar/"
 
 
 def cellar_row(uuid, title, day="2026-11-03"):
-    return {"w": W + uuid, "title": title, "date": day, "type": "x"}
+    return {"w": W + uuid, "t": title, "d": day, "l": "en"}
 
 
 class FakeCellar:
@@ -116,11 +116,11 @@ def test_a_backfill_reads_the_span_twice_and_keeps_what_either_read_saw():
 
     def ask(query, timeout=120):
         calls.append(query)
-        # the second pass (runs 4-6) alone has the extra work
-        return ROWS[:1] if len(calls) <= 3 else ROWS[:3]
+        # the second pass (reads 7-12: dates then titles) alone has the extra work
+        return ROWS[:1] if len(calls) <= 6 else ROWS[:3]
 
     found, _ = s.read_body("eca", s.date(2025, 1, 1), s.date(2026, 12, 27), ask=ask, passes=2)
-    assert len(found) == 3 and len(calls) == 6
+    assert len(found) == 3 and len(calls) == 12
 
 
 def test_every_type_asked_for_is_a_publication_not_a_legal_act():
@@ -129,7 +129,7 @@ def test_every_type_asked_for_is_a_publication_not_a_legal_act():
         assert f"resource-type/{legal}" not in q
 
 
-@pytest.mark.parametrize("since,runs", [("2025-01-01", 6), ("2026-12-01", 3)])
+@pytest.mark.parametrize("since,runs", [("2025-01-01", 12), ("2026-12-01", 6)])
 def test_main_reads_a_backfill_twice_and_a_short_window_once(since, runs):
     ask = FakeCellar(ROWS)
     s.main(["--body", "eca", "--since", since], conn=FakeDb(), ask=ask)
@@ -191,7 +191,7 @@ def test_one_country_report_never_hides_another_however_alike_their_titles():
 
 def test_apply_never_inserts_a_near_twin():
     held = [(1, "html", "x", "Introduction to the ECB Token Reference Model", None, False)]
-    rows = [cellar_row("eee", "Introduction to the ECB tokenisation reference model"), cellar_row("ccc", ROWS[2]["title"])]
+    rows = [cellar_row("eee", "Introduction to the ECB tokenisation reference model"), cellar_row("ccc", ROWS[2]["t"])]
     db = FakeDb(held)
     s.main(["--body", "eca", "--since", "2026-07-01", "--apply", "--body-limit", "0"], conn=db, ask=FakeCellar(rows))
     assert inserted(db) == ["cellar:ccc"]
@@ -218,7 +218,7 @@ def test_a_run_out_of_time_says_which_bodies_it_did_not_read(monkeypatch, capsys
         clock[0] += 150
         return fast(q)
 
-    s.main(["--body", "eca", "--body", "ecdc", "--since", "2026-07-01", "--max-seconds", "450"],
+    s.main(["--body", "eca", "--body", "ecdc", "--since", "2026-07-01", "--max-seconds", "950"],
            conn=FakeDb(), ask=ask)
     assert "[SYNC_STATUS] degraded: not read: ecdc" in capsys.readouterr().out
 
@@ -309,10 +309,10 @@ def test_a_slow_cellar_is_cut_inside_a_body_and_the_half_read_body_is_carried_ov
         return fast(q)
 
     db = FakeDb(HELD)
-    assert s.main(["--apply", "--since", "2026-07-01", "--body", "eca", "--body", "f4e", "--max-seconds", "350",
+    assert s.main(["--apply", "--since", "2026-07-01", "--body", "eca", "--body", "f4e", "--max-seconds", "650",
                    "--body-limit", "0"], conn=db, ask=slow) == 0
-    # three reads settle eca (300 s); the first for f4e starts inside the budget, its second does not
-    assert len(calls) == 4 and clock[0] - 1000 == 400
+    # six reads settle eca (dates and titles, 600 s); the first for f4e starts inside the budget, its second does not
+    assert len(calls) == 7 and clock[0] - 1000 == 700
     assert inserted(db) == ["cellar:ccc"]
     assert "not read: f4e" in capsys.readouterr().out
 
@@ -323,3 +323,19 @@ def test_a_real_request_waits_no_longer_than_the_time_left(monkeypatch):
     monkeypatch.setattr(s.cu, "post_query", lambda q, timeout=120: seen.append(timeout) or [])
     s.within(s.cu.post_query, 30)("q")
     assert seen == [30]
+
+
+def test_dates_and_titles_are_read_ungrouped_and_chosen_here():
+    asked = []
+
+    def ask(q, timeout=120):
+        asked.append(q)
+        if "LANG(?t)" in q:
+            return [{"w": W + "z", "t": "A titre", "l": "bg"}, {"w": W + "z", "t": "B report on the facility", "l": "en"}]
+        return [{"w": W + "z", "d": "2026-10-20"}, {"w": W + "z", "d": "2026-03-01"}, {"w": W + "lost", "d": "2026-10-01"}]
+
+    rows, settled = s.read_body("eca", s.date(2026, 1, 1), s.date(2026, 12, 27), ask=ask)
+    [row] = rows.values()
+    assert settled and row["title"] == "B report on the facility"
+    assert row["document_date"].date() == s.date(2026, 3, 1)
+    assert asked and all("GROUP BY" not in q for q in asked)

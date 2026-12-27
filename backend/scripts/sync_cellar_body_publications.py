@@ -65,14 +65,25 @@ TYPES = (
     "NEWSLETTER", "MONO", "GUIDELINE_LIGNES",
 )
 
+# Never aggregate in Cellar: MIN(?d) under GROUP BY returned wrong dates at random (27 Dec 2026, 830
+# of 1,048 works here) and MIN(?t) a title in another language (O320). Dates and titles are two plain
+# DISTINCT reads; the choice is made here.
 _QUERY = cu.PREFIXES + (
-    "SELECT ?w (MIN(?t) AS ?title) (MIN(?d) AS ?date) (MIN(?rt) AS ?type) WHERE {{\n"
+    "SELECT DISTINCT ?w {columns} WHERE {{\n"
     " VALUES ?a {{ {agents} }} VALUES ?rt {{ {types} }}\n"
     " ?w cdm:work_created_by_agent ?a ; cdm:work_has_resource-type ?rt ; cdm:work_date_document ?d .\n"
     " ?e cdm:expression_belongs_to_work ?w ; cdm:expression_uses_language " + _ENG + " ; cdm:expression_title ?t .\n"
     ' FILTER(?d >= "{since}"^^xsd:date && ?d <= "{until}"^^xsd:date)\n'
-    "}} GROUP BY ?w"
+    "}}"
 )
+_DATES, _TITLES = "?d", "?t (LANG(?t) AS ?l)"
+
+
+def _best_title(found: list[tuple[str, str]]) -> str:
+    """Among a work's (language tag, title) pairs: English, then untagged, then multilingual. A strict
+    LANG = "en" filter would drop works whose English title is tagged "fr" or "mul"."""
+    rank = {"en": 0, "": 1, "mul": 2}
+    return min(found, key=lambda p: (rank.get(p[0].split("-")[0], 3), p[1]))[1]
 
 
 def norm(title: str | None) -> str:
@@ -199,8 +210,9 @@ def latin_title(title: str) -> bool:
     return not letters or sum(unicodedata.name(c, "").startswith("LATIN") for c in letters) * 2 > len(letters)
 
 
-def query(codes, since: date, until: date) -> str:
+def query(codes, since: date, until: date, columns: str = _DATES) -> str:
     return _QUERY.format(
+        columns=columns,
         agents=" ".join(f"<{_AUTH}corporate-body/{c}>" for c in codes),
         types=" ".join(f"<{_AUTH}resource-type/{t}>" for t in TYPES),
         since=since.isoformat(), until=until.isoformat())
@@ -225,17 +237,28 @@ def read_body(body: str, since: date, until: date, *, ask=cu.post_query, passes:
     """(rows by Cellar uri, settled). `settled` False = the union is a lower bound."""
     settled = True
 
-    def one() -> dict:
+    def union(columns: str, key: str) -> list[dict]:
         nonlocal settled
         try:
-            found = cu.union_select(query(BODIES[body], since, until), "w", ask=ask)
+            return cu.union_select(query(BODIES[body], since, until, columns), ("w", key), ask=ask)
         except cu.UnstableAnswer as exc:
             settled = False
             print(f"[WARN] {body}: Cellar answer did not settle ({exc}); using {len(exc.rows)} rows seen")
-            found = exc.rows
+            return exc.rows
+
+    def one() -> dict:
+        dates: dict[str, list] = {}
+        for b in union(_DATES, "d"):
+            dates.setdefault(b.get("w"), []).append(b.get("d") or "")
+        titles: dict[str, list] = {}
+        for b in union(_TITLES, "t"):
+            if (b.get("t") or "").strip():
+                titles.setdefault(b.get("w"), []).append((b.get("l") or "", b["t"].strip()))
         out = {}
-        for b in found:
-            r = _row(body, b)
+        for w, found in titles.items():
+            if w not in dates:         # the date read did not return it: left for the next run
+                continue
+            r = _row(body, {"w": w, "title": _best_title(found), "date": min(filter(None, dates[w]), default="")})
             if r:
                 out[r["cellar_uri"]] = r
         return out
