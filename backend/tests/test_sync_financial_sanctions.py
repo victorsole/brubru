@@ -44,6 +44,7 @@ def _run(monkeypatch, content=None, status=200, held=REFS, argv=("--apply",), ha
                         lambda *a, **k: _Resp(_xml(REFS) if content is None else content, status))
     monkeypatch.setattr(job, "FLOOR", 90)
     monkeypatch.setattr(job.rw, "connect", lambda: _Conn())
+    monkeypatch.setattr(job.stable_order, "keep_stored_order", lambda *a: None)
     monkeypatch.setattr(job.rw, "read_held", lambda *a: (_held(held), has_removed))
     monkeypatch.setattr(job.rw, "backup", lambda rows, t: written.setdefault("backup", rows))
     monkeypatch.setattr(job.rw, "write", lambda conn, b, t, result, mark: written.update(result=result, mark=mark))
@@ -88,14 +89,14 @@ def test_the_title_is_a_latin_name_and_the_other_names_are_kept(monkeypatch):
     monkeypatch.setattr(commission_sanctions.requests, "get", lambda *a, **k: _Resp(xml))
     item = commission_sanctions.ingest_financial_sanctions()[0]
     assert item.title == "Rotor Firm LLC"
-    assert "Aliases: ООО Ротор; Rotor" in item.body_txt
+    assert "Aliases: Rotor; ООО Ротор" in item.body_txt
 
 
-def test_a_title_already_served_is_kept_and_the_date_is_utc():
-    ranked = [("Alpha LLC", "EN"), ("Beta LLC", "EN")]
-    assert commission_sanctions._title_name(ranked, [], "Beta LLC") == "Beta LLC"
-    assert commission_sanctions._title_name(ranked, [], "Gone LLC") == "Alpha LLC"
-    assert commission_sanctions._title_name(ranked, [], "ООО") == "Alpha LLC"
+def test_the_title_is_the_oldest_latin_name_whatever_order_the_file_gives():
+    names = [("Ahya Ul Turas", "EN", 896), ("Afghan Support Committee", "EN", 891),
+             ("Comite", "FR", 10), ("Αφγανική", "EL", 5)]
+    for order in (names, names[::-1]):
+        assert commission_sanctions._title_name(order, []) == "Afghan Support Committee"
 
 
 def test_the_regulation_day_is_stored_at_midnight_utc(monkeypatch):

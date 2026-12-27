@@ -18,15 +18,14 @@ from datetime import datetime, timezone
 import requests
 
 from services.scrapers.economy_common import Item, clean
+from services.scrapers.user_agent import BOT_UA
 
 _API = "https://tron.trade.ec.europa.eu/investigations/api/eucase/search"
 _CASE = "https://tron.trade.ec.europa.eu/investigations/case/"
-_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
 
 
 def ingest_trade_defence(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    r = requests.post(_API, headers={"User-Agent": _UA, "Accept": "application/json",
+    r = requests.post(_API, headers={"User-Agent": BOT_UA, "Accept": "application/json",
                                      "Content-Type": "application/json"},
                       data="{}", timeout=60)
     r.raise_for_status()
@@ -43,8 +42,8 @@ def ingest_trade_defence(*, fetch_bodies: bool = True, **_) -> list[Item]:
         category = c.get("caseCategory") or ""
         status = clean(c.get("measureStatus") or "")
         ongoing = (c.get("ongoingInvestigation") or "").upper() == "Y"
-        countries = [cc.get("countryName") for cc in (c.get("caseCountries") or [])
-                     if cc.get("countryName")]
+        countries = sorted(cc.get("countryName") for cc in (c.get("caseCountries") or [])
+                           if cc.get("countryName"))
         # TRON lists a case's relatives in no fixed order. The case's own number is the one
         # whose id is this case's; taking the first one renamed cases from read to read.
         rels = c.get("relatedCases") or []

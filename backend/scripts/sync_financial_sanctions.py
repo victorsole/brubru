@@ -23,22 +23,24 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from services.scrapers import commission_sanctions  # noqa: E402
-from services.sync import register_writer as rw  # noqa: E402
+from services.sync import register_writer as rw, stable_order  # noqa: E402
 
 ITEM_TYPE = "financial_sanction"
 FLOOR = 6_000        # the list held 8,009 entries on 16 Dec 2026
+# Lines of the body whose entries the file lists in no fixed order: label -> separator.
+ORDERLESS = {"Aliases": "; ", "Date/place of birth": "; ", "Identification": "; ", "Address": "; ",
+             "Citizenship": ", "}
 
 
 def run(apply: bool, mark: bool = True) -> int:
-    conn = rw.connect()
-    held, has_removed = rw.read_held(conn, "commission", ITEM_TYPE)
-    conn.close()                  # the download takes a while: an idle session is dropped
     try:
-        items = commission_sanctions.ingest_financial_sanctions(
-            held_titles={url.rsplit("/", 1)[-1]: row["title"] for url, row in held.items()})
+        items = commission_sanctions.ingest_financial_sanctions()
     except Exception as exc:  # noqa: BLE001 - any unread list is the same verdict
         print(f"[ERROR] the FSF list could not be read ({type(exc).__name__}: {exc}); nothing written")
         return 1
+    conn = rw.connect()           # opened after the download: an idle session is dropped
+    held, has_removed = rw.read_held(conn, "commission", ITEM_TYPE)
+    stable_order.keep_stored_order(items, conn, "commission", ITEM_TYPE, ORDERLESS)
     result = rw.plan(items, held)
     live = sum(1 for r in held.values() if r["removed_at"] is None)
     stop, no_mark = rw.refusal(result, live, FLOOR)

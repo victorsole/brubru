@@ -20,10 +20,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from services.scrapers import commission_trade_defence  # noqa: E402
-from services.sync import register_writer as rw  # noqa: E402
+from services.sync import register_writer as rw, stable_order  # noqa: E402
 
 ITEM_TYPE = "trade_defence_case"
 FLOOR = 300          # TRON held 369 cases on 27 Dec 2026
+ORDERLESS = {"Case reference": ", ", "Countries concerned": ", "}
 
 
 def run(apply: bool, mark: bool = True) -> int:
@@ -34,6 +35,7 @@ def run(apply: bool, mark: bool = True) -> int:
         return 1
     conn = rw.connect()
     held, has_removed = rw.read_held(conn, "commission", ITEM_TYPE)
+    stable_order.keep_stored_order(items, conn, "commission", ITEM_TYPE, ORDERLESS)
     result = rw.plan(items, held)
     live = sum(1 for r in held.values() if r["removed_at"] is None)
     stop, no_mark = rw.refusal(result, live, FLOOR)

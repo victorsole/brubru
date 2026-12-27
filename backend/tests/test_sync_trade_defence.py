@@ -34,6 +34,7 @@ def _run(monkeypatch, rows, held_ids, status=200, argv=("--apply",)):
                                 "summary": "old", "body_md5": "x", "document_date": None,
                                 "removed_at": None, "source_kind": "tron"} for i in held_ids}
     monkeypatch.setattr(job.rw, "connect", lambda: _Conn())
+    monkeypatch.setattr(job.stable_order, "keep_stored_order", lambda *a: None)
     monkeypatch.setattr(job.rw, "read_held", lambda *a: (held, True))
     monkeypatch.setattr(job.rw, "backup", lambda rows, t: written.setdefault("backup", rows))
     monkeypatch.setattr(job.rw, "write", lambda conn, b, t, result, mark: written.update(result=result, mark=mark))
