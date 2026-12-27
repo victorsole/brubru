@@ -30,8 +30,8 @@ import os
 # Add project root to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-# The paid fallback's key (SCRAPEDO_API_KEY) is in the repo-root .env locally
-# and in the environment on Railway; load it without overriding either.
+# Keys some DG GROW sources use are in the repo-root .env locally and in the
+# environment on Railway; load it without overriding either. TRIS uses none.
 try:
     from dotenv import load_dotenv
     load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"), override=False)
@@ -68,6 +68,11 @@ def _record_tris(db, stats: dict, started) -> None:
         "SELECT CURRENT_DATE - max(notification_date) FROM tris_notifications")).scalar()
     if stats.get("error"):
         status, err = "failed", stats["error"]
+    elif stats.get("blocked"):
+        status, err = "degraded", (f"TRIS answered 403; stopped at frontier {stats.get('frontier_after')}, "
+                                   f"nothing else was tried")
+    elif stats.get("fetch_error"):
+        status, err = ("degraded" if stats.get("synced") else "failed"), f"TRIS crawl: {stats['fetch_error']}"
     elif not stats.get("synced") and not (stats.get("throttled") or stats.get("budget_hit")):
         status, err = "failed", "no TRIS notifications fetched"
     elif stats.get("budget_hit"):
@@ -82,11 +87,6 @@ def _record_tris(db, stats: dict, started) -> None:
         status, err = "degraded", f"newest TRIS notification is {newest_age} days old"
     else:
         status, err = "success", None
-    if stats.get("paid_fetches") or stats.get("uncertain_ids"):
-        note = (f"{stats.get('paid_fetches', 0)} page(s) via Scrape.do after a 429; "
-                f"{stats.get('uncertain_ids', 0)} id(s) unreadable there (missing or failed, "
-                f"re-read directly next run)")
-        err = f"{err}; {note}" if err else note
     if not err and stats.get("frontier_before") == stats.get("frontier_after"):
         err = f"frontier unchanged at {stats.get('frontier_before')}"  # informative, not a failure
     record_run(db, source_key="tris", tier="daily", status=status,
@@ -126,6 +126,8 @@ async def main():
     parser.add_argument("--from-id", type=int, default=None,
                         help="TRIS: start counting up from this page id instead of the stored "
                              "frontier (backfill a range; the daily run always uses the frontier)")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="--source tris only: read and report, write nothing")
     parser.add_argument("--max-new", type=int, default=400,
                         help="TRIS: notifications per run (default 400)")
     parser.add_argument("--max-seconds", type=int, default=None,
@@ -136,6 +138,8 @@ async def main():
     parser.add_argument("--verbose", action="store_true",
                         help="Enable debug logging")
     args = parser.parse_args()
+    if args.dry_run and args.source != "tris":
+        parser.error("--dry-run is only supported with --source tris")
 
     if args.verbose:
         logging.getLogger().setLevel(logging.DEBUG)
@@ -163,10 +167,14 @@ async def main():
             try:
                 stats = await service.sync_tris(days=args.days, country=args.country,
                                                 from_id=args.from_id, max_new=args.max_new,
-                                                max_seconds=args.max_seconds)
+                                                max_seconds=args.max_seconds, dry_run=args.dry_run)
             except Exception as exc:
-                _record_tris(db, {"error": f"{type(exc).__name__}: {exc}"[:500]}, started)
+                if not args.dry_run:
+                    _record_tris(db, {"error": f"{type(exc).__name__}: {exc}"[:500]}, started)
                 raise
+            if args.dry_run:
+                print(f"\n[DRY-RUN] TRIS, nothing written: {stats}")
+                return
             if not args.country:
                 _record_tris(db, stats, started)
         elif args.source == "tbt":

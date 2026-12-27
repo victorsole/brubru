@@ -16,8 +16,13 @@ Integration with Tenderator:
 - Tracks standstill periods that may delay procurement timelines
 """
 
+import asyncio
+import json
 import logging
 import re
+import sys
+import time
+from pathlib import Path
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timedelta
 
@@ -109,14 +114,14 @@ class TRISScraper(BaseScraper):
             rate_limit_delay=3.0,  # Conservative - EC website
             cache_ttl=3600,  # 1h cache
         )
-        # Run state that `_safe_notification` and `_via_scrapedo` read and write. Until 20 Oct
-        # 2026 it was created only by the new-notification sweep, so refresh_tris_titles.py,
-        # which calls `_safe_notification` directly, raised AttributeError on the first
-        # throttled id and failed every night from 17 Oct (cron red twice in a row).
+        self._reset_run_state()
+
+    def _reset_run_state(self) -> None:
         self.throttled = False
         self.budget_hit = False
-        self.uncertain_ids: List[int] = []
-        self.paid_fetches = 0
+        self.blocked = False
+        self.fetch_error: Optional[str] = None
+        self.last_frontier: Optional[int] = None
 
     async def search(self, query: str, **kwargs) -> List[Dict[str, Any]]:
         """Search technical regulation notifications."""
@@ -142,133 +147,77 @@ class TRISScraper(BaseScraper):
     ) -> List[Dict[str, Any]]:
         """Fetch new notifications, and re-read recent ones, by page id.
 
-        TRIS is a SPA with no usable list, so notifications are read one detail
-        page at a time by their internal id (/en/notification/<id>).
-
-        Until 23 Sep 2026 this counted DOWN from a hard-coded 27740 ("as of
-        March 2026"), so it re-read the same 46 notifications every day and
-        never saw anything newer: 0 new for six and a half months, including
-        the Spanish textile and footwear decree (id 27983) a client found
-        before we did. Now:
-
-        - NEW: count UP from `frontier` (the highest id already stored) until
-          `miss_limit` ids in a row do not exist, at most `max_new` per run.
-        - RECHECK: re-read the `recheck` ids just below the frontier, because
-          comments, detailed opinions and standstill extensions arrive weeks
-          after a notification is first published.
-
-        Without a frontier (empty table) it falls back to a window below the
-        highest id found by probing upwards from the old anchor.
+        TRIS has no usable list, so notifications are read one detail page at a time by their
+        internal id (/en/notification/<id>): upwards from `frontier` (the highest id stored)
+        until `miss_limit` ids in a row do not exist, at most `max_new`; then the `recheck` ids
+        at and below it, because comments, detailed opinions and standstill extensions arrive
+        weeks later. The crawl is Scrapy's (tris_scrapy.py).
         """
-        import time as _time
         base = frontier if frontier is not None else 27740
         results: List[Dict[str, Any]] = []
-        # A time budget (25 Sep 2026): the cron kills this job at its timeout, and
-        # a killed run never reaches its sync_runs row, so on Railway TRIS had
-        # NEVER recorded a run. Stop cleanly before the budget and say so.
-        self.budget_hit = False
 
-        def _out_of_time() -> bool:
-            if deadline is not None and _time.monotonic() >= deadline:
-                self.budget_hit = True
-                return True
-            return False
+        def take(detail: Dict[str, Any]) -> None:
+            results.append(detail)
+            if on_item:
+                on_item(detail)   # persisted by the caller as it arrives
 
-        # NEW, upwards
-        self.throttled = False
-        self.uncertain_ids: List[int] = []
-        self.paid_fetches = 0
-        misses, nid, new_found = 0, base + 1, 0
-        while misses < miss_limit and new_found < max_new:
-            if _out_of_time():
-                logger.warning(f"TRIS: time budget reached at id {nid}; the next run resumes from the frontier")
-                break
-            try:
-                detail = await self._safe_notification(nid)
-            except TrisRateLimited:
-                self.throttled = True
-                logger.warning(f"TRIS: still rate limited at id {nid} after back-off; stopping this run")
-                break
-            if detail:
-                results.append(detail)
-                if on_item:
-                    on_item(detail)   # persisted by the caller as it arrives
-                new_found += 1
-                misses = 0
-            else:
-                misses += 1
-            nid += 1
-        self.last_frontier = max((r_id for r_id in (int(r.get("notification_number") or 0) for r in results)
-                                  if r_id), default=base)
-
-        # RECHECK, just below the old frontier
-        for rid in range(base, max(base - recheck, 0), -1):
-            if self.throttled or _out_of_time():
-                break
-            try:
-                detail = await self._safe_notification(rid)
-            except TrisRateLimited:
-                self.throttled = True
-                break
-            if detail:
-                results.append(detail)
-                if on_item:
-                    on_item(detail)
-
-        logger.info(f"[OK] TRIS: {new_found} new above {base}, {len(results) - new_found} re-read; "
-                    f"frontier now {self.last_frontier}")
+        end = await self._crawl({"frontier": base, "recheck": recheck, "max_new": max_new,
+                                 "miss_limit": miss_limit}, take, deadline)
+        self.last_frontier = max(end.get("frontier") or base, base)
+        logger.info(f"[OK] TRIS: {len(results)} read; frontier now {self.last_frontier}")
         return results
 
-    # Back-off schedule for a 429, in seconds. After the last one the run stops
-    # and says it was throttled, rather than reading refusals as the end.
-    RATE_LIMIT_BACKOFF = (60, 120, 240)
+    async def get_notifications_by_id(self, ids: List[int], on_item=None,
+                                      deadline: Optional[float] = None) -> List[Dict[str, Any]]:
+        """Read exactly these page ids, in order, in one crawl."""
+        results: List[Dict[str, Any]] = []
 
-    async def _safe_notification(self, notif_id: int) -> Optional[Dict[str, Any]]:
-        """One id: direct first; on a 429, the paid Scrape.do tier (1 credit).
+        def take(detail: Dict[str, Any]) -> None:
+            results.append(detail)
+            if on_item:
+                on_item(detail)
 
-        TRIS throttles by address over a long window: on 23 Sep 2026 it refused
-        after 15 pages. Scrape.do returns an existing page at once, but reports a
-        MISSING id (TRIS 500) as a 502 rotation failure, so a Scrape.do failure
-        is counted as a miss and the id is kept in `uncertain_ids`; the next
-        run re-reads the ids just below the frontier directly. Without a
-        Scrape.do key it falls back to waiting (RATE_LIMIT_BACKOFF).
-        """
-        import asyncio
-        import os
-        has_paid = bool((os.environ.get("SCRAPEDO_API_KEY") or "").strip())
-        waits = (None,) if has_paid else (*self.RATE_LIMIT_BACKOFF, None)
-        for wait in waits:
-            try:
-                detail = await self.get_notification(notif_id)
-                return detail if detail and detail.get("reference") else None
-            except TrisRateLimited:
-                if has_paid:
-                    detail = self._via_scrapedo(notif_id)
-                    if detail is None and notif_id in self.uncertain_ids:
-                        # TRIS refused us AND Scrape.do could not read it either
-                        # (25 Sep 2026: its proxies got 502 after ~57 s on pages
-                        # that exist). Stop and resume from the frontier next run,
-                        # rather than paying a minute for every remaining id.
-                        raise TrisRateLimited(f"id {notif_id}: throttled directly and via Scrape.do")
-                    return detail
-                if wait is None:
-                    raise
-                logger.warning(f"TRIS: rate limited at id {notif_id}; waiting {wait}s")
-                await asyncio.sleep(wait)
-            except Exception:  # noqa: BLE001 -- a missing id is a miss, not a crash
-                return None
-        return None
+        await self._crawl({"ids": [int(i) for i in ids]}, take, deadline)
+        return results
 
-    def _via_scrapedo(self, notif_id: int) -> Optional[Dict[str, Any]]:
-        url = f"{self.BASE_URL}/en/notification/{notif_id}"
+    async def _crawl(self, plan: Dict[str, Any], take, deadline: Optional[float] = None) -> Dict[str, Any]:
+        """Run one crawl in its own process and set the run state from how it ended."""
+        self._reset_run_state()
+        plan = dict(plan, base_url=self.BASE_URL)
+        if deadline is not None:
+            plan["max_seconds"] = max(deadline - time.monotonic(), 1)
+        end: Dict[str, Any] = {}
+        async for record in self._run_spider(plan):
+            if record["type"] == "item":
+                take(record["detail"])
+            else:
+                end = record
+        if not end:
+            raise RuntimeError("TRIS crawl ended without saying how (see its log)")
+        self.throttled = bool(end.get("throttled"))
+        self.budget_hit = bool(end.get("budget_hit"))
+        self.blocked = bool(end.get("blocked"))
+        self.fetch_error = end.get("error")
+        if not (end.get("finished") or self.throttled or self.budget_hit or self.blocked or self.fetch_error):
+            self.fetch_error = "crawl stopped early (robots.txt or a Scrapy error)"
+        return end
+
+    async def _run_spider(self, plan: Dict[str, Any]):
+        process = await asyncio.create_subprocess_exec(
+            sys.executable, "-m", "services.scrapers.dg_grow.tris_scrapy",
+            cwd=str(Path(__file__).resolve().parents[3]),
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, limit=2 ** 25)
         try:
-            html = self._fetch_scrapedo(url, retries=1)
-        except Exception:  # noqa: BLE001 -- missing and failed look alike here
-            self.uncertain_ids.append(notif_id)
-            return None
-        self.paid_fetches += 1
-        detail = self._parse_notification_detail(self._parse_html(html), notif_id)
-        return detail if detail.get("reference") else None
+            process.stdin.write(json.dumps(plan).encode())
+            await process.stdin.drain()
+            process.stdin.close()
+            async for line in process.stdout:
+                yield json.loads(line)
+            if await process.wait() != 0:
+                raise RuntimeError(f"TRIS crawl exited with code {process.returncode}")
+        finally:
+            if process.returncode is None:
+                process.kill()
 
     async def search_notifications(
         self,
@@ -325,24 +274,15 @@ class TRISScraper(BaseScraper):
         Get detailed information for a specific notification.
 
         Args:
-            notification_number: TRIS notification number (e.g., 27736)
+            notification_number: TRIS page id (e.g., 27736)
 
         Returns:
-            Detailed notification record
+            Detailed notification record, or {} when there is none
         """
-        url = f"{self.BASE_URL}/en/notification/{notification_number}"
-        try:
-            content = await self._fetch(url)
-            soup = self._parse_html(content)
-            return self._parse_notification_detail(soup, notification_number)
-        except Exception as e:
-            # A 429 is TRIS throttling us, not a missing notification. Counting
-            # it as a miss is how the 23 Sep backfill stopped 140 ids short of
-            # the notification it was run to find.
-            if "HTTP 429" in str(e):
-                raise TrisRateLimited(str(e)) from e
-            logger.error(f"Failed to fetch TRIS notification {notification_number}: {e}")
-            return {}
+        found = await self.get_notifications_by_id([notification_number])
+        if self.throttled or self.blocked:
+            raise TrisRateLimited(f"TRIS refused id {notification_number}")
+        return found[0] if found else {}
 
     def _parse_notification_list(self, soup) -> List[Dict[str, Any]]:
         """Parse a list of notifications from TRIS HTML."""
