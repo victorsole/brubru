@@ -78,7 +78,7 @@ async def list_committee_work(
     response_model=CommitteeMinutesEnvelope,
     summary="EP committee meeting minutes — votes, decisions, attendance, decisions taken",
     description="""**What it does**
-Returns minutes of a specific EP committee's meetings. Each row carries the meeting date, agenda items, votes (with for/against/abstention tallies), decisions taken, MEPs present, and the doceo URL for the official minutes document.
+Returns the minutes held for one EP committee: meeting date, PE number, link to the PDF, and the text where it has been extracted (`text_status` says when it has not). Agenda items, votes and decisions are filled only for rows with extracted text.
 
 **When to use it**
 To audit what actually happened at a committee meeting — particularly useful for understanding why a file's status changed (e.g. a vote was postponed, an amendment was withdrawn, a rapporteur was reappointed). The official minutes are the authoritative record.
@@ -98,7 +98,7 @@ GET /api/v2/parliament/committees/ENVI/minutes
 A `CommitteeMinutesEnvelope` with paginated minutes rows. Each row carries the meeting date, agenda items, votes, decisions, attendance, and the doceo URL.
 
 **Data freshness**
-Synced every 12 hours (02:00 / 14:00 UTC, warm tier) via `backend/scripts/sync_committee_minutes.py`. Committee minutes are typically published on doceo within a few days of the meeting; 12h sync catches them as soon as they appear.""",
+Listings come from the European Parliament committee pages and, for newer minutes, from the eMeeting record. The text is read from the PDF and can lag or be missing.""",
 )
 async def list_committee_minutes(
     request: Request,

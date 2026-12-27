@@ -9,7 +9,7 @@ Created: April 2026
 
 from sqlalchemy import (
     Column, String, Integer, Boolean, DateTime, JSON, Text,
-    Index, UniqueConstraint
+    Index
 )
 from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from datetime import datetime
@@ -65,7 +65,9 @@ class CommitteeMinutes(Base):
     last_updated = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     __table_args__ = (
-        UniqueConstraint('committee_code', 'meeting_date', name='uq_committee_minutes_code_date'),
+        # Migration 340: a committee can have two sets of minutes for one day.
+        Index('uq_committee_minutes_code_date_pe', 'committee_code', 'meeting_date', 'pe_reference',
+              unique=True, postgresql_nulls_not_distinct=True),
         Index('ix_committee_minutes_committee_code', 'committee_code'),
         Index('ix_committee_minutes_meeting_date', 'meeting_date'),
     )

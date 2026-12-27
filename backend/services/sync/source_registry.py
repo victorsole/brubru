@@ -242,11 +242,6 @@ MEUB_SOURCES: List[SourceSpec] = [
     # Read-only completeness check against EP Open Data (27 Dec 2026).
     SourceSpec("check_meps_reports", "MEPs and draft reports - completeness", "warm",
                "scripts/check_meps_reports_against_epod.py", timeout=300, stale_after_hours=48),
-    # Minutes eMeeting lists that the committee pages never gave (27 Dec 2026): newest
-    # held was 16 July. Metadata only; the committee_minutes job extracts the PDF text.
-    SourceSpec("committee_minutes_emeeting", "Committee minutes (eMeeting)", "warm",
-               "scripts/sync_committee_minutes_emeeting.py", ("--apply",),
-               timeout=300, stale_after_hours=48),
     # Budgets keep the warm tier near its usual length: until 25 Sep 2026 this
     # job took seconds because it stored nothing (a walled HTML page); on EP
     # Open Data it paces ~0.5 questions/s. Then one job per field: the text job
