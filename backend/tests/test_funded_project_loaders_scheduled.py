@@ -147,11 +147,11 @@ def test_cordis_fails_on_an_empty_read_and_reports_unwritten_projects(monkeypatc
 
 
 def test_the_portal_crawl_fails_when_it_writes_nothing_and_says_which_slices_were_refused(monkeypatch, capsys):
-    monkeypatch.setattr(nonh, "crawl", lambda **kw: (0, ["2026 p1"]))
+    monkeypatch.setattr(nonh, "crawl", lambda **kw: (0, ["2026 p1 refused"]))
     assert nonh.main(["--apply"]) == 1 and "[ERROR] no project written" in capsys.readouterr().out
-    monkeypatch.setattr(nonh, "crawl", lambda **kw: (27000, ["2019 p40"]))
+    monkeypatch.setattr(nonh, "crawl", lambda **kw: (27000, ["2019 p40 refused"]))
     assert nonh.main(["--apply"]) == 0
-    assert "[SYNC_STATUS] degraded: the index refused 1 year slice(s): 2019 p40" in capsys.readouterr().out
+    assert "[SYNC_STATUS] degraded: the index was not read in full: 2019 p40 refused" in capsys.readouterr().out
     monkeypatch.setattr(nonh, "crawl", lambda **kw: (28000, []))
     assert nonh.main(["--apply"]) == 0 and "degraded" not in capsys.readouterr().out
     monkeypatch.setattr(nonh, "crawl", lambda **kw: None)
