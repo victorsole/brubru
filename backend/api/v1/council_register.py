@@ -130,8 +130,9 @@ def _list(
     page: int,
     op_title: str,
     op_type: str,
+    only: tuple = (),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    query = db.query(CouncilRegisterItem).filter(CouncilRegisterItem.content_type == content_type)
+    query = db.query(CouncilRegisterItem).filter(CouncilRegisterItem.content_type == content_type, *only)
     filters = []
     if q:
         like = f"%{q}%"
