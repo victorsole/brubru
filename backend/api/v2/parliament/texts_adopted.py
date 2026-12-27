@@ -34,7 +34,7 @@ texts_submitted_router = APIRouter(prefix="/plenary-tabled-texts", tags=["v2-par
     response_model=PaginatedResponse[TextItem],
     summary="EP plenary texts that have been adopted — resolutions, legislative resolutions, decisions",
     description="""**What it does**
-Returns every text adopted by the European Parliament in plenary session — legislative resolutions (the EP's formal positions on legislation), non-legislative resolutions (own-initiative + topical), decisions, recommendations. Each row carries the TA reference (e.g. `P10_TA(2025)0042`), the title, text type, procedure ref + parliamentary term, lead committee, rapporteur, adoption date, vote tallies, and the full-text URL.
+Returns the texts adopted by the European Parliament in plenary session in its 10th term (from July 2024): legislative resolutions (the EP's formal positions on legislation), non-legislative resolutions (own-initiative + topical), decisions, recommendations. Each row carries the TA reference (e.g. `P10_TA(2025)0042`), the title, text type, procedure ref + parliamentary term, lead committee, rapporteur, adoption date, vote tallies, and the full-text URL.
 
 **When to use it**
 The authoritative record of what the EP has decided in plenary. Use to track positions on co-decision files (legislative_resolution), trace the EP's stance on a topic (resolution), or build a plenary outcomes dashboard. Pair with `/api/v2/parliament/plenary-tabled-texts` to see the pipeline from tabled → adopted.
@@ -43,7 +43,7 @@ The authoritative record of what the EP has decided in plenary. Use to track pos
 - `q` — substring on title + description.
 - `text_type` — `resolution` / `legislative_resolution` / `decision` / `recommendation` / `other`.
 - `procedure_ref` — OEIL reference.
-- `parliamentary_term` — EP term (e.g. 10 for current, 9 for 2019-2024).
+- `parliamentary_term` — EP term. The collection covers the 10th (current) term only.
 - `committee` — lead committee code.
 - `rapporteur_mep_id` — filter to one rapporteur's adopted texts.
 - `published_from`, `published_to` (and `published_end` alias) — adoption_date filter.
@@ -67,7 +67,7 @@ async def list_texts_adopted(
     q: Optional[str] = Query(None, description="Substring on title + description"),
     text_type: Optional[str] = Query(None, description="resolution | legislative_resolution | decision | recommendation | other"),
     procedure_ref: Optional[str] = Query(None),
-    parliamentary_term: Optional[int] = Query(None, description="EP term, e.g. 9, 10"),
+    parliamentary_term: Optional[int] = Query(None, description="EP term; the collection covers the 10th"),
     committee: Optional[str] = Query(None),
     rapporteur_mep_id: Optional[str] = Query(None),
     published_from: Optional[date] = Query(None, description="adoption_date >= value"),

@@ -196,7 +196,7 @@ def _validate_date_params(
     response_model=PaginatedResponse[TextItem],
     summary="EP plenary texts that have been adopted — resolutions, legislative resolutions, decisions",
     description="""**What it does**
-Returns every text adopted by the European Parliament in plenary session — legislative resolutions (the EP's formal positions on legislation), non-legislative resolutions (own-initiative + topical), decisions, recommendations. Each row carries the TA reference (e.g. `P10_TA(2025)0042`), the title, text type, procedure ref + parliamentary term, lead committee, rapporteur, adoption date, vote tallies, and the full-text URL.
+Returns the texts adopted by the European Parliament in plenary session in its 10th term (from July 2024): legislative resolutions (the EP's formal positions on legislation), non-legislative resolutions (own-initiative + topical), decisions, recommendations. Each row carries the TA reference (e.g. `P10_TA(2025)0042`), the title, text type, procedure ref + parliamentary term, lead committee, rapporteur, adoption date, vote tallies, and the full-text URL.
 
 **When to use it**
 The authoritative record of what the EP has decided in plenary. Use to track positions on co-decision files (legislative_resolution), trace the EP's stance on a topic (resolution), or build a plenary outcomes dashboard. Pair with `/api/v1/texts-submitted` to see the pipeline from tabled → adopted.
@@ -205,7 +205,7 @@ The authoritative record of what the EP has decided in plenary. Use to track pos
 - `q` — substring on title + description.
 - `text_type` — `resolution` / `legislative_resolution` / `decision` / `recommendation` / `other`.
 - `procedure_ref` — OEIL reference.
-- `parliamentary_term` — EP term (e.g. 10 for current, 9 for 2019-2024).
+- `parliamentary_term` — EP term. The collection covers the 10th (current) term only.
 - `committee` — lead committee code.
 - `rapporteur_mep_id` — filter to one rapporteur's adopted texts.
 - `published_from`, `published_to` (and `published_end` alias) — adoption_date filter.
@@ -229,7 +229,7 @@ async def list_texts_adopted(
     q: Optional[str] = Query(None, description="Substring on title + description"),
     text_type: Optional[str] = Query(None, description="resolution | legislative_resolution | decision | recommendation | other"),
     procedure_ref: Optional[str] = Query(None),
-    parliamentary_term: Optional[int] = Query(None, description="EP term, e.g. 9, 10"),
+    parliamentary_term: Optional[int] = Query(None, description="EP term; the collection covers the 10th"),
     committee: Optional[str] = Query(None),
     rapporteur_mep_id: Optional[str] = Query(None),
     published_from: Optional[date] = Query(None, description="adoption_date >= value"),
@@ -282,15 +282,11 @@ async def list_texts_adopted(
         order_col = TextAdopted.adoption_date.desc().nullslast()
     rows = stable(query.order_by(order_col)).offset((page - 1) * limit).limit(limit).all()
 
-    # Declare the corpus bounds (D2). Until 27 Aug 2026 this corpus opened on
-    # 20 January 2026 and said nothing about it, so the EP's 26 November 2025
-    # resolution on protecting minors online fell before the first row and every
-    # search for it returned a clean, confident zero -- indistinguishable from
-    # "no such text exists". Computed from the data, not hardcoded, so it cannot
-    # rot as the backfill extends.
+    # Declare the corpus bounds, computed from the data. The collection is the current (10th)
+    # term (decision of 27 December 2026); the few earlier-term rows held are not coverage.
     cov = db.query(
         func.min(TextAdopted.adoption_date), func.max(TextAdopted.adoption_date)
-    ).one()
+    ).filter(TextAdopted.ta_reference.startswith("P10_", autoescape=True)).one()
 
     return build_envelope(
         [_row_to_item(r, body_threshold=body_threshold) for r in rows],
@@ -300,14 +296,10 @@ async def list_texts_adopted(
         coverage_from=(cov[0].date() if cov and cov[0] else None),
         coverage_to=(cov[1].date() if cov and cov[1] else None),
         coverage_note=(
-            "Adopted texts scraped from the Parliament's plenary TOC pages. "
-            "coverage_from is the earliest text held, NOT the start of the "
-            "parliamentary term: a search that returns nothing for a date before "
-            "it means the corpus does not reach back that far, not that the "
-            "Parliament adopted nothing. text_type='other' means UNCLASSIFIED: "
-            "rows recovered from plenary TOC pages carry no type marker and the "
-            "document header does not either, so filtering on text_type excludes "
-            "them rather than proving they are a different kind of text."
+            "Texts adopted by the European Parliament in its 10th term (from July 2024). "
+            "Earlier terms are not covered, so an empty result for an earlier date does not "
+            "mean nothing was adopted. text_type='other' means unclassified: filtering on "
+            "text_type leaves such rows out."
         ),
     )
 
