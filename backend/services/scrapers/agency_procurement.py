@@ -189,6 +189,13 @@ def _fetch(url: str) -> str:
     return requests.get(url, headers=_HEADERS, timeout=40).text
 
 
+def _fetch_or_wall(url: str) -> str:
+    """A page's text; a refusal or a challenge page raises SourceBlocked, never parses to nothing."""
+    r = requests.get(url, headers=_HEADERS, timeout=40)
+    raise_if_blocked("procurement page", r.status_code, r.text)
+    return r.text
+
+
 def _split_calls(items: list[Item]) -> tuple[list[Item], list[Item]]:
     """Split a procurement listing into (tenders, eoi_calls) by reference / title."""
     tenders, calls = [], []
@@ -847,6 +854,81 @@ def ingest_efsa_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
     return portal + _efsa_drop_portal_duplicates(portal, _efsa_negotiated(now))
 
 
+# --------------------------------------------------------------------------- #
+# The body's own page and its Funding & Tenders notices (27 Dec 2026). Census of the portal's open
+# notices against the rows we hold: ETF, ECDC, EUDA and EEAS had open ones their own page did not
+# give us, and EUDA's page is refused. So each of these routes reads both.
+# --------------------------------------------------------------------------- #
+_UNION_BUYER_IDS = {"etf": "47352386", "ecdc": "47352438", "echa": "47352412", "eige": "47352446",
+                    "eurojust": "47352432", "euda": "47352422", "eeas": "47352512"}
+# A reference of the buyer's own, as its page writes it: one procedure then stays one row.
+_UNION_REFERENCES = {"euda": ("EUDA/", "EMCDDA/"), "etf": ("ETF/",), "ecdc": ("ECDC/",), "echa": ("ECHA/",),
+                     "eige": ("EIGE/",), "eurojust": ("EUROJUST/",), "eeas": ("EEAS",)}
+_WALL_STATUSES = (401, 403)
+
+
+def _norm_ref(text: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", (text or "").upper())
+
+
+def _same_procedure(own: Item, notice_id: str, call_ref: str, title: str) -> bool:
+    """Whether a row of the body's own page and a portal notice are one procedure: the page carries
+    the notice's id or the buyer's reference, or the two titles are one."""
+    text = _norm_ref(" ".join(str(x or "") for x in (
+        (own.extras or {}).get("tender_reference"), own.public_url, own.title, own.body_txt)))
+    root, call = _norm_ref(notice_id.rsplit("-", 1)[0]), _norm_ref(call_ref)
+    if (len(root) >= 8 and root in text) or (len(call) >= 8 and call in text):
+        return True
+    a, b = _title_key(own.title or ""), _title_key(title or "")
+    return min(len(a), len(b)) >= 25 and (a in b or b in a)
+
+
+def _open_portal_notices(body_code: str, own: list[Item], *, item_type: str, split_eoi: bool) -> list[Item]:
+    """The buyer's notices still open on the portal that the own page did not list. Open ones only:
+    old procedures are referenced differently on a page and on the portal."""
+    from services.retention import expired_item
+    results = _ft_buyer_results(body_code, _UNION_BUYER_IDS[body_code])
+    calls = {((r.get("metadata") or {}).get("identifier") or [None])[0]:
+             clean(((r.get("metadata") or {}).get("callIdentifier") or [""])[0] or "") for r in results}
+    out = []
+    for it in _ft_notice_items(results, body_code=body_code, source_kind=f"{body_code}_ft_notice",
+                               now=datetime.now(timezone.utc), split_eoi=split_eoi):
+        notice = it.extras["tender_reference"]
+        call = calls.get(notice) or ""
+        day = it.document_date.date() if it.document_date else None
+        if (it.extras["status"] != "open" or (split_eoi and it.item_type != item_type)
+                or expired_item(it.item_type, day, it.extras.get("deadline"))
+                or any(_same_procedure(o, notice, call, it.title) for o in own)):
+            continue
+        it.item_type = item_type
+        if call.upper().startswith(_UNION_REFERENCES[body_code]):
+            it.extras["tender_reference"] = call
+        out.append(it)
+    return out
+
+
+def with_portal_notices(body_code: str, read_own, *, item_type: str = "tender",
+                        split_eoi: bool = False) -> list[Item]:
+    """The body's own page, plus its open portal notices the page lacks. A page that refuses us is
+    named and the run is degraded, as is a page that lists nothing, or a portal that cannot be read."""
+    try:
+        own = read_own()
+    except (SourceBlocked, requests.HTTPError) as exc:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        if isinstance(exc, requests.HTTPError) and status not in _WALL_STATUSES:
+            raise
+        note_partial_read(f"{body_code.upper()}'s own procurement page is refused ({exc}); "
+                          "open notices read from the F&T portal")
+        return _open_portal_notices(body_code, [], item_type=item_type, split_eoi=split_eoi)
+    if not own:
+        note_partial_read(f"{body_code.upper()}'s own procurement page listed no {item_type}")
+    try:
+        return own + _open_portal_notices(body_code, own, item_type=item_type, split_eoi=split_eoi)
+    except Exception as exc:  # noqa: BLE001 -- the own page's rows are still written
+        note_partial_read(f"{body_code.upper()}: the F&T portal could not be read ({type(exc).__name__}: {exc})"[:300])
+        return own
+
+
 def parse_field_cards(html: str, base: str, *, body_code: str, item_type: str, source_kind: str,
                       title_substr: str, ref_field: str, deadline_field: str,
                       status: str = "") -> list[Item]:
@@ -884,11 +966,15 @@ _EUROJUST = "https://www.eurojust.europa.eu"
 
 
 def ingest_eurojust_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    items = parse_field_cards(_fetch(_EUROJUST + "/about-us/procurement/ongoing-calls-for-tender"),
+    return with_portal_notices("eurojust", lambda: _eurojust_own(fetch_bodies))
+
+
+def _eurojust_own(fetch_bodies: bool) -> list[Item]:
+    items = parse_field_cards(_fetch_or_wall(_EUROJUST + "/about-us/procurement/ongoing-calls-for-tender"),
                               _EUROJUST, body_code="eurojust", item_type="tender",
                               source_kind="eurojust_procurement", title_substr="/procurement/",
                               ref_field="tender-reference", deadline_field="end-date", status="Open")
-    low = parse_field_cards(_fetch(_EUROJUST + "/about-us/procurement/low-value-contracts"),
+    low = parse_field_cards(_fetch_or_wall(_EUROJUST + "/about-us/procurement/low-value-contracts"),
                             _EUROJUST, body_code="eurojust", item_type="tender",
                             source_kind="eurojust_procurement", title_substr="/procurement/",
                             ref_field="tender-reference", deadline_field="end-date",
@@ -904,10 +990,14 @@ _ETF = "https://www.etf.europa.eu"
 
 
 def ingest_etf_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    return with_portal_notices("etf", lambda: _etf_own(fetch_bodies))
+
+
+def _etf_own(fetch_bodies: bool) -> list[Item]:
     # deadline_field="deadline" finds the field; the closing date also appears in
     # the card body ("Deadline ... DD/MM/YYYY"), which the window date-search picks up.
     return _from_item_pages(parse_field_cards(
-        _fetch(_ETF + "/en/about/procurement"), _ETF, body_code="etf", item_type="tender",
+        _fetch_or_wall(_ETF + "/en/about/procurement"), _ETF, body_code="etf", item_type="tender",
         source_kind="etf_procurement", title_substr="/en/about/procurement/",
         # No status word: the listing also shows closed tenders ("Tender status Closed" on their
         # pages), so "Open" for all of them was ours; the deadline decides (26 Oct 2026).
@@ -932,37 +1022,15 @@ _EUDA = "https://www.euda.europa.eu"
 
 
 def ingest_euda_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    r = requests.get(_EUDA + "/about/procurement_en", headers=_HEADERS, timeout=40)
-    try:
-        raise_if_blocked("procurement page", r.status_code, r.text)    # until 2 Nov 2026 it parsed to nothing, in silence
-    except SourceBlocked as exc:
-        note_partial_read(f"EUDA's own procurement page is refused ({exc}); open notices read from the F&T portal")
-        return _euda_open_portal_notices()
+    return with_portal_notices("euda", lambda: _euda_own(fetch_bodies))
+
+
+def _euda_own(fetch_bodies: bool) -> list[Item]:
     return _from_item_pages(parse_positional_table(
-        r.text, _EUDA,
+        _fetch_or_wall(_EUDA + "/about/procurement_en"), _EUDA,       # a 403 until 2 Nov parsed to nothing
         body_code="euda", item_type="tender", source_kind="euda_procurement",
         title_col=1, ref_col=0, deadline_col=3, status="",   # the deadline decides, as for ETF
     ), fetch_bodies=fetch_bodies)
-
-
-_EUDA_FT_BUYER_ID = "47352422"   # EUDA on the Funding & Tenders portal (read 27 Dec 2026)
-
-
-def _euda_open_portal_notices() -> list[Item]:
-    """EUDA's notices still open on the portal, under EUDA's own reference (EUDA/2026/OP/0009),
-    which is what the rows read from its page carry, so one procedure stays one row. Only open
-    ones: the old EMCDDA procedures are referenced differently on the page and on the portal."""
-    now = datetime.now(timezone.utc)
-    results = _ft_buyer_results("euda", _EUDA_FT_BUYER_ID)
-    refs = {((r.get("metadata") or {}).get("identifier") or [None])[0]:
-            clean(((r.get("metadata") or {}).get("callIdentifier") or [""])[0] or "") for r in results}
-    out = []
-    for it in _ft_notice_items(results, body_code="euda", source_kind="euda_ft_notice", now=now):
-        ref = refs.get(it.extras["tender_reference"]) or ""
-        if it.extras["status"] == "open" and ref.startswith(("EUDA/", "EMCDDA/")):
-            it.extras["tender_reference"] = ref
-            out.append(it)
-    return out
 
 
 # --- ENISA — Drupal Views with positional headers + <time datetime> ------- #
@@ -1486,6 +1554,10 @@ def _ecdc_item(row: dict, detail: dict | None, now: datetime) -> Item:
 
 
 def ingest_ecdc_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    return with_portal_notices("ecdc", lambda: _ecdc_own(fetch_bodies))
+
+
+def _ecdc_own(fetch_bodies: bool) -> list[Item]:
     """Every listing page (stop at the first empty one), plus detail pages for the
     first pages and every procedure whose deadline is still ahead. The whole archive
     is read once with ECDC_FULL_DETAILS=1."""
@@ -1837,11 +1909,13 @@ def _echa_all(*, fetch_bodies: bool = True) -> list[Item]:
 
 
 def ingest_echa_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return [i for i in _echa_all(fetch_bodies=fetch_bodies) if i.item_type == "tender"]
+    return with_portal_notices("echa", lambda: [i for i in _echa_all(fetch_bodies=fetch_bodies)
+                                                  if i.item_type == "tender"], item_type="tender", split_eoi=True)
 
 
 def ingest_echa_calls(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return [i for i in _echa_all(fetch_bodies=fetch_bodies) if i.item_type == "eoi_call"]
+    return with_portal_notices("echa", lambda: [i for i in _echa_all(fetch_bodies=fetch_bodies)
+                                                  if i.item_type == "eoi_call"], item_type="eoi_call", split_eoi=True)
 
 
 # --- EIGE — defensive empty-listing handler ------------------------------- #
@@ -2049,11 +2123,13 @@ def _eige_experts_detail(page: str) -> dict:
 
 
 def ingest_eige_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return [it for it in _eige_all(fetch_bodies=fetch_bodies) if it.item_type == "tender"]
+    return with_portal_notices("eige", lambda: [i for i in _eige_all(fetch_bodies=fetch_bodies)
+                                                  if i.item_type == "tender"], item_type="tender", split_eoi=True)
 
 
 def ingest_eige_calls(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return [it for it in _eige_all(fetch_bodies=fetch_bodies) if it.item_type == "eoi_call"]
+    return with_portal_notices("eige", lambda: [i for i in _eige_all(fetch_bodies=fetch_bodies)
+                                                  if i.item_type == "eoi_call"], item_type="eoi_call", split_eoi=True)
 
 
 # --- FRA — Playwright (Anubis WAF) + defensive empty handling ------------- #

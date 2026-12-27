@@ -97,6 +97,7 @@ def test_the_listings_we_labelled_open_send_no_word(monkeypatch):
     monkeypatch.setattr(ap, "parse_field_cards", lambda *a, **kw: seen.setdefault("etf", kw["status"]) and [])
     monkeypatch.setattr(ap, "parse_positional_table",
                         lambda *a, **kw: seen.setdefault(kw["body_code"], kw["status"]) and [])
+    monkeypatch.setattr(ap, "_open_portal_notices", lambda *a, **kw: [])     # the other source
     ap.ingest_etf_tenders(fetch_bodies=False)
     ap.ingest_euaa_calls(fetch_bodies=False)
     ap.ingest_euda_tenders(fetch_bodies=False)

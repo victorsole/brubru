@@ -280,8 +280,9 @@ def ingest_eeas_events(*, fetch_bodies: bool = True) -> list[Item]:
 
 
 def ingest_eeas_tenders(*, fetch_bodies: bool = True) -> list[Item]:
-    return _run(_scrape_listing("tender", _LISTINGS["tender"],
-                                fetch_bodies=fetch_bodies, scrolls=8, body_cap=60))
+    from services.scrapers.agency_procurement import with_portal_notices
+    return with_portal_notices("eeas", lambda: _run(_scrape_listing(
+        "tender", _LISTINGS["tender"], fetch_bodies=fetch_bodies, scrolls=8, body_cap=60)))
 
 
 def ingest_eeas_topics(*, fetch_bodies: bool = True) -> list[Item]:
