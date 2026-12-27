@@ -238,6 +238,7 @@ def main() -> int:
     outage = False
     queue = [(r, False) for r in rows]       # (text, already asked once)
     unanswered: list[str] = []
+    last_answer: dict[str, str] = {}
     n = 0
     while queue:
         if consecutive >= 5:
@@ -295,6 +296,7 @@ def main() -> int:
             print(f"   [UNREACHABLE] {r.ta_reference}: {exc}", flush=True)
             if again:
                 unanswered.append(r.ta_reference)
+                last_answer[r.ta_reference] = str(exc)
             else:
                 if not any(a for _, a in queue):
                     queue.append((None, True))       # marker: pause once before asking again
@@ -305,6 +307,8 @@ def main() -> int:
     fetch_failed = len(unanswered)
     if unanswered:
         examples["EP Open Data not reachable"] = unanswered
+        for ref, answer in last_answer.items():
+            print(f"[INFO] unanswered {ref}: {answer}")
 
     if stopped_early:
         print(f"[INFO] stopped early: {stopped_early} text(s) left for the next run")
@@ -340,6 +344,7 @@ def main() -> int:
             d = _final_any_outcome(meetings[day], docs)
         except RuntimeError as exc:
             fetch_failed += 1
+            last_answer[r.procedure_ref] = str(exc)
             print(f"   [UNREACHABLE] {r.procedure_ref}: {exc}")
             continue
         if d and str(d.get("decision_outcome", "")).endswith("REJECTED"):
@@ -352,6 +357,10 @@ def main() -> int:
     print(f"[INFO] resolutions decided without an adopted text: {len(pending)}; rejected: {rejected}, newly written: {changed}")
     if fetch_failed or outage:
         why = f"{fetch_failed} text(s) not reachable on EP Open Data this run"
+        # The last answer of each goes on the recorded line: it is all the run log keeps.
+        answers = [f"{ref}: {a.split('(last answer: ')[-1].rstrip(')')}" for ref, a in last_answer.items()]
+        if answers:
+            why += " (" + "; ".join(answers[:8]) + ")"
         if outage or (rows and fetch_failed >= len(rows)):
             print(f"[ERROR] {why}")
             return 1

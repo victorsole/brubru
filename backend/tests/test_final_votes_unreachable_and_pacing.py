@@ -94,6 +94,7 @@ def test_a_text_never_answered_is_degraded_not_failed(monkeypatch, capsys):
     assert _run(monkeypatch, engine, _flaky({"TA-10-2026-0002": 9})) == 0
     out = capsys.readouterr().out
     assert "[SYNC_STATUS] degraded: 1 text(s) not reachable" in out
+    assert "(P" in out.split("[SYNC_STATUS] degraded:")[1]
     assert sorted(p["id"] for s, p in engine.writes if s is job.STORE) == [1, 3]
 
 
@@ -147,3 +148,15 @@ def test_get_waits_what_the_server_asks_on_429_and_spaces_requests(monkeypatch):
 def test_a_rejection_already_stored_is_not_rewritten_by_the_sql():
     sql = str(job.REJECT)
     assert "IS DISTINCT FROM 'rejected'" in sql
+
+
+def test_the_last_http_answer_is_named(monkeypatch):
+    import urllib.error
+
+    def refuse(*a, **k):
+        raise urllib.error.HTTPError("u", 502, "bad gateway", {}, None)
+
+    monkeypatch.setattr(procs.urllib.request, "urlopen", refuse)
+    monkeypatch.setattr(procs.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError, match="last answer: HTTP 502"):
+        procs._get("z", attempts=2)

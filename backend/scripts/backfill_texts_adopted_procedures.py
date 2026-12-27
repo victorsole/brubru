@@ -177,6 +177,7 @@ def _get(path: str, attempts: int = 4) -> dict | None:
     reached its maximum size', or 429), so requests are spaced, a refusal is waited out and
     an error body is never read as data."""
     url = f"{API}/{path}{'&' if '?' in path else '?'}format=application%2Fld%2Bjson"
+    last = "no answer"
     for i in range(attempts):
         pause = 3.0 * (i + 1)
         _pace()
@@ -194,15 +195,16 @@ def _get(path: str, attempts: int = 4) -> dict | None:
                 raise RuntimeError(str(body["error"])[:120])
             return body
         except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
             if e.code == 404:
                 return None
             if e.code in (429, 503):
                 pause = _wait_after(e, i)
-        except Exception:  # noqa: BLE001 -- retried below, reported by the caller
-            pass
+        except Exception as e:  # noqa: BLE001 -- retried below, reported by the caller
+            last = f"{type(e).__name__}: {e}"[:120]
         if i < attempts - 1:
             time.sleep(pause)
-    raise RuntimeError(f"EP API unreachable for {path}")
+    raise RuntimeError(f"EP API unreachable for {path} (last answer: {last})")
 
 
 def resolve(ta_reference: str) -> tuple[str | None, str]:
