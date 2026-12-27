@@ -83,51 +83,30 @@ def _verify_cron_secret(authorization: str = Header(...)):
         raise HTTPException(status_code=401, detail="Invalid cron secret")
 
 
+async def _sync_service_child(name: str, days: int) -> dict:
+    """One sync service in its own process (scripts/run_scheduled_service.py): never on the web
+    process's event loop, which its synchronous work would hold (B093)."""
+    return await _run_script_async(
+        name, "scripts/run_scheduled_service.py", [name, "--days", str(days)], timeout=1800)
+
+
+def _child_reply(source: str, res: dict) -> dict:
+    if res.get("status") == "failed":
+        raise HTTPException(status_code=500,
+                            detail=f"{source} sync failed: {res.get('stderr_tail') or res.get('error')}")
+    return {"source": source, **res}
+
+
 @router.post("/sync/oeil")
 async def cron_sync_oeil(
     authorization: str = Header(...),
     days: int = Query(default=7, ge=1, le=30),
 ):
     """
-    Sync OEIL XML feeds (called by Railway cron every 6 hours).
-
-    Fetches latest procedures, documents, and committee reports from OEIL.
+    Sync OEIL XML feeds: latest procedures, documents and committee reports.
     """
     _verify_cron_secret(authorization)
-
-    db = SessionLocal()
-    try:
-        from services.scrapers.oeil_sync_service import OEILSyncService
-
-        logger.info(f"[CRON] OEIL sync started (days={days})")
-
-        service = OEILSyncService(db=db)
-        result = await service.sync_all(
-            procedures_days=days,
-            documents_days=days,
-            reports_days=30,
-            skip_existing=True,
-        )
-
-        logger.info(
-            f"[CRON] OEIL sync complete: added={result['added']}, "
-            f"updated={result['updated']}, skipped={result['skipped']}"
-        )
-
-        return {
-            "status": "success",
-            "source": "oeil",
-            "added": result["added"],
-            "updated": result["updated"],
-            "skipped": result["skipped"],
-            "errors": result["errors"],
-        }
-
-    except Exception as e:
-        logger.error(f"[CRON] OEIL sync failed: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"OEIL sync failed: {str(e)}")
-    finally:
-        db.close()
+    return _child_reply("oeil", await _sync_service_child("oeil", days))
 
 
 @router.post("/sync/eurlex")
@@ -136,44 +115,10 @@ async def cron_sync_eurlex(
     days: int = Query(default=7, ge=1, le=30),
 ):
     """
-    Sync EUR-Lex RSS feeds (called by Railway cron every 6 hours).
-
-    Fetches latest legislation and Commission proposals from EUR-Lex.
+    Sync EUR-Lex RSS feeds: latest legislation and Commission proposals.
     """
     _verify_cron_secret(authorization)
-
-    db = SessionLocal()
-    try:
-        from services.scrapers.eurlex_sync_service import EURLexSyncService
-
-        logger.info(f"[CRON] EUR-Lex sync started (days={days})")
-
-        service = EURLexSyncService(db=db)
-        result = await service.sync_all(
-            legislation_days=days,
-            proposals_days=days,
-            skip_existing=True,
-        )
-
-        logger.info(
-            f"[CRON] EUR-Lex sync complete: added={result['added']}, "
-            f"updated={result['updated']}, skipped={result['skipped']}"
-        )
-
-        return {
-            "status": "success",
-            "source": "eurlex",
-            "added": result["added"],
-            "updated": result["updated"],
-            "skipped": result["skipped"],
-            "errors": result["errors"],
-        }
-
-    except Exception as e:
-        logger.error(f"[CRON] EUR-Lex sync failed: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"EUR-Lex sync failed: {str(e)}")
-    finally:
-        db.close()
+    return _child_reply("eurlex", await _sync_service_child("eurlex", days))
 
 
 @router.post("/sync/all")
@@ -182,121 +127,15 @@ async def cron_sync_all(
     days: int = Query(default=7, ge=1, le=30),
 ):
     """
-    Run all sync tasks (called by Railway cron every 6 hours).
-
-    Runs sequentially: OEIL, EUR-Lex, Committee Work, Texts Adopted, Commission Docs.
-    Each source uses its own DB session. Failures are isolated (one failing doesn't stop others).
+    Run OEIL, EUR-Lex, committee work, texts adopted and Commission documents, one after another,
+    each in its own process. One failing does not stop the others.
     """
     _verify_cron_secret(authorization)
-
     results = {}
-
-    # OEIL sync
-    db = SessionLocal()
-    try:
-        from services.scrapers.oeil_sync_service import OEILSyncService
-
-        logger.info("[CRON] Starting combined sync: OEIL")
-        service = OEILSyncService(db=db)
-        oeil_result = await service.sync_all(
-            procedures_days=days,
-            documents_days=days,
-            reports_days=30,
-            skip_existing=True,
-        )
-        results["oeil"] = {
-            "status": "success",
-            "added": oeil_result["added"],
-            "updated": oeil_result["updated"],
-        }
-    except Exception as e:
-        logger.error(f"[CRON] OEIL sync failed: {str(e)}")
-        results["oeil"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-    # EUR-Lex sync
-    db = SessionLocal()
-    try:
-        from services.scrapers.eurlex_sync_service import EURLexSyncService
-
-        logger.info("[CRON] Starting combined sync: EUR-Lex")
-        service = EURLexSyncService(db=db)
-        eurlex_result = await service.sync_all(
-            legislation_days=days,
-            proposals_days=days,
-            skip_existing=True,
-        )
-        results["eurlex"] = {
-            "status": "success",
-            "added": eurlex_result["added"],
-            "updated": eurlex_result["updated"],
-        }
-    except Exception as e:
-        logger.error(f"[CRON] EUR-Lex sync failed: {str(e)}")
-        results["eurlex"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-    # Committee Work sync (26 EP committees)
-    db = SessionLocal()
-    try:
-        from services.scrapers.committee_work_sync_service import CommitteeWorkSyncService
-
-        logger.info("[CRON] Starting combined sync: Committee Work")
-        service = CommitteeWorkSyncService(db=db)
-        cw_result = await service.sync_all(skip_existing=True)
-        results["committee_work"] = {
-            "status": "success",
-            "added": cw_result.get("added", 0),
-            "updated": cw_result.get("updated", 0),
-        }
-    except Exception as e:
-        logger.error(f"[CRON] Committee Work sync failed: {str(e)}")
-        results["committee_work"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-    # Texts Adopted sync (EP plenary votes via RSS)
-    db = SessionLocal()
-    try:
-        from services.scrapers.texts_adopted_sync_service import TextsAdoptedSyncService
-
-        logger.info("[CRON] Starting combined sync: Texts Adopted")
-        service = TextsAdoptedSyncService(db=db)
-        ta_result = await service.sync_rss(skip_existing=True)
-        results["texts_adopted"] = {
-            "status": "success",
-            "added": ta_result.get("added", 0),
-            "updated": ta_result.get("updated", 0),
-        }
-    except Exception as e:
-        logger.error(f"[CRON] Texts Adopted sync failed: {str(e)}")
-        results["texts_adopted"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-    # Commission Documents sync (COM/OJ via EUR-Lex fallback)
-    db = SessionLocal()
-    try:
-        from services.scrapers.commission_doc_sync_service import CommissionDocSyncService
-
-        logger.info("[CRON] Starting combined sync: Commission Documents")
-        service = CommissionDocSyncService(db=db)
-        cd_result = await service.sync_all(days=days, skip_existing=True)
-        results["commission_docs"] = {
-            "status": "success",
-            "added": cd_result.get("added", 0),
-            "updated": cd_result.get("updated", 0),
-        }
-    except Exception as e:
-        logger.error(f"[CRON] Commission Documents sync failed: {str(e)}")
-        results["commission_docs"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
+    for key, name in (("oeil", "oeil"), ("eurlex", "eurlex"), ("committee_work", "committee_work"),
+                      ("texts_adopted", "texts_adopted_rss"), ("commission_docs", "commission_docs")):
+        results[key] = await _sync_service_child(name, days)
     logger.info(f"[CRON] Combined sync complete: {results}")
-
     return {"status": "success", "results": results}
 
 
@@ -315,41 +154,6 @@ async def cron_sync_all(
 #   daily    → 04:00 UTC                          (consultations, comitology, specialised mirrors)
 #   weekly   → Sunday 05:00 UTC                   (slow universes — FTAs, GIs, vocabs, research)
 #   monthly  → 1st of month 02:00 UTC             (officials whoiswho, NAL releases check)
-
-
-def _run_service(name: str, fn):
-    """Run a sync coroutine with a fresh DB session. Fail-soft + log."""
-    import asyncio as _asyncio
-    db = SessionLocal()
-    try:
-        logger.info(f"[CRON] Tier sync: {name} started")
-        out = _asyncio.run(fn(db)) if _asyncio.iscoroutinefunction(fn) else fn(db)
-        added = (out or {}).get("added", 0) if isinstance(out, dict) else 0
-        updated = (out or {}).get("updated", 0) if isinstance(out, dict) else 0
-        logger.info(f"[CRON] Tier sync: {name} done (added={added}, updated={updated})")
-        return {"status": "success", "added": added, "updated": updated}
-    except Exception as e:
-        logger.error(f"[CRON] Tier sync: {name} failed: {e}")
-        return {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-
-async def _run_async_service(name: str, coro_fn):
-    """Async variant — awaits the coroutine in the current event loop."""
-    db = SessionLocal()
-    try:
-        logger.info(f"[CRON] Tier sync: {name} started")
-        out = await coro_fn(db)
-        added = (out or {}).get("added", 0) if isinstance(out, dict) else 0
-        updated = (out or {}).get("updated", 0) if isinstance(out, dict) else 0
-        logger.info(f"[CRON] Tier sync: {name} done (added={added}, updated={updated})")
-        return {"status": "success", "added": added, "updated": updated}
-    except Exception as e:
-        logger.error(f"[CRON] Tier sync: {name} failed: {e}")
-        return {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
 
 
 def _kill_process_group(proc, name: str) -> None:
@@ -618,31 +422,17 @@ async def cron_sync_hot_6h(
     _verify_cron_secret(authorization)
     results = {}
 
-    async def _oeil(db):
-        from services.scrapers.oeil_sync_service import OEILSyncService
-        return await OEILSyncService(db=db).sync_all(
-            procedures_days=days, documents_days=days, reports_days=30, skip_existing=True,
-        )
-
-    async def _eurlex(db):
-        from services.scrapers.eurlex_sync_service import EURLexSyncService
-        return await EURLexSyncService(db=db).sync_all(
-            legislation_days=days, proposals_days=days, skip_existing=True,
-        )
-
-    async def _texts_adopted(db):
-        from services.scrapers.texts_adopted_sync_service import TextsAdoptedSyncService
-        return await TextsAdoptedSyncService(db=db).sync_rss(skip_existing=True)
-
-    async def _commission_docs(db):
-        from services.scrapers.commission_doc_sync_service import CommissionDocSyncService
-        return await CommissionDocSyncService(db=db).sync_all(days=days, skip_existing=True)
-
-    results["oeil"] = await _run_async_service("oeil", _oeil)
-    results["eurlex"] = await _run_async_service("eurlex", _eurlex)
+    # Each of these runs as a child process: awaited here, their synchronous database and parsing
+    # work held the only event loop and /health went unanswered (B093, 27 Dec 2026).
+    results["oeil"] = await _run_script_async(
+        "oeil", "scripts/run_scheduled_service.py", ["oeil", "--days", str(days)], timeout=1800)
+    results["eurlex"] = await _run_script_async(
+        "eurlex", "scripts/run_scheduled_service.py", ["eurlex", "--days", str(days)], timeout=1800)
     # its own name: the feed registry's "texts_adopted" is another job (scripts/sync_texts_adopted.py)
-    results["texts_adopted_rss"] = await _run_async_service("texts_adopted_rss", _texts_adopted)
-    results["commission_docs"] = await _run_async_service("commission_docs", _commission_docs)
+    results["texts_adopted_rss"] = await _run_script_async(
+        "texts_adopted_rss", "scripts/run_scheduled_service.py", ["texts_adopted_rss", "--days", str(days)], timeout=1800)
+    results["commission_docs"] = await _run_script_async(
+        "commission_docs", "scripts/run_scheduled_service.py", ["commission_docs", "--days", str(days)], timeout=1800)
     # The register sync takes a procedure only from a title that quotes one: 1,623 of 1,627
     # documents had none (15 Oct 2026). Cellar files each proposal and its staff working
     # documents in a dossier that carries the procedure; only empty values are written.
@@ -702,11 +492,8 @@ async def cron_sync_warm_12h(
     _verify_cron_secret(authorization)
     results = {}
 
-    async def _committee_work(db):
-        from services.scrapers.committee_work_sync_service import CommitteeWorkSyncService
-        return await CommitteeWorkSyncService(db=db).sync_all(skip_existing=True)
-
-    results["committee_work"] = await _run_async_service("committee_work", _committee_work)
+    results["committee_work"] = await _run_script_async(
+        "committee_work", "scripts/run_scheduled_service.py", ["committee_work"], timeout=1800)
     results["eprs_publications"] = await _run_script_async("eprs_publications", "scripts/sync_eprs_publications.py", ["--days", "3"], timeout=900)
     # The sync stores what the RSS carries (title, date, type, summary). The record page
     # gives authors, policy areas and the English PDF; the PDF gives the text. Neither job
@@ -764,15 +551,12 @@ async def cron_precompute_journeys(
     in the warm tier alongside the committee-document syncs that feed it.
     """
     _verify_cron_secret(authorization)
-    from core.database import SessionLocal
-    from services.analysis.legislative_journey_service import precompute_tracked
-    db = SessionLocal()
-    try:
-        result = await precompute_tracked(db, limit=limit)
-    finally:
-        db.close()
+    result = await _run_script_async(
+        "journey_precompute", "scripts/run_scheduled_service.py",
+        ["journey_precompute", "--limit", str(limit)], timeout=1500)
     logger.info(f"[CRON] precompute-journeys complete: {result}")
-    return {"status": "success", "results": result}
+    # a child that fails must still answer 500, as the exception did: the dispatcher reads that
+    return _child_reply("journey_precompute", result)
 
 
 @router.post("/build-procedure-snapshots")
@@ -893,6 +677,7 @@ async def cron_sync_daily(
 
     Cadence: once per day. Sources that move a few times per week.
     """
+    from starlette.concurrency import run_in_threadpool
     _verify_cron_secret(authorization)
     results = _RecordedAsDone("daily", _TENDERATOR_CHAIN + _DAILY_TIER_RECORDED)
 
@@ -1210,7 +995,7 @@ async def cron_sync_daily(
         from api.sync_status import jobs_verdicts
         _db = SessionLocal()
         try:
-            _send_jobs_alert(jobs_verdicts(_db))
+            await run_in_threadpool(lambda: _send_jobs_alert(jobs_verdicts(_db)))
         finally:
             _db.close()
     except Exception as e:  # noqa: BLE001 -- the alert must not fail the tier
@@ -2161,6 +1946,7 @@ async def cron_sync_tier(
     others. After the `fast` tier, any feed past its staleness window triggers
     an operator email.
     """
+    from starlette.concurrency import run_in_threadpool
     _verify_cron_secret(authorization)
 
     from datetime import datetime, timezone
@@ -2200,7 +1986,7 @@ async def cron_sync_tier(
         if tier == "fast":
             stale = find_stale(db, tier="fast")
             if stale:
-                _send_staleness_email(stale)
+                await run_in_threadpool(_send_staleness_email, stale)
     finally:
         db.close()
 
@@ -2230,7 +2016,7 @@ async def cron_sync_authority_labels(
     if limit:
         args += ["--limit", str(limit)]
     res = await _run_script_async("authority_labels", "scripts/sync_eu_authority_labels.py", args, timeout=1500)
-    _record_tier_results("daily", {"authority_labels": res}, ("authority_labels",))
+    _record_tier_results("authority_labels", {"authority_labels": res}, ("authority_labels",))
     return {"status": res.get("status", "failed"), "source": "eu_authority_labels"}
 
 

@@ -255,7 +255,7 @@ def test_the_daily_tier_mails_after_it_records():
 
 
 def test_every_judged_tier_has_its_limits():
-    assert set(sync_status._JOB_STALE_AFTER_HOURS) == {"daily", "hot_6h", "warm_12h", "weekly", "monthly"}
+    assert set(sync_status._JOB_STALE_AFTER_HOURS) == {"daily", "authority_labels", "hot_6h", "warm_12h", "weekly", "monthly"}
     assert sync_status._JOB_DEGRADED_DAYS_BY_TIER["weekly"] > 7 and sync_status._JOB_DEGRADED_DAYS_BY_TIER["monthly"] > 31
 
 

@@ -12,6 +12,7 @@ Follows the same singleton pattern as rss_scheduler.py and email_scheduler.py.
 Created: February 2026
 """
 
+import asyncio
 import logging
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -109,17 +110,22 @@ async def _run_amendment_sync_in_a_child():
     times out cannot, so that run row is written here."""
     from datetime import datetime, timezone
     from api.cron import _run_script_async
-    from services.sync.freshness import record_run
 
     started = datetime.now(timezone.utc)
     res = await _run_script_async("ep_amendments", "scripts/sync_ep_amendments.py", [], timeout=3600)
     if res.get("status") in ("success", "degraded"):
         return
+    error = str(res.get("stderr_tail") or res.get("error") or res.get("reason") or "")[:1000]
+    await asyncio.to_thread(_record_child_failure, error, started)
+
+
+def _record_child_failure(error: str, started) -> None:
+    from services.sync.freshness import record_run
+
     db = SessionLocal()
     try:
         record_run(db, source_key="ep_amendments", tier="warm", status="failed",
-                   error=str(res.get("stderr_tail") or res.get("error") or res.get("reason") or "")[:1000],
-                   started_at=started)
+                   error=error, started_at=started)
     finally:
         db.close()
 

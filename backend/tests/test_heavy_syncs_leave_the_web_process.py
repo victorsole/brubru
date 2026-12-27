@@ -34,7 +34,7 @@ def test_the_label_sync_is_a_child_process_with_its_own_run_row(monkeypatch):
     monkeypatch.setattr(cron, "_record_tier_results", lambda tier, res, keys: rows.append((tier, dict(res))))
     out = asyncio.run(cron.cron_sync_authority_labels(authorization="x", nal="country", lang=None, limit=None))
     assert calls == [("authority_labels", "scripts/sync_eu_authority_labels.py", ["--nal", "country"], 1500)]
-    assert rows == [("daily", {"authority_labels": {"status": "degraded", "stderr_tail": "x"}})]
+    assert rows == [("authority_labels", {"authority_labels": {"status": "degraded", "stderr_tail": "x"}})]
     assert out["status"] == "degraded" and (BACKEND / calls[0][1]).exists()
 
 
