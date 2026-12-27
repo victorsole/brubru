@@ -67,7 +67,19 @@ async def main():
         n = c.execute(text("SELECT COUNT(*) FROM commission_calendar_urls")).scalar()
         nl = c.execute(text("SELECT COUNT(DISTINCT leader_id) FROM commission_calendar_urls")).scalar()
         print(f"\n  commission_calendar_urls: {n} rows / {nl} distinct leader_ids")
+    return outcome(counts, len(profs))
+
+
+def outcome(counts: dict, asked: int) -> int:
+    """The client swallows a failed page, so a run that read no event at all is a failure."""
+    if not counts["events_returned"]:
+        print(f"[ERROR] no agenda event read for any of {asked} commissioners")
+        return 1
+    short = counts["errors"] + counts["no_leader_id"]
+    if short:
+        print(f"[SYNC_STATUS] degraded: {short} of {asked} commissioners' agendas not read")
+    return 0
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    sys.exit(asyncio.run(main()))
