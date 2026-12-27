@@ -33,7 +33,7 @@ class AmendmentDocument(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     procedure_reference = Column(String(50), nullable=False, index=True)  # "2023/0089(COD)"
     committee_code = Column(String(10), nullable=False)                   # "JURI"
-    pe_reference = Column(String(20), nullable=False, unique=True)        # "PE753.448"
+    pe_reference = Column(String(20), nullable=False)                     # "PE753.448"; unique with document_type (migration 380)
     document_type = Column(String(10), nullable=False)                    # "PR", "AM", "RD", "AD", "PA"
     document_date = Column(Date, nullable=True)
     doceo_url = Column(String(500), nullable=False)
@@ -57,6 +57,7 @@ class AmendmentDocument(Base):
     __table_args__ = (
         Index('ix_amendment_documents_procedure', 'procedure_reference'),
         Index('ix_amendment_documents_committee', 'committee_code'),
+        Index('amendment_documents_pe_type_key', 'pe_reference', 'document_type', unique=True),
     )
 
     def __repr__(self):

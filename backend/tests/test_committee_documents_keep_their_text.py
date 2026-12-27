@@ -256,28 +256,36 @@ def test_a_document_missing_at_doceo_with_no_record_is_still_not_found():
     assert isinstance(error, svc.DocumentNotFound)
 
 
-def _upsert_sql(doc):
-    s, seen = svc.BulkAmendmentSyncService.__new__(svc.BulkAmendmentSyncService), []
-    s.db = SimpleNamespace(execute=seen.append)
+def _upsert(doc, held=None):
+    """_upsert_document_record against a session holding `held`; returns the row as it ends up."""
+    class _Query:
+        def filter(self, *a):
+            return self
+
+        def first(self):
+            return held
+
+    added = []
+    s = svc.BulkAmendmentSyncService.__new__(svc.BulkAmendmentSyncService)
+    s.db = SimpleNamespace(query=lambda m: _Query(), add=added.append, flush=lambda: None)
     s._upsert_document_record(doc, status="parsed", error_message=None, total_amendments=2)
-    compiled = seen[0].compile(dialect=postgresql.dialect())
-    return str(compiled), compiled.params
+    return held if held is not None else added[0]
 
 
 def test_a_later_run_never_blanks_a_text_and_fills_an_empty_procedure():
-    sql, params = _upsert_sql({**_stub("TEST-AM-790001"), "procedure_reference": PROC,
-                               "_text_body": "the text", "_body_html": "<p>the text</p>"})
-    update = sql.split("DO UPDATE SET", 1)[1]
-    assert "text_body = coalesce(" in update and "amendment_documents.text_body" in update
-    assert "body_html = coalesce(" in update and "body_fetched_at = coalesce(" in update
-    assert "procedure_reference = coalesce(nullif(" in update and "amendment_documents.procedure_reference" in update
-    assert "doceo_url = " in update
-    assert params["text_body"] == "the text" and params["body_fetched_at"] is not None and PROC in params.values()
+    held = SimpleNamespace(text_body="the text", body_html="<p>the text</p>", body_fetched_at="then",
+                           procedure_reference=PROC, document_date="2026-01-02", error_message="old")
+    row = _upsert(_stub("TEST-AM-790001"), held)
+    assert (row.text_body, row.body_html, row.body_fetched_at) == ("the text", "<p>the text</p>", "then")
+    assert (row.procedure_reference, row.document_date, row.error_message) == (PROC, "2026-01-02", None)
+    held.procedure_reference = ""
+    row = _upsert({**_stub("TEST-AM-790001"), "procedure_reference": PROC, "_text_body": "new"}, held)
+    assert row.procedure_reference == PROC and row.text_body == "new" and row.doceo_url is not None
 
 
 def test_a_run_that_read_no_text_writes_none_and_stamps_nothing():
-    _, params = _upsert_sql(_stub("TEST-AM-790001"))
-    assert params["text_body"] is None and params["body_html"] is None and params["body_fetched_at"] is None
+    row = _upsert(_stub("TEST-AM-790001"))
+    assert row.text_body is None and row.body_html is None and row.body_fetched_at is None
 
 
 # ---- the documents already held without text ------------------------------------------
