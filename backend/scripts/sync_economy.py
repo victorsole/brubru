@@ -848,6 +848,20 @@ def _public_urls(db: ChunkedDb, body: str, itype: str) -> list:
     return rows
 
 
+def _unread_last_time(db: ChunkedDb) -> list[str]:
+    """The months the last CJEU reconcile did not reach, from its run row: the job that ever named
+    some is found by the text, and only its latest finished run counts."""
+    from services.scrapers.economy_cjeu import UNREAD_MARK
+    db.execute("SELECT error FROM sync_runs WHERE status IN ('success', 'degraded') AND source_key = "
+               "(SELECT source_key FROM sync_runs WHERE error LIKE %s ORDER BY finished_at DESC LIMIT 1) "
+               "ORDER BY finished_at DESC LIMIT 1", (f"%{UNREAD_MARK}%",))
+    rows = db.fetchall()
+    db.rollback()
+    text = (rows[0][0] or "") if rows else ""
+    listed = text.split(UNREAD_MARK, 1)[1].split(";")[0] if UNREAD_MARK in text else ""
+    return re.findall(r"\d{4}-\d{2}", listed)
+
+
 def _load_known(db: ChunkedDb, body: str, itype: str) -> None:
     from services.scrapers.economy_common import set_known
     set_known(body, itype, _known_rows(db, body, itype))
@@ -871,7 +885,7 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
         else:
             # --full-year only means something to the CJEU case-law read.
             covered: list[str] = []
-            extra = ({"full_year": True, "coverage": covered}
+            extra = ({"full_year": True, "coverage": covered, "first_months": _unread_last_time(db)}
                      if full_year and (body, itype) == ("cjeu", "case_law") else {})
             items = fn(fetch_bodies=fetch_bodies, **extra)
     finally:

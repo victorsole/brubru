@@ -47,3 +47,52 @@ def test_cjeu_reconcile_reads_recent_and_the_older_quarter_twice_and_says_so(mon
                        f"({older[0][0]:%Y-%m} to {older[-1][0]:%Y-%m})"]
     assert len(items) == 24 + len(older)
     assert seen.count(f"{older[0][0]:%Y-%m}") == seen.count("2028-06")
+
+
+def test_cjeu_reconcile_stops_before_the_slot_ends_and_names_the_months(monkeypatch, capsys):
+    monkeypatch.setattr(cu.time, "sleep", lambda s: None)
+    clock = [0.0]
+    monkeypatch.setattr(cjeu.time, "monotonic", lambda: clock[0])
+    seen: list = []
+    answer = _rows_by_month(seen)
+
+    def ask(query):                                    # every answer takes 100 s
+        clock[0] += 100
+        return answer(query)
+
+    covered: list = []
+    items = cjeu.ingest_cjeu_case_law(today=date(2026, 12, 15), full_year=True, ask=ask, coverage=covered)
+    out = capsys.readouterr().out
+    assert 0 < len(items) < 12                         # what was read is kept
+    assert f"{cjeu.UNREAD_MARK}2026-{len(items) + 1:02d}, " in out and "2026-12" in out
+    assert f"{12 - len(items)} month(s) not reached" in covered[0]
+
+
+def test_cjeu_months_not_reached_are_read_first(monkeypatch):
+    monkeypatch.setattr(cu.time, "sleep", lambda s: None)
+    seen: list = []
+    cjeu.ingest_cjeu_case_law(today=date(2026, 12, 15), full_year=True, ask=_rows_by_month(seen),
+                              first_months=["2026-11", "2026-12"])
+    order = list(dict.fromkeys(seen))
+    assert order[:3] == ["2026-11", "2026-12", "2026-01"] and len(order) == 12
+
+
+def test_the_unread_months_come_from_the_last_run_row():
+    from scripts import sync_economy as eco
+
+    class Db:
+        def __init__(self, error):
+            self.error = error
+
+        def execute(self, sql, params):
+            assert "sync_runs" in sql and cjeu.UNREAD_MARK in params[0]
+
+        def fetchall(self):
+            return [(self.error,)]
+
+        def rollback(self):
+            pass
+
+    assert eco._unread_last_time(Db(f"{cjeu.UNREAD_MARK}2026-03, 2026-04; found 2 documents in 2025-01")) \
+        == ["2026-03", "2026-04"]
+    assert eco._unread_last_time(Db(None)) == []

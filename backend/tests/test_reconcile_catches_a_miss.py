@@ -105,6 +105,7 @@ def test_cjeu_reconcile_reports_what_the_table_lacked(monkeypatch, capsys):
              for n in (1, 2)]
     monkeypatch.setitem(eco.INGESTORS, ("cjeu", "case_law"), lambda **_: list(items))
     monkeypatch.setattr(eco, "_public_urls", lambda *a: [("https://x/1",)])
+    monkeypatch.setattr(eco, "_unread_last_time", lambda db: [])
     for name in ("_repoint_by_reference", "_drop_references_held_elsewhere", "_record_feed_reads"):
         monkeypatch.setattr(eco, name, lambda *a: None)
     monkeypatch.setattr(eco, "execute_values", lambda cur, sql, chunk, **kw: [(True,)] * len(chunk))

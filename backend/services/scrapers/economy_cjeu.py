@@ -24,6 +24,7 @@ datapoints. Scope: read:economy. No LLM is used.
 from __future__ import annotations
 
 import re
+import time
 from datetime import date, datetime, timedelta, timezone
 
 from bs4 import BeautifulSoup
@@ -74,6 +75,10 @@ RECONCILE_FROM = date(2026, 1, 1)    # the first year held
 RECENT_MONTHS = 24                   # read in full, twice, by every weekly reconcile
 # With one older quarter that is 27 months. Timed 27 Dec 2026 at about 111 s a month for both
 # passes, so about 3000 s of the 3600 s cron slot; a year's 36 months (about 4000 s) do not fit.
+# A killed run writes nothing, so no month is started after this; the rest are named in the run row
+# and read first next time.
+RECONCILE_DEADLINE_SECONDS = 3000
+UNREAD_MARK = "CJEU case law reconcile unread months: "
 
 _DMY = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
 
@@ -224,9 +229,26 @@ def read_case_law(today: date, *, full_year: bool = False, ask=cu.post_query,
     return found
 
 
+def read_reconcile(today: date, months: list[tuple[date, date]], *, ask=cu.post_query,
+                   deadline: float | None = None) -> tuple[dict[str, dict], list[date]]:
+    """(celex -> row, the months not started). Each month is read twice before the next, so a run
+    out of time still has whole months, not one pass over all of them."""
+    found: dict[str, dict] = {}
+    unread: list[date] = []
+    for month in months:
+        if deadline is not None and time.monotonic() > deadline:
+            unread.append(month[0])
+            continue
+        rows = cu.read_passes(lambda: read_case_law(today, ask=ask, months=[month]), 2)
+        for celex, row in rows.items():
+            found.setdefault(celex, row)
+    return found, unread
+
+
 def ingest_cjeu_case_law(*, fetch_bodies: bool = True, today: date | None = None,
                          ask=cu.post_query, full_year: bool = False,
-                         coverage: list[str] | None = None, **_) -> list[Item]:
+                         coverage: list[str] | None = None, first_months: list[str] | None = None,
+                         **_) -> list[Item]:
     """Current-year CJEU case-law (sector-6 CELEX) via the Cellar SPARQL endpoint
     that backs InfoCuria/EUR-Lex. Catalogue-style: structured metadata + the
     EUR-Lex link, no per-document text fetch (the full judgments are large and
@@ -247,8 +269,18 @@ def ingest_cjeu_case_law(*, fetch_bodies: bool = True, today: date | None = None
         label, older_months = older
         months = older_months + months
         scope += f", plus older quarter {label} ({older_months[0][0]:%Y-%m} to {older_months[-1][0]:%Y-%m})"
-    found = cu.read_passes(lambda: read_case_law(today, ask=ask, months=months),
-                           2 if full_year else 1)
+    unread: list[date] = []
+    if full_year:
+        # what last week's run did not reach comes first, also when this week's span has moved on
+        carried = [_month(date(int(m[:4]), int(m[5:7]), 1)) for m in first_months or []]
+        months = carried + [m for m in months if m not in carried]
+        found, unread = read_reconcile(today, months, ask=ask,
+                                       deadline=time.monotonic() + RECONCILE_DEADLINE_SECONDS)
+    else:
+        found = read_case_law(today, ask=ask, months=months)
+    if unread:
+        print(f"[SYNC_STATUS] degraded: {UNREAD_MARK}{', '.join(f'{m:%Y-%m}' for m in unread)}", flush=True)
+        scope += f", {len(unread)} month(s) not reached"
     if not found:
         raise RuntimeError(f"Cellar returned no case-law at all for {scope}")
     print(f"[INFO] cjeu case law: {len(found)} documents read for {scope}", flush=True)
