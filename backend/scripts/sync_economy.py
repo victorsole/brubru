@@ -1055,7 +1055,7 @@ def main() -> None:
     ap.add_argument("--refetch-all", action="store_true",
                     help="fetch every listed item's page again, including the ones stored complete")
     ap.add_argument("--full-year", action="store_true",
-                    help="cjeu case_law: the weekly reconcile, the last 24 months twice and one older year (not only the last two months)")
+                    help="cjeu case_law: the weekly reconcile, the last 24 months and one older quarter, read twice (not only the last two months)")
     ap.add_argument("--legal-limit", type=int, default=200)
     ap.add_argument("--max-seconds", type=float, default=0,
                     help="stop at this many seconds, keep what is stored and report the run "
