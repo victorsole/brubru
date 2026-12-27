@@ -96,16 +96,6 @@ def test_apply_inserts_only_what_the_body_does_not_hold_and_never_a_foreign_titl
     assert row["public_url"].endswith("/publication/ccc")
 
 
-def test_a_row_of_ours_is_marked_removed_when_the_website_row_arrives():
-    held = HELD + [(9, "cellar_pub", "cellar:bbb", "Gender gaps in care : Ireland", None, False)]
-    db = FakeDb(held)
-    s.main(["--body", "eca", "--since", "2026-07-01", "--apply", "--body-limit", "0"],
-           conn=db, ask=FakeCellar(ROWS))
-    updates = [p for op, p in db.writes if op == "UPDATE"]
-    assert updates == [([9],)]
-    assert "cellar:bbb" not in inserted(db)
-
-
 def test_an_empty_source_fails_the_job():
     db = FakeDb()
     assert s.main(["--body", "eca", "--since", "2026-07-01"], conn=db, ask=FakeCellar([])) == 1
@@ -258,3 +248,44 @@ def test_the_start_of_the_list_moves_each_week():
 ])
 def test_reports_of_other_systems_years_countries_or_subjects_are_not_twins(cellar, held, twin):
     assert bool(s.near_twin(cellar, [(held, s._words(held))])) is twin
+
+
+def test_a_cellar_row_the_website_now_lists_points_at_the_website_row_and_is_not_removed():
+    title = "A wholly new report on the management of the recovery facility"
+    held = [(7, s.SOURCE_KIND, "cellar:ccc", title, None, False), (9, "html", "x9", title, None, False)]
+    db = FakeDb(held)
+    seen = []
+    execute = db.execute
+    db.execute = lambda sql, params=None: (seen.append(sql), execute(sql, params))[1]
+    assert s.main(["--apply", "--body", "eca", "--since", "2026-07-01", "--body-limit", "0"],
+                  conn=db, ask=FakeCellar([cellar_row("ccc", title)])) == 0
+    marks = [(q, p) for q, p in zip(seen, [None] * len(seen)) if q.startswith("UPDATE economy_items SET superseded_by")]
+    assert marks and ("UPDATE", (9, 7)) in db.writes
+    assert not any("removed_at" in q for q in seen)
+
+
+def test_text_reading_stops_at_its_own_deadline_item_by_item(monkeypatch):
+    from scripts import fetch_general_publication_bodies as g
+    clock = [0.0]
+    monkeypatch.setattr(s.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(s.cu, "post_query", lambda *a, **k: [])
+    monkeypatch.setattr(g, "pick", lambda manifs: ("m", "pdf"))
+
+    def slow(*a):
+        clock[0] += 200
+        return "text", None, None
+
+    monkeypatch.setattr(g, "fetch_one", slow)
+    db = FakeDb()
+    db.result = []
+    db.execute = lambda sql, params=None: db.writes.append(sql) if sql.startswith("UPDATE") else None
+    db.fetchall = lambda: [(i, f"cellar:{i}") for i in range(10)]
+    assert s.fill_bodies(db, db, 10, 300) == (2, 0)
+
+
+def test_the_weekly_slot_holds_the_two_time_budgets():
+    import importlib
+    cron = importlib.import_module("api.cron")
+    name, _script, args, timeout = next(j for j in cron._CELLAR_RECONCILE_JOBS if j[0] == "cellar_body_publications")
+    budget = sum(float(args[args.index(flag) + 1]) for flag in ("--max-seconds", "--body-seconds"))
+    assert budget <= timeout - 150

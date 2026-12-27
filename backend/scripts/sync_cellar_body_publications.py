@@ -6,7 +6,8 @@ Fills the `publication` folders of the bodies (economy_items) with the publicati
 holds under each body's corporate-body code and Brubru does not hold yet. The body's own
 website reader stays the writer of its rows; this job writes only rows of source_kind
 'cellar_pub' and never changes another writer's row. When the website reader later stores the
-same title, the Cellar row is marked removed (kept by id), so a list shows it once.
+same title, the Cellar row points at it (superseded_by, migration 390): lists show the website's
+row only, the Cellar id still answers. It is not marked removed: the work was not withdrawn.
 
 Cellar answers one query with a different number of rows from one call to the next, so each
 body is read as a union of repeated answers, twice for a backfill (services/sync/cellar_union).
@@ -242,11 +243,11 @@ def read_body(body: str, since: date, until: date, *, ask=cu.post_query, passes:
     return cu.read_passes(one, passes), settled
 
 
-def plan(rows: list[dict], held: list[tuple]) -> tuple[list[dict], list[dict], list[int], list[tuple]]:
-    """(new rows, our rows whose title or date changed, ids of our rows now superseded,
+def plan(rows: list[dict], held: list[tuple]) -> tuple[list[dict], list[dict], list[tuple], list[tuple]]:
+    """(new rows, our rows whose title or date changed, (our id, website row id) now superseded,
     near-twins as (Cellar title, held title): held under another title, never inserted).
 
-    `held`: (id, source_kind, guid, title, document_date, removed) for every row of the body."""
+    `held`: (id, source_kind, guid, title, document_date, superseded) for every row of the body."""
     ours = {g: (i, t, d, rm) for i, k, g, t, d, rm in held if k == SOURCE_KIND and g}
     others: set[str] = set()
     others_words: list[tuple[str, set[str]]] = []
@@ -268,7 +269,12 @@ def plan(rows: list[dict], held: list[tuple]) -> tuple[list[dict], list[dict], l
             twins.append((r["title"], twin))
             continue
         new.append(r)
-    superseded = [i for i, t, _d, rm in ours.values() if not rm and t and is_held(t, others)]
+    website = [(i, title_keys(t)) for i, k, _g, t, _d, _s in held if k != SOURCE_KIND and t]
+    superseded = []
+    for i, t, _d, done in ours.values():
+        newer = None if done or not t else next((o for o, keys in website if is_held(t, keys)), None)
+        if newer is not None:
+            superseded.append((i, newer))
     return new, changed, superseded, twins
 
 
@@ -289,26 +295,29 @@ WHERE body_code = %(body_code)s AND item_type = 'publication' AND source_kind = 
 """
 
 
-def has_removed(cur) -> bool:
+def has_supersede_column(cur) -> bool:
+    """Migration 390: deploy-order tolerant."""
     cur.execute("SELECT 1 FROM information_schema.columns WHERE table_name = 'economy_items' "
-                "AND column_name = 'removed_at'")
+                "AND column_name = 'superseded_by'")
     return cur.fetchone() is not None
 
 
 def held_rows(cur, body: str, marks: bool) -> list[tuple]:
-    removed = "removed_at IS NOT NULL" if marks else "false"
-    cur.execute(f"SELECT id, source_kind, guid, title, document_date, {removed} FROM economy_items "
+    superseded = "superseded_by IS NOT NULL" if marks else "false"
+    cur.execute(f"SELECT id, source_kind, guid, title, document_date, {superseded} FROM economy_items "
                 "WHERE body_code = %s AND item_type = 'publication'", (body,))
     return cur.fetchall()
 
 
-def fill_bodies(cur, conn, limit: int, deadline_seconds: float = 600) -> tuple[int, int]:
-    """PDF text for our rows that have none, newest first. (filled, without text)."""
+def fill_bodies(cur, conn, limit: int, deadline_seconds: float = 300) -> tuple[int, int]:
+    """PDF text for our rows that have none. (filled, without text). Stops at the deadline, item by
+    item; what is left has no body_txt and is picked up later. The order changes every week, so
+    rows whose PDF gives no text cannot hold the front of the queue."""
     from scripts.fetch_general_publication_bodies import _q_batch, clean_text, fetch_one, pick
 
     cur.execute("SELECT id, guid FROM economy_items WHERE item_type = 'publication' "
                 "AND source_kind = 'cellar_pub' AND body_txt IS NULL "
-                "ORDER BY document_date DESC, id DESC LIMIT %s", (limit,))
+                "ORDER BY md5(id::text || to_char(now(), 'IYYY-IW')), id LIMIT %s", (limit,))
     todo = {f"http://publications.europa.eu/resource/cellar/{g.split(':', 1)[1]}": i
             for i, g in cur.fetchall() if g}
     conn.rollback()
@@ -323,6 +332,8 @@ def fill_bodies(cur, conn, limit: int, deadline_seconds: float = 600) -> tuple[i
         for sr in cu.post_query(_q_batch(chunk)):
             manifs.setdefault(sr.get("w"), []).append((sr.get("type"), sr.get("manif")))
         for uri in chunk:
+            if time.monotonic() > end:
+                break
             manif, mtype = pick(manifs.get(uri, []))
             txt = html = None
             if manif:
@@ -371,7 +382,7 @@ def run(args, *, conn=None, ask=cu.post_query) -> int:
     started = time.monotonic()
     not_read: list[str] = []
     read_only(cur, args.apply)
-    marks = has_removed(cur)
+    marks = has_supersede_column(cur)
     conn.rollback()
 
     totals = {"read": 0, "new": 0, "changed": 0, "superseded": 0, "near_twins": 0}
@@ -407,9 +418,10 @@ def run(args, *, conn=None, ask=cu.post_query) -> int:
                 cur.execute(_INSERT, r)
             for r in changed:
                 cur.execute(_UPDATE, r)
-            if marks and superseded:
-                cur.execute("UPDATE economy_items SET removed_at = now() WHERE id = ANY(%s) "
-                            "AND source_kind = 'cellar_pub' AND removed_at IS NULL", (superseded,))
+            if marks:
+                for ours_id, newer in superseded:
+                    cur.execute("UPDATE economy_items SET superseded_by = %s WHERE id = %s "
+                                "AND source_kind = 'cellar_pub' AND superseded_by IS NULL", (newer, ours_id))
             conn.commit()
 
     print(f"[DONE] {'APPLIED' if args.apply else 'DRY RUN'} since {since}: " +
@@ -418,7 +430,7 @@ def run(args, *, conn=None, ask=cu.post_query) -> int:
         print("[ERROR] Cellar gave no publication for any body: the source or the query is broken")
         return 1
     if args.apply and args.body_limit:
-        filled, empty = fill_bodies(cur, conn, args.body_limit)
+        filled, empty = fill_bodies(cur, conn, args.body_limit, args.body_seconds)
         print(f"[INFO] bodies: filled={filled} without_text={empty}")
     if failed or unsettled or not_read:
         print(f"[SYNC_STATUS] degraded: not read: {', '.join(failed + not_read) or 'none'}; "
@@ -434,6 +446,8 @@ def main(argv=None, *, conn=None, ask=cu.post_query) -> int:
     ap.add_argument("--days", type=int, default=180)
     ap.add_argument("--max-seconds", type=float, default=0,
                     help="start no new body after this many seconds; the rest is reported not read")
+    ap.add_argument("--body-seconds", type=float, default=300,
+                    help="stop reading PDF text after this many seconds; the rest waits")
     ap.add_argument("--twins", action="store_true", help="list each near-twin held under another title")
     ap.add_argument("--body-limit", type=int, default=100,
                     help="with --apply, read the PDF text of at most this many of our rows without one")

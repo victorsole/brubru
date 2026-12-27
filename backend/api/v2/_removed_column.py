@@ -36,3 +36,25 @@ def reset(present: bool = False) -> None:
     """For tests: forget what was asked, or state it."""
     global _present, _asked_at
     _present, _asked_at = present, None
+
+
+# ---- superseded_by (migration 390) ----------------------------------------------------
+# A row another row of the same list replaces: hidden from lists, still answered by id.
+_sup_present: bool = False
+_sup_asked_at: float | None = None
+
+
+def has_superseded_by(db) -> bool:
+    global _sup_present, _sup_asked_at
+    if _sup_present:
+        return True
+    now = time.monotonic()
+    if _sup_asked_at is None or now - _sup_asked_at >= RECHECK_SECONDS:
+        _sup_present = bool(db.execute(text(_SQL.replace("'removed_at'", "'superseded_by'"))).scalar())
+        _sup_asked_at = now
+    return _sup_present
+
+
+def reset_superseded(present: bool = False) -> None:
+    global _sup_present, _sup_asked_at
+    _sup_present, _sup_asked_at = present, None
