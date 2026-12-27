@@ -79,7 +79,7 @@ GET /api/v1/general-publications?q=artificial+intelligence
 A `PaginatedResponse[GeneralPublicationItem]` with the five envelope datapoints filled (`public_url` = the publication page, `document_date` = publication date, `creation_date`, `updated_date`). `body_txt` is the text of the publication where it has been read from the PDF, otherwise a short description with the link.
 
 **Data freshness**
-Read from the Publications Office (Cellar). Titles in English; works without an English title are not listed."""
+Read from the Publications Office (Cellar). Titles in English; works without an English title are not listed. Every publication Cellar lists is read from January 2026; publications dated earlier are a partial selection."""
 )
 async def list_general_publications(
     request: Request,

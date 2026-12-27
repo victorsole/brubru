@@ -1,7 +1,7 @@
 """Keep eu_general_publications level with Cellar (resource type PUB_GEN).
 
 Daily run: the last 45 days by document date, plus every work Cellar modified in the
-last 7 days. Backfill: `--from 2026-06-01 --to 2026-12-27`, read month by month.
+last 7 days. Backfill: `--from 2026-01-01 --to 2026-12-27`, read month by month.
 
 It adds missing publications and corrects title, date and Cellar address. It never
 writes over a body (the PDF job fills those) and never removes a row.
@@ -15,6 +15,7 @@ import argparse
 import logging
 import sys
 import uuid
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -28,7 +29,7 @@ log = logging.getLogger("sync_general_publications")
 
 UPDATABLE = ("title", "publication_date", "cellar_uri")
 CHUNK = 500
-RECONCILE_FROM = date(2026, 6, 1)    # the whole span the backfill covers
+RECONCILE_FROM = date(2026, 1, 1)    # the whole span the backfill covers; recheck the cron timeout each January
 
 
 def months(start: date, end: date):
@@ -98,6 +99,9 @@ def run(session_factory, *, start: date, end: date, modified_since: datetime | N
             updates = []                 # it adds what is missing; corrections are the frequent run's
         log.info("[%s] source=%d insert=%d update=%d",
                  "APPLY" if apply else "DRY-RUN", len(found), len(inserts), len(updates))
+        per_month = lambda rows: dict(sorted(Counter(str(r["publication_date"])[:7] for r in rows).items()))
+        log.info("  Cellar by month %s", per_month(found.values()))
+        log.info("  insert by month %s", per_month(inserts))
         for row in inserts[:5]:
             log.info("  insert %s %s | %s", row["publication_id"], row["publication_date"], row["title"][:60])
         for old, changes in updates[:5]:
@@ -122,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--to", dest="end", type=date.fromisoformat, default=today)
     ap.add_argument("--modified-days", type=int, default=7, help="0 skips the modification pass")
     ap.add_argument("--reconcile", action="store_true",
-                    help="weekly: read everything from June 2026 twice; report degraded if anything was missing")
+                    help="weekly: read everything from January 2026 twice; report degraded if anything was missing")
     a = ap.parse_args(argv)
     if a.apply and a.dry_run:
         ap.error("--apply and --dry-run exclude each other")
