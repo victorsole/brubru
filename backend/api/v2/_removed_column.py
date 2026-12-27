@@ -3,6 +3,9 @@
 The factory reads this so that the code and the migration can reach production in either order.
 A yes is kept for the life of the process; a no is asked again after ten minutes, so applying the
 migration needs no restart.
+
+Who may write removed_at: a job marks only rows of its own type AND source_kind whose full listing it
+reads. A rotating or partial job never marks anything.
 """
 from __future__ import annotations
 

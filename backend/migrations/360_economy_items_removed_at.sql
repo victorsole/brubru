@@ -18,6 +18,9 @@
 -- (brubru_touch_if_changed) moves updated_at when removed_at is set or cleared, so incremental
 -- sync sees it.
 
+-- WHO MAY MARK (coordinator, 27 Dec 2026): a job marks removed only rows of its own type AND
+-- source_kind whose full listing it reads. A rotating or partial job (such as the MEP declarations
+-- job, 30 MEPs a day) never marks anything.
 BEGIN;
 
 SET LOCAL lock_timeout = '10s';
