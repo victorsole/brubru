@@ -99,6 +99,7 @@ class CouncilDocumentItem(BaseModel):
     body_html: Optional[str] = Field(None, description="The same whole text as HTML, one paragraph per block.")
     meeting_start_date: Optional[date] = Field(None, description="For calendar_event rows: meeting date.")
     document_date: Optional[date] = Field(None, description="For publication rows: publication date.")
+    text_source: Optional[str] = Field(None, description="'news_copy' when the press release's text or listing comes from Brubru's news copy of the release page, not from the Council's feed. Null otherwise.")
     creation_date: Optional[datetime] = Field(None, description="When Brubru first ingested this row.")
     updated_date: Optional[datetime] = Field(None, description="When this record last changed, for incremental sync. Null when the source table keeps no change signal.")
 
@@ -268,6 +269,7 @@ def _pub_to_item(r) -> CouncilDocumentItem:
         policy_areas=list(r.policy_areas or []),
         tags=list(r.tags or []),
         public_url=r.url,
+        text_source=(getattr(r, "extra_metadata", None) or {}).get("text_source"),
         body_txt=body_txt,
         body_html=body_html,
         document_date=pub_date,
@@ -338,7 +340,7 @@ GET /api/v1/council-documents?source=meetings
 ```
 
 **You get back**
-A `PaginatedResponse[CouncilDocumentItem]` envelope. Each item carries `id`, `self`, `title`, `document_type`, `url` and `public_url` (the PDF on data.consilium for a register document, the release page for a press release; a press briefing or media advisory announces a meeting and the Council takes its page down once the meeting is over, so that link then answers 'Page not found': 15 of 84 press items on 15 Oct 2026, whose text is kept in `body_txt` where Brubru read it), `document_date` (the date printed on the document), the whole text in `body_txt` and `body_html`, `creation_date` (when Brubru first stored it) and `updated_date` (when its content last changed).
+A `PaginatedResponse[CouncilDocumentItem]` envelope. Each item carries `id`, `self`, `title`, `document_type`, `url` and `public_url` (the PDF on data.consilium for a register document, the release page for a press release; a press briefing or media advisory announces a meeting and the Council takes its page down once the meeting is over, so that link then answers 'Page not found': 15 of 84 press items on 15 Oct 2026, whose text is kept in `body_txt` where Brubru read it), `document_date` (the date printed on the document), `text_source` (`news_copy` when a press release's text or listing comes from Brubru's news copy of the release page), the whole text in `body_txt` and `body_html`, `creation_date` (when Brubru first stored it) and `updated_date` (when its content last changed).
 
 **Data freshness**
 Register documents three times a day (09:00, 15:00 and 21:00 Brussels time): each run asks for the new reference numbers and again for those of the last three weeks, so a document released late is found within a day. Press releases every three hours from the RSS feed. Meetings with the calendar sync.""",

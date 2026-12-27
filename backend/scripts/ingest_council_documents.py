@@ -145,7 +145,8 @@ def unmojibake(t: Optional[str]) -> Optional[str]:
     return fixed if len(_MOJIBAKE.findall(fixed)) < len(_MOJIBAKE.findall(t)) else t
 
 
-def _persist(conn, doc: CouncilDoc, source: str, body: Optional[str] = None) -> bool:
+def _persist(conn, doc: CouncilDoc, source: str, body: Optional[str] = None,
+             extra: Optional[dict] = None) -> bool:
     body = _clean(body) or None
     row = conn.execute(text(_UPSERT), {
         "source": source,
@@ -163,6 +164,7 @@ def _persist(conn, doc: CouncilDoc, source: str, body: Optional[str] = None) -> 
             "doc_type": doc.doc_type,
             "subject_matters": doc.subject_matters,
             "register_ref": doc.external_id,
+            **(extra or {}),
         }),
     }).fetchone()
     return bool(row.inserted) if row else False

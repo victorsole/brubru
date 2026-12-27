@@ -95,14 +95,19 @@ def parse_feed(xml_bytes: bytes) -> list[tuple[CouncilDoc, str]]:
     return out
 
 
+# Where a row's listing or text came from when it was not the Council's feed (served as `text_source`).
+FROM_NEWS = {"text_source": "news_copy"}
+
 COPY_ARTICLE = """
     UPDATE institutional_publications p
-       SET html_content = n.body_txt, summary = coalesce(p.summary, left(n.body_txt, 900))
+       SET html_content = n.body_txt, summary = coalesce(p.summary, left(n.body_txt, 900)),
+           extra_metadata = coalesce(p.extra_metadata, '{}'::jsonb) || '{"text_source": "news_copy"}'::jsonb
       FROM eu_news_items n
      WHERE p.source_slug = :s
        AND rtrim(n.source_url, '/') = rtrim(p.url, '/')
        AND n.body_source = 'fetched:article' AND length(n.body_txt) >= 500
-       AND length(coalesce(p.html_content, '')) < length(n.body_txt)"""
+       AND (length(coalesce(p.html_content, '')) < length(n.body_txt)
+            OR (p.html_content = n.body_txt AND p.extra_metadata->>'text_source' IS NULL))"""
 
 
 def from_news(rows) -> list[tuple[CouncilDoc, str | None]]:
@@ -189,7 +194,7 @@ def main(argv=None, today: date | None = None) -> int:
         # through a browser, while this feed carries one paragraph or none. 24 of 77 releases
         # were served with no text; 20 had it there.
         for doc, body in older:
-            inserted += _persist(conn, doc, SOURCE_PRESS, body)
+            inserted += _persist(conn, doc, SOURCE_PRESS, body, FROM_NEWS)
         copied = conn.execute(text(COPY_ARTICLE), {"s": SOURCE_PRESS}).rowcount
     print(f"[press] written {len(releases) + len(older)}, of which new {inserted}; article text copied for {copied}")
     return 0

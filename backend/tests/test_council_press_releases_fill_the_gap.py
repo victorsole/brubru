@@ -49,7 +49,7 @@ def _run(monkeypatch, *args):
     monkeypatch.setattr(press.httpx, "get", lambda *a, **k: type(
         "R", (), {"content": FEED, "raise_for_status": lambda self: None})())
     monkeypatch.setattr(press, "_engine", lambda: engine)
-    monkeypatch.setattr(press, "_persist", lambda conn, doc, source, body: written.append((doc.external_id, body)) or True)
+    monkeypatch.setattr(press, "_persist", lambda conn, doc, source, body, extra=None: written.append((doc.external_id, body, extra)) or True)
     return press.main(list(args), today=date(2026, 12, 27)), engine, written
 
 
@@ -65,3 +65,19 @@ def test_apply_writes_the_feed_and_the_older_release_once(monkeypatch):
     assert code == 0 and engine.since == date(2026, 12, 13)
     assert [w[0] for w in written] == ["PR-20261224-new-one", "PR-20261020-older-release"]
     assert written[1][1] == "x" * 600
+    assert [w[2] for w in written] == [None, {"text_source": "news_copy"}]   # only the news copy is marked
+    assert "text_source" in press.COPY_ARTICLE
+
+
+def test_the_route_shows_where_a_release_came_from():
+    from types import SimpleNamespace
+
+    from api.v1 import council_documents as route
+
+    row = SimpleNamespace(id="1", category="press_release", title="t", summary="s", url="u", language="en",
+                          published_date=datetime(2026, 10, 20), policy_areas=[], tags=[], html_content=None,
+                          fetched_at=None, created_at=None, updated_at=None,
+                          extra_metadata={"text_source": "news_copy"})
+    assert route._pub_to_item(row).text_source == "news_copy"
+    row.extra_metadata = None
+    assert route._pub_to_item(row).text_source is None
