@@ -1416,6 +1416,10 @@ async def _run_commission_heavy_bg() -> None:
     # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
     jobs += [(f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"])
              for t in _COMPETITION_CASE_TYPES]
+    # CJEU case law for the whole year, weekly; the frequent run reads the last two months only
+    # (1,165 s measured 27 Dec 2026, so keep the 1,800 s below). --full-year lands with that change.
+    jobs.append(("cjeu_case_law_full_year", "scripts/sync_economy.py",
+                 ["--body", "cjeu", "--type", "case_law", "--full-year", "--fail-on-error"]))
     # The FTS file's own columns (migration 313) beside the rows just loaded (26 Oct 2026).
     jobs.append(("fts_commitments", "scripts/sync_fts_commitments.py", ["--apply"]))
     failed: list = []
