@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
 
+from services.scrapers import economy_common
 from services.scrapers.economy_common import Item, clean, http_get, snapshot_topics, stored_complete
 
 _BASE = "https://eige.europa.eu"
@@ -73,6 +74,15 @@ def _date(seg: str) -> datetime | None:
         return None
 
 
+def _partial(what: str) -> None:
+    """A listing that stopped early. sync_economy's own collector when it has one, else the
+    status line the cron reads."""
+    report = getattr(economy_common, "note_partial_read", None)
+    if report:
+        report(what)
+    print(f"[SYNC_STATUS] degraded: {what}", flush=True)
+
+
 def _walk(path: str, item_type: str, max_pages: int = 120, under: str | None = None) -> list[Item]:
     under = under or path
     s = requests.Session()
@@ -82,9 +92,11 @@ def _walk(path: str, item_type: str, max_pages: int = 120, under: str | None = N
     for page in range(max_pages):
         try:
             r = s.get(f"{_BASE}{path}", params={"page": page}, timeout=40)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            _partial(f"eige {path}: page {page} not read ({type(exc).__name__}); {len(out)} item(s) before it")
             break
         if r.status_code != 200:
+            _partial(f"eige {path}: page {page} answered {r.status_code}; {len(out)} item(s) before it")
             break
         new = 0
         matches = list(_TITLE.finditer(r.text))
@@ -109,7 +121,7 @@ def _walk(path: str, item_type: str, max_pages: int = 120, under: str | None = N
             new += 1
         if new == 0:
             break
-        time.sleep(0.2)
+        time.sleep(PACE_SECONDS)
     return list(out.values())
 
 
@@ -118,6 +130,8 @@ def _walk(path: str, item_type: str, max_pages: int = 120, under: str | None = N
 PAGES_PER_RUN = 150
 SECONDS_PER_RUN = 300
 NEWEST_FIRST = 20
+PACE_SECONDS = 1.0
+FIRST_YEAR = 2019         # older events are deleted by the retention rule: not read, not written
 _MIN_TEXT = 120          # the site's boilerplate block is also a "body" field, of up to 95 characters
 
 
@@ -170,7 +184,8 @@ def ingest_eige_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
     # item addresses are /newsroom/events/<name> (27 Dec 2026: 1 event read against 60 stored).
     found = {i.public_url: i for path in ("/newsroom/events", "/newsroom/events/past")
              for i in _walk(path, "event", max_pages=200, under="/newsroom/events")}
-    return _with_text(list(found.values()), "event", fetch_bodies)
+    kept = [i for i in found.values() if i.document_date is None or i.document_date.year >= FIRST_YEAR]
+    return _with_text(kept, "event", fetch_bodies)
 
 
 def ingest_eige_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:

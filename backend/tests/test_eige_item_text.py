@@ -90,3 +90,28 @@ def test_past_events_are_read_although_their_addresses_are_not_under_past(monkey
     monkeypatch.setattr(e.time, "sleep", lambda _s: None)
     got = e.ingest_eige_events(fetch_bodies=False)
     assert [i.public_url.split("europa.eu")[1] for i in got] == ["/newsroom/events/next", "/newsroom/events/done"]
+
+
+def test_events_before_2019_are_neither_read_nor_written(monkeypatch):
+    html = ('<div class="teaser-title"> <a href="/newsroom/events/new">N</a></div>15 Dec 2026'
+            '<div class="teaser-title"> <a href="/newsroom/events/old">O</a></div>3 Oct 2018')
+    asked = listing(monkeypatch, html)
+    got = e.ingest_eige_events()
+    assert [i.title for i in got] == ["N"] and len(asked) == 1
+
+
+def test_a_listing_page_that_fails_is_reported_and_the_pages_waited_between(monkeypatch, capsys):
+    class Session:
+        headers = {}
+
+        def get(self, url, params=None, timeout=None):
+            if params["page"]:
+                return SimpleNamespace(status_code=503, text="")
+            return SimpleNamespace(status_code=200, text=LISTING)
+
+    waited = []
+    monkeypatch.setattr(e.requests, "Session", Session)
+    monkeypatch.setattr(e.time, "sleep", waited.append)
+    assert len(e.ingest_eige_news(fetch_bodies=False)) == 1
+    assert "[SYNC_STATUS] degraded: eige /newsroom/news: page 1 answered 503" in capsys.readouterr().out
+    assert waited == [1.0]
