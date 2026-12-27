@@ -11,9 +11,12 @@ eic_fund_portfolio_companies. Idempotent on (name) — the first theme seen
 keep the row 1-to-1; the EC website itself follows the same convention in
 its card view).
 
+Runs in the weekly tier (api/cron.py); until 27 Dec 2026 nothing ran it and the table was as
+read on 15 June. A company the site no longer lists is counted and kept.
+
 Usage:
-    python3.12 scripts/scrape_eic_fund_portfolio.py
-    python3.12 scripts/scrape_eic_fund_portfolio.py --theme 95   # single theme
+    python3.12 scripts/scrape_eic_fund_portfolio.py            # dry run
+    python3.12 scripts/scrape_eic_fund_portfolio.py --apply
 """
 from __future__ import annotations
 
@@ -28,11 +31,14 @@ from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # cron runs it as scripts/x.py
 
 PORTFOLIO_URL = "https://eic.ec.europa.eu/eic-fund/eic-fund-invested-companies_en"
 # Theme codes discovered from api_funds.md lines 452-463. Names are filled
 # in from the first row's "Sector" definition when scraping that theme.
 THEME_CODES = [41, 48, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104]
+MAX_PAGES = 100
+PAUSE = 1.0
 
 UA = "Mozilla/5.0 (compatible; BrubruScraper/1.0; +https://brubru.beresol.eu)"
 HEADERS = {"User-Agent": UA, "Accept-Language": "en-GB,en;q=0.9"}
@@ -114,105 +120,79 @@ def _iso(country_name: str | None) -> str | None:
     return _COUNTRY_TO_ISO.get(country_name.strip())
 
 
-def scrape_theme(client: httpx.Client, theme: int | None, stats: dict) -> None:
-    """Walk every page until an empty page is returned. Works with theme=None
-    (global, un-filtered) or with a theme filter."""
-    page = 0
-    seen_in_theme = 0
-    theme_name: str | None = None
-    while True:
-        html = _fetch(client, theme, page)
-        cards = _parse_cards(html)
-        if not cards:
-            break
-        if theme is not None and theme_name is None:
-            for c in cards:
-                if c.get("sector"):
-                    theme_name = c["sector"]
-                    break
-        _upsert(theme, theme_name, cards, stats)
-        seen_in_theme += len(cards)
-        page += 1
-        time.sleep(0.4)
-    label = f"theme={theme} ({theme_name or '?'})" if theme is not None else "GLOBAL pass"
-    print(f"  {label}: {seen_in_theme} cards, running unique total = {stats['unique']}", flush=True)
+def read_listing(client: httpx.Client, theme: int | None) -> list[dict]:
+    """Every card of one listing (the whole portfolio, or one theme), page by page."""
+    cards: list[dict] = []
+    for page in range(MAX_PAGES):
+        found = _parse_cards(_fetch(client, theme, page))
+        time.sleep(PAUSE)
+        if not found:
+            return cards
+        cards += found
+    raise RuntimeError(f"still listing after {MAX_PAGES} pages")
 
 
-def _upsert(theme: int | None, theme_name: str | None, cards: list[dict], stats: dict) -> None:
-    """Two upsert flavours:
-       - GLOBAL pass (theme is None): inserts new rows with theme=NULL;
-         on conflict, refreshes only description/country (leaves theme alone).
-       - THEME pass: inserts/updates theme_code+theme_name too, so a
-         multi-theme company gets the LAST processed theme attributed.
-    """
+def read_portfolio(client: httpx.Client) -> tuple[dict, list[str]]:
+    """({name: company}, problems). The unfiltered listing is the portfolio; the themed ones
+    only label it (some companies have no theme; of several the last read wins)."""
+    companies = {c["name"]: {**c, "theme_code": None, "theme_name": None}
+                 for c in read_listing(client, None)}
+    if not companies:
+        raise RuntimeError("the portfolio page listed no company")
+    problems: list[str] = []
+    for theme in THEME_CODES:
+        try:
+            cards = read_listing(client, theme)
+        except (httpx.HTTPError, RuntimeError) as exc:
+            problems.append(f"theme {theme}: {type(exc).__name__}")
+            continue
+        theme_name = next((c["sector"] for c in cards if c.get("sector")), None)
+        for c in cards:
+            if c["name"] in companies:
+                companies[c["name"]].update(theme_code=theme, theme_name=theme_name)
+    return companies, problems
+
+
+UPSERT = """
+INSERT INTO eic_fund_portfolio_companies
+    (name, country, country_name, theme_code, theme_name, description, source_url)
+VALUES (%(name)s, %(country)s, %(country_name)s, %(theme_code)s, %(theme_name)s,
+        %(description)s, %(source_url)s)
+ON CONFLICT (name) DO UPDATE SET
+    theme_code   = COALESCE(EXCLUDED.theme_code, eic_fund_portfolio_companies.theme_code),
+    theme_name   = COALESCE(EXCLUDED.theme_name, eic_fund_portfolio_companies.theme_name),
+    description  = COALESCE(EXCLUDED.description, eic_fund_portfolio_companies.description),
+    country      = COALESCE(EXCLUDED.country, eic_fund_portfolio_companies.country),
+    country_name = COALESCE(EXCLUDED.country_name, eic_fund_portfolio_companies.country_name),
+    scraped_at   = NOW()
+"""
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apply", action="store_true", help="Write (default: dry run).")
+    args = ap.parse_args(argv)
+    try:
+        with httpx.Client(headers=HEADERS) as client:
+            companies, problems = read_portfolio(client)
+    except (httpx.HTTPError, RuntimeError) as exc:
+        print(f"[ERROR] the EIC Fund portfolio was not read: {type(exc).__name__}: {exc}")
+        return 1
     conn = _db()
     try:
         cur = conn.cursor()
-        for c in cards:
-            iso = _iso(c.get("country_name"))
-            if theme is None:
-                cur.execute(
-                    """
-                    INSERT INTO eic_fund_portfolio_companies
-                        (name, country, country_name, theme_code, theme_name, description, source_url)
-                    VALUES (%s, %s, %s, NULL, NULL, %s, %s)
-                    ON CONFLICT (name) DO UPDATE SET
-                        description  = COALESCE(EXCLUDED.description, eic_fund_portfolio_companies.description),
-                        country      = COALESCE(EXCLUDED.country, eic_fund_portfolio_companies.country),
-                        country_name = COALESCE(EXCLUDED.country_name, eic_fund_portfolio_companies.country_name)
-                    RETURNING (xmax = 0) AS inserted
-                    """,
-                    (c["name"], iso, c.get("country_name"),
-                     c.get("description"), c.get("source_url")),
-                )
-            else:
-                cur.execute(
-                    """
-                    INSERT INTO eic_fund_portfolio_companies
-                        (name, country, country_name, theme_code, theme_name, description, source_url)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (name) DO UPDATE SET
-                        theme_code   = EXCLUDED.theme_code,
-                        theme_name   = EXCLUDED.theme_name,
-                        description  = COALESCE(EXCLUDED.description, eic_fund_portfolio_companies.description),
-                        country      = COALESCE(EXCLUDED.country, eic_fund_portfolio_companies.country),
-                        country_name = COALESCE(EXCLUDED.country_name, eic_fund_portfolio_companies.country_name)
-                    RETURNING (xmax = 0) AS inserted
-                    """,
-                    (c["name"], iso, c.get("country_name"), theme, theme_name,
-                     c.get("description"), c.get("source_url")),
-                )
-            inserted = cur.fetchone()[0]
-            if inserted:
-                stats["unique"] += 1
-            else:
-                stats["dup"] += 1
-        conn.commit()
+        cur.execute("SELECT name FROM eic_fund_portfolio_companies")
+        held = {r[0] for r in cur.fetchall()}
+        if args.apply:
+            for c in companies.values():
+                cur.execute(UPSERT, {**c, "country": _iso(c.get("country_name"))})
+            conn.commit()
     finally:
         conn.close()
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--theme", type=int, help="Scrape one theme code only (skips global pass)")
-    ap.add_argument("--skip-global", action="store_true",
-                    help="Skip the un-filtered global pass (used during incremental theme refresh)")
-    args = ap.parse_args()
-    stats = {"unique": 0, "dup": 0}
-    with httpx.Client(headers=HEADERS) as client:
-        if args.theme:
-            scrape_theme(client, args.theme, stats)
-        else:
-            # Two-pass strategy:
-            # 1) Global pass — picks up every company (some have no theme tag).
-            # 2) Per-theme pass — assigns the theme label (last-theme-wins on
-            #    multi-theme companies; deterministic given THEME_CODES order).
-            if not args.skip_global:
-                scrape_theme(client, None, stats)
-            for t in THEME_CODES:
-                scrape_theme(client, t, stats)
-    print(f"\nDone. {stats['unique']} unique companies, {stats['dup']} duplicates "
-          f"(same row revisited across themes — last theme wins).")
+    print(f"[{'OK' if args.apply else 'DRY-RUN'}] {len(companies)} companies listed, "
+          f"{len(set(companies) - held)} new, {len(held - set(companies))} held but no longer listed")
+    if problems:
+        print(f"[SYNC_STATUS] degraded: some themes were not read ({'; '.join(problems)})")
     return 0
 
 
