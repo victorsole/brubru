@@ -11,6 +11,7 @@ events folder. The 5 mandatory datapoints. Scope: read:economy.
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX
 import re
 
 from api.v1._row_dates import row_updated
@@ -1012,7 +1013,9 @@ def get_news(request: Request,
     if alias:
         item_id = alias
 
-    if item_id.isdigit():
+    if item_id.isdigit() and int(item_id) > PK_MAX:
+        r = None  # no such key: a numeric comparison would scan the table without its index
+    elif item_id.isdigit():
         r = db.execute(text(
             "SELECT id, body_code, news_kind AS item_type, title, summary, public_url, "
             "body_txt, body_html, document_date, creation_date FROM economy_items "

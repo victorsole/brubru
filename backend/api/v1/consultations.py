@@ -6,6 +6,7 @@ HaveYourSayFeedbackClient and returns data in the canonical
 PaginatedResponse envelope.
 """
 
+from core.identifiers import PkInt
 import logging
 import re
 from datetime import date, datetime
@@ -165,7 +166,7 @@ Live pass-through to the EC HaveYourSay portal, with a 6-hour in-process cache. 
 )
 async def get_feedback_by_initiative(
     request: Request,
-    initiative_id: int,
+    initiative_id: PkInt,
     limit: int = Query(50, ge=1, le=100, description="Items per page (default 50, max 100)"),
     page: int = Query(1, ge=1),
     country: Optional[str] = Query(None, min_length=3, max_length=3),

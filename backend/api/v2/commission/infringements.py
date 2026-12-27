@@ -20,6 +20,7 @@ scripts/sync_infringement_register.py.
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX
 from datetime import date, datetime
 from typing import List, Optional
 
@@ -453,7 +454,7 @@ The decision's fields as in the list, plus `body_txt`, `body_html`, `body_source
 {_SOURCE}""",
 )
 def get_decision(
-    decision_id: int = Path(..., description="Brubru decision id."),
+    decision_id: int = Path(..., ge=0, le=PK_MAX, description="Brubru decision id."),
     body_threshold: int = Depends(body_threshold_param),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
@@ -671,7 +672,7 @@ async def get_press_release(
 # --------------------------------------------------------------------------- one case (registered LAST: `{case_id}` would otherwise capture /decisions, /statistics, /press-releases)
 def _load_case(db: Session, case_id: str):
     value = case_id.strip()
-    if value.isdigit():
+    if value.isdigit() and int(value) <= PK_MAX:
         row = db.execute(text(f"SELECT {_CASE_COLS}, body_txt, body_html, body_source FROM infringement_cases WHERE id = :id"),
                          {"id": int(value)}).mappings().first()
         if row:

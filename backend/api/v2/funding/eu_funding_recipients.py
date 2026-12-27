@@ -10,6 +10,7 @@ search sent `department=CNECT` and got the whole table back.
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX
 from datetime import date, datetime
 from typing import Optional
 
@@ -154,7 +155,7 @@ One item with the same fields as the list, `body_txt` and `body_html` included, 
 As the list: the FTS files for 2024 and 2025, read every Sunday.""")
 async def get_recipient(
     request: Request,
-    item_id: int = PathParam(..., description="Brubru item id from the list."),
+    item_id: int = PathParam(..., ge=0, le=PK_MAX, description="Brubru item id from the list."),
     db: Session = Depends(get_db),
     user: User = Depends(api_user_with_rate_limit),
 ):

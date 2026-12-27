@@ -18,6 +18,7 @@ not held here. Backed by economy_items (body_code 'commission', item_type
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX
 from datetime import date, datetime
 from typing import Optional
 
@@ -208,7 +209,7 @@ A single award with the FTS file's fields + the full 5-datapoint contract, or 40
 The FTS files for 2024 and 2025, read every Sunday.""")
 async def get_intl_cooperation(
     request: Request,
-    item_id: int = PathParam(..., description="Brubru item id from the list endpoint."),
+    item_id: int = PathParam(..., ge=0, le=PK_MAX, description="Brubru item id from the list endpoint."),
     db: Session = Depends(get_db),
     user: User = Depends(api_user_with_rate_limit),
 ):

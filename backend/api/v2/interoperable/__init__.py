@@ -14,6 +14,7 @@ footprint. 5 mandatory datapoints. Scope: read:economy. Playwright-fed.
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX
 from datetime import date
 from typing import List, Optional
 
@@ -117,7 +118,7 @@ def _register(slug, item_type, noun, noun_singular, verb):
                              include_body=include_body)
         return build_envelope(items, total, page, limit)
 
-    def detail_ep(request: Request, item_id: int = PathParam(...),
+    def detail_ep(request: Request, item_id: int = PathParam(..., ge=0, le=PK_MAX),
                         db: Session = Depends(get_db), user: User = Depends(api_user_with_rate_limit)):
         item = _detail(db, item_type, item_id)
         if item is None:
@@ -250,7 +251,7 @@ def collection_footprint(collection_key: str = PathParam(..., description="Colle
     # collection_key column -- so before 31 Aug 2026 a client following `id`
     # from the collection had no way in at all.
     snap = None
-    if str(collection_key).isdigit():
+    if str(collection_key).isdigit() and int(collection_key) <= PK_MAX:
         snap = db.execute(text(f"SELECT {_DETAIL_COLS} FROM economy_items "
                                "WHERE id = :i AND body_code = :bc AND item_type = 'collection'"),
                           {"i": int(collection_key), "bc": _BODY}).fetchone()

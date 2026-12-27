@@ -17,6 +17,7 @@ kinds out of three.
 """
 from __future__ import annotations
 
+from core.identifiers import PkInt
 from datetime import date, datetime
 from typing import List, Literal, Optional
 
@@ -314,7 +315,7 @@ One opinion with the five datapoints filled. 404 with `reason_code: not_found` i
 such opinion.
 {_FRESHNESS_DOC}""")
     async def _item(
-        item_id: int,
+        item_id: PkInt,
         request: Request,
         user: User = Depends(api_user_with_rate_limit),
         db: Session = Depends(get_db),

@@ -12,6 +12,7 @@ that funds them, one row per topic. Built on the standard of 23 Oct: full text o
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX
 from datetime import date, datetime
 from typing import Optional
 
@@ -222,7 +223,7 @@ GET /api/v2/funding/ft-cascade-calls/1
 A single `CascadeCallItem`, or HTTP 404 with `reason_code: not_found`.""",
 )
 def get_cascade_call(
-    item_id: int = Path(..., description="Brubru id from the list."),
+    item_id: int = Path(..., ge=0, le=PK_MAX, description="Brubru id from the list."),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CascadeCallItem:

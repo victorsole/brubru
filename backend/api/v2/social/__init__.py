@@ -9,6 +9,7 @@ IG/LinkedIn/TikTok are mapping-only (no content) — reflected by social_platfor
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX
 import html as _html
 from datetime import datetime
 from typing import List, Optional
@@ -208,7 +209,7 @@ def list_posts(db: Session = Depends(get_db), user: User = Depends(api_user_with
 **Try it**: `GET /api/v2/social/posts/12345`
 
 **You get back**: a `SocialPost` with all 5 datapoints populated: public_url, body_txt + body_html (full text), document_date (published), creation_date (fetched).""")
-def get_post(post_id: int = PathParam(...), db: Session = Depends(get_db), user: User = Depends(api_user_with_rate_limit)):
+def get_post(post_id: int = PathParam(..., ge=0, le=PK_MAX), db: Session = Depends(get_db), user: User = Depends(api_user_with_rate_limit)):
     r = db.execute(text(f"SELECT {_POST_COLS} FROM social_posts p JOIN social_accounts a ON a.id=p.account_id WHERE p.id=:i"), {"i": post_id}).mappings().first()
     if not r:
         raise HTTPException(404, "post not found")
@@ -252,7 +253,7 @@ def list_accounts(db: Session = Depends(get_db), user: User = Depends(api_user_w
 **Try it**: `GET /api/v2/social/accounts/7145`
 
 **You get back**: a `SocialAccount` with all 5 datapoints: public_url, body_txt + body_html (composed profile), document_date (last checked), creation_date (first mapped).""")
-def get_account(account_id: int = PathParam(...), db: Session = Depends(get_db), user: User = Depends(api_user_with_rate_limit)):
+def get_account(account_id: int = PathParam(..., ge=0, le=PK_MAX), db: Session = Depends(get_db), user: User = Depends(api_user_with_rate_limit)):
     r = db.execute(text(f"SELECT {_ACC_COLS} FROM social_accounts WHERE id=:i"), {"i": account_id}).mappings().first()
     if not r:
         raise HTTPException(404, "account not found")

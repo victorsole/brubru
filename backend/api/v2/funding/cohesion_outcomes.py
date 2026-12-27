@@ -10,6 +10,7 @@ contract (5 datapoints + list/detail split). Built one fund at a time.
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX
 from datetime import datetime
 from typing import Optional
 
@@ -212,7 +213,7 @@ A single `CohesionOutcomeItem` with `body_txt` + `body_html` populated, or HTTP 
 Same weekly sync as the list endpoint.""",
     )
     def get_outcome_row(  # noqa: ANN202
-        row_id: int = Path(..., description="Brubru row id from the list endpoint"),
+        row_id: int = Path(..., ge=0, le=PK_MAX, description="Brubru row id from the list endpoint"),
         user: User = Depends(api_user_with_rate_limit),
         db: Session = Depends(get_db),
     ) -> CohesionOutcomeItem:
