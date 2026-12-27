@@ -18,6 +18,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from core.database import get_db
+from core.identifiers import PkInt
 from models.user import User
 from api.v1._deps import api_user_with_rate_limit
 from api.v1._envelope import PaginatedResponse, build_envelope
@@ -474,7 +475,7 @@ def register_resource(router, *, body_code, item_type, slug, noun, body_name, ac
 
     def detail_ep(
         request: Request,
-        item_id: int = PathParam(..., description="Brubru item id from the list endpoint."),
+        item_id: PkInt = PathParam(..., description="Brubru item id from the list endpoint."),
         db: Session = Depends(get_db),
         user: User = Depends(api_user_with_rate_limit),
     ):
@@ -526,7 +527,7 @@ def register_resource(router, *, body_code, item_type, slug, noun, body_name, ac
 
     def documents_ep(
         request: Request,
-        item_id: int = PathParam(..., description="Brubru id of the procedure, from the list endpoint."),
+        item_id: PkInt = PathParam(..., description="Brubru id of the procedure, from the list endpoint."),
         db: Session = Depends(get_db),
         user: User = Depends(api_user_with_rate_limit),
         page: int = Query(1, ge=1),
@@ -549,7 +550,7 @@ def register_resource(router, *, body_code, item_type, slug, noun, body_name, ac
 
     def document_ep(
         request: Request,
-        item_id: int = PathParam(..., description="Brubru id of the procedure."),
+        item_id: PkInt = PathParam(..., description="Brubru id of the procedure."),
         document_id: str = PathParam(..., description="Document id (UUID) from the documents list."),
         db: Session = Depends(get_db),
         user: User = Depends(api_user_with_rate_limit),
