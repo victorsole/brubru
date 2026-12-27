@@ -6,19 +6,23 @@ made from their id and no country or count; the portal lists 30,605 High-Value D
 /open-data/high-value-datasets held a sample of. The other 1.9 million datasets stay a sample:
 this job does not mirror the portal.
 
-A full walk is about 155 requests, so it runs on Sundays (--on-weekday 6). A row is rewritten
-only when the portal's record differs. Nothing is removed.
+Weekly (api/cron.py), catalogue by catalogue in plain pages: /scroll answers from the portal's
+cache (the same page again and again), and one query reaches 10,000 rows at most, so a larger
+catalogue is read from both ends. A row is rewritten only when the record differs. Only after
+a listing as long as the portal's own count: a held one it lacks is looked up one by one and
+marked removed_at when the portal answers 404 (never deleted; over 5% missing marks nothing).
 
     python3.12 scripts/sync_open_data_hvd.py                        # dry run: catalogues + one page
-    python3.12 scripts/sync_open_data_hvd.py --apply --on-weekday 6
+    python3.12 scripts/sync_open_data_hvd.py --apply
+    python3.12 scripts/sync_open_data_hvd.py --walk                 # dry run of the whole listing
 """
 from __future__ import annotations
 
 import argparse
 import html
+import json
 import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -30,8 +34,11 @@ from services.scrapers import open_data_ingest as oi  # noqa: E402
 from services.sync import register_writer as rw  # noqa: E402
 
 UA = {"Accept": "application/json", "User-Agent": "Brubru/1.0 (+https://brubru.beresol.eu)"}
+MAX_REMOVED_SHARE = 0.05
+LIMIT = 1000
+WINDOW = 10_000        # the portal answers nothing past this many rows of one query
+SORTS = ("modified+desc, id+asc", "modified+asc, id+desc", "id+asc", "id+desc")
 FIELDS = "id,title.en,description.en,publisher,catalog.id,country,categories,keywords,distributions,modified,issued,is_hvd"
-PAGE = 200
 DATASET_COLS = ("dataset_id", "title", "description", "publisher", "catalogue", "country", "country_code",
                 "themes", "keywords", "formats", "is_hvd", "distributions", "public_url", "issued",
                 "modified", "source_url", "body_txt", "body_html")
@@ -79,15 +86,26 @@ def read_catalogues() -> list:
 
 
 def dataset_pages():
-    """(total, records) per page of the High-Value Datasets."""
-    got = _get("search", {"filters": "dataset", "limit": PAGE, "facets": '{"is_hvd":["true"]}',
-                          "scroll": "true", "sort": "modified+desc, id+asc", "includes": FIELDS})
-    total, scroll = got.get("count", 0), got.get("scrollId")
-    while got.get("results"):
-        yield total, got["results"]
-        time.sleep(1.0)
-        got = _get("scroll", {"scrollId": scroll})
-        scroll = got.get("scrollId") or scroll
+    """(total, records) per page of the High-Value Datasets. A catalogue still short of its own
+    count is read again in the next order: the other end, then by id."""
+    got = _get("search", {"filters": "dataset", "limit": 0, "facets": '{"is_hvd":["true"]}'})
+    total = got.get("count", 0)
+    parts = next((f["items"] for f in got.get("facets", []) if f.get("id") == "catalog"), [])
+    for part in parts:
+        facets = json.dumps({"is_hvd": ["true"], "catalog": [part["id"]]})
+        seen: set = set()
+        for sort in SORTS:
+            for page in range(WINDOW // LIMIT):
+                time.sleep(1.0)
+                records = _get("search", {"filters": "dataset", "limit": LIMIT, "page": page, "facets": facets,
+                                          "sort": sort, "includes": FIELDS}).get("results") or []
+                if records:
+                    seen.update(r.get("id") for r in records)
+                    yield total, records
+                if len(records) < LIMIT:
+                    break
+            if len(seen) >= part["count"]:
+                break
 
 
 def rows_of(records: list) -> list:
@@ -100,14 +118,16 @@ def rows_of(records: list) -> list:
 
 
 def store(table: str, key: str, cols: tuple, rows: list) -> int:
-    """Insert, or rewrite a row whose content differs; returns how many were written."""
+    """Insert, or rewrite a row whose content differs (or that was marked removed and is listed
+    again); returns how many were written."""
     if not rows:
         return 0
     values = [tuple(Json(r[c]) if c == "distributions" else r.get(c) for c in cols) for r in rows]
     others = [c for c in cols if c != key]
     sql = (f"INSERT INTO {table} (id, {', '.join(cols)}) VALUES %s "
            f"ON CONFLICT ({key}) DO UPDATE SET {', '.join(f'{c} = EXCLUDED.{c}' for c in others)}, "
-           f"fetched_at = now() WHERE ({', '.join(f'{table}.{c}' for c in others)}) IS DISTINCT FROM "
+           f"fetched_at = now(), removed_at = NULL WHERE {table}.removed_at IS NOT NULL OR "
+           f"({', '.join(f'{table}.{c}' for c in others)}) IS DISTINCT FROM "
            f"({', '.join(f'EXCLUDED.{c}' for c in others)}) RETURNING 1")
     conn = rw.connect()
     with conn.cursor() as cur:
@@ -118,17 +138,63 @@ def store(table: str, key: str, cols: tuple, rows: list) -> int:
     return len(written)
 
 
+def read_state() -> tuple[bool, set, set]:
+    """(migration 382 applied, held live High-Value Dataset ids, held live catalogue ids)."""
+    conn = rw.connect()
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM information_schema.columns WHERE column_name = 'removed_at' "
+                    "AND table_name IN ('open_data_datasets', 'open_data_catalogues')")
+        if cur.fetchone()[0] < 2:
+            conn.close()
+            return False, set(), set()
+        cur.execute("SELECT dataset_id FROM open_data_datasets WHERE is_hvd AND removed_at IS NULL")
+        datasets = {r[0] for r in cur.fetchall()}
+        cur.execute("SELECT catalogue_id FROM open_data_catalogues WHERE removed_at IS NULL")
+        catalogues = {r[0] for r in cur.fetchall()}
+    conn.close()
+    return True, datasets, catalogues
+
+
+def mark(table: str, key: str, ids: list, assignment: str = "removed_at = now()") -> None:
+    if not ids:
+        return
+    conn = rw.connect()
+    with conn.cursor() as cur:
+        cur.execute(f"UPDATE {table} SET {assignment}, fetched_at = now() WHERE {key} = ANY(%s)", (ids,))
+    conn.commit()
+    conn.close()
+
+
+def lookup(dataset_id: str) -> str:
+    """"gone" (404), "not_hvd", "hvd", or "unknown" when the portal does not say."""
+    try:
+        r = requests.get(f"{oi.BASE}/datasets/{dataset_id}", headers=UA, timeout=60)
+        if r.status_code == 404:
+            return "gone"
+        r.raise_for_status()
+        return "hvd" if r.json()["result"].get("is_hvd") else "not_hvd"
+    except (requests.RequestException, ValueError, KeyError):
+        return "unknown"
+
+
+def too_many(missing: set, held: set) -> bool:
+    return bool(held) and len(missing) > MAX_REMOVED_SHARE * len(held)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true", help="write (default: dry run)")
     mode.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--on-weekday", type=int, help="run only on this UTC weekday (0 = Monday)")
+    ap.add_argument("--walk", action="store_true", help="dry run reads the whole listing, not one page")
     args = ap.parse_args(argv)
-    if args.on_weekday is not None and datetime.now(timezone.utc).weekday() != args.on_weekday:
-        print("[OK] not the day of the weekly walk; nothing to do")
-        return 0
-    total, read, written, seen = 0, 0, 0, set()
+    held, held_catalogues = set(), set()
+    if args.apply:
+        migrated, held, held_catalogues = read_state()
+        if not migrated:
+            print("[ERROR] migration 382 is not applied; nothing written")
+            return 1
+    total, written, seen, why = 0, 0, set(), []
     try:
         catalogues = read_catalogues()
         print(f"[INFO] catalogues: {len(catalogues)}")
@@ -137,25 +203,49 @@ def main(argv=None) -> int:
                       ("catalogue_id", "title", "country", "dataset_count", "public_url", "body_txt", "body_html"),
                       catalogues)
             print(f"[APPLIED] catalogues written: {n}")
+            gone = held_catalogues - {c["catalogue_id"] for c in catalogues}
+            if too_many(gone, held_catalogues):
+                why.append(f"{len(gone)} held catalogues not listed, over 5%: none marked removed")
+            else:
+                mark("open_data_catalogues", "catalogue_id", sorted(gone))
         for total, records in dataset_pages():
             rows = rows_of(records)
-            read += len(records)
-            seen.update(r["dataset_id"] for r in rows)
             if args.apply:
-                written += store("open_data_datasets", "dataset_id", DATASET_COLS, rows)
-                continue
-            print(f"  {len(rows)} High-Value Datasets on page one; first: {rows[0]['title'][:80]}")
-            print(f"[DRY-RUN] portal lists {total} High-Value Datasets; nothing written")
-            return 0
+                written += store("open_data_datasets", "dataset_id", DATASET_COLS,
+                                 [r for r in rows if r["dataset_id"] not in seen])
+            seen.update(r["dataset_id"] for r in rows)
+            if not args.apply and not args.walk:
+                print(f"  {len(rows)} High-Value Datasets on page one; first: {rows[0]['title'][:80]}")
+                print(f"[DRY-RUN] portal lists {total} High-Value Datasets; nothing written")
+                return 0
     except Unanswered as exc:
         print(f"[ERROR] {exc}; {written} datasets written before it")
         return 1
-    print(f"[APPLIED] High-Value Datasets listed {total}, read {read}, distinct {len(seen)}, written {written}")
+    print(f"[{'APPLIED' if args.apply else 'DRY-RUN'}] High-Value Datasets listed {total}, "
+          f"distinct {len(seen)}, written {written}")
     if not seen:
         print("[ERROR] no High-Value Dataset read")
         return 1
-    if len(seen) < total * 0.98:
-        print(f"[SYNC_STATUS] degraded: {len(seen)} of {total} High-Value Datasets read")
+    missing = held - seen
+    if len(seen) < total:
+        why.append(f"{len(seen)} of {total} High-Value Datasets read: none marked removed")
+    elif too_many(missing, held):
+        why.append(f"{len(missing)} held datasets not listed, over 5%: none marked removed")
+    elif missing:
+        answers = {}
+        for dataset_id in sorted(missing):
+            answers[dataset_id] = lookup(dataset_id)
+            time.sleep(1.0)
+        gone = [i for i, a in answers.items() if a == "gone"]
+        mark("open_data_datasets", "dataset_id", gone)
+        mark("open_data_datasets", "dataset_id", [i for i, a in answers.items() if a == "not_hvd"], "is_hvd = false")
+        unknown = sum(a == "unknown" for a in answers.values())
+        print(f"[APPLIED] not listed {len(missing)}: marked removed {len(gone)}, "
+              f"no longer High-Value {sum(a == 'not_hvd' for a in answers.values())}, unanswered {unknown}")
+        if unknown:
+            why.append(f"{unknown} unlisted datasets could not be looked up")
+    if why:
+        print("[SYNC_STATUS] degraded: " + "; ".join(why))
     return 0
 
 
