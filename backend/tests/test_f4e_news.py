@@ -2,6 +2,8 @@
 import datetime as dt
 from types import SimpleNamespace
 
+import pytest
+
 from services.scrapers import economy_f4e as f
 
 POST = {"date": "2026-12-17T09:29:37", "link": "https://fusionforenergy.europa.eu/news/x/",
@@ -10,13 +12,15 @@ POST = {"date": "2026-12-17T09:29:37", "link": "https://fusionforenergy.europa.e
                                 "<ul><li>One</li></ul><script>x()</script>"}}
 
 
-def site(pages, monkeypatch):
+def site(pages, monkeypatch, total=None):
     asked = []
 
     def get(url):
         asked.append(url)
         n = int(url.rsplit("page=", 1)[1])
-        return SimpleNamespace(json=lambda: pages[n - 1]) if n <= len(pages) else None
+        if n > len(pages):
+            return None
+        return SimpleNamespace(json=lambda: pages[n - 1], headers={"x-wp-totalpages": str(total or len(pages))})
 
     monkeypatch.setattr(f, "http_get", get)
     monkeypatch.setattr(f.time, "sleep", lambda _s: None)
@@ -37,6 +41,13 @@ def test_every_page_is_read(monkeypatch):
     full = [dict(POST, link=f"https://x/{i}") for i in range(100)]
     asked = site([full, [POST]], monkeypatch)
     assert len(f.ingest_f4e_news()) == 101 and len(asked) == 2
+
+
+@pytest.mark.parametrize("pages,total", [([], 3), ([[POST]], 3)])
+def test_a_page_that_does_not_answer_fails_the_read(monkeypatch, pages, total):
+    site(pages, monkeypatch, total=total)
+    with pytest.raises(RuntimeError):
+        f.ingest_f4e_news()
 
 
 def test_the_job_and_the_route_exist():

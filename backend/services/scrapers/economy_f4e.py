@@ -134,13 +134,18 @@ def ingest_f4e_news(*, fetch_bodies: bool = True, **_) -> list[Item]:
     """Every post, newest first; the whole archive is eleven requests with the text included."""
     items: list[Item] = []
     now = datetime.now(timezone.utc)
+    total = 1
     for page in range(1, NEWS_MAX_PAGES + 1):
-        r = http_get(f"{NEWS_API}{page}")
-        posts = r.json() if r is not None else []
-        if not posts:
-            if r is None and page == 1:
-                print("[WARN] f4e/news: the posts API did not answer")
+        if page > total:
             break
+        if page > 1:
+            time.sleep(1.0)
+        r = http_get(f"{NEWS_API}{page}")
+        if r is None:
+            # A short list would read as complete: fail the read, the next run takes it whole.
+            raise RuntimeError(f"f4e/news: page {page} of {total} of the posts API did not answer")
+        total = int(r.headers.get("x-wp-totalpages") or total)
+        posts = r.json()
         for post in posts:
             title = clean(html.unescape((post.get("title") or {}).get("rendered") or ""))
             link, stamp = post.get("link"), (post.get("date") or "")[:10]
@@ -152,9 +157,6 @@ def ingest_f4e_news(*, fetch_bodies: bool = True, **_) -> list[Item]:
                               document_date=datetime.fromisoformat(stamp).replace(tzinfo=timezone.utc),
                               creation_date=now, source_kind="wp_json", guid=link,
                               body_txt=body_txt, body_html=body_html))
-        if len(posts) < 100:
-            break
-        time.sleep(1.0)
     return items
 
 
