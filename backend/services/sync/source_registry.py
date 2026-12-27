@@ -239,6 +239,9 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("calendar_ft_events","Calendar - Funding & Tenders","warm","scripts/sync_ft_events.py",           timeout=600,  stale_after_hours=14),
     SourceSpec("transcripts",       "Transcripts (committee)",   "warm", "scripts/sync_committee_transcripts.py", ("--max", "10", "--days", "7"), timeout=1200, stale_after_hours=14),
     SourceSpec("lobby_meetings",    "Lobby Meetings",            "warm", "scripts/sync_mep_lobby_meetings.py",    ("--procedures", "20", "--profiles", "10"), timeout=1200, stale_after_hours=14),
+    # Read-only completeness check against EP Open Data (27 Dec 2026).
+    SourceSpec("check_meps_reports", "MEPs and draft reports - completeness", "warm",
+               "scripts/check_meps_reports_against_epod.py", timeout=300, stale_after_hours=48),
     # Minutes eMeeting lists that the committee pages never gave (27 Dec 2026): newest
     # held was 16 July. Metadata only; the committee_minutes job extracts the PDF text.
     SourceSpec("committee_minutes_emeeting", "Committee minutes (eMeeting)", "warm",
