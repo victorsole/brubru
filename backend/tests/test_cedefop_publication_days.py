@@ -66,3 +66,12 @@ def test_the_nightly_listing_dates_a_new_publication_and_leaves_category_pages(m
     monkeypatch.setattr(c, "http_get", lambda u: SimpleNamespace(text=page("2026-12-24")))
     [out] = c.ingest_cedefop_publications()
     assert bool(out.document_date) is fetched
+
+
+def test_a_day_shared_by_too_many_rows_is_a_stamp_and_is_not_written():
+    rows = [(i, f"u{i}") for i in range(10)]
+    pages = {f"u{i}": page("2012-05-05" if i < 4 else f"2020-01-{i:02d}") for i in range(10)}
+    db = Db(rows)
+    assert b.main(["--apply"], conn=db, sleep=lambda _s: None,
+                  get=lambda u: SimpleNamespace(text=pages[u] + PAD)) == 0
+    assert sorted(i for _day, i in db.writes) == [4, 5, 6, 7, 8, 9]

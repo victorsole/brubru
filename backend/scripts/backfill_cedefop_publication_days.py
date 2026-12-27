@@ -4,7 +4,9 @@ Date Cedefop's undated publications from their own pages (851 of 881 rows, 27 De
 
 Each page states article:published_time. The site-migration stamp (27 and 30 November 2009) is not
 a publication date and leaves the row undated. Only rows with no date are written: a date another
-job stored is never changed. Dry run by default.
+job stored is never changed. All pages are read first; the dates are printed as a histogram by day,
+and a day holding more than 2% of them is taken for an unknown migration stamp and not written.
+Dry run by default.
 
     python3.12 scripts/backfill_cedefop_publication_days.py --limit 30          # read and count
     python3.12 scripts/backfill_cedefop_publication_days.py --apply             # write
@@ -15,6 +17,7 @@ import argparse
 import os
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -25,6 +28,8 @@ from services.scrapers.economy_common import http_get  # noqa: E402
 PACE_SECONDS = 2.0
 STUB_CHARS = 40000      # Cedefop answers a short stub when it has had enough of us
 MAX_STUBS = 5
+STAMP_SHARE = 0.02      # a day holding more of the dated rows than this is a stamp, not a date
+STAMP_FLOOR = 3         # in a small run 2% is less than one row: up to 3 on a day is ordinary
 
 _SELECT = ("SELECT id, public_url FROM economy_items WHERE body_code = 'cedefop' AND item_type = 'publication' "
            "AND document_date IS NULL AND public_url ~ '/en/publications/[0-9]+$' ORDER BY id DESC LIMIT %s")
@@ -52,7 +57,8 @@ def main(argv=None, *, conn=None, get=http_get, sleep=time.sleep) -> int:
     cur.execute(_SELECT, (args.limit,))
     rows = cur.fetchall()
     conn.rollback()
-    dated = undated = unreadable = stubs = 0
+    undated = unreadable = stubs = 0
+    found = []
     for item_id, url in rows:
         sleep(PACE_SECONDS)
         r = get(url)
@@ -60,7 +66,7 @@ def main(argv=None, *, conn=None, get=http_get, sleep=time.sleep) -> int:
             unreadable += 1
             stubs += 1
             if stubs >= MAX_STUBS:
-                print(f"[SYNC_STATUS] degraded: the site stopped answering in full after {dated + undated} pages")
+                print(f"[SYNC_STATUS] degraded: the site stopped answering in full after {len(found) + undated} pages")
                 break
             sleep(PACE_SECONDS * 10)
             continue
@@ -69,15 +75,20 @@ def main(argv=None, *, conn=None, get=http_get, sleep=time.sleep) -> int:
         if day is None:
             undated += 1
             continue
-        dated += 1
-        if dated <= 5:
-            print(f"[INFO] {day.date()} {url}")
-        if args.apply:
-            cur.execute(_UPDATE, (day, item_id))
+        found.append((day, item_id))
+    days = Counter(day for day, _ in found)
+    limit = max(STAMP_SHARE * len(found), STAMP_FLOOR)
+    stamps = {day for day, n in days.items() if n > limit}
+    for day, n in sorted(days.items()):
+        print(f"[DAY] {day.date()} {n}" + ("  NOT WRITTEN (stamp)" if day in stamps else ""))
+    write = [(day, item_id) for day, item_id in found if day not in stamps]
+    if args.apply:
+        for row in write:
+            cur.execute(_UPDATE, row)
             conn.commit()
-    print(f"[DONE] {'APPLIED' if args.apply else 'DRY RUN'}: rows={len(rows)} dated={dated} "
+    print(f"[DONE] {'APPLIED' if args.apply else 'DRY RUN'}: rows={len(rows)} dated={len(found)} stamped={len(found) - len(write)} "
           f"no_date={undated} unreadable={unreadable}")
-    return 1 if rows and not (dated + undated) else 0
+    return 1 if rows and not (found or undated) else 0
 
 
 if __name__ == "__main__":
