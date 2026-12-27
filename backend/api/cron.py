@@ -894,8 +894,8 @@ async def cron_sync_daily(
     # scheduler had ever run them; they stood at a manual run of 17 Aug 2026. Not the job above,
     # which reads comitology documents.
     results["commission_comitology_committee"] = await _run_script_async(
-        "commission_comitology_committee", "scripts/sync_economy.py",
-        ["--body", "commission", "--type", "comitology_committee", "--no-bodies", "--fail-on-error"],
+        "commission_comitology_committee", "scripts/sync_commission_registers.py",
+        ["--register", "comitology", "--apply"],
         timeout=900)
     # TRIS (25 Sep 2026): a time budget below the timeout, or a killed run records
     # nothing (it had NEVER written a Railway row). TRIS throttles hard and walks
@@ -1383,11 +1383,6 @@ _COMMISSION_HEAVY_TYPES: list[str] = [
     "tariff_ruling",       # EBTI binding tariff rulings (~76k; slow EBTI export)
     "tariff_code",         # TARIC tariff codes (~13k)
     "funding_recipient",   # FTS funding recipients (~186k)
-    # Added 5 Oct 2026: the expert-groups register (~2,060 groups, incl. the Ecodesign
-    # Forum) had NO scheduler -- `commission` is excluded from _ECONOMY_BATCHES -- so
-    # it stood at its one manual run of 17 Aug and the Terraqui source ledger went STALE
-    # (49 d vs a 45 d limit). Small and fast; weekly is far inside the 45 d limit.
-    "expert_group",
 ]
 # DG COMP cases: state aid (weekly since June) and DMA, which had no scheduler (last read 17 Aug 2026).
 _COMPETITION_CASE_TYPES: tuple = ("state_aid_case", "dma_case")
@@ -1410,6 +1405,9 @@ async def _run_commission_heavy_bg() -> None:
     jobs = [(f"commission_{t}", "scripts/sync_economy.py",
              ["--body", "commission", "--type", t, "--no-bodies", "--fail-on-error"])
             for t in _COMMISSION_HEAVY_TYPES]
+    # The expert groups register has its own writer (27 Dec 2026).
+    jobs.append(("commission_expert_group", "scripts/sync_commission_registers.py",
+                 ["--register", "expert_groups", "--apply"]))
     # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
     jobs += [(f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"])
              for t in _COMPETITION_CASE_TYPES]

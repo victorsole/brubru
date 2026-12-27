@@ -51,8 +51,6 @@ from services.scrapers import eambrosia as eambrosia  # noqa: E402
 from services.scrapers import commission_agridata as commission_agridata  # noqa: E402
 from services.scrapers import commission_cap_beneficiaries as commission_cap_beneficiaries  # noqa: E402
 from services.scrapers import commission_trade_defence as commission_trade_defence  # noqa: E402
-from services.scrapers import commission_comitology as commission_comitology  # noqa: E402
-from services.scrapers import commission_expert_groups as commission_expert_groups  # noqa: E402
 from services.scrapers import commission_rasff as commission_rasff  # noqa: E402
 from services.scrapers import ep_mep_declarations as ep_mep_declarations  # noqa: E402
 from services.scrapers import ep_mep_assistants as ep_mep_assistants  # noqa: E402
@@ -196,8 +194,7 @@ INGESTORS = {
     ("commission", "agri_data_series"): commission_agridata.ingest_agridata_catalogue,
     ("commission", "cap_beneficiary_portal"): commission_cap_beneficiaries.ingest_cap_beneficiaries,
     ("commission", "trade_defence_case"): commission_trade_defence.ingest_trade_defence,
-    ("commission", "comitology_committee"): commission_comitology.ingest_comitology,
-    ("commission", "expert_group"): commission_expert_groups.ingest_expert_groups,
+    # comitology_committee and expert_group: scripts/sync_commission_registers.py is their one writer (27 Dec 2026).
     # state_aid_case and dma_case: scripts/sync_competition_cases.py is their one writer (27 Dec 2026).
     ("commission", "rasff_notification"): commission_rasff.ingest_rasff,
     ("parliament", "mep_declaration"): ep_mep_declarations.ingest_mep_declarations,

@@ -62,9 +62,9 @@ def world(monkeypatch):
     """41 cases in the file (the DMA floor is 40) and a recorder for execute_values."""
     cases = {f"DMA.{n}": _record(f"Case {n}") for n in range(100, 141)}
     sent = []
-    monkeypatch.setattr(sync, "execute_values", lambda cur, sql, rows, **k: sent.append((sql.split()[0], rows)))
+    monkeypatch.setattr(sync.rw, "execute_values", lambda cur, sql, rows, **k: sent.append((sql.split()[0], rows)))
     def connect(conn):
-        monkeypatch.setattr(sync, "_connect", lambda: conn)
+        monkeypatch.setattr(sync.rw, "connect", lambda: conn)
         return conn
     return cases, sent, connect
 
