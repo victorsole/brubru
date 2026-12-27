@@ -115,3 +115,18 @@ def test_the_imitation_stays_where_victor_allowed_it():
     assert "_cffi_session" not in inspect.getsource(euda_publications.ingest_euda_publications)
     assert "requests.Session()" in inspect.getsource(euda_publications.ingest_euda_publications)
     assert "Victor's decision of" in euda_content._cffi_session.__doc__
+
+
+def test_a_listing_read_part_way_degrades_the_run(monkeypatch, capsys):
+    """27 Dec: a later page unread ended the year silently (supporting analyses)."""
+    from services.scrapers import economy_common
+
+    def run_one(db, body, itype, **kw):
+        if itype == "news":
+            economy_common.PARTIAL.append("euda news stopped at page 2: HTTP 500")
+        return 2
+    try:
+        out = _economy(monkeypatch, capsys, run_one)
+    finally:
+        economy_common.PARTIAL.clear()
+    assert "[SYNC_STATUS] degraded: read part-way (euda news stopped at page 2: HTTP 500)" in out

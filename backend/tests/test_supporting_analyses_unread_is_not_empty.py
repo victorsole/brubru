@@ -52,3 +52,12 @@ def test_a_challenge_is_a_wall_asked_once_and_named(status, headers):
 
 def test_the_request_names_brubru_not_a_browser():
     assert sa._HEADERS["User-Agent"].startswith("Brubru/") and "Mozilla" not in sa._HEADERS["User-Agent"]
+
+
+@pytest.mark.parametrize("second, said", [(500, "HTTP 500"), (403, "HTTP 403")])
+def test_a_later_page_unread_keeps_the_first_and_says_so(second, said):
+    sa.PARTIAL.clear()
+    session = _session(200, second, second, second)
+    assert len(list(sa.walk_year(session, 2026))) == 1
+    assert sa.PARTIAL == [f"supporting analyses 2026 stopped at page 2: {said}"]
+    sa.PARTIAL.clear()

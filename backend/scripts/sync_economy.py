@@ -31,7 +31,7 @@ from psycopg2.extras import execute_values  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from services.scrapers.economy_common import SourceBlocked  # noqa: E402
+from services.scrapers.economy_common import PARTIAL, SourceBlocked  # noqa: E402
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
 from services.scrapers import economy_ecb as e          # noqa: E402
 from services.scrapers import economy_eba as eba        # noqa: E402
@@ -1110,6 +1110,9 @@ def main() -> None:
                   f"{total} item(s) stored", flush=True)
         elif _BLOCKED:
             print(f"[SYNC_STATUS] degraded: blocked by the site ({'; '.join(_BLOCKED)[:500]}); "
+                  f"{total} item(s) stored", flush=True)
+        elif PARTIAL:
+            print(f"[SYNC_STATUS] degraded: read part-way ({'; '.join(PARTIAL)[:500]}); "
                   f"{total} item(s) stored", flush=True)
 
         # New news items nobody could date were NOT upserted. Record them in the

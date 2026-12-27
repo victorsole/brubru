@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 
 import requests
 
-from services.scrapers.economy_common import Item, SourceBlocked, clean, known
+from services.scrapers.economy_common import PARTIAL, Item, SourceBlocked, clean, known
 
 _BASE = "https://www.europarl.europa.eu/thinktank/en/research/advanced-search"
 _DOC = "https://www.europarl.europa.eu/thinktank/en/document/{ref}"
@@ -115,10 +115,12 @@ def walk_year(session: requests.Session, year: int, *, max_pages: int = 60):
             # An unread first page is not an empty year. A later page: keep what was read.
             if page == 0:
                 raise RuntimeError(f"EP Think Tank unread for {year}: {answer}")
+            PARTIAL.append(f"supporting analyses {year} stopped at page {page + 1}: {answer}")
             return
         if walled:
             if page == 0:
                 raise SourceBlocked(f"D12: EP Think Tank refuses this client ({walled}) for {year}")
+            PARTIAL.append(f"supporting analyses {year} stopped at page {page + 1}: {walled}")
             return
         cards = _parse_cards(r.text, now)
         fresh = [c for c in cards if c.guid not in seen]

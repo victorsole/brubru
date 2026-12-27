@@ -32,6 +32,9 @@ class SourceBlocked(Exception):
     have an exception (see euda_content._cffi_session)."""
 
 
+# Listings that stopped part-way this run: what was read is kept, and sync_economy says so.
+PARTIAL: list = []
+
 _BLOCK_STATUSES = (403, 429)
 _BLOCK_WORDS = "you have been blocked"          # Cloudflare's page, whatever its status
 
