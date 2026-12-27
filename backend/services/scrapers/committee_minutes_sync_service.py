@@ -133,7 +133,7 @@ class CommitteeMinutesSyncService:
             return 'updated'
         return 'skipped'
 
-    def _extract_pending_pdfs(self, limit: int = 200) -> int:
+    def _extract_pending_pdfs(self, limit: int = 40) -> int:
         """Backfill agenda_items / attendees / decisions for any minutes rows
         that have a pdf_url but has_full_text is still false. Mirrors the
         standalone backfill script but runs inline at end of sync_all().
@@ -173,7 +173,9 @@ class CommitteeMinutesSyncService:
                 row.decisions = parsed['decisions']
                 row.attendees_count = parsed['attendees_count']
                 row.last_updated = datetime.utcnow()
-                self.db.flush()
+                # One commit a file: a browser read takes seconds, and a run cut at its
+                # time limit must keep what it read.
+                self.db.commit()
                 ok += 1
             except Exception as exc:
                 logger.warning(f"[WARN] PDF extract failed {row.committee_code} {row.meeting_date}: {exc}")

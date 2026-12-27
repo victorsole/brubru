@@ -26,6 +26,7 @@ import argparse
 import io
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -50,9 +51,25 @@ def get_env(k: str) -> str:
 
 
 def fetch_pdf(url: str, timeout: int = 60) -> bytes:
+    """The PDF at `url`. www.europarl.europa.eu answers a plain client with a 202 script
+    challenge or a 403 (27 Dec 2026: why no text had been extracted since 3 May, O311), so
+    anything that is not a PDF is asked for again through a headless browser. Raises when
+    neither gives a PDF, so a wall is never parsed as a document."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = r.read()
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (403, 429, 503):
+            raise
+        body = b""
+    if body[:4] == b"%PDF":
+        return body
+    from services.scrapers.waf_browser_fetcher import fetch_bytes_isolated
+    status, body, error = fetch_bytes_isolated([url])[url]
+    if body[:4] != b"%PDF":
+        raise ValueError(f"no PDF at {url}: browser status {status}, {len(body)} bytes, {error}")
+    return body
 
 
 # Markers that signal "end of agenda body, start of attendance list" — multilingual.
