@@ -246,7 +246,7 @@ async def cron_sync_all(
         service = CommitteeWorkSyncService(db=db)
         cw_result = await service.sync_all(skip_existing=True)
         results["committee_work"] = {
-            "status": "success",
+            "status": "degraded" if cw_result.get("degraded") else "success",
             "added": cw_result.get("added", 0),
             "updated": cw_result.get("updated", 0),
         }
@@ -343,6 +343,8 @@ async def _run_async_service(name: str, coro_fn):
         added = (out or {}).get("added", 0) if isinstance(out, dict) else 0
         updated = (out or {}).get("updated", 0) if isinstance(out, dict) else 0
         logger.info(f"[CRON] Tier sync: {name} done (added={added}, updated={updated})")
+        if isinstance(out, dict) and out.get("degraded"):      # ran, but a source refused it
+            return {"status": "degraded", "error": out["degraded"], "added": added, "updated": updated}
         return {"status": "success", "added": added, "updated": updated}
     except Exception as e:
         logger.error(f"[CRON] Tier sync: {name} failed: {e}")
