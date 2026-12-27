@@ -1,6 +1,9 @@
 """Check delegated and implementing acts against the Official Journal as Cellar records it,
 and fill the law each act comes from where Brubru has none.
 
+The window is the acts published in the last 45 days, plus any act Cellar modified in the
+last 7.
+
 Three things, per act type:
 
 1. reports published acts (corrigenda aside) that secondary_acts does not hold, split by
@@ -67,6 +70,18 @@ def published(act_type: str, start: date, end: date, ask=cu.post_query) -> list[
         out.update({r["celex"]: r for r in rows})
         first = last + timedelta(days=1)
     return list(out.values())
+
+
+def modified(act_type: str, since: datetime, ask=cu.post_query) -> list[dict]:
+    """Acts of one type published in the Official Journal that Cellar modified since `since`,
+    however long ago they were published: celex, ref."""
+    values = " ".join(_RT.format(t) for t in TYPES[act_type])
+    return _union(
+        "SELECT ?celex (SAMPLE(?ms) AS ?ref) WHERE { VALUES ?t { " + values + " } "
+        "?w cdm:work_has_resource-type ?t ; cmr:lastModificationDate ?m ; "
+        "cdm:official-journal-act_date_publication ?d ; cdm:resource_legal_id_celex ?celex . "
+        "OPTIONAL { ?w cdm:resource_legal_manuscript_ref ?ms } "
+        f'FILTER(?m >= "{since.strftime("%Y-%m-%dT%H:%M:%SZ")}"^^xsd:dateTime) }} GROUP BY ?celex', "celex", ask)
 
 
 def author(ref: str | None) -> str:
@@ -145,7 +160,8 @@ def basic_acts(celexes: list[str], ask=cu.post_query, sleep=None) -> dict[str, s
 
 
 def run(session_factory, *, types: list[str], start: date, end: date, all_parents: bool,
-        apply: bool, ask=cu.post_query, passes: int = 1, reconcile: bool = False) -> int:
+        apply: bool, ask=cu.post_query, passes: int = 1, reconcile: bool = False,
+        modified_since: datetime | None = None) -> int:
     rc = 0
     findings = 0
     for act_type in types:
@@ -155,6 +171,12 @@ def run(session_factory, *, types: list[str], start: date, end: date, all_parent
             log.error("[ERROR] %s: Cellar returned no published act for %s..%s", act_type, start, end)
             rc = 1
             continue
+        if modified_since:
+            seen = {r["celex"] for r in source}
+            older = [r for r in modified(act_type, modified_since, ask) if r["celex"] not in seen]
+            log.info("[INFO] %s: modified since %s and published before the window: %d",
+                     act_type, modified_since.date(), len(older))
+            source += older
         session = session_factory()
         try:
             rows = session.query(SecondaryAct.id, SecondaryAct.celex, SecondaryAct.parent_celex).filter(
@@ -236,6 +258,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--type", action="append", choices=sorted(TYPES), help="repeatable; default both")
     ap.add_argument("--from", dest="start", type=date.fromisoformat, help="default: 45 days ago")
     ap.add_argument("--to", dest="end", type=date.fromisoformat, default=today)
+    ap.add_argument("--modified-days", type=int, default=7,
+                    help="also read acts Cellar modified in these days; 0 skips (--reconcile skips it)")
     ap.add_argument("--all-parents", action="store_true", help="fill every empty parent, not only the window's")
     ap.add_argument("--reconcile", action="store_true",
                     help="weekly: read everything from January 2026 twice; report degraded if anything was missing")
@@ -245,7 +269,9 @@ def main(argv: list[str] | None = None) -> int:
     from core.database import SessionLocal
 
     start = a.start or (RECONCILE_FROM if a.reconcile else today - timedelta(days=45))
-    return run(SessionLocal, types=a.type or sorted(TYPES), start=start,
+    days = 0 if a.reconcile or a.start else a.modified_days
+    since = datetime.now(timezone.utc) - timedelta(days=days) if days else None
+    return run(SessionLocal, modified_since=since, types=a.type or sorted(TYPES), start=start,
                end=a.end, all_parents=a.all_parents, apply=a.apply,
                passes=2 if a.reconcile or a.start else 1, reconcile=a.reconcile)   # a backfill reads twice
 

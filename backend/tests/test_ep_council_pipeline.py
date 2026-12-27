@@ -29,11 +29,14 @@ from services.sync.source_registry import sources_for_tier
 EXPECTED_ORDER = [
     "texts_adopted",
     "texts_adopted_bodies",
+    # 27 Dec 2026: the procedure files, then a carriage for each one without it, then the
+    # roles, which so reads today's rows.
+    "oeil_procedures",
+    "oeil_stand_ins",
     "oeil_roles",
     # 9 Oct 2026: the corpus adds every INI/RSP/INL procedure OEIL serves (read by
     # oeil_procedures) with status NULL, and resolution_dates, the only writer of status,
     # sets it in the same run. The old order left a new row a whole run without a status.
-    "oeil_procedures",
     "resolutions_corpus",
     "resolution_dates",
     "ep_enrich",

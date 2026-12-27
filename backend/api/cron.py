@@ -2123,7 +2123,8 @@ async def cron_sync_tier(
     if tier not in ("fast", "warm"):
         raise HTTPException(status_code=400, detail="tier must be 'fast' or 'warm'")
 
-    specs = sources_for_tier(tier)
+    at = _brussels_now()
+    specs = [s for s in sources_for_tier(tier) if s.due(at)]
     results: dict = {}
     stale: list[dict] = []
     db = SessionLocal()

@@ -280,7 +280,8 @@ async def _run(args) -> int:
             f"       left(coalesce(title,''),58) AS title "
             f"FROM {args.table} WHERE {cfg['uri']} IS NOT NULL "
             f"  AND coalesce(length({cfg['txt']}), 0) < :min "
-            f"ORDER BY id LIMIT :n"), {"n": limit, "min": HAVE_REAL_BODY}).fetchall()
+            f"ORDER BY " + (f"{cfg['date']} DESC NULLS LAST, id" if args.newest else "id")
+            + " LIMIT :n"), {"n": limit, "min": HAVE_REAL_BODY}).fetchall()
         print(f"[INFO] {len(rows):,} publication(s); average body now "
               f"{sum(r.blen for r in rows)/max(len(rows),1):,.0f} characters")
 
@@ -392,6 +393,8 @@ async def _run(args) -> int:
         print(f"\n[{'APPLIED' if args.apply else 'DRY-RUN'}] full text for {ok}, "
               f"no usable PDF for {no_pdf}, errors {failed}; average {avg:,.0f} characters"
               + (f"; {dated:,} date(s) corrected" if args.apply else ""))
+        if rows and not ok:
+            print(f"[SYNC_STATUS] degraded: none of {len(rows)} publication(s) gave a text", flush=True)
         return 0
     finally:
         db.close()
@@ -436,6 +439,7 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=10,
                     help="Parallel fetches. Lower it when raising --max-mb: ten workers "
                          "holding 150 MB each is how a laptop starts swapping.")
+    ap.add_argument("--newest", action="store_true", help="newest publications first (the daily run)")
     ap.add_argument("--apply", action="store_true")
     return asyncio.run(_run(ap.parse_args()))
 
