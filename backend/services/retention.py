@@ -50,6 +50,14 @@ def expired_item(item_type, published=None, deadline=None) -> bool:
     return date.fromisoformat(EARLIEST) <= published < floor and (deadline or published) < floor
 
 
+def expired_project(end_date) -> bool:
+    """A funded project the rule on ft_funded_projects would delete."""
+    day = end_date.date() if isinstance(end_date, datetime) else end_date
+    if isinstance(day, str):
+        day = date.fromisoformat(day[:10])
+    return day is not None and day < date.fromisoformat(FLOOR)
+
+
 @dataclass(frozen=True)
 class Rule:
     table: str

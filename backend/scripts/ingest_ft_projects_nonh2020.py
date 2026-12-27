@@ -41,6 +41,7 @@ from pathlib import Path as _Path  # noqa: E402
 sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
 from services.tenders.country_codes import normalise_country  # noqa: E402
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
+from services import retention  # noqa: E402
 
 PROJECT_URL = ("https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/"
                "opportunities/projects-details/{pid}")
@@ -250,7 +251,7 @@ ON CONFLICT (project_id) DO UPDATE SET
 
 
 
-def _search(query: Dict[str, Any], page: int, size: int, *, sleep=time.sleep) -> Optional[Dict[str, Any]]:
+def _search(query: Dict[str, Any], page: int, size: int, *, sleep=None) -> Optional[Dict[str, Any]]:
     """One page of the index, or None when it could not be read after three tries.
 
     Plain HTTPS with our own User-Agent: until 27 Dec 2026 this ran inside a
@@ -274,7 +275,7 @@ def _search(query: Dict[str, Any], page: int, size: int, *, sleep=time.sleep) ->
         except (OSError, ValueError) as e:   # URLError, timeouts, an unparseable body
             print(f"    [{type(e).__name__}] page {page}: {str(e)[:80]}")
         if attempt < 2:
-            sleep(5 * (attempt + 1))
+            (sleep or time.sleep)(5 * (attempt + 1))   # looked up late, so a test can stop the waiting
     return None
 
 
@@ -297,9 +298,8 @@ def crawl(*, apply: bool, max_pages: int, size: int, probe: bool,
 
     conn = psycopg2.connect(get_env("DATABASE_URL")) if apply else None
     cur = conn.cursor() if conn else None
-    held = None
-    if not apply:
-        held = _held_ids()
+    held = _held_ids()
+    left_out = 0
     written = 0
     new_ids: List[str] = []
     seen: set = set()
@@ -340,13 +340,16 @@ def crawl(*, apply: bool, max_pages: int, size: int, probe: bool,
                 seen.add(row["project_id"])
                 if not fresh:
                     continue
+                if row["project_id"] not in held and retention.expired_project(row["end_date"]):
+                    left_out += 1   # retention deletes it; writing it would bring it back weekly
+                    continue
                 if cur:
                     try:
                         cur.execute(UPSERT, row); written += 1; year_written += 1
                     except Exception as exc:  # noqa: BLE001
                         conn.rollback(); problems.append(f"{label} {row['project_id']} not written")
                         print(f"    [DB ERR] {row['project_id']}: {str(exc)[:80]}")
-                elif held is not None and row["project_id"] not in held:
+                elif row["project_id"] not in held:
                     new_ids.append(row["project_id"])
             if conn:
                 conn.commit()
@@ -365,7 +368,9 @@ def crawl(*, apply: bool, max_pages: int, size: int, probe: bool,
         time.sleep(pause)
     if conn:
         conn.close()
-    if held is not None:
+    if left_out:
+        print(f"[retention] {left_out} project(s) ended before 2019 and not held: not written")
+    if not apply:
         print(f"[DRY-RUN] {len(seen)} project(s) read, {len(new_ids)} not held yet, "
               f"e.g. {', '.join(new_ids[:5]) or 'none'}. Nothing written.")
     else:

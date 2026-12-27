@@ -17,15 +17,28 @@ import ingest_ft_projects_nonh2020 as nonh  # noqa: E402
 
 
 class _Conn:
-    def __init__(self):
-        self.executed = []
+    def __init__(self, held=()):
+        self.executed, self.held = [], list(held)
+
+    def set_session(self, **kw):
+        pass
 
     def cursor(self):
         conn = self
 
         class _Cur:
             def execute(self, sql, params=None):
-                conn.executed.append(params["project_id"])
+                if params is not None:
+                    conn.executed.append(params["project_id"])
+
+            def fetchall(self):
+                return [(p,) for p in conn.held]
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
         return _Cur()
 
     def commit(self):
@@ -165,3 +178,18 @@ def test_the_read_is_sorted_by_project_id_and_a_repeated_page_is_reported_as_sho
     assert nonh.main(["--apply", "--page-size", "2"]) == 0
     assert all(s == {"order": "ASC", "field": "projectId"} for s in sorts)
     assert "2027 short: 1 distinct projects of 2" in capsys.readouterr().out
+
+
+def test_a_project_retention_deletes_is_not_written_back(monkeypatch, capsys):
+    def answer(q, p):
+        if _year(q) != 2015:
+            return (0, [])
+        old, held, recent = _record("old"), _record("held"), _record("recent")
+        old["metadata"]["endDate"] = held["metadata"]["endDate"] = ["2016-12-31T00:00:00.000+0100"]
+        recent["metadata"]["endDate"] = ["2026-12-31T00:00:00.000+0100"]
+        return (3, [old, held, recent])
+    conn, _ = _wire(monkeypatch, answer)
+    conn.held = ["held"]
+    assert nonh.main(["--apply"]) == 0
+    assert sorted(conn.executed) == ["held", "recent"]
+    assert "1 project(s) ended before 2019 and not held" in capsys.readouterr().out
