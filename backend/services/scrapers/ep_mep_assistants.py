@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 
 import requests
 
+from services.scrapers import parliament_browser
 from services.scrapers.economy_common import Item, clean, known
 
 _API = "https://data.europarl.europa.eu/api/v2/meps"
@@ -33,6 +34,7 @@ _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
 _CATS = ["Accredited assistants", "Local assistants", "Trainees",
          "Paying agents", "Service providers"]
+_MAX_PAGES = 40  # assistants pages per run
 _SPAN = re.compile(r'erpl_assistant[^>]*>(.*?)</span>', re.S)
 
 
@@ -99,6 +101,7 @@ def ingest_mep_assistants(*, fetch_bodies: bool = True, **_) -> list[Item]:
     stored = known("parliament", "mep_assistant_register")
     by_guid = {k.guid: url for url, k in stored.items() if k.guid}
     day = now.timetuple().tm_yday % 7
+    pages, walled = 0, None
     for m in meps:
         mid = str(m.get("identifier") or "").strip()
         if not mid or mid in seen:
@@ -110,6 +113,13 @@ def ingest_mep_assistants(*, fetch_bodies: bool = True, **_) -> list[Item]:
                 body_code="parliament", item_type="mep_assistant_register",
                 title=stored[url].title, public_url=url, creation_date=now,
                 source_kind="ep_meps", guid=mid))
+            continue
+        if walled or pages >= _MAX_PAGES:
+            if url:  # keep the stored row as it is
+                items.append(Item(
+                    body_code="parliament", item_type="mep_assistant_register",
+                    title=stored[url].title, public_url=url, creation_date=now,
+                    source_kind="ep_meps", guid=mid))
             continue
         label = clean(m.get("label") or "")
         slug = None
@@ -126,17 +136,22 @@ def ingest_mep_assistants(*, fetch_bodies: bool = True, **_) -> list[Item]:
         except Exception:
             slug = (label or mid).upper().replace(" ", "_")
         url = _ASSIST.format(mid=mid, slug=slug)
-        cats: dict[str, list[str]] = {}
-        for attempt in range(2):
-            try:
-                resp = s.get(url, headers={"User-Agent": _UA}, timeout=30)
-                if resp.status_code == 200:
-                    cats = _parse_assistants(resp.text)
-                break
-            except requests.RequestException:
-                if attempt == 1:
-                    cats = {}
-                time.sleep(1.0)
+        pages += 1
+        cats = None
+        try:
+            cats = _parse_assistants(parliament_browser.get_page(url))
+        except parliament_browser.Walled as exc:
+            walled = str(exc)
+            print(f"[SYNC_STATUS] degraded: assistants pages are walled: {walled}", flush=True)
+        except Exception as exc:  # noqa: BLE001  one page missing or slow
+            print(f"[INFO] no assistants page for {mid}: {type(exc).__name__}")
+        if cats is None:  # not read: never replace a stored list with an empty one
+            if mid in by_guid:
+                items.append(Item(
+                    body_code="parliament", item_type="mep_assistant_register",
+                    title=stored[by_guid[mid]].title, public_url=by_guid[mid], creation_date=now,
+                    source_kind="ep_meps", guid=mid))
+            continue
         accredited = cats.get("Accredited assistants", [])
         local = cats.get("Local assistants", [])
         total = sum(len(v) for v in cats.values())
@@ -159,5 +174,4 @@ def ingest_mep_assistants(*, fetch_bodies: bool = True, **_) -> list[Item]:
             body_txt=clean("\n".join(lines)),
             body_html=clean("<ul>" + "".join(f"<li>{l}</li>" for l in lines) + "</ul>"),
             document_date=None, creation_date=now, source_kind="ep_meps", guid=mid))
-        time.sleep(0.3)  # europarl WAF rate-limits sustained sequential fetches
     return items

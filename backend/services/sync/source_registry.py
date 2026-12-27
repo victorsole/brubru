@@ -245,10 +245,10 @@ MEUB_SOURCES: List[SourceSpec] = [
                "scripts/sync_committee_minutes_emeeting.py", ("--apply",),
                timeout=300, stale_after_hours=48),
     # MEP declarations: conflict-of-interest PDFs (EP Open Data) and financial-interest PDFs
-    # (Member pages are not read:
-    # Parliament answers 403 to Brubru's bot, 27 Dec 2026)
+    # (a rotating 30 Member
+    # pages a day, stopped at the first check)
     SourceSpec("mep_declaration_documents", "MEP declaration documents", "warm",
-               "scripts/sync_mep_declarations_documents.py", ("--apply", "--meps", "0"),
+               "scripts/sync_mep_declarations_documents.py", ("--apply", "--meps", "30"),
                timeout=600, stale_after_hours=72),
     # Read-only completeness check against EP Open Data (27 Dec 2026).
     SourceSpec("check_meps_reports", "MEPs and draft reports - completeness", "warm",

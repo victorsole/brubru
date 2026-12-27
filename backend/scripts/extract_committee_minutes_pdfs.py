@@ -26,8 +26,6 @@ import argparse
 import io
 import re
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -41,7 +39,7 @@ ENV = ROOT / ".env"
 if str(ROOT / "backend") not in sys.path:
     sys.path.insert(0, str(ROOT / "backend"))
 
-from services.scrapers.user_agent import BOT_UA  # noqa: E402
+from services.scrapers import parliament_browser  # noqa: E402
 
 
 def get_env(k: str) -> str:
@@ -53,27 +51,11 @@ def get_env(k: str) -> str:
     return ""
 
 
-def fetch_pdf(url: str, timeout: int = 60) -> bytes:
-    """The PDF at `url`. www.europarl.europa.eu answers a plain client with a 202 script
-    challenge or a 403 (27 Dec 2026: why no text had been extracted since 3 May, O311), so
-    anything that is not a PDF is asked for again through a headless browser, which runs the
-    script and still names itself as Brubru's bot. Raises when neither gives a PDF, so a wall
-    is never parsed as a document."""
-    req = urllib.request.Request(url, headers={"User-Agent": BOT_UA})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            body = r.read()
-    except urllib.error.HTTPError as exc:
-        if exc.code not in (403, 429, 503):
-            raise
-        body = b""
-    if body[:4] == b"%PDF":
-        return body
-    from services.scrapers.waf_browser_fetcher import fetch_bytes_isolated
-    status, body, error = fetch_bytes_isolated([url], user_agent=BOT_UA)[url]
-    if body[:4] != b"%PDF":
-        raise ValueError(f"no PDF at {url}: browser status {status}, {len(body)} bytes, {error}")
-    return body
+def fetch_pdf(url: str) -> bytes:
+    """The PDF at `url`, read with a plain browser. www.europarl.europa.eu answers a plain
+    client with a challenge or a 403 (why no text had been stored since 3 May 2026, O311).
+    Raises `Walled` for anything that is not the PDF, so a challenge is never parsed."""
+    return parliament_browser.get_pdf(url)
 
 
 # Markers that signal "end of agenda body, start of attendance list" — multilingual.
@@ -396,6 +378,9 @@ def main():
                 upsert_extraction(conn, r["id"], parsed)
                 conn.commit()
             ok += 1
+        except parliament_browser.Walled as exc:
+            print(f"[SYNC_STATUS] degraded: minutes PDFs are walled: {exc}", flush=True)
+            break
         except Exception as exc:  # noqa: BLE001
             print(f"  [ERR] {r['committee_code']} {r['meeting_date']}: {exc}")
             failed += 1

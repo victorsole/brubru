@@ -6,15 +6,15 @@ already writes (those rows are not touched, so their ids keep resolving):
 
   * conflict-of-interest declarations: EP Open Data /meps-declarations, the signed PDF;
   * financial-interest declarations: not in EP Open Data. The PDF links are read from each
-    Member's declarations page on the Parliament website with a browser that names itself
-    as Brubru's bot. Parliament answered it 403 on 27 December 2026, so the scheduled job
-    reads no Member pages (--meps 0).
+    Member's declarations page on the Parliament website with a plain browser. At most 40
+    pages a run; the first page that answers with a check ends the reading and the run is
+    recorded degraded.
 
 Dry run by default.
 
     python3.12 scripts/sync_mep_declarations_documents.py                 # dry run
     python3.12 scripts/sync_mep_declarations_documents.py --apply
-    python3.12 scripts/sync_mep_declarations_documents.py --apply --all-years --meps 800
+    python3.12 scripts/sync_mep_declarations_documents.py --apply --all-years
 """
 from __future__ import annotations
 
@@ -26,16 +26,18 @@ import sys
 import time
 from datetime import date, datetime, timezone
 from pathlib import Path
+from urllib.parse import urljoin
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import _ep_open_data as epod  # noqa: E402
+from services.scrapers import parliament_browser  # noqa: E402
 from services.scrapers.economy_common import Item, clean  # noqa: E402
-from services.scrapers.user_agent import BOT_UA  # noqa: E402
 
 FIRST_YEAR = 2024  # start of the 10th term
 BODY, ITEM_TYPE = "parliament", "mep_declaration"
 _DPI_PDF = re.compile(r"/mep-documents/DPI/(\d+)/([0-9a-f-]+)_(\d+)\.pdf", re.I)
+_LINK = re.compile(r'<a\b[^>]*?href="([^"]+)"[^>]*>(.*?)</a>', re.S | re.I)
 _DMY = re.compile(r"(\d{2})-(\d{2})-(\d{4})")
 
 
@@ -123,25 +125,25 @@ def financial_items(mid: str, name: str, links: list[tuple[str, str]]) -> list[I
     return out
 
 
-def read_member_pages(members: list[tuple[str, str, str]]) -> tuple[list[Item], int]:
-    """(items, pages that could not be read). One browser, at most one page a second."""
-    from services.scrapers.waf_browser_fetcher import WafBrowserFetcher
+MAX_PAGES = 40  # per run
 
-    items, failed = [], 0
-    with WafBrowserFetcher(user_agent=BOT_UA) as fetcher:
-        page = fetcher._ctx.new_page()
-        for mid, name, url in members:
-            try:
-                page.goto(url, wait_until="domcontentloaded", timeout=60000)
-                page.wait_for_selector("a[href*='/mep-documents/DPI/']", timeout=20000)
-                links = page.eval_on_selector_all(
-                    "a[href*='/mep-documents/DPI/']", "els => els.map(e => [e.innerText, e.href])")
-                items += financial_items(mid, name, links)
-            except Exception as exc:  # noqa: BLE001  counted, and the run fails if most do
-                failed += 1
-                print(f"[INFO] no declaration read for {mid}: {type(exc).__name__}")
-            time.sleep(1.0)
-    return items, failed
+
+def read_member_pages(members: list[tuple[str, str, str]]) -> tuple[list[Item], int, str | None]:
+    """(items, pages read, why the source is walled). Stops at the first check."""
+    items, read = [], 0
+    for mid, name, url in members:
+        try:
+            page = parliament_browser.get_page(url)
+        except parliament_browser.Walled as exc:
+            return items, read, str(exc)
+        except Exception as exc:  # noqa: BLE001  a missing or slow page: counted, the run goes on
+            print(f"[INFO] no declaration read for {mid}: {type(exc).__name__}")
+            continue
+        read += 1
+        links = [(re.sub(r"<[^>]+>", " ", text), urljoin(url, html.unescape(href)))
+                 for href, text in _LINK.findall(page)]
+        items += financial_items(mid, name, links)
+    return items, read, None
 
 
 def rotating_slice(members: list, size: int, on: date) -> list:
@@ -182,7 +184,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--apply", action="store_true", help="write (default: dry run)")
     ap.add_argument("--all-years", action="store_true", help="every year of the term, not the last two")
-    ap.add_argument("--meps", type=int, default=0, help="Member pages to read this run (0 = none)")
+    ap.add_argument("--meps", type=int, default=30, help="Member pages to read this run (0 = none, at most 40)")
     args = ap.parse_args(argv)
 
     import psycopg2
@@ -199,10 +201,11 @@ def main(argv=None) -> int:
         with conn.cursor() as cur:
             members = stored_members(cur)
         conn.rollback()
-        chosen = rotating_slice(members, args.meps, today) if args.meps else []
-        financial, failed = read_member_pages(chosen) if chosen else ([], 0)
-        print(f"[INFO] member pages read {len(chosen) - failed} of {len(chosen)}; "
-              f"financial-interest PDFs {len(financial)}")
+        chosen = rotating_slice(members, min(args.meps, MAX_PAGES), today) if args.meps else []
+        financial, read, walled = read_member_pages(chosen)
+        print(f"[INFO] member pages read {read} of {len(chosen)}; financial-interest PDFs {len(financial)}")
+        if walled:
+            print(f"[SYNC_STATUS] degraded: member declaration pages are walled: {walled}", flush=True)
         if not args.apply:
             for i in (conflicts[:2] + financial[:3]):
                 print(f"[INFO] dry run: {i.document_date.date() if i.document_date else '?'} {i.title[:90]} {i.public_url}")
@@ -211,7 +214,7 @@ def main(argv=None) -> int:
             print(f"[OK] written (new or changed): {upsert(conn, conflicts + financial)}")
     finally:
         conn.close()
-    if chosen and failed * 2 > len(chosen):
+    if chosen and not walled and read * 2 < len(chosen):
         print("[ERROR] more than half of the member pages could not be read")
         return 1
     return 0

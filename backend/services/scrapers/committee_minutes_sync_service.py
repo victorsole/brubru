@@ -42,6 +42,7 @@ class CommitteeMinutesSyncService:
         self.enable_pdf_extraction = enable_pdf_extraction
         self.pdfs_tried = 0
         self.extractor_error = None
+        self.walled = None
 
     @property
     def db(self) -> Session:
@@ -141,6 +142,7 @@ class CommitteeMinutesSyncService:
         standalone backfill script but runs inline at end of sync_all().
         """
         try:
+            from services.scrapers.parliament_browser import Walled
             from scripts.extract_committee_minutes_pdfs import (
                 fetch_pdf,
                 parse_minutes_pdf,
@@ -181,6 +183,12 @@ class CommitteeMinutesSyncService:
                 # time limit must keep what it read.
                 self.db.commit()
                 ok += 1
+            except Walled as exc:
+                # Parliament's check: stop reading the source for this run, never retry it.
+                logger.warning(f"[WARN] minutes PDFs walled: {exc}")
+                self.walled = str(exc)
+                self.db.rollback()
+                break
             except Exception as exc:
                 logger.warning(f"[WARN] PDF extract failed {row.committee_code} {row.meeting_date}: {exc}")
                 self.db.rollback()
