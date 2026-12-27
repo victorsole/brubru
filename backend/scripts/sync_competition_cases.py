@@ -9,9 +9,8 @@ harvest of the case portals' search API (27 Dec 2026).
   python3.12 scripts/sync_competition_cases.py --type state_aid_case --apply
 
 Rows are keyed by public_url, so ids stay. The file is authoritative: a shorter body replaces a
-longer one, and a row that would not change is not written. A stored date that means the same day
-as the source's (the old local-midnight form, 22:00 or 23:00 UTC the day before) is left as it is:
-repairing stored dates is a separate decision.
+longer one, and a row that would not change is not written. A stored date in the old local-midnight
+form (22:00 or 23:00 UTC the day before) is replaced by the day, so the first run repairs them.
 
 A case the file no longer carries gets removed_at (migration 360), only when the file is complete
 (at or above the register's floor) and at most 5% of the rows would be marked; otherwise nothing is

@@ -1,33 +1,34 @@
 #!/usr/bin/env python3.12
 """
-DRY RUN ONLY: economy_items dates stored as a local midnight, one day early.
+economy_items dates stored as Brussels midnight, one day early (O307).
 
 A source that states a day ("5 November") sometimes reached the table as 22:00 or 23:00 UTC of the
-day before (midnight in Brussels), and the API serves that earlier day. This lists, per
-(body_code, item_type), how many rows have that form and the day each would get (the Brussels day,
-at 00:00 UTC). It writes nothing and has no apply: repairing stored dates waits for Victor's
-decision, and a type is only repairable once its source is confirmed to state a day, not a time.
+day before, and the API serves that earlier day. Victor, 27 Dec 2026: repair them and let them show
+as changed to clients that sync. A row is repaired only when its stored instant is EXACTLY midnight
+in Brussels: it becomes that date at 00:00 UTC, and fetched_at moves. The writers no longer store
+the old form (services/scrapers/economy_common.brussels_day), or it would come back the next night.
 
-  python3.12 scripts/repair_economy_document_dates.py            # every type that has any
-  python3.12 scripts/repair_economy_document_dates.py --type state_aid_case --body commission
+  python3.12 scripts/repair_economy_document_dates.py                     # dry run (default)
+  python3.12 scripts/repair_economy_document_dates.py --apply             # backup, then repair
+  python3.12 scripts/repair_economy_document_dates.py --body commission --type state_aid_case
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import psycopg2
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-# Sources read on 27 Dec 2026 and found to state a plain day.
-DATE_ONLY = {("commission", "state_aid_case"), ("commission", "dma_case"), ("council", "sanctions_regime")}
-
-SHIFTED = ("document_date = date_trunc('day', document_date AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' "
-           "+ interval '22 hours' OR document_date = date_trunc('day', document_date AT TIME ZONE 'UTC') "
-           "AT TIME ZONE 'UTC' + interval '23 hours'")
+SHIFTED = ("(document_date AT TIME ZONE 'Europe/Brussels')::time = '00:00' "
+           "AND (document_date AT TIME ZONE 'UTC')::time <> '00:00'")
+DAY = "((document_date AT TIME ZONE 'Europe/Brussels')::date::timestamp AT TIME ZONE 'UTC')"
+BATCH = 2_000
 
 # The (body, type) pairs, hopping along the (body_code, item_type, public_url) index.
 PAIRS = """
@@ -48,44 +49,76 @@ def count_type(cur, body: str, itype: str) -> dict:
     sample = []
     if shifted:
         cur.execute("SELECT id, document_date, (document_date AT TIME ZONE 'Europe/Brussels')::date "
-                    f"FROM economy_items WHERE {where} AND ({SHIFTED}) ORDER BY id DESC LIMIT 5", (body, itype))
+                    f"FROM economy_items WHERE {where} AND {SHIFTED} ORDER BY id DESC LIMIT 5", (body, itype))
         sample = [(i, stored.isoformat(), day.isoformat()) for i, stored, day in cur.fetchall()]
     return {"body": body, "type": itype, "total": total, "shifted": shifted, "sample": sample}
 
 
-def main() -> int:
+def repair_type(conn, body: str, itype: str, folder: str) -> int:
+    """Back the rows up (file and log), then repair them in batches."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, document_date FROM economy_items "
+                    f"WHERE body_code = %s AND item_type = %s AND {SHIFTED} ORDER BY id", (body, itype))
+        rows = [(i, d.isoformat()) for i, d in cur.fetchall()]
+    path = os.path.join(folder, f"dates_{body}_{itype}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(rows, f)
+    print(f"[INFO] backup of {len(rows):,} stored dates: {path}: {json.dumps(rows, separators=(',', ':'))}")
+    done = 0
+    for start in range(0, len(rows), BATCH):
+        with conn.cursor() as cur:
+            cur.execute(f"UPDATE economy_items SET document_date = {DAY}, fetched_at = now() "
+                        f"WHERE id = ANY(%s) AND {SHIFTED}", ([i for i, _ in rows[start:start + BATCH]],))
+            done += cur.rowcount
+        conn.commit()
+    return done
+
+
+def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--body")
     p.add_argument("--type")
-    p.add_argument("--dry-run", action="store_true", help="the only mode")
-    a = p.parse_args()
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="back up and repair (default: dry run)")
+    mode.add_argument("--dry-run", action="store_true")
+    a = p.parse_args(argv)
     url = os.environ.get("DATABASE_URL")
     if not url:
         from core.config import settings
         url = settings.DATABASE_URL
     conn = psycopg2.connect(url.replace("postgresql+psycopg2://", "postgresql://"))
-    conn.set_session(readonly=True, autocommit=True)
+    if not a.apply:
+        conn.set_session(readonly=True)
     with conn.cursor() as cur:
-        cur.execute("SET statement_timeout = '60s'")
         if a.body and a.type:
             pairs = [(a.body, a.type)]
         else:
             cur.execute(PAIRS)
             pairs = [pair for pair in cur.fetchall() if (not a.body or pair[0] == a.body) and (not a.type or pair[1] == a.type)]
-        total = 0
-        for body, itype in pairs:
-            try:
+    conn.rollback()
+    folder = tempfile.mkdtemp(prefix="date_repair_") if a.apply else ""
+    total, unread = 0, []
+    for body, itype in pairs:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SET LOCAL statement_timeout = '300s'")
                 r = count_type(cur, body, itype)
-            except psycopg2.errors.QueryCanceled:
-                print(f"[ERROR] {body}/{itype}: count not finished in 60 s (not checked)")
-                continue
-            if r["shifted"]:
-                total += r["shifted"]
-                mark = "source states a day" if (body, itype) in DATE_ONLY else "source NOT checked"
-                print(f"[INFO] {body}/{itype}: {r['shifted']:,} of {r['total']:,} ({mark}); "
-                      f"sample id, stored, day: {r['sample']}")
-    print(f"[OK] dry run: {total:,} rows of that form in {len(pairs)} types read; nothing written")
-    return 0
+            conn.rollback()
+        except psycopg2.errors.QueryCanceled:
+            conn.rollback()
+            unread.append(f"{body}/{itype}")
+            continue
+        if not r["shifted"]:
+            continue
+        total += r["shifted"]
+        print(f"[INFO] {body}/{itype}: {r['shifted']:,} of {r['total']:,}; sample id, stored, day: {r['sample']}")
+        if a.apply:
+            print(f"[OK] {body}/{itype}: {repair_type(conn, body, itype, folder):,} repaired")
+    if unread:
+        print(f"[ERROR] not counted within 300 s, so not checked: {', '.join(unread)}")
+    print(f"[OK] {total:,} rows of that form in {len(pairs)} types read"
+          f"{'' if a.apply else '; dry run: nothing written'}")
+    return 1 if unread else 0
 
 
 if __name__ == "__main__":

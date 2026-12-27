@@ -98,15 +98,17 @@ def test_dry_run_writes_nothing(tmp_path, world):
     assert not sent and not _writes(conn) and conn.commits == 0
 
 
-def test_apply_writes_only_what_differs_and_keeps_an_old_form_of_the_same_day(tmp_path, world):
+def test_apply_writes_only_what_differs_and_repairs_a_date_a_day_early(tmp_path, world):
     cases, sent, connect = world
     old_form = datetime(2026, 11, 4, 23, 0, tzinfo=timezone.utc)        # 5 November, Brussels midnight
     rows = [_stored(n, f"DMA.{n}", cases[f"DMA.{n}"], when=old_form) for n in range(100, 141)]
     rows[0] = rows[0][:2] + ("DMA.100 - An older title",) + rows[0][3:]
+    day = datetime(2026, 11, 5, tzinfo=timezone.utc)
+    rows[2:] = [r[:5] + (day,) + r[6:] for r in rows[2:]]                # already right
     conn = connect(_Conn(rows))
     assert sync.run("dma_case", apply=True, source_file=_file(tmp_path, cases)) == 0
-    assert [(verb, len(r)) for verb, r in sent] == [("UPDATE", 1)]
-    assert sent[0][1][0][0] == 100 and sent[0][1][0][5] == old_form      # title written, date untouched
+    assert [(verb, len(r)) for verb, r in sent] == [("UPDATE", 2)]      # one title, one early date
+    assert {row[0]: row[5] for row in sent[0][1]} == {100: day, 101: day}
     assert not [s for s, _ in _writes(conn) if "removed_at" in s]
 
 

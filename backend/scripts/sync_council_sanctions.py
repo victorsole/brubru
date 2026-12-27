@@ -9,7 +9,7 @@ The ONE writer of economy_items (council, sanctions_regime) since 27 Dec 2026.
 
 The Map's list is the whole set (55 on 27 Dec 2026): a stored regime it no longer lists is marked
 removed (migration 360), at most 5% in a run; under 40 regimes nothing is written and the run fails.
-Dates are the Brussels day; a stored date that means the same day is left as it is.
+Dates are the Brussels day; a stored local-midnight date is replaced by it.
 """
 from __future__ import annotations
 

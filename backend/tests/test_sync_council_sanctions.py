@@ -63,11 +63,14 @@ def test_the_body_carries_the_day_in_brussels_and_the_new_fields():
         assert line in item.body_txt
 
 
-def test_a_stored_local_midnight_date_is_not_a_change_and_an_absent_regime_is_marked(world):
+def test_a_stored_local_midnight_date_is_repaired_and_an_absent_regime_is_marked(world):
     setup, sent = world
-    conn = setup([_regime(n) for n in range(1, 46)], [_row(n, n) for n in range(1, 47)])
+    rows = [_row(n, n) for n in range(1, 47)]
+    day = datetime(2024, 9, 13, tzinfo=UTC)
+    rows[1:] = [r[:5] + (day,) + r[6:] for r in rows[1:]]           # only regime 1 is still a day early
+    conn = setup([_regime(n) for n in range(1, 46)], rows)
     assert sync.run(apply=True) == 0
-    assert not sent
+    assert [(verb, [(r[0], r[5]) for r in batch]) for verb, batch in sent] == [("UPDATE", [(1, day)])]
     assert [p[0] for s, p in conn.sql if "removed_at = now()" in s] == [[46]]
 
 

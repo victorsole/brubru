@@ -52,6 +52,7 @@ from services.scrapers import commission_agridata as commission_agridata  # noqa
 from services.scrapers import commission_cap_beneficiaries as commission_cap_beneficiaries  # noqa: E402
 from services.scrapers import commission_trade_defence as commission_trade_defence  # noqa: E402
 from services.scrapers import commission_rasff as commission_rasff  # noqa: E402
+from services.scrapers.economy_common import brussels_day  # noqa: E402
 from services.scrapers import ep_mep_declarations as ep_mep_declarations  # noqa: E402
 from services.scrapers import ep_mep_assistants as ep_mep_assistants  # noqa: E402
 from services.scrapers import ep_supporting_analyses as ep_supporting_analyses  # noqa: E402
@@ -871,7 +872,7 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
     _repoint_by_reference(db, by_url.values())
     _drop_references_held_elsewhere(db, by_url.values())
     rows = [(it.body_code, it.item_type, it.title, it.summary, it.public_url, it.body_txt,
-             it.body_html, it.document_date, it.creation_date, it.source_kind, it.guid,
+             it.body_html, brussels_day(it.document_date), it.creation_date, it.source_kind, it.guid,
              (it.extras or {}).get("tender_reference"), (it.extras or {}).get("status"),
              (it.extras or {}).get("deadline"))
             for it in by_url.values()]

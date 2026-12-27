@@ -4,8 +4,8 @@ of economy_items (27 Dec 2026).
 
 Rows are keyed by public_url, so ids stay. The source is authoritative: a shorter text replaces a
 longer one, and a row that would not change is not written. An item carrying no body or no date
-keeps the stored one. A stored date that means the same day as the source's (the old local-midnight
-form) is left as it is: repairing stored dates is a separate decision. Rows the source no longer
+keeps the stored one. A stored date that differs from the source's is replaced, the old local-midnight
+form included (27 Dec 2026: repaired in the first run, and the row shows as changed). Rows the source no longer
 lists get removed_at (migration 360) under the owner rule written in that migration.
 """
 from __future__ import annotations
@@ -14,13 +14,10 @@ import hashlib
 import json
 import os
 import tempfile
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
 
 import psycopg2
 from psycopg2.extras import execute_values
 
-BRUSSELS = ZoneInfo("Europe/Brussels")
 MAX_REMOVED_SHARE = 0.05
 BATCH = 500
 
@@ -49,10 +46,6 @@ def read_held(conn, body_code: str, item_type: str) -> tuple[dict, bool]:
     return held, has_removed
 
 
-def same_day(stored: datetime, source: datetime) -> bool:
-    return source.date() in (stored.astimezone(timezone.utc).date(), stored.astimezone(BRUSSELS).date())
-
-
 def plan(items, held: dict) -> dict:
     """Sort the source's items against the stored rows."""
     new, changed, unchanged, back, seen = [], [], 0, [], set()
@@ -65,8 +58,7 @@ def plan(items, held: dict) -> dict:
             continue
         if row.get("removed_at") is not None:
             back.append(row["id"])
-        date_moves = it.document_date is not None and (
-            row["document_date"] is None or not same_day(row["document_date"], it.document_date))
+        date_moves = it.document_date is not None and row["document_date"] != it.document_date
         differs = {"title": row["title"] != it.title, "summary": (row["summary"] or "") != (it.summary or ""),
                    "body": it.body_txt is not None and row["body_md5"] != hashlib.md5(it.body_txt.encode()).hexdigest(),
                    "date": date_moves}
