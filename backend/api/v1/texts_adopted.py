@@ -222,7 +222,7 @@ GET /api/v1/texts-adopted?procedure_ref=2024/0079(COD)
 A `PaginatedResponse[TextItem]` envelope. Each item carries `ta_reference`, `title`, `text_type`, `procedure_ref`, `parliamentary_term`, `committees`, `rapporteur_mep_id`, `rapporteur_name`, `adoption_date`, vote tallies, `full_text_url`, plus the 5 envelope-level datapoints.
 
 **Data freshness**
-Synced every 6 hours (00:00 / 06:00 / 12:00 / 18:00 UTC, hot tier) via RSS from europarl.europa.eu/plenary/en/texts-adopted.html. Texts appear within hours of plenary adoption.""",
+The list is read from Parliament every 6 hours; the text of each act comes from European Parliament Open Data (CC BY 4.0) and follows within a few days of the vote.""",
 )
 async def list_texts_adopted(
     request: Request,
@@ -334,7 +334,7 @@ GET /api/v1/texts-adopted/P10_TA(2025)0042
 A single `TextItem` (same shape as the list endpoint's `data[i]`), or HTTP 404 with `reason_code: not_found`.
 
 **Data freshness**
-Same as the list endpoint — synced every 6 hours from europarl.europa.eu/plenary/en/texts-adopted.html.""",
+Same as the list endpoint —  the list every 6 hours, the text from European Parliament Open Data.""",
 )
 async def get_text_adopted_detail(
     ta_reference: str,
@@ -379,7 +379,7 @@ GET /api/v1/texts-submitted?text_type=legislative_resolution
 A `PaginatedResponse[TextItem]` envelope — same shape as `/texts-adopted`'s response, but with `adoption_date` null on every row (texts are pre-adoption).
 
 **Data freshness**
-Synced every 6 hours (00:00 / 06:00 / 12:00 / 18:00 UTC, hot tier) from europarl.europa.eu/plenary/en/texts-submitted.html. New tablings appear on doceo within hours; the 6h sync catches them.""",
+Read from European Parliament Open Data (CC BY 4.0) every 6 hours.""",
 )
 async def list_texts_submitted(
     request: Request,
