@@ -10,6 +10,7 @@ so the row IS the content — no per-row fetch, no LLM.
 """
 from __future__ import annotations
 
+import unicodedata
 from datetime import datetime, timezone
 from xml.etree import ElementTree as ET
 
@@ -24,18 +25,35 @@ _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 _SUBJECT = {"person": "Person", "enterprise": "Entity", "P": "Person", "E": "Entity"}
 
 
+def _latin(name: str) -> bool:
+    letters = [ch for ch in name if ch.isalpha()]
+    return bool(letters) and all(unicodedata.name(ch, "").startswith("LATIN") for ch in letters)
+
+
+def _title_name(strong: list, aliases: list, held: str | None = None) -> str | None:
+    """The name the row is titled by: a strong name in Latin script, English or language-neutral
+    first. The file lists the same entry's names in several languages and alphabets, and its
+    first strong name is often Cyrillic.
+
+    A title already served is kept while the list still gives it as a Latin-script strong name,
+    so a re-ordered file does not rename thousands of entries."""
+    if held and _latin(held) and any(n == held for n, _ in strong):
+        return held
+    ranked = sorted(strong, key=lambda n: (not _latin(n[0]), n[1] not in ("", "EN")))
+    if ranked:
+        return ranked[0][0]
+    return next((a for a in aliases if _latin(a)), aliases[0] if aliases else None)
+
+
 def _ln(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
-def ingest_financial_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    try:
-        r = requests.get(_FSD_URL, headers={"User-Agent": _UA}, timeout=120)
-        if r.status_code != 200:
-            return []
-        root = ET.fromstring(r.content)
-    except (requests.RequestException, ET.ParseError):
-        return []
+def ingest_financial_sanctions(*, fetch_bodies: bool = True, held_titles: dict | None = None, **_) -> list[Item]:
+    # A failed or cut download raises: an empty list would read as "nobody is sanctioned".
+    r = requests.get(_FSD_URL, headers={"User-Agent": _UA}, timeout=120)
+    r.raise_for_status()
+    root = ET.fromstring(r.content)
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     seen: set[str] = set()
@@ -53,6 +71,7 @@ def ingest_financial_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
         births: list[str] = []
         ids: list[str] = []
         addresses: list[str] = []
+        strong: list[tuple[str, str]] = []
         programmes: set[str] = set()
         reg_dates: list[str] = []
         for c in ent:
@@ -71,7 +90,11 @@ def ingest_financial_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
             elif tag == "nameAlias":
                 wn = clean(c.attrib.get("wholeName"))
                 if wn:
-                    (names if c.attrib.get("strong") == "true" else aliases).append(wn)
+                    if c.attrib.get("strong") == "true":
+                        names.append(wn)
+                        strong.append((wn, (c.attrib.get("nameLanguage") or "").upper()))
+                    else:
+                        aliases.append(wn)
             elif tag == "citizenship":
                 cd = c.attrib.get("countryDescription")
                 if cd:
@@ -92,8 +115,12 @@ def ingest_financial_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
                 addr = ", ".join(x for x in parts if x)
                 if addr:
                     addresses.append(addr)
-        title = (names or aliases or [ref])[0]
+        title = _title_name(strong, aliases, (held_titles or {}).get(ref)) or ref
+        # Every other name stays searchable: the other strong names were dropped before.
+        aliases = list(dict.fromkeys([n for n in names if n != title] + [a for a in aliases if a != title]))
         doc_dt = _iso_dt(min(reg_dates)) if reg_dates else None
+        if doc_dt and doc_dt.tzinfo is None:          # a stated day, stored at 00:00 UTC
+            doc_dt = doc_dt.replace(tzinfo=timezone.utc)
         url = norm_url(f"https://data.europa.eu/eu-financial-sanctions/{ref}")
         lines = [
             f"Name: {title}",

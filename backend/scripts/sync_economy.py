@@ -185,7 +185,7 @@ INGESTORS = {
     ("esm", "event"):           esm.ingest_esm_events,
     ("esm", "programme"):       esm.ingest_esm_programmes,
     # European Commission database folders.
-    ("commission", "financial_sanction"): commission_sanctions.ingest_financial_sanctions,
+    # financial_sanction: scripts/sync_financial_sanctions.py is its one writer (27 Dec 2026).
     ("commission", "funding_recipient"): commission_funding.ingest_eu_funding_recipients,
     ("commission", "tariff_ruling"): commission_tariff_rulings.ingest_tariff_rulings,
     ("commission", "tariff_code"): commission_taric.ingest_taric_tariffs,
