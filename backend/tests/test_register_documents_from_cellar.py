@@ -46,7 +46,9 @@ def _cellar(query: str) -> list[dict]:
             {"celex": "52026SC0002", "date": day, "title": "held by number"},
             {"celex": "52026DC0596", "date": day, "title": "A  Communication"},
             {"celex": "52026SC0003", "date": day},
-            {"celex": "52026SC0004(01)", "date": day, "title": "suffixed"}]
+            {"celex": "52026SC0004(01)", "date": day, "title": "Opinion of the Regulatory Scrutiny Board"},
+            {"celex": "52026DC0596R(01)", "date": day, "title": "COMMUNICATION corrigendum"},
+            {"celex": "52026SC0005(01)", "date": day, "title": "COMMISSION STAFF WORKING DOCUMENT more"}]
 
 
 def _run(factory, apply):
@@ -56,8 +58,8 @@ def _run(factory, apply):
 def test_dry_run_counts_and_writes_nothing(factory, caplog):
     with caplog.at_level("INFO"):
         assert _run(factory, False) == 0
-    assert "insert=1 {'DC': 1} held under the number only=1 no English title=1 suffixed CELEX left out=1" in caplog.text
-    assert "2026-11 insert {'DC': 1}" in caplog.text
+    assert "insert=2 {'DC': 1, 'SC': 1} held under the number only=1 no English title=1 corrigenda and other suffixed CELEX left out=2" in caplog.text
+    assert "2026-11 insert {'DC': 1, 'SC': 1}" in caplog.text
     with factory() as s:
         assert s.query(CommissionDocument).count() == 2
 
@@ -69,7 +71,8 @@ def test_apply_inserts_once_with_the_stated_day(factory):
         row = s.query(CommissionDocument).filter(CommissionDocument.celex == "52026DC0596").one()
         assert (row.reference, row.doc_type, row.title) == ("COM(2026) 596", "COM", "A Communication")
         assert row.publication_date == datetime(2026, 11, 10)
-        assert s.query(CommissionDocument).count() == 3
+        assert s.query(CommissionDocument).count() == 4
+        assert s.query(CommissionDocument).filter(CommissionDocument.reference == "SWD(2026) 5(01)").count() == 1
 
 
 def test_an_empty_source_fails(factory):

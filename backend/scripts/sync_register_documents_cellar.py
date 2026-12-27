@@ -33,13 +33,17 @@ log = logging.getLogger("sync_register_documents_cellar")
 # other writers own them, so they are not read by default.
 TYPES = {"DC": ("COM", "COM"), "SC": ("SWD", "SWD"), "PC": ("COM", "COM"), "JC": ("JOIN", "JOIN")}
 DEFAULT_TYPES = ("DC", "SC")
-_CELEX = re.compile(r"^5(\d{4})(DC|SC|PC|JC)(\d{4})$")
+# A "(01)" CELEX is a further document under the same number; "R(01)" is a corrigendum (left out).
+_CELEX = re.compile(r"^5(\d{4})(DC|SC|PC|JC)(\d{4})(\(\d\d\))?$")
+# A further document is kept only if its title says it is what its CELEX letters say: Cellar files
+# scrutiny board opinions and meeting conclusions that way too.
+_FURTHER = {"SC": ("COMMISSION STAFF WORKING DOCUMENT",), "DC": ("COMMUNICATION", "REPORT FROM THE COMMISSION")}
 _PORTAL = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{}"
 
 
 def reference_of(celex: str) -> str:
-    year, letters, number = _CELEX.match(celex).groups()
-    return f"{TYPES[letters][1]}({year}) {int(number)}"
+    year, letters, number, further = _CELEX.match(celex).groups()
+    return f"{TYPES[letters][1]}({year}) {int(number)}{further or ''}"
 
 
 def months(start: date, end: date):
@@ -77,6 +81,11 @@ def read_cellar(start: date, end: date, types, ask=cu.post_query) -> tuple[dict[
                 value = r.get(key, "")
                 if value and (not entry[key] or value < entry[key]):
                     entry[key] = value
+    for celex in [c for c in found if _CELEX.match(c).group(4)]:
+        wanted = _FURTHER.get(_CELEX.match(celex).group(2), ())
+        if not found[celex]["title"].upper().startswith(wanted or ("\0",)):
+            other.add(celex)
+            del found[celex]
     return found, len(other)
 
 
@@ -116,7 +125,7 @@ def run(session_factory, *, start: date, end: date, types=DEFAULT_TYPES, apply: 
         new, by_number, untitled = split(found, {c for c, _ in held if c}, {r for _, r in held})
         letters = lambda items: dict(Counter(_CELEX.match(c).group(2) for c in items))
         log.info("[%s] %s..%s source=%d %s held=%d insert=%d %s held under the number only=%d "
-                 "no English title=%d suffixed CELEX left out=%d", "APPLY" if apply else "DRY-RUN",
+                 "no English title=%d corrigenda and other suffixed CELEX left out=%d", "APPLY" if apply else "DRY-RUN",
                  start, end, len(found), letters(found),
                  len(found) - len(new) - len(by_number) - len(untitled), len(new), letters(new),
                  len(by_number), len(untitled), suffixed)
