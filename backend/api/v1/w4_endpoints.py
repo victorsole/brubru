@@ -634,9 +634,9 @@ async def list_rsb_opinions(
 
     total = query.count()
     sync = orm_order(order, RSBOpinion.first_seen, RSBOpinion.last_updated, RSBOpinion.id) if order else None
-    ordered = query.order_by(*sync) if sync else stable(query.order_by(RSBOpinion.opinion_date.desc()))
+    ordered = query.order_by(*sync) if sync else query.order_by(RSBOpinion.opinion_date.desc())
     rows = (
-        ordered
+        stable(ordered)
         .offset((page - 1) * limit).limit(limit).all()
     )
     data = [
@@ -1025,10 +1025,9 @@ def _list_secondary_acts(
 
     total = query.count()
     sync = orm_order(order, SecondaryAct.first_seen, SecondaryAct.last_updated, SecondaryAct.id) if order else None
-    ordered = query.order_by(*sync) if sync else stable(
-        query.order_by(SecondaryAct.publication_date.desc().nullslast()))
+    ordered = query.order_by(*sync) if sync else query.order_by(SecondaryAct.publication_date.desc().nullslast())
     rows = (
-        ordered
+        stable(ordered)
         .offset((page - 1) * limit).limit(limit).all()
     )
     data = [_secondary_act_to_item(r, body_threshold=body_threshold, with_body=include_body is not False) for r in rows]

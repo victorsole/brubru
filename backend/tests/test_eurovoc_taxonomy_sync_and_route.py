@@ -1,11 +1,12 @@
 """EuroVoc taxonomy: the Cellar writer and the routes, run against a real (SQLite) table."""
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import sessionmaker
 from starlette.requests import Request
 
@@ -124,3 +125,18 @@ def test_routes(factory):
         with pytest.raises(HTTPException) as err:
             _concept(db, "999999")
         assert err.value.status_code == 404
+
+
+def test_routes_work_before_migration_351():
+    engine = create_engine("sqlite://")
+    with engine.begin() as c:
+        c.execute(text("CREATE TABLE eurovoc_concepts (id INTEGER PRIMARY KEY, concept_uri TEXT, notation TEXT, "
+                       "concept_type TEXT, labels JSON, alt_labels JSON, domain_uri TEXT, microthesaurus_uri TEXT, "
+                       "broader_uri TEXT, created_at TIMESTAMP, updated_at TIMESTAMP)"))
+        c.execute(text("INSERT INTO eurovoc_concepts (concept_uri, notation, concept_type, labels) VALUES "
+                       "(:u, '10', 'descriptor', :l)"), {"u": E + "10", "l": json.dumps({"en": "term"})})
+    with sessionmaker(bind=engine)() as db:
+        for include in (True, False):
+            out = _descriptors(db, include_deprecated=include)
+            assert out.total == 1 and not out.data[0].deprecated and out.data[0].replaced_by is None
+        assert _concept(db, "10").data[0].id == "10"

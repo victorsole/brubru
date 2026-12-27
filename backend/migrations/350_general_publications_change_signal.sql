@@ -1,11 +1,12 @@
--- NNN: eu_general_publications keeps a change signal (27 Dec 2026).
+-- 350: eu_general_publications keeps a change signal (27 Dec 2026).
 --
 -- Why: the table had first_seen and fetched_at only, so /general-publications served
 -- updated_date = null on every item and could not be synced incrementally. Columns follow
 -- council_feed_meetings (331): first_seen / last_updated / scraped_at.
 --
--- APPLY BEFORE deploying the commit that adds the columns to models/general_publication.py:
--- without them every read of the table fails.
+-- The code works before and after this runs.
+
+BEGIN;
 
 SET LOCAL lock_timeout = '10s';
 
@@ -35,3 +36,5 @@ DROP TRIGGER IF EXISTS trg_eu_general_publications_touch ON public.eu_general_pu
 CREATE TRIGGER trg_eu_general_publications_touch
     BEFORE UPDATE ON public.eu_general_publications
     FOR EACH ROW EXECUTE FUNCTION brubru_touch_if_changed('last_updated', 'scraped_at', 'first_seen');
+
+COMMIT;

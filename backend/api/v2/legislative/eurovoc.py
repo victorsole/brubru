@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 from core.database import get_db
 from models.user import User
 
+from api.v1._column_probe import has_columns
 from api.v1 import cellar_discover as _v1_cellar
 from api.v1 import vocabularies as _v1_vocab
 from api.v1._deps import api_user_with_rate_limit
@@ -257,8 +258,15 @@ class EuroVocTaxonomyConcept(BaseModel):
     updated_date: Optional[datetime] = Field(None, description="When this record last changed, for incremental sync. Null when the source table keeps no change signal.")
 
 
-_TX_COLUMNS = ("concept_uri, notation, concept_type, labels, alt_labels, domain_uri, "
-               "microthesaurus_uri, broader_uri, deprecated, replaced_by, created_at, updated_at")
+_TX_BASE = ("concept_uri, notation, concept_type, labels, alt_labels, domain_uri, "
+            "microthesaurus_uri, broader_uri, created_at, updated_at")
+
+
+def _tx_columns(db: Session) -> str:
+    """Until migration 351 is applied nothing is known to be deprecated."""
+    if has_columns(db, "eurovoc_concepts", "deprecated", "replaced_by"):
+        return _TX_BASE + ", deprecated, replaced_by"
+    return _TX_BASE + ", false AS deprecated, NULL AS replaced_by"
 
 
 def _json(value):
@@ -286,7 +294,7 @@ def _tx_item(r, lang: str, request: Request) -> EuroVocTaxonomyConcept:
 def _tx_page(db: Session, request: Request, where: str, params: dict, page: int, limit: int, lang: str,
              *, include_deprecated: bool = True, window: Optional[dict] = None, order: Optional[str] = None):
     clauses, params = [where], dict(params)
-    if not include_deprecated:
+    if not include_deprecated and has_columns(db, "eurovoc_concepts", "deprecated", "replaced_by"):
         clauses.append("NOT deprecated")
     if window:
         sql_window(clauses, params, window, "created_at", "updated_at")
@@ -295,7 +303,7 @@ def _tx_page(db: Session, request: Request, where: str, params: dict, page: int,
     total = db.execute(_sql(f"SELECT count(*) FROM eurovoc_concepts WHERE {where}"), params).scalar() or 0
     order_by = (sql_order(order, "created_at", "updated_at") if order else None) or "notation, concept_uri"
     rows = db.execute(_sql(
-        f"SELECT {_TX_COLUMNS} FROM eurovoc_concepts WHERE {where} ORDER BY {order_by} LIMIT :lim OFFSET :off"),
+        f"SELECT {_tx_columns(db)} FROM eurovoc_concepts WHERE {where} ORDER BY {order_by} LIMIT :lim OFFSET :off"),
         {**params, "lim": limit, "off": off}).mappings().all()
     items = [_tx_item(r, lang, request) for r in rows]
     window = window or {}
@@ -417,11 +425,11 @@ def taxonomy_concept(
         params["t"] = concept_type
     # 116 codes are both a descriptor and a domain or microthesaurus: the tree level answers first.
     row = db.execute(_sql(
-        f"SELECT {_TX_COLUMNS} FROM eurovoc_concepts WHERE {where} ORDER BY CASE concept_type "
+        f"SELECT {_tx_columns(db)} FROM eurovoc_concepts WHERE {where} ORDER BY CASE concept_type "
         "WHEN 'domain' THEN 0 WHEN 'microthesaurus' THEN 1 ELSE 2 END LIMIT 1"), params).mappings().first()
     if not row and not concept_type:
         # `id` of a domain or microthesaurus is not its notation: resolve it by its URI.
-        row = db.execute(_sql(f"SELECT {_TX_COLUMNS} FROM eurovoc_concepts WHERE concept_uri=:u"),
+        row = db.execute(_sql(f"SELECT {_tx_columns(db)} FROM eurovoc_concepts WHERE concept_uri=:u"),
                          {"u": f"http://eurovoc.europa.eu/{notation}"}).mappings().first()
     if not row:
         raise HTTPException(status_code=404, detail={"reason_code": "not_found", "notation": notation})
@@ -430,7 +438,7 @@ def taxonomy_concept(
     seen = {row["concept_uri"]}
     for uri in (row["broader_uri"], row["microthesaurus_uri"], row["domain_uri"]):
         while uri and uri not in seen:
-            anc = db.execute(_sql(f"SELECT {_TX_COLUMNS} FROM eurovoc_concepts WHERE concept_uri=:u LIMIT 1"),
+            anc = db.execute(_sql(f"SELECT {_tx_columns(db)} FROM eurovoc_concepts WHERE concept_uri=:u LIMIT 1"),
                              {"u": uri}).mappings().first()
             if not anc:
                 break

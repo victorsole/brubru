@@ -11,7 +11,7 @@ from typing import Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import or_
+from sqlalchemy import DateTime, literal_column, or_
 from sqlalchemy.orm import Session
 from core.database import get_db
 from models.general_publication import EuGeneralPublication
@@ -19,7 +19,7 @@ from models.user import User
 from ._deps import api_user_with_rate_limit
 from ._envelope import PaginatedResponse, build_envelope
 from api.v1._pagination import stable
-from ._row_dates import row_updated
+from ._column_probe import has_columns
 from ._change_window import UpperBoundDatetime, orm_order, orm_window, validate_window
 
 router = APIRouter(prefix="/general-publications", tags=["v1-general-publications"])
@@ -38,11 +38,18 @@ class GeneralPublicationItem(BaseModel):
     updated_date: Optional[datetime] = Field(None, description="When this record last changed, for incremental sync. Null when the source table keeps no change signal.")
 
 
-def _to_item(r: EuGeneralPublication) -> GeneralPublicationItem:
+def _change_column(db: Session):
+    """`last_updated` once migration 350 is applied, else None."""
+    if not has_columns(db, "eu_general_publications", "last_updated"):
+        return None
+    return literal_column("eu_general_publications.last_updated", DateTime(timezone=True))
+
+
+def _to_item(r: EuGeneralPublication, changed: Optional[datetime] = None) -> GeneralPublicationItem:
     return GeneralPublicationItem(
         id=str(r.id), publication_id=r.publication_id, cellar_uri=r.cellar_uri, title=r.title,
         public_url=r.public_url, body_txt=r.body_txt, body_html=r.body_html,
-        document_date=r.publication_date, creation_date=r.first_seen, updated_date=row_updated(r))
+        document_date=r.publication_date, creation_date=r.first_seen, updated_date=changed)
 
 
 @router.get(
@@ -90,8 +97,11 @@ async def list_general_publications(
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[GeneralPublicationItem]:
     window = validate_window(created_from, created_to, updated_from, updated_to)
-    query = orm_window(db.query(EuGeneralPublication), window,
-                       EuGeneralPublication.first_seen, EuGeneralPublication.last_updated)
+    changed = _change_column(db)
+    # Before migration 350 the last change known is when the row was written, which is also
+    # what the migration backfills.
+    updated_col = changed if changed is not None else EuGeneralPublication.first_seen
+    query = orm_window(db.query(EuGeneralPublication), window, EuGeneralPublication.first_seen, updated_col)
     if q:
         query = query.filter(EuGeneralPublication.title.ilike(f"%{q}%"))
     if published_from:
@@ -99,13 +109,14 @@ async def list_general_publications(
     if published_to:
         query = query.filter(EuGeneralPublication.publication_date <= published_to)
     total = query.count()
-    sync = orm_order(order, EuGeneralPublication.first_seen, EuGeneralPublication.last_updated,
+    sync = orm_order(order, EuGeneralPublication.first_seen, updated_col,
                      EuGeneralPublication.id) if order else None
-    ordered = query.order_by(*sync) if sync else stable(
-        query.order_by(EuGeneralPublication.publication_date.desc().nullslast()))
-    rows = (ordered
+    ordered = query.order_by(*sync) if sync else query.order_by(EuGeneralPublication.publication_date.desc().nullslast())
+    # With the change column each row is (publication, changed); without it, the publication.
+    rows = (stable(ordered).add_columns(*([changed] if changed is not None else []))
             .offset((page - 1) * limit).limit(limit).all())
-    return build_envelope([_to_item(r) for r in rows], total=total, page=page, limit=limit,
+    items = [_to_item(*r) if changed is not None else _to_item(r) for r in rows]
+    return build_envelope(items, total=total, page=page, limit=limit,
                           published_from=published_from, published_to=published_to,
                           updated_from=window["updated_from"], updated_to=window["updated_to"],
                           op_core_title="EU general publications", op_core_type="EU publication",
@@ -139,7 +150,9 @@ async def get_general_publication(item_id: str, user: User = Depends(api_user_wi
         match.append(EuGeneralPublication.id == UUID(item_id))
     except ValueError:
         pass  # not an id; a non-UUID must be a 404, not a database error
-    row = db.query(EuGeneralPublication).filter(or_(*match)).first()
+    changed = _change_column(db)
+    query = db.query(EuGeneralPublication).filter(or_(*match))
+    row = (query.add_columns(changed) if changed is not None else query).first()
     if row is None:
         raise HTTPException(status_code=404, detail={"reason_code": "not_found", "message": f"No publication with id {item_id}"})
-    return _to_item(row)
+    return _to_item(*row) if changed is not None else _to_item(row)

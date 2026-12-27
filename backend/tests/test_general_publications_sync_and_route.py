@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import sessionmaker
@@ -32,6 +32,9 @@ T0 = datetime(2026, 6, 5, 10, 0, tzinfo=timezone.utc)
 def factory():
     engine = create_engine("sqlite://")
     EuGeneralPublication.__table__.create(engine)
+    with engine.begin() as c:          # migration 350
+        c.execute(text("ALTER TABLE eu_general_publications ADD COLUMN last_updated TIMESTAMP"))
+        c.execute(text("ALTER TABLE eu_general_publications ADD COLUMN scraped_at TIMESTAMP"))
     return sessionmaker(bind=engine)
 
 
@@ -39,8 +42,12 @@ def _held(factory, pid, title="Old title", day=date(2026, 11, 2), body="PDF text
     with factory() as s:
         row = EuGeneralPublication(id=uuid.uuid4(), publication_id=pid, title=title, publication_date=day,
                                    body_txt=body, cellar_uri=f"http://publications.europa.eu/resource/cellar/{pid}",
-                                   first_seen=T0, last_updated=changed, scraped_at=T0, fetched_at=T0)
+                                   first_seen=T0, fetched_at=T0)
         s.add(row)
+        s.flush()
+        if "last_updated" in {c["name"] for c in inspect(s.connection()).get_columns("eu_general_publications")}:
+            s.execute(text("UPDATE eu_general_publications SET last_updated = :c WHERE publication_id = :p"),
+                      {"c": changed.strftime("%Y-%m-%d %H:%M:%S.000000"), "p": pid})
         s.commit()
         return str(row.id)
 
@@ -134,3 +141,17 @@ def test_item_by_id_by_publication_id_and_missing(factory):
         with pytest.raises(HTTPException) as err:
             asyncio.run(v1.get_general_publication(item_id="not-a-uuid", user=None, db=db))
         assert err.value.status_code == 404
+
+
+def test_routes_and_writer_work_before_migration_350(monkeypatch):
+    monkeypatch.setattr(cu.time, "sleep", lambda s: None)
+    engine = create_engine("sqlite://")
+    EuGeneralPublication.__table__.create(engine)     # no last_updated, no scraped_at
+    factory = sessionmaker(bind=engine)
+    row_id = _held(factory, "old")
+    assert _run(factory, _cellar(("old", "Corrected", "2026-11-02"), ("new", "N", "2026-11-03")), apply=True) == 0
+    with factory() as db:
+        out = _list(db, order="updated_asc")
+        assert out.total == 2 and all(i.updated_date is None for i in out.data)
+        assert _list(db, updated_from=T0 - timedelta(days=1), updated_to=T0 + timedelta(hours=1)).total == 1
+        assert asyncio.run(v1.get_general_publication(item_id=row_id, user=None, db=db)).title == "Corrected"
