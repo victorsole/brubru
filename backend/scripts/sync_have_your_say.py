@@ -278,24 +278,42 @@ def publication_days(initiative_id: str) -> tuple:
     return (min((d for d in published if d), default=None), max((d for d in ended if d), default=None))
 
 
-def drop_expired(rows: list, existing: set, pause: float = 0.3) -> tuple[list, int, int]:
-    """(rows to write, new rows left out, new undated closed rows whose record gave no date).
+# The job has 1,800 s and one record per undated closed initiative does not fit in it. Ids grow with
+# time, so the newest are read first and the walk stops once a long run of them is past the floor.
+RECORDS_MAX = 400
+EXPIRED_IN_A_ROW = 50
 
-    Only rows Brubru does not hold are ever left out: a stored one (a user may track it) is updated."""
-    keep, expired, unread = [], 0, 0
+
+def drop_expired(rows: list, existing: set, pause: float = 0.3) -> tuple[list, int, int]:
+    """(rows to write, new rows left out as expired, new undated closed rows not read or without a date).
+
+    Only rows Brubru does not hold are ever left out: a stored one (a user may track it) is updated.
+    An undated row older than where the walk stopped is left out; one whose record was read and
+    gave no date is written."""
+    keep, undated, expired = [], [], 0
     for r in rows:
         if r["initiative_id"] in existing or r["status"] != "closed":
             keep.append(r)
-            continue
-        published, end = None, r["end_date"]
-        if end is None and r["start_date"] is None:
-            published, end = publication_days(r["initiative_id"])
-            time.sleep(pause)
-            unread += published is None
-        if expired_consultation("closed", published, r["start_date"], end):
+        elif r["end_date"] is None and r["start_date"] is None:
+            undated.append(r)
+        elif expired_consultation("closed", start=r["start_date"], end=r["end_date"]):
             expired += 1
         else:
             keep.append(r)
+    undated.sort(key=lambda r: int(r["initiative_id"]) if str(r["initiative_id"]).isdigit() else 0, reverse=True)
+    in_a_row = unread = 0
+    for n, r in enumerate(undated):
+        if n >= RECORDS_MAX or in_a_row >= EXPIRED_IN_A_ROW:
+            unread += len(undated) - n
+            break
+        published, end = publication_days(r["initiative_id"])
+        time.sleep(pause)
+        if expired_consultation("closed", published, end=end):
+            expired, in_a_row = expired + 1, in_a_row + 1
+            continue
+        unread += published is None
+        in_a_row = 0
+        keep.append(r)
     return keep, expired, unread
 
 
@@ -390,7 +408,7 @@ def main() -> int:
 
         rows, expired, unread = drop_expired(rows, existing)
         print(f"  [INFO] not inserted: {expired} new initiative(s) closed before {FLOOR_DATE.year} (the retention "
-              f"rule deletes them); {unread} undated one(s) could not be checked")
+              f"rule deletes them); {unread} undated one(s) older than the walk or without a date")
         verdict = 0 if args.initiative or SWEEP_COMPLETE else 1
 
         if not args.apply:

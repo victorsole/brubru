@@ -90,3 +90,14 @@ def test_the_agency_sweep_does_not_insert_an_expired_one():
     assert agency._upsert(db, r) == "skipped" and not added
     r["document_date"] = datetime(2027, 4, 1, tzinfo=timezone.utc)
     assert agency._upsert(db, r) == "added" and len(added) == 1
+
+
+def test_the_record_reads_stop_after_a_run_of_expired_ones_newest_first(monkeypatch):
+    asked = []
+    monkeypatch.setattr(hys, "EXPIRED_IN_A_ROW", 3)
+    monkeypatch.setattr(hys, "publication_days", lambda iid: asked.append(iid) or
+                        ((date(2025, 1, 1), date(2025, 2, 1)) if int(iid) > 90 else (date(2017, 1, 1), date(2017, 2, 1))))
+    rows = [{"initiative_id": str(i), "status": "closed", "end_date": None, "start_date": None} for i in range(1, 101)]
+    keep, expired, unread = hys.drop_expired(rows, existing=set(), pause=0)
+    assert [int(r["initiative_id"]) for r in keep] == list(range(100, 90, -1))
+    assert len(asked) == 13 and expired == 3 and unread == 87
