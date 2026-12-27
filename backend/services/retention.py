@@ -16,6 +16,7 @@ trade marks, sanctions), delegated acts, datasets, budget commitments.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date, datetime
 
 FLOOR = "2019-01-01"
 # A date before this is a placeholder or a parsing fault (1900-01-01, year 1003): such a row is undated, and stays.
@@ -24,6 +25,18 @@ EARLIEST = "1950-01-01"
 # economy_items types that are events in time, never a standing register entry.
 DATED_ITEM_TYPES = ("news", "event", "press_release", "publication", "supporting_analysis", "tender",
                     "eoi_call", "grant", "consultation", "jrc_study_document", "rasff_notification")
+
+
+def expired_consultation(status, published=None, start=None, end=None) -> bool:
+    """A consultation the rule on public_consultations would delete. A sweep must not INSERT one
+    (Victor, 27 Dec 2026): until then each full sweep brought the deleted rows back as new."""
+    days = [d.date() if isinstance(d, datetime) else d for d in (published, start, end)]
+    published, start, end = days
+    first = published or start or end
+    last = end or published or start
+    floor = date.fromisoformat(FLOOR)
+    return (str(getattr(status, "value", status)).lower() == "closed" and first is not None
+            and first < floor and last < floor)
 
 
 @dataclass(frozen=True)

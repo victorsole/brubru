@@ -20,6 +20,7 @@ from typing import Dict, Any, List, Optional, Set, Callable
 from sqlalchemy.orm import Session
 
 from core.database import SessionLocal
+from services.retention import expired_consultation
 from models.public_consultation import (
     PublicConsultation,
     ConsultationDocument,
@@ -252,6 +253,10 @@ class ConsultationSyncService:
                 else:
                     # Create new
                     consultation = self._create_consultation(item)
+                    if expired_consultation(consultation.status, start=consultation.start_date,
+                                            end=consultation.end_date):
+                        result['skipped'] += 1
+                        continue            # the retention rule deletes it: never bring it back
                     self.db.add(consultation)
                     result['added'] += 1
                     result['items'].append({
