@@ -93,7 +93,9 @@ MEUB_SOURCES: List[SourceSpec] = [
                "scripts/sync_texts_adopted.py", ("--recent-days", "30"),
                timeout=1800, stale_after_hours=48),
     SourceSpec("texts_adopted_bodies", "Texts adopted - full text", "warm",
-               "scripts/backfill_texts_adopted_bodies.py", ("--apply", "--limit", "150"),
+               # EP Open Data XML, not the doceo page (27 Dec 2026): the page says "still being
+               # processed" for weeks and that sentence was stored as the text.
+               "scripts/sync_adopted_texts_epod.py", ("--apply", "--limit", "150"),
                timeout=1800, stale_after_hours=48),
     # CELEX numbers for adopted texts, read from Cellar (8 Oct 2026). 97 rows held
     # a 5YYYYAT type Cellar never issued and others a CITED act's number. Cellar
@@ -237,6 +239,21 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("calendar_ft_events","Calendar - Funding & Tenders","warm","scripts/sync_ft_events.py",           timeout=600,  stale_after_hours=14),
     SourceSpec("transcripts",       "Transcripts (committee)",   "warm", "scripts/sync_committee_transcripts.py", ("--max", "10", "--days", "7"), timeout=1200, stale_after_hours=14),
     SourceSpec("lobby_meetings",    "Lobby Meetings",            "warm", "scripts/sync_mep_lobby_meetings.py",    ("--procedures", "20", "--profiles", "10"), timeout=1200, stale_after_hours=14),
+    # Minutes eMeeting lists that the committee pages never gave (newest held: 16 July).
+    # Rows only; the committee_minutes job reads the PDF text through the browser.
+    SourceSpec("committee_minutes_emeeting", "Committee minutes (eMeeting)", "warm",
+               "scripts/sync_committee_minutes_emeeting.py", ("--apply",),
+               timeout=300, stale_after_hours=48),
+    # MEP declarations: conflict-of-interest PDFs (EP Open Data) and financial-interest PDFs
+    # (a rotating 30 Member
+    # pages a day, stopped at the first check)
+    SourceSpec("mep_declaration_documents", "MEP declaration documents", "warm",
+               "scripts/sync_mep_declarations_documents.py", ("--apply", "--meps", "30"),
+               timeout=600, stale_after_hours=72),
+    # Read-only completeness check against EP Open Data (27 Dec 2026).
+    SourceSpec("check_meps_reports", "MEPs and draft reports - completeness", "warm",
+               "scripts/check_meps_reports_against_epod.py", timeout=300, stale_after_hours=48,
+               is_audit=True),
     # Budgets keep the warm tier near its usual length: until 25 Sep 2026 this
     # job took seconds because it stored nothing (a walled HTML page); on EP
     # Open Data it paces ~0.5 questions/s. Then one job per field: the text job
@@ -244,7 +261,7 @@ MEUB_SOURCES: List[SourceSpec] = [
     # until 28 Sep 2026, and that job's answer resolver was a stub returning None,
     # so text_answer went unfilled from 7 May while every run reported success and
     # 1,563 answered rows were re-read every night to fill nothing.
-    SourceSpec("parl_questions",    "Parliamentary Questions",   "warm", "scripts/ingest_parl_questions.py",      ("--max-seconds", "420"), timeout=600,  stale_after_hours=14),
+    SourceSpec("parl_questions",    "Parliamentary Questions",   "warm", "scripts/ingest_parl_questions.py",      ("--apply", "--max-seconds", "420"), timeout=600,  stale_after_hours=14),
     SourceSpec("parl_question_text","Parliamentary Questions - question text","warm","scripts/backfill_parl_question_text.py", ("--apply", "--limit", "300", "--max-seconds", "420"), timeout=600, stale_after_hours=14),
     SourceSpec("parl_question_answers","Parliamentary Questions - answer text","warm","scripts/backfill_parl_question_answers.py", ("--apply", "--limit", "300", "--max-seconds", "420"), timeout=600, stale_after_hours=14),
     # The Commission's RSB page lists opinions on evaluations and fitness checks: 44

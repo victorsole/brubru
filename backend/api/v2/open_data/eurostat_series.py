@@ -186,8 +186,11 @@ async def _fetch_eurostat(code: str, params: Optional[Dict[str, str]] = None) ->
     qp = {"format": "JSON", "lang": "en"}
     if params:
         qp.update(params)
-    async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
-        r = await client.get(url, params=qp)
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            r = await client.get(url, params=qp)
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=502, detail={"reason_code": "upstream_error", "message": "Eurostat did not answer."}) from e
     if r.status_code == 404:
         raise HTTPException(status_code=404, detail={"reason_code": "not_found", "message": f"Eurostat dataset '{code}' not found at {url}."})
     if r.status_code >= 500:
@@ -493,7 +496,8 @@ An `EurostatSeriesItem` with `payload` (JSON-stat 2.0), `dimensions`, `sample_ob
 Live every call. Eurostat's own `updated` field is surfaced as `document_date`.""",
 )
 async def get_eurostat_series(
-    dataset_code: str = Path(..., description="Eurostat dataset code, e.g. 'hlth_ehis_pe9e' or 'sport_emp_sex'."),
+    dataset_code: str = Path(..., pattern=r"^[A-Za-z][A-Za-z0-9_$]{1,59}$",  # it goes into Eurostat's URL
+                             description="Eurostat dataset code, e.g. 'hlth_ehis_pe9e' or 'sport_emp_sex'."),
     geo: Optional[str] = Query(None, description="Single geo code filter (e.g. ES, FR, EU27_2020)."),
     time: Optional[str] = Query(None, description="Single year filter, e.g. '2023'."),
     sex: Optional[str] = Query(None, description="Single sex code filter, e.g. T, F, M."),

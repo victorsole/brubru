@@ -48,6 +48,17 @@ def show_stats():
     db.close()
 
 
+def pdf_status(tried, extracted, error=None, walled=None):
+    """Why the run is degraded, or None. A run that could read no PDF is not a success."""
+    if walled:
+        return f"minutes PDFs are walled: {walled}"
+    if error:
+        return f"minutes PDF extractor unavailable: {error}"
+    if tried and not extracted:
+        return f"none of {tried} minutes PDFs could be read"
+    return None
+
+
 async def main():
     parser = argparse.ArgumentParser(description='Sync EP Committee Minutes')
     parser.add_argument('--max-pages', type=int, default=5, help='Max pages to scrape (default: 5)')
@@ -85,6 +96,10 @@ async def main():
     print(f"  Skipped:      {result['skipped']}")
     print(f"  Errors:       {result['errors']}")
     print(f"  PDF extracted:{result.get('pdf_extracted', 0)}")
+    status = pdf_status(service.pdfs_tried, result.get('pdf_extracted', 0), service.extractor_error,
+                        service.walled)
+    if status:
+        print(f"[SYNC_STATUS] degraded: {status}", flush=True)
 
 
 if __name__ == '__main__':

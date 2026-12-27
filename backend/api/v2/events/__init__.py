@@ -14,6 +14,7 @@ freshness comes from each body's existing sync. Scope: read:economy.
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX, is_uuid
 from datetime import date, datetime, time, timedelta, timezone
 from typing import List, Optional
 
@@ -494,7 +495,7 @@ def get_event(request: Request,
                     db: Session = Depends(get_db),
                     user: User = Depends(api_user_with_rate_limit)):
     names = _body_names(db)
-    if event_id.startswith("e") and event_id[1:].isdigit():
+    if event_id.startswith("e") and event_id[1:].isdigit() and int(event_id[1:]) <= PK_MAX:
         r = db.execute(text(
             "SELECT id, body_code, title, summary, public_url, body_txt, body_html, document_date, creation_date, updated_at "
             "FROM economy_items WHERE id = :id AND item_type = 'event'"), {"id": int(event_id[1:])}).fetchone()
@@ -504,7 +505,7 @@ def get_event(request: Request,
                   "document_date": r.document_date, "creation_date": r.creation_date,
                   "updated_at": r.updated_at, "body_txt": r.body_txt, "body_html": r.body_html}
             return _to_item(it, names, with_body=True)
-    elif event_id.startswith("c"):
+    elif event_id.startswith("c") and is_uuid(event_id[1:]):
         r = db.execute(text(
             "SELECT id, institution::text AS institution, title, description, source_url, agenda_url, "
             "start_date, start_time, first_seen, last_updated, event_type::text AS event_type, venue "

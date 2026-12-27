@@ -9,6 +9,7 @@ item contract (5 datapoints + composed body + list/detail split).
 """
 from __future__ import annotations
 
+from core.identifiers import PK_MAX
 from datetime import datetime
 from typing import Optional
 
@@ -187,7 +188,7 @@ GET /api/v2/funding/{slug}/3
 A single `CAPPaymentItem` with the body populated, or HTTP 404 with `reason_code: not_found`.""",
     )
     async def get_cap_row(  # noqa: ANN202
-        row_id: int = Path(..., description="Brubru row id from the list endpoint"),
+        row_id: int = Path(..., ge=0, le=PK_MAX, description="Brubru row id from the list endpoint"),
         user: User = Depends(api_user_with_rate_limit),
         db: Session = Depends(get_db),
     ) -> CAPPaymentItem:

@@ -16,6 +16,7 @@ always present. Shares the schema + list/detail helpers with the Council-of-the-
 
 from __future__ import annotations
 
+from core.identifiers import PkUuid
 from datetime import date, datetime
 from typing import Optional
 
@@ -139,7 +140,7 @@ async def list_eurogroup_documents(
     description="Fetch a single Eurogroup document by the reference the list gives it. Returns the five datapoints; `pdf_url` is the document PDF. 404 if absent.",
 )
 async def get_eurogroup_document(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
     return _detail(db, item_id, "eurogroup_document")
 
@@ -172,7 +173,7 @@ async def list_eurogroup_work_programme(
     description="Fetch the Eurogroup work-programme entry by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_eurogroup_work_programme(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
     return _detail(db, item_id, "eurogroup_work_programme")
 
@@ -205,7 +206,7 @@ async def list_eurogroup_members(
     description="Fetch a single Eurogroup members entry by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_eurogroup_member(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
     return _detail(db, item_id, "eurogroup_member")
 
@@ -238,6 +239,6 @@ async def list_eurogroup_about(
     description="Fetch a single Eurogroup reference page by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_eurogroup_about(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
     return _detail(db, item_id, "eurogroup_about")

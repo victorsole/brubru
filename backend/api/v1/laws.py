@@ -5,6 +5,7 @@ Wraps the TSVECTOR-backed eu_laws table with canonical filters:
     celex, doc_type, policy_area, q (full-text), published_from, published_to.
 """
 
+from core.identifiers import PK_MAX
 import logging
 import re
 from datetime import date, datetime
@@ -580,6 +581,8 @@ async def get_law_detail(
     # because a corrected CELEX otherwise reads as a brand new record. Safe to overload:
     # no CELEX in the corpus is all digits, and a test asserts that stays true.
     key = (celex or "").strip()
+    if key.isdigit() and int(key) > PK_MAX:
+        raise HTTPException(status_code=404, detail=f"Law id {key[:40]} not found")
     if key.isdigit():
         row = db.query(EULaw).filter(EULaw.id == int(key)).first()
         if row is None:

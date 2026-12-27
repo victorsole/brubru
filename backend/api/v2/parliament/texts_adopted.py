@@ -34,7 +34,7 @@ texts_submitted_router = APIRouter(prefix="/plenary-tabled-texts", tags=["v2-par
     response_model=PaginatedResponse[TextItem],
     summary="EP plenary texts that have been adopted — resolutions, legislative resolutions, decisions",
     description="""**What it does**
-Returns every text adopted by the European Parliament in plenary session — legislative resolutions (the EP's formal positions on legislation), non-legislative resolutions (own-initiative + topical), decisions, recommendations. Each row carries the TA reference (e.g. `P10_TA(2025)0042`), the title, text type, procedure ref + parliamentary term, lead committee, rapporteur, adoption date, vote tallies, and the full-text URL.
+Returns the texts adopted by the European Parliament in plenary session in its 10th term (from July 2024): legislative resolutions (the EP's formal positions on legislation), non-legislative resolutions (own-initiative + topical), decisions, recommendations. Each row carries the TA reference (e.g. `P10_TA(2025)0042`), the title, text type, procedure ref + parliamentary term, lead committee, rapporteur, adoption date, vote tallies, and the full-text URL.
 
 **When to use it**
 The authoritative record of what the EP has decided in plenary. Use to track positions on co-decision files (legislative_resolution), trace the EP's stance on a topic (resolution), or build a plenary outcomes dashboard. Pair with `/api/v2/parliament/plenary-tabled-texts` to see the pipeline from tabled → adopted.
@@ -43,7 +43,7 @@ The authoritative record of what the EP has decided in plenary. Use to track pos
 - `q` — substring on title + description.
 - `text_type` — `resolution` / `legislative_resolution` / `decision` / `recommendation` / `other`.
 - `procedure_ref` — OEIL reference.
-- `parliamentary_term` — EP term (e.g. 10 for current, 9 for 2019-2024).
+- `parliamentary_term` — EP term. The collection covers the 10th (current) term only.
 - `committee` — lead committee code.
 - `rapporteur_mep_id` — filter to one rapporteur's adopted texts.
 - `published_from`, `published_to` (and `published_end` alias) — adoption_date filter.
@@ -60,14 +60,14 @@ GET /api/v2/parliament/plenary-adopted-texts?procedure_ref=2024/0079(COD)
 A `PaginatedResponse[TextItem]` envelope. Each item carries `ta_reference`, `title`, `text_type`, `procedure_ref`, `parliamentary_term`, `committees`, `rapporteur_mep_id`, `rapporteur_name`, `adoption_date`, vote tallies, `full_text_url`, plus the 5 envelope-level datapoints. `rapporteur_name` is empty for a resolution on a motion tabled by political groups (RSP and similar: 146 of the 177 without one on 15 Oct 2026), which has no rapporteur.
 
 **Data freshness**
-Synced every 6 hours (00:00 / 06:00 / 12:00 / 18:00 UTC, hot tier) via RSS from europarl.europa.eu/plenary/en/texts-adopted.html. Texts appear within hours of plenary adoption.""",
+The list is read from Parliament every 6 hours; the text of each act comes from European Parliament Open Data (CC BY 4.0) and follows within a few days of the vote.""",
 )
 async def list_texts_adopted(
     request: Request,
     q: Optional[str] = Query(None, description="Substring on title + description"),
     text_type: Optional[str] = Query(None, description="resolution | legislative_resolution | decision | recommendation | other"),
     procedure_ref: Optional[str] = Query(None),
-    parliamentary_term: Optional[int] = Query(None, description="EP term, e.g. 9, 10"),
+    parliamentary_term: Optional[int] = Query(None, description="EP term; the collection covers the 10th"),
     committee: Optional[str] = Query(None),
     rapporteur_mep_id: Optional[str] = Query(None),
     published_from: Optional[date] = Query(None, description="adoption_date >= value"),
@@ -107,7 +107,7 @@ GET /api/v2/parliament/plenary-adopted-texts/P10_TA(2025)0042
 A single `TextItem` (same shape as the list endpoint's `data[i]`), or HTTP 404 with `reason_code: not_found`.
 
 **Data freshness**
-Same as the list endpoint — synced every 6 hours from europarl.europa.eu/plenary/en/texts-adopted.html.""",
+Same as the list endpoint —  the list every 6 hours, the text from European Parliament Open Data.""",
 )
 async def get_text_adopted_detail(
     ta_reference: str,
@@ -124,27 +124,24 @@ async def get_text_adopted_detail(
 @texts_submitted_router.get(
     "",
     response_model=PaginatedResponse[TextItem],
-    summary="EP plenary texts tabled but NOT YET adopted — the upcoming-vote pipeline",
+    summary="Reports and motions tabled for a European Parliament plenary vote",
     description="""**What it does**
-Returns EP plenary texts that have been formally tabled for vote but not yet adopted (no adoption_date). Sibling endpoint to `/texts-adopted` — the same row "moves" from submitted to adopted when the plenary vote concludes. Each row carries the procedure ref, title, text type, parliamentary term, lead committee, rapporteur, the tabling date, and the doceo URL.
+Returns the reports, motions for resolutions and joint motions tabled for Parliament's plenary, with title, date tabled, procedure, committee and rapporteur (reports), and the full text.
 
 **When to use it**
-For advocacy work focused on upcoming plenary votes — see what's coming next week, identify which committees have files in the pipeline, or filter by rapporteur to track an MEP's pending plenary texts. Pair with `/api/v1/calendar?event_type=PLENARY` to know WHEN each text is expected to be voted.
+To see what Parliament may vote on, or to follow one committee's or one procedure's tabled texts.
 
 **Input**
-Same shape as `/texts-adopted` — `q`, `text_type`, `procedure_ref`, `parliamentary_term`, `committee`, `rapporteur_mep_id`, date filters, incremental sync, pagination.
+`q`, `text_type`, `procedure_ref`, `parliamentary_term`, `committee`, `published_from` / `published_to` (date tabled), `updated_from` / `updated_to`, `include_body`, `limit`, `page`.
 
 **Try it**
 ```
-GET /api/v2/parliament/plenary-tabled-texts?committee=LIBE&parliamentary_term=10
-GET /api/v2/parliament/plenary-tabled-texts?text_type=legislative_resolution
+GET /api/v2/parliament/plenary-tabled-texts?committee=CONT&published_from=2026-11-01
+GET /api/v2/parliament/plenary-tabled-texts/A10/2025/0039
 ```
 
 **You get back**
-A `PaginatedResponse[TextItem]` envelope — same shape as `/texts-adopted`'s response, but with `adoption_date` null on every row (texts are pre-adoption).
-
-**Data freshness**
-Synced every 6 hours (00:00 / 06:00 / 12:00 / 18:00 UTC, hot tier) from europarl.europa.eu/plenary/en/texts-submitted.html. New tablings appear on doceo within hours; the 6h sync catches them.""",
+A `PaginatedResponse[TextItem]` envelope; `adoption_date` is null and `document_date` is the date tabled. Source: European Parliament Open Data (CC BY 4.0), read every 6 hours.""",
 )
 async def list_texts_submitted(
     request: Request,
@@ -153,6 +150,8 @@ async def list_texts_submitted(
     procedure_ref: Optional[str] = Query(None),
     parliamentary_term: Optional[int] = Query(None),
     committee: Optional[str] = Query(None),
+    published_from: Optional[date] = Query(None, description="tabled on or after (document_date)"),
+    published_to: Optional[date] = Query(None, description="tabled on or before (document_date)"),
     updated_from: Optional[datetime] = Query(None),
     updated_to: Optional[UpperBoundDatetime] = Query(None),
     updated_end: Optional[UpperBoundDatetime] = Query(None),
@@ -163,4 +162,34 @@ async def list_texts_submitted(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[TextItem]:
-    return await _v1.list_texts_submitted(request=request, q=q, text_type=text_type, procedure_ref=procedure_ref, parliamentary_term=parliamentary_term, committee=committee, updated_from=updated_from, updated_to=updated_to, updated_end=updated_end, limit=limit, page=page, body_threshold=body_threshold, include_body=include_body, user=user, db=db)
+    return await _v1.list_texts_submitted(request=request, q=q, text_type=text_type, procedure_ref=procedure_ref, parliamentary_term=parliamentary_term, committee=committee, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, updated_end=updated_end, limit=limit, page=page, body_threshold=body_threshold, include_body=include_body, user=user, db=db)
+
+
+@texts_submitted_router.get(
+    "/{ta_reference:path}",
+    response_model=TextItem,
+    summary="One report or motion tabled for a European Parliament plenary vote",
+    description="""**What it does**
+Returns one tabled text with its full text.
+
+**When to use it**
+After finding it in the list, or when you already hold its reference.
+
+**Input**
+`ta_reference` (path): the reference (`A10/2025/0039`, `B10/2025/0600`, `RC10/2026/0497`) or the item's `id`.
+
+**Try it**
+```
+GET /api/v2/parliament/plenary-tabled-texts/A10/2025/0039
+```
+
+**You get back**
+A single `TextItem`, or HTTP 404 with `reason_code: not_found`.""",
+)
+async def get_text_tabled_detail(
+    ta_reference: str,
+    body_threshold: int = Depends(body_threshold_param),
+    user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
+) -> TextItem:
+    return await _v1.get_text_tabled_detail(ta_reference=ta_reference, body_threshold=body_threshold, user=user, db=db)

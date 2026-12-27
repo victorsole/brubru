@@ -40,6 +40,9 @@ class CommitteeMinutesSyncService:
         self._db = db
         self._owns_db = db is None
         self.enable_pdf_extraction = enable_pdf_extraction
+        self.pdfs_tried = 0
+        self.extractor_error = None
+        self.walled = None
 
     @property
     def db(self) -> Session:
@@ -96,15 +99,27 @@ class CommitteeMinutesSyncService:
         return stats
 
     def _upsert_minutes(self, item: ScrapedMinutesItem, skip_existing: bool) -> str:
-        """Insert or update a single minutes record. Returns 'added', 'updated', or 'skipped'."""
-        existing = (
+        """Update the held row for this listing. Returns 'updated' or 'skipped'.
+
+        This page listing no longer creates rows (27 Dec 2026): it stopped in July and
+        scripts/sync_committee_minutes_emeeting.py is the one writer of new minutes. A day
+        can hold two sets (migration 340), so the row is the one with the same PE number.
+        """
+        def number(ref):
+            return re.sub(r"V\d.*$", "", (ref or "").strip().upper())
+
+        rows = (
             self.db.query(CommitteeMinutes)
             .filter(
                 CommitteeMinutes.committee_code == item.committee_code,
                 CommitteeMinutes.meeting_date == item.meeting_date,
             )
-            .first()
+            .all()
         )
+        same = [r for r in rows if number(r.pe_reference) == number(item.pe_reference)]
+        if not same and len(rows) == 1 and not (rows[0].pe_reference and item.pe_reference):
+            same = rows
+        existing = same[0] if same else None
 
         if existing:
             if skip_existing and existing.pdf_url:
@@ -119,34 +134,22 @@ class CommitteeMinutesSyncService:
             existing.meeting_date_end = item.meeting_date_end or existing.meeting_date_end
             existing.last_updated = datetime.utcnow()
             return 'updated'
-        else:
-            record = CommitteeMinutes(
-                committee_code=item.committee_code,
-                meeting_date=item.meeting_date,
-                meeting_date_end=item.meeting_date_end,
-                title=item.title,
-                pe_reference=item.pe_reference,
-                document_reference=item.document_reference,
-                publication_date=item.publication_date,
-                pdf_url=item.pdf_url,
-                doc_url=item.doc_url,
-                source_url=item.source_url,
-            )
-            self.db.add(record)
-            return 'added'
+        return 'skipped'
 
-    def _extract_pending_pdfs(self, limit: int = 200) -> int:
+    def _extract_pending_pdfs(self, limit: int = 40) -> int:
         """Backfill agenda_items / attendees / decisions for any minutes rows
         that have a pdf_url but has_full_text is still false. Mirrors the
         standalone backfill script but runs inline at end of sync_all().
         """
         try:
+            from services.scrapers.parliament_browser import Walled
             from scripts.extract_committee_minutes_pdfs import (
                 fetch_pdf,
                 parse_minutes_pdf,
             )
         except Exception as exc:
             logger.warning(f"[WARN] PDF extractor unavailable: {exc}")
+            self.extractor_error = str(exc)
             return 0
 
         pending = (
@@ -160,6 +163,7 @@ class CommitteeMinutesSyncService:
         if not pending:
             return 0
 
+        self.pdfs_tried = len(pending)
         ok = 0
         for row in pending:
             try:
@@ -175,8 +179,16 @@ class CommitteeMinutesSyncService:
                 row.decisions = parsed['decisions']
                 row.attendees_count = parsed['attendees_count']
                 row.last_updated = datetime.utcnow()
-                self.db.flush()
+                # One commit a file: a browser read takes seconds, and a run cut at its
+                # time limit must keep what it read.
+                self.db.commit()
                 ok += 1
+            except Walled as exc:
+                # Parliament's check: stop reading the source for this run, never retry it.
+                logger.warning(f"[WARN] minutes PDFs walled: {exc}")
+                self.walled = str(exc)
+                self.db.rollback()
+                break
             except Exception as exc:
                 logger.warning(f"[WARN] PDF extract failed {row.committee_code} {row.meeting_date}: {exc}")
                 self.db.rollback()

@@ -38,10 +38,18 @@ logger = logging.getLogger(__name__)
 _FURNITURE = re.compile(r'^\s*Select a document\s*:', re.IGNORECASE)
 
 
+# What doceo prints under the title while the text is not published yet (27 Dec 2026: stored as
+# the body of 110 adopted texts). Only in a short page: a real text may quote the words.
+_PLACEHOLDER = re.compile(r'This text is still being processed for publication', re.IGNORECASE)
+
+
 def is_page_furniture(text: Optional[str]) -> bool:
-    """True when `text` is doceo's header box rather than a document: it opens with the
-    document picker. Length cannot tell: a real consent resolution is 555 characters."""
-    return bool(text) and bool(_FURNITURE.match(text))
+    """True when `text` is not a document: doceo's header box (it opens with the document
+    picker) or its "still being processed" notice. Length alone cannot tell: a real consent
+    resolution is 555 characters."""
+    if not text:
+        return False
+    return bool(_FURNITURE.match(text)) or (len(text) < 2000 and bool(_PLACEHOLDER.search(text)))
 
 
 class TextsAdoptedScraper(BaseScraper):

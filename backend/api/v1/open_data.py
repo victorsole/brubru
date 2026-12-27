@@ -14,6 +14,7 @@ metadata + the direct distribution download URLs.
 
 from __future__ import annotations
 
+from core.identifiers import PkUuid
 from datetime import date, datetime
 from typing import Optional, List, Any
 
@@ -206,7 +207,7 @@ async def list_datasets(
     description="Fetch a single data.europa.eu dataset by the reference the list gives it, with the full DCAT metadata and all distribution download URLs. 404 with `reason_code: not_found` if absent.",
 )
 async def get_dataset(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> OpenDataDatasetItem:
     row = db.query(OpenDataDataset).filter(OpenDataDataset.id == item_id).first()
     if row is None:
@@ -304,7 +305,7 @@ async def list_data_catalogues(
     description="Fetch a single data.europa.eu catalogue by the reference the list gives it. 404 with `reason_code: not_found` if absent.",
 )
 async def get_data_catalogue(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> OpenDataCatalogueItem:
     row = db.query(OpenDataCatalogue).filter(OpenDataCatalogue.id == item_id).first()
     if row is None:

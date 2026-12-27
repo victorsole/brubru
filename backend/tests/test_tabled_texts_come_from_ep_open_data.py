@@ -43,4 +43,39 @@ def test_the_write_never_blanks_text_or_committees():
     sql = str(job.UPSERT)
     assert "length(coalesce(EXCLUDED.full_text, '')) >= 500" in sql
     assert "cardinality(EXCLUDED.committees) > 0" in sql
-    assert "document_date = EXCLUDED.document_date" in sql
+    assert "document_date = coalesce(EXCLUDED.document_date, plenary_tabled_texts.document_date)" in sql
+
+
+def test_a_reports_committee_is_read_from_the_author_organisation_and_rc_is_a_tabled_text():
+    """27 Dec 2026: 590 of 625 reports had no committee; joint motions were never read."""
+    report = dict(REPORT, identifier="A-10-2025-0039", workHadParticipation=[
+        {"had_participant_organization": ["org/CONT"], "participation_role": "def/ep-roles/AUTHOR"}])
+    assert job.describe(report)["committees"] == ["CONT"]
+    assert job.reference_of("RC-10-2026-0497") == "RC10/2026/0497"
+
+
+def test_the_route_answers_by_reference_and_by_id_and_refuses_an_unknown_one(monkeypatch):
+    import asyncio
+    from datetime import datetime
+    from types import SimpleNamespace
+
+    import pytest
+    from fastapi import HTTPException
+
+    from api.v1 import texts_adopted as v1
+    from api.v2.parliament.texts_adopted import texts_submitted_router
+
+    assert "/plenary-tabled-texts/{ta_reference:path}" in [r.path for r in texts_submitted_router.routes]
+    row = SimpleNamespace(
+        id="00000000-0000-0000-0000-000000000002", ta_reference="A10/2025/0039", title="Discharge",
+        description=None, text_type="other", procedure_ref=None, parliamentary_term=10, full_text="x " * 400,
+        adoption_date=None, committees=["CONT"], rapporteur_name=None, rapporteur_mep_id=None,
+        celex_number=None, vote_results=None, related_documents=None, source_url="https://example.invalid",
+        full_text_url=None, pdf_url=None, document_date=date(2025, 3, 1), scraped_at=datetime(2025, 3, 2),
+        first_seen=datetime(2025, 3, 2), last_updated=datetime(2025, 3, 2))
+    monkeypatch.setattr(v1, "resolve_row", lambda db, model, raw, natural_keys: row if raw == "A10/2025/0039" else None)
+    item = asyncio.run(v1.get_text_tabled_detail("A10/2025/0039", db=None))
+    assert item.document_date == date(2025, 3, 1) and item.public_url and item.body_txt
+    with pytest.raises(HTTPException) as err:
+        asyncio.run(v1.get_text_tabled_detail("A10/2025/9999", db=None))
+    assert err.value.status_code == 404

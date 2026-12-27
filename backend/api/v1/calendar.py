@@ -2,6 +2,7 @@
 /api/v1/calendar/events — unified EU institutional calendar (EP, Council, EC, agencies).
 """
 
+from core.identifiers import PkUuid
 from datetime import date, datetime
 from typing import Optional
 
@@ -334,7 +335,7 @@ A single `CalendarEventItem` (same shape as the list endpoint's `data[i]`), or H
 Same as the list endpoint — synced every 6 hours from 6+ calendar sources.""",
 )
 async def get_calendar_event_detail(
-    event_id: str,
+    event_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CalendarEventItem:

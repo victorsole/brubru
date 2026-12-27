@@ -5,6 +5,7 @@ so a v2 client never has to know which version implemented a route first.
 """
 from __future__ import annotations
 
+from core.identifiers import PkInt
 from datetime import date
 from typing import Literal, Optional
 
@@ -73,7 +74,7 @@ def _register(code: str, list_route, item_route):
     @router.get(f"/{code}/{{item_id}}", response_model=OpinionItem, tags=["v2-opinions"],
                 summary=item_route.summary, description=item_route.description)
     async def _item(
-        item_id: int,
+        item_id: PkInt,
         request: Request,
         user: User = Depends(api_user_with_rate_limit),
         db: Session = Depends(get_db),

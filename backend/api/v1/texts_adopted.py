@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session, defer
 from core.database import get_db
 from models.text_adopted import PlenaryTabledText, TextAdopted
 from models.user import User
+from services.scrapers.texts_adopted_scraper import is_page_furniture
 
 from ._body import body_from_pdf_text, body_threshold_param, deprecated_body
 from ._deps import api_user_with_rate_limit
@@ -93,7 +94,7 @@ def _row_to_item(
     with_body: bool = True,
 ) -> TextItem:
     # with_body=False: the query left the text out, and reading it here would fetch each row's text one by one.
-    body_html, body_text, has_body = body_from_pdf_text(r.full_text, threshold=body_threshold) if with_body else (None, None, False)
+    body_html, body_text, has_body = body_from_pdf_text(None if is_page_furniture(r.full_text) else r.full_text, threshold=body_threshold) if with_body else (None, None, False)
     # Tier-2 fallback when full_text is null (typical for /texts-submitted —
     # tabled but not yet adopted, so no PDF to extract). Compose body from
     # the structured row: title + procedure + committees + rapporteur + dates.
@@ -195,7 +196,7 @@ def _validate_date_params(
     response_model=PaginatedResponse[TextItem],
     summary="EP plenary texts that have been adopted — resolutions, legislative resolutions, decisions",
     description="""**What it does**
-Returns every text adopted by the European Parliament in plenary session — legislative resolutions (the EP's formal positions on legislation), non-legislative resolutions (own-initiative + topical), decisions, recommendations. Each row carries the TA reference (e.g. `P10_TA(2025)0042`), the title, text type, procedure ref + parliamentary term, lead committee, rapporteur, adoption date, vote tallies, and the full-text URL.
+Returns the texts adopted by the European Parliament in plenary session in its 10th term (from July 2024): legislative resolutions (the EP's formal positions on legislation), non-legislative resolutions (own-initiative + topical), decisions, recommendations. Each row carries the TA reference (e.g. `P10_TA(2025)0042`), the title, text type, procedure ref + parliamentary term, lead committee, rapporteur, adoption date, vote tallies, and the full-text URL.
 
 **When to use it**
 The authoritative record of what the EP has decided in plenary. Use to track positions on co-decision files (legislative_resolution), trace the EP's stance on a topic (resolution), or build a plenary outcomes dashboard. Pair with `/api/v1/texts-submitted` to see the pipeline from tabled → adopted.
@@ -204,7 +205,7 @@ The authoritative record of what the EP has decided in plenary. Use to track pos
 - `q` — substring on title + description.
 - `text_type` — `resolution` / `legislative_resolution` / `decision` / `recommendation` / `other`.
 - `procedure_ref` — OEIL reference.
-- `parliamentary_term` — EP term (e.g. 10 for current, 9 for 2019-2024).
+- `parliamentary_term` — EP term. The collection covers the 10th (current) term only.
 - `committee` — lead committee code.
 - `rapporteur_mep_id` — filter to one rapporteur's adopted texts.
 - `published_from`, `published_to` (and `published_end` alias) — adoption_date filter.
@@ -221,14 +222,14 @@ GET /api/v1/texts-adopted?procedure_ref=2024/0079(COD)
 A `PaginatedResponse[TextItem]` envelope. Each item carries `ta_reference`, `title`, `text_type`, `procedure_ref`, `parliamentary_term`, `committees`, `rapporteur_mep_id`, `rapporteur_name`, `adoption_date`, vote tallies, `full_text_url`, plus the 5 envelope-level datapoints.
 
 **Data freshness**
-Synced every 6 hours (00:00 / 06:00 / 12:00 / 18:00 UTC, hot tier) via RSS from europarl.europa.eu/plenary/en/texts-adopted.html. Texts appear within hours of plenary adoption.""",
+The list is read from Parliament every 6 hours; the text of each act comes from European Parliament Open Data (CC BY 4.0) and follows within a few days of the vote.""",
 )
 async def list_texts_adopted(
     request: Request,
     q: Optional[str] = Query(None, description="Substring on title + description"),
     text_type: Optional[str] = Query(None, description="resolution | legislative_resolution | decision | recommendation | other"),
     procedure_ref: Optional[str] = Query(None),
-    parliamentary_term: Optional[int] = Query(None, description="EP term, e.g. 9, 10"),
+    parliamentary_term: Optional[int] = Query(None, description="EP term; the collection covers the 10th"),
     committee: Optional[str] = Query(None),
     rapporteur_mep_id: Optional[str] = Query(None),
     published_from: Optional[date] = Query(None, description="adoption_date >= value"),
@@ -281,15 +282,11 @@ async def list_texts_adopted(
         order_col = TextAdopted.adoption_date.desc().nullslast()
     rows = stable(query.order_by(order_col)).offset((page - 1) * limit).limit(limit).all()
 
-    # Declare the corpus bounds (D2). Until 27 Aug 2026 this corpus opened on
-    # 20 January 2026 and said nothing about it, so the EP's 26 November 2025
-    # resolution on protecting minors online fell before the first row and every
-    # search for it returned a clean, confident zero -- indistinguishable from
-    # "no such text exists". Computed from the data, not hardcoded, so it cannot
-    # rot as the backfill extends.
+    # Declare the corpus bounds, computed from the data. The collection is the current (10th)
+    # term (decision of 27 December 2026); the few earlier-term rows held are not coverage.
     cov = db.query(
         func.min(TextAdopted.adoption_date), func.max(TextAdopted.adoption_date)
-    ).one()
+    ).filter(TextAdopted.ta_reference.startswith("P10_", autoescape=True)).one()
 
     return build_envelope(
         [_row_to_item(r, body_threshold=body_threshold) for r in rows],
@@ -299,14 +296,10 @@ async def list_texts_adopted(
         coverage_from=(cov[0].date() if cov and cov[0] else None),
         coverage_to=(cov[1].date() if cov and cov[1] else None),
         coverage_note=(
-            "Adopted texts scraped from the Parliament's plenary TOC pages. "
-            "coverage_from is the earliest text held, NOT the start of the "
-            "parliamentary term: a search that returns nothing for a date before "
-            "it means the corpus does not reach back that far, not that the "
-            "Parliament adopted nothing. text_type='other' means UNCLASSIFIED: "
-            "rows recovered from plenary TOC pages carry no type marker and the "
-            "document header does not either, so filtering on text_type excludes "
-            "them rather than proving they are a different kind of text."
+            "Texts adopted by the European Parliament in its 10th term (from July 2024). "
+            "Earlier terms are not covered, so an empty result for an earlier date does not "
+            "mean nothing was adopted. text_type='other' means unclassified: filtering on "
+            "text_type leaves such rows out."
         ),
     )
 
@@ -333,7 +326,7 @@ GET /api/v1/texts-adopted/P10_TA(2025)0042
 A single `TextItem` (same shape as the list endpoint's `data[i]`), or HTTP 404 with `reason_code: not_found`.
 
 **Data freshness**
-Same as the list endpoint — synced every 6 hours from europarl.europa.eu/plenary/en/texts-adopted.html.""",
+Same as the list endpoint —  the list every 6 hours, the text from European Parliament Open Data.""",
 )
 async def get_text_adopted_detail(
     ta_reference: str,
@@ -378,7 +371,7 @@ GET /api/v1/texts-submitted?text_type=legislative_resolution
 A `PaginatedResponse[TextItem]` envelope — same shape as `/texts-adopted`'s response, but with `adoption_date` null on every row (texts are pre-adoption).
 
 **Data freshness**
-Synced every 6 hours (00:00 / 06:00 / 12:00 / 18:00 UTC, hot tier) from europarl.europa.eu/plenary/en/texts-submitted.html. New tablings appear on doceo within hours; the 6h sync catches them.""",
+Read from European Parliament Open Data (CC BY 4.0) every 6 hours.""",
 )
 async def list_texts_submitted(
     request: Request,
@@ -387,6 +380,8 @@ async def list_texts_submitted(
     procedure_ref: Optional[str] = Query(None),
     parliamentary_term: Optional[int] = Query(None),
     committee: Optional[str] = Query(None),
+    published_from: Optional[date] = Query(None, description="tabled on or after (document_date)"),
+    published_to: Optional[date] = Query(None, description="tabled on or before (document_date)"),
     updated_from: Optional[datetime] = Query(None),
     updated_to: Optional[UpperBoundDatetime] = Query(None),
     updated_end: Optional[UpperBoundDatetime] = Query(None),
@@ -397,6 +392,11 @@ async def list_texts_submitted(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[TextItem]:
+    if published_from and published_to and published_from > published_to:
+        raise HTTPException(status_code=422, detail={
+            "error": f"Invalid date range: published_from={published_from} after published_to={published_to}.",
+            "reason_code": "invalid_date_range",
+        })
     if updated_end and updated_to and updated_end != updated_to:
         raise HTTPException(status_code=422, detail={
             "error": f"Conflicting upper-bound parameters: updated_to={updated_to} and updated_end={updated_end}.",
@@ -419,6 +419,10 @@ async def list_texts_submitted(
         filters.append(PlenaryTabledText.parliamentary_term == parliamentary_term)
     if committee:
         filters.append(PlenaryTabledText.committees.any(committee.upper()))
+    if published_from:
+        filters.append(PlenaryTabledText.document_date >= published_from)
+    if published_to:
+        filters.append(PlenaryTabledText.document_date <= published_to)
     if updated_from:
         filters.append(PlenaryTabledText.last_updated >= updated_from)
     if updated_to:
@@ -442,3 +446,17 @@ async def list_texts_submitted(
         total=total, page=page, limit=limit,
         updated_from=updated_from, updated_to=updated_to,
     )
+
+
+async def get_text_tabled_detail(
+    ta_reference: str,
+    body_threshold: int = 500,
+    user: User = None,
+    db: Session = None,
+) -> TextItem:
+    """One tabled text, by the `id` its list publishes or by its reference (A10/2025/0136)."""
+    row = resolve_row(db, PlenaryTabledText, ta_reference, natural_keys=("ta_reference",))
+    if row is None:
+        raise HTTPException(status_code=404, detail={
+            "error": f"No tabled text {ta_reference}.", "reason_code": "not_found"})
+    return _row_to_item(row, body_threshold=body_threshold)

@@ -18,6 +18,7 @@ always present. Shares the schema + list/detail helpers with the Council-of-the-
 
 from __future__ import annotations
 
+from core.identifiers import PkUuid
 from datetime import date, datetime
 from typing import Optional
 
@@ -113,7 +114,7 @@ async def list_euco_conclusions(
     description="Fetch a single European Council conclusions document by the reference the list gives it. Returns the five datapoints. 404 with `reason_code: not_found` if absent.",
 )
 async def get_euco_conclusion(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
     return _detail(db, item_id, "euco_conclusions")
 
@@ -175,7 +176,7 @@ async def list_euco_euro_summit(
     description="Fetch a single Euro Summit entry by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_euco_euro_summit(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
     return _detail(db, item_id, "euro_summit")
 
@@ -208,7 +209,7 @@ async def list_euco_strategic_agenda(
     description="Fetch the Strategic Agenda entry by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_euco_strategic_agenda(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
     return _detail(db, item_id, "euco_strategic_agenda")
 
@@ -241,7 +242,7 @@ async def list_euco_members(
     description="Fetch the European Council members entry by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_euco_member(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
     return _detail(db, item_id, "euco_member")
 
@@ -274,6 +275,6 @@ async def list_euco_about(
     description="Fetch a single European Council reference page by the reference the list gives it. Returns the five datapoints. 404 if absent.",
 )
 async def get_euco_about(
-    item_id: str, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
+    item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
     return _detail(db, item_id, "euco_about")

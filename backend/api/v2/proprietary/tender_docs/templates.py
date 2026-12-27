@@ -25,6 +25,7 @@ from __future__ import annotations
 import html as _html
 import json as _json
 import logging
+import re
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -89,9 +90,14 @@ class ProgrammeFacet(BaseModel):
 # --------------------------------------------------------------------------- #
 
 
+_SLUG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}")
+
+
 def _load_one(template_id: str) -> Optional[Dict[str, Any]]:
     if template_id in _TEMPLATE_CACHE:
         return _TEMPLATE_CACHE[template_id]
+    if not _SLUG_RE.fullmatch(template_id):  # it becomes a file name
+        return None
     p = _TEMPLATES_DIR / f"{template_id}.json"
     if not p.exists():
         return None

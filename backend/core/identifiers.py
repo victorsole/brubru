@@ -44,10 +44,42 @@ the resolution in one place is the only version of this fix that stays fixed.
 from __future__ import annotations
 
 import uuid as _uuid
-from typing import Any, Optional, Sequence
+from typing import Annotated, Any, Optional, Sequence
 
+from annotated_types import Ge, Le
+from pydantic import AfterValidator, WithJsonSchema
+from pydantic_core import PydanticCustomError
 from sqlalchemy import inspect as _sa_inspect
 from sqlalchemy.orm import Session
+
+# The two types an item route's path parameter takes when it accepts the primary key only.
+# A value that cannot be the key answers 422 `invalid_query` before any query runs; without
+# them PostgreSQL raised (a 500) or compared a bigint column as numeric, without its index.
+# On a parameter that already has a `Path(...)` default, FastAPI drops these two bounds:
+# write `Path(..., ge=0, le=PK_MAX)` there instead.
+PK_MAX = 9_223_372_036_854_775_807
+PkInt = Annotated[int, Ge(0), Le(PK_MAX)]
+
+
+def _canonical_uuid(value: str) -> str:
+    try:
+        return str(_uuid.UUID(value))
+    except ValueError:
+        # Not a ValueError: the app's validation handler cannot serialise the exception
+        # pydantic then carries in `ctx`, and would answer 500.
+        raise PydanticCustomError("uuid_parsing", "Input should be a valid UUID") from None
+
+
+# Stays a `str` for the function, so the v1 function and its v2 wrapper are unchanged.
+PkUuid = Annotated[str, AfterValidator(_canonical_uuid), WithJsonSchema({"type": "string", "format": "uuid"})]
+
+
+def is_uuid(value: str) -> bool:
+    try:
+        _uuid.UUID(str(value))
+    except ValueError:
+        return False
+    return True
 
 
 def _pk_column(model):

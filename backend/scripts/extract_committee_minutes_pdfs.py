@@ -26,7 +26,6 @@ import argparse
 import io
 import re
 import sys
-import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -37,7 +36,10 @@ from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[2]
 ENV = ROOT / ".env"
-USER_AGENT = "Mozilla/5.0 (compatible; BrubruIngest/1.0)"
+if str(ROOT / "backend") not in sys.path:
+    sys.path.insert(0, str(ROOT / "backend"))
+
+from services.scrapers import parliament_browser  # noqa: E402
 
 
 def get_env(k: str) -> str:
@@ -49,10 +51,11 @@ def get_env(k: str) -> str:
     return ""
 
 
-def fetch_pdf(url: str, timeout: int = 60) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+def fetch_pdf(url: str) -> bytes:
+    """The PDF at `url`, read with a plain browser. www.europarl.europa.eu answers a plain
+    client with a challenge or a 403 (why no text had been stored since 3 May 2026, O311).
+    Raises `Walled` for anything that is not the PDF, so a challenge is never parsed."""
+    return parliament_browser.get_pdf(url)
 
 
 # Markers that signal "end of agenda body, start of attendance list" — multilingual.
@@ -375,6 +378,9 @@ def main():
                 upsert_extraction(conn, r["id"], parsed)
                 conn.commit()
             ok += 1
+        except parliament_browser.Walled as exc:
+            print(f"[SYNC_STATUS] degraded: minutes PDFs are walled: {exc}", flush=True)
+            break
         except Exception as exc:  # noqa: BLE001
             print(f"  [ERR] {r['committee_code']} {r['meeting_date']}: {exc}")
             failed += 1

@@ -20,6 +20,7 @@ OJ) are implemented natively and land across the next checkpoints.
 
 from __future__ import annotations
 
+from core.identifiers import PkInt
 import json
 import logging
 import re
@@ -508,23 +509,16 @@ async def get_summary(
     db: Session = Depends(get_db),
 ) -> SummaryItem:
     sid = summary_id.strip()
-    # Prefer the harvested catalogue (by slug, or by the CELEX it summarises).
-    row = None
-    try:
-        row = db.execute(
-            text(
-                "SELECT slug, title, celex, url, created_at, "
-                + body_select("legissum_summaries", True)
-                + " FROM public.legissum_summaries WHERE slug = :s OR celex = :s LIMIT 1"
-            ),
-            {"s": sid},
-        ).mappings().first()
-    except Exception:
-        try:
-            db.rollback()
-        except Exception:
-            pass
-        row = None
+    # The harvested catalogue (by slug, or by the CELEX it summarises). A database error is an
+    # error: until 27 Dec 2026 it was swallowed and an item was made up from the input.
+    row = db.execute(
+        text(
+            "SELECT slug, title, celex, url, created_at, "
+            + body_select("legissum_summaries", True)
+            + " FROM public.legissum_summaries WHERE slug = :s OR celex = :s LIMIT 1"
+        ),
+        {"s": sid},
+    ).mappings().first()
     if row:
         return SummaryItem(
             summary_id=row["slug"],
@@ -537,12 +531,11 @@ async def get_summary(
             creation_date=row["created_at"],
             updated_date=row_updated(row),
         )
-    # Fallback when the catalogue has no row: construct the LSU URL.
+    detail = {"error": f"No summary {sid[:80]} in the catalogue", "reason_code": "not_found",
+              "resource": "summary", "id": sid[:80]}
     if _CELEX_RE.match(sid):
-        url = _lsu_url(sid.upper())
-        return SummaryItem(summary_id=sid.upper(), celex=sid.upper(), title=None, lsu_url=url, public_url=url, creation_date=datetime.utcnow())
-    url = f"https://eur-lex.europa.eu/EN/legal-content/summary/{sid}.html"
-    return SummaryItem(summary_id=sid, celex=None, title=None, lsu_url=url, public_url=url, creation_date=datetime.utcnow())
+        detail["lsu_url"] = _lsu_url(sid.upper())  # where EUR-Lex would publish one
+    raise HTTPException(status_code=404, detail=detail)
 
 
 # ---------------------------------------------------------------------------
@@ -1727,7 +1720,7 @@ Synced every 6 hours (hot tier) from EUR-Lex + Cellar.""",
 def oj_by_reference(
     request: Request,
     series: str,
-    year: int,
+    year: PkInt,
     number: str,
     limit: int = Query(50, ge=1, le=100),
     page: int = Query(1, ge=1),

@@ -358,7 +358,9 @@ def parse_thinktank_listing(page_html: str) -> Tuple[List[Dict[str, Any]], Optio
     soup = BeautifulSoup(page_html, "html.parser")
     container = next((c for c in (soup.find(id=i) for i in THINKTANK_RESULTS_IDS) if c is not None), None)
     if container is None:
-        raise UnparseableSourceError(f"no results container ({THINKTANK_RESULTS_SELECTOR})")
+        title = soup.title.get_text(strip=True)[:80] if soup.title else None
+        raise UnparseableSourceError(
+            f"no results container ({THINKTANK_RESULTS_SELECTOR}); page title {title!r}, {len(page_html)} chars")
 
     total = None
     label_node = container.find(id="indexDisplayedResultsLabel")

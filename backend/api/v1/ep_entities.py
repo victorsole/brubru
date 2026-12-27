@@ -13,6 +13,7 @@ W3 P2 — EP entity endpoints not yet exposed in v1.
 - /reports / /opinions → committee_work filtered by document type
 """
 
+from core.identifiers import PkUuid
 import logging
 import re
 from datetime import date, datetime, time
@@ -252,7 +253,7 @@ A single `AmendmentItem` (same shape as the list endpoint's `data[i]`), or HTTP 
 Same as the list endpoint — synced every 12 hours (02:00 / 14:00 UTC, warm tier) from EP doceo committee meeting documents.""",
 )
 async def get_amendment_detail(
-    amendment_id: str,
+    amendment_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> AmendmentItem:
@@ -803,7 +804,7 @@ Synced in the fast tier (01:00, 09:00, 15:00 and 21:00 Brussels time) from Parli
 """,
 )
 async def list_member_votes(
-    vote_id: str,
+    vote_id: PkUuid,
     group: Optional[str] = Query(None),
     country: Optional[str] = Query(None),
     position: Optional[str] = Query(None, description="FOR | AGAINST | ABSTENTION | DID_NOT_VOTE"),
@@ -909,7 +910,7 @@ Synced in the fast tier (01:00, 09:00, 15:00 and 21:00 Brussels time) from Parli
 """,
 )
 async def get_vote_detail(
-    vote_id: str,
+    vote_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> VoteItem:

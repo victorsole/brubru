@@ -9,11 +9,14 @@ EP Open Data lists every plenary document per year (/api/v2/plenary-documents?ye
 its date, title, procedure, rapporteur and committee, and the PDF, which its distribution
 serves without the browser check that walls Parliament's own document site.
 
-Reports (A) and motions for resolutions (B) of the 10th term. A text already held with its
-date and text is not read again; a write changes only values that differ, so the change
+Reports (A), motions for resolutions (B) and joint motions (RC) of the 10th term, this year
+and last year (27 Dec 2026: RC was never read, 136 missing, and last year's late tablings
+never arrived). A report's committee is named in `had_participant_organization` on the
+AUTHOR role. A text already held with its date, text and (for a report) committee is not
+read again; one that only lacks a committee has its record read, not its PDF; a write changes only values that differ, so the change
 signal (trigger) moves only when something did. The PDF's text is the body.
 
-    python3.12 scripts/sync_plenary_tabled_texts.py --year 2026 --limit 5    # dry run
+    python3.12 scripts/sync_plenary_tabled_texts.py --limit 5                # dry run
     python3.12 scripts/sync_plenary_tabled_texts.py --since-year 2024 --apply
 """
 from __future__ import annotations
@@ -38,16 +41,20 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 from sqlalchemy import create_engine, text  # noqa: E402
 
+from scripts import _ep_open_data as ep  # noqa: E402
+
 API = "https://data.europarl.europa.eu/api/v2/plenary-documents"
 BASE = "https://data.europarl.europa.eu/"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
                          "(KHTML, like Gecko) Chrome/141.0 Safari/537.36",
            "Accept": "application/ld+json"}
-_ID = re.compile(r"^([AB])-(10)-(\d{4})-(\d{4})$")
+_ID = re.compile(r"^(A|B|RC)-(10)-(\d{4})-(\d{4})$")
 _PROC = re.compile(r"\b(\d{4}/\d{4}\([A-Z]{3}\))")
 _RAPPORTEUR = re.compile(r"Rapporteurs?:\s*(.+?)\s*$")
 
-HELD = text("""SELECT ta_reference FROM plenary_tabled_texts
+HELD = text("""SELECT ta_reference,
+                      ta_reference NOT LIKE 'A%' OR coalesce(cardinality(committees), 0) > 0 AS complete
+                 FROM plenary_tabled_texts
                 WHERE document_date IS NOT NULL AND coalesce(length(full_text), 0) >= 500""")
 UPSERT = text("""
     INSERT INTO plenary_tabled_texts
@@ -61,7 +68,7 @@ UPSERT = text("""
         procedure_ref = coalesce(EXCLUDED.procedure_ref, plenary_tabled_texts.procedure_ref),
         full_text = CASE WHEN length(coalesce(EXCLUDED.full_text, '')) >= 500
                          THEN EXCLUDED.full_text ELSE plenary_tabled_texts.full_text END,
-        document_date = EXCLUDED.document_date,
+        document_date = coalesce(EXCLUDED.document_date, plenary_tabled_texts.document_date),
         committees = CASE WHEN cardinality(EXCLUDED.committees) > 0
                           THEN EXCLUDED.committees ELSE plenary_tabled_texts.committees END,
         rapporteur_name = coalesce(EXCLUDED.rapporteur_name, plenary_tabled_texts.rapporteur_name),
@@ -89,10 +96,13 @@ def _get(url: str, accept: str | None = None, attempts: int = 3) -> bytes:
 
 
 def list_year(year: int) -> list[str]:
-    """Every A- and B- identifier of the 10th term EP Open Data lists for a year."""
+    """Every A-, B- and RC- identifier of the 10th term EP Open Data lists for a year."""
     ids, offset = [], 0
     while True:
-        d = json.loads(_get(f"{API}?year={year}&format=application%2Fld%2Bjson&offset={offset}&limit=500"))
+        # Paced, and a 429 is waited out (27 Dec 2026: three quick retries gave up).
+        raw = ep.get_bytes(f"{API}?year={year}&format=application%2Fld%2Bjson&offset={offset}&limit=500",
+                           accept="application/ld+json")
+        d = json.loads(raw) if raw else {}
         rows = d.get("data") or []
         ids += [r["identifier"] for r in rows if _ID.match(r.get("identifier", ""))]
         if len(rows) < 500:
@@ -128,10 +138,11 @@ def describe(record: dict) -> dict:
         if role.endswith("/RAPPORTEUR") and not mep:
             m = re.search(r"(\d+)$", str(p.get("id", "")))
             mep = m.group(1) if m else None
-        org = str(p.get("participation_in_name_of", ""))
         # A report's author is its committee; a motion's is a political group, not a committee.
-        if role.endswith("/AUTHOR") and org.startswith("org/") and identifier.startswith("A-"):
-            committees.append(org[4:])
+        if role.endswith("/AUTHOR") and identifier.startswith("A-"):
+            orgs = p.get("had_participant_organization") or p.get("participation_in_name_of") or []
+            orgs = [orgs] if isinstance(orgs, str) else orgs
+            committees += [o[4:] for o in orgs if str(o).startswith("org/")]
     day = record.get("document_date")
     html = f"https://www.europarl.europa.eu/doceo/document/{identifier}_EN.html"
     return {"ref": reference_of(identifier), "title": " ".join((title or identifier).split())[:500],
@@ -155,7 +166,7 @@ def pdf_text(url: str) -> str | None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--since-year", type=int, default=date.today().year)
+    ap.add_argument("--since-year", type=int, default=date.today().year - 1)
     ap.add_argument("--year", type=int, help="one year only")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="texts to read this run (0 = all)")
@@ -167,25 +178,37 @@ def main(argv=None) -> int:
 
     engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
     with engine.connect() as c:
-        held = {r[0] for r in c.execute(HELD)}
-    todo = [i for y in years for i in list_year(y) if reference_of(i) not in held]
-    if args.limit:
-        todo = todo[:args.limit]
-    print(f"[INFO] {years}: {len(todo)} tabled text(s) to read ({len(held)} held with date and text)")
+        with_text = {r[0]: r[1] for r in c.execute(HELD)}
+    held = {ref for ref, complete in with_text.items() if complete}
+    listed = [i for y in years for i in list_year(y)]
+    if not listed:
+        print("[ERROR] EP Open Data listed no tabled text")
+        return 1
+    todo = [i for i in listed if reference_of(i) not in held]
+    new = [i for i in todo if reference_of(i) not in with_text]
+    print(f"[INFO] {years}: listed {len(listed)}; {len(todo)} to read ({len(new)} new or without text, "
+          f"{len(todo) - len(new)} only lacking a committee); {len(held)} complete")
+    print(f"[INFO] sample new: {new[:5]}")
+    # A dry run reads a few records only: the counts above come from the list.
+    if args.limit or not args.apply:
+        todo = todo[:args.limit or 12]
     added = updated = no_text = failed = 0
     for n, identifier in enumerate(todo, 1):
         if deadline and time.monotonic() > deadline:
             print(f"[INFO] time budget reached; {len(todo) - n + 1} left for the next run")
             break
         try:
-            rec = json.loads(_get(f"{API}/{identifier}?format=application%2Fld%2Bjson&language=en"))["data"][0]
+            rec = json.loads(ep.get_bytes(f"{API}/{identifier}?format=application%2Fld%2Bjson&language=en",
+                                          accept="application/ld+json"))["data"][0]
         except Exception as exc:  # noqa: BLE001
             failed += 1
             print(f"  [{identifier}] record unreadable: {type(exc).__name__}")
             continue
         row = describe(rec)
-        row["txt"] = pdf_text(row["pdf"])
-        no_text += row["txt"] is None
+        # A text already held only needs its committee: the write keeps the stored text.
+        held_text = row["ref"] in with_text
+        row["txt"] = None if held_text else pdf_text(row["pdf"])
+        no_text += row["txt"] is None and not held_text
         if not args.apply:
             if n <= 5:
                 print(f"  {row['ref']} {row['day']} {row['proc']} {row['committees']} {row['rapporteur']} "

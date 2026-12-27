@@ -13,6 +13,7 @@ Tag v2-calendar → grouped in the "EU Calendar" Postman folder.
 """
 from __future__ import annotations
 
+from core.identifiers import PkUuid
 from api.v1._row_dates import row_updated
 
 import html as _html
@@ -173,7 +174,7 @@ A single `CalendarEventV2` with the full record + the 5 datapoints, or HTTP 404.
 Same as the list endpoint.""",
 )
 async def get_calendar_event(
-    event_id: str,
+    event_id: PkUuid,
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CalendarEventV2:

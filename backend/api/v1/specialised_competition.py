@@ -80,11 +80,11 @@ def _upstream_search(text: str, page_number: int, page_size: int,
             "reason_code": "upstream_error",
             "upstream_body": body,
         })
-    except urllib_error.URLError as e:
-        raise HTTPException(status_code=504, detail={
-            "error": f"DG COMP upstream unreachable: {e.reason}",
-            "reason_code": "upstream_unreachable",
-        })
+    except (urllib_error.URLError, TimeoutError) as e:  # no answer, or none in time (C4)
+        raise HTTPException(status_code=502, detail={
+            "error": f"DG COMP upstream did not answer: {getattr(e, 'reason', e)}",
+            "reason_code": "upstream_error",
+        }) from e
 
 
 # ─────────────────────── response shapes ─────────────────────────────────
@@ -338,7 +338,8 @@ Live pass-through (no cache; hits api.tech.ec.europa.eu/search-api/prod/rest/sea
 )
 async def get_case(
     request: Request,
-    case_number: str = Path(..., description="Case number, e.g. SA.105841 or M.10999."),
+    case_number: str = Path(..., pattern=r"^[A-Za-z]{1,4}\.[0-9]{1,7}$",
+                           description="Case number, e.g. SA.105841 or M.10999."),
     user: User = Depends(api_user_with_rate_limit),
 ) -> CompetitionCaseItem:
     upstream = _upstream_search(
