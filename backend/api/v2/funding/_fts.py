@@ -28,6 +28,9 @@ FROM_ALL = ("FROM economy_items e LEFT JOIN fts_commitments c ON c.economy_item_
 # weekly sync marks. Their ids still answer on the item routes (FROM_ALL).
 FROM = FROM_ALL + " AND e.removed_at IS NULL"
 WITHDRAWN_PERSON = "NATURAL PERSON"  # the file's own words for a name it does not publish
+# The search index and vat_key still hold a withdrawn person's own values: a match on them would
+# confirm that the person was paid, so such rows answer no search.
+NAMED = "(e.removed_at IS NULL OR c.beneficiary_type IS DISTINCT FROM 'Private Persons')"
 # A change to the file's values is a change to the item: updated_date is the later of the two.
 UPDATED = "greatest(e.updated_at, c.last_updated)"
 # No index serves UPDATED, so an updated_from window read every FTS line (34.4 s a count, O105). "The

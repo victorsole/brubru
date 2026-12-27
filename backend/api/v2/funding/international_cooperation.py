@@ -177,6 +177,8 @@ async def list_intl_cooperation(
         where.append("e.search_vector @@ plainto_tsquery('english', :q)"); params["q"] = q
     # The change window, on the columns served as creation_date / updated_date.
     _fts.window_sql(where, params, window, db)
+    if include_removed and q:
+        where.append(_fts.NAMED)
     clause = (_fts.FROM_ALL if include_removed else _fts.FROM) + "".join(f" AND {w}" for w in where)
     # A change window is counted live: a 15-minute-old total would miss what just changed.
     total = (db.execute(text(f"SELECT count(*) {clause}"), params).scalar() or 0

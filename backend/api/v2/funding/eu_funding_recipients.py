@@ -122,6 +122,8 @@ def list_recipients(
     if until:
         where.append(f"{_fts.DATE_SORT} < CAST(:until AS date) + 1"); params["until"] = until
     _fts.window_sql(where, params, window, db)
+    if include_removed and (q or vat or order == "title"):   # by name, VAT or name order
+        where.append(_fts.NAMED)
     clause = (_fts.FROM_ALL if include_removed else _fts.FROM) + "".join(f" AND {w}" for w in where)
     total = db.execute(text(f"SELECT count(*) {clause}"), params).scalar() or 0
     order_sql = sql_order(order, "e.creation_date", _fts.UPDATED, "e.id") or _ORDER_SQL[order]

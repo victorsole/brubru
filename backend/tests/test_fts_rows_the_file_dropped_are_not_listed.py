@@ -117,3 +117,48 @@ def test_the_other_readers_of_fts_rows_leave_removed_rows_out():
     from api import tenderator
     assert "e.removed_at IS NULL" in inspect.getsource(partners)
     assert inspect.getsource(tenderator).count('"removed_at IS NULL"') == 3
+
+
+def _queries(name, **given):
+    """The SQL the list route sends for these parameters."""
+    module = importlib.import_module(f"api.v2.funding.{name}")
+    route = next(f for n, f in vars(module).items() if n.startswith("list_"))
+    kwargs = {}
+    for key, p in inspect.signature(route).parameters.items():
+        default = getattr(p.default, "default", p.default)
+        kwargs[key] = None if default is inspect.Parameter.empty or default is ... else default
+    getattr(module, "_TOTALS", {}).clear()
+    db = Db()
+    kwargs.update(request=SimpleNamespace(base_url="http://x/"), db=db, user=None, page=1, limit=5,
+                  include_body=False, include_removed=True)
+    if "published" in kwargs:
+        kwargs["published"] = (None, None)
+    kwargs.update(given)
+    result = route(**kwargs)
+    if inspect.iscoroutine(result):
+        import asyncio
+        asyncio.run(result)
+    return [s for s in db.sql if "funding_recipient" in s]
+
+
+@pytest.mark.parametrize("name,given", [
+    ("eu_funding_recipients", {"q": "Jane Roe"}), ("eu_funding_recipients", {"vat": "BE1"}),
+    ("eu_funding_recipients", {"order": "title"}), ("international_cooperation", {"q": "Jane Roe"}),
+])
+def test_a_withdrawn_person_answers_no_search_by_name_or_vat(name, given):
+    queries = _queries(name, **given)
+    assert len(queries) >= 2 and all(_fts.NAMED in s for s in queries)      # the count and the page
+
+
+def test_without_a_search_the_withdrawn_rows_are_still_given_to_a_syncing_client():
+    assert all(_fts.NAMED not in s for s in _queries("eu_funding_recipients"))
+
+
+@pytest.mark.parametrize("key", [None, "vat:BE1"])
+def test_partners_totals_leave_the_dropped_rows_out(key):
+    """The list and one organisation's page both sum from this query."""
+    sql, _ = partners._sql(q=None, name=None, role=None, programme=None, topic=None, dg=None, country=None,
+                           activity_type=None, is_sme=None, since=None, source="all", min_amount_eur=None,
+                           key=key, order="amount", matches_cap=5)
+    payments = sql[sql.index("'payment' AS kind"):].split("UNION ALL")[0]
+    assert "e.removed_at IS NULL" in payments
