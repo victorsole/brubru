@@ -38,6 +38,8 @@ from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[2]
 ENV = ROOT / ".env"
+if str(ROOT / "backend") not in sys.path:
+    sys.path.insert(0, str(ROOT / "backend"))
 USER_AGENT = "Mozilla/5.0 (compatible; BrubruIngest/1.0)"
 
 
