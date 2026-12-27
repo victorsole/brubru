@@ -105,13 +105,13 @@ def test_every_read_stamps_scraped_at_on_both_loaders():
         assert re.search(r"\bscraped_at\s*=\s*NOW\(\)", conflict)
 
 
-def _zip(path, n):
+def _zip(path, n, end="2028-12-31"):
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=["id", "title", "status", "startDate", "endDate"], delimiter=";")
     w.writeheader()
     for i in range(n):
         w.writerow({"id": str(100000 + i), "title": f"Project {i}", "status": "SIGNED",
-                    "startDate": "2025-01-01", "endDate": "2028-12-31"})
+                    "startDate": "2015-01-01", "endDate": end})
     with zipfile.ZipFile(path, "w") as z:
         z.writestr("project.csv", buf.getvalue())
 
@@ -121,12 +121,26 @@ def test_the_dump_is_written_batch_by_batch_while_it_is_read(monkeypatch, tmp_pa
         monkeypatch.setattr(cordis, name, lambda z: {})
     monkeypatch.setattr(cordis, "_csv_groupby", lambda z, member, key: {})
     batches = []
+    monkeypatch.setattr(cordis, "_held_ids", lambda conn: set())
     monkeypatch.setattr(cordis, "_write", lambda conn, chunk: batches.append(len(chunk)) or len(chunk) - (chunk[0]["project_id"] == "100400"))
     _zip(tmp_path / "d.zip", 450)
     assert cordis._read_dump("h2020", tmp_path / "d.zip", None, _args()) == (450, 449)
     assert batches == [200, 200, 50]
     batches.clear()
     assert cordis._read_dump("h2020", tmp_path / "d.zip", None, _args(apply=False)) == (450, 0) and batches == []
+
+
+def test_a_re_read_dump_does_not_bring_back_what_retention_deleted(monkeypatch, tmp_path, capsys):
+    for name in ("load_coordinator_map", "load_full_org_map"):
+        monkeypatch.setattr(cordis, name, lambda z: {})
+    monkeypatch.setattr(cordis, "_csv_groupby", lambda z, member, key: {})
+    written = []
+    monkeypatch.setattr(cordis, "_write", lambda conn, chunk: written.extend(r["project_id"] for r in chunk) or len(chunk))
+    monkeypatch.setattr(cordis, "_held_ids", lambda conn: {"100001"})
+    _zip(tmp_path / "d.zip", 3, end="2017-06-30")
+    assert cordis._read_dump("h2020", tmp_path / "d.zip", None, _args()) == (3, 1)
+    assert written == ["100001"]
+    assert "2 project(s) ended before 2019 and not held" in capsys.readouterr().out
 
 
 def _cordis_main(monkeypatch, capsys, outcomes):
