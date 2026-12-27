@@ -1,0 +1,111 @@
+"""Delegated acts: the Cellar check and parent fill, and the list route's sync window."""
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime, timedelta, timezone
+
+import pytest
+from sqlalchemy import JSON, create_engine
+from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.orm import sessionmaker
+
+from api.v1 import w4_endpoints as v1
+from models.w4_entities import SecondaryAct
+from scripts import sync_secondary_acts_cellar as sync
+from services.sync import cellar_union as cu
+
+
+@compiles(PG_UUID, "sqlite")
+def _uuid_on_sqlite(element, compiler, **kw):
+    return "CHAR(32)"
+
+
+@compiles(JSONB, "sqlite")
+def _jsonb_on_sqlite(element, compiler, **kw):
+    return "JSON"
+
+
+T0 = datetime(2026, 9, 1, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+def factory(monkeypatch):
+    monkeypatch.setattr(cu.time, "sleep", lambda s: None)
+    # SQLite has no arrays: store the one array column as JSON for the life of the test.
+    monkeypatch.setattr(SecondaryAct.__table__.c.policy_areas, "type", JSON())
+    engine = create_engine("sqlite://")
+    SecondaryAct.__table__.create(engine)
+    return sessionmaker(bind=engine)
+
+
+def _act(factory, celex, act_type="delegated", parent=None, changed=T0, published=date(2026, 11, 5)):
+    with factory() as s:
+        s.add(SecondaryAct(id=uuid.uuid4(), act_type=act_type, reference=f"C(2026){celex[-4:]}", title=celex,
+                           celex=celex, parent_celex=parent, publication_date=published,
+                           status="published", first_seen=T0, last_updated=changed, source_url=f"https://webgate.ec.europa.eu/regdel/{celex}"))
+        s.commit()
+
+
+def _parents(factory):
+    with factory() as s:
+        return dict(s.query(SecondaryAct.celex, SecondaryAct.parent_celex).all())
+
+
+def _cellar(query: str) -> list[dict]:
+    res = "http://publications.europa.eu/resource/celex/"
+    if "official-journal-act_date_publication" in query:
+        return [{"celex": "32026R0001", "ref": "C(2026)1"}, {"celex": "32026R0002", "ref": "C(2026)2"},
+                {"celex": "32026R0003", "ref": "C(2026)3"}, {"celex": "32026D0009", "ref": "ST 1/26"},
+                {"celex": "32014R0044R(03)", "ref": ""}]
+    if "based_on_resource_legal" in query:
+        return [{"s": res + "32026R0001", "base": "32018R0858"},
+                {"s": res + "32026R0002", "base": "32018R0001"}, {"s": res + "32026R0002", "base": "32019R0002"},
+                {"s": res + "32026R0003", "base": "32099R9999"}]
+    return [{"s": res + "32018R0858"}]        # the only basic act that resolves by its own address
+
+
+def _run(factory, apply):
+    return sync.run(factory, types=["delegated"], start=date(2026, 11, 1), end=date(2026, 11, 30),
+                    all_parents=False, apply=apply, ask=_cellar)
+
+
+def test_dry_run_writes_nothing(factory):
+    for c in ("32026R0001", "32026R0002", "32026R0003"):
+        _act(factory, c)
+    assert _run(factory, apply=False) == 0
+    assert set(_parents(factory).values()) == {None}
+
+
+def test_fills_only_one_resolvable_parent_and_never_overwrites(factory, caplog):
+    _act(factory, "32026R0001")
+    _act(factory, "32026R0002")                          # two basic acts: left alone
+    _act(factory, "32026R0003")                          # basic act that does not resolve: left alone
+    _act(factory, "32026R0004", parent="32010R0001")     # already filled
+    with caplog.at_level("INFO"):
+        assert _run(factory, apply=True) == 0
+    assert _parents(factory) == {"32026R0001": "32018R0858", "32026R0002": None, "32026R0003": None,
+                                 "32026R0004": "32010R0001"}
+    assert "missing 32026D0009 Council" in caplog.text    # reported, not inserted
+    assert "corrigenda 1" in caplog.text
+
+
+def test_no_published_act_is_a_failure(factory):
+    assert sync.run(factory, types=["delegated"], start=date(2026, 11, 1), end=date(2026, 11, 2),
+                    all_parents=False, apply=False, ask=lambda q: []) == 1
+
+
+def test_list_window_and_order(factory):
+    _act(factory, "32026R0001", changed=T0, published=date(2026, 11, 20))
+    _act(factory, "32026R0002", changed=T0 + timedelta(days=60), published=date(2026, 11, 1))
+    with factory() as db:
+        def go(**kw):
+            args = dict(parent_celex=None, proposing_dg=None, status=None, q=None, celex=None,
+                        published_from=None, published_to=None, updated_from=None, limit=50, page=1)
+            args.update(kw)
+            return v1._list_secondary_acts(db, "delegated", **args)
+        assert [i.celex for i in go().data] == ["32026R0001", "32026R0002"]
+        assert [i.celex for i in go(order="updated_desc").data] == ["32026R0002", "32026R0001"]
+        assert [i.celex for i in go(updated_from=T0 + timedelta(days=1)).data] == ["32026R0002"]
+        assert go(created_to=T0 - timedelta(days=1)).total == 0
+        assert all(i.updated_date for i in go().data)

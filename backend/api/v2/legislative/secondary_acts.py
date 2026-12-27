@@ -50,6 +50,8 @@ To follow what the Commission adopts under a law you track (`parent_celex`), to 
 - `q`: words in the title or summary.
 - `published_from`, `published_to`: the Official Journal date (`publication_date`).
 - `updated_from`, `updated_to`: incremental sync on `updated_date`, which moves only when something served changes. A bare date in `updated_to` covers the whole day.
+- `created_from`, `created_to`: when Brubru first recorded the act (a bare date as `_to` covers the whole day).
+- `order`: `updated_asc`, `updated_desc`, `created_asc`, `created_desc`; default newest publication first. Page an incremental window with `updated_asc`.
 - `limit` (default 50, max 100), `page`.
 
 **Try it**
@@ -84,6 +86,9 @@ async def list_delegated_acts(
     published_to: Optional[date] = Query(None),
     updated_from: Optional[datetime] = Query(None),
     updated_to: Optional[UpperBoundDatetime] = Query(None, description="Upper bound of the incremental-sync window, on the same change date as updated_from. A bare date covers that whole day."),
+    created_from: Optional[datetime] = Query(None),
+    created_to: Optional[UpperBoundDatetime] = Query(None),
+    order: Optional[str] = Query(None, pattern="^(updated|created)_(asc|desc)$"),
     limit: int = Query(50, ge=1, le=100),
     page: int = Query(1, ge=1),
     body_threshold: int = Depends(body_threshold_param),
@@ -94,7 +99,7 @@ async def list_delegated_acts(
     return await _v1.list_delegated_acts(
         request, parent_celex=parent_celex, celex=celex, proposing_dg=proposing_dg, status=status, q=q,
         published_from=published_from, published_to=published_to, updated_from=updated_from,
-        updated_to=updated_to, limit=limit, page=page, body_threshold=body_threshold, include_body=include_body, user=user, db=db,
+        updated_to=updated_to, limit=limit, page=page, body_threshold=body_threshold, include_body=include_body, created_from=created_from, created_to=created_to, order=order, user=user, db=db,
     )
 
 
