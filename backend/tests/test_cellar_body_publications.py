@@ -331,7 +331,7 @@ def test_dates_and_titles_are_read_ungrouped_and_chosen_here():
     def ask(q, timeout=120):
         asked.append(q)
         if "LANG(?t)" in q:
-            return [{"w": W + "z", "t": "A titre", "l": "bg"}, {"w": W + "z", "t": "B report on the facility", "l": "en"}]
+            return [{"w": W + "z", "t": "A titre", "l": "bg"}, {"w": W + "z", "t": "B report on the facility", "l": "en"}, {"w": W + "undated", "t": "C", "l": "en"}]
         return [{"w": W + "z", "d": "2026-10-20"}, {"w": W + "z", "d": "2026-03-01"}, {"w": W + "lost", "d": "2026-10-01"}]
 
     rows, settled = s.read_body("eca", s.date(2026, 1, 1), s.date(2026, 12, 27), ask=ask)
