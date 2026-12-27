@@ -147,6 +147,14 @@ def client(outbound):
     def database():
         yield EmptyDatabase()
 
+    # Routes that ask whether a migration's columns exist read the catalogue through a bound engine;
+    # the empty database here has none, so they are answered as after the migration (A2's 350/351).
+    import sys
+    from api.v1 import _column_probe
+    for module in list(sys.modules.values()):
+        if getattr(module, "has_columns", None) is _column_probe.has_columns:
+            patch.setattr(module, "has_columns", lambda *a, **k: True)
+
     saved = dict(main.app.dependency_overrides)
     main.app.dependency_overrides.update(
         {api_user_with_rate_limit: user, get_api_user: user, get_db: database})

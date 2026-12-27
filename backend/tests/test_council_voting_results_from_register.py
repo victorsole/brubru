@@ -97,7 +97,8 @@ def test_an_id_saved_from_the_old_table_still_resolves():
     db.old = _Old()
     r = c.get("/api/v2/council/council-voting-results/5384199d-d085-4910-8627-4885701239ab")
     assert r.status_code == 200 and r.json()["document_ref"] == "ST 9727 2026 INIT"
-    assert c.get("/api/v2/council/council-voting-results/not-an-id").status_code == 404
+    # A1's id contract: an id that is not a UUID is refused as malformed (422), never looked up.
+    assert c.get("/api/v2/council/council-voting-results/not-an-id").status_code == 422
 
 
 class _Session:
