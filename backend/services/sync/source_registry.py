@@ -76,6 +76,11 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("euco_conclusions", "European Council conclusions", "warm",
                "scripts/sync_euco_conclusions.py", ("--apply", "--max-seconds", "360"),
                timeout=480, stale_after_hours=48),
+    # Two complete official lists whose readers were never scheduled (27 Dec 2026).
+    SourceSpec("financial_sanctions", "EU consolidated financial sanctions list", "warm",
+               "scripts/sync_financial_sanctions.py", ("--apply",), timeout=600, stale_after_hours=48),
+    SourceSpec("trade_defence_cases", "Trade defence cases (TRON)", "warm",
+               "scripts/sync_trade_defence.py", ("--apply",), timeout=300, stale_after_hours=48),
     # ingest_council_documents.py is NOT scheduled. It reads the register's search and
     # listing pages on www.consilium.europa.eu, which answer 403 to the Railway
     # container: 13 of 13 container runs failed in the week to 28 Sep 2026 and the only
