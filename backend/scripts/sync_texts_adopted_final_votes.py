@@ -45,6 +45,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
+import scripts.backfill_texts_adopted_procedures as procedures
 from scripts.backfill_texts_adopted_procedures import _get  # noqa: E402
 from scripts.sync_eu_law_eurovoc import _database_url  # noqa: E402
 from scripts.enrich_ep_texts_and_resolutions import _FINAL_VOTE  # noqa: E402
@@ -196,6 +197,12 @@ def _record(d: dict) -> dict:
         "decision": d.get("activity_id"),
         "source": "ep_open_data",
     }
+
+
+def _throttle_note(before: str = "") -> str:
+    """The run row is where a need for a slower weekly read shows."""
+    n = procedures.throttled
+    return f"{before}{n} EP answer(s) were 429 or 503" if n else ""
 
 
 def main() -> int:
@@ -364,7 +371,9 @@ def main() -> int:
         if outage or (rows and fetch_failed >= len(rows)):
             print(f"[ERROR] {why}")
             return 1
-        print(f"[SYNC_STATUS] degraded: {why}")
+        print(f"[SYNC_STATUS] degraded: {why}" + _throttle_note("; "))
+    elif _throttle_note():
+        print(f"[SYNC_STATUS] degraded: {_throttle_note()}, every text answered in the end")
     return 0
 
 

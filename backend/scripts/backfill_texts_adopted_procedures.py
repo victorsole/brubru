@@ -153,6 +153,7 @@ def own_page_procedure(ta_reference: str, url: str | None) -> str | None:
 _PACE_SECONDS = 1.0      # EP Open Data: at most one request a second from one job
 _RETRY_AFTER_CAP = 90    # never sit longer than this on one Retry-After
 _last_call = 0.0
+throttled = 0          # 429 and 503 answers this run, recovered or not
 
 
 def _pace() -> None:
@@ -176,6 +177,7 @@ def _get(path: str, attempts: int = 4) -> dict | None:
     """GET a JSON-LD resource. The API refuses bursts ('Pending acquire queue has
     reached its maximum size', or 429), so requests are spaced, a refusal is waited out and
     an error body is never read as data."""
+    global throttled
     url = f"{API}/{path}{'&' if '?' in path else '?'}format=application%2Fld%2Bjson"
     last = "no answer"
     for i in range(attempts):
@@ -199,6 +201,7 @@ def _get(path: str, attempts: int = 4) -> dict | None:
             if e.code == 404:
                 return None
             if e.code in (429, 503):
+                throttled += 1
                 pause = _wait_after(e, i)
         except Exception as e:  # noqa: BLE001 -- retried below, reported by the caller
             last = f"{type(e).__name__}: {e}"[:120]

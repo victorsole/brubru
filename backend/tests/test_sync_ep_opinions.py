@@ -80,3 +80,26 @@ def test_unanswered_records_are_degraded_and_none_answered_fails(monkeypatch, ca
     assert rc == 0 and len(stored) == 2 and "[SYNC_STATUS] degraded: 1 records unanswered" in capsys.readouterr().out
     rc, stored = _run(monkeypatch, broken=("*",))
     assert rc == 1 and not stored
+
+
+@pytest.mark.parametrize("constraint_left, migrated", [((1,), False), (None, True)])
+def test_the_old_unique_key_on_the_pe_number_is_read_as_not_migrated(constraint_left, migrated):
+    class _Cur:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def execute(self, sql, *a):
+            self.sql = sql
+
+        def fetchall(self):
+            return []
+
+        def fetchone(self):
+            assert "amendment_documents_pe_reference_key" in self.sql
+            return constraint_left
+
+    conn = type("C", (), {"cursor": lambda s: _Cur(), "rollback": lambda s: None})()
+    assert job.read_held(conn)[2] is migrated

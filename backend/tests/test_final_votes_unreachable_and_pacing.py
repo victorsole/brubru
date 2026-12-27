@@ -160,3 +160,22 @@ def test_the_last_http_answer_is_named(monkeypatch):
     monkeypatch.setattr(procs.time, "sleep", lambda s: None)
     with pytest.raises(RuntimeError, match="last answer: HTTP 502"):
         procs._get("z", attempts=2)
+
+
+def test_a_throttled_answer_is_counted_and_named_for_the_run_row(monkeypatch):
+    calls = []
+
+    def urlopen(req, timeout=0):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError("u", 429, "slow down", {}, None)
+        answer = io.BytesIO(json.dumps({"data": []}).encode())
+        answer.status = 200
+        return answer
+
+    monkeypatch.setattr(procs.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(procs.time, "sleep", lambda s: None)
+    monkeypatch.setattr(procs, "throttled", 0)
+    assert job._throttle_note() == ""
+    assert procs._get("x") == {"data": []}
+    assert job._throttle_note("; ") == "; 1 EP answer(s) were 429 or 503"
