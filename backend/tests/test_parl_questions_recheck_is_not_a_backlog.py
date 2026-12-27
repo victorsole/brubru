@@ -55,7 +55,11 @@ class _Client:
     def __exit__(self, *a): return False
 
 
-def _run(monkeypatch, capsys, *, listed, held, stale, fetch_budget):
+def _run_with(monkeypatch, capsys, fetch, **kw):
+    return _run(monkeypatch, capsys, fetch=fetch, **kw)
+
+
+def _run(monkeypatch, capsys, *, listed, held, stale, fetch_budget, fetch=None):
     fetched = []
     clock = {"t": 0.0}
 
@@ -68,7 +72,7 @@ def _run(monkeypatch, capsys, *, listed, held, stale, fetch_budget):
         return None                      # "missing upstream": nothing to write
 
     monkeypatch.setattr(mod, "list_ids", lambda client, year, deadline: list(listed))
-    monkeypatch.setattr(mod, "fetch_item", fetch_item)
+    monkeypatch.setattr(mod, "fetch_item", fetch or fetch_item)
     monkeypatch.setattr(mod, "_flush", lambda url, rows: None)
     monkeypatch.setattr(mod.psycopg2, "connect", lambda url: _Conn(held, stale))
     monkeypatch.setattr(mod.httpx, "Client", _Client)
@@ -118,3 +122,28 @@ def test_an_unanswered_question_of_another_year_is_reread_by_its_own_identifier(
 def test_new_and_recheck_work_are_taken_in_turn():
     q = mod.in_turn(["n1", "n2", "n3"], [("r1", "R1")])
     assert [x[0] for x in q] == ["n1", "r1", "n2", "n3"]
+
+
+def test_the_cursor_stops_before_the_first_question_that_could_not_be_read(monkeypatch, capsys):
+    ids = [_ident(n) for n in range(1, 6)]
+    held = [mod.reference(i) for i in ids]
+    _SAVED.clear()
+
+    def flaky(client, identifier):
+        if identifier == ids[2]:
+            raise RuntimeError("500")
+        return None
+
+    _run_with(monkeypatch, capsys, flaky, listed=ids, held=held, stale=held, fetch_budget=1000)
+    assert _SAVED == [held[1]]
+
+
+def test_requests_are_at_least_a_pace_apart(monkeypatch):
+    now, waits = {"t": 100.0}, []
+    monkeypatch.setattr(mod.time, "monotonic", lambda: now["t"])
+    monkeypatch.setattr(mod.time, "sleep", waits.append)
+    hook = mod._pacer(1.05)
+    hook(None)
+    now["t"] += 0.25
+    hook(None)
+    assert [round(w, 2) for w in waits] == [0.8]

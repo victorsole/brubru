@@ -245,14 +245,28 @@ def _save_cursor(db_url: str, ref: str) -> None:
         conn.close()
 
 
+def _pacer(seconds: float):
+    """An httpx request hook that keeps at least `seconds` between two requests."""
+    last = [None]
+
+    def wait(_request) -> None:
+        if last[0] is not None:
+            gap = seconds - (time.monotonic() - last[0])
+            if gap > 0:
+                time.sleep(gap)
+        last[0] = time.monotonic()
+
+    return wait
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--year", type=int, action="append",
                     help="Year to list (repeatable). Default: last year and this year.")
     ap.add_argument("--max-seconds", type=int, default=780,
                     help="Stop starting new fetches after this long (scheduled timeout is 900).")
-    ap.add_argument("--pace", type=float, default=0.35,
-                    help="Seconds between item fetches (EP Open Data throttles with 429).")
+    ap.add_argument("--pace", type=float, default=1.05,
+                    help="Seconds between two requests to EP Open Data, list pages and items alike.")
     ap.add_argument("--apply", action="store_true", help="persist (default: dry run)")
     ap.add_argument("--dry-run", action="store_true", help="the default; wins over --apply")
     ap.add_argument("--sample", type=int, default=30, help="items a dry run reads")
@@ -287,7 +301,8 @@ def main() -> int:
     headers = {"User-Agent": "Brubru/1.0 (EU policy intelligence; +https://brubru.beresol.eu)",
                "Accept": "application/ld+json"}
     inserted = refreshed = missing_upstream = errors = 0
-    with httpx.Client(headers=headers, timeout=60.0, follow_redirects=True) as client:
+    with httpx.Client(headers=headers, timeout=60.0, follow_redirects=True,
+                      event_hooks={"request": [_pacer(args.pace)]}) as client:
         listed = []
         for year in years:
             try:
@@ -334,6 +349,7 @@ def main() -> int:
                   f"reading the first {len(queue)}")
             print(f"[INFO] sample new: {[reference(i) for i in new[:5]]}")
         checked = None
+        stuck = False
         gone: list[str] = []
         done = 0
         pending: list[dict] = []
@@ -341,15 +357,16 @@ def main() -> int:
             if time.monotonic() - started > args.max_seconds:
                 break
             done += 1
-            if done > 1:
-                time.sleep(args.pace)
             try:
                 item = fetch_item(client, identifier)
             except Exception as exc:  # noqa: BLE001
                 errors += 1
                 print(f"[WARN] {identifier}: {type(exc).__name__}: {exc}")
+                # The cursor stops before the first question not read, so it is read again.
+                stuck = stuck or ref is not None
                 continue
-            checked = ref or checked
+            if not stuck:
+                checked = ref or checked
             if item is None:
                 missing_upstream += 1
                 gone.append(identifier)
