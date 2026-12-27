@@ -134,14 +134,12 @@ _INPUT_DOC = """
 
 _FRESHNESS_DOC = """
 **How this differs from `/eesc/opinions` and `/cor/opinions`**
-Those read the committees' own websites through Brubru's economy store and hold 97 EESC and
-78 CoR items, useful for what the committees are publishing right now. This reads the
-Publications Office register: 3,617 EESC and 1,091 CoR opinions with the adopted text. For
-the full record, or for any opinion older than the websites keep, use this one.
+The same register. Those list opinions since 2019; this reaches further back, adds the
+rapporteur and session, and gives both committees in one call.
 
 **Data freshness**
-Ingested from CellarIngested from Cellar and refreshed daily; the full text is fetched separately, so a very
-recent opinion can appear with `has_body=false` for a day. `document_date` is the date the
+Ingested from Cellar; the full text is read separately, so a recent opinion can appear with
+`has_body=false`. `document_date` is the date the
 committee states and is null when it states none.
 """
 
