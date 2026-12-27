@@ -71,6 +71,11 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("council_press", "Council press releases", "warm",
                "scripts/sync_council_press_releases.py", ("--apply",),
                timeout=300, stale_after_hours=24),
+    # European Council conclusions by reference (27 Dec 2026): the route was written once on 5 June.
+    # About 120 requests at 1 a second for this year and last.
+    SourceSpec("euco_conclusions", "European Council conclusions", "warm",
+               "scripts/sync_euco_conclusions.py", ("--apply", "--max-seconds", "360"),
+               timeout=480, stale_after_hours=48),
     # ingest_council_documents.py is NOT scheduled. It reads the register's search and
     # listing pages on www.consilium.europa.eu, which answer 403 to the Railway
     # container: 13 of 13 container runs failed in the week to 28 Sep 2026 and the only
