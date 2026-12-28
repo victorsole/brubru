@@ -19,7 +19,7 @@ router = make_single_body_folder(
     acronym="EMSA", tag="v2-emsa",
     resources=[
         {"item_type": "news", "slug": "news", "noun": "news items",
-         "source": "the EMSA newsroom (latest news).",
+         "source": "the EMSA newsroom (latest news and press releases).",
          "extra": "News from the European Maritime Safety Agency on ship safety, "
                   "pollution response, maritime surveillance and the digitalisation "
                   "of shipping."},
