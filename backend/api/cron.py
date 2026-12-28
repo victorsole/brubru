@@ -793,6 +793,12 @@ async def cron_sync_daily(
     # 22 Sep, so the API served a June directory. Marks departures (capped at 10% a run)
     # and records its own sync_runs row.
     results["who_is_who"] = await _run_script_async("who_is_who", "scripts/sync_who_is_who.py", [], timeout=900)
+    # Registers whose source drops rows (EMA paediatric plans and post-authorisation procedures, the
+    # EBA credit institutions): their only writer, which marks what was dropped (ODP round 3).
+    for _register in ("ema_paediatric_plan", "ema_post_authorisation", "eba_credit_institution"):
+        results[f"register_{_register}"] = await _run_script_async(
+            f"register_{_register}", "scripts/sync_gone_marking_registers.py",
+            ["--type", _register, "--apply"], timeout=900)
     # Files attached to agency procurement procedures (terms of reference, forms, Q&A,
     # corrigenda, award notices) with their extracted text, behind
     # /api/v2/funding/{body}-*/{item_id}/documents (API audit, 30 Sep 2026). Live and
