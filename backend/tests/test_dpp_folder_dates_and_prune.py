@@ -81,3 +81,15 @@ def test_only_one_type_can_be_applied(db, monkeypatch):
     with db.connect() as c:
         got = dict(c.execute(text("SELECT item_type, count(*) FROM economy_items GROUP BY 1")).fetchall())
     assert got == {"jrc_report": 1, "event": 1, "news": 1, "sector": 11}
+
+
+def test_data_points_are_the_guidance_rows_and_never_say_all_are_due_in_2027():
+    rows = [r for r in job.build_rows(_NoLaws()) if r["item_type"] == "data_point"]
+    assert len(rows) == 71
+    by_n = {int(r["guid"].rsplit("-", 1)[1]): r["body_txt"] for r in rows}
+    assert "data point 49: Safety measures" in by_n[49]
+    assert "data point 16: The material composition" in by_n[16] and "Electric vehicle batteries: Not to be filled" in by_n[16]
+    assert "Industrial batteries: Mandatory" in by_n[67] and "XIII 4 (c)" in by_n[67]
+    for body in by_n.values():
+        assert "Mandatory from 18 February 2027" not in body and "not an official position" in body
+        assert "not captured" not in body
