@@ -20,6 +20,7 @@ cyber) and coordinates the National Coordination Centres. Reads from economy_ite
 """
 from __future__ import annotations
 
+import html
 import re
 from datetime import datetime, timezone
 
@@ -55,6 +56,13 @@ def ingest_eccc_calls(**kw) -> list[Item]:
     return scrape_ecl_listing("eccc", "call", CALL_PAGES, _BASE, **kw)
 
 
+def member_url(country: str, name: str) -> str:
+    """One address per member of a country: the board page, anchored on the name's words in any order
+    (the page has printed some with first name and surname swapped)."""
+    words = sorted(re.sub(r"[^\w\s-]", " ", f"{name}").lower().split())
+    return f"{GB_PAGE}#{'-'.join(country.lower().split())}-{'-'.join(words)}"
+
+
 def ingest_eccc_governing_board(*, fetch_bodies: bool = True, **_) -> list[Item]:
     items: list[Item] = []
     seen: set[str] = set()
@@ -74,7 +82,10 @@ def ingest_eccc_governing_board(*, fetch_bodies: bool = True, **_) -> list[Item]
             continue
         link = tr.select_one('a[href]')
         href = link["href"] if link and link.get("href") else None
-        url = norm_url(href if href and href.startswith("http") else (_BASE + "/" + href if href else GB_PAGE + f"#{country}-{surname}"))
+        declaration = norm_url(href if href.startswith("http") else _BASE + "/" + href.lstrip("/")) if href else None
+        # A member is the row's identity, never the declaration file: a re-signed declaration has a
+        # new address, and each one added a second "current" row for the same person (28 Dec 2026).
+        url = member_url(country, f"{firstname} {surname}")
         if url in seen:
             continue
         seen.add(url)
@@ -82,10 +93,12 @@ def ingest_eccc_governing_board(*, fetch_bodies: bool = True, **_) -> list[Item]
         title = clean(f"{country}: {name} ({member_type})" if member_type else f"{country}: {name}")
         body = clean(f"ECCC Governing Board {member_type or 'member'} for {country}: {name}. "
                      f"{role_desc}".strip())
+        link_html = (f'<p><a href="{html.escape(declaration)}">Declaration of confidentiality and interests</a></p>'
+                     if declaration else "")
         items.append(Item(body_code="eccc", item_type="governing_board", title=title[:300],
                           public_url=url, summary=role_desc[:200] or None, creation_date=now,
                           source_kind="html", guid=url, body_txt=body,
-                          body_html=f"<p>{body}</p>"))
+                          body_html=f"<p>{body}</p>{link_html}"))
     return items
 
 
