@@ -357,7 +357,8 @@ def main():
         print("[ERROR] no CELEX read from Cellar: nothing written")
         sys.exit(1)
 
-    universe, old, undated = split_by_floor(universe)
+    listed = universe
+    universe, old, undated = split_by_floor(listed)
     print(f"[INFO] {len(universe):,} dated {FLOOR} or later; left out: {old:,} dated before it, {undated:,} with no date",
           flush=True)
     if not universe:
@@ -379,10 +380,12 @@ def main():
         cur.execute("SELECT celex FROM eu_eesc_opinions")
         held = {r[0] for r in cur.fetchall()}
         new = sorted(r["celex"] for r in universe if r["celex"] not in held)
-        early = sum(1 for r in universe if (to_iso(r.get("date")) or "") < FLOOR)
-        print(f"[DRY-RUN] would write {len(universe)} opinions dated {FLOOR} or later ({len(new)} new, "
-              f"{early} of them before {FLOOR}), held {len(held)}; left out {old} older and {undated} undated; "
-              f"nothing written")
+        # Counted on Cellar's whole list: the rows to write are already cut at the floor.
+        early = sum(1 for r in listed
+                    if EARLIEST <= (to_iso(r.get("date")) or "") < FLOOR and r["celex"] not in held)
+        print(f"[DRY-RUN] would write {len(universe)} opinions dated {FLOOR} or later ({len(new)} new), "
+              f"held {len(held)}; left out {old} dated before {FLOOR} ({early} of them not held) "
+              f"and {undated} undated; nothing written")
         conn.close()
         return
 
