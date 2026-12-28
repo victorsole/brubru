@@ -34,6 +34,7 @@ from services.scrapers import economy_common as ec  # noqa: E402
 
 PACE_SECONDS = 1.0
 MAX_PAGES = 250
+STALE_PAGES = 5   # pages in a row with nothing new before a list is read as ended (ENISA repeats rows across pages)
 MAX_DB_GB = 24.3   # decimal gigabytes: the stop for tonight's disk (28 Dec 2026)
 _DB_SIZE = "SELECT pg_database_size(current_database())"
 _WALL_STATUS = (202, 403, 429, 503)
@@ -99,15 +100,23 @@ def listed(body: str, *, get=paced_get) -> tuple[dict, list[str]]:
     unread: list[str] = []
     for page_url, parse in _sources(body):
         seen: set[str] = set()
+        stale = 0
         for n in range(MAX_PAGES):
             url = page_url(n)
             r = get(url)
             if r is None:
                 unread.append(f"{url} not read")
                 break
-            rows = [row for row in parse(r.text) if row[0] not in seen]
-            if not rows:
+            page = parse(r.text)
+            if not page:
                 break
+            rows = [row for row in page if row[0] not in seen]
+            if not rows:
+                stale += 1
+                if stale >= STALE_PAGES:
+                    break
+                continue
+            stale = 0
             seen.update(row[0] for row in rows)
             days = []
             for row in rows:
@@ -189,81 +198,83 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
     bodies = args.body or BODIES
     cached = {} if args.apply else {body: held_of(body) for body in bodies}
     previous_get, ec.http_get = ec.http_get, get   # fetch_detail goes through the same guard
-    started = time.monotonic()
-    debts: list[str] = []
-    written = total_missing = 0
+    try:
+        started = time.monotonic()
+        debts: list[str] = []
+        written = total_missing = 0
 
-    def out_of_time() -> bool:
-        return bool(args.max_seconds) and time.monotonic() - started >= args.max_seconds
+        def out_of_time() -> bool:
+            return bool(args.max_seconds) and time.monotonic() - started >= args.max_seconds
 
-    for body in bodies:
-        if out_of_time() or written >= args.limit:
-            debts.append(f"{body}: not started")
-            continue
-        try:
-            found, unread = listed(body, get=get)
-        except ec.SourceBlocked as exc:
-            debts.append(f"{body}: blocked by the site ({exc})")
-            continue
-        debts += unread
-        held = held_of(body) if args.apply else cached[body]
-        missing = sorted((u for u in found if u not in held), key=lambda u: str(found[u][1]), reverse=True)
-        total_missing += len(missing)
-        print(f"[INFO] {body}: listed since {FLOOR}={len(found)} held={len(held)} missing={len(missing)}"
-              + (f" e.g. {[(_day(found[u][1]).isoformat(), u) for u in missing[:2]]}" if missing else ""),
-              flush=True)
-        if args.sizes and not args.apply:
-            pages = unread_pages = with_text = txt = htm = 0
+        for body in bodies:
+            if out_of_time() or written >= args.limit:
+                debts.append(f"{body}: not started")
+                continue
+            try:
+                found, unread = listed(body, get=get)
+            except ec.SourceBlocked as exc:
+                debts.append(f"{body}: blocked by the site ({exc})")
+                continue
+            debts += unread
+            held = held_of(body) if args.apply else cached[body]
+            missing = sorted((u for u in found if u not in held), key=lambda u: str(found[u][1]), reverse=True)
+            total_missing += len(missing)
+            print(f"[INFO] {body}: listed since {FLOOR}={len(found)} held={len(held)} missing={len(missing)}"
+                  + (f" e.g. {[(_day(found[u][1]).isoformat(), u) for u in missing[:2]]}" if missing else ""),
+                  flush=True)
+            if args.sizes and not args.apply:
+                pages = unread_pages = with_text = txt = htm = 0
+                try:
+                    for url in missing:
+                        if out_of_time():
+                            debts.append(f"{body}: {len(missing) - pages} page(s) not measured")
+                            break
+                        body_txt, body_html, kind = ec.fetch_detail(url)
+                        pages += 1
+                        unread_pages += kind == "unreachable"
+                        with_text += bool(body_txt)
+                        txt += len((body_txt or "").encode())
+                        htm += len((body_html or "").encode())
+                        if pages % 50 == 0:
+                            print(f"[INFO] {body}: {pages} page(s) so far, text_bytes={txt} html_bytes={htm}", flush=True)
+                except ec.SourceBlocked as exc:
+                    debts.append(f"{body}: blocked by the site after {pages} page(s) ({exc})")
+                print(f"[INFO] {body}: pages read={pages} not_read={unread_pages} with_text={with_text} "
+                      f"text_bytes={txt} html_bytes={htm}", flush=True)
+            if not args.apply:
+                continue
+            if disk_full():
+                debts.append(f"{body}: database at {args.max_db_gb} GB or more, nothing written")
+                continue
+            n = unfetched = 0
+            batch: list = []
             try:
                 for url in missing:
-                    if out_of_time():
-                        debts.append(f"{body}: {len(missing) - pages} page(s) not measured")
+                    if out_of_time() or written + len(batch) >= args.limit:
+                        debts.append(f"{body}: {len(missing) - n - unfetched} item(s) left for the next run")
                         break
+                    title, when, summary = found[url]
                     body_txt, body_html, kind = ec.fetch_detail(url)
-                    pages += 1
-                    unread_pages += kind == "unreachable"
-                    with_text += bool(body_txt)
-                    txt += len((body_txt or "").encode())
-                    htm += len((body_html or "").encode())
-                    if pages % 50 == 0:
-                        print(f"[INFO] {body}: {pages} page(s) so far, text_bytes={txt} html_bytes={htm}", flush=True)
+                    if kind == "unreachable":   # written now it would stay without text: a later run retries
+                        unfetched += 1
+                        continue
+                    batch.append((body, ec.clean(title)[:300], summary, url, ec.clean(body_txt), ec.clean(body_html),
+                                  ec.brussels_day(when), datetime.now(timezone.utc),
+                                  kind if kind in ("html", "pdf") else "html", url))
+                    n += 1
+                    if len(batch) == 25:
+                        written += store(batch)
+                        batch = []
+                        if disk_full():
+                            debts.append(f"{body}: stopped at {args.max_db_gb} GB after {n} item(s)")
+                            break
             except ec.SourceBlocked as exc:
-                debts.append(f"{body}: blocked by the site after {pages} page(s) ({exc})")
-            print(f"[INFO] {body}: pages read={pages} not_read={unread_pages} with_text={with_text} "
-                  f"text_bytes={txt} html_bytes={htm}", flush=True)
-        if not args.apply:
-            continue
-        if disk_full():
-            debts.append(f"{body}: database at {args.max_db_gb} GB or more, nothing written")
-            continue
-        n = unfetched = 0
-        batch: list = []
-        try:
-            for url in missing:
-                if out_of_time() or written + len(batch) >= args.limit:
-                    debts.append(f"{body}: {len(missing) - n - unfetched} item(s) left for the next run")
-                    break
-                title, when, summary = found[url]
-                body_txt, body_html, kind = ec.fetch_detail(url)
-                if kind == "unreachable":   # written now it would stay without text: a later run retries
-                    unfetched += 1
-                    continue
-                batch.append((body, ec.clean(title)[:300], summary, url, ec.clean(body_txt), ec.clean(body_html),
-                              ec.brussels_day(when), datetime.now(timezone.utc),
-                              kind if kind in ("html", "pdf") else "html", url))
-                n += 1
-                if len(batch) == 25:
-                    written += store(batch)
-                    batch = []
-                    if disk_full():
-                        debts.append(f"{body}: stopped at {args.max_db_gb} GB after {n} item(s)")
-                        break
-        except ec.SourceBlocked as exc:
-            debts.append(f"{body}: blocked by the site after {n} item(s) ({exc})")
-        written += store(batch)
-        if unfetched:
-            debts.append(f"{body}: {unfetched} item page(s) not read, not written")
-    ec.http_get = previous_get
+                debts.append(f"{body}: blocked by the site after {n} item(s) ({exc})")
+            written += store(batch)
+            if unfetched:
+                debts.append(f"{body}: {unfetched} item page(s) not read, not written")
+    finally:
+        ec.http_get = previous_get
     if not args.apply:
         print(f"[INFO] dry run: {total_missing} item(s) to write, nothing written (--apply to write)")
     else:

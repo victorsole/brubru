@@ -159,3 +159,22 @@ def test_no_database_session_is_open_while_a_page_is_asked_for(monkeypatch, args
     monkeypatch.setattr(ec, "fetch_detail", lambda url: states.append(db.closed) or ("t", "<p>t</p>", "html"))
     h.main(["--body", "era", *args], conn=db, get=lambda u: states.append(db.closed) or pages(u))
     assert states and all(states) and db.closed
+
+
+def test_an_error_part_way_still_gives_the_shared_fetcher_back(monkeypatch):
+    before = ec.http_get
+
+    def boom(url):
+        raise RuntimeError("a page that could not be parsed")
+
+    monkeypatch.setattr(ec, "fetch_detail", boom)
+    with pytest.raises(RuntimeError):
+        h.main(["--body", "era", "--apply"], conn=Db(), get=_era(PAGES))
+    assert ec.http_get is before
+
+
+def test_pages_that_repeat_the_front_page_do_not_end_the_list():
+    """ENISA answers some page numbers with page 1's rows (28 Dec 2026)."""
+    pages = [PAGES[0], PAGES[0], PAGES[0], PAGES[1]]
+    found, _ = h.listed("era", get=_era(pages))
+    assert BASE + "older" in found
