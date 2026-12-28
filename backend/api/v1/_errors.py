@@ -39,6 +39,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from core.error_redaction import redacted
+
 
 REASON_CODE_BY_STATUS = {
     400: "bad_request",
@@ -97,6 +99,8 @@ def register_v1_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_exc_handler(request: Request, exc: StarletteHTTPException):
+        # Every HTTPException of the whole app passes here: a 5xx never carries an exception's text (B120).
+        exc = redacted(request, exc)
         # Only wrap the paid Data Provider surface (/api/v1/* + /api/v2/*);
         # leave legacy app routes untouched.
         if not request.url.path.startswith(("/api/v1/", "/api/v2/")):

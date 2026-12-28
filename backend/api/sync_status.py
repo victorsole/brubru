@@ -16,6 +16,8 @@ from sqlalchemy.orm import Session
 from core.database import get_db
 from services.sync.freshness import get_freshness
 
+from core.error_redaction import public_reason
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/sync", tags=["Sync Status"])
@@ -200,7 +202,7 @@ def jobs_verdicts(db: Session) -> dict:
             out[tier] = _jobs(db, tier, hours)
         except Exception as exc:  # noqa: BLE001
             db.rollback()
-            out[tier] = {"healthy": None, "error": f"{type(exc).__name__}: {exc}"}
+            out[tier] = {"healthy": None, "error": public_reason(exc)}
     return out
 
 
@@ -337,7 +339,7 @@ def get_sync_health(db: Session = Depends(get_db)) -> dict:
             # read like a tier with nothing failing.
             logger.warning("[sync-health] jobs of %s unreadable: %s", tier, exc)
             db.rollback()
-            jobs[tier] = {"healthy": None, "error": f"{type(exc).__name__}: {exc}"}
+            jobs[tier] = {"healthy": None, "error": public_reason(exc)}
 
     # --- corpus completeness -------------------------------------------
     # The tier table says whether jobs RAN. This says whether the corpora they
@@ -363,7 +365,7 @@ def get_sync_health(db: Session = Depends(get_db)) -> dict:
         # not render identically to a corpus with nothing missing.
         logger.warning("[sync-health] completeness checks failed: %s", exc)
         corpora = {"checks": 0, "gaps": None, "healthy": None,
-                   "error": f"{type(exc).__name__}: {exc}"}
+                   "error": public_reason(exc)}
 
     # --- body coverage --------------------------------------------------
     # A null body_txt is either an API defect (the data exists and the handler
@@ -390,7 +392,7 @@ def get_sync_health(db: Session = Depends(get_db)) -> dict:
     except Exception as exc:  # noqa: BLE001
         logger.warning("[sync-health] body coverage failed: %s", exc)
         bodies = {"slices": 0, "empty_slices": None,
-                  "error": f"{type(exc).__name__}: {exc}"}
+                  "error": public_reason(exc)}
 
     return {
         "dispatcher": {

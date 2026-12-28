@@ -1845,7 +1845,7 @@ class AIService:
                 }
             except Exception as ve:
                 logger.warning(f"citation verify failed (non-critical): {ve}")
-                citation_verify = {"error": str(ve)[:100]}
+                citation_verify = {"error": type(ve).__name__}
 
             quality_signals = {
                 "ts": datetime.now().isoformat(),
