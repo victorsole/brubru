@@ -176,6 +176,13 @@ def upsert(db: ChunkedDb, fund: str) -> int:
              "y26": m["fy_2026"], "y27": m["fy_2027"],
              "url": public_url, "bt": bt, "bh": bh, "ds": dataset, "raw": Json(row), "as_of": as_of},
         )
+    # A short or empty answer must not delete a fund's rows (28 Dec 2026: it did, unguarded).
+    db.execute("SELECT count(*) FILTER (WHERE fetched_at < %s), count(*) FROM eu_cap_payments WHERE fund = %s",
+               (started, fund))
+    gone, held = db.cur.fetchone()
+    if gone and gone > 0.1 * held:
+        db.conn.rollback()
+        raise RuntimeError(f"{fund}: {gone} of {held} rows are not in the answer: nothing written")
     db.execute("DELETE FROM eu_cap_payments WHERE fund = %s AND fetched_at < %s", (fund, started))
     return len(rows)
 
