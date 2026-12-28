@@ -3,12 +3,13 @@
 The route served one page of consilium.europa.eu read on 5 June 2026; the site now answers Brubru with
 a human check. The Publications Office's directory, which Brubru reads every night into
 who_is_who_officials, lists the European Council seat by seat. The entry is composed from it, under
-the id the old entry had. While the directory is missing a Member State or a President, the old entry
-is served as it was.
+the id the old entry had. The old entry's text is never served again: it lists only 15 Member States
+and a President. A seat the directory does not fill is named as not listed, with the date.
 """
 from __future__ import annotations
 
 import html
+from datetime import datetime, timezone
 from typing import Optional
 
 from sqlalchemy import text
@@ -36,15 +37,16 @@ def compose(db, stored):
     for r in rows:
         if r["removed_at"] is None:
             held.setdefault(r["seat"], []).append(r)
-    if any(seat not in held for seat in STATES + tuple(s for s, _ in PRESIDENTS)):
-        return stored
+    read = max((r["fetched_at"] for r in rows if r["fetched_at"]), default=None)
+    missing = f"not listed in EU Whoiswho on {(read or datetime.now(timezone.utc)).date().isoformat()}"
 
     def person(r) -> str:
         return f"{r['name']}, {r['position']}" if r["position"] else r["name"]
 
-    seats = [(label, "; ".join(r["name"] for r in held[seat])) for seat, label in PRESIDENTS]
-    seats += [(state, "; ".join(person(r) for r in held[state])) for state in STATES]
-    read = max((r["fetched_at"] for r in rows if r["removed_at"] is None and r["fetched_at"]), default=None)
+    seats = [(label, "; ".join(r["name"] for r in held.get(seat, ())) or missing) for seat, label in PRESIDENTS]
+    seats += [(state, "; ".join(person(r) for r in held.get(state, ())) or missing) for state in STATES]
+    if not held:    # nothing read at all: say that once, not twenty-nine times
+        seats = [("Members", "Brubru holds no EU Whoiswho listing of the European Council at present")]
     changed = max(filter(None, [r["content_updated_at"] for r in rows] + [r["removed_at"] for r in rows]),
                   default=None)
     note = ("Members under Article 15(2) of the Treaty on European Union: the Heads of State or Government, "
