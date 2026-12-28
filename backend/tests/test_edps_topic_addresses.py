@@ -11,7 +11,7 @@ from services.scrapers.economy_edps import _BASE, _TOPIC_PATHS
 
 def test_the_reader_and_the_repair_agree_on_every_moved_page():
     asked = {_BASE + p for p in _TOPIC_PATHS}
-    assert len(asked) == len(_TOPIC_PATHS) == 15
+    assert len(asked) == len(_TOPIC_PATHS) == 16   # 15 moved or kept, plus the cooperation page (A5)
     for old, new in fix.MOVED.values():
         assert new in asked and old not in asked
     assert not asked & set(fix.GONE.values())

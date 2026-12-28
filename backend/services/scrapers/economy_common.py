@@ -51,7 +51,7 @@ class SourceBlocked(Exception):
 # Listings that stopped part-way this run: what was read is kept, and sync_economy says so.
 PARTIAL: list = []
 
-_BLOCK_STATUSES = (403, 429)
+_BLOCK_STATUSES = (401, 403, 429)
 _BLOCK_WORDS = "you have been blocked"          # Cloudflare's page, whatever its status
 
 
@@ -81,6 +81,11 @@ class Item:
     source_kind: str | None = None
     guid: str | None = None
     extras: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        # The key every reader writes, whether or not it called norm_url.
+        self.public_url = _INDEX_PHP.sub("", self.public_url) if self.public_url else self.public_url
+        self.guid = _INDEX_PHP.sub("", self.guid) if self.guid else self.guid
 
 
 def brussels_day(value):
@@ -227,21 +232,28 @@ def clean(s: str | None) -> str | None:
     return _CTRL_RE.sub("", s)
 
 
+# Drupal answers the same page with and without "index.php/" (or "index%2Ephp/") in the path; one
+# address is the key, or each form is stored as its own item (BEREC 121 rows, EBA 14, 28 Dec 2026).
+_INDEX_PHP = re.compile(r"/index(?:\.|%2[eE])php(?=/)")
+
+
 def norm_url(url: str) -> str:
-    """Collapse doubled slashes after the host (some feeds emit ecb.europa.eu//press/...)."""
+    """One address per page: doubled slashes after the host collapsed (some feeds emit
+    ecb.europa.eu//press/...) and "index.php/" removed. Trailing slashes and #fragments are part of
+    stored keys (600 rows end in a slash, 230,000 rows are told apart by a fragment), so they stay."""
     if not url:
         return url
-    url = url.strip()
+    url = _INDEX_PHP.sub("", url.strip())
     m = re.match(r"^(https?://[^/]+)(/.*)$", url)
     if not m:
         return url
     return m.group(1) + re.sub(r"/{2,}", "/", m.group(2))
 
 
-# Sites that refused us this run (D12): a 202, 403, 429 or a WAF challenge. http_get still answers
+# Sites that refused us this run (D12): a 202, 401, 403, 429 or a WAF challenge. http_get still answers
 # None so no caller changes, but each refusal is recorded and sync_economy names it in its degraded
-# line. A 429, a 202 or a challenge closes the host for the run at once; a 403 can be one forbidden
-# file, so the host closes at its second. Until 28 Dec 2026 it was silence, and a run that read
+# line. A 429, a 202 or a challenge closes the host for the run at once; a 401 or 403 can be one
+# forbidden file, so the host closes at its second. Until 28 Dec 2026 it was silence, and a run that read
 # nothing from a refusing site was recorded `success` (sesarju.eu).
 _REFUSALS: list[str] = []
 _REFUSED_HOSTS: set[str] = set()
@@ -267,10 +279,11 @@ def http_get(url: str) -> requests.Response | None:
     try:
         r = requests.get(url, headers={"User-Agent": _UA}, timeout=_TIMEOUT, allow_redirects=True)
         challenged = (getattr(r, "headers", None) or {}).get("x-amzn-waf-action")
-        if r.status_code in (202, 403, 429) or challenged:
-            if r.status_code != 403 or challenged or host in _HOSTS_WITH_A_403:
+        if r.status_code in (202, 401, 403, 429) or challenged:
+            # 401 and 403 can be one closed file; the host closes at the second of them.
+            if r.status_code not in (401, 403) or challenged or host in _HOSTS_WITH_A_403:
                 _REFUSED_HOSTS.add(host)
-            if r.status_code == 403:
+            if r.status_code in (401, 403):
                 _HOSTS_WITH_A_403.add(host)
             _REFUSALS.append(f"{host} HTTP {r.status_code}")
             print(f"[WARN] refused by {host}: HTTP {r.status_code} {url}", flush=True)
@@ -359,12 +372,13 @@ def to_dt(struct) -> datetime | None:
 _MIN_BODY_AFTER_STRIPPING = 200
 
 
-def extract_html(html: str) -> tuple[str | None, str | None]:
+def extract_html(html: str, *, listing_ok: bool = False) -> tuple[str | None, str | None]:
     """(body_txt, body_html) from a server-rendered detail page, or (None, None).
 
     Returns nothing rather than furniture: a bot challenge, a WAF rejection, a listing index
     or a page that is navigation and nothing else are all long enough to pass a length check
-    and are not the document.
+    and are not the document. listing_ok=True is for a curated reference page, where the page
+    itself is the item: an overview of links and "read more" cards is then its content.
     """
     from services.news.rendered_article import (looks_like_challenge, looks_like_listing,
                                                 strip_page_furniture)
@@ -389,7 +403,7 @@ def extract_html(html: str) -> tuple[str | None, str | None]:
             body_html = f"<h1>{_html_mod.escape(h1_text)}</h1>{body_html or ''}"
 
         if body_txt:
-            if looks_like_challenge(body_txt) or looks_like_listing(body_txt):
+            if looks_like_challenge(body_txt) or (not listing_ok and looks_like_listing(body_txt)):
                 return None, None
             # Strip the navigation run a page opens with, then judge what is left. An article
             # BEHIND a nav bar survives; a page that is only the nav bar does not.
@@ -1040,12 +1054,17 @@ def scrape_ecl_file_listing(body_code: str, item_type: str, listing_urls, base: 
 # Items: title from the page h1 (or <title>, else the slug) and the body via
 # extract_html. Reference pages carry no publication date, so document_date is
 # left null. Used across single-body agency folders for their "topics" resource.
+class NothingRead(RuntimeError):
+    """A read that expected pages and got none: the run has failed, it did not find "nothing new"."""
+
+
 def snapshot_topics(body_code: str, base: str, paths, *, fetch_bodies: bool = True,
-                    title_max: int = 300, pace: float = 0.3, retries: int = 2,
+                    title_max: int = 300, pace: float = 1.0, retries: int = 2,
                     prefer_title: bool = False):
     # prefer_title=True reads the title from <title> before the page h1 — for sites
     # whose h1 is a fixed banner/slogan repeated on every page (e.g. CdT).
-    items = []
+    # A page that cannot be fetched is named: the run is degraded; with no page at all it has failed.
+    items, unread = [], []
     now = datetime.now(timezone.utc)
     for path in paths:
         url = base + path if path.startswith("/") else path
@@ -1059,6 +1078,7 @@ def snapshot_topics(body_code: str, base: str, paths, *, fetch_bodies: bool = Tr
             r = http_get(url)
         time.sleep(pace)
         if r is None:
+            unread.append(url)
             continue
         soup = BeautifulSoup(r.text, "html.parser")
         h1 = soup.select_one("main h1, h1")
@@ -1071,10 +1091,19 @@ def snapshot_topics(body_code: str, base: str, paths, *, fetch_bodies: bool = Tr
             title = clean(title_tag.split(" | ")[0].split(" - ")[0])
         else:
             title = clean(url.rstrip("/").rsplit("/", 1)[-1].replace("_en", "").replace("-", " ").title())
-        body_txt, body_html = (extract_html(r.text) if fetch_bodies else (None, None))
+        body_txt, body_html = (extract_html(r.text, listing_ok=True) if fetch_bodies else (None, None))
         items.append(Item(body_code=body_code, item_type="topic", title=(title or url)[:title_max],
                           public_url=norm_url(url), creation_date=now, source_kind="html",
                           guid=norm_url(url), body_txt=body_txt, body_html=body_html))
+    if unread:
+        missed = f"{len(unread)} of {len(items) + len(unread)} topic pages not read: {', '.join(unread)}"
+        if not items:
+            # Every page refused is a wall (D12: degraded, never failed); anything else has failed.
+            refused = {r.split(" HTTP ")[0] for r in _REFUSALS}
+            if all(urlsplit(u).netloc in refused for u in unread):
+                raise SourceBlocked(missed)
+            raise NothingRead(missed)
+        note_partial_read(missed)
     return items
 
 

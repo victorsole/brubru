@@ -50,6 +50,7 @@ _TOPIC_PATHS = [
     "/our-work/search-publications/our-work-by-type/techdispatch_en",
     "/our-work/our-role-technology-monitoring/techsonar_en",
     "/our-work/our-role-dpos_en",
+    "/our-work/cooperation_en",          # new page for the dead international-cooperation (A5, 2979b79a)
     "/our-work/our-role-under-ai-act_en",
     "/our-work/search-publications/subjects/artificial-intelligence_en",
 ]
@@ -164,4 +165,4 @@ def ingest_edps_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:
 def ingest_edps_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:
     # edps.europa.eu rate-limits bursts; pace requests and retry harder.
     return snapshot_topics("edps", _BASE, _TOPIC_PATHS, fetch_bodies=fetch_bodies,
-                           pace=0.6, retries=2)
+                           pace=1.0, retries=2)

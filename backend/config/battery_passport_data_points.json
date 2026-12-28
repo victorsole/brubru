@@ -1,0 +1,570 @@
+[
+ {
+  "number": 1,
+  "name": "Unique identifier",
+  "source": "BR Article 77 (3)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 2,
+  "name": "Identity of who is registering and/or is responsible for the battery passport",
+  "source": "BR Article 77 (3)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 3,
+  "name": "Manufacturer name, registered trade name or registered trade mark",
+  "source": "BR Annex VI A (1)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 4,
+  "name": "Manufacturer postal address, indicating a single contact point",
+  "source": "BR Annex VI A (1)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 5,
+  "name": "If available, manufacturer web and email address",
+  "source": "BR Annex VI A (1)",
+  "ev": "optional, to be filled if such data is available",
+  "lmt": "optional, to be filled if such data is available",
+  "industrial": "optional, to be filled if such data is available"
+ },
+ {
+  "number": 6,
+  "name": "Battery category",
+  "source": "BR Annex VI A (2)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 7,
+  "name": "Model identification and batch or serial number, or product number or another element allowing their identification",
+  "source": "BR Annex VI A (2)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 8,
+  "name": "The place of manufacturer (geographical location of a battery manufacturing plant)",
+  "source": "BR Annex VI A (3)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 9,
+  "name": "The date of manufacturing (month and year)",
+  "source": "BR Annex VI A (4)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 10,
+  "name": "The weight",
+  "source": "BR Annex VI A (5)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 11,
+  "name": "The capacity",
+  "source": "BR Annex VI A (6)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 12,
+  "name": "The chemistry",
+  "source": "BR Annex VI A (7)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 13,
+  "name": "The hazardous substances present in the battery, other than mercury, cadmium or lead",
+  "source": "BR Annex VI A (8)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 14,
+  "name": "Usable extinguishing agent",
+  "source": "BR Annex VI A (9)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 15,
+  "name": "Critical raw materials present in the battery in a concentration of more than 0,1 % weight by weight",
+  "source": "BR Annex VI A (10)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 16,
+  "name": "The material composition of the battery, including its chemistry, hazardous substances present in the battery, other than mercury, cadmium or lead, and critical raw materials present in the battery",
+  "source": "",
+  "ev": "Not to be filled/displayed",
+  "lmt": "Not to be filled/displayed",
+  "industrial": "Not to be filled/displayed"
+ },
+ {
+  "number": 17,
+  "name": "The carbon footprint declaration",
+  "source": "BR Annex XIII 1 (c)",
+  "ev": "Not to be filled/displayed as of February 2027 - format still to be specified in the upcoming implementing act",
+  "lmt": "Not to be filled/displayed as of February 2027 - format still to be specified in the upcoming implementing act",
+  "industrial": "Not to be filled/displayed as of February 2027 - format still to be specified in the upcoming implementing act"
+ },
+ {
+  "number": 18,
+  "name": "The carbon footprint label",
+  "source": "BR Annex XIII 1 (c)",
+  "ev": "Not to be filled/displayed as of February 2027 - format still to be specified in the upcoming implementing act",
+  "lmt": "Not to be filled/displayed as of February 2027 - format still to be specified in the upcoming implementing act",
+  "industrial": "Not to be filled/displayed as of February 2027 - format still to be specified in the upcoming implementing act"
+ },
+ {
+  "number": 19,
+  "name": "Information on responsible sourcing as indicated in the report on battery due diligence policy referred to in Article 52(3)",
+  "source": "BR Annex XIII 1 (d)",
+  "ev": "Not to be filled/displayed as of February 2027 - format still to be specified in the upcoming implementing act",
+  "lmt": "Not to be filled/displayed as of February 2027 - format still to be specified in the upcoming implementing act",
+  "industrial": "Not to be filled/displayed as of February 2027 - format still to be specified in the upcoming implementing act"
+ },
+ {
+  "number": 20,
+  "name": "Percentage share of cobalt that is present in active materials and that has been recovered from battery manufacturing waste or post-consumer waste",
+  "source": "BR Annex XIII 1 (e)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 21,
+  "name": "Percentage share of lithium that is present in active materials and that has been recovered from battery manufacturing waste or post-consumer waste",
+  "source": "BR Annex XIII 1 (e)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 22,
+  "name": "Percentage share of nickel that is present in active materials and that has been recovered from battery manufacturing waste or post-consumer waste",
+  "source": "BR Annex XIII 1 (e)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 23,
+  "name": "The percentage share of lead that is present in the battery and that has been recovered from waste",
+  "source": "BR Annex XIII 1 (e)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 24,
+  "name": "The share of renewable content",
+  "source": "BR Annex XIII 1 (f)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 25,
+  "name": "Rated capacity (in Ah)",
+  "source": "BR Annex XIII 1 (g)",
+  "ev": "Not to be filled/displayed",
+  "lmt": "Not to be filled/displayed",
+  "industrial": "Not to be filled/displayed"
+ },
+ {
+  "number": 26,
+  "name": "Minimal voltage, with temperature range when relevant",
+  "source": "BR Annex XIII 1 (h)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 27,
+  "name": "Nominal voltage, with temperature range when relevant",
+  "source": "BR Annex XIII 1 (h)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 28,
+  "name": "Maximum voltage, with temperature range when relevant",
+  "source": "BR Annex XIII 1 (h)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 29,
+  "name": "Original power capability (in Watts)",
+  "source": "BR Annex XIII 1 (i)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 30,
+  "name": "Power limits, with temperature range when relevant",
+  "source": "BR Annex XIII 1 (i)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 31,
+  "name": "Expected battery lifetime expressed in cycles",
+  "source": "BR Annex XIII 1 (j)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "only applicable for some industrial batteries where lifetime can be expressed in cycles"
+ },
+ {
+  "number": 32,
+  "name": "Reference test used for expected battery lifetime expressed in cycles",
+  "source": "BR Annex XIII 1 (j)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "only applicable for some industrial batteries where lifetime can be expressed in cycles"
+ },
+ {
+  "number": 33,
+  "name": "Capacity threshold for exhaustion",
+  "source": "BR Annex XIII 1 (k)",
+  "ev": "Mandatory",
+  "lmt": "Not to be filled/displayed",
+  "industrial": "Not to be filled/displayed"
+ },
+ {
+  "number": 34,
+  "name": "Temperature range the battery can withstand when not in use (reference test)",
+  "source": "BR Annex XIII 1 (l)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 35,
+  "name": "Period for which the commercial warranty for the calendar life applies",
+  "source": "BR Annex XIII 1 (m)",
+  "ev": "only if applicable (if commercial warranty envisaged)",
+  "lmt": "only if applicable (if commercial warranty envisaged)",
+  "industrial": "only if applicable (if commercial warranty envisaged)"
+ },
+ {
+  "number": 36,
+  "name": "Initial round trip energy efficiency",
+  "source": "BR Annex XIII 1 (n)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "only applicable for some industrial batteries"
+ },
+ {
+  "number": 37,
+  "name": "Round trip energy efficiency at 50 % of cycle-life",
+  "source": "BR Annex XIII 1 (n)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "only applicable for some industrial batteries"
+ },
+ {
+  "number": 38,
+  "name": "Internal battery cell and pack resistance",
+  "source": "BR Annex XIII 1 (o)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 39,
+  "name": "C-rate of relevant cycle-life test",
+  "source": "BR Annex XIII 1 (p)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "only applicable for some industrial batteries"
+ },
+ {
+  "number": 40,
+  "name": "The marking requirements laid down in Article 13(4)",
+  "source": "BR Annex XIII 1 (q)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 41,
+  "name": "The marking requirements laid down in Article 13(5)",
+  "source": "BR Annex XIII 1 (q)",
+  "ev": "cadmium or lead symbol if applicable",
+  "lmt": "cadmium or lead symbol if applicable",
+  "industrial": "cadmium or lead symbol if applicable"
+ },
+ {
+  "number": 42,
+  "name": "The EU declaration of conformity referred to in Article 18",
+  "source": "BR Annex XIII 1 (r)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 43,
+  "name": "The information regarding the prevention and management of waste batteries laid down in Article 74(1), points (a) to (f).",
+  "source": "BR Annex XIII 1 (s)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 44,
+  "name": "Clear, understandable and readable instructions for use in a format that makes it possible to print, download and save them on an electronic device so that the user can access them at all times, in particular during a breakdown of the battery",
+  "source": "BR Annex XIII 1 (t)",
+  "ev": "Not to be filled/displayed as of February 2027 - application provisions on hold pending Omnibus IV adoption",
+  "lmt": "Not to be filled/displayed as of February 2027 - application provisions on hold pending Omnibus IV adoption",
+  "industrial": "Not to be filled/displayed as of February 2027 - application provisions on hold pending Omnibus IV adoption"
+ },
+ {
+  "number": 45,
+  "name": "Detailed composition, including materials used in the cathode, anode and electrolyte",
+  "source": "BR Annex XIII 2 (a)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 46,
+  "name": "Part numbers for components",
+  "source": "BR Annex XIII 2 (b)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 47,
+  "name": "Contact details of sources for replacement spares",
+  "source": "BR Annex XIII 2 (b)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 48,
+  "name": "Dismantling information, including at least: exploded diagrams of the battery system/pack showing the location of battery cells; disassembly sequences; type and number of fastening techniques to be unlocked; tools required for disassembly; warnings if risk of damaging parts exist; amount of cells used and layout",
+  "source": "BR Annex XIII 2 (c)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 49,
+  "name": "Safety measures",
+  "source": "BR Annex XIII 2 (d)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 50,
+  "name": "Results of test reports proving compliance with the requirements laid down in this Regulation or any delegated or implementing act adopted pursuant to this Regulation",
+  "source": "BR Annex XIII 3",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 51,
+  "name": "Rated capacity (in Ah)",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "same as data point number 11 (capacity), but now dynamic",
+  "lmt": "same as data point number 11 (capacity), but now dynamic",
+  "industrial": "if applicable, but now dynamic"
+ },
+ {
+  "number": 52,
+  "name": "Capacity fade (in %)",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 53,
+  "name": "Power (in W)",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 54,
+  "name": "Power fade (in %)",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 55,
+  "name": "Internal resistance (in Ω)",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 56,
+  "name": "Internal resistance increase (in %)",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 57,
+  "name": "Where applicable, energy round trip efficiency (in %)",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "if applicable",
+  "lmt": "if applicable",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 58,
+  "name": "Where applicable, energy round trip efficiency fade (in %)",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "if applicable",
+  "lmt": "if applicable",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 59,
+  "name": "The expected life-time of the battery under the reference conditions for which it has been designed, in terms of cycles, except for non-cycle applications",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 60,
+  "name": "The expected life-time of the battery under the reference conditions for which it has been designed, in terms of calendar years",
+  "source": "BR Annex XIII 4 (a)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 61,
+  "name": "Information on the state of health of the battery pursuant to Article 14: state of certified energy (SOCE)",
+  "source": "BR Annex XIII 4 (b)",
+  "ev": "Mandatory",
+  "lmt": "Not to be filled/displayed",
+  "industrial": "Not to be filled/displayed"
+ },
+ {
+  "number": 62,
+  "name": "Information on the state of health of the battery pursuant to Article 14: remaining capacity",
+  "source": "BR Annex XIII 4 (b)",
+  "ev": "Not to be filled/displayed",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 63,
+  "name": "Information on the state of health of the battery pursuant to Article 14: where possible, the remaining power capability",
+  "source": "BR Annex XIII 4 (b)",
+  "ev": "Not to be filled/displayed",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 64,
+  "name": "Information on the state of health of the battery pursuant to Article 14: where possible, the remaining round trip efficiency",
+  "source": "BR Annex XIII 4 (b)",
+  "ev": "Not to be filled/displayed",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 65,
+  "name": "Information on the state of health of the battery pursuant to Article 14: [where possible,] the evolution of self- discharging rates",
+  "source": "BR Annex XIII 4 (b)",
+  "ev": "Not to be filled/displayed",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 66,
+  "name": "Information on the state of health of the battery pursuant to Article 14: where possible, the ohmic resistance",
+  "source": "BR Annex XIII 4 (b)",
+  "ev": "Not to be filled/displayed",
+  "lmt": "Mandatory",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 67,
+  "name": "Information on the status of the battery, defined as 'original', 'repurposed', 're-used', 'remanufactured' or 'waste'",
+  "source": "BR Annex XIII 4 (c)",
+  "ev": "Mandatory",
+  "lmt": "Mandatory",
+  "industrial": "Mandatory"
+ },
+ {
+  "number": 68,
+  "name": "The number of charging and discharging cycles",
+  "source": "BR Annex XIII 4 (d)",
+  "ev": "if applicable",
+  "lmt": "if applicable",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 69,
+  "name": "Negative events, such as accidents",
+  "source": "BR Annex XIII 4 (d)",
+  "ev": "if applicable",
+  "lmt": "if applicable",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 70,
+  "name": "Periodically recorded information on the operating environmental conditions, including temperature",
+  "source": "BR Annex XIII 4 (d)",
+  "ev": "if applicable",
+  "lmt": "if applicable",
+  "industrial": "if applicable"
+ },
+ {
+  "number": 71,
+  "name": "Periodically recorded information on the state of charge",
+  "source": "BR Annex XIII 4 (d)",
+  "ev": "if applicable",
+  "lmt": "if applicable",
+  "industrial": "if applicable"
+ }
+]

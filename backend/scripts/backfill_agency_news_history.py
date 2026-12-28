@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import time
 from datetime import date, datetime, timezone
@@ -139,6 +140,12 @@ def _held_sql(body: str) -> str:
     return _HELD_ANY_TYPE if body == "ecb" else _HELD
 
 
+def _same_page(body: str, url: str) -> str:
+    """The key two spellings of one page share. ESM re-spelled its bond addresses from
+    "eu1-billion" to "eur1-billion": six held press releases read as missing (28 Dec 2026)."""
+    return re.sub(r"-eur(?=\d)", "-eu", url) if body == "esm" else url
+
+
 _INSERT = ("INSERT INTO economy_items (body_code, item_type, title, summary, public_url, body_txt, body_html, "
            "document_date, creation_date, source_kind, guid) "
            "VALUES (%s, 'news', %s, %s, %s, %s, %s, %s, %s, %s, %s) "
@@ -163,19 +170,45 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
     ap.add_argument("--sizes", action="store_true", help="dry run: read the pages and count the bytes")
     ap.add_argument("--max-db-gb", type=float, default=MAX_DB_GB)
     args = ap.parse_args(argv)
-    conn = conn or connect()
-    cur = conn.cursor()
-    bodies = args.body or BODIES
-    cached: dict = {}
-    if not args.apply:
-        # A dry run reads the held addresses once and gives the connection back: it can run for an
-        # hour, and the pooler has few sessions (ten dry runs exhausted them on 28 Dec 2026).
-        cur.execute("SET TRANSACTION READ ONLY")
-        for body in bodies:
+    opener = (lambda: conn) if conn is not None else connect
+
+    def session(work, *, write: bool = False):
+        """One short database session: opened, used and closed before any page is asked for. The
+        pooler has 15 sessions, shared with production (ten open runs exhausted them on 28 Dec 2026)."""
+        c = opener()
+        try:
+            cur = c.cursor()
+            if not write:
+                cur.execute("SET TRANSACTION READ ONLY")
+            out = work(cur)
+            c.commit() if write else c.rollback()
+            return out
+        finally:
+            c.close()
+
+    def held_of(body):
+        def work(cur):
             cur.execute(_held_sql(body), (body,))
-            cached[body] = {r[0] for r in cur.fetchall()}
-        conn.rollback()
-        conn.close()
+            return {r[0] for r in cur.fetchall()}
+        return session(work)
+
+    def disk_full() -> bool:
+        def work(cur):
+            cur.execute(_DB_SIZE)
+            return cur.fetchone()[0] >= args.max_db_gb * 1e9
+        return session(work)
+
+    def store(rows) -> int:
+        def work(cur):
+            n = 0
+            for row in rows:
+                cur.execute(_INSERT, row)
+                n += max(cur.rowcount, 0)
+            return n
+        return session(work, write=True) if rows else 0
+
+    bodies = args.body or BODIES
+    cached = {} if args.apply else {body: held_of(body) for body in bodies}
     previous_get, ec.http_get = ec.http_get, get   # fetch_detail goes through the same guard
     started = time.monotonic()
     debts: list[str] = []
@@ -183,10 +216,6 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
 
     def out_of_time() -> bool:
         return bool(args.max_seconds) and time.monotonic() - started >= args.max_seconds
-
-    def disk_full() -> bool:
-        cur.execute(_DB_SIZE)
-        return cur.fetchone()[0] >= args.max_db_gb * 1e9
 
     for body in bodies:
         if out_of_time() or written >= args.limit:
@@ -198,12 +227,9 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
             debts.append(f"{body}: blocked by the site ({exc})")
             continue
         debts += unread
-        if args.apply:
-            cur.execute(_held_sql(body), (body,))
-            held = {r[0] for r in cur.fetchall()}
-        else:
-            held = cached[body]
-        missing = sorted((u for u in found if u not in held), key=lambda u: str(found[u][1]), reverse=True)
+        held = held_of(body) if args.apply else cached[body]
+        held_pages = {_same_page(body, u) for u in held}
+        missing = sorted((u for u in found if _same_page(body, u) not in held_pages), key=lambda u: str(found[u][1]), reverse=True)
         total_missing += len(missing)
         print(f"[INFO] {body}: listed since {FLOOR}={len(found)} held={len(held)} missing={len(missing)}"
               + (f" e.g. {[(_day(found[u][1]).isoformat(), u) for u in missing[:2]]}" if missing else ""),
@@ -233,29 +259,30 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
             debts.append(f"{body}: database at {args.max_db_gb} GB or more, nothing written")
             continue
         n = unfetched = 0
+        batch: list = []
         try:
             for url in missing:
-                if out_of_time() or written >= args.limit:
-                    debts.append(f"{body}: {len(missing) - n} item(s) left for the next run")
+                if out_of_time() or written + len(batch) >= args.limit:
+                    debts.append(f"{body}: {len(missing) - n - unfetched} item(s) left for the next run")
                     break
                 title, when, summary = found[url]
                 body_txt, body_html, kind = ec.fetch_detail(url)
                 if kind == "unreachable":   # written now it would stay without text: a later run retries
                     unfetched += 1
                     continue
-                cur.execute(_INSERT, (body, ec.clean(title)[:300], summary, url, ec.clean(body_txt),
-                                      ec.clean(body_html), ec.brussels_day(when), datetime.now(timezone.utc),
-                                      kind if kind in ("html", "pdf") else "html", url))
+                batch.append((body, ec.clean(title)[:300], summary, url, ec.clean(body_txt), ec.clean(body_html),
+                              ec.brussels_day(when), datetime.now(timezone.utc),
+                              kind if kind in ("html", "pdf") else "html", url))
                 n += 1
-                written += max(cur.rowcount, 0)
-                if n % 25 == 0:
-                    conn.commit()
+                if len(batch) == 25:
+                    written += store(batch)
+                    batch = []
                     if disk_full():
                         debts.append(f"{body}: stopped at {args.max_db_gb} GB after {n} item(s)")
                         break
         except ec.SourceBlocked as exc:
             debts.append(f"{body}: blocked by the site after {n} item(s) ({exc})")
-        conn.commit()
+        written += store(batch)
         if unfetched:
             debts.append(f"{body}: {unfetched} item page(s) not read, not written")
     ec.http_get = previous_get

@@ -52,3 +52,36 @@ def test_the_walk_reads_esm_back_to_the_floor():
 def test_the_walk_knows_eppo():
     found, _ = walk.listed("eppo", get=lambda url: _Resp(_ecl(1) if "page=" not in url else ""))
     assert len(found) == 1
+
+
+class _Cursor:
+    def __init__(self, held):
+        self.held = held
+
+    def execute(self, *a):
+        pass
+
+    def fetchall(self):
+        return [(u,) for u in self.held]
+
+
+class _Conn:
+    def __init__(self, held):
+        self.cur = _Cursor(held)
+
+    def cursor(self):
+        return self.cur
+
+    def rollback(self):
+        pass
+
+    def close(self):
+        pass
+
+
+def test_a_respelled_esm_address_is_the_held_page(capsys):
+    cards = (_esm("esm-raises-eur1-billion-tap", "2025-10-14") + _esm("another", "2026-01-02"))
+    get = lambda url: _Resp(cards if "page=" not in url else "")  # noqa: E731
+    held = ["https://www.esm.europa.eu/press-releases/esm-raises-eu1-billion-tap"]
+    walk.main(["--body", "esm"], conn=_Conn(held), get=get)
+    assert "missing=1 " in capsys.readouterr().out

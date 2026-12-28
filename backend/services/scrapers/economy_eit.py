@@ -30,7 +30,7 @@ _TOPIC_PATHS = [
     "/community-activities",
     "/global-challenges",
     "/eit-ecosystem-map",
-    "/our-communities",
+    "/our-communities",  # walled (403, 28 Dec 2026)
     "/our-communities/eit-climate-kic",
     "/our-communities/28digital",
     "/our-communities/eit-food",
@@ -39,8 +39,8 @@ _TOPIC_PATHS = [
     "/our-communities/eit-urban-mobility",
     "/our-communities/eit-water",
     "/eit-community/eit-culture-creativity",
-    "/eit-community/eit-health",
-    "/eit-community/eit-manufacturing",
+    "/our-communities/eit-health",
+    "/our-communities/eit-manufacturing",
 ]
 
 
