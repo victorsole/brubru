@@ -23,3 +23,7 @@ def test_euipo_browser_gives_our_name():
 
 def test_euclid():
     assert eba._EUCLID_HEADERS["User-Agent"] == euipo._TMVIEW_HEADERS["User-Agent"]
+
+
+def test_firds():
+    assert esma._FIRDS_HEADERS["User-Agent"] == euipo._TMVIEW_HEADERS["User-Agent"]
