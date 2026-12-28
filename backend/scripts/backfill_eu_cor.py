@@ -40,6 +40,10 @@ import psycopg2
 ROOT = Path(__file__).resolve().parents[2]
 ENV = ROOT / ".env"
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from services.retention import EARLIEST, FLOOR  # noqa: E402
+
 # AR: opinions on referral. IR: own-initiative opinions (not fetched before 27 Dec 2026).
 CELEX_PATTERN = re.compile(r"^5\d{4}(?:AR|IR)[0-9R().]+$")
 
@@ -258,6 +262,23 @@ def fetch_langs_map() -> dict[str, list[str]]:
     return out
 
 
+def split_by_floor(universe: list[dict]) -> tuple[list[dict], int, int]:
+    """(rows to write, rows dated before the floor, rows with no usable date).
+
+    Only opinions dated FLOOR or later are written. The retention rules delete older ones every day,
+    so writing them again each night would bring them back with new ids (28 Dec 2026)."""
+    keep, old, undated = [], 0, 0
+    for row in universe:
+        day = to_iso(row.get("date"))
+        if day is None or day < EARLIEST:      # a placeholder such as 1001-01-01 is no date
+            undated += 1
+        elif day < FLOOR:
+            old += 1
+        else:
+            keep.append(row)
+    return keep, old, undated
+
+
 # ─────────────────────── DB UPSERT ───────────────────────────────────────
 
 
@@ -336,6 +357,14 @@ def main():
         print("[ERROR] no CELEX read from Cellar: nothing written")
         sys.exit(1)
 
+    listed = universe
+    universe, old, undated = split_by_floor(listed)
+    print(f"[INFO] {len(universe):,} dated {FLOOR} or later; left out: {old:,} dated before it, {undated:,} with no date",
+          flush=True)
+    if not universe:
+        print(f"[ERROR] Cellar gave no opinion dated {FLOOR} or later: nothing written")
+        sys.exit(1)
+
     print("[INFO] Pulling EuroVoc concepts via bulk SPARQL...", flush=True)
     eurovoc = fetch_eurovoc_map()
     print(f"[INFO] {len(eurovoc):,} rows have EuroVoc concepts", flush=True)
@@ -351,7 +380,12 @@ def main():
         cur.execute("SELECT celex FROM eu_cor_opinions")
         held = {r[0] for r in cur.fetchall()}
         new = sorted(r["celex"] for r in universe if r["celex"] not in held)
-        print(f"[DRY-RUN] Cellar lists {len(universe)}, held {len(held)}, new {len(new)}; nothing written")
+        # Counted on Cellar's whole list: the rows to write are already cut at the floor.
+        early = sum(1 for r in listed
+                    if EARLIEST <= (to_iso(r.get("date")) or "") < FLOOR and r["celex"] not in held)
+        print(f"[DRY-RUN] would write {len(universe)} opinions dated {FLOOR} or later ({len(new)} new), "
+              f"held {len(held)}; left out {old} dated before {FLOOR} ({early} of them not held) "
+              f"and {undated} undated; nothing written")
         conn.close()
         return
 

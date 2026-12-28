@@ -262,6 +262,34 @@ Every change to <code>/api/v2/*</code>: endpoint additions, response shape tweak
 
 <h2>2026</h2>
 
+<h3>28 December 2026: removed items flagged, withdrawn names masked, Council votes checked against each sheet</h3>
+<p>Round 2 of the reform onto the EU's own open data. Each change below was backed up before it ran and read back on the live API after.</p>
+<ul>
+<li><strong>Changed:</strong> <code>/api/v2/news/all</code>, <code>/api/v2/events/all</code>, <code>/api/v2/consultations/all</code> and <code>/api/v2/funding/opportunities</code> leave out an item its source no longer lists or that another item replaces. <code>include_removed=true</code> lists them, marked with <code>removed_date</code> or <code>superseded_by</code>; the item route still answers, marked.</li>
+<li><strong>Fixed (personal data):</strong> on <code>/api/v2/funding/eu-funding-recipients</code>, 914 records the Commission has since withdrawn from its Financial Transparency System are marked removed, and the private persons among them are shown as "NATURAL PERSON", as the Commission now publishes them. A search by a withdrawn name finds nothing, with or without <code>include_removed</code>.</li>
+<li><strong>Changed:</strong> <code>/api/v2/council/council-voting-results</code>. Each country's vote is read from the sheet's picture, then checked against the sheet's printed Yes, No, Abstain and Not participating totals and against each group's share of the EU population in the Council's official figures for that year. <code>tally_confidence</code> is <code>high</code> only when both checks pass; otherwise no vote is given. On 28 December: 44 sheets <code>high</code>, 14 withheld for review. Corrected on the way: a country counted as voting yes that did not take part, and an abstention on a unanimous vote.</li>
+<li><strong>Change date:</strong> a Council vote read again now moves its <code>updated_date</code>, so <code>updated_from</code> finds it.</li>
+<li><strong>New:</strong> <code>/api/v2/f4e/news</code> (Fusion for Energy news) and <code>/api/v2/funding/euaa-tenders</code> (the EU Agency for Asylum's open tenders on the Funding and Tenders portal), each with an item route.</li>
+<li><strong>Changed:</strong> <code>/api/v2/commission/financial-sanctions</code> holds 8,054 entries from the Commission's consolidated list; 45 delisted are marked removed. <code>/api/v2/legislative/eur-lex/laws/summaries</code> holds 4,507 summaries; 4,427 carry the summary's own id and the acts it summarises.</li>
+<li><strong>Added:</strong> 1,735 publications of EU bodies from 2025 on, from the Publications Office. Full texts: 28 European Environment Agency reports from their own PDF (each checked against the report's title), 45 EFSA Journal articles and 38 abstracts from Europe PMC (marked as abstracts), and 858 Cedefop news, publications and events.</li>
+<li><strong>Fixed:</strong> 755 Cedefop publications given their date; 106 placeholder dates emptied; 24 gender-equality (EIGE) items that doubled another are now <code>superseded_by</code> it, none deleted.</li>
+<li><strong>Removed:</strong> items dated before 2019 that Brubru no longer keeps: closed infringement cases and their decisions, research projects that ended before 2019, comitology papers of meetings before 2019, and 2,741 older agency news, events and publications.</li>
+<li><strong>Not covered:</strong> sheets whose reading did not check out keep no vote until a reading does; pages behind a human check (some Cedefop pages, Parliament's think-tank studies, committee web pages) are not read, and the run says so.</li>
+</ul>
+
+<h3>27 December 2026: Brubru's API reads the EU's own open data (round 1)</h3>
+<p>Thirty endpoints were moved from copied web pages to the source's own data: the Publications Office's Cellar, Parliament's Open Data service and DG Competition's case files.</p>
+<ul>
+<li><strong>Fixed:</strong> a malformed id on any item route answers 422 <code>invalid_query</code>, and a well-formed id that names nothing answers 404 <code>not_found</code>. No item route answers a server error for a bad id any more (358 of 532 did).</li>
+<li><strong>Fixed:</strong> 62,176 dates that were stored a day early, almost all on <code>/api/v2/commission/state-aid</code>, now carry the stated day. Those rows show as changed once to clients that sync with <code>updated_from</code>.</li>
+<li><strong>Changed:</strong> <code>/api/v2/commission/state-aid</code> and <code>/api/v2/commission/dma-cases</code> read DG Competition's open-data files: 208 state-aid cases added, 62,911 updated, 55 DMA cases updated.</li>
+<li><strong>Added:</strong> <code>/api/v2/commission/commission-register-documents</code> takes communications, staff working documents, proposals and joint communications from Cellar: 2,027 documents added since July 2024, 2,017 with full text, and 439 references now read <code>COM(year) number</code>.</li>
+<li><strong>Added:</strong> <code>/api/v2/general-publications</code> from January 2026 (3,385, 2,690 with full text); 136 Commission implementing decisions on <code>/api/v2/legislative/implementing-acts</code>, and 923 parent acts filled; 41 procedures on <code>/api/v2/legislative/oeil/procedures</code>; 13 EuroVoc concepts, and 107 marked deprecated, 101 with their replacement.</li>
+<li><strong>Added (Parliament):</strong> full texts on <code>/api/v2/parliament/texts-adopted</code> from Parliament's Open Data (current term); 125 texts on <code>/api/v2/parliament/plenary-tabled-texts</code>, with item routes for tabled and submitted texts; 536 parliamentary questions and 603 answers refreshed; 12,745 conflict-of-interest declarations on <code>/api/v2/parliament/mep-declarations</code>.</li>
+<li><strong>Added:</strong> 244 Council press releases since 15 October, from the copies Brubru's news job holds (marked <code>text_source: news_copy</code>); 68 expert groups the Commission no longer lists, marked removed on <code>/api/v2/commission/expert-groups</code>; food safety alerts with their full text on <code>/api/v2/commission/rasff</code> (524, from 77).</li>
+<li><strong>Not covered:</strong> general publications before 2026; adopted texts of earlier terms; Parliament pages behind a human check.</li>
+</ul>
+
 <h3>16 December 2026: Commission meetings from the Commission's own files, with every organisation's register id</h3>
 <p>The meetings between the Commission and interest representatives were compared with the Commission's own exports of them (EU Open Data portal, CC BY 4.0). Brubru now loads those four files instead of reading the Transparency Initiative's web pages.</p>
 <ul>
