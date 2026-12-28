@@ -51,7 +51,7 @@ _TOPIC_PATHS = [
     "/about-erc/erc-legal-basis",
     "/apply-grant",
     "/apply-grant/starting-grants",
-    "/apply-grant/consolidator-grants",
+    "/apply-grant/consolidator-grant",
     "/apply-grant/advanced-grants",
     "/apply-grant/proof-concept",
     "/apply-grant/synergy-grants",
