@@ -6,7 +6,9 @@ challenge, so they served no body (5 Oct 2026). The journal is open access and
 Europe PMC holds the same articles: DOI -> PMCID -> full-text XML.
 
 A body is stored only when Europe PMC's title matches the row's own title, so a
-DOI that resolves to another article can never write its text here.
+DOI that resolves to another article can never write its text here. Where Europe PMC
+has no full text, its abstract is stored, marked as such, and asked again each run so
+the full text replaces it when it arrives. Weekly (api/cron.py) since 28 Dec 2026.
 
     python3.12 scripts/fetch_efsa_journal_bodies.py            # dry run
     python3.12 scripts/fetch_efsa_journal_bodies.py --apply
@@ -32,6 +34,14 @@ from api.v1._body import body_from_html_or_text  # noqa: E402
 from core.database import SessionLocal  # noqa: E402
 
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
+ABSTRACT_MARK = "Abstract only (EFSA Journal article)."
+PACE_SECONDS = 1.1
+# Rows with no text, and rows holding only the abstract this script stored.
+_SELECT = ("SELECT id, title, public_url, coalesce(body_txt, '') AS held FROM economy_items WHERE body_code = 'efsa' "
+           "AND public_url LIKE '%onlinelibrary.wiley.com/doi/%' "
+           "AND (coalesce(length(body_txt), 0) = 0 OR body_txt LIKE :mark) ORDER BY id")
+_UPDATE = ("UPDATE economy_items SET body_txt = :t, body_html = :h, fetched_at = now() WHERE id = :id "
+           "AND (coalesce(length(body_txt), 0) = 0 OR (body_txt LIKE :mark AND length(body_txt) < length(:t)))")
 
 
 def _norm(s: str) -> str:
@@ -41,7 +51,12 @@ def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
+def _plain(markup: str) -> str:
+    return " ".join(re.sub(r"<[^>]+>", " ", html.unescape(markup or "")).split())
+
+
 def _get(url: str) -> bytes:
+    time.sleep(PACE_SECONDS)
     req = urllib.request.Request(url, headers={"User-Agent": "Brubru/1.0 (hello@beresol.eu)"})
     return urllib.request.urlopen(req, timeout=60).read()
 
@@ -57,7 +72,10 @@ def full_text(doi: str, title: str) -> tuple[str | None, str]:
         return None, "Europe PMC title differs"
     pmcid = hit.get("pmcid")
     if not pmcid:
-        return None, "no PMCID (abstract only)"
+        abstract = _plain(hit.get("abstractText"))
+        if len(abstract) < 200:
+            return None, "no PMCID and no abstract"
+        return f"{ABSTRACT_MARK}\n\n{abstract}", "abstract"
     root = ET.fromstring(_get(f"{EPMC}/{pmcid}/fullTextXML"))
     parts = []
     for abstract in root.iter("abstract"):
@@ -73,39 +91,50 @@ def full_text(doi: str, title: str) -> tuple[str | None, str]:
     return (txt, "") if len(txt) >= 500 else (None, "full text too short")
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
+    mark = ABSTRACT_MARK + "%"
     db = SessionLocal()
-    rows = db.execute(text(
-        "SELECT id, title, public_url FROM economy_items WHERE body_code = 'efsa' "
-        "AND public_url LIKE '%onlinelibrary.wiley.com/doi/%' "
-        "AND coalesce(length(body_txt), 0) = 0 ORDER BY id")).fetchall()
-    db.close()
-    ok, reasons, found = 0, {}, []
+    rows = db.execute(text(_SELECT), {"mark": mark}).fetchall()
+    db.close()                       # the reads take minutes: no connection is held across them
+    full, abstracts, errors, reasons, found = 0, 0, 0, {}, []
     for r in rows:
         doi = r.public_url.split("/doi/", 1)[1].split("?")[0]
         try:
             txt, why = full_text(doi, r.title)
         except Exception as exc:  # noqa: BLE001
             txt, why = None, type(exc).__name__
-        if txt:
-            ok += 1
+            errors += 1
+        if txt and why == "abstract" and r.held:
+            reasons["abstract already held"] = reasons.get("abstract already held", 0) + 1
+        elif txt:
+            abstracts += why == "abstract"
+            full += why != "abstract"
             found.append((r.id, txt))
         else:
             reasons[why] = reasons.get(why, 0) + 1
-        time.sleep(0.3)
-    print(f"[INFO] {len(rows)} rows; full text for {ok}; not stored: {reasons}")
+    sizes = sorted(len(t) for _, t in found)
+    print(f"[INFO] {len(rows)} rows; full text for {full}; abstract for {abstracts}; not stored: {reasons}; "
+          f"characters min {sizes[0] if sizes else 0}, median {sizes[len(sizes) // 2] if sizes else 0}, "
+          f"max {sizes[-1] if sizes else 0}")
     if args.apply and found:
         db = SessionLocal()
+        stored = 0
         for rid, txt in found:
-            db.execute(text("UPDATE economy_items SET body_txt = :t, body_html = :h, "
-                            "fetched_at = now() WHERE id = :id"),
-                       {"t": txt, "h": body_from_html_or_text(txt)[0], "id": rid})
+            stored += db.execute(text(_UPDATE), {"t": txt, "h": body_from_html_or_text(txt)[0],
+                                                 "id": rid, "mark": mark}).rowcount
         db.commit()
-        print(f"[OK] stored {len(found)}")
-    return 0 if ok or not rows else 1
+        db.close()
+        print(f"[OK] stored {stored}")
+    # Most weeks there is nothing new, which is not a failure. A source that did not answer is.
+    if rows and errors == len(rows):
+        print("[ERROR] Europe PMC answered for no row")
+        return 1
+    if errors:
+        print(f"[SYNC_STATUS] degraded: {errors} of {len(rows)} EFSA articles not read from Europe PMC")
+    return 0
 
 
 if __name__ == "__main__":
