@@ -74,4 +74,4 @@ def test_news_keeps_the_listing_when_only_the_articles_are_walled(monkeypatch, c
     _web(monkeypatch, lambda u: (200, listing) if u.endswith("/news") else WALLS[0])
     [item] = news.ingest_echa_news()
     assert item.title == "A first ECHA news item"
-    assert "[SYNC_STATUS] degraded: echa news" in capsys.readouterr().out
+    assert "degraded: echa news: article texts not read" in capsys.readouterr().out
