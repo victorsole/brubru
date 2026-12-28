@@ -21,8 +21,9 @@ from api.v1._row_dates import row_updated
 from api.v2.economy_endpoints import EconomyItem, _get_item
 from core.database import get_db
 from core.identifiers import PkInt
+from services.retention import FLOOR
 
-SINCE = date(2019, 1, 1)
+SINCE = date.fromisoformat(FLOOR)
 _ORDERS = {"recent": "document_date DESC NULLS LAST, id DESC", "oldest": "document_date ASC, id ASC",
            "title": "title ASC, id ASC"}
 _TABLES = {"eesc": ("eu_eesc_opinions", "eesc_url"), "cor": ("eu_cor_opinions", "cor_url")}
@@ -95,12 +96,13 @@ def count_opinions(db: Session, body_code: str) -> int:
 
 def _list_doc(name: str, code: str, celex: str) -> str:
     return f"""**What it does**
-The opinions of the {name} adopted since 2019, newest first, from the Publications Office: on
+The opinions of the {name} adopted since {SINCE.year}, newest first, from the Publications Office: on
 referral and on its own initiative. Resolutions and corrigenda are not listed.
 
 **When to use it**
-To follow what the committee has said on EU legislation. `/advisory-opinions/{code}` reaches back
-before 2019. An opinion still being drafted is not here until it is published.
+To follow what the committee has said on EU legislation. `/advisory-opinions/{code}` lists the same
+opinions, since {SINCE.year}, with the rapporteur and session. An opinion still being drafted is not
+here until it is published.
 
 **Input**
 - `q`: words to find in the title or the text.
@@ -181,7 +183,7 @@ def add_opinion_routes(router, body_code: str, name: str) -> None:
     tag = f"v2-{body_code}"
     router.add_api_route("/opinions", list_ep, methods=["GET"], tags=[tag],
                          response_model=PaginatedResponse[CommitteeOpinion],
-                         summary=f"{name}: opinions since 2019 (newest first)",
+                         summary=f"{name}: opinions since {SINCE.year} (newest first)",
                          description=_list_doc(name, body_code, "52026" + ("AE" if body_code == "eesc" else "AR") + "NNNN"))
     router.add_api_route("/opinions/{item_id}", detail_ep, methods=["GET"], tags=[tag],
                          response_model=CommitteeOpinion, summary=f"{name}: one opinion (full text)",

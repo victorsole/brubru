@@ -21,14 +21,14 @@ def _universe(code):
 
 class _Cursor:
     def __init__(self):
-        self.written, self.rowcount = [], 1
+        self.written, self.rowcount, self.held = [], 1, []
 
     def execute(self, sql, params=None):
         if params:
             self.written.append(params)
 
     def fetchall(self):
-        return []
+        return [(celex,) for celex in self.held]
 
     def close(self):
         pass
@@ -72,13 +72,15 @@ def test_only_opinions_dated_from_the_floor_are_written(script, monkeypatch):
     assert [p["document_date"] for p in conn.cur.written] == ["2026-03-01", "2019-01-01"]
 
 
-def test_the_dry_run_says_how_many_and_that_none_is_older(script, monkeypatch, capsys):
-    mod, conn, _ = script
+def test_the_dry_run_counts_the_older_opinions_on_cellars_whole_list(script, monkeypatch, capsys):
+    mod, conn, body = script
+    conn.cur.held = [_universe(BODIES[body])[3]["celex"]]      # one of the two older ones is still held
     monkeypatch.setattr(sys, "argv", ["x"])
     mod.main()
     out = capsys.readouterr().out
-    assert "would write 2 opinions dated 2019-01-01 or later (2 new, 0 of them before 2019-01-01)" in out
-    assert "left out 2 older and 2 undated" in out and conn.readonly and not conn.cur.written
+    assert "would write 2 opinions dated 2019-01-01 or later (2 new), held 1" in out
+    assert "left out 2 dated before 2019-01-01 (1 of them not held) and 2 undated" in out
+    assert conn.readonly and not conn.cur.written
 
 
 def test_the_floor_is_the_retention_rules_own(script):

@@ -143,7 +143,8 @@ def test_the_backfill_takes_own_initiative_opinions_and_a_dry_run_writes_nothing
     monkeypatch.setattr(job.sys, "argv", ["x"])
     job.main()
     assert Conn.readonly and len(ran) == 1 and ran[0].startswith("SELECT")
-    assert "(1 new, 0 of them before 2019-01-01)" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "(1 new), held 1; left out 0 dated before 2019-01-01 (0 of them not held)" in out
     monkeypatch.setattr(job, "fetch_universe", lambda: [])
     with pytest.raises(SystemExit):
         job.main()
@@ -159,3 +160,28 @@ def test_a_universe_cut_at_the_row_cap_is_refused(monkeypatch, code):
     monkeypatch.setattr(job, "_sparql_post", lambda q: {"results": {"bindings": [{}] * 10000}})
     with pytest.raises(RuntimeError):
         job.fetch_universe()
+
+
+def test_the_folders_floor_and_texts_follow_the_retention_rule(monkeypatch):
+    from services import retention
+    monkeypatch.setattr(retention, "FLOOR", "2020-01-01")
+    path = Path(__file__).resolve().parents[1] / "api" / "v2" / "_committee_opinions.py"
+    spec = importlib.util.spec_from_file_location("floor_moved", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.SINCE.isoformat() == "2020-01-01"
+    assert "adopted since 2020" in mod._list_doc("EESC", "eesc", "x")
+
+
+def test_no_opinion_route_text_promises_more_than_the_floor():
+    from api.v1.advisory_opinions import router as v1
+    from api.v2.eesc import router as v2
+    texts = [r.description for r in list(v1.routes) + list(v2.routes) if "opinion" in r.path]
+    assert len(texts) == 7          # five of the register, two of the folder
+    for words in texts:
+        assert "further back" not in words and "before 2019" not in " ".join(words.split())
+    for r in v1.routes:
+        if not r.path.endswith("{item_id}"):
+            assert "since 2019" in " ".join(r.description.split()), r.path
+        assert [line for line in r.description.splitlines() if line.startswith("**") and line.endswith("**")] == [
+            "**What it does**", "**When to use it**", "**Input**", "**Try it**", "**You get back**"], r.path
