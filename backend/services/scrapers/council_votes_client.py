@@ -139,6 +139,11 @@ _VISION_PROMPT = (
 )
 
 
+def set_deadline(at: Optional[float]) -> None:
+    global _deadline
+    _deadline = at
+
+
 def usable_engines(key: str) -> Tuple[str, ...]:
     """ENGINES this key lists (GET /v1/models, free, read once), less those refused in this run.
 
@@ -188,12 +193,14 @@ def _post(url: str, key: str, payload: dict):
     global _last_call
     for attempt in range(RETRIES + 1):
         time.sleep(max(0.0, _last_call + _gap.get(payload["model"], CALL_GAP) - time.monotonic()))
-        r = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, json=payload, timeout=120)
-        _last_call = time.monotonic()
+        _last_call = time.monotonic()      # the limit counts requests, from the moment each is sent
+        r = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, json=payload, timeout=CALL_TIMEOUT)
         _note_limit(payload["model"], r)
         if r.status_code != 429 or attempt == RETRIES or payload["model"] in _refused:
             return r
         wait = _retry_after(r, attempt)
+        if _deadline is not None and time.monotonic() + wait > _deadline:
+            return r
         logger.warning("[COUNCIL-VOTES] %s HTTP 429: retry %s of %s in %.0f s",
                        payload["model"], attempt + 1, RETRIES, wait)
         time.sleep(wait)
@@ -231,15 +238,34 @@ IMAGE_SIDE = 1540         # the sheet is cut to its content and enlarged to this
 API = "https://api.mistral.ai/v1"
 CALL_GAP = 1.1            # seconds between calls: the free tier allows about one a second
 RETRIES = 3               # of a 429, then the next model
+CALL_TIMEOUT = 90
 MAX_WAIT = 60.0
 _last_call = 0.0
 _listed: Dict[str, Tuple[str, ...]] = {}      # per key: the ENGINES it may call
 _refused: set = set()                         # models this run may not call: 403, or no quota
+_deadline: Optional[float] = None             # time.monotonic() after which no retry or further model
 _gap: Dict[str, float] = {}                   # seconds between calls, from the model's own limit
 CHOICES = ("for", "against", "abstain", "not_participating")
 _PRINTED = {"for": "yes", "against": "no", "abstain": "abstain", "not_participating": "not_participating"}
 _SIGN = {"for": "+", "against": "-", "abstain": "0"}
 
+
+# Population of each Member State for qualified majority voting, Annex III of the Council's Rules of
+# Procedure, copied 28 Dec 2026 from the English text on Cellar (each table adds up to the EU total
+# printed under it): 2026 from Council Decision (EU, Euratom) 2025/2427 (OJ L, 27.11.2025), 2027 from
+# 2026/2607 (OJ L, 24.11.2026). The Council replaces the table every 1 January: add the year here, or
+# every reading of that year is withheld.
+POPULATION = {
+    2026: {"BE": 11_900_123, "BG": 6_437_360, "CZ": 10_921_096, "DK": 5_985_790, "DE": 83_502_300, "EE": 1_369_995, "IE": 5_440_278,
+           "EL": 10_409_547, "ES": 49_093_546, "FR": 68_635_943, "HR": 3_874_350, "IT": 59_635_202, "CY": 982_966, "LV": 1_860_565,
+           "LT": 2_890_664, "LU": 680_084, "HU": 9_539_502, "MT": 574_250, "NL": 18_191_086, "AT": 9_180_000, "PL": 37_475_594,
+           "PT": 10_749_635, "RO": 19_036_031, "SI": 2_130_850, "SK": 5_456_246, "FI": 5_626_971, "SE": 10_583_000},
+    2027: {"BE": 11_955_308, "BG": 6_423_207, "CZ": 10_931_023, "DK": 6_016_030, "DE": 83_415_684, "EE": 1_360_745, "IE": 5_511_056,
+           "EL": 10_366_586, "ES": 49_596_376, "FR": 69_112_309, "HR": 3_876_002, "IT": 59_762_989, "CY": 997_361, "LV": 1_845_096,
+           "LT": 2_887_592, "LU": 689_189, "HU": 9_488_428, "MT": 588_254, "NL": 18_277_969, "AT": 9_197_500, "PL": 37_289_701,
+           "PT": 11_424_031, "RO": 19_041_322, "SI": 2_135_107, "SK": 5_441_257, "FI": 5_632_881, "SE": 10_586_000},
+}
+SHARE_ROUNDING = 0.0051   # the sheet prints shares to two decimals; six 2026 sheets agree to 0.0049
 
 def _number(raw) -> Optional[float]:
     try:
@@ -281,11 +307,30 @@ def _printed_totals(data: dict) -> Dict[str, Dict[str, Optional[float]]]:
     return out
 
 
-def check_reading(votes: Dict[str, str], printed: dict, population: Dict[str, float]) -> List[str]:
-    """Why this reading may not be stored as votes; [] when the rows agree with the printed table.
+def _share_problems(votes: Dict[str, str], printed: dict, figures: Dict[str, int]) -> List[str]:
+    """Each group's share of the participating population, from the official figures, against the sheet."""
+    voting = sum(n for k, n in figures.items() if votes.get(k) != "not_participating")
+    problems = []
+    for c in ("for", "against", "abstain"):
+        total = sum(figures[k] for k, v in votes.items() if v == c) * 100 / voting if voting else 0.0
+        share = printed[c]["population_pct"]
+        if share is None:
+            share = 0.0 if printed[c]["members"] == 0 else None
+        if share is None:
+            problems.append(f"{c}: the sheet's population share was not read")
+        elif abs(total - share) > SHARE_ROUNDING:
+            problems.append(f"{c}: these States hold {total:.2f}% of the population, the sheet prints {share}%")
+    return problems
 
-    The counts are the test. The population shares are a second one, used when the model read them:
-    it catches two rows exchanged, which leaves every count right."""
+
+def check_reading(votes: Dict[str, str], printed: dict, year: Optional[int] = None) -> List[str]:
+    """Why this reading may not be stored as votes; [] when it agrees with the printed table.
+
+    Two tests against that table. The counts of rows. And the population each group holds, worked out
+    from the Council's official figures (not from anything the model read): it catches two rows
+    exchanged, which leaves every count right. Ireland and Slovakia differ by less than the sheet's
+    rounding, so those two exchanged can pass. `year` is the sheet's: a December vote may be published
+    in January, so the year before is accepted too."""
     problems = []
     if len(votes) != 27:
         problems.append(f"{len(votes)} of 27 Member States read")
@@ -297,16 +342,15 @@ def check_reading(votes: Dict[str, str], printed: dict, population: Dict[str, fl
         codes = [k for k, v in votes.items() if v == c]
         if len(codes) != printed[c]["members"]:
             problems.append(f"{c}: {len(codes)} rows, the sheet prints {printed[c]['members']}")
-        share = printed[c]["population_pct"]
-        if c != "not_participating" and share is not None and all(k in population for k in codes):
-            total = sum(population[k] for k in codes)
-            if abs(total - share) > 0.1:
-                problems.append(f"{c}: rows hold {total:.2f}% of the population, the sheet prints {share}%")
-    return problems
+    years = [y for y in (year, year - 1) if y in POPULATION] if year else list(POPULATION)
+    if not years:
+        return problems + [f"no official population figures for {year}"]
+    by_year = [_share_problems(votes, printed, POPULATION[y]) for y in years]
+    return problems + ([] if [] in by_year else by_year[0])
 
 
 def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
-                   answered: Optional[list] = None) -> Optional[Dict]:
+                   answered: Optional[list] = None, year: Optional[int] = None) -> Optional[Dict]:
     """Vision-parse the vote image into per-country votes checked against the sheet's own table.
 
     Two models in turn, the second only when the first does not check out. confidence is 'high'
@@ -317,11 +361,13 @@ def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
 
     best = None
     for model in (usable_engines(mistral_key) if mistral_key else ()):
+        if _deadline is not None and time.monotonic() > _deadline:
+            break
         try:
             data = _vision_call(b64, model, mistral_key, answered)
             if not data or not data.get("countries"):
                 continue
-            votes, population, twice = {}, {}, set()
+            votes, twice = {}, set()
             for c in data["countries"]:
                 code = (c.get("code") or "").upper().strip()
                 code = "EL" if code == "GR" else code
@@ -331,16 +377,13 @@ def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
                 if votes.get(code, v) != v:
                     twice.add(code)
                 votes[code] = v
-                share = _number(c.get("population_pct"))
-                if share is not None:
-                    population[code] = share
             printed = _printed_totals(data)
         except Exception as e:
             logger.warning("[COUNCIL-VOTES] vision err %s: %s", model, str(e)[:120])
             continue
         if not votes:
             continue
-        problems = check_reading(votes, printed, population)
+        problems = check_reading(votes, printed, year)
         if twice:
             problems.append(f"read twice with different votes: {', '.join(sorted(twice))}")
         count = {c: sum(1 for v in votes.values() if v == c) for c in CHOICES}

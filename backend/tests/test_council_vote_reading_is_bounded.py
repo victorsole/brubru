@@ -21,8 +21,9 @@ def _every_engine_is_listed(monkeypatch):
 
 def _reading(yes):
     """27 States in favour; `yes` is the count the sheet prints, None when the table was not read."""
-    totals = None if yes is None else {"yes": {"members": yes}, "no": {"members": 0},
-                                       "abstain": {"members": 27 - yes}, "not_participating": {"members": 0}}
+    totals = None if yes is None else {"yes": {"members": yes, "population_pct": 100}, "no": {"members": 0},
+                                       "abstain": {"members": 27 - yes, "population_pct": 0},
+                                       "not_participating": {"members": 0}}
     return {"countries": [{"code": c, "vote": "for"} for c in EU], "totals": totals}
 
 
@@ -67,7 +68,7 @@ def _run(monkeypatch, replied, dropped=()):
     monkeypatch.setattr(job, "fetch_pdf", lambda url: b"pdf")
     monkeypatch.setattr(job, "parse_pdf", lambda pdf: {"has_vote_image": True, "vote_image": b"png"})
     monkeypatch.setattr(job, "vision_extract",
-                        lambda png, key, answered=None: answered.extend(["m"] if replied else []) or None)
+                        lambda png, key, answered=None, year=None: answered.extend(["m"] if replied else []) or None)
     return job.main(["--apply"], today=date(2026, 12, 27)), db
 
 

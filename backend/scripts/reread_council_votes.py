@@ -55,7 +55,8 @@ def estimate(images: int) -> tuple[float, float]:
 def _rows(db) -> list[dict]:
     return [dict(r) for r in db.execute(text(
         "SELECT CAST(id AS text) AS id, vote_key, source_url, votes_for, votes_against, votes_abstention, "
-        "total_records, country_breakdown FROM ep_roll_call_votes WHERE level = 'council' "
+        "total_records, country_breakdown, CAST(vote_date AS text) AS vote_date "
+        "FROM ep_roll_call_votes WHERE level = 'council' "
         "ORDER BY vote_key")).mappings().all()]
 
 
@@ -201,7 +202,7 @@ def main(argv=None) -> int:
                 if not paid:
                     print(f"  {row['vote_key']:34s} to read; stored {_tally(row)}")
                     continue
-                vis = vision_extract(png, key, [])
+                vis = vision_extract(png, key, [], year=int(row["vote_date"][:4]) if row.get("vote_date") else None)
                 if not vis:
                     failed.append(row["vote_key"])
                     print(f"  {row['vote_key']:34s} no reading: left as it is")
