@@ -51,7 +51,7 @@ class SourceBlocked(Exception):
 # Listings that stopped part-way this run: what was read is kept, and sync_economy says so.
 PARTIAL: list = []
 
-_BLOCK_STATUSES = (403, 429)
+_BLOCK_STATUSES = (401, 403, 429)
 _BLOCK_WORDS = "you have been blocked"          # Cloudflare's page, whatever its status
 
 
@@ -238,10 +238,10 @@ def norm_url(url: str) -> str:
     return m.group(1) + re.sub(r"/{2,}", "/", m.group(2))
 
 
-# Sites that refused us this run (D12): a 202, 403, 429 or a WAF challenge. http_get still answers
+# Sites that refused us this run (D12): a 202, 401, 403, 429 or a WAF challenge. http_get still answers
 # None so no caller changes, but each refusal is recorded and sync_economy names it in its degraded
-# line. A 429, a 202 or a challenge closes the host for the run at once; a 403 can be one forbidden
-# file, so the host closes at its second. Until 28 Dec 2026 it was silence, and a run that read
+# line. A 429, a 202 or a challenge closes the host for the run at once; a 401 or 403 can be one
+# forbidden file, so the host closes at its second. Until 28 Dec 2026 it was silence, and a run that read
 # nothing from a refusing site was recorded `success` (sesarju.eu).
 _REFUSALS: list[str] = []
 _REFUSED_HOSTS: set[str] = set()
@@ -267,10 +267,11 @@ def http_get(url: str) -> requests.Response | None:
     try:
         r = requests.get(url, headers={"User-Agent": _UA}, timeout=_TIMEOUT, allow_redirects=True)
         challenged = (getattr(r, "headers", None) or {}).get("x-amzn-waf-action")
-        if r.status_code in (202, 403, 429) or challenged:
-            if r.status_code != 403 or challenged or host in _HOSTS_WITH_A_403:
+        if r.status_code in (202, 401, 403, 429) or challenged:
+            # 401 and 403 can be one closed file; the host closes at the second of them.
+            if r.status_code not in (401, 403) or challenged or host in _HOSTS_WITH_A_403:
                 _REFUSED_HOSTS.add(host)
-            if r.status_code == 403:
+            if r.status_code in (401, 403):
                 _HOSTS_WITH_A_403.add(host)
             _REFUSALS.append(f"{host} HTTP {r.status_code}")
             print(f"[WARN] refused by {host}: HTTP {r.status_code} {url}", flush=True)
@@ -1084,6 +1085,10 @@ def snapshot_topics(body_code: str, base: str, paths, *, fetch_bodies: bool = Tr
     if unread:
         missed = f"{len(unread)} of {len(items) + len(unread)} topic pages not read: {', '.join(unread)}"
         if not items:
+            # Every page refused is a wall (D12: degraded, never failed); anything else has failed.
+            refused = {r.split(" HTTP ")[0] for r in _REFUSALS}
+            if all(urlsplit(u).netloc in refused for u in unread):
+                raise SourceBlocked(missed)
             raise NothingRead(missed)
         note_partial_read(missed)
     return items

@@ -7,6 +7,7 @@ Part of Phase 11: Testing
 
 import pytest
 import asyncio
+import sys
 from typing import AsyncGenerator
 from unittest.mock import Mock, AsyncMock, patch
 import aiohttp
@@ -38,6 +39,21 @@ def _no_real_browser(request, monkeypatch):
             monkeypatch.setattr(f"{mod}.{name}", refuse)
         except (ImportError, AttributeError):
             pass
+
+
+@pytest.fixture(autouse=True)
+def _no_leaked_block_state():
+    """What one test's refused site or failed read left in a module must not reach the next test."""
+    yield
+    ec = sys.modules.get("services.scrapers.economy_common")
+    if ec:
+        ec.reset_refusals()
+        ec.take_partial_reads()
+        ec.PARTIAL.clear()
+    sync = sys.modules.get("scripts.sync_economy")
+    for name in ("_FAILED", "_BLOCKED", "_NOTHING_READ"):
+        if sync and hasattr(sync, name):
+            getattr(sync, name).clear()
 
 
 # ============================================================================

@@ -16,15 +16,21 @@ class _Gone:
     status_code, headers, content, text = 404, {}, b"", ""
 
 
+class _Refused(_Gone):
+    def __init__(self, status):
+        self.status_code = status
+
+
 class _Db:
     def __init__(self, **kw): pass
     def rollback(self): pass
     def close(self): pass
 
 
-def _run(monkeypatch, capsys, dead):
+def _run(monkeypatch, capsys, dead, status=None):
     ec.reset_refusals(); ec.take_partial_reads(); se._FAILED.clear(); se._NOTHING_READ.clear(); se._BLOCKED.clear()
-    monkeypatch.setattr(ec.requests, "get", lambda url, **kw: _Gone() if any(d in url for d in dead) else _Page())
+    monkeypatch.setattr(ec.requests, "get", lambda url, **kw: _Refused(status) if status else
+                        _Gone() if any(d in url for d in dead) else _Page())
     monkeypatch.setattr(ec.time, "sleep", lambda s: None)
     monkeypatch.setitem(se.INGESTORS, ("sns", "topic"),
                         lambda **kw: ec.snapshot_topics("sns", "https://x.europa.eu", ["/a", "/b"]))
@@ -64,3 +70,9 @@ def test_no_page_read_fails_the_run(monkeypatch, capsys):
     code, out, stored = _run(monkeypatch, capsys, dead=("/a", "/b"))
     assert code == 1 and not stored
     assert "[SYNC_STATUS] degraded:" in out and "2 of 2 topic pages not read" in out
+
+
+@pytest.mark.parametrize("status", [401, 403, 429])
+def test_a_site_refusing_every_page_is_degraded_not_failed(monkeypatch, capsys, status):
+    code, out, stored = _run(monkeypatch, capsys, dead=(), status=status)
+    assert code == 0 and not stored and "blocked by the site" in out
