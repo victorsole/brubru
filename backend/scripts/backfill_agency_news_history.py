@@ -73,11 +73,16 @@ def _sources(body: str):
         return [(lambda n: base if n == 0 else f"{base}?p={n + 1}", mod._parse_news)]
     if body == "eccc":
         return [(paged(u), lambda h: ec._parse_ecl_cards(h, mod._BASE)) for u in mod.NEWS_PAGES]
+    if body == "eppo":
+        return [(paged(u), lambda h: ec._parse_ecl_cards(h, mod._BASE)) for u in mod.EPPO_NEWS_PAGES]
+    if body == "esm":
+        return [(paged(f"{mod._BASE}/newsroom"), mod.parse_news_cards)]
     parser = {"acer": "_parse_news"}.get(body, "_parse")
     return [(paged(u), getattr(mod, parser)) for u in mod.NEWS_PAGES]
 
 
-BODIES = ("acer", "easa", "eccc", "emsa", "enisa", "era", "eu_lisa", "eurojust", "euspa", "frontex")
+BODIES = ("acer", "easa", "eccc", "emsa", "enisa", "era", "eu_lisa", "eurojust", "euspa", "frontex",
+          "eppo", "esm")
 
 
 def _day(value) -> date | None:
