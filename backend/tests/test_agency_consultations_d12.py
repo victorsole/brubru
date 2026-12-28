@@ -39,7 +39,7 @@ def test_we_say_who_we_are_and_a_newsletter_captcha_is_not_a_check(monkeypatch):
     assert asked[0][1].startswith("BrubruBot/") and "Mozilla" not in asked[0][1]
 
 
-@pytest.mark.parametrize("answer", [(200, CHECK), (403, "no"), (202, "")])
+@pytest.mark.parametrize("answer", [(200, CHECK), (403, "no"), (202, ""), (200, "<title>Azure WAF</title>")])
 def test_a_check_or_refusal_is_blocked(monkeypatch, answer):
     _web(monkeypatch, lambda u: answer)
     with pytest.raises(SourceBlocked):
@@ -57,7 +57,8 @@ def test_easa_stops_at_the_check_keeps_what_it_read_and_uses_no_browser(monkeypa
 
 @pytest.mark.parametrize("ingest", [ac.ingest_easa_consultations, ac.ingest_era_consultations,
                                     ac.ingest_berec_consultations, ac.ingest_eiopa_consultations,
-                                    ac.ingest_eba_consultations, ac.ingest_srb_consultations])
+                                    ac.ingest_eba_consultations, ac.ingest_srb_consultations,
+                                    ac.ingest_echa_consultations])
 def test_a_listing_behind_a_check_is_never_an_empty_answer(monkeypatch, ingest):
     _web(monkeypatch, lambda u: (200, CHECK))
     with pytest.raises(SourceBlocked):
@@ -144,3 +145,11 @@ def test_a_walled_text_page_is_reported_and_its_host_left_alone(monkeypatch, cap
     out = capsys.readouterr().out
     assert len(asked) == 1 and asked[0].startswith("BrubruBot/")
     assert "[SYNC_STATUS] degraded: 2 consultation page(s)" in out and "browser" not in out
+
+
+def test_echa_is_read_without_a_browser(monkeypatch):
+    import services.scrapers.waf_browser_fetcher as waf
+    monkeypatch.setattr(waf, "WafBrowserFetcher", lambda *a, **k: pytest.fail("a browser was used"))
+    asked = _web(monkeypatch, lambda u: (200, '<dt>CLH</dt><dd><a href="/x">3</a> 01/12/2026 to 31/01/2027</dd>'))
+    [item] = ac.ingest_echa_consultations()
+    assert item.title == "CLH consultations" and asked[0][1].startswith("BrubruBot/")

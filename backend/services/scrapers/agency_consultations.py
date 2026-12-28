@@ -33,7 +33,7 @@ _HEADERS = {"User-Agent": BOT_UA}
 _WALL_STATUSES = (202, 403, 429, 503)
 # Page titles and script paths of checks. NOT the word "captcha": ACER's newsletter form has one.
 _HUMAN_CHECK = re.compile(r"<title>\s*(?:Client Challenge|Just a moment|Attention Required)|/_fs-ch-|"
-                          r"AwsWafIntegration|_Incapsula_Resource|you have been blocked", re.I)
+                          r"AwsWafIntegration|_Incapsula_Resource|Azure WAF|you have been blocked", re.I)
 _DATE = re.compile(r'(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Z][a-z]{2,8}\s+\d{4})')
 
 
@@ -373,14 +373,9 @@ _ECHA_CAT = __import__("re").compile(
 
 def ingest_echa_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
     import re as _re
-    # ECHA sits behind a WAF that 403s raw HTTP (Aug 2026): _fetch returns a stub.
-    # The dt/dd consultation list only renders in a real browser, so fetch via the
-    # headless-Chromium WafBrowserFetcher (Playwright). The _ECHA_CAT structure is
-    # unchanged.
-    from services.scrapers.waf_browser_fetcher import WafBrowserFetcher
-    with WafBrowserFetcher() as _f:
-        _res = _f.fetch(_ECHA + "/consultations/current", strip_chrome=False)
-    html = getattr(_res, "html", "") or ""
+    # Read plainly under our own name (D12, B103): ECHA's firewall asks a browser to solve a
+    # JavaScript challenge, and we do not pass challenges, so a refusal is a wall (degraded).
+    html = _fetch(_ECHA + "/consultations/current")
     now = datetime.now(timezone.utc)
     out: dict[str, Item] = {}
     for typ, href, count, rest in _ECHA_CAT.findall(html):
@@ -397,6 +392,8 @@ def ingest_echa_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
         out[url] = _build(body_code="echa", title=f"{title} consultations", url=url,
                           status="Open", topic=n, deadline=deadline, start=start, now=now,
                           source_kind="echa_consultations")
+    if not out:
+        raise RuntimeError("ECHA current consultations parsed to 0 rows")
     return list(out.values())
 
 
