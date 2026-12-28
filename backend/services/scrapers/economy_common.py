@@ -897,6 +897,17 @@ def _parse_ecl_cards(html: str, base: str):
     return out
 
 
+# An ECL event listing shows upcoming events only unless its status filter asks for the past ones too.
+# Until 28 Dec 2026 the event feeds read the default page, so an event announced and held between two
+# runs, or published late, never came in (386 missing on eight sites).
+ECL_PAST_AND_UPCOMING = "f%5B0%5D=oe_event_status%3Apast&f%5B1%5D=oe_event_status%3Aupcoming"
+ECL_EVENT_MAX_PAGES = 25          # ten cards a page; the longest list read was 19 pages (REA, 28 Dec 2026)
+
+
+def ecl_events_url(listing: str) -> str:
+    return f"{listing}?{ECL_PAST_AND_UPCOMING}"
+
+
 def scrape_ecl_listing(body_code: str, item_type: str, listing_urls, base: str,
                        *, fetch_bodies: bool = True, max_pages: int = 6):
     """Page through ECL .ecl-content-item listings and build Items."""
@@ -907,8 +918,12 @@ def scrape_ecl_listing(body_code: str, item_type: str, listing_urls, base: str,
         for page in range(max_pages):
             sep = "&" if "?" in listing else "?"
             url = listing if page == 0 else f"{listing}{sep}page={page}"
+            if page:
+                time.sleep(1.0)                  # one request a second a host
             r = http_get(url)
             if r is None:
+                if page:                         # a later page lost: what was read is not the whole list
+                    note_partial_read(f"page {page + 1} of {listing} not read")
                 break
             rows = _parse_ecl_cards(r.text, base)
             if not rows:
@@ -935,6 +950,8 @@ def scrape_ecl_listing(body_code: str, item_type: str, listing_urls, base: str,
             else:
                 body_txt, body_html, kind = fetch_detail(it.public_url)
             it.body_txt, it.body_html = body_txt, body_html
+            if kind != "known":
+                time.sleep(1.0)
             if kind == "pdf":
                 it.source_kind = "pdf"
             if item_type in ("call", "tender", "eoi_call", "grant") and body_txt:
