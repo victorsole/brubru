@@ -30,8 +30,6 @@ _APP = "ZYN8P9OCP2"
 _KEY = "428a6eab6ad825546f741c199084e245"  # public search-only key shipped by the EUIPO site
 _SITE = "https://www.euipo.europa.eu/"
 _INDEXES = {"news": ("ews-en-news", "date"), "event": ("ews-en-events", "startDate")}
-_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
 
 # Curated about + IP-domain landing pages. euipo.europa.eu is a JS SPA, so these
 # are rendered through Playwright (local refresh / cron with Chromium).
@@ -63,7 +61,7 @@ async def _scrape_topics_async(*, fetch_bodies: bool) -> list[Item]:
     now = datetime.now(timezone.utc)
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
-        ctx = await b.new_context(user_agent=_UA)
+        ctx = await b.new_context(user_agent="Brubru/1.0 (+https://brubru.beresol.eu)")
         await refuse_challenges(ctx)
         page = await ctx.new_page()
         for path in _TOPIC_PATHS:
@@ -109,14 +107,10 @@ def _epoch_dt(ms) -> datetime | None:
 def _algolia(index: str, page: int, hits: int = 100) -> dict:
     url = (f"https://{_APP.lower()}-dsn.algolia.net/1/indexes/{index}/query"
            f"?x-algolia-api-key={_KEY}&x-algolia-application-id={_APP}")
-    try:
-        r = requests.post(url, json={"query": "", "page": page, "hitsPerPage": hits},
-                          timeout=30)
-        if r.status_code == 200:
-            return r.json()
-    except requests.RequestException:
-        return {}
-    return {}
+    r = requests.post(url, json={"query": "", "page": page, "hitsPerPage": hits}, timeout=30)
+    raise_if_blocked(f"euipo/{index}", r.status_code, "" if r.status_code == 200 else r.text)
+    r.raise_for_status()      # a page that cannot be read raises: {} was taken for the end of the list
+    return r.json()
 
 
 def _scrape(item_type: str, *, fetch_bodies: bool = True, max_pages: int = 6) -> list[Item]:
@@ -125,7 +119,13 @@ def _scrape(item_type: str, *, fetch_bodies: bool = True, max_pages: int = 6) ->
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
     for page in range(max_pages):
-        data = _algolia(index, page)
+        try:
+            data = _algolia(index, page)
+        except (SourceBlocked, requests.RequestException, ValueError) as exc:
+            if not items:
+                raise
+            note_partial_read(f"euipo/{item_type} stopped at page {page + 1}: {exc}"[:200])
+            break
         rows = data.get("hits") or []
         if not rows:
             break
@@ -154,6 +154,8 @@ def _scrape(item_type: str, *, fetch_bodies: bool = True, max_pages: int = 6) ->
             ))
         if page + 1 >= int(data.get("nbPages", 0)):
             break
+    if not items:
+        raise RuntimeError(f"euipo/{item_type}: the search listed nothing")
     return items
 
 
@@ -175,9 +177,10 @@ def ingest_euipo_events(*, fetch_bodies: bool = True, max_pages: int = 6) -> lis
 #   basicSearch:"*" + office EM + date-desc gives the most recent EU trade marks.
 #   TMview holds 20M+ global / 2.6M EUTM, so we ingest a BOUNDED recent slice.
 _TMVIEW_API = "https://www.tmdn.org/tmview/api/search/results?translate=true"
+# Our own name, never a browser's (D12). A refusal of it is a wall.
+_CLIENT = "Brubru/1.0 (+https://brubru.beresol.eu)"
 _TMVIEW_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "User-Agent": _CLIENT,
     "Content-Type": "application/json", "Accept": "application/json",
     "Origin": "https://www.tmdn.org", "Referer": "https://www.tmdn.org/tmview/",
 }
@@ -267,8 +270,7 @@ def ingest_euipo_trademarks(*, fetch_bodies: bool = True, max_pages: int = 50,
 # productType, countries, euProtectionDate, fileNumber, status).
 _GIVIEW_API = "https://www.tmdn.org/giview/api/search/union_register"
 _GIVIEW_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "User-Agent": _CLIENT,
     "Content-Type": "application/json", "Accept": "application/json",
     "Origin": "https://www.tmdn.org", "Referer": "https://www.tmdn.org/giview/",
 }

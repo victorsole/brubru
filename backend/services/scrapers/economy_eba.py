@@ -140,9 +140,10 @@ import json as _json
 
 _EUCLID_API = "https://euclid.eba.europa.eu/register/api/search/entities"
 _EUCLID_QUERY = {"$and": [{"_messagetype": "EUCLIDMD"}]}
+# Our own name, never a browser's (D12). A refusal of it is a wall.
+_CLIENT = "Brubru/1.0 (+https://brubru.beresol.eu)"
 _EUCLID_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "User-Agent": _CLIENT,
     "Content-Type": "application/json", "Accept": "application/json",
     "Origin": "https://euclid.eba.europa.eu",
     "Referer": "https://euclid.eba.europa.eu/register/cir/search",

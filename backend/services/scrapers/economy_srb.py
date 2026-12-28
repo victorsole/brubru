@@ -30,7 +30,8 @@ from bs4 import BeautifulSoup
 
 from services.scrapers.challenge_guard import goto_or_stop_sync, refuse_challenges_sync
 from services.scrapers.economy_common import (
-    Item, clean, norm_url, extract_html, extract_pdf, needs_fetch, parse_listing_date,
+    Item, SourceBlocked, clean, norm_url, extract_html, extract_pdf, needs_fetch, note_partial_read,
+    parse_listing_date,
 )
 
 _BASE = "https://www.srb.europa.eu"
@@ -60,7 +61,8 @@ def _parse_monthfirst(text: str) -> datetime | None:
 
 
 def _get(url: str, *, tries: int = 4) -> requests.Response | None:
-    """GET with backoff on SRB's 429 throttle."""
+    """One page, or None when it cannot be read. A refusal (401, 403, 429) is a wall: it is asked
+    once and raises (D12, B160); until 28 Dec 2026 a 403 read as the end of the list."""
     for attempt in range(tries):
         try:
             r = requests.get(url, headers={"User-Agent": _UA}, timeout=_TIMEOUT,
@@ -68,11 +70,10 @@ def _get(url: str, *, tries: int = 4) -> requests.Response | None:
         except requests.RequestException:
             time.sleep(3.0 * (attempt + 1))
             continue
+        if r.status_code in (401, 403, 429):
+            raise SourceBlocked(f"srb: HTTP {r.status_code} {url}")
         if r.status_code == 200:
             return r
-        if r.status_code == 429:
-            time.sleep(4.0 * (attempt + 1))
-            continue
         return None
     return None
 
@@ -139,6 +140,35 @@ def _render_news_page(url: str) -> str:
             b.close()
 
 
+def _listing(url: str, have: list, scope: str):
+    """A listing page, or None to stop. With nothing read yet, a wall or an unread page raises."""
+    try:
+        r = _get(url)
+        if r is None:
+            raise RuntimeError(f"{scope}: listing page unreadable")
+        return r
+    except (SourceBlocked, RuntimeError) as exc:
+        if not have:
+            raise
+        note_partial_read(f"{scope} stopped part-way: {exc}"[:200])
+        return None
+
+
+def _read_bodies(items: list[Item], scope: str, pause: float, keep_kind: bool = False) -> None:
+    for it in items:
+        if not needs_fetch("srb", it.item_type, it.public_url):
+            continue  # stored complete; the upsert keeps it
+        try:
+            body_txt, body_html, kind = _fetch_detail_spaced(it.public_url)
+        except SourceBlocked as exc:      # ask nothing more; the next run goes on
+            note_partial_read(f"{scope}: item pages stopped: {exc}"[:200])
+            return
+        it.body_txt, it.body_html = body_txt, body_html
+        if kind in ("pdf", "html") if keep_kind else kind == "pdf":
+            it.source_kind = kind
+        time.sleep(pause)
+
+
 def ingest_srb_news(*, fetch_bodies: bool = True, max_pages: int = 6) -> list[Item]:
     items: list[Item] = []
     seen: set[str] = set()
@@ -163,15 +193,10 @@ def ingest_srb_news(*, fetch_bodies: bool = True, max_pages: int = 6) -> list[It
         if new == 0:
             break
         time.sleep(4.0)
+    if not items:
+        raise RuntimeError("srb/news: the listing gave no item")
     if fetch_bodies:
-        for it in items:
-            if not needs_fetch("srb", it.item_type, it.public_url):
-                continue  # stored complete; the upsert keeps it
-            body_txt, body_html, kind = _fetch_detail_spaced(it.public_url)
-            it.body_txt, it.body_html = body_txt, body_html
-            if kind == "pdf":
-                it.source_kind = "pdf"
-            time.sleep(1.5)
+        _read_bodies(items, "srb/news", 1.5)
     return items
 
 
@@ -211,7 +236,7 @@ def ingest_srb_publications(*, fetch_bodies: bool = True, max_pages: int = 10) -
     for page in range(max_pages):
         url = (f"{_BASE}/en/public-register-of-documents" if page == 0
                else f"{_BASE}/en/public-register-of-documents?page={page}")
-        r = _get(url)
+        r = _listing(url, items, "srb/publication")
         if r is None:
             break
         rows = _parse_register_rows(r.text)
@@ -227,14 +252,10 @@ def ingest_srb_publications(*, fetch_bodies: bool = True, max_pages: int = 10) -
         if new == 0:
             break
         time.sleep(2.5)
+    if not items:
+        raise RuntimeError("srb/publication: the listing gave no item")
     if fetch_bodies:
-        for it in items:
-            if not needs_fetch("srb", it.item_type, it.public_url):
-                continue  # stored complete; the upsert keeps it
-            body_txt, body_html, kind = _fetch_detail_spaced(it.public_url)
-            it.body_txt, it.body_html = body_txt, body_html
-            it.source_kind = kind if kind in ("pdf", "html") else it.source_kind
-            time.sleep(1.0)
+        _read_bodies(items, "srb/publication", 1.0, keep_kind=True)
     return items
 
 
@@ -272,7 +293,7 @@ def ingest_srb_events(*, fetch_bodies: bool = True, max_pages: int = 6) -> list[
     now = datetime.now(timezone.utc)
     for page in range(max_pages):
         url = f"{_BASE}/en/events" if page == 0 else f"{_BASE}/en/events?page={page}"
-        r = _get(url)
+        r = _listing(url, items, "srb/event")
         if r is None:
             break
         rows = _parse_event_cards(r.text)
@@ -288,13 +309,8 @@ def ingest_srb_events(*, fetch_bodies: bool = True, max_pages: int = 6) -> list[
         if new == 0:
             break
         time.sleep(2.5)
+    if not items:
+        raise RuntimeError("srb/event: the listing gave no item")
     if fetch_bodies:
-        for it in items:
-            if not needs_fetch("srb", it.item_type, it.public_url):
-                continue  # stored complete; the upsert keeps it
-            body_txt, body_html, kind = _fetch_detail_spaced(it.public_url)
-            it.body_txt, it.body_html = body_txt, body_html
-            if kind == "pdf":
-                it.source_kind = "pdf"
-            time.sleep(1.0)
+        _read_bodies(items, "srb/event", 1.0)
     return items

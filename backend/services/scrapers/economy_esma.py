@@ -148,9 +148,10 @@ def ingest_esma_publications(*, fetch_bodies: bool = True, max_pages: int = 6) -
 #   prior GET on the register page to establish the session.
 _FIRDS_SEARCH = "https://registers.esma.europa.eu/publication/searchRegister/doMainSearch"
 _FIRDS_FILES_PAGE = "https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_firds_files"
+# Our own name, never a browser's (D12). A refusal of it is a wall.
+_CLIENT = "Brubru/1.0 (+https://brubru.beresol.eu)"
 _FIRDS_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "User-Agent": _CLIENT,
     "Content-Type": "application/json",
     "Accept": "application/json, text/javascript, */*; q=0.01",
     "X-Requested-With": "XMLHttpRequest",
@@ -164,7 +165,8 @@ def _latest_dltins_link():
     s.headers.update({"User-Agent": _FIRDS_HEADERS["User-Agent"]})
     for _ in range(4):
         try:
-            s.get(_FIRDS_FILES_PAGE, timeout=45)
+            page = s.get(_FIRDS_FILES_PAGE, timeout=45)
+            raise_if_blocked("esma/financial_instrument", page.status_code)
             break
         except requests.RequestException:
             time.sleep(2)
@@ -244,6 +246,7 @@ def ingest_esma_financial_instruments(*, fetch_bodies: bool = True, max_instrume
                     f"Issuer (LEI): {lei}" if lei else "",
                     f"Trading venue (MIC): {mic}" if mic else "",
                     f"First trading date: {ftd[:10]}" if ftd else "",
+                    f"Source file: {link.rsplit('/', 1)[-1]} (a sample: one FIRDS delta file, not the register)",
                 ]
                 lines = [l for l in lines if l]
                 items.append(Item(
