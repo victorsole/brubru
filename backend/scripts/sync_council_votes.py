@@ -152,7 +152,7 @@ def main(argv=None, today: date | None = None) -> int:
             tag = f"[{conf}]" if conf else "(no vote image)"
             print(f"  {sheet['external_id']:22s} {config or '-':8s} "
                   f"for={store['votes_for']} against={store['votes_against']} "
-                  f"abs={store['votes_abstention']} {tag} :: {(act_title or '')[:46]}")
+                  f"abs={store['votes_abstention']} {tag} model={store['breakdown']['vision_model']} :: {(act_title or '')[:46]}")
             vote = EpVote(
                 id=uuid.uuid4(), vote_key=f"council-{sheet['external_id']}", level="council",
                 procedure_ref=meta.get("procedure_ref"),

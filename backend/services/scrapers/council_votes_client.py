@@ -146,10 +146,9 @@ def _vision_call(png_b64: str, model: str, key: str, answered: Optional[list] = 
     return json.loads(m.group(0)) if m else None
 
 
-# pixtral-large was retired on 31 May 2026 and pixtral-12b on 31 Dec 2025 (docs.mistral.ai/models);
-# the second still answered on 28 Dec 2026, so it stays as the fallback. Whatever the model, only a
-# reading that matches the sheet's printed table is stored as votes.
-ENGINES = ("mistral-large-4", "pixtral-12b-2409")
+# Both GA with image input on docs.mistral.ai, 28 Dec 2026 (the pixtral models are retired). Whatever
+# the model, only a reading that matches the sheet's printed table is stored as votes.
+ENGINES = ("mistral-large-4", "mistral-small-2603")
 CHOICES = ("for", "against", "abstain", "not_participating")
 _PRINTED = {"for": "yes", "against": "no", "abstain": "abstain", "not_participating": "not_participating"}
 _SIGN = {"for": "+", "against": "-", "abstain": "0"}

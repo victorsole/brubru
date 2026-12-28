@@ -117,6 +117,20 @@ def test_percent_strings_with_commas_and_greece_as_gr_are_read(monkeypatch):
     assert got["confidence"] == "high" and got["country_breakdown"]["EL"] == "for"
 
 
+# ---- the models -----------------------------------------------------------
+
+# docs.mistral.ai/models, "deprecated and retired" table, image-capable entries and their aliases, read 28 Dec 2026.
+RETIRED = {"pixtral-12b-2409", "pixtral-12b-latest", "pixtral-large-2411", "pixtral-large-latest",
+           "mistral-medium-2505", "mistral-medium-2508", "mistral-medium-3-5", "mistral-medium-latest",
+           "mistral-small-2503", "mistral-small-2506", "mistral-large-2411", "mistral-large-2512",
+           "ministral-3b-2410", "ministral-8b-2410", "mistral-ocr-2503", "mistral-ocr-2505", "mistral-ocr-4-0"}
+
+
+def test_no_model_the_reader_calls_is_retired_or_deprecated_and_each_has_a_price():
+    assert client.ENGINES[0] == "mistral-large-4" and not RETIRED & set(client.ENGINES)
+    assert set(client.ENGINES) == set(reread.PRICES)
+
+
 # ---- the re-read script --------------------------------------------------
 
 ROW = {"id": "00000000-0000-0000-0000-000000000001", "vote_key": "council-ST-7886", "source_url": "u",
@@ -186,6 +200,7 @@ def test_read_saves_the_readings_and_prints_the_diff_without_writing(world, caps
     assert json.loads((tmp / "r.json").read_text())["council-ST-7886"]["confidence"] == "high"
     out = capsys.readouterr().out
     assert "25/0/2 [high]" in out and "24/0/2 [high]" in out and "DK for>not_participating" in out
+    assert f"model={client.ENGINES[0]}" in out
 
 
 def test_apply_from_saved_readings_pays_nothing_backs_up_and_replaces_the_records(world, monkeypatch):
@@ -262,4 +277,5 @@ def test_the_daily_job_stores_by_the_same_rule(monkeypatch, capsys, wrong, tally
     vote, rows = db.added[0], db.added[1:]
     assert (vote.votes_for, vote.votes_against, vote.votes_abstention) == tally
     assert vote.total_records == len(rows) == records
-    assert ("did not match their printed totals" in capsys.readouterr().out) == bool(wrong)
+    out = capsys.readouterr().out
+    assert ("did not match their printed totals" in out) == bool(wrong) and f"model={client.ENGINES[0]}" in out

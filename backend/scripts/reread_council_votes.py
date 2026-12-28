@@ -39,9 +39,8 @@ from services.scrapers.council_votes_client import (  # noqa: E402
 
 BACKUPS = Path.home() / ".brubru_backups"      # outside the public repository
 
-# USD per million tokens (input, output). mistral-large-4: docs.mistral.ai pricing, 28 Dec 2026.
-# pixtral-12b is retired and no longer priced there: its old list price is assumed.
-PRICES = {"mistral-large-4": (0.70, 2.10), "pixtral-12b-2409": (0.15, 0.15)}
+# USD per million tokens (input, output), docs.mistral.ai pricing and model cards, 28 Dec 2026.
+PRICES = {"mistral-large-4": (0.70, 2.10), "mistral-small-2603": (0.15, 0.60)}
 TOKENS = (3000, 900)        # assumed per call: the sheet picture and prompt; 27 rows of JSON
 
 
