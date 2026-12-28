@@ -82,7 +82,7 @@ def _sources(body: str):
 
 
 BODIES = ("acer", "easa", "eccc", "emsa", "enisa", "era", "eu_lisa", "eurojust", "euspa", "frontex",
-          "eppo", "esm")
+          "eppo", "esm", "ecb")
 
 
 def _day(value) -> date | None:
@@ -94,6 +94,12 @@ def _day(value) -> date | None:
 
 def listed(body: str, *, get=paced_get) -> tuple[dict, list[str]]:
     """{url: (title, date, summary)} of every listed item dated FLOOR or later, and what was not read."""
+    if body == "ecb":   # not a paged list: the ECB's own database of its publications
+        from services.scrapers import economy_ecb
+        try:
+            return economy_ecb.list_press_history(get)
+        except RuntimeError as exc:
+            return {}, [str(exc)]
     floor = date.fromisoformat(FLOOR)
     found: dict = {}
     unread: list[str] = []
@@ -125,6 +131,14 @@ def listed(body: str, *, get=paced_get) -> tuple[dict, list[str]]:
 
 
 _HELD = "SELECT public_url FROM economy_items WHERE body_code = %s AND item_type = 'news'"
+# The ECB's feeds file some press pages as publications: held under any type is held.
+_HELD_ANY_TYPE = "SELECT public_url FROM economy_items WHERE body_code = %s"
+
+
+def _held_sql(body: str) -> str:
+    return _HELD_ANY_TYPE if body == "ecb" else _HELD
+
+
 _INSERT = ("INSERT INTO economy_items (body_code, item_type, title, summary, public_url, body_txt, body_html, "
            "document_date, creation_date, source_kind, guid) "
            "VALUES (%s, 'news', %s, %s, %s, %s, %s, %s, %s, %s, %s) "
@@ -158,7 +172,7 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
         # hour, and the pooler has few sessions (ten dry runs exhausted them on 28 Dec 2026).
         cur.execute("SET TRANSACTION READ ONLY")
         for body in bodies:
-            cur.execute(_HELD, (body,))
+            cur.execute(_held_sql(body), (body,))
             cached[body] = {r[0] for r in cur.fetchall()}
         conn.rollback()
         conn.close()
@@ -185,7 +199,7 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
             continue
         debts += unread
         if args.apply:
-            cur.execute(_HELD, (body,))
+            cur.execute(_held_sql(body), (body,))
             held = {r[0] for r in cur.fetchall()}
         else:
             held = cached[body]

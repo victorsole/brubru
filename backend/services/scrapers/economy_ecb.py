@@ -13,7 +13,7 @@ Shared primitives live in economy_common. No LLM is used anywhere.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Iterable
 
 import feedparser
@@ -22,7 +22,7 @@ from bs4 import BeautifulSoup
 
 from services.retention import FLOOR
 from services.scrapers.economy_common import (
-    note_partial_read, raise_if_blocked,
+    note_partial_read, raise_if_blocked, brussels_day,
     Item, _UA, clean, norm_url, http_get, to_dt, fetch_detail, parse_listing_date,
 )
 
@@ -153,6 +153,63 @@ def ingest_ssm_events(**kw) -> list[Item]:
 
 def ingest_ssm_publications(**kw) -> list[Item]:
     return scrape_rendered_listing("ecb_ssm", "publication", SSM_PUB_PAGES, **kw)
+
+
+# --- press history (the ECB's own publications database) -------------------
+# The RSS feeds hold the newest items only. Every page under /press/ is also a record of the database
+# the website's own lists are built from: versions.json names the current copy, metadata.json its
+# field order and size, and data/<n // 1000>/chunk_<n>.json holds the records, newest first.
+_FOEDB = "https://www.ecb.europa.eu/foedb/dbs/foedb/publications.en"
+HISTORY_SECTIONS = ("pr", "key", "inter", "blog")   # press releases, speeches, interviews, blog
+
+
+def _foedb_json(url: str, get):
+    r = get(url)
+    if r is None:
+        raise RuntimeError(f"ecb/press history: {url} not read")
+    return r.json()
+
+
+def list_press_history(get=None) -> tuple[dict, list[str]]:
+    """({url: (title, date, summary)}, unread) of the four sections, dated FLOOR or later.
+
+    The address is the English page's, normalised as the feed reader's is, so the two readers
+    key one item once. A database that cannot be read raises: a part list is not the list.
+    """
+    get = get or http_get
+    version = _foedb_json(f"{_FOEDB}/versions.json", get)[0]
+    base = f"{_FOEDB}/{version['version']}/{version['hash']}"
+    meta = _foedb_json(f"{base}/metadata.json", get)
+    header, size, total = meta["header"], meta["chunk_size"], meta["total_records"]
+    width = len(header)
+    floor = date.fromisoformat(FLOOR)
+    found: dict = {}
+    for n in range((total + size - 1) // size):
+        values = _foedb_json(f"{base}/data/{n // meta['chunk_group_size']}/chunk_{n}.json", get)
+        if not values or len(values) % width:
+            raise RuntimeError(f"ecb/press history: chunk {n} is not rows of {width} fields")
+        newest = None
+        for i in range(0, len(values), width):
+            row = dict(zip(header, values[i:i + width]))
+            when = brussels_day(datetime.fromtimestamp(row["pub_timestamp"], timezone.utc))
+            newest = max(newest or when, when)
+            if when.date() < floor:
+                continue
+            path = next((p for p in row["documentTypes"] or []
+                         if p.split("/")[1:2] == ["press"] and p.split("/")[2] in HISTORY_SECTIONS
+                         and p.endswith(".en.html")), None)
+            if path is None:
+                continue
+            props = row["publicationProperties"] or {}
+            url = norm_url("https://www.ecb.europa.eu" + path)
+            title = clean((props.get("Title") or "").strip()) or url
+            summary = clean(" ".join(props.get("Subtitle") or []).strip()) or None
+            found[url] = (title, when, summary)
+        if newest.date() < floor:
+            break
+    if not found:
+        raise RuntimeError("ecb/press history: the database listed nothing")
+    return found, []
 
 
 # --- legal acts (Cellar SPARQL) --------------------------------------------
