@@ -68,6 +68,8 @@ def _display_short_title(carriage) -> str:
     clean_title, celex = split_celex_prefix(carriage.title or "")
     return curated_alias(carriage.oeil_procedure_ref, celex) or parse_short_title(clean_title)
 
+from core.error_redaction import public_reason
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(
@@ -1083,7 +1085,7 @@ async def refresh_legislative_trains(
             except Exception as e:
                 import traceback
                 legislative_train_job["status"] = "failed"
-                legislative_train_job["error"] = str(e)
+                legislative_train_job["error"] = public_reason(e)
                 legislative_train_job["completed_at"] = datetime.now().isoformat()
                 logger.error(f"Legislative train refresh failed: {str(e)}")
                 logger.error(f"Full traceback:\n{traceback.format_exc()}")
@@ -1101,7 +1103,7 @@ async def refresh_legislative_trains(
 
     except Exception as e:
         legislative_train_job["status"] = "failed"
-        legislative_train_job["error"] = str(e)
+        legislative_train_job["error"] = public_reason(e)
         logger.error(f"Failed to start legislative train refresh: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

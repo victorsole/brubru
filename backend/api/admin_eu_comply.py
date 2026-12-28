@@ -11,6 +11,7 @@ from datetime import datetime
 import asyncio
 
 from core.database import get_db
+from core.error_redaction import public_reason
 from models.user import User
 from models.eu_law import LawCluster, ClusterLaw, LawRequirement, EULaw
 from .admin_auth import get_current_admin_user
@@ -229,7 +230,7 @@ async def run_extraction_with_tracking(cluster_id: int):
 
     except Exception as e:
         extraction_jobs[cluster_id]['status'] = 'failed'
-        extraction_jobs[cluster_id]['error'] = str(e)
+        extraction_jobs[cluster_id]['error'] = public_reason(e)
         extraction_jobs[cluster_id]['completed_at'] = datetime.now().isoformat()
 
     finally:
@@ -528,7 +529,7 @@ async def run_extraction_with_model(
 
     except Exception as e:
         extraction_jobs[cluster_id]['status'] = 'failed'
-        extraction_jobs[cluster_id]['error'] = str(e)
+        extraction_jobs[cluster_id]['error'] = public_reason(e)
         extraction_jobs[cluster_id]['completed_at'] = datetime.now().isoformat()
 
     finally:
