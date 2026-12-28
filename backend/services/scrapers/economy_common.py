@@ -25,6 +25,21 @@ _TIMEOUT = 30
 _BODY_CAP = 800_000  # chars; working-paper PDFs can be large
 
 
+# A part of a resource that could not be read while the rest was (one of an agency's two lists).
+# sync_economy reports the run degraded with these words; the items that were read are still stored.
+_PARTIAL: list[str] = []
+
+
+def note_partial_read(what: str) -> None:
+    _PARTIAL.append(what)
+
+
+def take_partial_reads() -> list[str]:
+    out = list(_PARTIAL)
+    _PARTIAL.clear()
+    return out
+
+
 class SourceBlocked(Exception):
     """The site refuses us: its firewall answers 403, 429 or a block page (Victor, 29 Oct 2026). A
     known break, not a failed job: sync_economy records the run `degraded: blocked by the site`,

@@ -250,8 +250,8 @@ def ingest_programme(cur, slug: str, *, apply: bool) -> int:
     for qtext in cfg["queries"]:
         for page in range(1, MAX_PAGES_PER_QUERY + 1):
             data = fetch_sedia_page(page, page_size=100, text=qtext)
-            if not data:
-                break
+            if "results" not in data:   # a failed page is not the end of the list
+                raise RuntimeError(f"SEDIA page {page} for '{qtext}' could not be read")
             results = data.get("results") or []
             if not results:
                 break
@@ -323,6 +323,7 @@ def main():
     conn = psycopg2.connect(db)
     cur = conn.cursor()
     total = 0
+    failed: List[str] = []
     for slug in slugs:
         try:
             total += ingest_programme(cur, slug, apply=args.apply)
@@ -330,8 +331,13 @@ def main():
                 conn.commit()
         except Exception as exc:  # noqa: BLE001
             conn.rollback()
-            print(f"  [DB ERR] {slug}: {exc}")
+            print(f"  [ERROR] {slug}: {exc}")
+            failed.append(f"{slug}: {str(exc)[:160]}")
     print(f"\n[DONE] written={total} apply={args.apply}")
+    if failed:
+        print(f"[SYNC_STATUS] degraded: not read in full ({'; '.join(failed)})")
+        if not total:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -9,8 +9,11 @@ the way the loader keys the row (services/scrapers/commission_funding.fts_record
 parsed from our own text.
 
 Runs in the weekly commission-heavy tier right after the FTS rows are loaded (api/cron.py). A
-stored row the file no longer lists (the Commission revised its amount, so the loader stored the
-revised one as a new row) gets no columns and is counted.
+stored row the file no longer lists (the Commission revised it, so the loader stored the revised
+one as a new row, or withdrew it, as it does with natural persons' names) is marked removed_at
+(migration 360, owner rule): lists and totals stop counting it, its id still answers, and the mark
+is cleared if the file lists it again. Nothing is deleted. Above 5% of a year's rows nothing is
+marked and the run is degraded.
 
 Run: python3.12 scripts/sync_fts_commitments.py [--apply] [--year 2025 --year 2024]
 """
@@ -47,6 +50,7 @@ UPSERT = (
 )
 _URL = "https://ec.europa.eu/budget/financial-transparency-system/index.html#"
 BATCH = 1000
+MAX_REMOVED_SHARE = 0.05
 
 
 def held_years(cur) -> list[int]:
@@ -59,6 +63,26 @@ def stored_ids(cur, year: int) -> dict:
     cur.execute("SELECT guid, id FROM economy_items WHERE body_code = 'commission' "
                 "AND item_type = 'funding_recipient' AND public_url LIKE %s", (f"{_URL}{year}-%",))
     return dict(cur.fetchall())
+
+
+def mark_removed(conn, ids: dict, seen: set, year: int, *, apply: bool) -> int:
+    """removed_at on the year's rows the file no longer lists; cleared on those it lists again.
+    Returns how many are stale. `ids` is guid -> id of every stored row of the year."""
+    stale = sorted(ids[k] for k in set(ids) - seen)
+    if len(stale) > MAX_REMOVED_SHARE * len(ids):
+        raise RuntimeError(f"{len(stale)} of {len(ids)} stored {year} rows are not in the file, more than "
+                           f"{MAX_REMOVED_SHARE:.0%}: nothing marked")
+    if apply:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE economy_items SET removed_at = NULL WHERE id = ANY(%s) AND removed_at IS NOT NULL",
+                        (sorted(ids[k] for k in seen if k in ids),))
+            cur.execute("UPDATE economy_items SET removed_at = now() WHERE id = ANY(%s) AND removed_at IS NULL "
+                        "RETURNING id", (stale,))
+            marked = sorted(r[0] for r in cur.fetchall())
+        conn.commit()
+        if marked:  # ids only: a withdrawn natural person's name must not reach the log
+            print(f"[INFO] {year}: marked removed (undo: set removed_at = NULL) ids {marked}")
+    return len(stale)
 
 
 def sync_year(conn, year: int, *, apply: bool) -> tuple[int, int, int]:
@@ -84,7 +108,7 @@ def sync_year(conn, year: int, *, apply: bool) -> tuple[int, int, int]:
             for i in range(0, len(rows), BATCH):
                 psycopg2.extras.execute_values(cur, UPSERT, rows[i:i + BATCH], page_size=BATCH)
                 conn.commit()
-    return len(rows), unstored, len(set(ids) - seen)
+    return len(rows), unstored, mark_removed(conn, ids, seen, year, apply=apply)
 
 
 def main(argv=None) -> int:
@@ -111,7 +135,8 @@ def main(argv=None) -> int:
             total += written
             print(f"[{'OK' if args.apply else 'DRY-RUN'}] {year}: {written} row(s) "
                   f"{'written' if args.apply else 'to write'}; {unstored} in the file but not stored "
-                  f"(the FTS rows are loaded before this job); {stale} stored but no longer in the file")
+                  f"(the FTS rows are loaded before this job); {stale} stored but no longer in the file "
+                  f"({'marked' if args.apply else 'to mark'} removed)")
     finally:
         conn.close()
     if problems:

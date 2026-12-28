@@ -31,6 +31,7 @@ from psycopg2.extras import execute_values  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from services import retention  # noqa: E402
 from services.scrapers.economy_common import SourceBlocked  # noqa: E402
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
 from services.scrapers import economy_ecb as e          # noqa: E402
@@ -646,6 +647,11 @@ _NEWS_TYPES = {"news", "press_release"}
 _UNDATED_REFUSED: list = []
 # Resources a site refused this run (economy_common.SourceBlocked): "body/type: why".
 _BLOCKED: list = []
+# Resources this run did not read in full (they raised, a part of them did, or a procurement list
+# that holds rows listed nothing): reported as degraded. Until 27 Dec 2026 an exception only printed
+# a line and the run was recorded `success`; EEA tenders had not been read since 5 December.
+_FAILED: list = []
+_PROCUREMENT_TYPES = ("tender", "eoi_call", "grant")
 
 
 def _existing_urls(keys) -> set:
@@ -750,6 +756,20 @@ def _repoint_by_reference(db: "ChunkedDb", items) -> None:
 # on several pages identifies none of them alone, so none of them is given it (before the repoint,
 # which would otherwise move the stored row to each page in turn); nor is an item whose reference
 # another row already holds and the repoint could not move. The rest of each item is written.
+
+def _leave_expired_out(db: "ChunkedDb", body: str, itype: str, by_url: dict) -> None:
+    """Drop the items retention deletes (before 2019) unless the row is still held."""
+    old = [k for k, it in by_url.items() if retention.expired_item(
+        it.item_type, brussels_day(it.document_date), (it.extras or {}).get("deadline"))]
+    if not old:
+        return
+    held = {r[0] for r in _public_urls(db, body, itype)}
+    left = [k for k in old if by_url[k].public_url not in held]
+    for k in left:
+        del by_url[k]
+    if left:
+        print(f"[retention] {body}/{itype}: {len(left)} item(s) from before 2019 not written again", flush=True)
+
 
 def _shared_references_to_none(items) -> None:
     from collections import Counter
@@ -885,6 +905,12 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
             items = fn(fetch_bodies=fetch_bodies, **extra)
     finally:
         ec.clear_scope()
+    _FAILED.extend(f"{body}/{itype}: {note}" for note in ec.take_partial_reads())
+    if not items and itype in _PROCUREMENT_TYPES:
+        held_n = len(_public_urls(db, body, itype))
+        db.rollback()
+        if held_n:
+            _FAILED.append(f"{body}/{itype}: listed nothing, {held_n} item(s) held")
     _keep_stored_type(items)
     # Dedupe within this run by the conflict target so a single multi-row INSERT
     # never tries to upsert the same (body_code, item_type, public_url) twice
@@ -898,6 +924,7 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
             _drop_furniture_bodies(it)
             by_url[(it.body_code, it.item_type, it.public_url)] = it
     _refuse_undated_new_news(by_url)
+    _leave_expired_out(db, body, itype, by_url)
     _shared_references_to_none(by_url.values())
     _repoint_by_reference(db, by_url.values())
     _drop_references_held_elsewhere(db, by_url.values())
@@ -1049,6 +1076,7 @@ def _run_targets(db, targets, run_one, max_seconds: float | None) -> tuple[int, 
             print(f"[WARN] blocked by the site: {body}/{itype}: {exc}", flush=True)
         except Exception as exc:  # one resource failing must not abort the rest
             db.rollback()
+            _FAILED.append(f"{body}/{itype}: {type(exc).__name__}: {str(exc).splitlines()[0][:160] if str(exc) else ''}")
             print(f"[ERROR] {body}/{itype}: {exc}", flush=True)
     return total, stopped, not_started
 
@@ -1072,7 +1100,14 @@ def main() -> None:
     ap.add_argument("--fail-on-error", action="store_true",
                     help="exit 1 when a resource raised, was blocked or listed no item at all "
                          "(for a job that runs one resource and is recorded by it)")
+    ap.add_argument("--fts-previous-year", action="store_true",
+                    help="commission funding_recipient: read the file of two calendar years ago instead of the "
+                         "latest one, which the Commission re-saves after it is published")
     args = ap.parse_args()
+    if args.fts_previous_year:
+        key = ("commission", "funding_recipient")
+        INGESTORS[key] = partial(commission_funding.ingest_eu_funding_recipients,
+                                           year=_dt.datetime.now(_dt.timezone.utc).year - 2)
 
     if args.all_ecb:
         targets = [k for k in INGESTORS]
@@ -1108,9 +1143,13 @@ def main() -> None:
             print(f"[SYNC_STATUS] degraded: {BUDGET_STOP} ({args.max_seconds:.0f}s) during "
                   f"{stopped or 'none'}; not started: {', '.join(not_started) or 'none'}; "
                   f"{total} item(s) stored", flush=True)
-        elif _BLOCKED:
-            print(f"[SYNC_STATUS] degraded: blocked by the site ({'; '.join(_BLOCKED)[:500]}); "
-                  f"{total} item(s) stored", flush=True)
+        elif _BLOCKED or _FAILED:
+            why = []
+            if _FAILED:
+                why.append(f"not read in full ({'; '.join(_FAILED)[:500]})")
+            if _BLOCKED:
+                why.append(f"blocked by the site ({'; '.join(_BLOCKED)[:500]})")
+            print(f"[SYNC_STATUS] degraded: {'; '.join(why)}; {total} item(s) stored", flush=True)
 
         # New news items nobody could date were NOT upserted. Record them in the
         # ledger (never the exit code; see services/news/write_guard.py).

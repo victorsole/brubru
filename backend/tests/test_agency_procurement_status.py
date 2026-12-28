@@ -97,6 +97,7 @@ def test_the_listings_we_labelled_open_send_no_word(monkeypatch):
     monkeypatch.setattr(ap, "parse_field_cards", lambda *a, **kw: seen.setdefault("etf", kw["status"]) and [])
     monkeypatch.setattr(ap, "parse_positional_table",
                         lambda *a, **kw: seen.setdefault(kw["body_code"], kw["status"]) and [])
+    monkeypatch.setattr(ap, "_open_portal_notices", lambda *a, **kw: [])     # the other source
     ap.ingest_etf_tenders(fetch_bodies=False)
     ap.ingest_euaa_calls(fetch_bodies=False)
     ap.ingest_euda_tenders(fetch_bodies=False)
@@ -109,7 +110,7 @@ def test_the_programme_calls_write_the_columns(monkeypatch):
     for col in ("tender_reference", "status", "deadline"):
         assert f"{col} = COALESCE(EXCLUDED.{col}, economy_items.{col})" in conflict
     pages = iter([{"results": [{"raw": 1}]}])
-    monkeypatch.setattr(mod, "fetch_sedia_page", lambda *a, **kw: next(pages, None))
+    monkeypatch.setattr(mod, "fetch_sedia_page", lambda *a, **kw: next(pages, {"results": []}))   # {} is a failed read
     monkeypatch.setattr(mod, "normalise_row", lambda r: {
         "topic_id": "JUST-2027-JTRA", "title": "Judicial training", "status": "forthcoming",
         "deadline": datetime(2027, 3, 4), "published_at": None, "record_type": "1"})

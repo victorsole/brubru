@@ -63,7 +63,7 @@ GET /api/v2/funding/eu-funding-recipients?project_id=101191044
 ```
 
 **You get back**
-A paginated envelope. Each item carries the fields above, `self`, and the 5 datapoints (`public_url` = the FTS record; `body_txt` / `body_html` on the list unless `include_body=false`, and on the item route). Rows the current FTS file no longer lists (the Commission revised their amount, and the revised row is stored beside them) carry the text only, with the fields null.
+A paginated envelope. Each item carries the fields above, `self`, and the 5 datapoints (`public_url` = the FTS record; `body_txt` / `body_html` on the list unless `include_body=false`, and on the item route). A row the current FTS file no longer lists (the Commission revised or withdrew it) is left out of the list and its totals: `include_removed=true` brings it back with `removed_date`, and its item route still answers. A natural person the Commission has withdrawn is shown as NATURAL PERSON.
 
 **Data freshness**
 The FTS files for 2024 and 2025 (ec.europa.eu/budget/financial-transparency-system), read every Sunday (commission-heavy tier, 07:00 UTC); the file's columns are re-read in the same run."""
@@ -104,6 +104,7 @@ def list_recipients(
     page: int = Query(1, ge=1),
     limit: int = Query(50, ge=1, le=200),
     include_body: bool = Query(True, description="Return body_txt / body_html on every item of the list (default true)."),
+    include_removed: bool = Query(False, description="Also the rows the current FTS file no longer lists (revised or withdrawn), with removed_date."),
 ):
     if order not in _ORDERS and order not in SYNC_ORDERS:
         raise HTTPException(status_code=400, detail=f"order must be one of {sorted(_ORDERS) + list(SYNC_ORDERS)}")
@@ -121,7 +122,9 @@ def list_recipients(
     if until:
         where.append(f"{_fts.DATE_SORT} < CAST(:until AS date) + 1"); params["until"] = until
     _fts.window_sql(where, params, window, db)
-    clause = _fts.FROM + "".join(f" AND {w}" for w in where)
+    if include_removed and (q or vat or order == "title"):   # by name, VAT or name order
+        where.append(_fts.NAMED)
+    clause = (_fts.FROM_ALL if include_removed else _fts.FROM) + "".join(f" AND {w}" for w in where)
     total = db.execute(text(f"SELECT count(*) {clause}"), params).scalar() or 0
     order_sql = sql_order(order, "e.creation_date", _fts.UPDATED, "e.id") or _ORDER_SQL[order]
     rows = db.execute(text(f"SELECT {_fts.cols(include_body)} {clause} ORDER BY {order_sql} "
@@ -159,7 +162,7 @@ async def get_recipient(
     db: Session = Depends(get_db),
     user: User = Depends(api_user_with_rate_limit),
 ):
-    r = db.execute(text(f"SELECT {_fts.cols(True)} {_fts.FROM} AND e.id = :id"), {"id": item_id}).fetchone()
+    r = db.execute(text(f"SELECT {_fts.cols(True)} {_fts.FROM_ALL} AND e.id = :id"), {"id": item_id}).fetchone()
     if r is None:
         raise HTTPException(status_code=404, detail=f"No EU funding recipient with id {item_id}")
     return _fts.with_projects(db, with_body_names(db, [_fts.to_item(r, with_body=True)]), str(request.base_url))[0]

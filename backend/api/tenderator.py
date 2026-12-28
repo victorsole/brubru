@@ -1463,7 +1463,7 @@ def get_fts_recipients(
         # hides the block cleanly when items is empty.
         return {"opportunity_id": opportunity_id, "anchor": {"programme": eff_programme, "title": inferred_anchor}, "items": []}
 
-    where = ["item_type = 'funding_recipient'"]
+    where = ["item_type = 'funding_recipient'", "removed_at IS NULL"]
     params: Dict[str, Any] = {}
     if eff_programme:
         where.append("(summary ILIKE :prog OR title ILIKE :prog)")
@@ -1531,6 +1531,7 @@ def get_intl_coop_summary(
     where = [
         "body_code = 'commission'",
         "item_type = 'funding_recipient'",
+        "removed_at IS NULL",
         "body_txt ILIKE :bc",
     ]
     params: Dict[str, Any] = {"bc": f"%Beneficiary country: %{country}%"}
@@ -2243,6 +2244,7 @@ def get_unified_feed(
         where = [
             "body_code = 'commission'",
             "item_type = 'funding_recipient'",
+            "removed_at IS NULL",
         ]
         params: Dict[str, Any] = {}
         # Only one of the three external-action programmes per row; we always

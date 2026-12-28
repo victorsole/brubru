@@ -27,7 +27,9 @@ def test_only_an_empty_procedure_is_written():
 
 def test_the_job_runs_after_the_register_sync():
     cron = (Path(__file__).resolve().parents[1] / "api" / "cron.py").read_text()
-    assert cron.index('"commission_docs", _commission_docs') < cron.index("backfill_commission_procedure_refs.py")
+    hot = cron[cron.index("async def cron_sync_hot_6h("):]
+    register = hot.index('["commission_docs", "--days", str(days)]')
+    assert register < hot.index("backfill_commission_procedure_refs.py")
 
 
 @pytest.mark.parametrize("celex,looked_up", [

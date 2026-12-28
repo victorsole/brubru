@@ -54,6 +54,7 @@ from ingest_funding_sedia import get_env
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
+from services import retention  # noqa: E402
 
 USER_AGENT = "Mozilla/5.0 (compatible; BrubruIngest/1.0; +https://brubru.beresol.eu)"
 
@@ -342,6 +343,19 @@ def ingest_dump(programme: str, conn, args) -> Optional[tuple]:
 BATCH_SIZE = 200
 
 
+def _left_out(rec: dict, held: set) -> bool:
+    """Retention deletes projects that ended before 2019; a re-read dump must not bring one back."""
+    return rec["project_id"] not in held and retention.expired_project(rec["end_date"])
+
+
+def _held_ids(conn) -> set:
+    with conn.cursor() as cur:
+        cur.execute("SELECT project_id FROM ft_funded_projects")
+        held = {r[0] for r in cur.fetchall()}
+    conn.commit()
+    return held
+
+
 def _write(conn, chunk: List[dict]) -> int:
     """One SQL round-trip per batch (execute_batch); a failed batch falls back to row by row."""
     cur = conn.cursor()
@@ -370,6 +384,8 @@ def _read_dump(programme: str, cache: Path, conn, args) -> tuple:
     dropped once used, so the whole dump is never held twice (H2020 peaked at 0.8 GB that way)."""
     built = inserted = 0
     chunk: List[dict] = []
+    left_out = 0
+    held = _held_ids(conn) if args.apply else set()
     with zipfile.ZipFile(cache) as z:
         coord_map = load_coordinator_map(z)
         full_orgs_map = load_full_org_map(z)
@@ -426,6 +442,9 @@ def _read_dump(programme: str, cache: Path, conn, args) -> tuple:
                 built += 1
                 if not args.apply:
                     continue
+                if _left_out(rec, held):
+                    left_out += 1
+                    continue
                 chunk.append(rec)
                 if len(chunk) == BATCH_SIZE:
                     inserted += _write(conn, chunk)
@@ -435,6 +454,8 @@ def _read_dump(programme: str, cache: Path, conn, args) -> tuple:
         if chunk:
             inserted += _write(conn, chunk)
     print(f"[INFO] built {built:,} project records", flush=True)
+    if left_out:
+        print(f"[retention] {programme}: {left_out:,} project(s) ended before 2019 and not held: not written", flush=True)
     print(f"[DONE] {programme}: inserted={inserted}", flush=True)
     return built, inserted
 

@@ -22,8 +22,15 @@ from api.v1._row_dates import row_updated
 from services.funding.countries import eu_code, vat_key
 from services.funding.shared_fields import legacy
 
-FROM = ("FROM economy_items e LEFT JOIN fts_commitments c ON c.economy_item_id = e.id "
-        "WHERE e.body_code = 'commission' AND e.item_type = 'funding_recipient'")
+FROM_ALL = ("FROM economy_items e LEFT JOIN fts_commitments c ON c.economy_item_id = e.id "
+            "WHERE e.body_code = 'commission' AND e.item_type = 'funding_recipient'")
+# Lists and totals: without the rows the FTS file no longer lists (revised or withdrawn), which the
+# weekly sync marks. Their ids still answer on the item routes (FROM_ALL).
+FROM = FROM_ALL + " AND e.removed_at IS NULL"
+WITHDRAWN_PERSON = "NATURAL PERSON"  # the file's own words for a name it does not publish
+# The search index and vat_key still hold a withdrawn person's own values: a match on them would
+# confirm that the person was paid, so such rows answer no search.
+NAMED = "(e.removed_at IS NULL OR c.beneficiary_type IS DISTINCT FROM 'Private Persons')"
 # A change to the file's values is a change to the item: updated_date is the later of the two.
 UPDATED = "greatest(e.updated_at, c.last_updated)"
 # No index serves UPDATED, so an updated_from window read every FTS line (34.4 s a count, O105). "The
@@ -60,7 +67,7 @@ def window_sql(where: list, params: dict, window: dict, db=None) -> None:
 DATE_SORT = "coalesce(e.document_date, e.creation_date)"
 _COLS = (
     "e.id, e.title, e.summary, e.source_kind, e.public_url, e.document_date, e.creation_date, "
-    f"{UPDATED} AS updated_at, c.beneficiary, c.country, c.city, c.nuts2, "
+    f"{UPDATED} AS updated_at, e.removed_at, c.beneficiary, c.country, c.city, c.nuts2, "
     "c.beneficiary_amount_eur, c.commitment_total_eur, c.funding_type, c.programme, c.dg, "
     "c.lc_reference, c.year, c.subject, c.is_coordinator, c.beneficiary_type, c.is_nfpo, c.is_ngo, "
     "c.registration_number, c.vat_number, c.call_id, c.project_id, c.project_acronym, c.project_start, "
@@ -74,6 +81,7 @@ FILE_COLUMNS = (
     "programme", "dg", "lc_reference", "year", "subject", "is_coordinator", "beneficiary_type", "is_nfpo", "is_ngo",
     "registration_number", "vat_number", "call_id", "project_id", "project_acronym", "project_start", "project_end",
     "budget_line_name", "management_type",
+    "removed_at",  # the item's own, read with them
 )
 
 
@@ -127,6 +135,7 @@ class FtsItem(BaseModel):
     document_date: Optional[datetime] = Field(None, description="The project's start, when already passed; null otherwise.")
     creation_date: Optional[datetime] = Field(None, description="When Brubru first stored the row.")
     updated_date: Optional[datetime] = Field(None, description="When the row or its FTS values last changed, for incremental sync.")
+    removed_date: Optional[datetime] = Field(None, description="When Brubru found the FTS file no longer listing this row (revised or withdrawn); null while it does. Lists leave such rows out unless include_removed=true.")
 
     @model_validator(mode="after")
     def _standard_names(self):
@@ -150,8 +159,17 @@ def with_projects(db, items: list, base: str) -> list:
     return items
 
 
+def _without_the_person(item):
+    """A natural person the Commission has since withdrawn from its file is not named by us."""
+    item.title = item.beneficiary = WITHDRAWN_PERSON
+    item.summary = item.body_txt = item.body_html = None
+    item.city = item.nuts2 = item.vat_number = item.registration_number = None
+    return item
+
+
 def to_item(r, *, with_body: bool, model=FtsItem, **extra):
-    return model(
+    removed = getattr(r, "removed_at", None)
+    item = model(
         id=r.id, title=r.title, summary=r.summary, source_kind=r.source_kind,
         beneficiary=r.beneficiary or r.title, country=r.country, city=r.city, nuts2=r.nuts2,
         amount_eur=float(r.beneficiary_amount_eur) if r.beneficiary_amount_eur is not None else None,
@@ -164,8 +182,9 @@ def to_item(r, *, with_body: bool, model=FtsItem, **extra):
         budget_line=r.budget_line_name, management_type=r.management_type, public_url=r.public_url,
         body_txt=(r.body_txt if with_body else None), body_html=(r.body_html if with_body else None),
         document_date=r.document_date, creation_date=r.creation_date, updated_date=row_updated(r),
-        **extra,
+        removed_date=removed, **extra,
     )
+    return _without_the_person(item) if removed and r.beneficiary_type == "Private Persons" else item
 
 
 def filters(where: list, params: dict, *, dg=None, funding_type=None, programme=None, country=None,

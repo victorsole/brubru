@@ -9,6 +9,7 @@ import pathlib
 import pytest
 
 from services.scrapers import agency_procurement, euda_content, euda_publications
+from services.scrapers import economy_common
 from services.scrapers.economy_common import SourceBlocked, raise_if_blocked
 
 BACKEND = pathlib.Path(__file__).resolve().parents[1]
@@ -30,10 +31,23 @@ def test_anything_else_is_not_a_block(status):
     raise_if_blocked("page", status, "<html>an ordinary page</html>")
 
 
-def test_the_tender_reader_says_blocked_instead_of_parsing_nothing(monkeypatch):
+def _notice(ident, ref, deadline):
+    return {"metadata": {"identifier": [ident], "callIdentifier": [ref], "title": [f"Call {ref}"],
+                         "status": ["31094501" if deadline < "2026" else "31094502"],
+                         "deadlineDate": [deadline]}}
+
+
+def test_a_refused_tender_page_is_said_and_the_open_notices_come_from_the_portal(monkeypatch):
+    economy_common.take_partial_reads()
     monkeypatch.setattr(agency_procurement.requests, "get", lambda *a, **k: _Answer(403, "Sorry, you have been blocked"))
-    with pytest.raises(SourceBlocked, match="procurement page: HTTP 403"):
-        agency_procurement.ingest_euda_tenders(fetch_bodies=False)
+    monkeypatch.setattr(agency_procurement, "_ft_buyer_results", lambda body, buyer: [
+        _notice("aaa-CN", "EUDA/2099/OP/0001", "2099-02-08T00:00:00.000+0000"),
+        _notice("bbb-CN", "EUDA/2020/OP/0001", "2020-02-08T00:00:00.000+0000")])
+    monkeypatch.setattr(agency_procurement, "_held_rows", lambda body: [])
+    items = agency_procurement.ingest_euda_tenders(fetch_bodies=False)
+    assert [i.extras["tender_reference"] for i in items] == ["EUDA/2099/OP/0001"]
+    assert items[0].public_url.startswith("https://ec.europa.eu/info/funding-tenders/")
+    assert "procurement page: HTTP 403" in economy_common.take_partial_reads()[0]
 
 
 def test_the_sitemap_stops_at_a_block_on_the_way_in_and_not_after_it_has_urls():
