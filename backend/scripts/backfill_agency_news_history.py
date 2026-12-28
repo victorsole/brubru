@@ -169,7 +169,7 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
               flush=True)
         if not args.apply:
             continue
-        n = 0
+        n = unfetched = 0
         try:
             for url in missing:
                 if out_of_time() or written >= args.limit:
@@ -177,6 +177,9 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
                     break
                 title, when, summary = found[url]
                 body_txt, body_html, kind = ec.fetch_detail(url)
+                if kind == "unreachable":   # written now it would stay without text: a later run retries
+                    unfetched += 1
+                    continue
                 cur.execute(_INSERT, (body, ec.clean(title)[:300], summary, url, ec.clean(body_txt),
                                       ec.clean(body_html), ec.brussels_day(when), datetime.now(timezone.utc),
                                       kind if kind in ("html", "pdf") else "html", url))
@@ -187,6 +190,8 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
         except ec.SourceBlocked as exc:
             debts.append(f"{body}: blocked by the site after {n} item(s) ({exc})")
         conn.commit()
+        if unfetched:
+            debts.append(f"{body}: {unfetched} item page(s) not read, not written")
     if not args.apply:
         conn.rollback()
         print(f"[INFO] dry run: {total_missing} item(s) to write, nothing written (--apply to write)")

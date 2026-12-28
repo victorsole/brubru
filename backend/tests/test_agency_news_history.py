@@ -108,3 +108,10 @@ def test_the_frontex_daily_reader_still_reads_its_cards(monkeypatch):
     (item,) = fx.ingest_frontex_news(fetch_bodies=False)
     assert item.title == "A patrol story told" and item.document_date.day == 17
     assert item.public_url.endswith("a-patrol-story-AbC")
+
+
+def test_an_item_page_that_was_not_read_is_not_written(monkeypatch, capsys):
+    db = Db()
+    monkeypatch.setattr(ec, "fetch_detail", lambda url: (None, None, "unreachable"))
+    assert h.main(["--body", "era", "--apply"], conn=db, get=_era(PAGES)) == 0
+    assert not db.inserted and "3 item page(s) not read" in capsys.readouterr().out
