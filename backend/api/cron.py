@@ -265,9 +265,9 @@ def _record_tier_results(tier: str, results: dict, keys) -> None:
 
 
 class _RecordedAsDone(dict):
-    """A tier's results that write each job's run row the moment the job ends. The daily and weekly
-    tiers recorded all of theirs at the end until 27 Dec 2026, so a container restarted mid-tier
-    (03:07 on 21 Dec and four more nights) left no trace of the jobs that had run."""
+    """A tier's results that write each job's run row the moment the job ends. Every tier recorded
+    all of its rows at the end until 27-28 Dec 2026, so a container restarted mid-tier (03:07 on
+    21 Dec and four more nights; about 04:03 on 27 and 28 Dec) left no trace of the jobs that had run."""
 
     def __init__(self, tier: str, keys) -> None:
         super().__init__()
@@ -439,7 +439,7 @@ async def cron_sync_hot_6h(
     Cadence: 00:00 / 06:00 / 12:00 / 18:00 UTC. Sources where same-day freshness is a conversion lever.
     """
     _verify_cron_secret(authorization)
-    results = {}
+    results = _RecordedAsDone("hot_6h", _HOT_TIER_RECORDED)
 
     # Each of these runs as a child process: awaited here, their synchronous database and parsing
     # work held the only event loop and /health went unanswered (B093, 27 Dec 2026).
@@ -495,7 +495,7 @@ async def cron_sync_hot_6h(
     results["eu_laws_eurovoc"] = await _run_script_async("eu_laws_eurovoc", "scripts/sync_eu_law_eurovoc.py", ["--limit", "600", "--apply"], timeout=600)
 
     logger.info(f"[CRON] hot-6h tier sync complete: {results}")
-    _record_tier_results("hot_6h", results, _HOT_TIER_RECORDED)
+    _record_tier_results("hot_6h", results.unrecorded(), _HOT_TIER_RECORDED)
     return {"status": "success", "tier": "hot_6h", "results": results}
 
 
@@ -509,7 +509,7 @@ async def cron_sync_warm_12h(
     Cadence: 02:00 / 14:00 UTC. Sources that move daily but where half-day lag is acceptable.
     """
     _verify_cron_secret(authorization)
-    results = {}
+    results = _RecordedAsDone("warm_12h", _WARM_TIER_RECORDED)
 
     results["committee_work"] = await _run_script_async(
         "committee_work", "scripts/run_scheduled_service.py", ["committee_work"], timeout=1800)
@@ -555,7 +555,7 @@ async def cron_sync_warm_12h(
         "statement_statistics", "scripts/guard_statement_statistics.py", ["--apply"], timeout=180)
 
     logger.info(f"[CRON] warm-12h tier sync complete: {results}")
-    _record_tier_results("warm_12h", results, _WARM_TIER_RECORDED)
+    _record_tier_results("warm_12h", results.unrecorded(), _WARM_TIER_RECORDED)
     return {"status": "success", "tier": "warm_12h", "results": results}
 
 
@@ -1722,14 +1722,14 @@ async def cron_sync_monthly(
     Cadence: once per month. Corpora and release cycles.
     """
     _verify_cron_secret(authorization)
-    results = {}
+    results = _RecordedAsDone("monthly", _MONTHLY_TIER_RECORDED)
 
     results["officials"] = await _run_script_async("officials", "scripts/backfill_officials_country.py", ["--apply"], timeout=1800)
     results["euvoc_releases"] = await _run_script_async("euvoc_releases", "scripts/check_euvoc_releases.py", [], timeout=600)
     results["authority_labels_freshness"] = await _run_script_async("authority_labels_freshness", "scripts/check_authority_labels_freshness.py", [], timeout=300)
 
     logger.info(f"[CRON] monthly tier sync complete: {results}")
-    _record_tier_results("monthly", results, _MONTHLY_TIER_RECORDED)
+    _record_tier_results("monthly", results.unrecorded(), _MONTHLY_TIER_RECORDED)
     return {"status": "success", "tier": "monthly", "results": results}
 
 

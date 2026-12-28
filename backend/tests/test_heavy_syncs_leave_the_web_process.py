@@ -88,3 +88,47 @@ def test_neither_sync_starts_in_the_daily_tiers_hours(monkeypatch):
     assert fn is amend._run_amendment_sync_in_a_child
     assert str(next(f for f in trigger.fields if f.name == "hour")) == "22"
     amend._amendment_scheduler = None
+
+
+@pytest.mark.parametrize("route, tier, listed, kwargs", [
+    ("cron_sync_hot_6h", "hot_6h", "_HOT_TIER_RECORDED", {"days": 2}),
+    ("cron_sync_warm_12h", "warm_12h", "_WARM_TIER_RECORDED", {}),
+    ("cron_sync_weekly", "weekly", "_WEEKLY_TIER_RECORDED", {}),
+    ("cron_sync_monthly", "monthly", "_MONTHLY_TIER_RECORDED", {}),
+])
+def test_every_tier_has_written_its_rows_when_the_container_dies(monkeypatch, route, tier, listed, kwargs):
+    """The daily tier has its own test above. A tier killed mid-run must leave the finished jobs' rows."""
+    calls, done, rows = [], [], []
+    keys = set(getattr(cron, listed))
+
+    async def run(name, *args, **kw):
+        if len([k for k in done if k in keys]) == 2:
+            raise KeyboardInterrupt("the container is gone")
+        done.append(name)
+        return {"status": "success"}
+
+    monkeypatch.setattr(cron, "_verify_cron_secret", lambda a: None)
+    monkeypatch.setattr(cron, "_run_script_async", run)
+    monkeypatch.setattr(cron, "_record_tier_results", lambda t, res, k: rows.extend((t, key) for key in res))
+    with pytest.raises(BaseException):
+        asyncio.run(getattr(cron, route)(authorization="x", **kwargs))
+    assert rows == [(tier, k) for k in done if k in keys] and len(rows) == 2
+
+
+@pytest.mark.parametrize("route, listed, kwargs", [
+    ("cron_sync_hot_6h", "_HOT_TIER_RECORDED", {"days": 2}),
+    ("cron_sync_warm_12h", "_WARM_TIER_RECORDED", {}),
+    ("cron_sync_weekly", "_WEEKLY_TIER_RECORDED", {}),
+    ("cron_sync_monthly", "_MONTHLY_TIER_RECORDED", {}),
+])
+def test_a_tier_that_ends_writes_each_listed_job_once(monkeypatch, route, listed, kwargs):
+    rows = []
+
+    async def run(name, *args, **kw):
+        return {"status": "success"}
+
+    monkeypatch.setattr(cron, "_verify_cron_secret", lambda a: None)
+    monkeypatch.setattr(cron, "_run_script_async", run)
+    monkeypatch.setattr(cron, "_record_tier_results", lambda t, res, keys: rows.extend(k for k in keys if k in res))
+    asyncio.run(getattr(cron, route)(authorization="x", **kwargs))
+    assert sorted(rows) == sorted(getattr(cron, listed))

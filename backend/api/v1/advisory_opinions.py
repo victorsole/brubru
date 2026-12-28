@@ -30,6 +30,7 @@ from api.v1._pagination import stable
 from core.database import get_db
 from models.opinion import EuCorOpinion, EuEescOpinion
 from models.user import User
+from services.retention import FLOOR
 
 from ._deps import api_user_with_rate_limit
 from ._envelope import PaginatedResponse, build_envelope
@@ -37,6 +38,9 @@ from ._row_dates import row_updated
 
 router = APIRouter(prefix="/advisory-opinions", tags=["v1-advisory-opinions"])
 
+# The lists keep what Brubru keeps (services/retention.py), as /eesc/opinions and /cor/opinions do.
+# It also leaves out the placeholder date 1003-03-03 on three CoR records. An id still opens any row.
+SINCE = date.fromisoformat(FLOOR)
 _BODIES = {"eesc": EuEescOpinion, "cor": EuCorOpinion}
 _BODY_NAME = {"eesc": "European Economic and Social Committee",
               "cor": "European Committee of the Regions"}
@@ -103,7 +107,7 @@ def _filtered(db: Session, model, q, published_from, published_to, has_body, rel
     # Leave the bodies in the database unless the caller asked for them. These opinions average
     # over 20,000 characters, so loading them to throw away is megabytes per page: page 47 of
     # the union pulled thousands of full opinions out of Postgres to serve a list of titles.
-    query = db.query(model)
+    query = db.query(model).filter(model.document_date >= SINCE)
     if not with_body:
         query = query.options(defer(model.body_text), defer(model.body_html))
     if q:
@@ -137,14 +141,14 @@ _INPUT_DOC = """
     response_model=PaginatedResponse[OpinionItem],
     summary="Opinions of both EU advisory committees",
     description=f"""**What it does**
-Returns the opinions since 2019 of the European Economic and Social Committee and the European
+Returns the opinions since {SINCE.year} of the European Economic and Social Committee and the European
 Committee of the Regions in one feed, newest first, with the whole text on request.
 
 **When to use it**
 When you want both committees in one call: "what have the advisory committees said about this
 act", or a daily sweep of new opinions. Use `/advisory-opinions/eesc` or `/advisory-opinions/cor` for one.
-These are the same opinions as `/eesc/opinions` and `/cor/opinions`, since 2019, with the
-rapporteur and session added.
+These are the opinions of `/eesc/opinions` and `/cor/opinions`, since {SINCE.year}, with the
+rapporteur and session added. Corrigenda are listed here; those two routes leave them out.
 {_INPUT_DOC}- `body` — `eesc`, `cor`, or omit for both.
 
 **Try it**
@@ -189,7 +193,8 @@ async def list_all_opinions(
     for code in codes:
         table = f"eu_{code}_opinions"
         own_url = "eesc_url" if code == "eesc" else "cor_url"
-        where = ["TRUE"]
+        where = [f"document_date >= :floor_{code}"]
+        params[f"floor_{code}"] = SINCE
         if q:
             where.append(f"title ILIKE :q_{code}"); params[f"q_{code}"] = f"%{q}%"
         if from_:
@@ -243,12 +248,12 @@ def _make_list_route(code: str):
         response_model=PaginatedResponse[OpinionItem],
         summary=f"Opinions of the {name}",
         description=f"""**What it does**
-Returns the opinions of the {name} since 2019, newest first, with the whole text on request.
+Returns the opinions of the {name} since {SINCE.year}, newest first, with the whole text on request.
 
 **When to use it**
 When you want this committee only. `/advisory-opinions/all` returns both committees in one feed.
-The same opinions as `/{code}/opinions`, since 2019, with the
-rapporteur and session added.
+The opinions of `/{code}/opinions`, since {SINCE.year}, with the rapporteur and session added.
+Corrigenda are listed here; that route leaves them out.
 {_INPUT_DOC}
 **Try it**
 ```
@@ -307,8 +312,10 @@ GET /api/v1/advisory-opinions/{code}/1
 ```
 
 **You get back**
-One opinion with the five datapoints filled. 404 with `reason_code: not_found` if there is no
-such opinion.
+One opinion with the five datapoints filled.
+
+404 with `reason_code: not_found` if there is no such opinion.
+
 Read from the Publications Office; the full text is read separately, so a recent opinion can
 appear with `has_body=false`. `document_date` is the date the committee states and is null when
 it states none.""")
