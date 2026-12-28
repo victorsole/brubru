@@ -42,11 +42,21 @@ class Db:
     def fetchall(self):
         return [(u,) for u in self.held]
 
+    db_bytes = 1
+
+    def fetchone(self):
+        return (self.db_bytes,)
+
     def commit(self):
         self.committed = True
 
     def rollback(self):
         pass
+
+    closed = False
+
+    def close(self):
+        self.closed = True
 
 
 BASE = "https://www.era.europa.eu/content/"
@@ -68,6 +78,7 @@ def test_a_dry_run_reads_only():
     db = Db()
     assert h.main(["--body", "era"], conn=db, get=_era(PAGES)) == 0
     assert db.sql[0] == "SET TRANSACTION READ ONLY" and not db.inserted and not db.committed
+    assert db.closed
 
 
 def test_apply_writes_the_missing_items_with_their_text_and_date(monkeypatch):
@@ -115,3 +126,25 @@ def test_an_item_page_that_was_not_read_is_not_written(monkeypatch, capsys):
     monkeypatch.setattr(ec, "fetch_detail", lambda url: (None, None, "unreachable"))
     assert h.main(["--body", "era", "--apply"], conn=db, get=_era(PAGES)) == 0
     assert not db.inserted and "3 item page(s) not read" in capsys.readouterr().out
+
+
+def test_a_full_database_writes_nothing(monkeypatch, capsys):
+    db = Db()
+    db.db_bytes = 24_300_000_000
+    monkeypatch.setattr(ec, "fetch_detail", lambda url: ("t", "<p>t</p>", "html"))
+    assert h.main(["--body", "era", "--apply"], conn=db, get=_era(PAGES)) == 0
+    assert not db.inserted and "24.3 GB" in capsys.readouterr().out
+
+
+def test_sizes_reads_the_pages_and_writes_nothing(monkeypatch, capsys):
+    db = Db()
+    monkeypatch.setattr(ec, "fetch_detail", lambda url: ("abcd", "<p>abcd</p>", "html"))
+    assert h.main(["--body", "era", "--sizes"], conn=db, get=_era(PAGES)) == 0
+    assert "pages read=3 not_read=0 with_text=3 text_bytes=12 html_bytes=33" in capsys.readouterr().out
+    assert not db.inserted and not db.committed
+
+
+def test_a_run_gives_the_shared_fetcher_back():
+    before = ec.http_get
+    h.main(["--body", "era"], conn=Db(), get=_era(PAGES))
+    assert ec.http_get is before
