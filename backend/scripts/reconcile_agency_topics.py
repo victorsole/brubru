@@ -74,13 +74,15 @@ def main(argv=None, *, conn=None, asker=ask) -> int:
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--body", action="append", choices=BODIES, help="repeatable; default all")
     args = ap.parse_args(argv)
-    conn = conn or connect()
-    cur = conn.cursor()
+    opener = (lambda: conn) if conn is not None else connect
+    db = opener()
+    cur = db.cursor()
     if not args.apply:
         cur.execute("SET TRANSACTION READ ONLY")
     cur.execute(_ROWS, (list(args.body or BODIES),))
     rows = cur.fetchall()
-    conn.rollback()
+    db.rollback()
+    db.close()   # no database session is held while pages are asked for
     held = {(b, u.rstrip("/")): i for i, b, u in rows}
     walled: dict[str, str] = {}
     gone, moved, replaced, unread = [], [], [], []
@@ -117,6 +119,8 @@ def main(argv=None, *, conn=None, asker=ask) -> int:
     for item_id, owner, url in replaced:
         print(f"[INFO] replaced {item_id} by {owner} ({url})")
     if args.apply:
+        db = opener()
+        cur = db.cursor()
         for item_id, _ in gone:
             cur.execute("UPDATE economy_items SET removed_at = now(), updated_at = now() WHERE id = %s", (item_id,))
         for item_id, new, _ in moved:
@@ -125,10 +129,10 @@ def main(argv=None, *, conn=None, asker=ask) -> int:
         for item_id, owner, _ in replaced:
             cur.execute("UPDATE economy_items SET superseded_by = %s, updated_at = now() WHERE id = %s",
                         (owner, item_id))
-        conn.commit()
+        db.commit()
+        db.close()
         print("[OK] written")
     else:
-        conn.rollback()
         print("[INFO] dry run: nothing written (--apply to write)")
     debts = [f"{b}: {why}" for b, why in walled.items()] + ([f"{len(unread)} page(s) not read"] if unread else [])
     if debts:
