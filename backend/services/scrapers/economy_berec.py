@@ -2,9 +2,8 @@
 BEREC — Body of European Regulators for Electronic Communications
 (api_market.md). /api/v2/berec.
 
-BEREC runs a Drupal site (berec.europa.eu). Listings are server-rendered for the
-first page; deeper pages are JS-only, so the scraper takes the first page of
-each category listing and stops when a page returns nothing new. Source map
+BEREC runs a Drupal site (berec.europa.eu). Listings are server-rendered and page with ?page=N; news
+and press releases are read back to the retention floor. Source map
 (verified):
   - news         : /en/news/latest-news + /en/news/press-releases — .news-teaser-article
                    cards (heading link + .teaser-date "25 May 2026"). Detail = HTML.
@@ -16,12 +15,15 @@ No LLM is used.
 """
 from __future__ import annotations
 
+import re
+import time
 from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
+from services.retention import FLOOR
 from services.scrapers.economy_common import (
-    Item, clean, norm_url, http_get, fetch_detail, parse_listing_date, extract_html,
+    Item, clean, norm_url, http_get, fetch_detail, parse_listing_date, extract_html, stored_complete,
 )
 
 _BASE = "https://www.berec.europa.eu"
@@ -29,6 +31,17 @@ _BASE = "https://www.berec.europa.eu"
 NEWS_PAGES = [f"{_BASE}/en/news/latest-news", f"{_BASE}/en/news/press-releases"]
 PUB_PAGES = [f"{_BASE}/en/news/publications"]
 EVENT_PAGES = [f"{_BASE}/en/events"]
+
+_PACE = 1.1
+_BODIES_A_RUN = 60        # texts read per list per run, newest first
+# The site links the same page as /en/..., /index%2Ephp/en/... and /index%2ephp/en/...: 100 of 177
+# news rows were second and third copies (28 Dec 2026).
+_INDEX_PHP = re.compile(r"/index(?:\.|%2[eE])php(?=/)")
+
+
+def canonical(url: str) -> str:
+    return _INDEX_PHP.sub("", norm_url(url))
+
 
 # Curated reference + thematic landing pages, snapshotted as topics.
 _TOPIC_PATHS = [
@@ -90,7 +103,7 @@ def _parse(html: str, item_type: str):
         href = (a["href"] if a and a.get("href") else c.get("about"))
         if not href:
             continue
-        url = norm_url(href if href.startswith("http") else _BASE + href)
+        url = canonical(href if href.startswith("http") else _BASE + href)
         title = clean(a.get_text(" ", strip=True)) if a else None
         if not title:
             continue
@@ -100,6 +113,7 @@ def _parse(html: str, item_type: str):
 
 
 def _scrape(item_type: str, listing_urls, *, fetch_bodies: bool, max_pages: int) -> list[Item]:
+    """Each listing page by page, until a page adds nothing or everything it adds is older than the floor."""
     items: list[Item] = []
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
@@ -107,23 +121,29 @@ def _scrape(item_type: str, listing_urls, *, fetch_bodies: bool, max_pages: int)
         for page in range(max_pages):
             sep = "&" if "?" in listing else "?"
             url = listing if page == 0 else f"{listing}{sep}page={page}"
+            if page or seen:
+                time.sleep(_PACE)
             r = http_get(url)
             if r is None:
+                print(f"[SYNC_STATUS] degraded: BEREC listing not read at {url}", flush=True)
                 break
-            rows = _parse(r.text, item_type)
-            new = 0
-            for u, title, doc_dt in rows:
+            new = [row for row in _parse(r.text, item_type) if row[0] not in seen]
+            for u, title, doc_dt in new:
                 if u in seen:
                     continue
                 seen.add(u)
-                new += 1
-                items.append(Item(body_code="berec", item_type=item_type, title=title,
-                                  public_url=u, document_date=doc_dt, creation_date=now,
-                                  source_kind="html", guid=u))
-            if new == 0:          # BEREC's deeper pages are JS-only; stop when dry
+                if doc_dt is None or doc_dt.date().isoformat() >= FLOOR:
+                    items.append(Item(body_code="berec", item_type=item_type, title=title,
+                                      public_url=u, document_date=doc_dt, creation_date=now,
+                                      source_kind="html", guid=u))
+            days = [d for _, _, d in new if d]
+            if not new or (days and max(days).date().isoformat() < FLOOR):
                 break
     if fetch_bodies:
-        for it in items:
+        newest = sorted(items, key=lambda i: i.document_date.date().isoformat() if i.document_date else "",
+                        reverse=True)
+        for it in [i for i in newest if not stored_complete(i.public_url)][:_BODIES_A_RUN]:
+            time.sleep(_PACE)
             body_txt, body_html, kind = fetch_detail(it.public_url)
             it.body_txt, it.body_html = body_txt, body_html
             if kind == "pdf":
@@ -131,7 +151,7 @@ def _scrape(item_type: str, listing_urls, *, fetch_bodies: bool, max_pages: int)
     return items
 
 
-def ingest_berec_news(*, fetch_bodies: bool = True, max_pages: int = 4) -> list[Item]:
+def ingest_berec_news(*, fetch_bodies: bool = True, max_pages: int = 100) -> list[Item]:
     return _scrape("news", NEWS_PAGES, fetch_bodies=fetch_bodies, max_pages=max_pages)
 
 
