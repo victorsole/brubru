@@ -16,6 +16,8 @@ institutions and advising on data-protection legislation. Reads from economy_ite
 """
 from __future__ import annotations
 
+import re
+
 from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
@@ -65,6 +67,11 @@ def _best_link(node):
     return None
 
 
+def _clean_href(href: str) -> str:
+    """Some cards carry a padded link with one slash ("  https:/www.edps...")."""
+    return re.sub(r"^https?:/+(?=www\.)", "https://", href.strip())
+
+
 def _parse_nodes(html: str):
     soup = BeautifulSoup(html, "html.parser")
     out = []
@@ -76,7 +83,7 @@ def _parse_nodes(html: str):
         a = _best_link(node)
         if not title or not a or not a.get("href"):
             continue
-        href = a["href"]
+        href = _clean_href(a["href"])
         url = norm_url(href if href.startswith("http") else _BASE + href)
         t = node.select_one("time[datetime]")
         doc_dt = _iso_dt(t["datetime"]) if t and t.get("datetime") else None
