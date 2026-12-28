@@ -13,11 +13,14 @@ EFSA has no separate events feed, so news + publications. No LLM is used.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 
+import requests
 from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import (
+    _UA, ingest_xlsx_dataset, raise_if_blocked,
     Item, clean, norm_url, http_get, fetch_detail, _iso_dt, snapshot_topics,
 )
 from services.scrapers.economy_ecb import ingest_feeds
@@ -116,18 +119,72 @@ EFSA_DATASETS = [
      "record_url": "https://www.efsa.europa.eu/en/data-report/chemical-hazards-database-openfoodtox",
      "extra": "OpenFoodTox 3.0 — EFSA's chemical hazards database: substances with CAS number, IUPAC name and regulatory references."},
     {"item_type": "xylella_host", "slug": "xylella-host-plants", "noun": "Xylella host-plant records",
-     "xlsx": "https://zenodo.org/api/records/18195508/files/Xylella%20spp%20host%20plant%20database_VERSION%2013.xlsx/content",
      "sheet": "observation",
      "title_cols": ["PlantSpecies", "PlantGenus", "PlantName", "Plant"], "url_cols": [], "date_cols": [],
      "record_url": "https://www.efsa.europa.eu/en/data-report/xylella-spp-host-plant-database",
-     "extra": "Host plants of Xylella fastidiosa — one record per observation (plant taxon, Xylella species/subspecies, reference, infection type)."},
+     "extra": "Host plants of Xylella fastidiosa — one record per observation (plant taxon, Xylella species/subspecies, reference, infection type). "
+              "Read from the newest version EFSA has published on Zenodo."},
 ]
 
 
-def make_efsa_dataset_ingestor(cfg):
-    from services.scrapers.economy_common import ingest_xlsx_dataset
+# The Xylella database is re-issued about twice a year under a new Zenodo record. The code named
+# one record until 28 Dec 2026, so version 14 (29 June 2026, 361 new observations) was never read.
+_XYLELLA_VERSIONS = "https://zenodo.org/api/records/18195508/versions?size=25&sort=version"
+_XYLELLA_FIRST_HELD = 18195508      # version 13: the stored keys (#row=<n>) are its row numbers
+_RECORD_ID = re.compile(r"^RecordID: (\d+)$", re.M)
 
+
+def _xylella_files() -> list[str]:
+    """Download links of version 13 and every later version, oldest first."""
+    r = requests.get(_XYLELLA_VERSIONS, headers={"User-Agent": _UA}, timeout=60)
+    raise_if_blocked("efsa/xylella_host", r.status_code)
+    r.raise_for_status()
+    hits = sorted(r.json()["hits"]["hits"], key=lambda h: h["id"])
+    hits = [h for h in hits if h["id"] >= _XYLELLA_FIRST_HELD]
+    if not hits or hits[0]["id"] != _XYLELLA_FIRST_HELD:
+        raise RuntimeError("efsa/xylella_host: Zenodo's version list no longer reaches version 13")
+    links = []
+    for hit in hits:
+        named = [f for f in hit["files"] if "host plant database_version" in f["key"].lower()]
+        if len(named) != 1:
+            raise RuntimeError(f"efsa/xylella_host: record {hit['id']} has {len(named)} database files")
+        links.append(named[0]["links"]["self"])
+    return links
+
+
+def _ingest_xylella(cfg: dict) -> list[Item]:
+    """The newest version's records, each under the key its RecordID had first.
+
+    The key is a row number, and EFSA removes records between versions, so the newest file's own
+    row numbers would hand one record's key to another. Each version since 13 is read in order:
+    a record keeps the number it was first given; a new one takes the next free number.
+    """
+    keys: dict[str, int] = {}
+    newest: list[Item] = []
+    for link in _xylella_files():
+        items = ingest_xlsx_dataset(link, "efsa", cfg["item_type"], title_cols=cfg["title_cols"],
+                                    url_cols=cfg["url_cols"], date_cols=cfg["date_cols"],
+                                    sheet=cfg["sheet"], record_url=cfg["record_url"])
+        if not items:
+            raise RuntimeError(f"efsa/xylella_host: nothing read from {link}")
+        first = not keys
+        newest = []
+        for item in items:
+            found = _RECORD_ID.search(item.body_txt or "")
+            if not found:
+                raise RuntimeError("efsa/xylella_host: a record without a RecordID")
+            rid = found.group(1)
+            if rid not in keys:
+                keys[rid] = int(item.public_url.rsplit("=", 1)[1]) if first else max(keys.values()) + 1
+            item.public_url = item.guid = f"{cfg['record_url']}#row={keys[rid]}"
+            newest.append(item)
+    return newest
+
+
+def make_efsa_dataset_ingestor(cfg):
     def _ingest(*, fetch_bodies: bool = True, **_):
+        if cfg["item_type"] == "xylella_host":
+            return _ingest_xylella(cfg)
         return ingest_xlsx_dataset(cfg["xlsx"], "efsa", cfg["item_type"],
                                    title_cols=cfg["title_cols"], url_cols=cfg["url_cols"],
                                    date_cols=cfg["date_cols"], sheet=cfg.get("sheet"),
