@@ -65,3 +65,19 @@ def test_atlas_nothing_read_is_never_a_success(monkeypatch, answers, error):
     _, ec = _atlas(monkeypatch, *answers)
     with pytest.raises(ec.SourceBlocked if error == "SourceBlocked" else RuntimeError):
         ecdc.ingest_ecdc_surveillance()
+
+
+def test_an_instrument_names_the_one_file_it_came_from(monkeypatch):
+    import io
+    import zipfile
+    import requests
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("a.xml", "<D><FinInstrm><FinInstrmGnlAttrbts><Id>XX0000000001</Id><FullNm>N</FullNm>"
+                            "</FinInstrmGnlAttrbts></FinInstrm></D>")
+    r = _R(200)
+    r.content = out.getvalue()
+    monkeypatch.setattr(esma, "_latest_dltins_link", lambda: ("https://f/DLTINS_20261228_01of01.zip", None))
+    monkeypatch.setattr(requests, "get", lambda *a, **k: r)
+    item = esma.ingest_esma_financial_instruments()[0]
+    assert "DLTINS_20261228_01of01.zip (a sample" in item.body_txt

@@ -246,6 +246,7 @@ def ingest_esma_financial_instruments(*, fetch_bodies: bool = True, max_instrume
                     f"Issuer (LEI): {lei}" if lei else "",
                     f"Trading venue (MIC): {mic}" if mic else "",
                     f"First trading date: {ftd[:10]}" if ftd else "",
+                    f"Source file: {link.rsplit('/', 1)[-1]} (a sample: one FIRDS delta file, not the register)",
                 ]
                 lines = [l for l in lines if l]
                 items.append(Item(

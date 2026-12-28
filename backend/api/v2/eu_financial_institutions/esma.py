@@ -32,9 +32,12 @@ register_resource(
 register_resource(
     router, body_code="esma", item_type="financial_instrument", slug="financial-instruments",
     noun="financial instruments", body_name=_BODY, acronym=_ACRO, tag=_TAG,
-    source="ESMA FIRDS — the latest daily delta file (ISO 20022), stream-parsed.",
-    extra="A bounded recent slice of the Financial Instruments Reference Data System — ISIN, name, "
-          "CFI classification, currency, issuer LEI, trading venue (MIC) and first-trading date. "
-          "FIRDS holds ~30M instruments; this surfaces the most recent admissions/changes. "
+    source="ESMA FIRDS — a sample: one daily delta file (ISO 20022) per run, not the register.",
+    extra="A SAMPLE, not the Financial Instruments Reference Data System. Each run reads one delta file "
+          "(one part of one day's changes) and at most 5,000 instruments from it; instruments changed on "
+          "other days or in the other parts are not here, so an ISIN that is missing may well exist in FIRDS. "
+          "Each item's text names the file it was read from, which carries the file date "
+          "(rows stored before 29 December 2026 do not until they are read again). "
+          "ISIN, name, CFI classification, currency, issuer LEI, trading venue (MIC) and first-trading date. "
           "Filter with q (e.g. an ISIN, issuer LEI or instrument name).",
 )
