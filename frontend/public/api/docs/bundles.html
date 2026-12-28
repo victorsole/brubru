@@ -56,7 +56,7 @@ active link by adding class="active" to the matching <a>.
     <li><a href="/api/docs/" data-nav="home">Introduction</a></li>
     <li><a href="/api/try"><strong>API Console</strong>: try any route, no account</a></li>
     <li><a href="/api/docs/bundles" data-nav="bundles" class="active"><strong>Bundles</strong>: routes by what you want</a></li>
-    <li><a href="/api/docs/reference" data-nav="api-reference"><strong>Full API reference</strong>: all 1,066 endpoints</a></li>
+    <li><a href="/api/docs/reference" data-nav="api-reference"><strong>Full API reference</strong>: all 1,072 endpoints</a></li>
     <li><a href="/api/docs/authentication" data-nav="authentication">Authentication</a></li>
     <li><a href="/api/docs/envelope" data-nav="envelope">Response envelope</a></li>
     <li><a href="/api/docs/errors" data-nav="errors">Errors</a></li>
@@ -256,10 +256,10 @@ active link by adding class="active" to the matching <a>.
 <thead><tr><th>Bundle</th><th>Routes</th><th>Lists</th><th>Try it, and its id</th></tr></thead>
 <tbody>
 <tr><td><strong>Official Journal</strong><br>What the EU publishes each day: its acts, by date or by reference.</td><td>3</td><td>2</td><td><a href="/api/try?bundle=official-journal">Try it</a><br><code>official-journal</code></td></tr>
-<tr><td><strong>Laws and the legislative process</strong><br>EU laws and the files behind them: procedures, amendments, votes, adopted texts, Council documents, delegated and implementing acts, court rulings.</td><td>110</td><td>54</td><td><a href="/api/try?bundle=legislation">Try it</a><br><code>legislation</code></td></tr>
-<tr><td><strong>Funding and procurement</strong><br>Every call, tender and award, EU programmes and budgets, and who can partner.</td><td>191</td><td>86</td><td><a href="/api/try?bundle=funding-procurement">Try it</a><br><code>funding-procurement</code></td></tr>
-<tr><td><strong>News and events</strong><br>News, press releases and events from every EU institution and body, and what is on the calendar.</td><td>281</td><td>144</td><td><a href="/api/try?bundle=news-events">Try it</a><br><code>news-events</code></td></tr>
-<tr><td><strong>Agencies and bodies</strong><br>Everything from the EU&#x27;s agencies, financial institutions, courts and advisory bodies, folder by folder.</td><td>586</td><td>327</td><td><a href="/api/try?bundle=agencies-bodies">Try it</a><br><code>agencies-bodies</code></td></tr>
+<tr><td><strong>Laws and the legislative process</strong><br>EU laws and the files behind them: procedures, amendments, votes, adopted texts, Council documents, delegated and implementing acts, court rulings.</td><td>112</td><td>54</td><td><a href="/api/try?bundle=legislation">Try it</a><br><code>legislation</code></td></tr>
+<tr><td><strong>Funding and procurement</strong><br>Every call, tender and award, EU programmes and budgets, and who can partner.</td><td>193</td><td>87</td><td><a href="/api/try?bundle=funding-procurement">Try it</a><br><code>funding-procurement</code></td></tr>
+<tr><td><strong>News and events</strong><br>News, press releases and events from every EU institution and body, and what is on the calendar.</td><td>283</td><td>145</td><td><a href="/api/try?bundle=news-events">Try it</a><br><code>news-events</code></td></tr>
+<tr><td><strong>Agencies and bodies</strong><br>Everything from the EU&#x27;s agencies, financial institutions, courts and advisory bodies, folder by folder.</td><td>588</td><td>328</td><td><a href="/api/try?bundle=agencies-bodies">Try it</a><br><code>agencies-bodies</code></td></tr>
 <tr><td><strong>People and organisations</strong><br>Officials, MEPs and their assistants, Commissioners, expert groups, lobbyists and the organisations on the Transparency Register.</td><td>30</td><td>15</td><td><a href="/api/try?bundle=people">Try it</a><br><code>people</code></td></tr>
 <tr><td><strong>Public consultations</strong><br>Public consultations of the Commission and the agencies, and the feedback they receive.</td><td>17</td><td>9</td><td><a href="/api/try?bundle=consultations">Try it</a><br><code>consultations</code></td></tr>
 <tr><td><strong>Enforcement and markets</strong><br>Infringements, competition, state aid, digital markets cases, sanctions, trade defence, tariffs, food alerts, product passports and geographical indications.</td><td>63</td><td>34</td><td><a href="/api/try?bundle=enforcement-markets">Try it</a><br><code>enforcement-markets</code></td></tr>
@@ -273,7 +273,7 @@ active link by adding class="active" to the matching <a>.
 <p><strong>From code:</strong> both routes are public and free, and need no key.</p>
 <pre><code>curl https://brubru-production.up.railway.app/api/v2/bundles
 curl https://brubru-production.up.railway.app/api/v2/bundles/funding-procurement</code></pre>
-<p>The <a href="https://brubru-production.up.railway.app/api/v2/openapi.json">OpenAPI spec</a> names each route's bundles in <code>x-brubru-bundles</code>.</p>
+<p>The <a href="/api/v2/openapi.json">OpenAPI spec</a> names each route's bundles in <code>x-brubru-bundles</code>.</p>
 
 <h2 id="limit">Limit a key to bundles</h2>
 <p>When you <a href="/api#your-keys">create a key</a>, choose "Only the bundles I choose". The key is then refused on anything else, with the error <code>route_not_included</code>, and routes added later join their bundle by themselves. The price of a call does not change.</p>

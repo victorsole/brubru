@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>All endpoints: Brubru EU Data API</title>
-<meta name="description" content="Every endpoint of the Brubru EU Data API v2: 1,066 REST endpoints across 96 EU institution folders. One API key, one response envelope.">
+<meta name="description" content="Every endpoint of the Brubru EU Data API v2: 1,072 REST endpoints across 96 EU institution folders. One API key, one response envelope.">
 <link rel="icon" type="image/png" href="/assets/brubru_mainlogo.png">
 <link rel="stylesheet" href="/api/docs/_assets/docs.css?v=20260811">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
@@ -43,7 +43,7 @@
     <li><a href="/api/docs/" data-nav="home">Introduction</a></li>
     <li><a href="/api/try"><strong>API Console</strong>: try any route, no account</a></li>
     <li><a href="/api/docs/bundles" data-nav="bundles"><strong>Bundles</strong>: routes by what you want</a></li>
-    <li><a href="/api/docs/reference" data-nav="api-reference"><strong>Full API reference</strong>: all 1,066 endpoints</a></li>
+    <li><a href="/api/docs/reference" data-nav="api-reference"><strong>Full API reference</strong>: all 1,072 endpoints</a></li>
     <li><a href="/api/docs/authentication" data-nav="authentication">Authentication</a></li>
     <li><a href="/api/docs/envelope" data-nav="envelope">Response envelope</a></li>
     <li><a href="/api/docs/errors" data-nav="errors">Errors</a></li>
@@ -234,7 +234,7 @@
 
 <main class="main">
 
-<div class="main__eyebrow">Brubru EU Data API &middot; v2 &middot; 1,066 endpoints across 96 EU institution folders</div>
+<div class="main__eyebrow">Brubru EU Data API &middot; v2 &middot; 1,072 endpoints across 96 EU institution folders</div>
 <h1>All endpoints</h1>
 <p class="main__lede">
 The complete Brubru EU Data API surface, organised one folder per EU institution or body. Every endpoint below is on the v2 API and authenticated with a single API key. This list is hand-grouped for browsing; the <a href="/api/docs/reference">live API reference</a> renders the same endpoints directly from the OpenAPI spec, so it is always exactly in sync with what is deployed.
@@ -297,7 +297,7 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 </tbody>
 </table>
 
-<h2 id="parliament">European Parliament <span style="font-weight:400;color:var(--text-mut);font-size:0.6em;">43 endpoints</span></h2>
+<h2 id="parliament">European Parliament <span style="font-weight:400;color:var(--text-mut);font-size:0.6em;">45 endpoints</span></h2>
 <table class="endpoint-table">
 <thead><tr><th>Method</th><th>Endpoint</th><th>What it returns</th></tr></thead>
 <tbody>
@@ -328,6 +328,7 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/plenary-adopted-texts</code></td><td>EP plenary texts that have been adopted: resolutions, legislative resolutions, decisions <em>Renamed on 8 Oct 2026 from <code>/api/v2/parliament/texts-adopted</code>, which answers until 8 Oct 2027.</em></td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/plenary-adopted-texts/{ta_reference}</code></td><td>Look up one EP plenary-adopted text by its TA reference (e.g. P10_TA(2025)0042) <em>Renamed on 8 Oct 2026 from <code>/api/v2/parliament/texts-adopted</code>, which answers until 8 Oct 2027.</em></td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/plenary-tabled-texts</code></td><td>EP plenary texts tabled but NOT YET adopted: the upcoming-vote pipeline <em>Renamed on 8 Oct 2026 from <code>/api/v2/parliament/texts-submitted</code>, which answers until 8 Oct 2027.</em></td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/plenary-tabled-texts/{ta_reference}</code></td><td>One report or motion tabled for a European Parliament plenary vote</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/reports</code></td><td>EP committee reports: draft reports + draft recommendations</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/resolution-procedures</code></td><td>EP non-legislative resolutions: own-initiative reports, legislative initiatives, topical resolutions <em>Renamed on 8 Oct 2026 from <code>/api/v2/parliament/resolutions</code>, which answers until 8 Oct 2027.</em></td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/resolution-procedures/{procedure_ref}</code></td><td>Look up one EP resolution by its procedure reference <em>Renamed on 8 Oct 2026 from <code>/api/v2/parliament/resolutions</code>, which answers until 8 Oct 2027.</em></td></tr>
@@ -337,7 +338,8 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/supporting-analyses/{item_id}</code></td><td>the European Parliament: one committee supporting analyse (full body)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/texts-adopted</code></td><td>EP plenary texts that have been adopted — resolutions, legislative resolutions, decisions <span style="color:var(--text-mut);">(deprecated)</span></td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/texts-adopted/{ta_reference}</code></td><td>Look up one EP plenary-adopted text by its TA reference (e.g. P10_TA(2025)0042) <span style="color:var(--text-mut);">(deprecated)</span></td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/texts-submitted</code></td><td>EP plenary texts tabled but NOT YET adopted — the upcoming-vote pipeline <span style="color:var(--text-mut);">(deprecated)</span></td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/texts-submitted</code></td><td>Reports and motions tabled for a European Parliament plenary vote <span style="color:var(--text-mut);">(deprecated)</span></td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/texts-submitted/{ta_reference}</code></td><td>One report or motion tabled for a European Parliament plenary vote <span style="color:var(--text-mut);">(deprecated)</span></td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/votes</code></td><td>EP roll-call votes: plenary results with tallies (HowTheyVote)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/votes/{vote_id}</code></td><td>Look up one EP roll-call vote by its internal ID: full tallies + HowTheyVote link</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/parliament/votes/{vote_id}/records</code></td><td>Per-MEP voting records for a single roll-call vote</td></tr>
@@ -883,7 +885,7 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 </table>
 <p style="font-size:14px;color:var(--text-mut);">EEAS people are served through <code>/api/v2/who-is-who/officials</code> (the EU Who Is Who directory lists 395 EEAS posts, 15 December 2026; walk the EEAS units from <code>/api/v2/who-is-who/departments?mnemonic=EEAS</code> down with <code>parent_id</code>).</p>
 
-<h2 id="funding">Funding, grants &amp; tenders <span style="font-weight:400;color:var(--text-mut);font-size:0.6em;">161 endpoints</span></h2>
+<h2 id="funding">Funding, grants &amp; tenders <span style="font-weight:400;color:var(--text-mut);font-size:0.6em;">163 endpoints</span></h2>
 <p><strong>One standard across the funding lists.</strong> Every item carries the canonical datapoints: <code>id</code>, <code>self</code>, <code>public_url</code>, <code>body_txt</code>, <code>body_html</code>, <code>document_date</code> (the publication date at the source, or null; never a deadline or an opening date), <code>creation_date</code> (when Brubru first saw the item) and <code>updated_date</code> (the last real change of its content), plus <code>item_type</code>, <code>title</code>, <code>summary</code>, <code>status</code>, <code>body_code</code>, <code>body_name</code> and <code>amount_eur</code>.</p>
 <p>The lists take <code>q</code>, <code>page</code>, <code>limit</code> (default 50, up to 200), <code>include_body</code> (on by default), <code>updated_from</code>/<code>updated_to</code>, <code>published_from</code>/<code>published_to</code>, <code>created_from</code>/<code>created_to</code> and <code>order</code>. A parameter a list does not know is named in <code>ignored_parameters</code>, so a filter that did nothing never reads as one that worked.</p>
 <p><strong>Start from the consolidated lists:</strong> <code>/funding/opportunities</code> (every call and tender, each procedure once, copies in <code>same_as</code>), <code>/funding/awards</code> (funded projects, funding recipients and contract awards), <code>/funding/budgets</code> (the money by fund) and <code>/funding/partners</code> (organisations and what they have done). The other lists are views of the same items. Routes marked deprecated keep answering for at least 12 months.</p>
@@ -1009,6 +1011,8 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/funding/eu-osha-tenders/{item_id}</code></td><td>The European Agency for Safety and Health at Work — one EU-OSHA call for tender (full text)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/funding/euaa-calls</code></td><td>The European Union Agency for Asylum — EUAA calls for expression of interest (newest first)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/funding/euaa-calls/{item_id}</code></td><td>The European Union Agency for Asylum — one EUAA call for expression of interest (full text)</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/funding/euaa-tenders</code></td><td>The European Union Agency for Asylum — EUAA calls for tender (newest first)</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/funding/euaa-tenders/{item_id}</code></td><td>The European Union Agency for Asylum — one EUAA call for tender (full text)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/funding/euda-tenders</code></td><td>The European Union Drugs Agency — EUDA calls for tender (newest first)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/funding/euda-tenders/{item_id}</code></td><td>The European Union Drugs Agency — one EUDA call for tender (full text)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/funding/eurofound-calls</code></td><td>The European Foundation for the Improvement of Living and Working Conditions — Eurofound calls for expression of interest (newest first)</td></tr>
@@ -1890,11 +1894,13 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 </tbody>
 </table>
 
-<h2 id="f4e">F4E: fusion energy <span style="font-weight:400;color:var(--text-mut);font-size:0.6em;">7 endpoints</span></h2>
+<h2 id="f4e">F4E: fusion energy <span style="font-weight:400;color:var(--text-mut);font-size:0.6em;">9 endpoints</span></h2>
 <table class="endpoint-table">
 <thead><tr><th>Method</th><th>Endpoint</th><th>What it returns</th></tr></thead>
 <tbody>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/f4e</code></td><td>F4E folder directory — what F4E carries</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/f4e/news</code></td><td>Fusion for Energy — news items (newest first)</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/f4e/news/{item_id}</code></td><td>Fusion for Energy — one news item (full text)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/f4e/press-releases</code></td><td>Fusion for Energy — press releases (newest first)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/f4e/press-releases/{item_id}</code></td><td>Fusion for Energy — one press release (full body)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/f4e/publications</code></td><td>Fusion for Energy — publications (newest first)</td></tr>

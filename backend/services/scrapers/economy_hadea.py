@@ -19,13 +19,14 @@ No LLM is used.
 from __future__ import annotations
 
 from services.scrapers.economy_common import (
+    ECL_EVENT_MAX_PAGES, ecl_events_url,
     Item, scrape_ecl_listing, snapshot_topics,
 )
 
 _BASE = "https://hadea.ec.europa.eu"
 
 NEWS_PAGES = [f"{_BASE}/news_en"]
-EVENT_PAGES = [f"{_BASE}/events_en"]
+EVENT_PAGES = [ecl_events_url(f"{_BASE}/events_en")]
 CALL_PAGES = [f"{_BASE}/calls-proposals_en"]
 TENDER_PAGES = [f"{_BASE}/calls-tenders_en"]
 
@@ -51,7 +52,8 @@ def ingest_hadea_news(*, fetch_bodies: bool = True, max_pages: int = 1, **_) -> 
 
 
 def ingest_hadea_events(**kw) -> list[Item]:
-    return scrape_ecl_listing("hadea", "event", EVENT_PAGES, _BASE, **kw)
+    return scrape_ecl_listing("hadea", "event", EVENT_PAGES, _BASE,
+                              max_pages=ECL_EVENT_MAX_PAGES, **kw)
 
 
 def ingest_hadea_calls(**kw) -> list[Item]:

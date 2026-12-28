@@ -84,6 +84,7 @@ Returns the voting-result sheets of the Council of the EU, newest first: the act
 **What it covers, and what it does not**
 - One item for every voting-result sheet Brubru holds from the Council's public register, which it collects three times a day.
 - The vote of each Member State is a picture on the sheet. Brubru reads it by machine for some sheets only and gives it only when it matches the totals printed on the sheet (`tally_confidence` 'high'); the others give null and say so. Older readings not yet compared with the totals are marked 'medium' or 'unchecked': check the PDF.
+- When the Council re-issues a sheet (REV), only the latest revision is listed.
 - Explanations of vote and statements are not included.
 
 **When to use it**
@@ -96,6 +97,7 @@ To see which acts the Council voted on, find the vote on one procedure file, or 
 - `published_from`, `published_to`: the date of the sheet.
 - `updated_from`, `updated_to`: when the item last changed in Brubru, for incremental sync.
 - `limit` (default 25, max 100), `page` (1-indexed).
+- `include_removed`: also list sheets a later revision replaced; each names its replacement in `superseded_by`.
 
 **Try it**
 ```
@@ -116,10 +118,11 @@ async def list_council_voting_results(
     updated_to: Optional[UpperBoundDatetime] = Query(None),
     limit: int = Query(25, ge=1, le=100),
     page: int = Query(1, ge=1),
+    include_removed: bool = Query(False),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilVotingResultModel]:
-    return await _v1.list_council_voting_results(request=request, q=q, council_configuration=council_configuration, interinstitutional_ref=interinstitutional_ref, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, limit=limit, page=page, user=user, db=db)
+    return await _v1.list_council_voting_results(request=request, q=q, council_configuration=council_configuration, interinstitutional_ref=interinstitutional_ref, published_from=published_from, published_to=published_to, updated_from=updated_from, updated_to=updated_to, limit=limit, page=page, include_removed=include_removed, user=user, db=db)
 
 
 @votes_router.get(

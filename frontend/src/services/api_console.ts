@@ -793,7 +793,10 @@ function factValue(value: unknown): string | boolean | number | null {
 
 export function rowFacts(row: Record<string, any>): Array<{ key: string; value: string | boolean | number }> {
   const facts: Array<{ key: string; value: string | boolean | number }> = [];
-  const add = (key: string) => {
+  // A joint meeting names every committee taking part where one code would name only the committee it is filed under (O277).
+  const joint = Array.isArray(row.committee_codes) && row.committee_codes.length > 1;
+  const add = (wanted: string) => {
+    const key = wanted === 'committee_code' && joint ? 'committee_codes' : wanted;
     if (facts.length >= MAX_FACTS || facts.some((f) => f.key === key)) return;
     if (key === 'item_type' && !KINDS_WORTH_SAYING.has(String(row[key]))) return;
     const value = factValue(row[key]);
@@ -820,7 +823,7 @@ export function rowFacts(row: Record<string, any>): Array<{ key: string; value: 
   facts.length = 0;
   facts.push(...shown);
   Object.keys(row).forEach((key) => {
-    if (NOT_A_FACT.has(key) || facts.length >= MAX_FACTS) return;
+    if (NOT_A_FACT.has(key) || facts.length >= MAX_FACTS || (joint && key === 'committee_code')) return;
     // Our own bookkeeping, and moments the source gives as a bare count of milliseconds, mean nothing on a card.
     if (/uuid$/i.test(key) || key === 'item_type' || (typeof row[key] === 'number' && row[key] > 1e11)) return;
     const value = factValue(row[key]);

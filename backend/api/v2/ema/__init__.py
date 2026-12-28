@@ -15,11 +15,11 @@ from services.scrapers.economy_ema import EMA_DATASETS
 
 _resources = [
     {"item_type": "news", "slug": "news", "noun": "news items",
-     "source": "the EMA news listing plus the detail pages.",
-     "extra": "News from the European Medicines Agency on human and veterinary medicines, safety and public-health threats."},
+     "source": "EMA's news data file (JSON), with each item's page for its text.",
+     "extra": "News from the European Medicines Agency on human and veterinary medicines, safety and public-health threats, from 1 January 2019. A newly added item can have no body until a later run reads its page."},
     {"item_type": "event", "slug": "events", "noun": "events",
-     "source": "the EMA upcoming-events listing.",
-     "extra": "Committee meetings (CHMP, PRAC, CVMP and others), info days and training, with their dates."},
+     "source": "EMA's events data file (JSON), with each event's page for its text.",
+     "extra": "Committee meetings (CHMP, PRAC, CVMP and others), info days and training from 1 January 2019, past and upcoming; `document_date` is the first day. A newly added item can have no body until a later run reads its page."},
     {"item_type": "medicine", "slug": "medicines", "noun": "medicines",
      "source": "the EMA medicines dataset (the full register of EU-evaluated medicines / EPARs).",
      "extra": "Every medicine evaluated by EMA — name, EMA product number, status, INN, active substance, therapeutic area, marketing-authorisation holder, key dates and the EPAR URL. Filter with q (e.g. an active substance or therapeutic area)."},

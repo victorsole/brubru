@@ -32,7 +32,7 @@ from psycopg2.extras import execute_values  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from services import retention  # noqa: E402
-from services.scrapers.economy_common import PARTIAL, SourceBlocked  # noqa: E402
+from services.scrapers.economy_common import PARTIAL, SourceBlocked, take_refusals  # noqa: E402
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
 from services.scrapers import economy_ecb as e          # noqa: E402
 from services.scrapers import economy_eba as eba        # noqa: E402
@@ -47,10 +47,7 @@ from services.scrapers import economy_esm as esm         # noqa: E402
 from services.scrapers import commission_sanctions as commission_sanctions  # noqa: E402
 from services.scrapers import commission_funding as commission_funding  # noqa: E402
 from services.scrapers import commission_tariff_rulings as commission_tariff_rulings  # noqa: E402
-from services.scrapers import commission_taric as commission_taric  # noqa: E402
 from services.scrapers import eambrosia as eambrosia  # noqa: E402
-from services.scrapers import commission_agridata as commission_agridata  # noqa: E402
-from services.scrapers import commission_cap_beneficiaries as commission_cap_beneficiaries  # noqa: E402
 from services.scrapers import commission_trade_defence as commission_trade_defence  # noqa: E402
 from services.scrapers import commission_rasff as commission_rasff  # noqa: E402
 from services.scrapers.economy_common import brussels_day  # noqa: E402
@@ -189,11 +186,8 @@ INGESTORS = {
     # financial_sanction: scripts/sync_financial_sanctions.py is its one writer (27 Dec 2026).
     ("commission", "funding_recipient"): commission_funding.ingest_eu_funding_recipients,
     ("commission", "tariff_ruling"): commission_tariff_rulings.ingest_tariff_rulings,
-    ("commission", "tariff_code"): commission_taric.ingest_taric_tariffs,
     ("commission", "geographical_indication"): eambrosia.ingest_eambrosia_gis,
     ("commission", "third_country_gi"): eambrosia.ingest_eambrosia_third_country,
-    ("commission", "agri_data_series"): commission_agridata.ingest_agridata_catalogue,
-    ("commission", "cap_beneficiary_portal"): commission_cap_beneficiaries.ingest_cap_beneficiaries,
     # trade_defence_case: scripts/sync_trade_defence.py is its one writer (27 Dec 2026).
     # comitology_committee and expert_group: scripts/sync_commission_registers.py is their one writer (27 Dec 2026).
     # state_aid_case and dma_case: scripts/sync_competition_cases.py is their one writer (27 Dec 2026).
@@ -495,6 +489,34 @@ def _longer(col: str) -> str:
             f"ELSE octet_length(btrim(EXCLUDED.{col})) > COALESCE(octet_length(economy_items.{col}), 0) END")
 
 
+# A "topic" is a snapshot of a live reference page, not an article: when the publisher edits it,
+# the newer text is the truth, shorter or not. With "longer wins" a page that dropped last year's
+# call kept it for good (REA cluster 3, read 28 Dec 2026: stored text still said "closed on 12
+# November 2025" while the page listed the 2027 call). The newer text replaces the stored one when
+# it reads like the same page: its title matches, it is not a stub, and it is not a fraction of
+# what is held (an offline or maintenance page).
+_TOPIC_MIN_BYTES = 200
+_TOPIC_MIN_SHARE = 0.25
+
+
+def _replaces_topic() -> str:
+    """SQL test: a re-read reference page whose text differs from the stored one.
+
+    A CASE, so that the stored text is opened only for a topic row that passed the size and title
+    tests (sizes come from the row header, never length(), O245)."""
+    return ("CASE WHEN EXCLUDED.item_type = 'topic' AND octet_length(btrim(coalesce(EXCLUDED.body_txt, ''))) >= "
+            f"{_TOPIC_MIN_BYTES} AND lower(btrim(EXCLUDED.title)) = lower(btrim(economy_items.title)) "
+            "AND octet_length(btrim(EXCLUDED.body_txt)) >= "
+            f"{_TOPIC_MIN_SHARE} * coalesce(octet_length(economy_items.body_txt), 0) "
+            "THEN btrim(EXCLUDED.body_txt) IS DISTINCT FROM btrim(economy_items.body_txt) ELSE false END")
+
+
+def _wins(col: str) -> str:
+    """SQL test: the incoming `col` replaces the stored one."""
+    return (f"(({_longer(col)}) OR (NULLIF(btrim(EXCLUDED.{col}), '') IS NOT NULL "
+            f"AND {_replaces_topic()}))")
+
+
 _SET_CLAUSE = """
   -- Content columns NEVER regress to empty. A scrape that comes back without a
   -- body or a date is almost always a transient fetch failure, a PDF we cannot
@@ -514,22 +536,23 @@ _SET_CLAUSE = """
                        THEN economy_items.title
                        ELSE COALESCE(NULLIF(btrim(EXCLUDED.title), ''), economy_items.title) END,
   summary       = COALESCE(NULLIF(btrim(EXCLUDED.summary), ''), economy_items.summary),
-  -- The LONGER body wins, which is not the same rule as "not empty wins".
+  -- The LONGER body wins (a topic snapshot: the NEWER one, _replaces_topic), which is not the same
+  -- rule as "not empty wins".
   -- The backfill fetched 348 EEA articles in full; this sync ran at 15:01 the same day
   -- and put the 490-character RSS teaser back over every one of them, because a teaser
   -- is non-empty and COALESCE asks nothing else. A feed summary must never displace the
   -- article it summarises. The cost of this rule is a genuinely SHORTENED article keeping
   -- its longer previous text; that is rare, visible in the next fetch, and far cheaper
   -- than silently undoing every backfill each night.
-  body_txt      = CASE WHEN """ + _longer("body_txt") + """
+  body_txt      = CASE WHEN """ + _wins("body_txt") + """
                        THEN btrim(EXCLUDED.body_txt) ELSE economy_items.body_txt END,
-  body_html     = CASE WHEN """ + _longer("body_html") + """
+  body_html     = CASE WHEN """ + _wins("body_html") + """
                        THEN btrim(EXCLUDED.body_html) ELSE economy_items.body_html END,
   document_date = COALESCE(EXCLUDED.document_date, economy_items.document_date),
   -- Keep source_kind describing the body we actually hold: if we retained the
   -- stored body, relabelling it with this run's kind would misreport provenance.
   -- source_kind must describe the body we actually KEPT, so it follows the same test.
-  source_kind   = CASE WHEN """ + _longer("body_txt") + """
+  source_kind   = CASE WHEN """ + _wins("body_txt") + """
                        THEN EXCLUDED.source_kind ELSE economy_items.source_kind END,
   guid          = COALESCE(NULLIF(btrim(EXCLUDED.guid), ''), economy_items.guid),
   -- Procurement fields (migration 256). Never regress to empty, like the content
@@ -553,7 +576,7 @@ _SET_CLAUSE = """
 # The two bodies are not compared by value: comparing reads the whole stored text (O245). Each
 # changes exactly when its "longer wins" test is true, so that test stands in for it.
 _GUARD = only_if_changed(_SET_CLAUSE, "economy_items", skip=("fetched_at",),
-                         changed_when={"body_txt": _longer("body_txt"), "body_html": _longer("body_html")})
+                         changed_when={"body_txt": _wins("body_txt"), "body_html": _wins("body_html")})
 
 
 _UPSERT = """
@@ -1146,6 +1169,7 @@ def main() -> None:
     try:
         total, stopped, not_started = _run_targets(db, targets, one, args.max_seconds or None)
         print(f"[DONE] total upserted: {total}", flush=True)
+        _BLOCKED.extend(take_refusals())   # hosts http_get was refused by (D12)
         if stopped or not_started:
             # Before 14 Oct 2026 the cron killed this run at 600 s: recorded `failed`, with
             # no word on which page it was on. Now it says, and keeps what it stored.
@@ -1153,7 +1177,8 @@ def main() -> None:
             from services.sync.freshness import BUDGET_STOP
             print(f"[SYNC_STATUS] degraded: {BUDGET_STOP} ({args.max_seconds:.0f}s) during "
                   f"{stopped or 'none'}; not started: {', '.join(not_started) or 'none'}; "
-                  f"{total} item(s) stored", flush=True)
+                  f"{total} item(s) stored"
+                  + (f"; blocked by the site ({'; '.join(_BLOCKED)[:300]})" if _BLOCKED else ""), flush=True)
         elif _BLOCKED or _FAILED or PARTIAL:
             # Three ways a run can owe something, named together: A1's _FAILED (a listing not
             # read in full, fed by economy_common.note_partial_read), the site's refusals, and

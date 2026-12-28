@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import (
-    Item, clean, norm_url, http_get, fetch_detail, parse_listing_date, _iso_dt,
+    Item, clean, norm_url, http_get, fetch_detail, parse_listing_date, _iso_dt, raise_if_blocked,
 )
 
 _BASE = "https://www.eba.europa.eu"
@@ -167,14 +167,13 @@ _PROP_LABELS = {
 
 def ingest_eba_credit_institutions(*, fetch_bodies: bool = True, **_) -> list[Item]:
     import requests
-    try:
-        r = requests.post(_EUCLID_API, headers=_EUCLID_HEADERS,
-                          data=_json.dumps(_EUCLID_QUERY), timeout=120)
-        if r.status_code != 200:
-            return []
-        rows = r.json()
-    except (requests.RequestException, ValueError):
-        return []
+    r = requests.post(_EUCLID_API, headers=_EUCLID_HEADERS,
+                      data=_json.dumps(_EUCLID_QUERY), timeout=120)
+    raise_if_blocked("eba/credit_institution", r.status_code, "" if r.status_code == 200 else r.text)
+    r.raise_for_status()
+    rows = r.json()      # a failed read raises: an empty list would be recorded as a success
+    if not rows:
+        raise RuntimeError("eba/credit_institution: the register listed nothing")
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     seen: set[str] = set()

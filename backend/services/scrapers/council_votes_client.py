@@ -128,10 +128,11 @@ _VISION_PROMPT = (
     "Population %) and then one row per EU member state with its population share and a vote "
     "symbol: a GREEN UP arrow = for; a RED DOWN arrow = against; a YELLOW CIRCLE = abstain; a "
     "GREY CROSSED circle = not_participating. Copy the totals exactly as printed in the small "
-    "table: do NOT count them from the member state rows. Then read every member state row. "
+    "table: do NOT count them from the member state rows. Also copy the words printed after "
+    "'Voting Rule:' at the top. Then read every member state row. "
     "Return STRICT JSON ONLY (no prose), using ISO 3166-1 alpha-2 codes (Greece = EL), with "
     "null for anything you cannot read: "
-    '{"totals":{"yes":{"members":<int>,"population_pct":<number>},'
+    '{"voting_rule":"<string>","totals":{"yes":{"members":<int>,"population_pct":<number>},'
     '"no":{"members":<int>,"population_pct":<number>},'
     '"abstain":{"members":<int>,"population_pct":<number>},'
     '"not_participating":{"members":<int>}},'
@@ -331,7 +332,12 @@ def _share_problems(votes: Dict[str, str], printed: dict, figures: Dict[str, int
     return problems
 
 
-def check_reading(votes: Dict[str, str], printed: dict, day: Optional[date] = None) -> List[str]:
+# Under these rules a sheet prints no population totals: there is no population threshold.
+NO_POPULATION_RULES = ("unanimity", "simple majority")
+
+
+def check_reading(votes: Dict[str, str], printed: dict, day: Optional[date] = None,
+                  rule: Optional[str] = None) -> List[str]:
     """Why this reading may not be stored as votes; [] when it agrees with the printed table.
 
     Two tests against that table. The counts of rows. And the population each group holds, worked out
@@ -351,6 +357,10 @@ def check_reading(votes: Dict[str, str], printed: dict, day: Optional[date] = No
         codes = [k for k, v in votes.items() if v == c]
         if len(codes) != printed[c]["members"]:
             problems.append(f"{c}: {len(codes)} rows, the sheet prints {printed[c]['members']}")
+    # Both conditions: a qualified-majority sheet misread as unanimity still prints its shares.
+    if (str(rule or "").strip().lower().rstrip("*. ") in NO_POPULATION_RULES
+            and all(printed[c]["population_pct"] is None for c in CHOICES)):
+        return problems
     if day is None:
         return problems + ["the sheet has no date: its population figures are not known"]
     if day.year not in POPULATION:
@@ -394,7 +404,8 @@ def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
             continue
         if not votes:
             continue
-        problems = check_reading(votes, printed, day)
+        rule = data.get("voting_rule")
+        problems = check_reading(votes, printed, day, rule)
         if twice:
             problems.append(f"read twice with different votes: {', '.join(sorted(twice))}")
         count = {c: sum(1 for v in votes.values() if v == c) for c in CHOICES}
@@ -406,7 +417,7 @@ def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
         result = {
             "country_breakdown": votes, "votes_for": count["for"], "votes_against": count["against"],
             "votes_abstention": count["abstain"], "not_participating": count["not_participating"],
-            "printed_totals": printed, "problems": problems, "qmv": qmv, "model": model,
+            "printed_totals": printed, "voting_rule": rule, "problems": problems, "qmv": qmv, "model": model,
             "confidence": "low" if problems else "high", "n_countries": len(votes),
         }
         if not problems:
@@ -430,7 +441,7 @@ def stored_form(vis: Optional[dict]) -> dict:
     good = vis["confidence"] == "high"
     breakdown = {"votes": vis["country_breakdown"] if good else {}, "qmv": vis["qmv"],
                  "confidence": vis["confidence"], "vision_model": vis["model"],
-                 "printed_totals": vis["printed_totals"]}
+                 "printed_totals": vis["printed_totals"], "voting_rule": vis.get("voting_rule")}
     if not good:
         breakdown["review"] = vis["problems"]
         breakdown["unverified_votes"] = vis["country_breakdown"]

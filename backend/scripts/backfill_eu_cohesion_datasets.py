@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from html import escape as html_escape
 from pathlib import Path
 from typing import Any
@@ -50,8 +50,8 @@ def fetch_catalog() -> list[dict]:
         if len(payload) < 200:
             break
         page += 1
-        if page > 50:  # safety
-            break
+        if page > 50:  # safety: a list cut here is not the catalogue
+            raise RuntimeError("the catalogue did not end within 50 pages")
     return items
 
 
@@ -97,7 +97,7 @@ def to_iso(epoch_or_iso: Any) -> str | None:
         return None
     if isinstance(epoch_or_iso, (int, float)):
         try:
-            return datetime.utcfromtimestamp(int(epoch_or_iso)).isoformat()
+            return datetime.fromtimestamp(int(epoch_or_iso), timezone.utc).isoformat()
         except Exception:
             return None
     s = str(epoch_or_iso)
@@ -140,77 +140,145 @@ ON CONFLICT (socrata_id) DO UPDATE SET
     updated_at = NOW();
 """
 
+# The dataset's content: updated_date moves only when one of these differs.
+CONTENT = ("name", "description", "category", "tags", "attribution", "row_count", "last_updated_at", "columns",
+           "public_url", "api_endpoint", "has_body", "body_html", "body_text", "body_source")
+# Popularity counters: most change every day, so they are refreshed without moving updated_date.
+COUNTERS = ("download_count", "view_count")
+SHOWN = CONTENT + COUNTERS
+FLOOR = 1_300              # the catalogue listed 1,502 on 28 Dec 2026
+MAX_REMOVED_SHARE = 0.05
 
-def main():
+
+def to_row(v: dict) -> dict:
+    body_html, body_text, body_source = compose_body(v)
+    has_body = bool(body_text and len(body_text) >= MIN_BODY_LEN)
+    columns = v.get("columns") or []
+    return {
+        "socrata_id": v["id"],
+        "name": v.get("name"),
+        "description": v.get("description"),
+        "category": v.get("category"),
+        "tags": v.get("tags") or [],
+        "attribution": v.get("attribution"),
+        "download_count": v.get("downloadCount"),
+        "view_count": v.get("viewCount"),
+        "row_count": columns[0].get("cachedContents", {}).get("count") if columns else None,
+        "last_updated_at": to_iso(v.get("rowsUpdatedAt") or v.get("updatedAt") or v.get("indexUpdatedAt")),
+        "created_at_src": to_iso(v.get("createdAt")),
+        "columns": columns,
+        "public_url": PUBLIC_URL_TPL.format(socrata_id=v["id"]),
+        "api_endpoint": API_ENDPOINT_TPL.format(socrata_id=v["id"]),
+        "has_body": has_body,
+        "body_html": body_html if has_body else None,
+        "body_text": body_text if has_body else None,
+        "body_source": body_source if has_body else None,
+    }
+
+
+def _comparable(name: str, value):
+    if value is None:
+        return None
+    if name == "last_updated_at":
+        if isinstance(value, str):
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if value.tzinfo is not None:
+            value = value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
+    if name == "row_count":
+        return int(value)          # the catalogue states it as text
+    return value
+
+
+def read_held(db) -> tuple[dict, bool]:
+    db.execute("SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' "
+               "AND table_name = 'eu_cohesion_datasets' AND column_name = 'removed_at'")
+    has_removed = db.cur.fetchone() is not None
+    db.execute(f"SELECT socrata_id, {'removed_at' if has_removed else 'NULL'}, {', '.join(SHOWN)} "
+               "FROM eu_cohesion_datasets")
+    return {r[0]: dict(zip(("removed_at", *SHOWN), r[1:])) for r in db.cur.fetchall()}, has_removed
+
+
+def plan(rows: list, held: dict) -> dict:
+    new, changed, counted, back = [], [], [], []
+    for row in rows:
+        old = held.get(row["socrata_id"])
+        if old is None:
+            new.append(row)
+            continue
+        if old["removed_at"] is not None:
+            back.append(row["socrata_id"])
+        if any(_comparable(n, old[n]) != _comparable(n, row[n]) for n in CONTENT):
+            changed.append(row)
+        elif any(old[n] != row[n] for n in COUNTERS):
+            counted.append(row)
+    listed = {r["socrata_id"] for r in rows}
+    missing = sorted(i for i, old in held.items() if i not in listed and old["removed_at"] is None)
+    return {"new": new, "changed": changed, "counted": counted, "back": back, "missing": missing}
+
+
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
-    ap.add_argument("--limit", type=int, default=5)
-    args = ap.parse_args()
+    ap.add_argument("--limit", type=int, default=5, help="unused: the catalogue is always read in full")
+    args = ap.parse_args(argv)
 
     print("[INFO] Fetching Cohesion Open Data catalog...", flush=True)
-    items = fetch_catalog()
-    print(f"[INFO] {len(items):,} datasets in catalog", flush=True)
+    try:
+        items = fetch_catalog()
+    except Exception as exc:  # noqa: BLE001
+        print(f"[ERROR] the catalogue could not be read ({type(exc).__name__}: {exc}); nothing written")
+        return 1
+    rows = [to_row(v) for v in items if v.get("id")]
+    if len(rows) < FLOOR:
+        print(f"[ERROR] the catalogue holds {len(rows):,} datasets, under the floor of {FLOOR:,}; nothing written")
+        return 1
 
     db = ChunkedDb()
-    counts = {"upserted": 0, "with_body": 0, "errors": 0}
+    held, has_removed = read_held(db)
+    p = plan(rows, held)
+    live = sum(1 for r in held.values() if r["removed_at"] is None)
+    no_mark = len(p["missing"]) > MAX_REMOVED_SHARE * live
+    print(f"[INFO] catalogue {len(rows):,}, stored {len(held):,}, new {len(p['new']):,}, changed "
+          f"{len(p['changed']):,}, counters only {len(p['counted']):,}, to mark removed {len(p['missing']):,}, reappeared {len(p['back']):,}")
+    print(f"[INFO] missing sample: {p['missing'][:5]}")
+    if not args.apply:
+        db.close()
+        print(f"[OK] dry run: nothing written{'' if has_removed else ' (migration 400 is not applied)'}")
+        return 0
 
-    rows = items if args.apply else items[: args.limit]
-    for i, v in enumerate(rows, 1):
-        socrata_id = v.get("id")
-        if not socrata_id:
-            continue
-        body_html, body_text, body_source = compose_body(v)
-        has_body = bool(body_text and len(body_text) >= MIN_BODY_LEN)
-        if has_body:
-            counts["with_body"] += 1
-
-        # Convert epoch timestamps
-        last_updated = to_iso(v.get("rowsUpdatedAt") or v.get("updatedAt") or v.get("indexUpdatedAt"))
-        created_at_src = to_iso(v.get("createdAt"))
-
-        params = {
-            "socrata_id": socrata_id,
-            "name": v.get("name"),
-            "description": v.get("description"),
-            "category": v.get("category"),
-            "tags": v.get("tags") or [],
-            "attribution": v.get("attribution"),
-            "download_count": v.get("downloadCount"),
-            "view_count": v.get("viewCount"),
-            "row_count": (v.get("columns", [{}])[0].get("cachedContents", {}).get("count") if v.get("columns") else None),
-            "last_updated_at": last_updated,
-            "created_at_src": created_at_src,
-            "columns": Json(v.get("columns") or []),
-            "public_url": PUBLIC_URL_TPL.format(socrata_id=socrata_id),
-            "api_endpoint": API_ENDPOINT_TPL.format(socrata_id=socrata_id),
-            "has_body": has_body,
-            "body_html": body_html if has_body else None,
-            "body_text": body_text if has_body else None,
-            "body_source": body_source if has_body else None,
-        }
-
-        if not args.apply:
-            print(f"  [{i:3}] {socrata_id} | {(v.get('name') or '')[:50]:50} | "
-                  f"cat={v.get('category','—')[:30]:30} | body={'+' if has_body else '—'}", flush=True)
-            continue
-
+    errors = 0
+    for i, row in enumerate(p["new"] + p["changed"], 1):
         try:
-            db.execute(UPSERT_SQL, params)
-            counts["upserted"] += 1
-            if counts["upserted"] % 50 == 0:
+            db.execute(UPSERT_SQL, {**row, "columns": Json(row["columns"])})
+            if i % 50 == 0:
                 db.commit()
-                print(f"  [{i:3}/{len(items)}] {socrata_id} | upserted={counts['upserted']:,}", flush=True)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             db.rollback()
-            counts["errors"] += 1
-            print(f"  [{i:3}] DB error {socrata_id}: {exc!s}", flush=True)
-
-    if args.apply:
-        db.commit()
-    print()
-    print(f"[DONE] {counts}{' (DRY)' if not args.apply else ''}")
+            errors += 1
+            print(f"[ERROR] DB error {row['socrata_id']}: {exc!s}", flush=True)
+    for i, row in enumerate(p["counted"], 1):
+        db.execute("UPDATE eu_cohesion_datasets SET download_count = %(download_count)s, "
+                   "view_count = %(view_count)s WHERE socrata_id = %(socrata_id)s", row)
+        if i % 100 == 0:
+            db.commit()
+    if has_removed:
+        if p["back"]:
+            db.execute("UPDATE eu_cohesion_datasets SET removed_at = NULL, updated_at = NOW() "
+                       "WHERE socrata_id = ANY(%s)", (p["back"],))
+        if p["missing"] and not no_mark:
+            print(f"[INFO] marking removed: {p['missing']}")
+            db.execute("UPDATE eu_cohesion_datasets SET removed_at = NOW(), updated_at = NOW() "
+                       "WHERE socrata_id = ANY(%s)", (p["missing"],))
+    db.commit()
     db.close()
+    if no_mark:
+        print(f"[ERROR] {len(p['missing']):,} of {live:,} stored datasets are not listed, over "
+              f"{MAX_REMOVED_SHARE:.0%}: none marked removed")
+    print(f"[{'ERROR' if errors or no_mark else 'DONE'}] written {len(p['new']) + len(p['changed']) - errors:,}, "
+          f"errors {errors}")
+    return 1 if errors or no_mark else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

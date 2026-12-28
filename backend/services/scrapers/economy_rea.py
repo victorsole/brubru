@@ -17,13 +17,14 @@ datapoints. Scope: read:economy. No LLM is used.
 from __future__ import annotations
 
 from services.scrapers.economy_common import (
+    ECL_EVENT_MAX_PAGES, ecl_events_url,
     Item, scrape_ecl_listing, snapshot_topics,
 )
 
 _BASE = "https://rea.ec.europa.eu"
 
 NEWS_PAGES = [f"{_BASE}/news_en"]
-EVENT_PAGES = [f"{_BASE}/events_en"]
+EVENT_PAGES = [ecl_events_url(f"{_BASE}/events_en")]
 PUB_PAGES = [f"{_BASE}/publications_en"]
 
 _C2 = "/funding-and-grants/horizon-europe-cluster-2-culture-creativity-and-inclusive-society"
@@ -57,7 +58,8 @@ def ingest_rea_news(**kw) -> list[Item]:
 
 
 def ingest_rea_events(**kw) -> list[Item]:
-    return scrape_ecl_listing("rea", "event", EVENT_PAGES, _BASE, **kw)
+    return scrape_ecl_listing("rea", "event", EVENT_PAGES, _BASE,
+                              max_pages=ECL_EVENT_MAX_PAGES, **kw)
 
 
 def ingest_rea_publications(**kw) -> list[Item]:

@@ -9,7 +9,9 @@ these generic ingesters. Reads from economy_items (body rows seeded by migration
 """
 from __future__ import annotations
 
-from services.scrapers.economy_common import Item, scrape_ecl_listing, snapshot_topics
+from services.scrapers.economy_common import (
+    ECL_EVENT_MAX_PAGES, Item, ecl_events_url, scrape_ecl_listing, snapshot_topics,
+)
 
 # body_code -> {base, news/event/publication/topic path lists}
 JU_ECL: dict[str, dict] = {
@@ -82,6 +84,9 @@ def ingest_ecl(body: str, item_type: str, *, fetch_bodies: bool = True, **_) -> 
     pages = [cfg["base"] + p for p in cfg.get(item_type, [])]
     if not pages:
         return []
+    if item_type == "event":
+        return scrape_ecl_listing(body, item_type, [ecl_events_url(p) for p in pages], cfg["base"],
+                                  fetch_bodies=fetch_bodies, max_pages=ECL_EVENT_MAX_PAGES)
     return scrape_ecl_listing(body, item_type, pages, cfg["base"], fetch_bodies=fetch_bodies)
 
 

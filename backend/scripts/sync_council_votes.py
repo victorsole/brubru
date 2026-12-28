@@ -34,7 +34,7 @@ logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
 from core.config import settings
 from sqlalchemy import text
 from core.database import SessionLocal
-from api.v1._council_votes_from_register import _SHEETS
+from api.v1._council_votes_from_register import _SHEETS, superseded
 from models.ep_vote import EpVote, EpVoteRecord
 from services.scrapers.council_votes_client import (
     fetch_pdf, parse_pdf, set_deadline, vision_extract, stored_form, EU27,
@@ -83,7 +83,10 @@ def work_list(db, since_days: int, today: date) -> tuple[list[dict], date | None
            AND {_ATTEMPTS} < {MAX_ATTEMPTS}
          ORDER BY s.published_date DESC, s.external_id DESC"""),
         {"since": today - timedelta(days=since_days)}).mappings()
-    return [dict(r) for r in rows], newest.date() if newest else None
+    rows = [dict(r) for r in rows]
+    # A sheet a revision replaces is not listed, so reading it would be paid for nothing.
+    replaced = superseded(db.execute(text(f"SELECT s.external_id FROM ({_SHEETS}) s")).scalars())
+    return [r for r in rows if r["external_id"] not in replaced], newest.date() if newest else None
 
 
 def given_up(db, since_days: int, today: date) -> list[str]:

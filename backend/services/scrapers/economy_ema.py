@@ -1,12 +1,8 @@
 """
 EMA — European Medicines Agency (api_health.md). /api/v2/ema.
 
-EMA runs the EU OpenEuropa / BCL Drupal distribution (ema.europa.eu). Source map
-(verified):
-  - news   : /en/news — bcl cards; each item is a /en/news/<slug> link inside a
-             .card-body whose text carries the date ("3 June 2026"). ?page=N paginated.
-  - events : /en/events/upcoming-events — cards with a <time datetime> and an
-             /en/events/<slug> link (excluding the upcoming/past nav links).
+EMA runs the EU OpenEuropa / BCL Drupal distribution (ema.europa.eu). News and events are read from EMA's own JSON data files (see below); the website
+listings are no longer read.
 
 EMA's /news-and-events/publications page renders its list client-side (EAMS) with
 no server-side items, so only news + events are surfaced. No LLM is used.
@@ -17,11 +13,12 @@ import re
 import time
 from datetime import datetime, timezone
 
-from bs4 import BeautifulSoup
+import requests
 
+from services.retention import FLOOR
 from services.scrapers.economy_common import (
-    Item, clean, norm_url, http_get, fetch_detail, parse_listing_date, _iso_dt,
-    snapshot_topics,
+    Item, _TIMEOUT, _UA, clean, norm_url, http_get, fetch_detail, parse_listing_date,
+    note_partial_read, raise_if_blocked, snapshot_topics,
 )
 
 _BASE = "https://www.ema.europa.eu"
@@ -54,109 +51,108 @@ _TOPIC_PATHS = [
 
 def ingest_ema_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:
     return snapshot_topics("ema", _BASE, _TOPIC_PATHS, fetch_bodies=fetch_bodies)
-_EVENT_NAV = {"upcoming-events", "past-events", "events"}
+# --- news and events (EMA's own data files) ---------------------------------
+# Until 28 Dec 2026 both were read from the website listing, where "?page=N" often came back as
+# page 1: 152 of 197 upcoming events and every news item older than a few weeks were missing.
+# EMA publishes the full list of each as JSON (about-us/about-website/download-website-data).
+_DATA = f"{_BASE}/en/documents/report/{{}}-json-report_en.json"
+# Item pages read in one run, per feed. The rest keep no body and are read on the next runs.
+_PAGES_PER_RUN = 80
+_PAGE_SECONDS = 150
+_DAY_IN_RANGE = re.compile(r"\b([A-Z][a-z]{2}) (\d{1,2})\b(?: (\d{4}))?")
 
 
-def _parse_news(html: str):
-    main = BeautifulSoup(html, "html.parser").select_one("main") or BeautifulSoup(html, "html.parser")
-    out = []
-    seen = set()
-    for a in main.find_all("a", href=True):
-        href = a["href"].split("?")[0]
-        if not _NEWS_SLUG.match(href) or not a.get_text(strip=True):
+def _event_day(text: str) -> datetime | None:
+    """First day of "Mon, Dec 14 - Thu, Dec 17 2026, 9am" (the year may only follow the last day)."""
+    days = []
+    for month, day, year in _DAY_IN_RANGE.findall(text or ""):
+        try:
+            days.append((datetime.strptime(month, "%b").month, int(day), int(year) if year else None))
+        except ValueError:
             continue
-        url = norm_url(_BASE + href)
-        if url in seen:
+    years = [(i, y) for i, (_, _, y) in enumerate(days) if y]
+    if not days or not years:
+        return None
+    month, day, year = days[0]
+    if year is None:
+        later, year = years[0]
+        if month > days[later][0]:      # "Dec 30 - Jan 2 2027"
+            year -= 1
+    try:
+        return datetime(year, month, day, tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _data_rows(name: str, scope: str) -> list[dict]:
+    r = requests.get(_DATA.format(name), headers={"User-Agent": _UA}, timeout=_TIMEOUT)
+    raise_if_blocked(scope, r.status_code)
+    r.raise_for_status()
+    rows = r.json()["data"]
+    if not rows:
+        raise RuntimeError(f"{scope}: EMA's data file is empty")
+    return rows
+
+
+def _read_pages(items: list[Item], scope: str) -> None:
+    """Fill bodies, newest first, within a page and time allowance."""
+    started, pages, failed = time.monotonic(), 0, 0
+    for it in sorted(items, key=lambda x: x.document_date, reverse=True):
+        if pages >= _PAGES_PER_RUN or time.monotonic() - started > _PAGE_SECONDS:
+            break
+        body_txt, body_html, kind = fetch_detail(it.public_url)
+        if kind == "known":
             continue
-        title = clean(a.get_text(" ", strip=True))
-        if not title or len(title) < 12:
-            continue
-        seen.add(url)
-        node = a
-        doc_dt = None
-        for _ in range(5):
-            node = node.parent
-            if node is None:
+        pages += 1
+        it.body_txt, it.body_html = body_txt, body_html
+        if kind == "pdf":
+            it.source_kind = "pdf"
+        if kind == "unreachable":
+            failed += 1
+            if failed >= 5:             # EMA answers 429 to bursts: stop, the next run goes on
+                note_partial_read(f"{scope}: item pages stopped after {failed} unanswered")
                 break
-            doc_dt = parse_listing_date(node.get_text(" ", strip=True))
-            if doc_dt:
-                break
-        out.append((url, title, doc_dt))
-    return out
+        time.sleep(1.0)
 
 
-def _parse_events(html: str):
-    main = BeautifulSoup(html, "html.parser").select_one("main") or BeautifulSoup(html, "html.parser")
-    out = []
-    seen = set()
-    for t in main.select("time[datetime]"):
-        node, link = t, None
-        for _ in range(5):
-            node = node.parent
-            if node is None:
-                break
-            for a in node.find_all("a", href=True):
-                href = a["href"].split("?")[0]
-                slug = href.rstrip("/").split("/")[-1]
-                if "/en/events/" in href and slug not in _EVENT_NAV and a.get_text(strip=True):
-                    link = a
-                    break
-            if link:
-                break
-        if not link:
-            continue
-        url = norm_url(_BASE + link["href"].split("?")[0])
-        if url in seen:
-            continue
-        seen.add(url)
-        title = clean(link.get_text(" ", strip=True))
-        if not title:
-            continue
-        out.append((url, title, _iso_dt(t.get("datetime")) or parse_listing_date(t.get_text(" ", strip=True))))
-    return out
-
-
-def _scrape(item_type, listing, parser, *, fetch_bodies, max_pages):
-    items, seen = [], set()
+def _feed(item_type: str, name: str, url_key: str, day, summary, fetch_bodies: bool) -> list[Item]:
+    scope = f"ema/{item_type}"
     now = datetime.now(timezone.utc)
-    for page in range(max_pages):
-        sep = "&" if "?" in listing else "?"
-        url = listing if page == 0 else f"{listing}{sep}page={page}"
-        r = http_get(url)
-        if r is None:
-            break
-        rows = parser(r.text)
-        new = 0
-        for u, title, doc_dt in rows:
-            if u in seen:
-                continue
-            seen.add(u)
-            new += 1
-            items.append(Item(body_code="ema", item_type=item_type, title=title,
-                              public_url=u, document_date=doc_dt, creation_date=now,
-                              source_kind="html", guid=u))
-        if new == 0:
-            break
+    floor = datetime.fromisoformat(FLOOR).replace(tzinfo=timezone.utc)
+    items: dict[str, Item] = {}
+    unread = 0
+    for row in _data_rows(name, scope):
+        url, title = norm_url((row.get(url_key) or "").strip()), clean((row.get("title") or "").strip())
+        when = day(row)
+        if not url or not title or when is None:
+            unread += 1
+            continue
+        if when < floor:
+            continue
+        items[url] = Item(body_code="ema", item_type=item_type, title=title, public_url=url,
+                          summary=clean(summary(row)) or None, document_date=when,
+                          creation_date=now, source_kind="html", guid=url)
+    if unread:
+        note_partial_read(f"{scope}: {unread} row(s) of the data file without address, title or date")
+    if not items:
+        raise RuntimeError(f"{scope}: no dated item since {FLOOR} in EMA's data file")
+    out = list(items.values())
     if fetch_bodies:
-        # EMA returns HTTP 429 on bursts; space the detail fetches and retry the
-        # transient throttle/timeout failures so bodies extract cleanly.
-        for it in items:
-            body_txt = body_html = None
-            kind = "unreachable"
-            for attempt in range(4):
-                body_txt, body_html, kind = fetch_detail(it.public_url)
-                if kind != "unreachable":
-                    break
-                time.sleep(3.0 * (attempt + 1))
-            it.body_txt, it.body_html = body_txt, body_html
-            if kind == "pdf":
-                it.source_kind = "pdf"
-            time.sleep(0.6)
-    return items
+        _read_pages(out, scope)
+    return out
 
 
-def ingest_ema_news(*, fetch_bodies: bool = True, max_pages: int = 6) -> list[Item]:
-    return _scrape("news", f"{_BASE}/en/news", _parse_news, fetch_bodies=fetch_bodies, max_pages=max_pages)
+def ingest_ema_news(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    return _feed("news", "news", "news_url",
+                 lambda r: parse_listing_date(r.get("first_published_date") or ""),
+                 lambda r: r.get("news_summary") or "", fetch_bodies)
+
+
+def ingest_ema_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    return _feed("event", "events", "event_url",
+                 lambda r: _event_day(r.get("date_start_end_dates")),
+                 lambda r: " | ".join(x for x in (r.get("date_start_end_dates"), r.get("location")) if x),
+                 fetch_bodies)
 
 
 # --- medicines / EPARs (structured dataset) --------------------------------
@@ -238,11 +234,6 @@ def ingest_ema_medicines(*, fetch_bodies: bool = True, **_) -> list[Item]:
             document_date=doc_dt, creation_date=now, source_kind="dataset", guid=guid,
         ))
     return items
-
-
-def ingest_ema_events(*, fetch_bodies: bool = True, max_pages: int = 4) -> list[Item]:
-    return _scrape("event", f"{_BASE}/en/events/upcoming-events", _parse_events,
-                   fetch_bodies=fetch_bodies, max_pages=max_pages)
 
 
 # --- EMA register datasets (downloadable .xlsx) -----------------------------

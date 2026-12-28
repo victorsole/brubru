@@ -28,7 +28,10 @@ from datetime import datetime, timezone
 
 import requests
 
-from services.scrapers.economy_common import Item, clean, norm_url, fetch_detail, http_get, _BODY_CAP, fetch_detail_dated
+from services.scrapers.economy_common import (
+    Item, SourceBlocked, clean, norm_url, _BODY_CAP, fetch_detail_dated, note_partial_read,
+    raise_if_blocked,
+)
 
 _API = "https://www.eib.org/provider-search/search/v2"
 _UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 BrubruBot/1.0"
@@ -58,16 +61,38 @@ def _search(types, page: int, *, item_per_page: int = 20, tries: int = 3) -> lis
         "languageRequestParam": {"language": "EN"},
         "pageableRequestParam": {"pageable": True, "pageNumber": page, "itemPerPage": item_per_page},
     }
+    return _ask(lambda: requests.post(_API, headers={"User-Agent": _UA, "Content-Type": "application/json"},
+                                      data=json.dumps(payload), timeout=_TIMEOUT),
+                "items", f"eib/{types[0]}", tries)
+
+
+def _ask(send, key: str, scope: str, tries: int = 3) -> list[dict]:
+    """The rows of one listing page. A refusal is a wall and is asked once; a page that cannot be
+    read raises. Until 28 Dec 2026 both came back as an empty page, and a run that read nothing
+    was recorded as a success (the search answered 403 to this address that day)."""
+    last = None
     for attempt in range(tries):
         try:
-            r = requests.post(_API, headers={"User-Agent": _UA, "Content-Type": "application/json"},
-                              data=json.dumps(payload), timeout=_TIMEOUT)
-            if r.status_code == 200:
-                return r.json().get("items", []) or []
-        except requests.RequestException:
-            pass
-        time.sleep(3.0 * (attempt + 1))
-    return []
+            r = send()
+            raise_if_blocked(scope, r.status_code, "" if r.status_code == 200 else r.text)
+            r.raise_for_status()
+            return r.json().get(key, []) or []
+        except (requests.RequestException, ValueError) as exc:
+            last = exc
+        if attempt + 1 < tries:
+            time.sleep(3.0 * (attempt + 1))
+    raise RuntimeError(f"{scope}: listing page unreadable after {tries} tries ({type(last).__name__})")
+
+
+def _page_or_stop(read, have: list, scope: str):
+    """read(), or None when a later page fails: what was read is kept and the run says so."""
+    try:
+        return read()
+    except (SourceBlocked, RuntimeError) as exc:
+        if not have:
+            raise
+        note_partial_read(f"{scope} stopped part-way: {exc}"[:200])
+        return None
 
 
 def _collect(item_type: str, types, *, fetch_bodies: bool, max_pages: int) -> list[Item]:
@@ -75,7 +100,10 @@ def _collect(item_type: str, types, *, fetch_bodies: bool, max_pages: int) -> li
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
     for page in range(max_pages):
-        rows = _search(types, page)
+        rows = _page_or_stop(lambda: _search(types, page), items, f"eib/{item_type}")
+        if rows is None:
+            fetch_bodies = False        # refused or failing: ask nothing more of the site
+            break
         if not rows:
             break
         new = 0
@@ -97,6 +125,8 @@ def _collect(item_type: str, types, *, fetch_bodies: bool, max_pages: int) -> li
         if new == 0:
             break
         time.sleep(1.5)
+    if not items:
+        raise RuntimeError(f"eib/{item_type}: the search listed nothing")
     if fetch_bodies:
         for it in items:
             # fetch_detail_dated, not fetch_detail: the SAME fetch also yields the
@@ -144,15 +174,9 @@ def ingest_eib_projects(*, fetch_bodies: bool = True, max_pages: int = 60,
     for page in range(max_pages):
         url = (f"{_EIB_PIPELINE}?search=&sortColumn=releaseDate&sortDir=desc"
                f"&pageNumber={page}&itemPerPage={page_size}&pageable=true&la=EN&deLa=EN")
-        rows = []
-        for _ in range(3):
-            r = http_get(url)
-            if r is not None:
-                try:
-                    rows = r.json().get("data", []) or []
-                    break
-                except ValueError:
-                    rows = []
+        rows = _page_or_stop(
+            lambda: _ask(lambda: requests.get(url, headers={"User-Agent": _UA}, timeout=_TIMEOUT),
+                         "data", "eib/project"), items, "eib/project")
         if not rows:
             break
         new = 0
@@ -188,4 +212,6 @@ def ingest_eib_projects(*, fetch_bodies: bool = True, max_pages: int = 60,
                 document_date=doc_dt, creation_date=now, source_kind="eib-plr", guid=str(pid)))
         if new == 0:
             break
+    if not items:
+        raise RuntimeError("eib/project: the pipeline listed nothing")
     return items

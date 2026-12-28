@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from typing import Optional
 
 import requests
+from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 
 _UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 BrubruBot/1.0"
@@ -237,9 +238,36 @@ def norm_url(url: str) -> str:
     return m.group(1) + re.sub(r"/{2,}", "/", m.group(2))
 
 
+# Sites that refused us this run (D12): a 202, 403, 429 or a WAF challenge. http_get still answers
+# None so no caller changes, but the refusal is recorded, the host is asked nothing more, and
+# sync_economy names it in its degraded line. Until 28 Dec 2026 it was silence, and a run that read
+# nothing from a refusing site was recorded `success` (sesarju.eu).
+_REFUSALS: list[str] = []
+_REFUSED_HOSTS: set[str] = set()
+
+
+def take_refusals() -> list[str]:
+    out = list(_REFUSALS)
+    _REFUSALS.clear()
+    return out
+
+
+def reset_refusals() -> None:
+    _REFUSALS.clear()
+    _REFUSED_HOSTS.clear()
+
+
 def http_get(url: str) -> requests.Response | None:
+    host = urlsplit(url).netloc
+    if host in _REFUSED_HOSTS:
+        return None
     try:
         r = requests.get(url, headers={"User-Agent": _UA}, timeout=_TIMEOUT, allow_redirects=True)
+        if r.status_code in (202, 403, 429) or (getattr(r, "headers", None) or {}).get("x-amzn-waf-action"):
+            _REFUSED_HOSTS.add(host)
+            _REFUSALS.append(f"{host} HTTP {r.status_code}")
+            print(f"[WARN] refused by {host}: HTTP {r.status_code} {url}", flush=True)
+            return None
         if r.status_code == 200:
             return r
     except requests.RequestException:
@@ -869,6 +897,17 @@ def _parse_ecl_cards(html: str, base: str):
     return out
 
 
+# An ECL event listing shows upcoming events only unless its status filter asks for the past ones too.
+# Until 28 Dec 2026 the event feeds read the default page, so an event announced and held between two
+# runs, or published late, never came in (386 missing on eight sites).
+ECL_PAST_AND_UPCOMING = "f%5B0%5D=oe_event_status%3Apast&f%5B1%5D=oe_event_status%3Aupcoming"
+ECL_EVENT_MAX_PAGES = 25          # ten cards a page; the longest list read was 19 pages (REA, 28 Dec 2026)
+
+
+def ecl_events_url(listing: str) -> str:
+    return f"{listing}?{ECL_PAST_AND_UPCOMING}"
+
+
 def scrape_ecl_listing(body_code: str, item_type: str, listing_urls, base: str,
                        *, fetch_bodies: bool = True, max_pages: int = 6):
     """Page through ECL .ecl-content-item listings and build Items."""
@@ -879,8 +918,12 @@ def scrape_ecl_listing(body_code: str, item_type: str, listing_urls, base: str,
         for page in range(max_pages):
             sep = "&" if "?" in listing else "?"
             url = listing if page == 0 else f"{listing}{sep}page={page}"
+            if page:
+                time.sleep(1.0)                  # one request a second a host
             r = http_get(url)
             if r is None:
+                if page:                         # a later page lost: what was read is not the whole list
+                    note_partial_read(f"page {page + 1} of {listing} not read")
                 break
             rows = _parse_ecl_cards(r.text, base)
             if not rows:
@@ -907,6 +950,8 @@ def scrape_ecl_listing(body_code: str, item_type: str, listing_urls, base: str,
             else:
                 body_txt, body_html, kind = fetch_detail(it.public_url)
             it.body_txt, it.body_html = body_txt, body_html
+            if kind != "known":
+                time.sleep(1.0)
             if kind == "pdf":
                 it.source_kind = "pdf"
             if item_type in ("call", "tender", "eoi_call", "grant") and body_txt:

@@ -44,6 +44,21 @@ _CONFIGURATIONS = (("generalaffairs", "GAC"), ("foreignaffairs", "FAC"), ("econo
                    ("environment", "ENVI"), ("education", "EYCS"))
 
 
+# A sheet re-issued keeps its number and gains a revision (ST-1234-2026-REV-1): it replaces the earlier
+# ones. A corrigendum (COR) amends a sheet without replacing it.
+_VERSION = re.compile(r"^(?:council-)?(ST-\d+-\d{4})-(?:INIT|REV-(\d+))$")
+
+
+def superseded(keys) -> dict:
+    """{earlier version: latest version} among sheet ids or vote keys."""
+    versions: dict = {}
+    for key in keys:
+        m = _VERSION.match(key or "")
+        if m:
+            versions.setdefault(m.group(1), []).append((int(m.group(2) or 0), key))
+    return {key: max(v)[1] for v in versions.values() for _, key in v if key != max(v)[1]}
+
+
 @dataclass
 class Sheet:
     id: str
@@ -62,6 +77,7 @@ class Sheet:
     votes_abstention: Optional[int] = None
     country_votes: Optional[dict] = None
     tally_confidence: Optional[str] = None
+    superseded_by: Optional[str] = None
 
 
 def configuration_code(body: str) -> Optional[str]:
@@ -124,7 +140,12 @@ def sheet_from(row: dict, tally: Optional[dict]) -> Sheet:
 def load(db: Session) -> list[Sheet]:
     """Every voting-result sheet held, newest first (234 on 27 Dec 2026, about 1 KB each)."""
     tallies = {r["vote_key"]: dict(r) for r in db.execute(text(_TALLIES)).mappings()}
-    sheets = [sheet_from(dict(r), tallies.get(f"council-{r['external_id']}"))
-              for r in db.execute(text(_SHEETS)).mappings()]
+    rows = [dict(r) for r in db.execute(text(_SHEETS)).mappings()]
+    by_key = {r["external_id"]: sheet_from(r, tallies.get(f"council-{r['external_id']}")) for r in rows}
+    for old, new in superseded(by_key).items():
+        by_key[old].superseded_by = by_key[new].id
+        # The item changed when its revision arrived.
+        by_key[old].updated = max(filter(None, (by_key[old].updated, by_key[new].created)), default=None)
+    sheets = list(by_key.values())
     sheets.sort(key=lambda s: (s.day or date.min, s.reference), reverse=True)
     return sheets
