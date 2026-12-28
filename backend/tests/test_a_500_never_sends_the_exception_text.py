@@ -87,3 +87,60 @@ def test_no_route_returns_a_traceback_or_exception_text_in_a_200():
         src = (api / name).read_text()
         assert "traceback.format_exc()," not in src, name
         assert not re.search(r"""['"]error['"]\]?\s*[:=]\s*(str\((e|exc)\)|f"\{type\(exc\)\.__name__\}: )""", src), name
+
+
+def _raised_in_our_code(kind, message):
+    """Raise as a module under services/ would: the frame's file is what says whose message it is."""
+    where = str(Path(__file__).resolve().parents[1] / "services" / "_probe.py")
+    exec(compile("raise kind(message)", where, "exec"), {"kind": kind, "message": message})
+
+
+def _answer(raiser):
+    app = FastAPI()
+    register_v1_error_handlers(app)
+
+    @app.get("/x")
+    def handler():
+        try:
+            raiser()
+        except Exception as e:
+            raise HTTPException(500, detail=str(e))
+
+    return TestClient(app).get("/x").json()["detail"]
+
+
+def test_our_own_value_error_keeps_its_wording():
+    said = "The period must start before it ends."
+    assert _answer(lambda: _raised_in_our_code(ValueError, said)) == said
+
+
+def test_our_own_exception_class_keeps_its_wording():
+    from services.scrapers.economy_common import NothingRead
+
+    def raiser():
+        raise NothingRead("no page was read")
+
+    assert _answer(raiser) == "no page was read"
+
+
+@pytest.mark.parametrize("message", ["failed [SQL: select secret from t]",
+                                     'Traceback (most recent call last): File "x.py"'])
+def test_our_own_error_carrying_sql_or_a_traceback_is_still_cut(message):
+    assert "secret" not in _answer(lambda: _raised_in_our_code(ValueError, message))
+    assert "Traceback" not in _answer(lambda: _raised_in_our_code(ValueError, message))
+
+
+def test_our_own_error_quoting_a_library_error_is_cut():
+    def raiser():
+        try:
+            int("not-a-number-9f3c")
+        except ValueError as e:
+            _raised_in_our_code(RuntimeError, f"read failed: {e}")
+
+    assert "9f3c" not in _answer(raiser)
+
+
+def test_a_library_value_error_is_still_cut():
+    import json
+
+    assert "Expecting" not in _answer(lambda: json.loads("{9f3c"))
