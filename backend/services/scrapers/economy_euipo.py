@@ -307,6 +307,8 @@ def ingest_euipo_giview(*, fetch_bodies: bool = True, **_) -> list[Item]:
             countries = [countries]
         prot = bd.get("euProtectionDate") or bd.get("date")
         doc_dt = _iso_dt(str(prot)) if prot else None
+        if doc_dt is not None and doc_dt.tzinfo is None:
+            doc_dt = doc_dt.replace(tzinfo=timezone.utc)   # aware, like the stored value it is compared with
         url = norm_url(f"https://www.tmdn.org/giview/gi/{gid}")
         lines = [
             f"Geographical indication: {title}",
