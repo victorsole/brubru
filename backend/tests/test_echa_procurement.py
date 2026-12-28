@@ -5,9 +5,12 @@ API audit, 30 Sep 2026 ("Walk · ECHA"): the reader took the current page only (
 stored the deadline as document_date and dropped rows without a reference.
 Fixtures are the live pages saved that day.
 """
+import inspect
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -89,3 +92,34 @@ def test_one_procedure_listed_twice_becomes_one_row():
     kept = ap._echa_merge_double_listings(items, rows)
     assert [k.public_url for k in kept] == ["https://echa.europa.eu/-/a-1"]
     assert "Also listed at: https://echa.europa.eu/-/a" in kept[0].body_txt
+
+
+class _Answer:
+    def __init__(self, status, text):
+        self.status_code, self.text = status, text
+
+
+@pytest.mark.parametrize("status,text", [
+    (403, "<title>Service Temporarily Unavailable (503)</title>"),
+    (200, "<html><head><title>Azure WAF</title></head><noscript>Please enable JavaScript</noscript></html>"),
+])
+def test_a_refusal_or_a_challenge_is_a_wall_and_the_portal_still_answers(monkeypatch, status, text):
+    """D12: ECHA's firewall asks a browser to solve a challenge; we do not, so the page is walled."""
+    sent = []
+
+    def get(url, headers=None, timeout=None):
+        sent.append(headers["User-Agent"])
+        return _Answer(status, text)
+
+    monkeypatch.setattr(ap.requests, "get", get)
+    monkeypatch.setattr(ap, "_ECHA_CACHE", {})
+    monkeypatch.setattr(ap, "_open_portal_notices", lambda *a, **k: ["from the portal"])
+    from services.scrapers import economy_common
+    economy_common.take_partial_reads()
+    assert ap.ingest_echa_tenders() == ["from the portal"]
+    assert "procurement page" in economy_common.take_partial_reads()[0]
+    assert sent == [ap.BOT_UA]           # our own name, one request, no second try under another
+
+
+def test_the_echa_reader_starts_no_browser():
+    assert "WafBrowserFetcher" not in inspect.getsource(ap._echa_all) + inspect.getsource(ap._echa_page)
