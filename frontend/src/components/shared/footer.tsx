@@ -28,7 +28,7 @@ export const Footer = ({ isSidebarOpen }: FooterProps) => {
           <div className="footer__section footer__section--brand">
             <div className="footer__brand">
               <img
-                src="/assets/beresol-logo.png"
+                src="/assets/beresol-logo.webp"
                 alt="Beresol BV"
                 className="footer__logo"
               />

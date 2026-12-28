@@ -861,7 +861,7 @@
       "title": "Van onderzoeksvraag naar beleidsactie in minuten, niet weken",
       "intro": "Brubru's AI begrijpt EU-institutionele processen, wetgevingsprocedures en beleidscontext. Zo gebruiken professionals het elke dag.",
       "step1Title": "Stel een beleidsvraag",
-      "step1Content": "Typ elke EU-beleidsvraag in natuurlijke taal. Brubru's AI put uit een kennisbank van meer dan 50.000 EU-wetten, EP-commissierapporten, Commissievoorstellen, EPRS-briefings en 11 open rapporten van Beresol over onderwerpen van AI-wetimplementatie tot CBAM-naleving.",
+      "step1Content": "Typ elke EU-beleidsvraag in natuurlijke taal. Brubru's AI put uit een kennisbank van meer dan 28.000 EU-wetten, EP-commissierapporten, Commissievoorstellen, EPRS-briefings en 11 open rapporten van Beresol over onderwerpen van AI-wetimplementatie tot CBAM-naleving.",
       "step2Title": "Volg wat ertoe doet",
       "step2Content": "Stel RSS-feeds in van het Europees Parlement, de Raad, de Commissie, EUR-Lex en meer. Volg specifieke wetgevingsdossiers via de Wetgevingstrein, monitor EP-commissiewerkzaamheden en ontvang meldingen over openbare raadplegingen met naderende deadlines.",
       "step3Title": "Stel amendementen op",
@@ -902,7 +902,7 @@
       "multilingualDesc": "AI begrijpt en antwoordt in alle EU-talen.",
       "multiAiTitle": "Multi-AI Engine",
       "multiAiDesc": "Mistral, Claude, GPT-4 en Gemini voor betrouwbaarheid.",
-      "lawsTitle": "50.000+ EU-wetten",
+      "lawsTitle": "28.000+ EU-wetten",
       "lawsDesc": "Uitgebreide kennisbank van EU-wetgeving.",
       "founderRole": "Oprichter en CEO",
       "founderBio": "In Brussel gevestigde public affairs professional en technoloog. Victor richtte <a href=\"https://beresol.eu\" target=\"_blank\" rel=\"noopener noreferrer\">Beresol</a> op om de kloof te overbruggen tussen EU-beleidsexpertise en moderne AI-technologie, waardoor institutionele kennis toegankelijk wordt voor iedereen in de EU-bubbel."

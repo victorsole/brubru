@@ -135,7 +135,7 @@ export const DocumentUpload = ({ onUpload }: DocumentUploadProps = {}) => {
       {/* Brubru Mascot - Shows empty bag when no documents, full bag when documents uploaded */}
       <div className="document-upload__mascot">
         <img
-          src={uploadedFiles.length === 0 ? '/assets/brubru_nochips.png' : '/assets/brubru_mainlogo.png'}
+          src={uploadedFiles.length === 0 ? '/assets/brubru_nochips.png' : '/assets/brubru_mainlogo.webp'}
           alt={uploadedFiles.length === 0 ? t('docs.noDocuments') : t('docs.documentsUploaded')}
           className="document-upload__mascot-image"
         />

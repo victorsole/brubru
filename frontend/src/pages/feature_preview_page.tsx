@@ -49,7 +49,7 @@ const FEATURE_CONFIGS: Record<string, FeatureConfig> = {
     title: 'AI Policy Assistant',
     subtitle: 'Your EU legislation expert, available 24/7',
     description: 'Chat with an AI trained on EU law, procedures, institutions, and policy. Get instant answers about regulations, directives, MEPs, committees, and more.',
-    screenshot: '/assets/brubru_mainlogo.png',
+    screenshot: '/assets/brubru_mainlogo.webp',
     highlights: [
       { icon: mdiMagnify, title: 'Smart Search', description: 'Search across thousands of EU laws and documents' },
       { icon: mdiAccountGroupOutline, title: 'MEP Profiles', description: 'Access detailed profiles of all Members of the European Parliament' },
@@ -161,7 +161,7 @@ export const FeaturePreviewPage = () => {
         {/* Header with logo */}
         <div className="feature-preview__header">
           <Link to="/" className="feature-preview__logo">
-            <img src="/assets/brubru_mainlogo.png" alt="Brubru" />
+            <img src="/assets/brubru_mainlogo.webp" alt="Brubru" />
           </Link>
         </div>
 

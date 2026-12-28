@@ -102,7 +102,7 @@ export const Header = () => {
         <div className="header__brand">
           <Link to="/" className="header__logo">
             <img
-              src="/assets/brubru_mainlogo.png"
+              src="/assets/brubru_mainlogo.webp"
               alt={t('header.brubruLogoAlt')}
               className="header__logo-image"
             />
@@ -202,14 +202,14 @@ export const Header = () => {
                   {user.is_trainer ? (
                     <TrainerStarRing size={28}>
                       <img
-                        src="/assets/brubru_icon.png"
+                        src="/assets/brubru_icon.webp"
                         alt="User"
                         className="header__user-icon"
                       />
                     </TrainerStarRing>
                   ) : (
                     <img
-                      src="/assets/brubru_icon.png"
+                      src="/assets/brubru_icon.webp"
                       alt="User"
                       className="header__user-icon"
                     />

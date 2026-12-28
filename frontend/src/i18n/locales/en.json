@@ -861,7 +861,7 @@
       "title": "From research question to policy action in minutes, not weeks",
       "intro": "Brubru’s AI understands EU institutional processes, legislative procedures, and policy context. Here’s how professionals use it every day.",
       "step1Title": "Ask a policy question",
-      "step1Content": "Type any EU policy question in natural language. Brubru’s AI draws on a knowledge base of 50,000+ EU laws, EP committee reports, Commission proposals, EPRS briefings, and 11 Beresol open reports covering topics from AI Act implementation to CBAM compliance.",
+      "step1Content": "Type any EU policy question in natural language. Brubru’s AI draws on a knowledge base of 28,000+ EU laws, EP committee reports, Commission proposals, EPRS briefings, and 11 Beresol open reports covering topics from AI Act implementation to CBAM compliance.",
       "step2Title": "Track what matters",
       "step2Content": "Set up RSS feeds from the European Parliament, Council, Commission, EUR-Lex, and more. Track specific legislative files through the Legislative Train, monitor EP committee work, and get alerts on public consultations with upcoming deadlines.",
       "step3Title": "Draft amendments",
@@ -902,7 +902,7 @@
       "multilingualDesc": "AI understands and responds in all EU languages.",
       "multiAiTitle": "Multi-AI Engine",
       "multiAiDesc": "Mistral, Claude, GPT-4, and Gemini for reliability.",
-      "lawsTitle": "50,000+ EU Laws",
+      "lawsTitle": "28,000+ EU Laws",
       "lawsDesc": "Comprehensive knowledge base of EU legislation.",
       "founderRole": "Founder & CEO",
       "founderBio": "Brussels-based public affairs professional and technologist. Victor founded <a href=\"https://beresol.eu\" target=\"_blank\" rel=\"noopener noreferrer\">Beresol</a> to bridge the gap between EU policy expertise and modern AI technology, making institutional knowledge accessible to everyone in the EU bubble."

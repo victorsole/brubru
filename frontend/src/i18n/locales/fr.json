@@ -861,7 +861,7 @@
       "title": "De la question de recherche à l'action politique en minutes, pas en semaines",
       "intro": "L'IA de Brubru comprend les processus institutionnels de l'UE, les procédures législatives et le contexte politique. Voici comment les professionnels l'utilisent chaque jour.",
       "step1Title": "Posez une question politique",
-      "step1Content": "Tapez n'importe quelle question sur les politiques de l'UE en langage naturel. L'IA de Brubru s'appuie sur une base de connaissances de plus de 50 000 lois européennes, rapports de commissions du PE, propositions de la Commission, briefings de l'EPRS et 11 rapports ouverts de Beresol couvrant des sujets allant de la mise en oeuvre de la loi sur l'IA à la conformité MACF.",
+      "step1Content": "Tapez n'importe quelle question sur les politiques de l'UE en langage naturel. L'IA de Brubru s'appuie sur une base de connaissances de plus de 28 000 lois européennes, rapports de commissions du PE, propositions de la Commission, briefings de l'EPRS et 11 rapports ouverts de Beresol couvrant des sujets allant de la mise en oeuvre de la loi sur l'IA à la conformité MACF.",
       "step2Title": "Suivez ce qui compte",
       "step2Content": "Configurez des flux RSS du Parlement européen, du Conseil, de la Commission, d'EUR-Lex et plus encore. Suivez des dossiers législatifs spécifiques via le Train Législatif, surveillez les travaux des commissions du PE et recevez des alertes sur les consultations publiques avec les délais à venir.",
       "step3Title": "Rédigez des amendements",
@@ -902,7 +902,7 @@
       "multilingualDesc": "L'IA comprend et répond dans toutes les langues de l'UE.",
       "multiAiTitle": "Moteur Multi-IA",
       "multiAiDesc": "Mistral, Claude, GPT-4 et Gemini pour la fiabilité.",
-      "lawsTitle": "50 000+ Lois UE",
+      "lawsTitle": "28 000+ Lois UE",
       "lawsDesc": "Base de connaissances complète de la législation européenne.",
       "founderRole": "Fondateur et PDG",
       "founderBio": "Professionnel des affaires publiques et technologue basé à Bruxelles. Victor a fondé <a href=\"https://beresol.eu\" target=\"_blank\" rel=\"noopener noreferrer\">Beresol</a> pour combler le fossé entre l'expertise en politiques européennes et la technologie IA moderne, rendant le savoir institutionnel accessible à tous dans la bulle européenne."

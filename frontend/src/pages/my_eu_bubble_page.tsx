@@ -350,7 +350,7 @@ export const MyEUBubblePage = () => {
 
       <div className="my-eu-bubble-page__header">
         <img
-          src="/assets/brubru_mainlogo.png"
+          src="/assets/brubru_mainlogo.webp"
           alt={t('bubble.title')}
           className="my-eu-bubble-page__icon"
         />
