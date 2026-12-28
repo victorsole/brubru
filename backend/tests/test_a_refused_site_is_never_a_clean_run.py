@@ -67,7 +67,30 @@ def _run(monkeypatch, capsys, answer):
 def test_a_refusal_degrades_the_run_and_the_host_is_asked_once(monkeypatch, capsys, answer):
     degraded, asked = _run(monkeypatch, capsys, answer)
     assert len(degraded) == 1 and f"www.sesarju.eu HTTP {answer.status_code}" in degraded[0]
-    assert len(asked) == 1
+    assert len(asked) == (2 if answer.status_code == 403 else 1)
+
+
+@pytest.mark.parametrize("first,asked_again", [(403, True), (429, False), (202, False)])
+def test_one_403_leaves_the_host_open_and_the_second_closes_it(monkeypatch, first, asked_again):
+    """A single forbidden file must not stop the rest of the site; a rate limit or a challenge does at once."""
+    asked = []
+    answers = iter([_Answer(first), _Answer(200), _Answer(403), _Answer(200)])
+
+    def get(url, **kw):
+        asked.append(url)
+        return next(answers)
+
+    monkeypatch.setattr(economy_common.requests, "get", get)
+    economy_common.http_get("https://x.europa.eu/a")
+    again = economy_common.http_get("https://x.europa.eu/b")
+    assert (again is not None) is asked_again
+    if first == 403:
+        assert economy_common.http_get("https://x.europa.eu/c") is None      # the second 403
+        assert economy_common.http_get("https://x.europa.eu/d") is None
+        assert len(asked) == 3
+    else:
+        assert len(asked) == 1
+    assert economy_common.take_refusals()[0] == f"x.europa.eu HTTP {first}"
 
 
 def test_an_answer_leaves_the_run_clean(monkeypatch, capsys):
