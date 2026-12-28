@@ -1,8 +1,8 @@
 #!/usr/bin/env python3.12
 """
-Generic resumable backfill for Playwright-walked EU agency listings (sites behind
-a JS / proof-of-work wall, e.g. FRA's Anubis). Upserts each page's items as they
-are scraped, so a mid-walk failure loses nothing.
+Generic resumable backfill for long EU agency listings. Upserts each page's items as they
+are read, so a mid-walk failure loses nothing. Plain reads under our own name; a human or
+proof-of-work check stops it (D12).
 
     python3.12 scripts/backfill_browser_listing.py \
         --base https://fra.europa.eu --path /en/case-law-database \
@@ -11,7 +11,6 @@ are scraped, so a mid-walk failure loses nothing.
 from __future__ import annotations
 
 import argparse
-import asyncio
 import sys
 from pathlib import Path
 
@@ -20,7 +19,7 @@ from psycopg2.extras import execute_values
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts._specialised_helpers import get_env  # noqa: E402
-from services.scrapers.eu_agency_listing import walk_browser  # noqa: E402
+from services.scrapers.eu_agency_listing import walk_listing  # noqa: E402
 
 _UPSERT = """
 INSERT INTO economy_items
@@ -34,7 +33,7 @@ ON CONFLICT (body_code, item_type, public_url) DO UPDATE SET
 """
 
 
-async def main() -> None:
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--path", required=True)
@@ -77,11 +76,11 @@ async def main() -> None:
                 if attempt == 3:
                     raise
 
-    await walk_browser(args.base, args.path, args.body, args.type, args.link_substr,
+    walk_listing(args.base, args.path, args.body, args.type, args.link_substr,
                        args.source, max_pages=args.max_pages, on_page=flush)
     print(f"[DONE] upserted {state['n']} {args.body}/{args.type}", flush=True)
     conn.close()
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()

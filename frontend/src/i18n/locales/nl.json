@@ -5209,6 +5209,8 @@
       "provenance": "De Raad publiceert de resultaten per land alleen als afbeelding. Brubru leest de pijlen (groen omhoog = voor, rood omlaag = tegen, gele cirkel = onthouding) automatisch. Verifieer altijd met het bronblad.",
       "provShort": "Resultaten per land automatisch afgelezen van het officiële afbeeldingsblad van de Raad - stemming met gekwalificeerde meerderheid.",
       "autoread": "Auto-gelezen",
+      "needsCheck": "De automatische uitlezing kwam niet overeen met de totalen op het blad, dus er worden geen stemmen getoond. Zie de bron-pdf.",
+      "notParticipating": "neemt niet deel",
       "noBreakdown": "Handeling van de Raad aangenomen - geen uitsplitsing per lidstaat gepubliceerd voor dit punt.",
       "states": "staten",
       "meeting": "Vergadering",

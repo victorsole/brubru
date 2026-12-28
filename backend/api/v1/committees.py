@@ -503,6 +503,22 @@ class CommitteeMinutesOut(BaseModel):
     updated_date: Optional[datetime] = Field(None, description="When this record last changed, for incremental sync. Null when the source table keeps no change signal.")
 
 
+def _require_committee(code: str) -> None:
+    """422 for something that is not a committee code, 404 for one Parliament does not have."""
+    if not re.match(r"^[A-Za-z0-9]{3,6}$", code or ""):
+        raise HTTPException(status_code=422, detail={
+            "error": "code must be a committee code such as LIBE", "reason_code": "invalid_query", "field": "code"})
+    if code.upper() not in _committee_codes():
+        raise HTTPException(status_code=404, detail={
+            "error": f"Committee {code.upper()} not found", "reason_code": "not_found",
+            "resource": "committee", "id": code.upper()})
+
+
+def _committee_codes() -> set:
+    from api.v1.metadata import EP_COMMITTEES_FULL
+    return {c["code"] for c in EP_COMMITTEES_FULL}
+
+
 @router.get(
     "/{code}/work-items",
     response_model=CommitteeWorkEnvelope,
@@ -543,6 +559,7 @@ async def list_committee_work(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CommitteeWorkEnvelope:
+    _require_committee(code)
     # LEFT JOIN legislative_carriages on procedure_ref so we can enrich every
     # row with the canonical title / current_status / celex_numbers when the
     # CWI scrape only captured a placeholder. Applies to all committees.
@@ -737,6 +754,7 @@ async def list_committee_minutes(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> CommitteeMinutesEnvelope:
+    _require_committee(code)
     query = db.query(CommitteeMinutes).filter(func.upper(CommitteeMinutes.committee_code) == code.upper())
     if published_from:
         query = query.filter(CommitteeMinutes.meeting_date >= published_from)

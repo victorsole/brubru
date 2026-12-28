@@ -15,6 +15,7 @@ Partners can use this to build per-committee streaming dashboards.
 
 from core.identifiers import PkUuid
 import logging
+import re
 from datetime import date, datetime
 from typing import Optional
 
@@ -26,6 +27,7 @@ from sqlalchemy.orm import Session
 
 from core.database import get_db
 from models.committee_meeting_transcript import CommitteeMeetingTranscript, TranscriptStatusEnum
+from models.legislative_train import LegislativeCarriage
 from models.user import User
 
 from ._deps import api_user_with_rate_limit
@@ -167,6 +169,9 @@ def _row_to_item(r: CommitteeMeetingTranscript, today: Optional[date] = None) ->
         updated_date=row_updated(r),
         meeting_start_date=r.meeting_date,
     )
+
+
+_PROCEDURE_RE = re.compile(r"^\d{4}/\d{4}[A-Z]?\([A-Z]{3}\)$")
 
 
 @router.get(
@@ -357,9 +362,18 @@ async def get_webstreams_for_procedure(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[WebstreamItem]:
+    if not _PROCEDURE_RE.match(procedure_ref):
+        raise HTTPException(status_code=422, detail={
+            "error": "procedure_ref must look like 2024/0123(COD)", "reason_code": "invalid_query",
+            "field": "procedure_ref"})
     query = db.query(CommitteeMeetingTranscript).filter(
         CommitteeMeetingTranscript.related_procedure_refs.any(procedure_ref)
     )
     total = query.count()
+    if not total and not db.query(LegislativeCarriage.id).filter(
+            LegislativeCarriage.oeil_procedure_ref == procedure_ref).first():
+        raise HTTPException(status_code=404, detail={
+            "error": f"Procedure {procedure_ref} not found", "reason_code": "not_found",
+            "resource": "procedure", "id": procedure_ref})
     rows = stable(query.order_by(CommitteeMeetingTranscript.meeting_date.desc())).offset((page - 1) * limit).limit(limit).all()
     return build_envelope([_row_to_item(r) for r in rows], total=total, page=page, limit=limit)

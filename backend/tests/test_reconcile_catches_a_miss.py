@@ -51,7 +51,7 @@ def test_register(register_factory, capsys):
 def test_general_publications(gp_factory, capsys):
     from models.general_publication import EuGeneralPublication
     from scripts import sync_general_publications as sync
-    rows = [{"w": f"http://publications.europa.eu/resource/cellar/{n}", "title": n, "date": "2026-11-02"}
+    rows = [{"w": f"http://publications.europa.eu/resource/cellar/{n}", "d": "2026-11-02", "t": n, "l": "en"}
             for n in ("a", "b")]
 
     def run(**kw):

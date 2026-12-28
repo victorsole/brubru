@@ -24,6 +24,7 @@ import httpx
 from sqlalchemy.orm import Session
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
+from services.scrapers.amendment_document_upsert import upsert_document
 from models.mep_amendment import AmendmentDocument, MEPAmendment
 from services.api_clients.oeil_client import OEILClient
 from services.parsers.ep_amendment_parser import (
@@ -131,6 +132,7 @@ class EPAmendmentSyncService:
             if not force_refetch:
                 existing = self.db.query(AmendmentDocument).filter(
                     AmendmentDocument.pe_reference == pe_ref,
+                    AmendmentDocument.document_type == doc_entry['doc_type_code'],
                     AmendmentDocument.status == 'parsed'
                 ).first()
                 if existing:
@@ -331,7 +333,7 @@ class EPAmendmentSyncService:
             except ValueError:
                 pass
 
-        stmt = pg_insert(AmendmentDocument).values(
+        upsert_document(self.db, dict(
             id=uuid4(),
             procedure_reference=procedure_ref,
             committee_code=doc_entry.get('committee', ''),
@@ -343,15 +345,11 @@ class EPAmendmentSyncService:
             status=status,
             error_message=error_message,
             rapporteur_name=rapporteur_name,
-        ).on_conflict_do_update(
-            index_elements=['pe_reference'],
-            set_={
-                **({'rapporteur_name': rapporteur_name} if rapporteur_name else {}),
-                'total_amendments': total_amendments,
-                'status': status,
-                'error_message': error_message,
-                'scraped_at': datetime.now(),
-            }
-        )
-        self.db.execute(stmt)
+        ), {
+            'rapporteur_name': rapporteur_name or None,
+            'total_amendments': total_amendments,
+            'status': status,
+            'error_message': error_message,
+            'scraped_at': datetime.now(),
+        }, keep_if_none=('rapporteur_name',))
         self.db.commit()

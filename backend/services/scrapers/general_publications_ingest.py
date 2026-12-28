@@ -27,12 +27,24 @@ _ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
 _PUB_GEN = "<http://publications.europa.eu/resource/authority/resource-type/PUB_GEN>"
 _ENG = "<http://publications.europa.eu/resource/authority/language/ENG>"
 
-_SELECT = cu.PREFIXES + (
-    "SELECT ?w (MIN(?t) AS ?title) (MIN(?d) AS ?date) WHERE {{\n"
+# Never aggregate in Cellar: MIN(?d) under GROUP BY returned wrong dates at random (27 Dec 2026,
+# 125 to 162 of 477 works for October; works from 1996 dated 2026-12-15 on the modified-since path),
+# and MIN(?t) picked a Bulgarian title. Dates and titles are two plain DISTINCT reads; the choice
+# is made here. The title's language tag ranks it (English, then untagged, then multilingual): a
+# strict LANG = "en" filter would drop works whose English title is tagged "fr" or "mul" (5 of 478
+# in October 2026).
+_QUERY = cu.PREFIXES + (
+    "SELECT DISTINCT ?w {columns} WHERE {{\n"
     f" ?w cdm:work_has_resource-type {_PUB_GEN} .\n"
     f" ?e cdm:expression_belongs_to_work ?w ; cdm:expression_uses_language {_ENG} ; cdm:expression_title ?t .\n"
-    " {where}\n}} GROUP BY ?w"
+    " {where}\n}}"
 )
+
+
+def _best_title(found: list[tuple[str, str]]) -> str:
+    """The title among a work's (language tag, title) pairs."""
+    rank = {"en": 0, "": 1, "mul": 2}
+    return min(found, key=lambda p: (rank.get(p[0].split("-")[0], 3), p[1]))[1]
 
 
 def _date(s) -> Optional[date]:
@@ -63,14 +75,26 @@ def _rows(bindings: list[dict]) -> list[dict]:
     return out
 
 
-def _ask(where: str, ask) -> list[dict]:
+def _union(columns: str, where: str, key: str, ask) -> list[dict]:
     try:
-        found = cu.union_select(_SELECT.format(where=where), "w", ask=ask)
+        return cu.union_select(_QUERY.format(columns=columns, where=where), ("w", key), ask=ask)
     except cu.UnstableAnswer as exc:
         # The union is a lower bound, and this feed only adds and updates, so it is safe.
         logger.warning("[WARN] Cellar answer did not settle (%s); using the %d rows seen", exc, len(exc.rows))
-        found = exc.rows
-    return _rows(found)
+        return exc.rows
+
+
+def _ask(where: str, ask) -> list[dict]:
+    dates: dict[str, list] = {}
+    for b in _union("?d", where, "d", ask):
+        dates.setdefault(b.get("w"), []).append(b.get("d") or "")
+    titles: dict[str, list] = {}
+    for b in _union("?t (LANG(?t) AS ?l)", where, "t", ask):
+        if (b.get("t") or "").strip():
+            titles.setdefault(b.get("w"), []).append((b.get("l") or "", b["t"].strip()))
+    # A work the date read did not return is left for the next run: it must not be written dateless.
+    return _rows([{"w": w, "title": _best_title(found), "date": min(filter(None, dates[w]), default=None)}
+                  for w, found in titles.items() if w in dates])
 
 
 def fetch_window(start: date, end: date, *, ask=cu.post_query) -> list[dict]:

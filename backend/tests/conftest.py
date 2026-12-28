@@ -361,5 +361,7 @@ def _economy_removed_column(request):
     factory does not ask the fake for the column (api/v2/_removed_column.py). A live test asks."""
     from api.v2 import _removed_column
     _removed_column.reset(present=not request.node.get_closest_marker("live"))
+    _removed_column.reset_superseded(present=not request.node.get_closest_marker("live"))
     yield
     _removed_column.reset()
+    _removed_column.reset_superseded()

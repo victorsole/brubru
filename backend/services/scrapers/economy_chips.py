@@ -14,6 +14,7 @@ migration 186); 5 mandatory datapoints. Scope: read:economy. No LLM is used.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
@@ -64,8 +65,26 @@ def ingest_chips_news(*, fetch_bodies: bool = True, **_) -> list[Item]:
     return _scrape(NEWS_PAGE, "/NewsDetails?id=", "news", fetch_bodies=fetch_bodies)
 
 
+def event_day(html: str) -> datetime | None:
+    """The first day of the event, after the page's "EVENT DURATION:" label (dd/mm/yyyy). None where
+    the page has no such label: never a date from elsewhere (the page also prints the day it was
+    generated)."""
+    m = re.search(r"EVENT DURATION:(?:\s|<[^>]+>)*(\d{2})/(\d{2})/(\d{4})", html)
+    if not m:
+        return None
+    try:
+        return datetime(int(m[3]), int(m[2]), int(m[1]), tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
 def ingest_chips_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return _scrape(EVENTS_PAGE, "/EventsDetails?id=", "event", fetch_bodies=fetch_bodies)
+    items = _scrape(EVENTS_PAGE, "/EventsDetails?id=", "event", fetch_bodies=fetch_bodies)
+    for it in items:
+        r = http_get(it.public_url)
+        if r is not None:
+            it.document_date = event_day(r.text)
+    return items
 
 
 def ingest_chips_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:

@@ -40,7 +40,8 @@ import psycopg2
 ROOT = Path(__file__).resolve().parents[2]
 ENV = ROOT / ".env"
 
-CELEX_PATTERN = re.compile(r"^5\d{4}AR[0-9R().]+$")
+# AR: opinions on referral. IR: own-initiative opinions (not fetched before 27 Dec 2026).
+CELEX_PATTERN = re.compile(r"^5\d{4}(?:AR|IR)[0-9R().]+$")
 
 
 def get_env(k: str) -> str:
@@ -136,7 +137,7 @@ PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
 
 SELECT DISTINCT ?work ?celex ?date ?title ?resourceType WHERE {
   ?work cdm:resource_legal_id_celex ?celex .
-  FILTER(REGEX(STR(?celex), "^5[0-9]{4}AR[0-9R().]+$"))
+  FILTER(REGEX(STR(?celex), "^5[0-9]{4}(AR|IR)[0-9R().]+$"))
   OPTIONAL { ?work cdm:work_date_document ?date }
   OPTIONAL { ?work cdm:work_has_resource-type ?resourceType }
   OPTIONAL {
@@ -155,7 +156,7 @@ PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
 
 SELECT ?celex (GROUP_CONCAT(DISTINCT STR(?concept); SEPARATOR=",") AS ?concepts) WHERE {
   ?work cdm:resource_legal_id_celex ?celex .
-  FILTER(REGEX(STR(?celex), "^5[0-9]{4}AR[0-9R().]+$"))
+  FILTER(REGEX(STR(?celex), "^5[0-9]{4}(AR|IR)[0-9R().]+$"))
   ?work cdm:work_is_about_concept_eurovoc ?concept .
 }
 GROUP BY ?celex
@@ -167,7 +168,7 @@ PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
 
 SELECT ?celex (GROUP_CONCAT(DISTINCT STR(?lang); SEPARATOR=",") AS ?langs) WHERE {
   ?work cdm:resource_legal_id_celex ?celex .
-  FILTER(REGEX(STR(?celex), "^5[0-9]{4}AR[0-9R().]+$"))
+  FILTER(REGEX(STR(?celex), "^5[0-9]{4}(AR|IR)[0-9R().]+$"))
   ?expr cdm:expression_belongs_to_work ?work .
   ?expr cdm:expression_uses_language ?lang .
 }
@@ -198,6 +199,8 @@ def fetch_universe() -> list[dict]:
     """Pull base list (CELEX, title, date, resource-type)."""
     data = _sparql_post(SPARQL_LIST)
     rows = data.get("results", {}).get("bindings", [])
+    if len(rows) >= 10000:        # cut at the query's LIMIT: the oldest are missing
+        raise RuntimeError("Cellar answered 10,000 rows: the universe is cut; nothing written")
     by_celex: dict[str, dict] = {}
     for b in rows:
         celex = b.get("celex", {}).get("value", "")
@@ -285,10 +288,22 @@ ON CONFLICT (celex) DO UPDATE SET
     own_initiative = EXCLUDED.own_initiative,
     related_com_ref = COALESCE(EXCLUDED.related_com_ref, eu_cor_opinions.related_com_ref),
     related_celex = COALESCE(EXCLUDED.related_celex, eu_cor_opinions.related_celex),
-    available_languages = EXCLUDED.available_languages,
-    eurovoc_concepts = EXCLUDED.eurovoc_concepts,
+    available_languages = COALESCE(NULLIF(EXCLUDED.available_languages, '{}'), eu_cor_opinions.available_languages),
+    eurovoc_concepts = COALESCE(NULLIF(EXCLUDED.eurovoc_concepts, '{}'), eu_cor_opinions.eurovoc_concepts),
     eurlex_url = EXCLUDED.eurlex_url,
-    updated_at = NOW();
+    updated_at = NOW()
+-- updated_date is the change signal: a row that reads the same is left alone.
+WHERE (eu_cor_opinions.work_uri, eu_cor_opinions.title, eu_cor_opinions.document_date, eu_cor_opinions.document_type, eu_cor_opinions.resource_type_uri,
+       eu_cor_opinions.own_initiative, eu_cor_opinions.related_com_ref, eu_cor_opinions.related_celex, eu_cor_opinions.available_languages,
+       eu_cor_opinions.eurovoc_concepts, eu_cor_opinions.eurlex_url)
+  IS DISTINCT FROM
+      (COALESCE(EXCLUDED.work_uri, eu_cor_opinions.work_uri), COALESCE(EXCLUDED.title, eu_cor_opinions.title),
+       COALESCE(EXCLUDED.document_date, eu_cor_opinions.document_date), EXCLUDED.document_type,
+       COALESCE(EXCLUDED.resource_type_uri, eu_cor_opinions.resource_type_uri), EXCLUDED.own_initiative,
+       COALESCE(EXCLUDED.related_com_ref, eu_cor_opinions.related_com_ref),
+       COALESCE(EXCLUDED.related_celex, eu_cor_opinions.related_celex),
+       COALESCE(NULLIF(EXCLUDED.available_languages, '{}'), eu_cor_opinions.available_languages),
+       COALESCE(NULLIF(EXCLUDED.eurovoc_concepts, '{}'), eu_cor_opinions.eurovoc_concepts), EXCLUDED.eurlex_url);
 """
 
 
@@ -309,13 +324,17 @@ def _open_db():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--apply", action="store_true", help="Run full backfill (default: dry-run, 10 rows)")
-    parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--apply", action="store_true", help="write (default: dry run, nothing written)")
+    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
     print("[INFO] Pulling CoR CELEX universe (5{YYYY}AE...) via Cellar SPARQL...", flush=True)
     universe = fetch_universe()
     print(f"[INFO] {len(universe):,} CoR opinions", flush=True)
+
+    if not universe:
+        print("[ERROR] no CELEX read from Cellar: nothing written")
+        sys.exit(1)
 
     print("[INFO] Pulling EuroVoc concepts via bulk SPARQL...", flush=True)
     eurovoc = fetch_eurovoc_map()
@@ -325,24 +344,29 @@ def main():
     langs = fetch_langs_map()
     print(f"[INFO] {len(langs):,} rows have language info", flush=True)
 
-    if not args.apply:
-        universe = universe[: args.limit]
-
     conn = _open_db()
     cur = conn.cursor()
+    if not args.apply:
+        conn.set_session(readonly=True)
+        cur.execute("SELECT celex FROM eu_cor_opinions")
+        held = {r[0] for r in cur.fetchall()}
+        new = sorted(r["celex"] for r in universe if r["celex"] not in held)
+        print(f"[DRY-RUN] Cellar lists {len(universe)}, held {len(held)}, new {len(new)}; nothing written")
+        conn.close()
+        return
 
     counts = {"upserted": 0, "errors": 0, "no_title": 0, "own_initiative": 0, "linked": 0}
     type_dist: dict[str, int] = {}
 
     for i, row in enumerate(universe, 1):
         celex = row["celex"]
-        title = row.get("title")
+        title = row.get("title") or None
         if not title:
             counts["no_title"] += 1
 
         doc_type = classify_cor(title)
         type_dist[doc_type] = type_dist.get(doc_type, 0) + 1
-        own_ini = is_own_initiative(title)
+        own_ini = is_own_initiative(title) or "OWNINI" in (row.get("resource_type_uri") or "")
         if own_ini:
             counts["own_initiative"] += 1
         com_ref = extract_com_ref(title)
@@ -361,13 +385,13 @@ def main():
             "related_com_ref": com_ref,
             "related_celex": rel_celex,
             "available_languages": langs.get(celex, []),
-            "eurovoc_concepts": eurovoc.get(celex, []),
+            "eurovoc_concepts": sorted(eurovoc.get(celex, [])),
             "eurlex_url": f"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{celex}",
         }
         try:
             cur.execute(UPSERT_SQL, params)
             conn.commit()
-            counts["upserted"] += 1
+            counts["upserted"] += cur.rowcount
         except Exception as exc:
             conn.rollback()
             print(f"  [{i:5}/{len(universe)}] {celex}: UPSERT error {exc!s}", flush=True)
@@ -386,6 +410,8 @@ def main():
     print(f"  Own-initiative: {counts['own_initiative']:,}")
     print(f"  Linked to Commission proposal: {counts['linked']:,}")
     print(f"  Type distribution: {type_dist}")
+    if counts["errors"]:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

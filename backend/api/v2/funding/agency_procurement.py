@@ -21,8 +21,8 @@ register_resource(
     router, body_code="efca", item_type="tender", slug="efca-tenders",
     noun="EFCA calls for tender", body_name="the European Fisheries Control Agency",
     acronym="EFCA", tag="v2-funding",
-    source="EFCA's procurement table (every procedure since 2015) and each procedure's own page.",
-    extra="EFCA procurement, the whole table from 2015 (open and negotiated procedures). Each item "
+    source="EFCA's procurement table (every procedure it lists) and each procedure's own page.",
+    extra="EFCA procurement, the table from 2019, older closed procedures not kept (open and negotiated procedures). Each item "
           "carries `tender_reference`, `status` (EFCA's own Open/Closed, open only while the deadline "
           "is ahead) and `deadline`; `document_date` is the publication date of the linked Funding & "
           "Tenders notice, null where there is none. Calls for interest are at /efca-calls. Filter with q.",
@@ -44,7 +44,7 @@ register_resource(
     router, body_code="cedefop", item_type="tender", slug="cedefop-tenders",
     noun="Cedefop calls for tender", body_name="Cedefop", acronym="Cedefop", tag="v2-funding",
     source="every page of the Cedefop public-procurement listing and each procedure's own page.",
-    extra="Cedefop's own public procurement, the whole archive of calls for tenders (published from 2006; "
+    extra="Cedefop's own public procurement, the calls for tenders from 2019 (older closed ones are not kept; "
           "calls for proposals are at /cedefop-grants). Each item carries `tender_reference`, `status` "
           "(open | closed; open only while the deadline is ahead) and `deadline` (the extended "
           "closing date when Cedefop extended it); `document_date` is the Official Publication "
@@ -70,8 +70,8 @@ register_resource(
     source="every page of the Cedefop public-procurement listing (the procedures whose Procurement "
            "type is Call for proposals) and each call's own page.",
     extra="Cedefop's calls for proposals (grants: the ReferNet framework partnerships and the DG "
-          "Education and Culture calls Cedefop published for the Commission), the whole archive "
-          "from 2005. Each item carries `call_id` (the call's reference; `tender_reference` is its legacy "
+          "Education and Culture calls Cedefop published for the Commission), the archive from 2019 "
+          "(older closed calls are not kept). Each item carries `call_id` (the call's reference; `tender_reference` is its legacy "
           "name), `status` (open | closed; open only while the deadline is ahead) and `deadline`; `document_date` is the Official Publication Date "
           "or, for pages that state none, the Official Journal day the page names. The detail "
           "body holds the description, the key dates and the list of the call's files; "
@@ -86,7 +86,7 @@ register_resource(
     tag="v2-funding",
     source="the EU Funding & Tenders portal (EMA's notices, by its buyer id), where EMA's own "
            "procurement page sends readers for everything but the current notices.",
-    extra="The European Medicines Agency's procurement, the whole archive from 2015: every EMA "
+    extra="The European Medicines Agency's procurement, from 2019 (older closed procedures are not kept): every EMA "
           "notice on the Funding & Tenders portal (calls for tender, prior information and ex-ante "
           "notices). Each item carries `tender_reference` (the portal notice id), `status` (as on "
           "the portal; a prior notice is closed once its call is out) and `deadline`; "
@@ -115,7 +115,7 @@ register_resource(
     tag="v2-funding",
     source="the EU Funding & Tenders portal (EFSA's notices, by its buyer id) and EFSA's archive of "
            "procedures below EUR 140k.",
-    extra="EFSA procurement, the whole archive from 2015: every EFSA notice on the Funding & Tenders "
+    extra="EFSA procurement, from 2019 (older closed procedures are not kept): every EFSA notice on the Funding & Tenders "
           "portal (calls for tender, prior information and ex-ante notices), plus EFSA's closed "
           "procedures below EUR 140k that only its own site keeps; the kind stated in the body. Each "
           "item carries `tender_reference` (the portal notice id, or EFSA's NP reference), `status` "
@@ -152,6 +152,18 @@ register_resource(
 
 # --- EUAA — EU Agency for Asylum ------------------------------------------ #
 register_resource(
+    router, body_code="euaa", item_type="tender", slug="euaa-tenders",
+    noun="EUAA calls for tender",
+    body_name="the European Union Agency for Asylum", acronym="EUAA", tag="v2-funding",
+    source="EUAA's notices on the Funding & Tenders portal.",
+    extra="EUAA's own procurement: ICT, security, cleaning, interpretation and other service and supply "
+          "contracts. Each item carries `tender_reference`, `status` and `deadline`; "
+          "`status=open` lists what can still be bid on. Calls for expression of interest are on "
+          "/api/v2/funding/euaa-calls. Filter with q.",
+    procurement=True, funding_standard=True,
+)
+
+register_resource(
     router, body_code="euaa", item_type="eoi_call", slug="euaa-calls",
     noun="EUAA calls for expression of interest",
     body_name="the European Union Agency for Asylum", acronym="EUAA", tag="v2-funding",
@@ -181,7 +193,7 @@ register_resource(
     tag="v2-funding",
     source="ENISA's procurement list (every page) and each procedure's page; publication dates "
            "from the linked Funding & Tenders notice.",
-    extra="ENISA procurement, the whole archive from 2009: open, restricted and negotiated calls, "
+    extra="ENISA procurement, from 2019 (older closed procedures are not kept): open, restricted and negotiated calls, "
           "prior information notices. Each item carries `tender_reference` (ENISA's reference), "
           "`status` (open | forthcoming | closed; open only while ENISA says Open and the deadline "
           "is ahead; ENISA's own word, e.g. completed or unfruitful, stays in the body) and "
@@ -222,7 +234,7 @@ register_resource(
     tag="v2-funding",
     source="every page of the ECDC procurement-and-grants listing and each procedure's own page.",
     extra="ECDC procurement (epidemiological studies, surveillance IT, modelling, training), the "
-          "whole archive from 2015: ex-ante publicity notices, calls for tender and calls for "
+          "procedures from 2019 (older closed ones are not kept): ex-ante publicity notices, calls for tender and calls for "
           "proposal, the kind stated in the body. Each item carries `tender_reference`, `status` "
           "(open while the deadline is ahead, else closed; ECDC publishes no status) and "
           "`deadline`; `document_date` is the page's publication date. The detail body holds "
@@ -237,7 +249,7 @@ register_resource(
     body_name="the European Chemicals Agency", acronym="ECHA", tag="v2-funding",
     source="ECHA's current and closed business-opportunity pages and each procedure's own page.",
     extra="ECHA procurement (IUCLID and REACH-IT IT services, scientific data, translation, "
-          "chemicals studies), the whole archive from 2009: open, restricted and negotiated "
+          "chemicals studies), from 2019 (older closed procedures are not kept): open, restricted and negotiated "
           "procedures, market consultations, auctions and contract advertisements, the "
           "procedure type stated in the body. Each item carries `tender_reference`, `status` "
           "(open only while on ECHA's current page with the deadline ahead) and `deadline`; "
@@ -266,7 +278,7 @@ register_resource(
     noun="EIGE calls for tender",
     body_name="the European Institute for Gender Equality", acronym="EIGE", tag="v2-funding",
     source="EIGE's procurement register (open and closed procedures) and each procedure's page.",
-    extra="EIGE's own procurement, the whole archive from 2010: calls for tender and ex-ante "
+    extra="EIGE's own procurement, from 2019 (older closed procedures are not kept): calls for tender and ex-ante "
           "publicity notices (gender-equality research, indicators, surveys, services). Each item "
           "carries `tender_reference` (EIGE's reference), `status` (open | closed; open only while "
           "the closing date is ahead) and `deadline` (the closing date and time); `document_date` is "
@@ -308,7 +320,7 @@ register_resource(
     body_name="the European Environment Agency", acronym="EEA", tag="v2-funding",
     source="the EU Funding & Tenders portal (EEA's notices, by its buyer id) and EEA's own "
            "procurement-and-grants pages (its calls for interest).",
-    extra="EEA procurement, the whole archive from 2015: every EEA notice on the Funding & "
+    extra="EEA procurement, from 2019 (older closed procedures are not kept): every EEA notice on the Funding & "
           "Tenders portal (calls for tender and ex-ante notices), plus EEA's own calls for "
           "expression of interest (remunerated experts, Topic Centres), the kind stated in the "
           "body. Each item carries `tender_reference` (the portal notice id; none for EEA's own "
@@ -347,7 +359,7 @@ register_resource(
     noun="EIB calls for tender",
     body_name="the European Investment Bank", acronym="EIB", tag="v2-funding",
     source="EIB's own procurement register (eib.org/en/about/procurement) and each procedure's page.",
-    extra="EIB procurement, the whole archive from 2003: corporate calls for tender (CFT-, what "
+    extra="EIB procurement, from 2019 (older closed procedures are not kept): corporate calls for tender (CFT-, what "
           "EIB buys for itself) and technical-assistance calls (AA-, consultancy for projects EIB "
           "finances). Each item carries `tender_reference` (EIB's reference), `status` (open | "
           "forthcoming | closed; open only while the deadline is ahead, forthcoming when only a "
@@ -364,7 +376,7 @@ register_resource(
     source="EIB's own procurement register (ESIF, RRF and other-mandate calls) and each call's page.",
     extra="EIB calls for expression of interest to select financial intermediaries for "
           "shared-management funds (ESIF), the Recovery and Resilience Facility and other mandates, "
-          "the whole archive. Each item carries `tender_reference` (CEOI-), `status` and `deadline` "
+          "the archive from 2019 (older closed calls are not kept). Each item carries `tender_reference` (CEOI-), `status` and `deadline` "
           "(the submission deadline, with its time where EIB gives one); `document_date` is the "
           "issue date of the call. The body holds the call's timetable and its Official Journal "
           "notices. Filter with q.",

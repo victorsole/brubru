@@ -156,3 +156,31 @@ def test_a_document_that_cannot_be_read_degrades_the_run_and_does_not_fail_it():
     sched = (BACKEND / "services" / "schedulers" / "amendment_sync_scheduler.py").read_text()
     assert "list(result.errors) + list(result.document_errors)" in sched
     assert sched.index("if result.errors:") < sched.index("elif result.documents_failed:")
+
+
+def test_a_draft_opinion_and_its_adopted_opinion_are_two_documents():
+    from types import SimpleNamespace
+    from services.scrapers.amendment_document_upsert import upsert_document
+
+    class _Query:
+        def __init__(self, rows):
+            self.rows = rows
+
+        def filter(self, cond):
+            op = cond.operator.__name__
+            col, val = cond.left.name, cond.right.value
+            keep = (lambda r: getattr(r, col) == val) if op == "eq" else (lambda r: getattr(r, col) not in val)
+            return _Query([r for r in self.rows if keep(r)])
+
+        def first(self):
+            return self.rows[0] if self.rows else None
+
+    draft = SimpleNamespace(pe_reference="PE1.1", document_type="PA", status="x")
+    am = SimpleNamespace(pe_reference="PE2.2", document_type="AM", status="x")
+    added = []
+    other = SimpleNamespace(pe_reference="PE1.1", document_type="AM", status="x")
+    db = SimpleNamespace(query=lambda m: _Query([draft, am, other]), add=added.append, flush=lambda: None)
+    upsert_document(db, {"pe_reference": "PE1.1", "document_type": "AD"}, {"status": "new"})
+    assert draft.status == "x" and other.status == "x" and [r.document_type for r in added] == ["AD"]
+    upsert_document(db, {"pe_reference": "PE2.2", "document_type": "PR"}, {"status": "new"})
+    assert am.status == "new" and len(added) == 1

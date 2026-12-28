@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 from core.database import get_db
 from models.user import User
 
+from api.v1._act_ids import not_found, require_celex
 from api.v1._column_probe import has_columns
 from api.v1 import cellar_discover as _v1_cellar
 from api.v1 import vocabularies as _v1_vocab
@@ -113,11 +114,13 @@ async def acts_by_concept(
     limit: int = Query(50, ge=1, le=200),
     include_body: bool = Query(False, description="Inline each act's full body (Cellar XHTML). Caps the page to 10. Default false."),
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> PaginatedResponse[CellarRecentItem]:
     if include_body and limit > 10:
         limit = 10
     resp = await _v1_cellar.acts_by_eurovoc(
-        request, concept_id=concept_id, published_from=published_from, language=language, limit=limit, user=user
+        request, concept_id=concept_id, published_from=published_from, language=language, limit=limit, user=user,
+        db=db,
     )
     if include_body:
         from api.v2.legislative.eur_lex import _fill_bodies
@@ -496,11 +499,17 @@ def catalan_law_concepts(
     celex: str = Path(..., description="Act CELEX, e.g. 32016R0679"),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[CatalanActConcept]:
+    celex = require_celex(celex)
     rows = db.execute(_sql(
         "SELECT c.notation, c.concept_uri, c.concept_type, c.labels->>'ca' AS ca, "
         "c.labels->>'en' AS en, l.relation "
         "FROM catalan_law_eurovoc l JOIN eurovoc_concepts c ON c.concept_uri = l.concept_uri "
         "WHERE l.celex = :celex ORDER BY c.notation"), {"celex": celex}).mappings().all()
+    # No subject: an empty answer only for an act Brubru holds.
+    if not rows and not db.execute(_sql(
+            "SELECT 1 FROM eu_laws WHERE celex = :c UNION ALL "
+            "SELECT 1 FROM catalan_translations WHERE celex = :c LIMIT 1"), {"c": celex}).first():
+        raise not_found(celex)
     items = [CatalanActConcept(
         notation=r["notation"], concept_uri=r["concept_uri"], public_url=r["concept_uri"],
         label_ca=r["ca"], label_en=r["en"], concept_type=r["concept_type"], relation=r["relation"],

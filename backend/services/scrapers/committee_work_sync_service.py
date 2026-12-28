@@ -132,6 +132,16 @@ class CommitteeWorkSyncService:
             )
 
             logger.info(f"[INFO] Scraped {len(items)} items from committees")
+            if not items:      # 26 committees always have work in progress: nothing read is a failure
+                errors = getattr(self.scraper, "errors", [])
+                if errors and all("HTTP 403" in e or "anti-bot interstitial" in e for e in errors):
+                    wall = (f"D12: the EP committee pages refuse this client ({len(errors)} of them, "
+                            f"e.g. {errors[-1][:160]}); nothing read")
+                    logger.warning(f"[WARN] {wall}")
+                    return {"added": 0, "updated": 0, "skipped": 0, "errors": 0, "status_changes": 0,
+                            "items": [], "degraded": wall}
+                raise RuntimeError(f"no committee work page could be read ({len(errors)} failed"
+                                   + (f", e.g. {errors[-1][:200]})" if errors else ")"))
 
             # Remove duplicates by (procedure_ref, committee_code)
             seen_keys: Set[str] = set()

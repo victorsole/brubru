@@ -3,7 +3,8 @@ Amendment Sync Scheduler
 
 Daily incremental sync of EP amendment documents from the EP Open Data API.
 
-Schedule: Daily at 04:00 UTC (low-traffic hours).
+Schedule: Daily at 22:00 UTC, as a child process (scripts/sync_ep_amendments.py), so parsing
+documents never holds the web process's memory or event loop.
 Fetches new AM/PR documents for the current year and parses their DOCX files.
 
 Follows the same singleton pattern as rss_scheduler.py and email_scheduler.py.
@@ -11,6 +12,7 @@ Follows the same singleton pattern as rss_scheduler.py and email_scheduler.py.
 Created: February 2026
 """
 
+import asyncio
 import logging
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -103,6 +105,31 @@ async def _daily_amendment_sync():
         db.close()
 
 
+async def _run_amendment_sync_in_a_child():
+    """Run the sync in its own process. The child records its own run; a child that dies or
+    times out cannot, so that run row is written here."""
+    from datetime import datetime, timezone
+    from api.cron import _run_script_async
+
+    started = datetime.now(timezone.utc)
+    res = await _run_script_async("ep_amendments", "scripts/sync_ep_amendments.py", [], timeout=3600)
+    if res.get("status") in ("success", "degraded"):
+        return
+    error = str(res.get("stderr_tail") or res.get("error") or res.get("reason") or "")[:1000]
+    await asyncio.to_thread(_record_child_failure, error, started)
+
+
+def _record_child_failure(error: str, started) -> None:
+    from services.sync.freshness import record_run
+
+    db = SessionLocal()
+    try:
+        record_run(db, source_key="ep_amendments", tier="warm", status="failed",
+                   error=error, started_at=started)
+    finally:
+        db.close()
+
+
 def start_amendment_sync_scheduler():
     """Start the amendment sync scheduler (called from app lifespan)."""
     global _amendment_scheduler
@@ -113,15 +140,15 @@ def start_amendment_sync_scheduler():
 
     _amendment_scheduler = AsyncIOScheduler()
 
-    # Daily at 04:00 UTC
+    # Daily at 22:00 UTC (04:00 until 27 Dec 2026, inside the daily tier's hours)
     _amendment_scheduler.add_job(
-        _daily_amendment_sync,
+        _run_amendment_sync_in_a_child,
     # timezone pinned explicitly (10 Sep 2026). A bare `hour=` resolves against
     # the scheduler's default timezone, which is the HOST's local zone, while
     # this file has always documented and logged UTC. Production is a
     # python:3.11-slim container with no TZ set, so it is UTC and this was
     # accidentally correct there; on any other host it silently shifts.
-        trigger=CronTrigger(hour=4, minute=0, timezone="UTC"),
+        trigger=CronTrigger(hour=22, minute=0, timezone="UTC"),
         id="daily_amendment_sync",
         name="Daily EP Amendment Sync",
         replace_existing=True,
@@ -129,7 +156,7 @@ def start_amendment_sync_scheduler():
     )
 
     _amendment_scheduler.start()
-    logger.info("[AMENDMENT-SCHEDULER] Started (runs daily at 04:00 UTC)")
+    logger.info("[AMENDMENT-SCHEDULER] Started (runs daily at 22:00 UTC, as a child process)")
 
 
 def stop_amendment_sync_scheduler():

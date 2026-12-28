@@ -84,6 +84,36 @@ MEUB_SOURCES: List[SourceSpec] = [
     SourceSpec("council_press", "Council press releases", "warm",
                "scripts/sync_council_press_releases.py", ("--apply",),
                timeout=300, stale_after_hours=24),
+    # European Council conclusions by reference (27 Dec 2026): the route was written once on 5 June.
+    # About 120 requests at 1 a second for this year and last.
+    SourceSpec("euco_conclusions", "European Council conclusions", "warm",
+               "scripts/sync_euco_conclusions.py", ("--apply", "--max-seconds", "360"),
+               timeout=480, stale_after_hours=48),
+    # Two complete official lists whose readers were never scheduled (27 Dec 2026).
+    SourceSpec("financial_sanctions", "EU consolidated financial sanctions list", "warm",
+               "scripts/sync_financial_sanctions.py", ("--apply",), timeout=600, stale_after_hours=48),
+    SourceSpec("trade_defence_cases", "Trade defence cases (TRON)", "warm",
+               "scripts/sync_trade_defence.py", ("--apply",), timeout=300, stale_after_hours=48),
+    # Committee opinions and draft opinions from EP Open Data; needs migration 380.
+    SourceSpec("ep_opinions", "Committee opinions (EP Open Data)", "warm",
+               "scripts/sync_ep_opinions.py", ("--apply", "--max-seconds", "420"), timeout=600,
+               stale_after_hours=48),
+    # Summaries of EU legislation from Cellar; needs migration 381.
+    SourceSpec("legissum", "Summaries of EU legislation (Cellar)", "warm",
+               "scripts/sync_legissum_cellar.py", ("--apply", "--max-seconds", "420"), timeout=700,
+               stale_after_hours=48),
+    # EU international agreements from Cellar sector 2.
+    SourceSpec("treaties", "EU international agreements (Cellar)", "warm",
+               "scripts/sync_treaties.py", ("--apply", "--max-seconds", "420"), timeout=700,
+               stale_after_hours=48),
+    # The press releases the infringement register names, with their text.
+    SourceSpec("infringement_releases", "Infringement press releases (press corner)", "warm",
+               "scripts/sync_infringement_press_releases.py", ("--apply", "--max-seconds", "300"), timeout=480,
+               stale_after_hours=48),
+    # The Commission's agenda feed holds only the latest items: unread ones are lost.
+    SourceSpec("commission_calendar_urls", "Commissioners' agenda links", "warm",
+               "scripts/sync_commission_calendar_urls_all.py", (), timeout=600,
+               stale_after_hours=48),
     # ingest_council_documents.py is NOT scheduled. It reads the register's search and
     # listing pages on www.consilium.europa.eu, which answer 403 to the Railway
     # container: 13 of 13 container runs failed in the week to 28 Sep 2026 and the only

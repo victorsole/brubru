@@ -32,6 +32,10 @@ from services.economy.body_families import (
     BODY_TO_CAL_INSTITUTION, CAL_INSTITUTION_TO_BODY, CALENDAR_ONLY_BODY_NAMES, body_codes,
 )
 from api.v1._row_dates import row_updated
+from api.v1._change_window import validate_window
+from api.v1._date_bounds import UpperBoundDatetime
+from api.v2._removed_column import (INCLUDE_REMOVED_DOC, RemovalMarks, changed_within, live_where,
+                                    removal_cols)
 from api.v1._search import in_title, like_all_words
 from api.v1._body import plain_summary, body_from_html_or_text, compose_html_from_sections
 
@@ -52,7 +56,7 @@ _ORDER_ALIASES = {"soonest": "oldest"}
 # --------------------------------------------------------------------------- #
 # Models                                                                       #
 # --------------------------------------------------------------------------- #
-class EventItem(BaseModel):
+class EventItem(RemovalMarks):
     id: str = Field(..., description="Stable aggregator id (use on the detail endpoint). Prefixed by source: 'e<n>' economy, 'c<uuid>' calendar.")
     body_code: str = Field(..., description="Canonical body code the event belongs to.")
     body_name: Optional[str] = Field(None, description="Human-readable body name.")
@@ -135,13 +139,13 @@ def _resolve_scope(bodies: Optional[str], family: Optional[str]):
     return codes or None
 
 
-def _fetch(db, *, codes, since, until, when, q, sources, with_body=False):
+def _fetch(db, *, codes, since, until, when, q, sources, with_body=False, include_removed=False):
     now = datetime.now(timezone.utc)
     today = now.date()
     out = []
 
     if "economy" in sources:
-        where = ["item_type = 'event'"]
+        where = ["item_type = 'event'"] + live_where(db, include_removed=include_removed)
         params = {}
         if codes is not None:
             where.append("body_code = ANY(:codes)")
@@ -157,9 +161,9 @@ def _fetch(db, *, codes, since, until, when, q, sources, with_body=False):
         if q:
             where.append("search_vector @@ plainto_tsquery('english', :q)"); params["q"] = q
         cols = "id, body_code, title, summary, public_url, document_date, creation_date, updated_at" + (
-            ", body_txt, body_html" if with_body else "")
+            ", body_txt, body_html" if with_body else "") + removal_cols(db)
         rows = db.execute(text(
-            f"SELECT {cols} FROM economy_items WHERE {' AND '.join(where)} LIMIT 8000"), params).fetchall()
+            f"SELECT {cols} FROM economy_items WHERE {' AND '.join(where)}"), params).fetchall()
         for r in rows:
             out.append({
                 "id": f"e{r.id}", "body_code": r.body_code, "source": "economy",
@@ -167,6 +171,8 @@ def _fetch(db, *, codes, since, until, when, q, sources, with_body=False):
                 "public_url": r.public_url, "document_date": r.document_date,
                 "creation_date": r.creation_date, "updated_at": r.updated_at,
                 "body_txt": getattr(r, "body_txt", None), "body_html": getattr(r, "body_html", None),
+                "removed_at": getattr(r, "removed_at", None),
+                "superseded_by": f"e{r.superseded_by}" if getattr(r, "superseded_by", None) else None,
             })
 
     if "calendar" in sources:
@@ -194,7 +200,7 @@ def _fetch(db, *, codes, since, until, when, q, sources, with_body=False):
         rows = db.execute(text(
             "SELECT id, institution::text AS institution, title, description, source_url, agenda_url, "
             "start_date, start_time, first_seen, last_updated, event_type::text AS event_type, venue "
-            f"FROM eu_calendar_events WHERE {' AND '.join(where)} LIMIT 8000"), params).fetchall()
+            f"FROM eu_calendar_events WHERE {' AND '.join(where)}"), params).fetchall()
         for r in rows:
             body = CAL_INSTITUTION_TO_BODY.get(r.institution, (r.institution or "").lower())
             out.append({
@@ -219,6 +225,11 @@ def _fetch(db, *, codes, since, until, when, q, sources, with_body=False):
     deduped = list(cal)
     seen_econ: set = set()
     for it in econ:
+        if it.get("removed_at") or it.get("superseded_by"):
+            # asked for by name: it is there to be dropped or swapped, so it neither hides a live
+            # copy at the same URL nor is hidden by one
+            deduped.append(it)
+            continue
         u = (it["public_url"] or "").rstrip("/").lower()
         if u and u in cal_unique:
             continue  # same event already present from the calendar
@@ -285,6 +296,7 @@ def _to_item(it, names, *, with_body):
         public_url=it["public_url"], document_date=it["document_date"], creation_date=it["creation_date"],
         updated_date=row_updated(it),
         body_txt=body_txt, body_html=body_html,
+        removed_date=it.get("removed_at"), superseded_by=it.get("superseded_by"),
     )
 
 
@@ -340,14 +352,17 @@ async def directory(request: Request, db: Session = Depends(get_db),
                 "(upcoming | past | all), `from` / `to` (YYYY-MM-DD on the event date), `days` (shorthand "
                 "window: the next N days when `when=upcoming`, otherwise the last N days), `q` (free text), "
                 "`source` (economy | calendar | all), `order` (recent | oldest | title), `page`, `limit` "
-                "(max 100).\n\n**Try it**\n```\nGET /api/v2/events/all?when=upcoming&days=14\n"
+                "(max 100), `updated_from` / `updated_to` (only what changed in that window), `include_removed` "
+                "(default false: an event its source no longer publishes, or one another event has replaced, is "
+                "left out; true lists it, marked).\n\n**Try it**\n```\nGET /api/v2/events/all?when=upcoming&days=14\n"
                 "GET /api/v2/events/all?family=defence-security-borders&when=upcoming\n"
-                "GET /api/v2/events/all?body=commission,parliament,ecb&order=recent\n```\n\n**You get back**\n"
+                "GET /api/v2/events/all?body=commission,parliament,ecb&order=recent\n"
+                "GET /api/v2/events/all?updated_from=2026-12-01T00:00:00Z&include_removed=true\n```\n\n**You get back**\n"
                 "A paginated envelope of events. Each carries the 5 datapoints (`body_txt` / `body_html` "
                 "null on the list — fetch the detail endpoint), plus body_code, body_name, the policy "
                 "families, source and (for calendar events) event_type and venue. `published_from` / "
                 "`published_to` echo the date window actually applied. Undated events sort "
-                "last.\n\n**Data freshness**\nLive union of economy_items + eu_calendar_events."))
+                "last. With `include_removed=true`, a marked item also carries `removed_date` (when Brubru found it gone from its source) or `superseded_by` (the id of the item that replaces it). To keep a copy in step, pull `updated_from` with `include_removed=true` and drop or swap what comes back marked.\n\n**Data freshness**\nLive union of economy_items + eu_calendar_events."))
 async def list_events(
     request: Request,
     db: Session = Depends(get_db),
@@ -368,6 +383,11 @@ async def list_events(
     # `from`/`to`, and an unknown query param is dropped silently with HTTP 200.
     since: Optional[date] = Query(None, alias="since", include_in_schema=False),
     until: Optional[date] = Query(None, alias="until", include_in_schema=False),
+    updated_from: Optional[datetime] = Query(
+        None, description="Only items whose record changed on/after this timestamp (incremental sync)."),
+    updated_to: Optional[UpperBoundDatetime] = Query(
+        None, description="Only items whose record changed on/before this timestamp."),
+    include_removed: bool = Query(False, description=INCLUDE_REMOVED_DOC),
 ):
     if when not in _WHENS:
         raise HTTPException(400, f"when must be one of {sorted(_WHENS)}")
@@ -394,7 +414,12 @@ async def list_events(
     if unknown_families(family):
         raise HTTPException(400, f"family must be one of {sorted(FAMILIES)}")
     codes = _resolve_scope(body, family)
-    items = _fetch(db, codes=codes, since=from_, until=to, when=when, q=q, sources=sources)
+    # a route called directly (not over HTTP) binds the Query object for an argument left out
+    window_ = validate_window(updated_from=updated_from if isinstance(updated_from, datetime) else None,
+                              updated_to=updated_to if isinstance(updated_to, datetime) else None)
+    items = _fetch(db, codes=codes, since=from_, until=to, when=when, q=q, sources=sources,
+                   include_removed=include_removed is True)
+    items = [it for it in items if changed_within(it, window_["updated_from"], window_["updated_to"])]
     keyf, rev = _sort_key(order)
     items.sort(key=keyf, reverse=rev)
     if q and order != "title":
@@ -408,6 +433,7 @@ async def list_events(
     return build_envelope(
         [_to_item(it, names, with_body=include_body) for it in window], total, page, limit,
         published_from=from_, published_to=to,
+        updated_from=window_["updated_from"], updated_to=window_["updated_to"],
     )
 
 
@@ -446,12 +472,18 @@ async def list_ft_portal_events(
     limit: int = Query(20, ge=1, le=100),
     since: Optional[date] = Query(None, alias="since", include_in_schema=False),
     until: Optional[date] = Query(None, alias="until", include_in_schema=False),
+    updated_from: Optional[datetime] = Query(
+        None, description="Only items whose record changed on/after this timestamp (incremental sync)."),
+    updated_to: Optional[UpperBoundDatetime] = Query(
+        None, description="Only items whose record changed on/before this timestamp."),
+    include_removed: bool = Query(False, description=INCLUDE_REMOVED_DOC),
 ):
     """/events/all with body=ftportal (Phase 3, proposal of 23 Oct 2026 §2). Every argument is passed: a
     route function called directly binds its Query default for any argument left out."""
     return await list_events(request=request, db=db, user=user, body="ftportal", family=None, when=when,
                              from_=from_, to=to, days=days, q=q, source=source, include_body=include_body,
-                             order=order, page=page, limit=limit, since=since, until=until)
+                             order=order, page=page, limit=limit, since=since, until=until,
+                             updated_from=updated_from, updated_to=updated_to, include_removed=include_removed)
 
 
 @router.get("/bodies", response_model=dict, tags=["v2-events"],
@@ -497,13 +529,15 @@ def get_event(request: Request,
     names = _body_names(db)
     if event_id.startswith("e") and event_id[1:].isdigit() and int(event_id[1:]) <= PK_MAX:
         r = db.execute(text(
-            "SELECT id, body_code, title, summary, public_url, body_txt, body_html, document_date, creation_date, updated_at "
-            "FROM economy_items WHERE id = :id AND item_type = 'event'"), {"id": int(event_id[1:])}).fetchone()
+            "SELECT id, body_code, title, summary, public_url, body_txt, body_html, document_date, creation_date, "
+            f"updated_at{removal_cols(db)} FROM economy_items WHERE id = :id AND item_type = 'event'"), {"id": int(event_id[1:])}).fetchone()
         if r:
             it = {"id": event_id, "body_code": r.body_code, "source": "economy", "title": r.title,
                   "summary": r.summary, "event_type": None, "venue": None, "public_url": r.public_url,
                   "document_date": r.document_date, "creation_date": r.creation_date,
-                  "updated_at": r.updated_at, "body_txt": r.body_txt, "body_html": r.body_html}
+                  "updated_at": r.updated_at, "body_txt": r.body_txt, "body_html": r.body_html,
+                  "removed_at": getattr(r, "removed_at", None),
+                  "superseded_by": f"e{r.superseded_by}" if getattr(r, "superseded_by", None) else None}
             return _to_item(it, names, with_body=True)
     elif event_id.startswith("c") and is_uuid(event_id[1:]):
         r = db.execute(text(

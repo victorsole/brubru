@@ -6,6 +6,7 @@ from datetime import date, datetime, timezone
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
+import pytest  # noqa: E402
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -133,5 +134,61 @@ def test_a_sheet_whose_picture_cannot_be_read_gets_no_row(monkeypatch):
     monkeypatch.setattr(sync, "SessionLocal", lambda: db)
     monkeypatch.setattr(sync, "fetch_pdf", lambda url: b"%PDF")
     monkeypatch.setattr(sync, "parse_pdf", lambda pdf: {"has_vote_image": True, "vote_image": b"x"})
-    monkeypatch.setattr(sync, "vision_extract", lambda *a: None)
+    monkeypatch.setattr(sync, "vision_extract", lambda *a, **k: None)
     assert sync.main(["--apply"], today=date(2026, 12, 27)) == 1 and not db.added
+
+
+def test_a_withheld_reading_says_so_and_not_participating_is_listed():
+    from api.v1._council_votes_from_register import sheet_from
+    withheld = {**TALLY, "votes_for": None, "votes_against": None, "votes_abstention": None,
+                "country_breakdown": {"votes": {}, "review": ["for: 25 rows"], "confidence": "low",
+                                      "unverified_votes": {"DK": "for"}}}
+    s = sheet_from(SHEETS[0], withheld)
+    assert s.tally_confidence == "low" and s.votes_for is None and not s.country_votes
+    assert "did not match the totals printed" in s.body_txt and "DK" not in s.body_txt
+    opted = {**TALLY, "country_breakdown": {"votes": {"DK": "not_participating", "BE": "for"}, "confidence": "high"}}
+    assert "not participating: 1 (DK)" in sheet_from(SHEETS[0], opted).body_txt
+
+
+# A tally first stored on 8 Dec and rewritten on 28 Dec, after the sheet last changed (30 Nov).
+_REWRITTEN = datetime(2026, 12, 28, 14, 2, tzinfo=UTC)
+_AFTER = {
+    "read again": {**TALLY, "updated_at": _REWRITTEN},
+    "withheld for review": {**TALLY, "updated_at": _REWRITTEN, "votes_for": None, "votes_against": None,
+                            "votes_abstention": None, "country_breakdown": {"votes": {}, "review": ["x"], "confidence": "low"}},
+    "withdrawn": {**TALLY, "updated_at": _REWRITTEN, "votes_for": None, "votes_against": None,
+                  "votes_abstention": None, "country_breakdown": {"votes": {}, "confidence": None}},
+}
+
+
+class _Rewritten(_DB):
+    def __init__(self, tally):
+        self.tally, self.asked = tally, []
+
+    def execute(self, statement, *a):
+        sql = str(statement)
+        if "ep_roll_call_votes" not in sql:
+            return _Result(SHEETS)
+        self.asked.append(sql)
+        # only the columns the query names, as the database would
+        columns = [c.strip() for c in sql.split("SELECT")[1].split("FROM")[0].split(",")]
+        return _Result([{c: self.tally.get(c) for c in columns}])
+
+
+@pytest.mark.parametrize("case", list(_AFTER))
+@pytest.mark.parametrize("base", ["/api/v2/council/council-voting-results"])
+def test_a_rewritten_tally_reaches_incremental_sync(case, base):
+    c = _client(_Rewritten(_AFTER[case]))
+    got = c.get(f"{base}?updated_from=2026-12-28T00:00:00Z").json()["data"]
+    assert [d["document_ref"] for d in got] == ["ST 16638 2026 INIT"]
+    assert got[0]["updated_date"].startswith("2026-12-28T14:02")
+    assert got[0]["creation_date"].startswith("2026-11-30")
+    one = c.get(f"{base}/{SHEETS[0]['id']}").json()
+    assert one["updated_date"].startswith("2026-12-28T14:02")
+
+
+def test_a_tally_without_updated_at_falls_back_to_created_at_and_an_older_one_changes_nothing():
+    got = lambda t: _client(_Rewritten(t)).get("/api/v2/council/council-voting-results").json()["data"][0]["updated_date"]
+    assert got({**TALLY, "updated_at": None}).startswith("2026-12-08")
+    old = datetime(2026, 11, 1, tzinfo=UTC)
+    assert got({**TALLY, "created_at": old, "updated_at": old}).startswith("2026-11-30")

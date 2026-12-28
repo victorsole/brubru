@@ -18,15 +18,22 @@ from __future__ import annotations
 
 import html as _html
 import re
+import time
 from datetime import datetime, timezone
 
 import requests
 
-from services.scrapers.economy_common import Item, clean
+from services.scrapers.economy_common import Item, SourceBlocked, clean
+from services.scrapers.user_agent import BOT_UA
 
-_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
-_HEADERS = {"User-Agent": _UA}
+# D12 (Victor, 27 Dec 2026): a browser name only where no human check shows. We use our own name:
+# on 28 Dec every page here answered it, while EASA challenged the browser name. A human check or a
+# refusal is never run, solved or worked around: the source is reported as blocked (degraded).
+_HEADERS = {"User-Agent": BOT_UA}
+_WALL_STATUSES = (202, 403, 429, 503)
+# Page titles and script paths of checks. NOT the word "captcha": ACER's newsletter form has one.
+_HUMAN_CHECK = re.compile(r"<title>[^<]{0,60}(?:Client Challenge|Just a moment|Attention Required|Verification Required|Making sure you)|/_fs-ch-|"
+                          r"AwsWafIntegration|_Incapsula_Resource|Azure WAF|you have been blocked", re.I)
 _DATE = re.compile(r'(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Z][a-z]{2,8}\s+\d{4})')
 
 
@@ -87,8 +94,33 @@ def _build(*, body_code: str, title: str, url: str, status: str = "", topic: str
         creation_date=now, source_kind=source_kind, guid=url)
 
 
+# At most one request a second to a host. EASA shows its check, and EIOPA answers 429, after a few
+# quicker pages.
+_PACE = {"www.easa.europa.eu": 5.0, "www.eiopa.europa.eu": 5.0}
+_last: dict[str, float] = {}
+
+
+def walled(r) -> bool:
+    """A refusal or a human check: by status, by a redirect to /challenge, or by the page itself."""
+    return (r.status_code in _WALL_STATUSES or "/challenge" in str(getattr(r, "url", ""))
+            or bool(_HUMAN_CHECK.search(r.text[:20000])))
+
+
 def _fetch(url: str) -> str:
-    return requests.get(url, headers=_HEADERS, timeout=40).text
+    host = url.split("/")[2]
+    wait = _last.get(host, float("-inf")) + _PACE.get(host, 1.1) - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _last[host] = time.monotonic()
+    r = requests.get(url, headers=_HEADERS, timeout=40)
+    if walled(r):
+        raise SourceBlocked(f"{url.split('/')[2]}: human check or refusal (HTTP {r.status_code})")
+    return r.text
+
+
+def _degraded(what: str) -> None:
+    """The line the cron reads: what was read is kept and the run is recorded degraded."""
+    print(f"[SYNC_STATUS] degraded: {what}", flush=True)
 
 
 
@@ -133,7 +165,10 @@ def _ecl_consultations(base: str, path: str, body_code: str, source_kind: str,
         url = f"{base}{path}" + (f"?page={page}" if page else "")
         try:
             html = _fetch(url)
-        except Exception:
+        except Exception as exc:
+            if not out:
+                raise          # nothing read: never "this agency has no consultations"
+            _degraded(f"{body_code} consultations: page {page} not read ({exc}); {len(out)} read before it")
             break
         new = 0
         for card in _ECL_ARTICLE.findall(html):
@@ -196,7 +231,13 @@ def ingest_eba_consultations(*, fetch_bodies: bool = True, pages: int = 3, **_) 
     now = datetime.now(timezone.utc)
     out: dict[str, Item] = {}
     for page in range(pages):
-        html = _fetch(f"{_EBA}/publications-and-media/consultations" + (f"?page={page}" if page else ""))
+        try:
+            html = _fetch(f"{_EBA}/publications-and-media/consultations" + (f"?page={page}" if page else ""))
+        except Exception as exc:
+            if not out:
+                raise
+            _degraded(f"eba consultations: page {page} not read ({exc}); {len(out)} read before it")
+            break
         blocks = _EBA_ROW.findall(html)
         if not blocks:
             break
@@ -256,10 +297,8 @@ def ingest_berec_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
     base = "https://www.berec.europa.eu"
     now = datetime.now(timezone.utc)
     out: dict[str, Item] = {}
-    try:
-        html = _fetch(base + "/en/public-consultations-calls-for-inputs")
-    except Exception:
-        return []
+    html = _fetch(base + "/en/public-consultations-calls-for-inputs")
+    blocked = False
     for card in _BEREC_ART.findall(html):
         h = _BEREC_HREF.search(card)
         if not h:
@@ -283,7 +322,14 @@ def ingest_berec_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
             # a title: the deadline is on its own page. Without this read, all four consultations
             # open on 13 Oct 2026 (WP 2027, two draft reports, one call for inputs) were stored
             # as closed with no deadline, because OPEN needs a deadline that has not passed.
-            deadline = _berec_page_deadline(url)
+            if blocked:
+                continue       # not stored as closed on a page we did not read
+            try:
+                deadline = _berec_page_deadline(url)
+            except SourceBlocked as exc:
+                blocked = True
+                _degraded(f"berec consultations: open consultation pages not read ({exc})")
+                continue
         out[url] = _build(body_code="berec", title=title, url=url, status=status,
                           start=None, deadline=deadline,
                           now=now, source_kind="berec_consultations", strict_deadline=True)
@@ -297,6 +343,8 @@ def _berec_page_deadline(url: str):
     guessed, so the row stays closed (unproven) rather than open (unproven)."""
     try:
         page = _txt(_fetch(url))
+    except SourceBlocked:
+        raise
     except Exception:
         return None
     m = _BEREC_DEADLINE.search(page or "")
@@ -304,8 +352,10 @@ def _berec_page_deadline(url: str):
 
 
 def ingest_eiopa_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    # EIOPA answers 429 after about five pages (28 Dec 2026). The listing is newest first, so the 40
+    # newest (back to mid-2025, every open one among them) are read; older rows are already held.
     return _ecl_consultations("https://www.eiopa.europa.eu", "/browse/consultations-and-surveys_en",
-                              "eiopa", "eiopa_consultations", "/consultation")
+                              "eiopa", "eiopa_consultations", "/consultation", max_pages=4)
 
 
 # --------------------------------------------------------------------------- #
@@ -329,14 +379,9 @@ _ECHA_CAT = __import__("re").compile(
 
 def ingest_echa_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
     import re as _re
-    # ECHA sits behind a WAF that 403s raw HTTP (Aug 2026): _fetch returns a stub.
-    # The dt/dd consultation list only renders in a real browser, so fetch via the
-    # headless-Chromium WafBrowserFetcher (Playwright). The _ECHA_CAT structure is
-    # unchanged.
-    from services.scrapers.waf_browser_fetcher import WafBrowserFetcher
-    with WafBrowserFetcher() as _f:
-        _res = _f.fetch(_ECHA + "/consultations/current", strip_chrome=False)
-    html = getattr(_res, "html", "") or ""
+    # Read plainly under our own name (D12, B103): ECHA's firewall asks a browser to solve a
+    # JavaScript challenge, and we do not pass challenges, so a refusal is a wall (degraded).
+    html = _fetch(_ECHA + "/consultations/current")
     now = datetime.now(timezone.utc)
     out: dict[str, Item] = {}
     for typ, href, count, rest in _ECHA_CAT.findall(html):
@@ -353,6 +398,8 @@ def ingest_echa_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
         out[url] = _build(body_code="echa", title=f"{title} consultations", url=url,
                           status="Open", topic=n, deadline=deadline, start=start, now=now,
                           source_kind="echa_consultations")
+    if not out:
+        raise RuntimeError("ECHA current consultations parsed to 0 rows")
     return list(out.values())
 
 
@@ -423,6 +470,8 @@ def srb_page_dates(url: str):
     news' on belongs to other items)."""
     try:
         page = _txt(_fetch(url))
+    except SourceBlocked:
+        raise
     except Exception:
         return None, None
     page = page.split("Related news")[0]
@@ -444,7 +493,13 @@ def ingest_srb_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
         url = href if href.startswith("http") else _SRB + href
         if url in out or not srb_is_consultation(title, url):
             continue
-        start, deadline = srb_page_dates(url)
+        try:
+            start, deadline = srb_page_dates(url)
+        except SourceBlocked as exc:
+            if not out:
+                raise
+            _degraded(f"srb consultations: consultation pages not read ({exc}); {len(out)} read before it")
+            break
         out[url] = _build(body_code="srb", title=title, url=url, status="",
                           deadline=deadline, start=start, now=now,
                           source_kind="srb_consultations", strict_deadline=True)
@@ -478,36 +533,46 @@ def ingest_ecb_ssm_consultations(*, fetch_bodies: bool = True, **_) -> list[Item
 
 
 # --------------------------------------------------------------------------- #
-# EASA + ERA — JS-rendered document-library / listing SPAs. The consultation
-# items only appear after the page hydrates, so reuse the Playwright walker
-# (eu_agency_listing.ingest_browser). One thin wrapper each.
+# EASA + ERA: server-rendered Drupal listings, read with plain HTTP. They were read with a headless
+# browser, which runs EASA's "Client Challenge" script; a browser passing a check is what D12 forbids.
+# EASA shows that check after a few quick pages, so its pages are read 5 s apart (_PACE) and the walk
+# stops at the check.
 # --------------------------------------------------------------------------- #
 _EASA_NAV = {"product certification consultations and publications",
              "design organisation consultations", "public consultations",
              "market consultations", "focused consultations"}
 
 
+def _walk_listings(base: str, paths: tuple, body_code: str, links: tuple, source_kind: str,
+                   *, max_pages: int) -> list[Item]:
+    from services.scrapers.eu_agency_listing import _anchor_re, _parse_page
+    now = datetime.now(timezone.utc)
+    out: dict[str, Item] = {}
+    for path, link in zip(paths, links):
+        anchor = _anchor_re(link)
+        for page in range(max_pages):
+            try:
+                html = _fetch(f"{base}{path}?page={page}")
+            except Exception as exc:
+                if not out:
+                    raise
+                _degraded(f"{body_code} consultations: {path} page {page} not read ({exc}); "
+                          f"{len(out)} read before it")
+                return list(out.values())      # a check stops the whole walk, not one path
+            new = _parse_page(html, anchor, base, path, body_code, "consultation", source_kind, 20, out, now)
+            if not new:
+                break
+    return list(out.values())
+
+
 def ingest_easa_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    from services.scrapers.eu_agency_listing import ingest_browser
-    base = "https://www.easa.europa.eu"
-    items: dict[str, Item] = {}
-    for path in ("/en/document-library/product-certification-consultations",
-                 "/en/document-library/design-organisation-consultations"):
-        for it in ingest_browser(base, path, "easa", "consultation", path + "/",
-                                 "easa_consults", min_title=20, max_pages=8):
-            if it.title.lower().strip() in _EASA_NAV:
-                continue
-            items[it.public_url] = it
-    return list(items.values())
+    paths = ("/en/document-library/product-certification-consultations",
+             "/en/document-library/design-organisation-consultations")
+    found = _walk_listings("https://www.easa.europa.eu", paths, "easa", tuple(p + "/" for p in paths),
+                           "easa_consults", max_pages=8)
+    return [it for it in found if it.title.lower().strip() not in _EASA_NAV]
 
 
 def ingest_era_consultations(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    from services.scrapers.eu_agency_listing import ingest_browser
-    items: dict[str, Item] = {}
-    for it in ingest_browser("https://www.era.europa.eu",
-                             "/library/documents-regulations/consultations_en",
-                             "era", "consultation", "/consultation",
-                             "era_consults", min_title=20, max_pages=10):
-        items[it.public_url] = it
-    return list(items.values())
-
+    return _walk_listings("https://www.era.europa.eu", ("/library/documents-regulations/consultations_en",),
+                          "era", ("/consultation",), "era_consults", max_pages=10)

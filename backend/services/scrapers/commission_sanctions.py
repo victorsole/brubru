@@ -10,18 +10,36 @@ so the row IS the content — no per-row fetch, no LLM.
 """
 from __future__ import annotations
 
+import unicodedata
 from datetime import datetime, timezone
 from xml.etree import ElementTree as ET
 
 import requests
 
 from services.scrapers.economy_common import Item, clean, norm_url, _iso_dt
+from services.scrapers.user_agent import BOT_UA
 
 _FSD_URL = ("https://webgate.ec.europa.eu/fsd/fsf/public/files/"
             "xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw")
-_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
 _SUBJECT = {"person": "Person", "enterprise": "Entity", "P": "Person", "E": "Entity"}
+
+
+def _latin(name: str) -> bool:
+    letters = [ch for ch in name if ch.isalpha()]
+    return bool(letters) and all(unicodedata.name(ch, "").startswith("LATIN") for ch in letters)
+
+
+def _title_name(strong: list, aliases: list) -> str | None:
+    """The name the row is titled by: the entry's oldest Latin-script strong name in English or no
+    stated language (lowest logicalId), else its oldest Latin one.
+
+    The file flags no primary name and its name order moves between releases, so the order cannot
+    be used. The logicalId does not move, and the lowest one is the name the entry was listed
+    under. The API is in English, so a Cyrillic or Greek name is never the title while a Latin
+    one exists."""
+    if strong:
+        return min(strong, key=lambda n: (not _latin(n[0]), n[1] not in ("", "EN"), n[2], n[0]))[0]
+    return next((a for a in sorted(aliases) if _latin(a)), min(aliases) if aliases else None)
 
 
 def _ln(tag: str) -> str:
@@ -29,13 +47,10 @@ def _ln(tag: str) -> str:
 
 
 def ingest_financial_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    try:
-        r = requests.get(_FSD_URL, headers={"User-Agent": _UA}, timeout=120)
-        if r.status_code != 200:
-            return []
-        root = ET.fromstring(r.content)
-    except (requests.RequestException, ET.ParseError):
-        return []
+    # A failed or cut download raises: an empty list would read as "nobody is sanctioned".
+    r = requests.get(_FSD_URL, headers={"User-Agent": BOT_UA}, timeout=120)
+    r.raise_for_status()
+    root = ET.fromstring(r.content)
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     seen: set[str] = set()
@@ -53,6 +68,7 @@ def ingest_financial_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
         births: list[str] = []
         ids: list[str] = []
         addresses: list[str] = []
+        strong: list[tuple[str, str, int]] = []
         programmes: set[str] = set()
         reg_dates: list[str] = []
         for c in ent:
@@ -71,7 +87,12 @@ def ingest_financial_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
             elif tag == "nameAlias":
                 wn = clean(c.attrib.get("wholeName"))
                 if wn:
-                    (names if c.attrib.get("strong") == "true" else aliases).append(wn)
+                    if c.attrib.get("strong") == "true":
+                        names.append(wn)
+                        strong.append((wn, (c.attrib.get("nameLanguage") or "").upper(),
+                                       int(c.attrib.get("logicalId") or 0)))
+                    else:
+                        aliases.append(wn)
             elif tag == "citizenship":
                 cd = c.attrib.get("countryDescription")
                 if cd:
@@ -92,8 +113,12 @@ def ingest_financial_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
                 addr = ", ".join(x for x in parts if x)
                 if addr:
                     addresses.append(addr)
-        title = (names or aliases or [ref])[0]
+        title = _title_name(strong, aliases) or ref
+        # Every other name stays searchable: the other strong names were dropped before.
+        aliases = sorted({n for n in names + aliases if n != title})
         doc_dt = _iso_dt(min(reg_dates)) if reg_dates else None
+        if doc_dt and doc_dt.tzinfo is None:          # a stated day, stored at 00:00 UTC
+            doc_dt = doc_dt.replace(tzinfo=timezone.utc)
         url = norm_url(f"https://data.europa.eu/eu-financial-sanctions/{ref}")
         lines = [
             f"Name: {title}",
@@ -102,9 +127,9 @@ def ingest_financial_sanctions(*, fetch_bodies: bool = True, **_) -> list[Item]:
             f"Sanctions programme(s): {', '.join(sorted(programmes))}" if programmes else "",
             f"Legal act: {regulation}" if regulation else "",
             f"Citizenship: {', '.join(sorted(set(citizenships)))}" if citizenships else "",
-            f"Date/place of birth: {'; '.join(births)}" if births else "",
-            f"Identification: {'; '.join(ids)}" if ids else "",
-            f"Address: {'; '.join(addresses)}" if addresses else "",
+            f"Date/place of birth: {'; '.join(sorted(births))}" if births else "",
+            f"Identification: {'; '.join(sorted(ids))}" if ids else "",
+            f"Address: {'; '.join(sorted(addresses))}" if addresses else "",
             f"EU reference number: {ref}",
         ]
         lines = [l for l in lines if l]

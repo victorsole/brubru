@@ -107,7 +107,7 @@ def scrape_rendered_listing(body_code: str, item_type: str, pages: Iterable[str]
     items: list[Item] = []
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
-    with WafBrowserFetcher(settle_ms=settle_ms) as fetcher:
+    with WafBrowserFetcher(settle_ms=settle_ms, refuse_challenges=True) as fetcher:
         for page in pages:
             res = fetcher.fetch(page, strip_chrome=False)
             if not res.html:

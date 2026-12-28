@@ -25,12 +25,30 @@ _TIMEOUT = 30
 _BODY_CAP = 800_000  # chars; working-paper PDFs can be large
 
 
+# A part of a resource that could not be read while the rest was (one of an agency's two lists).
+# sync_economy reports the run degraded with these words; the items that were read are still stored.
+_PARTIAL: list[str] = []
+
+
+def note_partial_read(what: str) -> None:
+    _PARTIAL.append(what)
+
+
+def take_partial_reads() -> list[str]:
+    out = list(_PARTIAL)
+    _PARTIAL.clear()
+    return out
+
+
 class SourceBlocked(Exception):
     """The site refuses us: its firewall answers 403, 429 or a block page (Victor, 29 Oct 2026). A
     known break, not a failed job: sync_economy records the run `degraded: blocked by the site`,
     which is never red. A block is reported, never worked around by a reader that does not already
     have an exception (see euda_content._cffi_session)."""
 
+
+# Listings that stopped part-way this run: what was read is kept, and sync_economy says so.
+PARTIAL: list = []
 
 _BLOCK_STATUSES = (403, 429)
 _BLOCK_WORDS = "you have been blocked"          # Cloudflare's page, whatever its status
@@ -1050,7 +1068,7 @@ def scrape_dl_listing(body_code: str, item_type: str, pages, base: str, *,
 
     if use_playwright:
         from services.scrapers.waf_browser_fetcher import WafBrowserFetcher
-        with WafBrowserFetcher(settle_ms=settle_ms) as f:
+        with WafBrowserFetcher(settle_ms=settle_ms, refuse_challenges=True) as f:
             for page in pages:
                 res = f.fetch(page, strip_chrome=False)
                 _collect(res.html)

@@ -38,6 +38,7 @@ from bs4 import BeautifulSoup
 from ingest_funding_sedia import get_env
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from services.scrapers.economy_common import brussels_day  # noqa: E402
+from services import retention  # noqa: E402
 
 UA = "Mozilla/5.0 (compatible; BrubruIngest/1.0; +https://brubru.beresol.eu)"
 BOUNDARY = "----WebKitFormBoundaryBrubru"
@@ -201,7 +202,9 @@ def ingest(cur, kind: str, *, apply: bool, max_items: int = 2000) -> int:
     page = 1
     while len(seen) < max_items:
         data = fetch_page(cfg["apikey"], page)
-        results = data.get("results") or []
+        if "results" not in data:   # a failed page is not the end of the list
+            raise RuntimeError(f"page {page} of the {kind} index could not be read")
+        results = data["results"] or []
         if not results:
             break
         for r in results:
@@ -214,12 +217,21 @@ def ingest(cur, kind: str, *, apply: bool, max_items: int = 2000) -> int:
         page += 1
         time.sleep(0.3)
     print(f"[{kind}] {len(seen)} distinct items")
-    written = 0
+    cur.execute("SELECT public_url FROM economy_items WHERE body_code = 'ftportal' AND item_type = %s",
+                (cfg["item_type"],))
+    held = {r[0] for r in cur.fetchall()}
+    written = left_out = 0
     for row in seen.values():
         row["item_type"] = cfg["item_type"]
+        # Retention deletes pre-2019 items; until 27 Dec 2026 each run brought 60 news items back.
+        if row["public_url"] not in held and retention.expired_item(row["item_type"], row["document_date"]):
+            left_out += 1
+            continue
         if apply:
             cur.execute(UPSERT, row)
             written += 1
+    if left_out:
+        print(f"[retention] {kind}: {left_out} item(s) from before 2019 not written again")
     return written
 
 
@@ -236,14 +248,20 @@ def main():
         print("[FATAL] DATABASE_URL missing"); sys.exit(1)
     conn = psycopg2.connect(db); cur = conn.cursor()
     total = 0
+    failed: List[str] = []
     for kind in (sorted(KINDS) if args.all else [args.kind]):
         try:
             total += ingest(cur, kind, apply=args.apply)
             if args.apply:
                 conn.commit()
         except Exception as exc:  # noqa: BLE001
-            conn.rollback(); print(f"  [DB ERR] {kind}: {exc}")
+            conn.rollback(); print(f"  [ERROR] {kind}: {exc}")
+            failed.append(f"{kind}: {str(exc)[:160]}")
     print(f"\n[DONE] written={total} apply={args.apply}")
+    if failed:
+        print(f"[SYNC_STATUS] degraded: not read in full ({'; '.join(failed)})")
+        if not total:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

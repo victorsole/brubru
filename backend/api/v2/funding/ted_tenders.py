@@ -41,6 +41,9 @@ tenders_router = APIRouter(prefix="/tenders", tags=["v2-funding-tenders"])
     description="""**What it does**
 Returns public-procurement tender notices from TED (Tenders Electronic Daily) — the EU's official journal for procurement, where every supplement to the OJ for above-threshold contracts is published. Covers tenders from the Commission, EP, Council, agencies, and Member State buyers obliged to publish at EU level. Each row carries the publication number, the title + description, the buying authority, the procedure type, the CPV codes (Common Procurement Vocabulary), the estimated value, the publication date, the submission deadline, lots information, and an SME-suitability score.
 
+**What is held, and what is not**
+The daily read takes **every TED notice**: calls for competition of every procedure, prior information notices, awards, contract changes and direct-award announcements. That began with notices published in late December 2026. **Earlier publication dates** hold only calls of the open procedure that had 14 days or more to bid when read (about 27,500 of the 75,459 notices of November 2026), until those months are filled in. To list only what can still be bid on, pass `status=open`. EU institutions' Funding & Tenders Portal notices are listed too (`source=ft_portal`).
+
 **When to use it**
 For consultancies / SMEs looking for EU funding opportunities — filter by `cpv_main` for your sector, set `min_value` / `max_value` for relevant contract sizes, and use `deadline_from` / `deadline_to` to scope to bidding-feasible windows. The `sme_suitability_score` (0-1) is Brubru's heuristic on how SME-friendly a tender is based on value + lots + complexity.
 
@@ -50,7 +53,7 @@ For consultancies / SMEs looking for EU funding opportunities — filter by `cpv
 - `procedure_type` — TED procedure type code.
 - `contract_nature` — `works` / `supplies` / `services`.
 - `cpv_main`, `cpv_code` — CPV filter.
-- `form_type` — TED form type: `planning` (prior information notices), `competition`, `result`, `cont-modif`; `legacy` for pre-eForms notices.
+- `form_type` — TED form type: `planning` (prior information notices), `competition`, `result` (awards), `cont-modif`, `dir-awa-pre` (direct-award announcements), `consultation`, `completion`, `bri`; `legacy` for pre-eForms notices.
 - `notice_subtype` — eForms notice type, e.g. `pin-only`, `cn-standard`.
 - `buyer_level` — `local` / `regional` / `national` / `eu` / `international`; `buyer_legal_type` — the eForms code itself (`la`, `ra`, `cga`, `eu-ins-bod-ag` ...).
 - `currency` — ISO 4217 code of the estimated value; `min_value` / `max_value` compare in the notice's own currency, so add `currency=EUR` to compare euros with euros.
@@ -83,7 +86,7 @@ async def list_tenders(
     contract_nature: Optional[str] = Query(None, description="works | supplies | services"),
     cpv_main: Optional[str] = Query(None),
     cpv_code: Optional[str] = Query(None, description="Match any CPV in cpv_codes"),
-    form_type: Optional[str] = Query(None, description="planning | competition | result | cont-modif | legacy ..."),
+    form_type: Optional[str] = Query(None, description="planning | competition | result | cont-modif | dir-awa-pre | consultation | completion | bri | legacy"),
     notice_subtype: Optional[str] = Query(None, description="eForms notice type, e.g. pin-only, cn-standard"),
     buyer_level: Optional[str] = Query(None, description="local | regional | national | eu | international"),
     buyer_legal_type: Optional[str] = Query(None, description="eForms buyer legal type code, e.g. la, ra, cga, eu-ins-bod-ag"),

@@ -18,6 +18,10 @@ from __future__ import annotations
 
 from api.v1._search import in_title, like_all_words
 from api.v1._row_dates import row_updated
+from api.v1._change_window import validate_window
+from api.v1._date_bounds import UpperBoundDatetime
+from api.v2._removed_column import (INCLUDE_REMOVED_DOC, RemovalMarks, changed_within, live_where,
+                                    removal_cols)
 
 from datetime import date, datetime, timezone
 from typing import List, Optional
@@ -41,7 +45,7 @@ _WHENS = {"open", "closed", "all"}
 _ORDERS = {"recent", "oldest", "title"}
 
 
-class ConsultationItem(BaseModel):
+class ConsultationItem(RemovalMarks):
     id: str = Field(..., description="Aggregator id (source-prefixed: 'h<uuid>' Have Your Say register, 'e<n>' economy).")
     body_code: str = Field(..., description="Canonical body code running the consultation.")
     body_name: Optional[str] = None
@@ -125,7 +129,7 @@ def _aware(dt):
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-def _fetch(db, *, codes, institution, status, since, until, q, with_body=False):
+def _fetch(db, *, codes, institution, status, since, until, q, with_body=False, include_removed=False):
     out = []
     is_comm = bool(institution) and "commission" in institution.lower()
     specific_status = bool(status) and status != "all"
@@ -180,6 +184,7 @@ def _fetch(db, *, codes, institution, status, since, until, q, with_body=False):
     hys_bodies = {r[0] for r in db.execute(text(
         f"SELECT DISTINCT {_HYS_BODY} FROM public_consultations")).fetchall()}
     ew = ["item_type IN ('consultation','public_consultation')", "lower(body_code) <> ALL(:hys)"]
+    ew += live_where(db, include_removed=include_removed)
     ep = {"hys": list(hys_bodies)}
     if codes is not None:
         ew.append("body_code = ANY(:codes)"); ep["codes"] = list(codes)
@@ -196,7 +201,7 @@ def _fetch(db, *, codes, institution, status, since, until, q, with_body=False):
     elif institution:
         ew.append("lower(body_code) = :ibody"); ep["ibody"] = institution.lower()
     ecols = ("id, body_code, title, summary, public_url, document_date, creation_date, updated_at"
-             + (", body_txt, body_html" if with_body else ""))
+             + (", body_txt, body_html" if with_body else "") + removal_cols(db))
     for r in db.execute(text(f"SELECT {ecols} FROM economy_items WHERE {' AND '.join(ew)}"), ep):
         out.append({
             "id": f"e{r.id}", "body_code": r.body_code, "institution": r.body_code.upper(), "title": r.title,
@@ -206,6 +211,8 @@ def _fetch(db, *, codes, institution, status, since, until, q, with_body=False):
             "creation_date": _aware(r.creation_date), "updated_at": r.updated_at,
             "body_txt": getattr(r, "body_txt", None) if with_body else None,
             "body_html": getattr(r, "body_html", None) if with_body else None,
+            "removed_at": getattr(r, "removed_at", None),
+            "superseded_by": f"e{r.superseded_by}" if getattr(r, "superseded_by", None) else None,
         })
     return out
 
@@ -221,6 +228,7 @@ def _to_item(it, names, *, with_body):
         creation_date=it["creation_date"],
         updated_date=row_updated(it),
         body_txt=(it["body_txt"] if with_body else None), body_html=(it["body_html"] if with_body else None),
+        removed_date=it.get("removed_at"), superseded_by=it.get("superseded_by"),
     )
 
 
@@ -258,13 +266,17 @@ def build_directory(db) -> "ConsultationsDirectory":
                 "with `body` (comma codes) and/or `family` (a Brubru policy family); `status=open` for live "
                 "ones.\n\n**Input**\n`body`, `family`, `institution` (European Commission | an agency), "
                 "`status` (open | closed | all), `from` / `to` (YYYY-MM-DD on the closing date), `q`, "
-                "`order` (recent | oldest | title), `page`, `limit`.\n\n**Try it**\n```\nGET /api/v2/consultations/all?status=open\n"
-                "GET /api/v2/consultations/all?family=finance-economy&status=open\nGET /api/v2/consultations/all?body=echa,ema\n```\n\n"
+                "`order` (recent | oldest | title), `page`, `limit`, `include_body` (default false), `updated_from` / "
+                "`updated_to` (only what changed in that window), `include_removed` (default false: a consultation "
+                "its source no longer publishes, or one another item has replaced, is left out; true lists it, "
+                "marked).\n\n**Try it**\n```\nGET /api/v2/consultations/all?status=open\n"
+                "GET /api/v2/consultations/all?family=finance-economy&status=open\nGET /api/v2/consultations/all?body=echa,ema\n"
+                "GET /api/v2/consultations/all?updated_from=2026-12-01T00:00:00Z&include_removed=true\n```\n\n"
                 "**You get back**\nA paginated envelope. Each carries body_code, body_name, policy families, "
                 "institution, consultation_type, status, responsible DG, policy areas, feedback count, the "
                 "publication date (`document_date`), when feedback opens and closes (`start_date`, "
                 "`end_date`), the change date "
-                "(`updated_date`) and the link (body_txt/html on the detail endpoint).\n\n**Data freshness**\n"
+                "(`updated_date`) and the link (body_txt/html on the detail endpoint, or with `include_body=true`). With `include_removed=true`, a marked item also carries `removed_date` (when Brubru found it gone from its source) or `superseded_by` (the id of the item that replaces it). To keep a copy in step, pull `updated_from` with `include_removed=true` and drop or swap what comes back marked.\n\n**Data freshness**\n"
                 "Live union of public_consultations + economy_items."))
 async def consultations_all(
     request: Request,
@@ -293,6 +305,11 @@ async def consultations_all(
             "a usable way to ingest a feed."
         ),
     ),
+    updated_from: Optional[datetime] = Query(
+        None, description="Only items whose record changed on/after this timestamp (incremental sync)."),
+    updated_to: Optional[UpperBoundDatetime] = Query(
+        None, description="Only items whose record changed on/before this timestamp."),
+    include_removed: bool = Query(False, description=INCLUDE_REMOVED_DOC),
 ):
     if status and status not in _WHENS:
         raise HTTPException(400, f"status must be one of {sorted(_WHENS)}")
@@ -305,7 +322,12 @@ async def consultations_all(
     if unknown_families(family):
         raise HTTPException(400, f"family must be one of {sorted(FAMILIES)}")
     codes = _resolve_scope(body, family)
-    items = _fetch(db, codes=codes, institution=institution, status=status, since=from_, until=to, q=q, with_body=include_body)
+    # a route called directly (not over HTTP) binds the Query object for an argument left out
+    window_ = validate_window(updated_from=updated_from if isinstance(updated_from, datetime) else None,
+                              updated_to=updated_to if isinstance(updated_to, datetime) else None)
+    items = _fetch(db, codes=codes, institution=institution, status=status, since=from_, until=to, q=q,
+                   with_body=include_body, include_removed=include_removed is True)
+    items = [it for it in items if changed_within(it, window_["updated_from"], window_["updated_to"])]
     far_past = datetime(1, 1, 1, tzinfo=timezone.utc); far_future = datetime(9999, 1, 1, tzinfo=timezone.utc)
     if order == "title":
         items.sort(key=lambda it: (it["title"] or "").lower())
@@ -319,7 +341,8 @@ async def consultations_all(
     total = len(items)
     window = items[(page - 1) * limit: (page - 1) * limit + limit]
     names = _body_names(db)
-    return build_envelope([_to_item(it, names, with_body=include_body) for it in window], total, page, limit)
+    return build_envelope([_to_item(it, names, with_body=include_body) for it in window], total, page, limit,
+                          updated_from=window_["updated_from"], updated_to=window_["updated_to"])
 
 
 @router.get("/bodies", response_model=dict, tags=["v2-consultations"],
@@ -387,7 +410,8 @@ def get_consultation(request: Request,
     elif consultation_id.startswith("e") and consultation_id[1:].isdigit():
         r = db.execute(text(
             "SELECT id, body_code, title, summary, public_url, body_txt, body_html, document_date, creation_date, "
-            "updated_at FROM economy_items WHERE id = :id AND item_type IN ('consultation','public_consultation')"),
+            f"updated_at{removal_cols(db)} FROM economy_items WHERE id = :id "
+            "AND item_type IN ('consultation','public_consultation')"),
             {"id": int(consultation_id[1:])}).fetchone()
         if r:
             it = {"id": consultation_id, "body_code": r.body_code, "institution": r.body_code.upper(),
@@ -395,6 +419,8 @@ def get_consultation(request: Request,
                   "status": None, "dg": None, "policy_areas": None, "feedback_count": None,
                   "public_url": r.public_url, "document_date": _aware(r.document_date), "end_date": None,
                   "creation_date": _aware(r.creation_date), "updated_at": r.updated_at,
-                  "body_txt": r.body_txt, "body_html": r.body_html}
+                  "body_txt": r.body_txt, "body_html": r.body_html,
+                  "removed_at": getattr(r, "removed_at", None),
+                  "superseded_by": f"e{r.superseded_by}" if getattr(r, "superseded_by", None) else None}
             return _to_item(it, names, with_body=True)
     raise HTTPException(404, f"No consultation with id {consultation_id}")

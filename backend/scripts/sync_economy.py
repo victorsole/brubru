@@ -31,7 +31,8 @@ from psycopg2.extras import execute_values  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from services.scrapers.economy_common import SourceBlocked  # noqa: E402
+from services import retention  # noqa: E402
+from services.scrapers.economy_common import PARTIAL, SourceBlocked  # noqa: E402
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
 from services.scrapers import economy_ecb as e          # noqa: E402
 from services.scrapers import economy_eba as eba        # noqa: E402
@@ -185,7 +186,7 @@ INGESTORS = {
     ("esm", "event"):           esm.ingest_esm_events,
     ("esm", "programme"):       esm.ingest_esm_programmes,
     # European Commission database folders.
-    ("commission", "financial_sanction"): commission_sanctions.ingest_financial_sanctions,
+    # financial_sanction: scripts/sync_financial_sanctions.py is its one writer (27 Dec 2026).
     ("commission", "funding_recipient"): commission_funding.ingest_eu_funding_recipients,
     ("commission", "tariff_ruling"): commission_tariff_rulings.ingest_tariff_rulings,
     ("commission", "tariff_code"): commission_taric.ingest_taric_tariffs,
@@ -193,7 +194,7 @@ INGESTORS = {
     ("commission", "third_country_gi"): eambrosia.ingest_eambrosia_third_country,
     ("commission", "agri_data_series"): commission_agridata.ingest_agridata_catalogue,
     ("commission", "cap_beneficiary_portal"): commission_cap_beneficiaries.ingest_cap_beneficiaries,
-    ("commission", "trade_defence_case"): commission_trade_defence.ingest_trade_defence,
+    # trade_defence_case: scripts/sync_trade_defence.py is its one writer (27 Dec 2026).
     # comitology_committee and expert_group: scripts/sync_commission_registers.py is their one writer (27 Dec 2026).
     # state_aid_case and dma_case: scripts/sync_competition_cases.py is their one writer (27 Dec 2026).
     ("commission", "rasff_notification"): commission_rasff.ingest_rasff,
@@ -232,6 +233,7 @@ INGESTORS = {
     # line with the ingested ones so the Tenderator agency feed shows all
     # decentralised EU bodies, not just the original 6.
     ("euaa", "eoi_call"): agency_procurement.ingest_euaa_calls,
+    ("euaa", "tender"): agency_procurement.ingest_euaa_tenders,
     ("euda", "tender"): agency_procurement.ingest_euda_tenders,
     ("enisa", "tender"): agency_procurement.ingest_enisa_tenders,
     ("enisa", "eoi_call"): agency_procurement.ingest_enisa_calls,
@@ -266,7 +268,7 @@ INGESTORS = {
     ("srb", "consultation"): agency_consultations.ingest_srb_consultations,
     ("ecb_ssm", "consultation"): agency_consultations.ingest_ecb_ssm_consultations,
     ("eba", "consultation"): agency_consultations.ingest_eba_consultations,
-    # EASA + ERA consultations are Playwright-rendered — run with system python3.12
+    # EASA + ERA consultations: plain HTTP since 28 Dec 2026 (D12); once Playwright-rendered — run with system python3.12
     # (has Chromium), local only; not on Railway cron.
     ("easa", "consultation"): agency_consultations.ingest_easa_consultations,
     ("era", "consultation"): agency_consultations.ingest_era_consultations,
@@ -462,6 +464,7 @@ INGESTORS = {
     ("sesar", "publication"):   sesar_agency.ingest_sesar_publications,
     ("sesar", "event"):         sesar_agency.ingest_sesar_events,
     ("sesar", "topic"):         sesar_agency.ingest_sesar_topics,
+    ("f4e", "news"):            f4e_agency.ingest_f4e_news,
     ("f4e", "press_release"):   f4e_agency.ingest_f4e_press_releases,
     ("f4e", "publication"):     f4e_agency.ingest_f4e_publications,
     ("f4e", "topic"):           f4e_agency.ingest_f4e_topics,
@@ -616,6 +619,14 @@ def _drop_furniture_bodies(it) -> None:
         it.body_html = None
 
 
+# Registers write "no date" as a date: ESMA's FIRDS gives 1900-01-01 and 9999-12-30, EUIPO 1900-01-01
+# (105 rows and 1 row, 27 Dec 2026). The source's line stays in body_txt; the date field is empty.
+def _reject_placeholder_date(it) -> None:
+    d = getattr(it, "document_date", None)
+    if d and (d.year >= 9999 or (d.year, d.month, d.day) == (1900, 1, 1)):
+        it.document_date = None
+
+
 def _reject_future_news_date(it) -> None:
     """Null a future document_date on a past-only item type.
 
@@ -646,6 +657,11 @@ _NEWS_TYPES = {"news", "press_release"}
 _UNDATED_REFUSED: list = []
 # Resources a site refused this run (economy_common.SourceBlocked): "body/type: why".
 _BLOCKED: list = []
+# Resources this run did not read in full (they raised, a part of them did, or a procurement list
+# that holds rows listed nothing): reported as degraded. Until 27 Dec 2026 an exception only printed
+# a line and the run was recorded `success`; EEA tenders had not been read since 5 December.
+_FAILED: list = []
+_PROCUREMENT_TYPES = ("tender", "eoi_call", "grant")
 
 
 def _existing_urls(keys) -> set:
@@ -750,6 +766,20 @@ def _repoint_by_reference(db: "ChunkedDb", items) -> None:
 # on several pages identifies none of them alone, so none of them is given it (before the repoint,
 # which would otherwise move the stored row to each page in turn); nor is an item whose reference
 # another row already holds and the repoint could not move. The rest of each item is written.
+
+def _leave_expired_out(db: "ChunkedDb", body: str, itype: str, by_url: dict) -> None:
+    """Drop the items retention deletes (before 2019) unless the row is still held."""
+    old = [k for k, it in by_url.items() if retention.expired_item(
+        it.item_type, brussels_day(it.document_date), (it.extras or {}).get("deadline"))]
+    if not old:
+        return
+    held = {r[0] for r in _public_urls(db, body, itype)}
+    left = [k for k in old if by_url[k].public_url not in held]
+    for k in left:
+        del by_url[k]
+    if left:
+        print(f"[retention] {body}/{itype}: {len(left)} item(s) from before 2019 not written again", flush=True)
+
 
 def _shared_references_to_none(items) -> None:
     from collections import Counter
@@ -885,6 +915,12 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
             items = fn(fetch_bodies=fetch_bodies, **extra)
     finally:
         ec.clear_scope()
+    _FAILED.extend(f"{body}/{itype}: {note}" for note in ec.take_partial_reads())
+    if not items and itype in _PROCUREMENT_TYPES:
+        held_n = len(_public_urls(db, body, itype))
+        db.rollback()
+        if held_n:
+            _FAILED.append(f"{body}/{itype}: listed nothing, {held_n} item(s) held")
     _keep_stored_type(items)
     # Dedupe within this run by the conflict target so a single multi-row INSERT
     # never tries to upsert the same (body_code, item_type, public_url) twice
@@ -894,10 +930,12 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
         if it.public_url and _is_asset_disposal(it):
             continue
         if it.public_url:
+            _reject_placeholder_date(it)
             _reject_future_news_date(it)
             _drop_furniture_bodies(it)
             by_url[(it.body_code, it.item_type, it.public_url)] = it
     _refuse_undated_new_news(by_url)
+    _leave_expired_out(db, body, itype, by_url)
     _shared_references_to_none(by_url.values())
     _repoint_by_reference(db, by_url.values())
     _drop_references_held_elsewhere(db, by_url.values())
@@ -1049,6 +1087,7 @@ def _run_targets(db, targets, run_one, max_seconds: float | None) -> tuple[int, 
             print(f"[WARN] blocked by the site: {body}/{itype}: {exc}", flush=True)
         except Exception as exc:  # one resource failing must not abort the rest
             db.rollback()
+            _FAILED.append(f"{body}/{itype}: {type(exc).__name__}: {str(exc).splitlines()[0][:160] if str(exc) else ''}")
             print(f"[ERROR] {body}/{itype}: {exc}", flush=True)
     return total, stopped, not_started
 
@@ -1072,7 +1111,14 @@ def main() -> None:
     ap.add_argument("--fail-on-error", action="store_true",
                     help="exit 1 when a resource raised, was blocked or listed no item at all "
                          "(for a job that runs one resource and is recorded by it)")
+    ap.add_argument("--fts-previous-year", action="store_true",
+                    help="commission funding_recipient: read the file of two calendar years ago instead of the "
+                         "latest one, which the Commission re-saves after it is published")
     args = ap.parse_args()
+    if args.fts_previous_year:
+        key = ("commission", "funding_recipient")
+        INGESTORS[key] = partial(commission_funding.ingest_eu_funding_recipients,
+                                           year=_dt.datetime.now(_dt.timezone.utc).year - 2)
 
     if args.all_ecb:
         targets = [k for k in INGESTORS]
@@ -1108,9 +1154,18 @@ def main() -> None:
             print(f"[SYNC_STATUS] degraded: {BUDGET_STOP} ({args.max_seconds:.0f}s) during "
                   f"{stopped or 'none'}; not started: {', '.join(not_started) or 'none'}; "
                   f"{total} item(s) stored", flush=True)
-        elif _BLOCKED:
-            print(f"[SYNC_STATUS] degraded: blocked by the site ({'; '.join(_BLOCKED)[:500]}); "
-                  f"{total} item(s) stored", flush=True)
+        elif _BLOCKED or _FAILED or PARTIAL:
+            # Three ways a run can owe something, named together: A1's _FAILED (a listing not
+            # read in full, fed by economy_common.note_partial_read), the site's refusals, and
+            # A2's economy_common.PARTIAL (a reader that stopped part-way).
+            why = []
+            if _FAILED:
+                why.append(f"not read in full ({'; '.join(_FAILED)[:500]})")
+            if _BLOCKED:
+                why.append(f"blocked by the site ({'; '.join(_BLOCKED)[:500]})")
+            if PARTIAL:
+                why.append(f"read part-way ({'; '.join(PARTIAL)[:500]})")
+            print(f"[SYNC_STATUS] degraded: {'; '.join(why)}; {total} item(s) stored", flush=True)
 
         # New news items nobody could date were NOT upserted. Record them in the
         # ledger (never the exit code; see services/news/write_guard.py).

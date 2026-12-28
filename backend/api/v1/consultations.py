@@ -208,6 +208,10 @@ async def get_feedback_by_initiative(
         )
 
     total = int(summary.get("total", 0))
+    if consultation is None and not total and not items:
+        raise HTTPException(status_code=404, detail={
+            "error": f"Consultation initiative_id={initiative_id} not found", "reason_code": "not_found",
+            "resource": "consultation", "id": str(initiative_id)})
 
     data = []
     for it in items:

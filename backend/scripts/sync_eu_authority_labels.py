@@ -188,6 +188,10 @@ async def run(
         if failures:
             for f in failures[:10]:
                 log.warning(f"  FAIL  {f}")
+            if total_rows:   # some vocabularies read: degraded, not failed
+                print(f"[SYNC_STATUS] degraded: {len(failures)} vocabulary read(s) failed: "
+                      f"{'; '.join(failures)[:400]}", flush=True)
+                return 0
             return 1
         return 0
     finally:

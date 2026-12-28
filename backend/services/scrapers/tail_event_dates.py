@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
 
+from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
+
 _UA = {"User-Agent": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
                       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")}
 _MONTHS = {m: i for i, m in enumerate(
@@ -145,11 +147,12 @@ async def _pw_dates_async(urls, on_result, *, wait_ms=5000, pace=1.5):
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA["User-Agent"])
+        await refuse_challenges(ctx)
         pg = await ctx.new_page()
         for url in urls:
             d = None
             try:
-                await pg.goto(url, wait_until="domcontentloaded", timeout=45000)
+                await goto_or_stop(pg, url, wait_until="domcontentloaded", timeout=45000)
                 await pg.wait_for_timeout(wait_ms)
                 d = extract_event_date(await pg.content())
             except Exception:

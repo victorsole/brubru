@@ -83,51 +83,30 @@ def _verify_cron_secret(authorization: str = Header(...)):
         raise HTTPException(status_code=401, detail="Invalid cron secret")
 
 
+async def _sync_service_child(name: str, days: int) -> dict:
+    """One sync service in its own process (scripts/run_scheduled_service.py): never on the web
+    process's event loop, which its synchronous work would hold (B093)."""
+    return await _run_script_async(
+        name, "scripts/run_scheduled_service.py", [name, "--days", str(days)], timeout=1800)
+
+
+def _child_reply(source: str, res: dict) -> dict:
+    if res.get("status") == "failed":
+        raise HTTPException(status_code=500,
+                            detail=f"{source} sync failed: {res.get('stderr_tail') or res.get('error')}")
+    return {"source": source, **res}
+
+
 @router.post("/sync/oeil")
 async def cron_sync_oeil(
     authorization: str = Header(...),
     days: int = Query(default=7, ge=1, le=30),
 ):
     """
-    Sync OEIL XML feeds (called by Railway cron every 6 hours).
-
-    Fetches latest procedures, documents, and committee reports from OEIL.
+    Sync OEIL XML feeds: latest procedures, documents and committee reports.
     """
     _verify_cron_secret(authorization)
-
-    db = SessionLocal()
-    try:
-        from services.scrapers.oeil_sync_service import OEILSyncService
-
-        logger.info(f"[CRON] OEIL sync started (days={days})")
-
-        service = OEILSyncService(db=db)
-        result = await service.sync_all(
-            procedures_days=days,
-            documents_days=days,
-            reports_days=30,
-            skip_existing=True,
-        )
-
-        logger.info(
-            f"[CRON] OEIL sync complete: added={result['added']}, "
-            f"updated={result['updated']}, skipped={result['skipped']}"
-        )
-
-        return {
-            "status": "success",
-            "source": "oeil",
-            "added": result["added"],
-            "updated": result["updated"],
-            "skipped": result["skipped"],
-            "errors": result["errors"],
-        }
-
-    except Exception as e:
-        logger.error(f"[CRON] OEIL sync failed: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"OEIL sync failed: {str(e)}")
-    finally:
-        db.close()
+    return _child_reply("oeil", await _sync_service_child("oeil", days))
 
 
 @router.post("/sync/eurlex")
@@ -136,44 +115,10 @@ async def cron_sync_eurlex(
     days: int = Query(default=7, ge=1, le=30),
 ):
     """
-    Sync EUR-Lex RSS feeds (called by Railway cron every 6 hours).
-
-    Fetches latest legislation and Commission proposals from EUR-Lex.
+    Sync EUR-Lex RSS feeds: latest legislation and Commission proposals.
     """
     _verify_cron_secret(authorization)
-
-    db = SessionLocal()
-    try:
-        from services.scrapers.eurlex_sync_service import EURLexSyncService
-
-        logger.info(f"[CRON] EUR-Lex sync started (days={days})")
-
-        service = EURLexSyncService(db=db)
-        result = await service.sync_all(
-            legislation_days=days,
-            proposals_days=days,
-            skip_existing=True,
-        )
-
-        logger.info(
-            f"[CRON] EUR-Lex sync complete: added={result['added']}, "
-            f"updated={result['updated']}, skipped={result['skipped']}"
-        )
-
-        return {
-            "status": "success",
-            "source": "eurlex",
-            "added": result["added"],
-            "updated": result["updated"],
-            "skipped": result["skipped"],
-            "errors": result["errors"],
-        }
-
-    except Exception as e:
-        logger.error(f"[CRON] EUR-Lex sync failed: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"EUR-Lex sync failed: {str(e)}")
-    finally:
-        db.close()
+    return _child_reply("eurlex", await _sync_service_child("eurlex", days))
 
 
 @router.post("/sync/all")
@@ -182,121 +127,15 @@ async def cron_sync_all(
     days: int = Query(default=7, ge=1, le=30),
 ):
     """
-    Run all sync tasks (called by Railway cron every 6 hours).
-
-    Runs sequentially: OEIL, EUR-Lex, Committee Work, Texts Adopted, Commission Docs.
-    Each source uses its own DB session. Failures are isolated (one failing doesn't stop others).
+    Run OEIL, EUR-Lex, committee work, texts adopted and Commission documents, one after another,
+    each in its own process. One failing does not stop the others.
     """
     _verify_cron_secret(authorization)
-
     results = {}
-
-    # OEIL sync
-    db = SessionLocal()
-    try:
-        from services.scrapers.oeil_sync_service import OEILSyncService
-
-        logger.info("[CRON] Starting combined sync: OEIL")
-        service = OEILSyncService(db=db)
-        oeil_result = await service.sync_all(
-            procedures_days=days,
-            documents_days=days,
-            reports_days=30,
-            skip_existing=True,
-        )
-        results["oeil"] = {
-            "status": "success",
-            "added": oeil_result["added"],
-            "updated": oeil_result["updated"],
-        }
-    except Exception as e:
-        logger.error(f"[CRON] OEIL sync failed: {str(e)}")
-        results["oeil"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-    # EUR-Lex sync
-    db = SessionLocal()
-    try:
-        from services.scrapers.eurlex_sync_service import EURLexSyncService
-
-        logger.info("[CRON] Starting combined sync: EUR-Lex")
-        service = EURLexSyncService(db=db)
-        eurlex_result = await service.sync_all(
-            legislation_days=days,
-            proposals_days=days,
-            skip_existing=True,
-        )
-        results["eurlex"] = {
-            "status": "success",
-            "added": eurlex_result["added"],
-            "updated": eurlex_result["updated"],
-        }
-    except Exception as e:
-        logger.error(f"[CRON] EUR-Lex sync failed: {str(e)}")
-        results["eurlex"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-    # Committee Work sync (26 EP committees)
-    db = SessionLocal()
-    try:
-        from services.scrapers.committee_work_sync_service import CommitteeWorkSyncService
-
-        logger.info("[CRON] Starting combined sync: Committee Work")
-        service = CommitteeWorkSyncService(db=db)
-        cw_result = await service.sync_all(skip_existing=True)
-        results["committee_work"] = {
-            "status": "success",
-            "added": cw_result.get("added", 0),
-            "updated": cw_result.get("updated", 0),
-        }
-    except Exception as e:
-        logger.error(f"[CRON] Committee Work sync failed: {str(e)}")
-        results["committee_work"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-    # Texts Adopted sync (EP plenary votes via RSS)
-    db = SessionLocal()
-    try:
-        from services.scrapers.texts_adopted_sync_service import TextsAdoptedSyncService
-
-        logger.info("[CRON] Starting combined sync: Texts Adopted")
-        service = TextsAdoptedSyncService(db=db)
-        ta_result = await service.sync_rss(skip_existing=True)
-        results["texts_adopted"] = {
-            "status": "success",
-            "added": ta_result.get("added", 0),
-            "updated": ta_result.get("updated", 0),
-        }
-    except Exception as e:
-        logger.error(f"[CRON] Texts Adopted sync failed: {str(e)}")
-        results["texts_adopted"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-    # Commission Documents sync (COM/OJ via EUR-Lex fallback)
-    db = SessionLocal()
-    try:
-        from services.scrapers.commission_doc_sync_service import CommissionDocSyncService
-
-        logger.info("[CRON] Starting combined sync: Commission Documents")
-        service = CommissionDocSyncService(db=db)
-        cd_result = await service.sync_all(days=days, skip_existing=True)
-        results["commission_docs"] = {
-            "status": "success",
-            "added": cd_result.get("added", 0),
-            "updated": cd_result.get("updated", 0),
-        }
-    except Exception as e:
-        logger.error(f"[CRON] Commission Documents sync failed: {str(e)}")
-        results["commission_docs"] = {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
+    for key, name in (("oeil", "oeil"), ("eurlex", "eurlex"), ("committee_work", "committee_work"),
+                      ("texts_adopted", "texts_adopted_rss"), ("commission_docs", "commission_docs")):
+        results[key] = await _sync_service_child(name, days)
     logger.info(f"[CRON] Combined sync complete: {results}")
-
     return {"status": "success", "results": results}
 
 
@@ -315,41 +154,6 @@ async def cron_sync_all(
 #   daily    → 04:00 UTC                          (consultations, comitology, specialised mirrors)
 #   weekly   → Sunday 05:00 UTC                   (slow universes — FTAs, GIs, vocabs, research)
 #   monthly  → 1st of month 02:00 UTC             (officials whoiswho, NAL releases check)
-
-
-def _run_service(name: str, fn):
-    """Run a sync coroutine with a fresh DB session. Fail-soft + log."""
-    import asyncio as _asyncio
-    db = SessionLocal()
-    try:
-        logger.info(f"[CRON] Tier sync: {name} started")
-        out = _asyncio.run(fn(db)) if _asyncio.iscoroutinefunction(fn) else fn(db)
-        added = (out or {}).get("added", 0) if isinstance(out, dict) else 0
-        updated = (out or {}).get("updated", 0) if isinstance(out, dict) else 0
-        logger.info(f"[CRON] Tier sync: {name} done (added={added}, updated={updated})")
-        return {"status": "success", "added": added, "updated": updated}
-    except Exception as e:
-        logger.error(f"[CRON] Tier sync: {name} failed: {e}")
-        return {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
-
-
-async def _run_async_service(name: str, coro_fn):
-    """Async variant — awaits the coroutine in the current event loop."""
-    db = SessionLocal()
-    try:
-        logger.info(f"[CRON] Tier sync: {name} started")
-        out = await coro_fn(db)
-        added = (out or {}).get("added", 0) if isinstance(out, dict) else 0
-        updated = (out or {}).get("updated", 0) if isinstance(out, dict) else 0
-        logger.info(f"[CRON] Tier sync: {name} done (added={added}, updated={updated})")
-        return {"status": "success", "added": added, "updated": updated}
-    except Exception as e:
-        logger.error(f"[CRON] Tier sync: {name} failed: {e}")
-        return {"status": "failed", "error": str(e)}
-    finally:
-        db.close()
 
 
 def _kill_process_group(proc, name: str) -> None:
@@ -427,9 +231,10 @@ _WARM_TIER_RECORDED = (
     "committee_minutes", "committee_transcripts", "auto_archive", "statement_statistics",
 )
 _WEEKLY_TIER_RECORDED = (
-    "cordis_projects", "ft_projects_nonh2020", "project_status_weekly", "org_identities",
+    "eic_fund_portfolio", "cordis_projects", "ft_projects_nonh2020", "project_status_weekly", "org_identities",
     "ft_participants", "fta", "trade_defence", "trade_defence_bodies", "howtheyvote_members", "gi",
     "cohesion", "cohesion_finances", "cohesion_outcomes", "eusf", "cap_payments", "commissioner_agendas",
+    "efsa_journal_bodies", "open_data_hvd",
 )
 _MONTHLY_TIER_RECORDED = ("officials", "euvoc_releases", "authority_labels_freshness")
 
@@ -450,13 +255,32 @@ def _record_tier_results(tier: str, results: dict, keys) -> None:
                 if not isinstance(res, dict):
                     continue
                 status = res.get("status", "failed")
-                record_run(db, source_key=key, tier=tier, status=status,
+                record_run(db, source_key=key, tier=tier, status=status, items_added=res.get("added"),
                            error=(None if status == "success" else
                                   str(res.get("stderr_tail") or res.get("error") or res.get("reason") or "")[:1000]))
         finally:
             db.close()
     except Exception as e:  # noqa: BLE001 -- recording must not fail the tier
         logger.error(f"[CRON] {tier}: could not record its jobs: {e}")
+
+
+class _RecordedAsDone(dict):
+    """A tier's results that write each job's run row the moment the job ends. The daily and weekly
+    tiers recorded all of theirs at the end until 27 Dec 2026, so a container restarted mid-tier
+    (03:07 on 21 Dec and four more nights) left no trace of the jobs that had run."""
+
+    def __init__(self, tier: str, keys) -> None:
+        super().__init__()
+        self.tier, self.keys_recorded, self.written = tier, frozenset(keys), set()
+
+    def __setitem__(self, key, value) -> None:
+        super().__setitem__(key, value)
+        if key in self.keys_recorded:
+            _record_tier_results(self.tier, {key: value}, (key,))
+            self.written.add(key)
+
+    def unrecorded(self) -> dict:
+        return {k: v for k, v in self.items() if k not in self.written}
 
 
 def _last_cause(stderr: str, stdout: str) -> str:
@@ -492,6 +316,23 @@ def _failure_detail(stderr: str | None, stdout: str | None, returncode=None) -> 
     body = cause[-500:] if cause else (("[stdout] " + out[-480:]) if out else "(no output)")
     rc = f"rc={returncode}: " if returncode is not None else ""
     return rc + body
+
+
+def _child_lines(name: str, stdout: str | None) -> dict:
+    """What a child that did not fail said: its [OK] and [SYNC_STATUS] lines, logged here (its
+    output reaches Railway no other way), and the counts of the last [OK] line that gives them."""
+    lines = [ln.strip()[:500] for ln in (stdout or "").splitlines()
+             if ln.startswith(("[OK]", "[SYNC_STATUS]"))]
+    for ln in lines[-40:]:
+        logger.info(f"[CRON] {name}: {ln}")
+    counts = {}
+    for key in ("added", "updated"):
+        for ln in reversed(lines):
+            found = re.search(rf"\b{key}=(\d+)\b", ln) if ln.startswith("[OK]") else None
+            if found:
+                counts[key] = int(found.group(1))
+                break
+    return counts
 
 
 def _run_script(name: str, script_relpath: str, args: list[str] | None = None, timeout: int = 600):
@@ -542,14 +383,15 @@ def _run_script(name: str, script_relpath: str, args: list[str] | None = None, t
             # Tenderator translator detects languages on Railway but has no engine
             # to translate with). It says so with "[SYNC_STATUS] degraded: <why>"
             # on stdout; a clean exit must not turn that into a success.
+            counts = _child_lines(name, stdout)
             degraded = [ln.split(":", 1)[1].strip() for ln in (stdout or "").splitlines()
                         if ln.startswith("[SYNC_STATUS] degraded:")]
             if degraded:
                 logger.warning(f"[CRON] Tier sync: {name} degraded: {degraded[-1][:200]}")
                 return {"status": "degraded", "stderr_tail": "; ".join(degraded)[:1000],
-                        "stdout_tail": (stdout or "")[-500:]}
+                        "stdout_tail": (stdout or "")[-500:], **counts}
             logger.info(f"[CRON] Tier sync: {name} done")
-            return {"status": "success", "stdout_tail": (stdout or "")[-500:]}
+            return {"status": "success", "stdout_tail": (stdout or "")[-500:], **counts}
         detail = _failure_detail(stderr, stdout, proc.returncode)
         logger.error(f"[CRON] Tier sync: {name} exited {proc.returncode}: {detail[-300:]}")
         return {"status": "failed", "returncode": proc.returncode, "stderr_tail": detail}
@@ -599,31 +441,17 @@ async def cron_sync_hot_6h(
     _verify_cron_secret(authorization)
     results = {}
 
-    async def _oeil(db):
-        from services.scrapers.oeil_sync_service import OEILSyncService
-        return await OEILSyncService(db=db).sync_all(
-            procedures_days=days, documents_days=days, reports_days=30, skip_existing=True,
-        )
-
-    async def _eurlex(db):
-        from services.scrapers.eurlex_sync_service import EURLexSyncService
-        return await EURLexSyncService(db=db).sync_all(
-            legislation_days=days, proposals_days=days, skip_existing=True,
-        )
-
-    async def _texts_adopted(db):
-        from services.scrapers.texts_adopted_sync_service import TextsAdoptedSyncService
-        return await TextsAdoptedSyncService(db=db).sync_rss(skip_existing=True)
-
-    async def _commission_docs(db):
-        from services.scrapers.commission_doc_sync_service import CommissionDocSyncService
-        return await CommissionDocSyncService(db=db).sync_all(days=days, skip_existing=True)
-
-    results["oeil"] = await _run_async_service("oeil", _oeil)
-    results["eurlex"] = await _run_async_service("eurlex", _eurlex)
+    # Each of these runs as a child process: awaited here, their synchronous database and parsing
+    # work held the only event loop and /health went unanswered (B093, 27 Dec 2026).
+    results["oeil"] = await _run_script_async(
+        "oeil", "scripts/run_scheduled_service.py", ["oeil", "--days", str(days)], timeout=1800)
+    results["eurlex"] = await _run_script_async(
+        "eurlex", "scripts/run_scheduled_service.py", ["eurlex", "--days", str(days)], timeout=1800)
     # its own name: the feed registry's "texts_adopted" is another job (scripts/sync_texts_adopted.py)
-    results["texts_adopted_rss"] = await _run_async_service("texts_adopted_rss", _texts_adopted)
-    results["commission_docs"] = await _run_async_service("commission_docs", _commission_docs)
+    results["texts_adopted_rss"] = await _run_script_async(
+        "texts_adopted_rss", "scripts/run_scheduled_service.py", ["texts_adopted_rss", "--days", str(days)], timeout=1800)
+    results["commission_docs"] = await _run_script_async(
+        "commission_docs", "scripts/run_scheduled_service.py", ["commission_docs", "--days", str(days)], timeout=1800)
     # The register sync takes a procedure only from a title that quotes one: 1,623 of 1,627
     # documents had none (15 Oct 2026). Cellar files each proposal and its staff working
     # documents in a dossier that carries the procedure; only empty values are written.
@@ -683,11 +511,8 @@ async def cron_sync_warm_12h(
     _verify_cron_secret(authorization)
     results = {}
 
-    async def _committee_work(db):
-        from services.scrapers.committee_work_sync_service import CommitteeWorkSyncService
-        return await CommitteeWorkSyncService(db=db).sync_all(skip_existing=True)
-
-    results["committee_work"] = await _run_async_service("committee_work", _committee_work)
+    results["committee_work"] = await _run_script_async(
+        "committee_work", "scripts/run_scheduled_service.py", ["committee_work"], timeout=1800)
     results["eprs_publications"] = await _run_script_async("eprs_publications", "scripts/sync_eprs_publications.py", ["--days", "3"], timeout=900)
     # The sync stores what the RSS carries (title, date, type, summary). The record page
     # gives authors, policy areas and the English PDF; the PDF gives the text. Neither job
@@ -745,15 +570,12 @@ async def cron_precompute_journeys(
     in the warm tier alongside the committee-document syncs that feed it.
     """
     _verify_cron_secret(authorization)
-    from core.database import SessionLocal
-    from services.analysis.legislative_journey_service import precompute_tracked
-    db = SessionLocal()
-    try:
-        result = await precompute_tracked(db, limit=limit)
-    finally:
-        db.close()
+    result = await _run_script_async(
+        "journey_precompute", "scripts/run_scheduled_service.py",
+        ["journey_precompute", "--limit", str(limit)], timeout=1500)
     logger.info(f"[CRON] precompute-journeys complete: {result}")
-    return {"status": "success", "results": result}
+    # a child that fails must still answer 500, as the exception did: the dispatcher reads that
+    return _child_reply("journey_precompute", result)
 
 
 @router.post("/build-procedure-snapshots")
@@ -874,8 +696,9 @@ async def cron_sync_daily(
 
     Cadence: once per day. Sources that move a few times per week.
     """
+    from starlette.concurrency import run_in_threadpool
     _verify_cron_secret(authorization)
-    results = {}
+    results = _RecordedAsDone("daily", _TENDERATOR_CHAIN + _DAILY_TIER_RECORDED)
 
     results["consultations"] = await _run_script_async("consultations", "scripts/sync_consultations.py", [], timeout=900)
     # eu_laws.in_force follows Cellar's flag daily (16 Oct 2026: the export's snapshot of 11 Oct went stale in days);
@@ -1014,7 +837,8 @@ async def cron_sync_daily(
         # full, verifies it against TED's totalNoticeCount and exits non-zero on
         # an incomplete day. Timeout sized for one new day of XML (~1,600 at
         # <= 8 req/s, plus 429 back-off measured at ~10 min under contention).
-        ["--days", "2"], timeout=2700,
+        # Every notice kind since 28 Dec 2026 (owner decision): about 3,000 a day.
+        ["--days", "2", "--all-notices"], timeout=2700,
     )
     # TED publishes no status: the fetch stores every new notice as "open". This sets each one
     # from its notice type and deadline (services/tenders/status.py): until 23 Oct 2026 nothing
@@ -1181,7 +1005,8 @@ async def cron_sync_daily(
     # /api/sync/health nor the morning routine reads. A failed or incomplete
     # day would have been invisible. Recorded here from the runner's result,
     # whose failure detail now carries stdout and the return code.
-    _record_tier_results("daily", results, _TENDERATOR_CHAIN + _DAILY_TIER_RECORDED)
+    # Each row is written as its job ends (_RecordedAsDone); this takes any that were not.
+    _record_tier_results("daily", results.unrecorded(), _TENDERATOR_CHAIN + _DAILY_TIER_RECORDED)
 
     # The jobs' verdict, every judged tier, mailed once a day when it is not healthy (17 Oct 2026).
     # /sync/health showed a job that stopped or stayed degraded, but nobody reads a page at night, and
@@ -1190,7 +1015,7 @@ async def cron_sync_daily(
         from api.sync_status import jobs_verdicts
         _db = SessionLocal()
         try:
-            _send_jobs_alert(jobs_verdicts(_db))
+            await run_in_threadpool(lambda: _send_jobs_alert(jobs_verdicts(_db)))
         finally:
             _db.close()
     except Exception as e:  # noqa: BLE001 -- the alert must not fail the tier
@@ -1206,8 +1031,8 @@ async def cron_sync_daily(
 # three daily batches fired at 10:00 / 15:00 / 21:00 UTC (otherwise-quiet hours)
 # so the scraper load is spread rather than hitting every EU site at once.
 # `commission` is intentionally excluded: its sources (sanctions, comitology,
-# GIs, trade defence, JRC, transparency register) are already on the daily and
-# weekly tiers via their dedicated backfill scripts.
+# trade defence, JRC, transparency register) are on the daily and weekly tiers
+# via their dedicated scripts; its geographical indications are in commission_heavy.
 _ECONOMY_BATCHES: list[list[str]] = [
     # batch 0 (10:00 UTC) — financial-sector + early-alphabet bodies
     # Playwright-fed body for this window: cepol (one heavy Chromium body per
@@ -1405,6 +1230,10 @@ _COMMISSION_HEAVY_TYPES: list[str] = [
     "tariff_ruling",       # EBTI binding tariff rulings (~76k; slow EBTI export)
     "tariff_code",         # TARIC tariff codes (~13k)
     "funding_recipient",   # FTS funding recipients (~186k)
+    # eAmbrosia's two full lists (/geographical-indications/eu-register and /third-country). No job
+    # read them: frozen since 17 Aug 2026, 19 entries behind the register on 27 Dec.
+    "geographical_indication",
+    "third_country_gi",
 ]
 # DG COMP cases: state aid (weekly since June) and DMA, which had no scheduler (last read 17 Aug 2026).
 _COMPETITION_CASE_TYPES: tuple = ("state_aid_case", "dma_case")
@@ -1435,6 +1264,10 @@ async def _run_commission_heavy_bg() -> None:
     # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
     jobs += [(f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"])
              for t in _COMPETITION_CASE_TYPES]
+    # The year before is re-saved too: 556 of its rows were never loaded (read 27 Dec 2026).
+    jobs.append(("commission_funding_recipient_previous", "scripts/sync_economy.py",
+                 ["--body", "commission", "--type", "funding_recipient", "--no-bodies", "--fail-on-error",
+                  "--fts-previous-year"]))
     # The FTS file's own columns (migration 313) beside the rows just loaded (26 Oct 2026).
     jobs.append(("fts_commitments", "scripts/sync_fts_commitments.py", ["--apply"]))
     failed: list = []
@@ -1504,7 +1337,8 @@ async def cron_sync_commission_heavy(authorization: str = Header(...)):
 # ---- Weekly Cellar reconciles --------------------------------------------
 # Each sync reads its whole span again and inserts what a rolling window missed (the Cellar query
 # answers short at random). One after the other, on Saturday night, away from the warm Cellar
-# syncs and from each other; at worst 2 h 40. The --reconcile flags come with 71587d2e.
+# syncs and from each other; at worst 2 h 55, within the 01:55
+# cut-off from 23:00. The --reconcile flags come with 71587d2e.
 _CELLAR_RECONCILE_JOBS: tuple = (
     # (ledger key, script, arguments, seconds)
     ("cjeu_case_law_full_year", "scripts/sync_economy.py",
@@ -1515,6 +1349,10 @@ _CELLAR_RECONCILE_JOBS: tuple = (
     ("reconcile_general_publications", "scripts/sync_general_publications.py", ("--apply", "--reconcile"), 600),
     ("reconcile_general_publication_bodies", "scripts/fetch_general_publication_bodies.py",
      ("--apply", "--limit", "50", "--workers", "2"), 900),
+    # Agency publications by corporate author (/<body>/publications), last 180 days. Last, so it is
+    # the one left to next week when the night runs out.
+    ("cellar_body_publications", "scripts/sync_cellar_body_publications.py",
+     ("--apply", "--body-limit", "60", "--max-seconds", "350", "--body-seconds", "300"), 900),
 )
 _cellar_reconcile_running: set = set()
 # The warm and fast tiers read Cellar too, and the pause between requests holds inside one process
@@ -1772,7 +1610,7 @@ async def cron_sync_weekly(
     Cadence: once per week. Slow-moving universes.
     """
     _verify_cron_secret(authorization)
-    results = {}
+    results = _RecordedAsDone("weekly", _WEEKLY_TIER_RECORDED)
 
     # Council ART research papers. The corpus held four HAND-WRITTEN ART rows until
     # 24 Sep 2026 and none of them were real: the first URL checked answered "Page not
@@ -1796,6 +1634,10 @@ async def cron_sync_weekly(
     # The VAT -> PIC pairing /funding/partners joins FTS beneficiaries with, from the consortia just read.
     results["org_identities"] = await _run_script_async(
         "org_identities", "scripts/refresh_org_identities.py", ["--apply"], timeout=600)
+
+    # The EIC Fund's investees (Tenderator's EIC drawer). Unscheduled until 27 Dec 2026.
+    results["eic_fund_portfolio"] = await _run_script_async(
+        "eic_fund_portfolio", "scripts/scrape_eic_fund_portfolio.py", ["--apply"], timeout=600)
 
     # ft_participants, derived from the participant payload already stored on
     # ft_funded_projects. Weekly because its source (funded projects) moves
@@ -1855,9 +1697,18 @@ async def cron_sync_weekly(
     results["eusf"] = await _run_script_async("eusf", "scripts/backfill_eusf.py", ["--apply"], timeout=300)
     results["cap_payments"] = await _run_script_async("cap_payments", "scripts/backfill_cap_payments.py", ["--all", "--apply"], timeout=300)
     results["commissioner_agendas"] = await _run_script_async("commissioner_agendas", "scripts/backfill_commissioner_agenda_bodies.py", ["--apply", "--limit", "50"], timeout=600)
+    # EFSA Journal articles' text from Europe PMC (Wiley answers a challenge); an article Europe PMC
+    # has only the abstract of is asked again each week.
+    results["efsa_journal_bodies"] = await _run_script_async(
+        "efsa_journal_bodies", "scripts/fetch_efsa_journal_bodies.py",
+        ["--apply", "--max-seconds", "1500"], timeout=1800)
+
+    # data.europa.eu catalogues and High-Value Datasets, a walk of the listing. Last: it is long.
+    results["open_data_hvd"] = await _run_script_async(
+        "open_data_hvd", "scripts/sync_open_data_hvd.py", ["--apply"], timeout=3600)
 
     logger.info(f"[CRON] weekly tier sync complete: {results}")
-    _record_tier_results("weekly", results, _WEEKLY_TIER_RECORDED)
+    _record_tier_results("weekly", results.unrecorded(), _WEEKLY_TIER_RECORDED)
     return {"status": "success", "tier": "weekly", "results": results}
 
 
@@ -2133,6 +1984,7 @@ async def cron_sync_tier(
     others. After the `fast` tier, any feed past its staleness window triggers
     an operator email.
     """
+    from starlette.concurrency import run_in_threadpool
     _verify_cron_secret(authorization)
 
     from datetime import datetime, timezone
@@ -2172,7 +2024,7 @@ async def cron_sync_tier(
         if tier == "fast":
             stale = find_stale(db, tier="fast")
             if stale:
-                _send_staleness_email(stale)
+                await run_in_threadpool(_send_staleness_email, stale)
     finally:
         db.close()
 
@@ -2187,52 +2039,23 @@ async def cron_sync_authority_labels(
     limit: int = Query(default=None, ge=1, le=100000, description="Cap concepts per NAL"),
 ):
     """
-    Nightly EU authority-label sync (Phase 1, EU Vocabularies arc).
+    Daily EU authority-label sync (Phase 1, EU Vocabularies arc).
 
-    Pulls skos:prefLabel + skos:altLabel for the 12 hot NALs in 6 languages
-    from the Cellar SPARQL endpoint and upserts into eu_authority_labels.
-
-    Idempotent. Fail-soft: if Cellar returns 5xx for some queries, those
-    NAL/lang pairs are skipped and the rest still write. Returns 200 with
-    a result summary regardless — this is an internal cron, not a user
-    surface, so the operator reads the body to see partial success.
-
-    Recommended Railway cron schedule: 0 3 * * *  (daily 03:00 UTC)
+    Runs scripts/sync_eu_authority_labels.py as a child process and records the run. Until
+    27 Dec 2026 it ran inside the web process, where its row-by-row writes held the only event
+    loop and a kill for memory took the web server, and the tier running in it, with it.
     """
     _verify_cron_secret(authorization)
-
-    try:
-        from scripts.sync_eu_authority_labels import run as run_sync
-
-        logger.info(
-            f"[CRON] Authority-label sync started (nal={nal or 'all'}, "
-            f"lang={lang or 'all'}, limit={limit or 'unlimited'})"
-        )
-
-        exit_code = await run_sync(
-            nal_filter=nal,
-            lang_filter=lang,
-            force=False,
-            dry_run=False,
-            limit=limit,
-        )
-
-        # exit_code 0 = full success; 1 = partial (some NAL/lang failed but others wrote)
-        status = "success" if exit_code == 0 else "partial"
-        logger.info(f"[CRON] Authority-label sync done: status={status}")
-
-        return {
-            "status": status,
-            "source": "eu_authority_labels",
-            "exit_code": exit_code,
-        }
-
-    except Exception as e:
-        logger.error(f"[CRON] Authority-label sync failed: {str(e)}")
-        raise HTTPException(
-            status_code=500,
-            detail=f"Authority-label sync failed: {str(e)}",
-        )
+    args: list[str] = []
+    if nal:
+        args += ["--nal", nal]
+    if lang:
+        args += ["--lang", lang]
+    if limit:
+        args += ["--limit", str(limit)]
+    res = await _run_script_async("authority_labels", "scripts/sync_eu_authority_labels.py", args, timeout=1500)
+    _record_tier_results("authority_labels", {"authority_labels": res}, ("authority_labels",))
+    return {"status": res.get("status", "failed"), "source": "eu_authority_labels"}
 
 
 @router.post("/daily-brief")

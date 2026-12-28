@@ -125,7 +125,7 @@ def _to_catalogue(r: OpenDataCatalogue) -> OpenDataCatalogueItem:
 
 def _dataset_query(db, *, q, publisher, theme, country, format, catalogue, hvd,
                    published_from, published_to):
-    query = db.query(OpenDataDataset)
+    query = db.query(OpenDataDataset).filter(OpenDataDataset.removed_at.is_(None))
     f = []
     if hvd is not None:
         f.append(OpenDataDataset.is_hvd.is_(bool(hvd)))
@@ -283,7 +283,7 @@ async def list_data_catalogues(
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[OpenDataCatalogueItem]:
-    query = db.query(OpenDataCatalogue)
+    query = db.query(OpenDataCatalogue).filter(OpenDataCatalogue.removed_at.is_(None))
     if q:
         like = f"%{q}%"
         query = query.filter(or_(OpenDataCatalogue.catalogue_id.ilike(like),

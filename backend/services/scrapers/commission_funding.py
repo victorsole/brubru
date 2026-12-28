@@ -205,22 +205,13 @@ def fts_records(raw: bytes, year: int):
 
 def ingest_eu_funding_recipients(*, fetch_bodies: bool = True, year: int | None = None,
                                  **_) -> list[Item]:
-    if year:
-        try:
-            raw = requests.get(f"{_BASE}/{year}_FTS_dataset_en.xlsx",
-                               headers={"User-Agent": _UA}, timeout=240).content
-        except requests.RequestException:
-            return []
-    else:
-        found = _fetch_latest()
-        if not found:
-            return []
-        year, raw = found
-    try:
-        from openpyxl import load_workbook  # lazy import (see module-top note)
-        ws = load_workbook(io.BytesIO(raw), read_only=True).active
-    except (ValueError, OSError, ImportError):
-        return []
+    # A file that cannot be read fails the run: until 27 Dec 2026 it listed nothing and read success.
+    found = read_fts_file(year)
+    if not found:
+        raise RuntimeError(f"the {year or 'latest'} FTS file could not be read")
+    year, raw = found
+    from openpyxl import load_workbook  # lazy import (see module-top note)
+    ws = load_workbook(io.BytesIO(raw), read_only=True).active
     rows = ws.iter_rows(values_only=True)
     header = list(next(rows))
     idx = {h: i for i, h in enumerate(header)}
@@ -240,7 +231,7 @@ def ingest_eu_funding_recipients(*, fetch_bodies: bool = True, year: int | None 
     c_bln = _col(idx, "Budget line name")
     c_start = _col(idx, "Project start")
     if c_name is None:
-        return []
+        raise RuntimeError(f"the {year} FTS file has no beneficiary column: its layout changed")
 
     def g(row, i):
         if i is None or i >= len(row):

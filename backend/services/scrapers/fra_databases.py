@@ -1,6 +1,7 @@
 """European Union Agency for Fundamental Rights — databases + topics.
-FRA is behind an Anubis proof-of-work wall, so the listings are walked through a
-real browser (eu_agency_listing.walk_browser). One database per ingestor.
+FRA shows a proof-of-work check ("Verification Required") to every client. We do not solve it (D12,
+28 Dec 2026): pages are read plainly under our own name, and while the check stands the run is
+degraded and stores nothing. One database per ingestor.
 """
 from __future__ import annotations
 
@@ -9,7 +10,9 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import Item, clean, norm_url, extract_html
-from services.scrapers.eu_agency_listing import ingest_browser, _UA
+from services.scrapers.agency_consultations import _degraded, _fetch
+from services.scrapers.economy_common import SourceBlocked
+from services.scrapers.eu_agency_listing import walk_listing
 
 _BASE = "https://fra.europa.eu"
 
@@ -28,8 +31,7 @@ _THEMES = [
     "roma", "security", "sex-sexual-orientation-and-gender",
     "trafficking-and-labour-exploitation", "unlawful-profiling", "victims-rights",
 ]
-# Curated about + fundamental-rights theme pages, snapshotted as topics. FRA is
-# behind Anubis, so each page is rendered in a real browser (networkidle + settle).
+# Curated about + fundamental-rights theme pages, snapshotted as topics.
 _TOPIC_PATHS = [
     "/en/about-fra/who-we-are",
     "/en/about-fra/what-we-do",
@@ -37,50 +39,39 @@ _TOPIC_PATHS = [
 
 
 def ingest_fra_case_law(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return ingest_browser(_BASE, "/en/case-law-database", "fra", "case_law",
+    return walk_listing(_BASE, "/en/case-law-database", "fra", "case_law",
                           "/en/caselaw-reference/", "fra_caselaw")
 
 
-async def _scrape_topics_async(*, fetch_bodies: bool) -> list[Item]:
-    from playwright.async_api import async_playwright
+def ingest_fra_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:
     items: list[Item] = []
     now = datetime.now(timezone.utc)
-    async with async_playwright() as p:
-        b = await p.chromium.launch(headless=True)
-        ctx = await b.new_context(user_agent=_UA)
-        page = await ctx.new_page()
-        for path in _TOPIC_PATHS:
-            url = norm_url(_BASE + path)
-            try:
-                resp = await page.goto(url, wait_until="networkidle", timeout=55000)
-                await page.wait_for_timeout(1800)
-            except Exception:
-                continue
-            if resp is None or resp.status != 200:
-                continue
-            html = await page.content()
-            soup = BeautifulSoup(html, "html.parser")
-            h1 = soup.select_one("main h1, h1")
-            if h1 and len(h1.get_text(strip=True)) > 2:
-                title = clean(h1.get_text(" ", strip=True))
-            elif soup.title and soup.title.get_text(strip=True):
-                title = clean(soup.title.get_text(strip=True).split(" | ")[0].split(" - ")[0])
-            else:
-                title = clean(path.rsplit("/", 1)[-1].replace("-", " ").title())
-            body_txt, body_html = (extract_html(html) if fetch_bodies else (None, None))
-            # Skip pages where the Anubis challenge never cleared (no real body).
-            if fetch_bodies and (not body_txt or len(body_txt) < 200):
-                continue
-            items.append(Item(body_code="fra", item_type="topic", title=(title or url)[:300],
-                              public_url=url, creation_date=now, source_kind="html",
-                              guid=url, body_txt=body_txt, body_html=body_html))
-        await b.close()
+    for path in _TOPIC_PATHS:
+        url = norm_url(_BASE + path)
+        try:
+            html = _fetch(url)
+        except SourceBlocked as exc:
+            if not items:
+                raise
+            _degraded(f"fra topics: {path} and later not read ({exc}); {len(items)} read before it")
+            break
+        except Exception:  # noqa: BLE001
+            continue
+        soup = BeautifulSoup(html, "html.parser")
+        h1 = soup.select_one("main h1, h1")
+        if h1 and len(h1.get_text(strip=True)) > 2:
+            title = clean(h1.get_text(" ", strip=True))
+        elif soup.title and soup.title.get_text(strip=True):
+            title = clean(soup.title.get_text(strip=True).split(" | ")[0].split(" - ")[0])
+        else:
+            title = clean(path.rsplit("/", 1)[-1].replace("-", " ").title())
+        body_txt, body_html = (extract_html(html) if fetch_bodies else (None, None))
+        if fetch_bodies and (not body_txt or len(body_txt) < 200):
+            continue                     # a page with no real text is not stored
+        items.append(Item(body_code="fra", item_type="topic", title=(title or url)[:300],
+                          public_url=url, creation_date=now, source_kind="html",
+                          guid=url, body_txt=body_txt, body_html=body_html))
     return items
-
-
-def ingest_fra_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    import asyncio
-    return asyncio.run(_scrape_topics_async(fetch_bodies=fetch_bodies))
 
 
 # The EU Charter of Fundamental Rights (CELEX 12012P/TXT) is static public law:
@@ -94,12 +85,7 @@ _CHARTER_URL = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:1
 
 def ingest_fra_charterpedia(*, fetch_bodies: bool = True, **_) -> list[Item]:
     import re
-    import urllib.request
-    req = urllib.request.Request(_CHARTER_URL, headers={"User-Agent": _UA})
-    try:
-        html = urllib.request.urlopen(req, timeout=45).read().decode("utf-8", "replace")
-    except Exception:
-        return []
+    html = _fetch(_CHARTER_URL)       # EUR-Lex's 202 challenge is a wall, not an empty charter
     soup = BeautifulSoup(html, "html.parser")
     now = datetime.now(timezone.utc)
     items: list[Item] = []

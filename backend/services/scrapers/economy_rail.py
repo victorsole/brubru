@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
+from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.scrapers.economy_common import (
     Item, clean, norm_url, fetch_detail, fetch_detail_dated, snapshot_topics,
     http_get, error_body_reason,
@@ -56,9 +57,10 @@ async def _ingest_news_async(*, fetch_bodies: bool) -> list[Item]:
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA)
+        await refuse_challenges(ctx)
         page = await ctx.new_page()
         try:
-            await page.goto(NEWS_PAGE, wait_until="networkidle", timeout=55000)
+            await goto_or_stop(page, NEWS_PAGE, wait_until="networkidle", timeout=55000)
             await page.wait_for_timeout(3000)
             html = await page.content()
         except Exception:

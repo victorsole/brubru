@@ -617,7 +617,7 @@ GET /api/v2/commission/infringements/press-releases?member_state=ES
 A paginated list of press-release items: `inf_reference`, `title`, `summary`, `member_state`, `procedure_stage`, `decision_date`, `source_url`, and the five datapoints.
 
 **Data freshness**
-Ingested from the Commission's press corner; not updated since 7 May 2026. For current decisions use `/decisions?with_press_release=true`.""",
+The releases the register names, read with their full text from the Commission's press corner on the warm tier. For the decisions themselves use `/decisions?with_press_release=true`.""",
 )
 async def list_press_releases(
     request: Request,
@@ -659,7 +659,7 @@ GET /api/v2/commission/infringements/press-releases/IP_26_838
 One press-release item, or 404 with `reason_code: not_found`.
 
 **Data freshness**
-As `/press-releases`: not updated since 7 May 2026.""",
+As `/press-releases`.""",
 )
 async def get_press_release(
     inf_reference: str,

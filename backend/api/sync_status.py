@@ -50,7 +50,7 @@ def get_sync_freshness(db: Session = Depends(get_db)) -> dict:
 # may go without running before it is stale; a tier added here gets the same list. The other
 # scheduled tiers record each job since 17 Oct 2026 (api/cron._record_tier_results): the 6- and
 # 12-hourly ones allow one missed run (a push kills the running tier), weekly and monthly none.
-_JOB_STALE_AFTER_HOURS = {"daily": 36, "hot_6h": 13, "warm_12h": 30, "weekly": 8 * 24, "monthly": 32 * 24}
+_JOB_STALE_AFTER_HOURS = {"daily": 36, "authority_labels": 36, "hot_6h": 13, "warm_12h": 30, "weekly": 8 * 24, "monthly": 32 * 24}
 # Jobs that record under the tier but run more often (audit of 17 Oct 2026): eu_laws_cellar runs in
 # the 6-hourly hot tier, tris in the 12-hourly warm tier as well as the nightly one. At 36 hours a
 # stopped eu_laws_cellar went unseen for five missed runs.

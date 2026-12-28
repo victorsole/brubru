@@ -152,6 +152,7 @@ async def list_intl_cooperation(
             "the funding standard)."
         ),
     ),
+    include_removed: bool = Query(False, description="Also the rows the current FTS file no longer lists (revised or withdrawn), with removed_date."),
 ):
     if order not in _ORDERS and order not in SYNC_ORDERS:
         raise HTTPException(status_code=400, detail=f"order must be one of {sorted(_ORDERS) + list(SYNC_ORDERS)}")
@@ -176,7 +177,9 @@ async def list_intl_cooperation(
         where.append("e.search_vector @@ plainto_tsquery('english', :q)"); params["q"] = q
     # The change window, on the columns served as creation_date / updated_date.
     _fts.window_sql(where, params, window, db)
-    clause = _fts.FROM + "".join(f" AND {w}" for w in where)
+    if include_removed and q:
+        where.append(_fts.NAMED)
+    clause = (_fts.FROM_ALL if include_removed else _fts.FROM) + "".join(f" AND {w}" for w in where)
     # A change window is counted live: a 15-minute-old total would miss what just changed.
     total = (db.execute(text(f"SELECT count(*) {clause}"), params).scalar() or 0
              if any_window(window) else _cached_total(db, clause, params))
@@ -213,7 +216,7 @@ async def get_intl_cooperation(
     db: Session = Depends(get_db),
     user: User = Depends(api_user_with_rate_limit),
 ):
-    r = db.execute(text(f"SELECT {_fts.cols(True)} {_fts.FROM} AND e.id = :id"), {"id": item_id}).fetchone()
+    r = db.execute(text(f"SELECT {_fts.cols(True)} {_fts.FROM_ALL} AND e.id = :id"), {"id": item_id}).fetchone()
     if r is None:
         raise HTTPException(status_code=404, detail=f"No international-cooperation award with id {item_id}")
     return _fts.with_projects(db, with_body_names(db, [_item(r, with_body=True)]), str(request.base_url))[0]

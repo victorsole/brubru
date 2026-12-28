@@ -5,11 +5,13 @@ The EU's organised-civil-society consultative body, its own folder. Resources un
 the folder prefix: /api/v2/eesc/{news,press-releases,opinions,events,topics}.
 eesc.europa.eu is a server-rendered Drupal site (plain requests).
 
-Reads from economy_items (body row seeded by migration 169); 5 mandatory
+Opinions come from the Publications Office register (api/v2/_committee_opinions.py); the rest
+reads from economy_items (body row seeded by migration 169); 5 mandatory
 datapoints. Scope: read:economy.
 """
 from __future__ import annotations
 
+from .._committee_opinions import add_opinion_routes
 from ..economy_endpoints import make_single_body_folder
 
 router = make_single_body_folder(
@@ -25,11 +27,6 @@ router = make_single_body_folder(
          "source": "the EESC press-releases listing.",
          "extra": "Press releases from the EESC on adopted opinions, resolutions and "
                   "positions."},
-        {"item_type": "opinion", "slug": "opinions", "noun": "opinions",
-         "source": "the EESC opinions listing.",
-         "extra": "The EESC's adopted opinions and information reports on EU legislative "
-                  "proposals and own-initiative topics. Filter with q (e.g. a policy area "
-                  "or a file name)."},
         {"item_type": "event", "slug": "events", "noun": "events",
          "source": "the EESC events listing.",
          "extra": "Conferences, hearings, webinars and other events organised by the EESC."},
@@ -40,3 +37,4 @@ router = make_single_body_folder(
                   "REX, CCMI) and observatories, and its 25 policy areas."},
     ],
 )
+add_opinion_routes(router, "eesc", "European Economic and Social Committee")

@@ -39,6 +39,25 @@ def expired_consultation(status, published=None, start=None, end=None) -> bool:
             and first < floor and last < floor)
 
 
+def expired_item(item_type, published=None, deadline=None) -> bool:
+    """An economy_items row the rule below would delete. A sweep must not INSERT one that is not
+    held: until 27 Dec 2026 the whole-archive reads brought the deleted rows back as new each day."""
+    days = [d.date() if isinstance(d, datetime) else d for d in (published, deadline)]
+    published, deadline = days
+    if item_type not in DATED_ITEM_TYPES or published is None:
+        return False
+    floor = date.fromisoformat(FLOOR)
+    return date.fromisoformat(EARLIEST) <= published < floor and (deadline or published) < floor
+
+
+def expired_project(end_date) -> bool:
+    """A funded project the rule on ft_funded_projects would delete."""
+    day = end_date.date() if isinstance(end_date, datetime) else end_date
+    if isinstance(day, str):
+        day = date.fromisoformat(day[:10])
+    return day is not None and day < date.fromisoformat(FLOOR)
+
+
 @dataclass(frozen=True)
 class Rule:
     table: str

@@ -21,7 +21,7 @@ Schedule (from backend/config/sync_cadence.json):
     monthly   → 1st of month hour 02 UTC                  (once per month)
     daily-brief         → 10 Brussels time                (saves the day's headlines)
     cellar-reconcile    → Saturday 23 Brussels time               (once per week)
-    authority-labels    → hour 03 UTC                     (NAL sync)
+    authority-labels    → hour 17 UTC                     (NAL sync)
     journey-precompute  → hours 01, 09, 17 UTC            (legislative-journey AI, limit=8)
 
 Each fire is a POST to the main backend (BACKEND_URL) at
@@ -430,8 +430,9 @@ def decide_tiers(now: datetime.datetime) -> list[tuple[str, str]]:
     if hour in (16, 22):
         fires.append(("transcribe_precompute", "/api/cron/transcribe-pending?limit=3"))
 
-    # Authority labels: 03:00 UTC daily
-    if hour == 3:
+    # Authority labels: 17:00 UTC daily, a free hour. At 03:00 UTC it ran beside the daily tier, and
+    # the backend restarted 2 to 9 minutes after it began on five nights (21 to 27 Dec 2026).
+    if hour == 17:
         fires.append(("authority_labels", "/api/cron/sync/authority-labels"))
 
     # Daily tier: 03:00 Brussels (was 04:00 UTC, which now landed on an economy batch
@@ -465,8 +466,7 @@ def decide_tiers(now: datetime.datetime) -> list[tuple[str, str]]:
     if hour in (1, 5, 9, 13, 17, 21):
         fires.append(("social_x_drip", "/api/cron/fetch-social-posts?mode=x&limit=40"))
 
-    # Social posts — X TAIL window, once a day at 03:00 UTC (quiet hour: only the
-    # authority-labels sync fires). Added 15 Sep 2026. The 4-hourly drip above
+    # Social posts — X TAIL window, once a day at 03:00 UTC (a quiet hour). Added 15 Sep 2026. The 4-hourly drip above
     # orders verified accounts first, and because every run hits the syndication
     # throttle within a handful of accounts it never reaches the unverified group:
     # 618 of 1,155 fetch-enabled X accounts (all unverified) were stale beyond 7

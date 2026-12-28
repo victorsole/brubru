@@ -153,8 +153,24 @@ def ingest_sesar_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:
     return _scrape(DOCS_PAGE, r"/node/\d+", "publication", fetch_bodies=fetch_bodies)
 
 
+def event_day(html: str) -> datetime | None:
+    """The first day of the event, from the page's own date block (`.date-details .date`,
+    "2 February 2027"). None where the page has no such block: never a date from elsewhere."""
+    node = BeautifulSoup(html, "html.parser").select_one(".date-details .date")
+    m = re.search(r"\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|"
+                  r"November|December) (\d{4})\b", node.get_text(" ", strip=True)) if node else None
+    if not m:
+        return None
+    return datetime.strptime(" ".join(m.groups()), "%d %B %Y").replace(tzinfo=timezone.utc)
+
+
 def ingest_sesar_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return _scrape(EVENTS_PAGE, r"/node/\d+", "event", fetch_bodies=fetch_bodies)
+    items = _scrape(EVENTS_PAGE, r"/node/\d+", "event", fetch_bodies=fetch_bodies)
+    for it in items:
+        r = http_get(it.public_url)
+        if r is not None:
+            it.document_date = event_day(r.text)
+    return items
 
 
 def ingest_sesar_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:

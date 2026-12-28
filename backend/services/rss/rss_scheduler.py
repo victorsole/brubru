@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from .rss_aggregator import RSSAggregator
 from .rss_processor import RSSProcessor
 from core.database import SessionLocal
+from services.schedulers.off_loop import off_loop
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +62,7 @@ class RSSScheduler:
 
         # Schedule breaking news sources (every 15 minutes)
         self.scheduler.add_job(
-            self._fetch_breaking_news,
+            off_loop(self._fetch_breaking_news),
             trigger=IntervalTrigger(minutes=self.polling_intervals["breaking_news"]),
             id="breaking_news_feeds",
             name="Fetch Breaking News Feeds",
@@ -71,7 +72,7 @@ class RSSScheduler:
 
         # Schedule institutional news (every 30 minutes)
         self.scheduler.add_job(
-            self._fetch_institutional_news,
+            off_loop(self._fetch_institutional_news),
             trigger=IntervalTrigger(minutes=self.polling_intervals["institutional_news"]),
             id="institutional_news_feeds",
             name="Fetch Institutional News Feeds",
@@ -81,7 +82,7 @@ class RSSScheduler:
 
         # Schedule research publications (every 60 minutes)
         self.scheduler.add_job(
-            self._fetch_research_feeds,
+            off_loop(self._fetch_research_feeds),
             trigger=IntervalTrigger(minutes=self.polling_intervals["research"]),
             id="research_feeds",
             name="Fetch Research Feeds",
@@ -91,7 +92,7 @@ class RSSScheduler:
 
         # Schedule feed health check (every 6 hours)
         self.scheduler.add_job(
-            self._check_feed_health,
+            off_loop(self._check_feed_health),
             trigger=IntervalTrigger(hours=6),
             id="feed_health_check",
             name="Check Feed Health",
@@ -101,7 +102,7 @@ class RSSScheduler:
 
         # Schedule cleanup of old entries (daily at 3 AM)
         self.scheduler.add_job(
-            self._cleanup_old_entries,
+            off_loop(self._cleanup_old_entries),
             trigger='cron',
             hour=3,
             minute=0,

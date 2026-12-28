@@ -1489,7 +1489,7 @@ GET /api/v1/opinions?committee=ITRE&published_from=2026-01-01
 A `PaginatedResponse[EPDocumentItem]` envelope, semantic-aliased subset of `/api/v1/ep-documents` filtered to `document_type ∈ {AD, PA}`. Same shape as `/api/v1/reports`.
 
 **Data freshness**
-Synced every 12 hours (02:00 / 14:00 UTC, warm tier) via the committee_work + amendment_documents syncs from EP doceo.""",
+Read from the European Parliament Open Data portal (committee documents) on the warm tier; a document not held yet is added within the next runs. The document text follows from its own job.""",
 )
 async def list_opinions(
     request: Request,

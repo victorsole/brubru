@@ -265,7 +265,7 @@ def _sql(*, q, name, role, programme, topic, dg, country, activity_type, is_sme,
                c.dg AS department, NULL::numeric AS tender_value_eur,
                greatest(e.updated_at, c.last_updated) AS changed, e.creation_date AS created, NULL::text AS text_key
           FROM fts_commitments c JOIN economy_items e ON e.id = c.economy_item_id
-         WHERE c.beneficiary_type IS DISTINCT FROM 'Private Persons'{fw}""")
+         WHERE c.beneficiary_type IS DISTINCT FROM 'Private Persons' AND e.removed_at IS NULL{fw}""")
     if use_awards:
         parts.append(f"""
         SELECT 'award' AS kind, n.publication_number AS ref,

@@ -30,7 +30,8 @@ from urllib.parse import quote, unquote
 import requests
 
 from services.funding.agency_status import from_source
-from services.scrapers.economy_common import Item, clean, raise_if_blocked
+from services.scrapers.user_agent import BOT_UA
+from services.scrapers.economy_common import Item, SourceBlocked, clean, note_partial_read, raise_if_blocked
 
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
@@ -187,6 +188,13 @@ def parse_positional_table(html: str, base: str, *, body_code: str, item_type: s
 
 def _fetch(url: str) -> str:
     return requests.get(url, headers=_HEADERS, timeout=40).text
+
+
+def _fetch_or_wall(url: str) -> str:
+    """A page's text; a refusal or a challenge page raises SourceBlocked, never parses to nothing."""
+    r = requests.get(url, headers=_HEADERS, timeout=40)
+    raise_if_blocked("procurement page", r.status_code, r.text)
+    return r.text
 
 
 def _split_calls(items: list[Item]) -> tuple[list[Item], list[Item]]:
@@ -538,7 +546,7 @@ def ingest_ema_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
 # while the Funding & Tenders portal holds their notices: Eurofound 10 (3 open), FRA 2 (both
 # open, though FRA's own page said "no open procedures"), EU-OSHA's calls for expression of
 # interest. Buyer ids read from SEDIA's cftPartyLegalEntityId on one notice of each.
-_FT_AGENCY_BUYER_IDS = {"eurofound": "47352392", "fra": "47352374", "eu_osha": "47352424"}
+_FT_AGENCY_BUYER_IDS = {"eurofound": "47352392", "fra": "47352374", "eu_osha": "47352424", "euaa": "47352474"}
 _FT_AGENCY_CACHE: dict = {}
 
 
@@ -554,6 +562,12 @@ def _ft_agency(body_code: str) -> list[Item]:
                               split_eoi=True)
     _FT_AGENCY_CACHE[body_code] = (time.time(), items)
     return items
+
+
+def ingest_euaa_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    """EUAA's tenders, from its notices on the Funding & Tenders portal (buyer 47352474). Its own
+    page, read for /funding/euaa-calls, was never read for tenders (owner decision, 28 Dec 2026)."""
+    return [it for it in _ft_agency("euaa") if it.item_type == "tender"]
 
 
 def ingest_ema_calls(*, fetch_bodies: bool = True, **_) -> list[Item]:
@@ -847,6 +861,156 @@ def ingest_efsa_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
     return portal + _efsa_drop_portal_duplicates(portal, _efsa_negotiated(now))
 
 
+# --------------------------------------------------------------------------- #
+# The body's own page and its Funding & Tenders notices (27 Dec 2026). Census of the portal's open
+# notices against the rows we hold: ETF, ECDC, EUDA and EEAS had open ones their own page did not
+# give us, and EUDA's page is refused. So each of these routes reads both.
+# --------------------------------------------------------------------------- #
+_UNION_BUYER_IDS = {"etf": "47352386", "ecdc": "47352438", "echa": "47352412", "eige": "47352446",
+                    "eurojust": "47352432", "euda": "47352422", "eeas": "47352512"}
+# A reference of the buyer's own, as its page writes it: one procedure then stays one row.
+_UNION_REFERENCES = {"euda": ("EUDA/", "EMCDDA/"), "etf": ("ETF/",), "ecdc": ("ECDC/",), "echa": ("ECHA/",),
+                     "eige": ("EIGE/",), "eurojust": ("EUROJUST/",), "eeas": ("EEAS",)}
+_WALL_STATUSES = (401, 403)
+
+
+def _norm_ref(text: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", (text or "").upper())
+
+
+def _same_by_id(row: Item, notice_id: str, call_ref: str) -> bool:
+    """The row carries the notice's id or the buyer's reference."""
+    text = _norm_ref(" ".join(str(x or "") for x in (
+        (row.extras or {}).get("tender_reference"), row.public_url, row.title, row.body_txt)))
+    root, call = _norm_ref(notice_id.rsplit("-", 1)[0]), _norm_ref(call_ref)
+    return (len(root) >= 8 and root in text) or (len(call) >= 8 and call in text)
+
+
+def _same_by_title(row: Item, call_ref: str, title: str, published: date) -> bool:
+    """One title, and the row was still running when the notice was published. The same title comes
+    back every few years, so a row that had closed by then is another procedure."""
+    own_ref = _norm_ref((row.extras or {}).get("tender_reference"))
+    if own_ref and call_ref and own_ref != _norm_ref(call_ref):
+        return False
+    a, b = _title_key(row.title or ""), _title_key(title or "")
+    if min(len(a), len(b)) < 25 or not (a in b or b in a):
+        return False
+    deadline = (row.extras or {}).get("deadline")
+    if deadline is None:
+        return (row.extras or {}).get("status") != "closed"
+    return (deadline.date() if isinstance(deadline, datetime) else deadline) >= published
+
+
+def _listed_row(own: list[Item], notice_id: str, call_ref: str, title: str, published: date) -> Item | None:
+    """The page's row of this notice: by id or reference first, else the latest still-running title."""
+    for row in own:
+        if _same_by_id(row, notice_id, call_ref):
+            return row
+    titled = [r for r in own if _same_by_title(r, call_ref, title, published)]
+    far = datetime.min.replace(tzinfo=timezone.utc)
+    return max(titled, key=lambda r: (r.extras or {}).get("deadline") or far, default=None)
+
+
+def _take_portal_state(row: Item, notice: Item) -> None:
+    """The portal says open: a page row that reads otherwise, or with an older deadline (an
+    extension), takes the portal's status and deadline."""
+    mine, theirs = (row.extras or {}).get("deadline"), notice.extras.get("deadline")
+    later = theirs is not None and (mine is None or theirs.date() > mine.date())     # the page gives no hour
+    if (row.extras or {}).get("status") == "open" and not later:
+        return
+    row.extras = {**(row.extras or {}), "status": "open", "deadline": theirs if later else mine}
+    said = "Open on the Funding & Tenders portal" + (
+        f", deadline {theirs.date().isoformat()}" if theirs else "") + "."
+    kept = re.sub(r"(?m)^(Status|Deadline): .*$[\n]?", "", row.body_txt or "")
+    row.body_txt = clean(f"{kept}\n{said}")
+    row.body_html = clean(re.sub(r"<li>(Status|Deadline): [^<]*</li>", "", row.body_html or "")
+                          + f"<p>{_html.escape(said)}</p>")
+
+
+def _held_rows(body_code: str) -> list:
+    """The body's procurement rows that came from its own page (a portal row must not suppress its
+    own update). A page lists what is current; an older row it dropped is still the same procedure."""
+    from sqlalchemy import text
+    from core.database import SessionLocal
+    session = SessionLocal()
+    try:
+        return session.execute(text(
+            "SELECT tender_reference, public_url, title, body_txt, status, deadline FROM economy_items "
+            "WHERE body_code = :b AND item_type IN ('tender', 'eoi_call') AND removed_at IS NULL "
+            "AND coalesce(source_kind, '') NOT LIKE '%\\_ft\\_notice'"), {"b": body_code}).all()
+    finally:
+        session.close()
+
+
+def _held_elsewhere(held: list, notice_id: str, call_ref: str, title: str, reference: str,
+                    published: date) -> bool:
+    """A stored page row of this procedure that the upsert could not merge with the notice (it has
+    no reference, or another): adding the notice would make a second row. A closed row is matched on
+    the id or reference only."""
+    for ref, url, held_title, body, status, deadline in held:
+        if ref == reference:
+            continue          # same reference: the upsert moves that row, one procedure stays one row
+        row = Item(body_code="", item_type="tender", title=held_title or "", public_url=url or "",
+                   body_txt=body or "", extras={"tender_reference": ref, "status": status, "deadline": deadline})
+        if _same_by_id(row, notice_id, call_ref) or (
+                status != "closed" and _same_by_title(row, call_ref, title, published)):
+            return True
+    return False
+
+
+def _open_portal_notices(body_code: str, own: list[Item], *, item_type: str, split_eoi: bool) -> list[Item]:
+    """The buyer's notices still open on the portal that the own page did not list. Open ones only:
+    old procedures are referenced differently on a page and on the portal."""
+    from services.retention import expired_item
+    results = _ft_buyer_results(body_code, _UNION_BUYER_IDS[body_code])
+    calls = {((r.get("metadata") or {}).get("identifier") or [None])[0]:
+             clean(((r.get("metadata") or {}).get("callIdentifier") or [""])[0] or "") for r in results}
+    held = _held_rows(body_code)
+    out = []
+    for it in _ft_notice_items(results, body_code=body_code, source_kind=f"{body_code}_ft_notice",
+                               now=datetime.now(timezone.utc), split_eoi=split_eoi):
+        notice = it.extras["tender_reference"]
+        call = calls.get(notice) or ""
+        day = it.document_date.date() if it.document_date else None
+        if (it.extras["status"] != "open" or (split_eoi and it.item_type != item_type)
+                or expired_item(it.item_type, day, it.extras.get("deadline"))):
+            continue
+        published = day or datetime.now(timezone.utc).date()
+        row = _listed_row(own, notice, call, it.title, published)
+        if row is not None:
+            _take_portal_state(row, it)
+            continue
+        it.item_type = item_type
+        if call.upper().startswith(_UNION_REFERENCES[body_code]):
+            it.extras["tender_reference"] = call
+        if _held_elsewhere(held, notice, call, it.title, it.extras["tender_reference"], published):
+            continue
+        out.append(it)
+    return out
+
+
+def with_portal_notices(body_code: str, read_own, *, item_type: str = "tender",
+                        split_eoi: bool = False) -> list[Item]:
+    """The body's own page, plus its open portal notices the page lacks. A page that refuses us is
+    named and the run is degraded, as is a page that lists nothing, or a portal that cannot be read."""
+    try:
+        own = read_own()
+    except (SourceBlocked, requests.HTTPError) as exc:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        if isinstance(exc, requests.HTTPError) and status not in _WALL_STATUSES:
+            raise
+        note_partial_read(f"{body_code.upper()}'s own procurement page is refused ({exc}); "
+                          "open notices read from the F&T portal")
+        return _open_portal_notices(body_code, [], item_type=item_type, split_eoi=split_eoi)
+    if not own:
+        note_partial_read(f"{body_code.upper()}'s own procurement page listed no {item_type}")
+    try:
+        return own + _open_portal_notices(body_code, own, item_type=item_type, split_eoi=split_eoi)
+    except Exception as exc:  # noqa: BLE001 -- the own page's rows are still written
+        note_partial_read(f"{body_code.upper()}: the F&T portal could not be read ({type(exc).__name__}: {exc})"[:300])
+        return own
+
+
 def parse_field_cards(html: str, base: str, *, body_code: str, item_type: str, source_kind: str,
                       title_substr: str, ref_field: str, deadline_field: str,
                       status: str = "") -> list[Item]:
@@ -884,11 +1048,15 @@ _EUROJUST = "https://www.eurojust.europa.eu"
 
 
 def ingest_eurojust_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    items = parse_field_cards(_fetch(_EUROJUST + "/about-us/procurement/ongoing-calls-for-tender"),
+    return with_portal_notices("eurojust", lambda: _eurojust_own(fetch_bodies))
+
+
+def _eurojust_own(fetch_bodies: bool) -> list[Item]:
+    items = parse_field_cards(_fetch_or_wall(_EUROJUST + "/about-us/procurement/ongoing-calls-for-tender"),
                               _EUROJUST, body_code="eurojust", item_type="tender",
                               source_kind="eurojust_procurement", title_substr="/procurement/",
                               ref_field="tender-reference", deadline_field="end-date", status="Open")
-    low = parse_field_cards(_fetch(_EUROJUST + "/about-us/procurement/low-value-contracts"),
+    low = parse_field_cards(_fetch_or_wall(_EUROJUST + "/about-us/procurement/low-value-contracts"),
                             _EUROJUST, body_code="eurojust", item_type="tender",
                             source_kind="eurojust_procurement", title_substr="/procurement/",
                             ref_field="tender-reference", deadline_field="end-date",
@@ -904,10 +1072,14 @@ _ETF = "https://www.etf.europa.eu"
 
 
 def ingest_etf_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    return with_portal_notices("etf", lambda: _etf_own(fetch_bodies))
+
+
+def _etf_own(fetch_bodies: bool) -> list[Item]:
     # deadline_field="deadline" finds the field; the closing date also appears in
     # the card body ("Deadline ... DD/MM/YYYY"), which the window date-search picks up.
     return _from_item_pages(parse_field_cards(
-        _fetch(_ETF + "/en/about/procurement"), _ETF, body_code="etf", item_type="tender",
+        _fetch_or_wall(_ETF + "/en/about/procurement"), _ETF, body_code="etf", item_type="tender",
         source_kind="etf_procurement", title_substr="/en/about/procurement/",
         # No status word: the listing also shows closed tenders ("Tender status Closed" on their
         # pages), so "Open" for all of them was ours; the deadline decides (26 Oct 2026).
@@ -932,10 +1104,12 @@ _EUDA = "https://www.euda.europa.eu"
 
 
 def ingest_euda_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    r = requests.get(_EUDA + "/about/procurement_en", headers=_HEADERS, timeout=40)
-    raise_if_blocked("procurement page", r.status_code, r.text)    # until 2 Nov 2026 it parsed to nothing, in silence
+    return with_portal_notices("euda", lambda: _euda_own(fetch_bodies))
+
+
+def _euda_own(fetch_bodies: bool) -> list[Item]:
     return _from_item_pages(parse_positional_table(
-        r.text, _EUDA,
+        _fetch_or_wall(_EUDA + "/about/procurement_en"), _EUDA,       # a 403 until 2 Nov parsed to nothing
         body_code="euda", item_type="tender", source_kind="euda_procurement",
         title_col=1, ref_col=0, deadline_col=3, status="",   # the deadline decides, as for ETF
     ), fetch_bodies=fetch_bodies)
@@ -1462,6 +1636,10 @@ def _ecdc_item(row: dict, detail: dict | None, now: datetime) -> Item:
 
 
 def ingest_ecdc_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    return with_portal_notices("ecdc", lambda: _ecdc_own(fetch_bodies))
+
+
+def _ecdc_own(fetch_bodies: bool) -> list[Item]:
     """Every listing page (stop at the first empty one), plus detail pages for the
     first pages and every procedure whose deadline is still ahead. The whole archive
     is read once with ECDC_FULL_DETAILS=1."""
@@ -1770,12 +1948,22 @@ def _echa_merge_double_listings(items: list[Item], rows: list[dict]) -> list[Ite
     return [it for it in items if it.public_url not in drop]
 
 
+def _echa_page(url: str) -> str:
+    """One ECHA page under Brubru's own name; a refusal or a challenge page raises SourceBlocked."""
+    r = requests.get(url, headers={"User-Agent": BOT_UA}, timeout=40)
+    raise_if_blocked("procurement page", r.status_code, r.text)
+    if "Azure WAF" in r.text[:4000]:
+        raise SourceBlocked(f"procurement page: HTTP {r.status_code} with a JavaScript challenge")
+    return r.text
+
+
 def _echa_all(*, fetch_bodies: bool = True) -> list[Item]:
-    """Current and closed calls in ONE browser session; detail pages for every current
-    call each run, and for the closed archive once, with ECHA_FULL_DETAILS=1."""
+    """Current and closed calls; detail pages for every current call each run, and for the closed
+    archive once, with ECHA_FULL_DETAILS=1. Read plainly under our own name: ECHA's firewall asks a
+    browser to solve a JavaScript challenge, and we do not pass challenges (D12, 27 Dec 2026), so a
+    refusal is a wall (SourceBlocked) and the run reads the portal's notices only, degraded."""
     import os
     import time
-    from services.scrapers.waf_browser_fetcher import WafBrowserFetcher
     full = os.environ.get("ECHA_FULL_DETAILS") == "1"
     key = (fetch_bodies, full)
     hit = _ECHA_CACHE.get(key)
@@ -1784,40 +1972,42 @@ def _echa_all(*, fetch_bodies: bool = True) -> list[Item]:
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     seen: set = set()
-    with WafBrowserFetcher() as f:
-        rows = (_echa_rows(f.fetch(_ECHA_PROCUREMENT_URL, strip_chrome=False).html, current=True)
-                + _echa_rows(f.fetch(_ECHA_CLOSED_URL, strip_chrome=False).html, current=False))
-        if not rows:
-            raise RuntimeError("ECHA business-opportunities pages parsed to zero rows")
-        unique_rows = []
-        for r in rows:                  # a call moving to the closed page mid-run
-            if r["url"] not in seen:
-                seen.add(r["url"])
-                unique_rows.append(r)
-        rows = unique_rows
-        proc_keys = [_echa_same_procedure_key(r) for r in rows]
-        doubled = {k for k in proc_keys if k and proc_keys.count(k) > 1}
-        for row, proc_key in zip(rows, proc_keys):
-            detail = None
-            # Pages of a procedure listed twice are read every run, so the choice of
-            # which page to keep (the longer text) is the same every day.
-            if fetch_bodies and (row["current"] or full or proc_key in doubled):
-                try:
-                    detail = _echa_detail(f.fetch(row["url"], strip_chrome=False).html)
-                except Exception as exc:  # noqa: BLE001 - one page must not stop the run
-                    print(f"    [WARN] echa detail {row['url'][-60:]}: {type(exc).__name__}", flush=True)
-            items.append(_echa_item(row, detail, now))
+    rows = (_echa_rows(_echa_page(_ECHA_PROCUREMENT_URL), current=True)
+            + _echa_rows(_echa_page(_ECHA_CLOSED_URL), current=False))
+    if not rows:
+        raise RuntimeError("ECHA business-opportunities pages parsed to zero rows")
+    unique_rows = []
+    for r in rows:                  # a call moving to the closed page mid-run
+        if r["url"] not in seen:
+            seen.add(r["url"])
+            unique_rows.append(r)
+    rows = unique_rows
+    proc_keys = [_echa_same_procedure_key(r) for r in rows]
+    doubled = {k for k in proc_keys if k and proc_keys.count(k) > 1}
+    for row, proc_key in zip(rows, proc_keys):
+        detail = None
+        # Pages of a procedure listed twice are read every run, so the choice of
+        # which page to keep (the longer text) is the same every day.
+        if fetch_bodies and (row["current"] or full or proc_key in doubled):
+            try:
+                time.sleep(1)
+                detail = _echa_detail(_echa_page(row["url"]))
+            except Exception as exc:  # noqa: BLE001 - one page must not stop the run
+                print(f"    [WARN] echa detail {row['url'][-60:]}: {type(exc).__name__}", flush=True)
+        items.append(_echa_item(row, detail, now))
     items = _echa_merge_double_listings(items, rows)
     _ECHA_CACHE[key] = (time.time(), items)
     return items
 
 
 def ingest_echa_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return [i for i in _echa_all(fetch_bodies=fetch_bodies) if i.item_type == "tender"]
+    return with_portal_notices("echa", lambda: [i for i in _echa_all(fetch_bodies=fetch_bodies)
+                                                  if i.item_type == "tender"], item_type="tender", split_eoi=True)
 
 
 def ingest_echa_calls(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return [i for i in _echa_all(fetch_bodies=fetch_bodies) if i.item_type == "eoi_call"]
+    return with_portal_notices("echa", lambda: [i for i in _echa_all(fetch_bodies=fetch_bodies)
+                                                  if i.item_type == "eoi_call"], item_type="eoi_call", split_eoi=True)
 
 
 # --- EIGE — defensive empty-listing handler ------------------------------- #
@@ -2025,11 +2215,13 @@ def _eige_experts_detail(page: str) -> dict:
 
 
 def ingest_eige_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return [it for it in _eige_all(fetch_bodies=fetch_bodies) if it.item_type == "tender"]
+    return with_portal_notices("eige", lambda: [i for i in _eige_all(fetch_bodies=fetch_bodies)
+                                                  if i.item_type == "tender"], item_type="tender", split_eoi=True)
 
 
 def ingest_eige_calls(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return [it for it in _eige_all(fetch_bodies=fetch_bodies) if it.item_type == "eoi_call"]
+    return with_portal_notices("eige", lambda: [i for i in _eige_all(fetch_bodies=fetch_bodies)
+                                                  if i.item_type == "eoi_call"], item_type="eoi_call", split_eoi=True)
 
 
 # --- FRA — Playwright (Anubis WAF) + defensive empty handling ------------- #
@@ -2058,7 +2250,11 @@ _EEA = "https://www.eea.europa.eu"
 # shared procurement shape; add EEA's own calls for interest (published on its Plone
 # site, whose pages have a JSON form at /++api++/), the kind in the body.
 _EEA_FT_BUYER_ID = "47352390"
-_EEA_CALLS = ("remunerated-scientific-experts", "topic-centres-call-for-interest")
+# slug -> where the page is now (the EEA moved both under /work-with-us before 27 Dec 2026, and the
+# old JSON address answers with HTML). The stored public_url keeps the old address, which redirects,
+# so an item keeps its id.
+_EEA_CALLS = {"remunerated-scientific-experts": "work-with-us/procurement-and-grants/remunerated-scientific-experts",
+              "topic-centres-call-for-interest": "work-with-us/topic-centres-call-for-interest"}
 _SEDIA_STATUS = {"forthcoming": "forthcoming", "open": "open", "closed": "closed"}
 
 
@@ -2085,8 +2281,13 @@ def _ft_buyer_results(body_code: str, buyer_id: str) -> list[dict]:
     while True:
         # A TOTAL order, or paging repeats some notices and skips others: unsorted,
         # SEDIA returned 212 results holding 210 distinct notices (30 Sep 2026).
-        batch = sedia.fetch_sedia_page(page, page_size=100, query=query,
-                                       sort={"field": "identifier", "order": "ASC"}).get("results") or []
+        data = sedia.fetch_sedia_page(page, page_size=100, query=query,
+                                      sort={"field": "identifier", "order": "ASC"})
+        if "results" not in (data or {}):
+            # A failed page is not the end of the list: until 27 Dec 2026 it read as one, so a
+            # buyer's list could arrive cut short, or "no notices" for a buyer that has hundreds.
+            raise RuntimeError(f"SEDIA page {page} for {body_code} (buyer {buyer_id}) could not be read")
+        batch = data["results"] or []
         results += batch
         if len(batch) < 100:
             break
@@ -2162,8 +2363,13 @@ def _ft_buyer_notices(*, body_code: str, buyer_id: str, source_kind: str, now: d
     """Every Funding & Tenders notice of one EU buyer (SEDIA cftPartyLegalEntityId), in the
     shared procurement shape. One reader for every agency that publishes on the portal
     (Victor, 30 Sep 2026: EEA and EFSA first)."""
+    return _ft_notice_items(_ft_buyer_results(body_code, buyer_id), body_code=body_code,
+                            source_kind=source_kind, now=now, split_eoi=split_eoi)
+
+
+def _ft_notice_items(results: list[dict], *, body_code: str, source_kind: str, now: datetime,
+                     split_eoi: bool = False) -> list[Item]:
     sedia = _sedia_helpers()
-    results = _ft_buyer_results(body_code, buyer_id)
     items, seen = [], set()
     for res in results:
         row = sedia.normalise_row(res)
@@ -2226,9 +2432,9 @@ def _ft_buyer_notices(*, body_code: str, buyer_id: str, source_kind: str, now: d
 def _eea_own_calls(now: datetime) -> list[Item]:
     """EEA's own calls for interest, read from its Plone JSON API."""
     items = []
-    for sub in _EEA_CALLS:
+    for sub, path in _EEA_CALLS.items():
         page = f"{_EEA}/en/about/procurement-and-grants/{sub}"
-        r = requests.get(f"{_EEA}/++api++/en/about/procurement-and-grants/{sub}",
+        r = requests.get(f"{_EEA}/++api++/en/about/{path}",
                          headers={**_HEADERS, "Accept": "application/json"}, timeout=40)
         r.raise_for_status()
         d = r.json()
@@ -2263,9 +2469,16 @@ def _eea_own_calls(now: datetime) -> list[Item]:
 
 def ingest_eea_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
     now = datetime.now(timezone.utc)
-    return (_ft_buyer_notices(body_code="eea", buyer_id=_EEA_FT_BUYER_ID,
-                              source_kind="eea_ft_notice", now=now)
-            + _eea_own_calls(now))
+    portal = _ft_buyer_notices(body_code="eea", buyer_id=_EEA_FT_BUYER_ID,
+                               source_kind="eea_ft_notice", now=now)
+    try:
+        own = _eea_own_calls(now)
+    except (requests.RequestException, ValueError) as exc:
+        # The EEA's two calls for interest are a few rows; a moved page must not take the
+        # portal's hundreds of notices with it, as it did from 5 December 2026.
+        note_partial_read(f"EEA's own calls for interest not read ({type(exc).__name__})")
+        own = []
+    return portal + own
 
 
 # --- EU-OSHA — Drupal Views views-row + per-year archive ------------------ #
