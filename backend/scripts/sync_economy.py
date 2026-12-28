@@ -463,6 +463,7 @@ INGESTORS = {
     ("sesar", "publication"):   sesar_agency.ingest_sesar_publications,
     ("sesar", "event"):         sesar_agency.ingest_sesar_events,
     ("sesar", "topic"):         sesar_agency.ingest_sesar_topics,
+    ("f4e", "news"):            f4e_agency.ingest_f4e_news,
     ("f4e", "press_release"):   f4e_agency.ingest_f4e_press_releases,
     ("f4e", "publication"):     f4e_agency.ingest_f4e_publications,
     ("f4e", "topic"):           f4e_agency.ingest_f4e_topics,
@@ -615,6 +616,14 @@ def _drop_furniture_bodies(it) -> None:
                or looks_like_file_bytes(bt)):
         it.body_txt = None
         it.body_html = None
+
+
+# Registers write "no date" as a date: ESMA's FIRDS gives 1900-01-01 and 9999-12-30, EUIPO 1900-01-01
+# (105 rows and 1 row, 27 Dec 2026). The source's line stays in body_txt; the date field is empty.
+def _reject_placeholder_date(it) -> None:
+    d = getattr(it, "document_date", None)
+    if d and (d.year >= 9999 or (d.year, d.month, d.day) == (1900, 1, 1)):
+        it.document_date = None
 
 
 def _reject_future_news_date(it) -> None:
@@ -920,6 +929,7 @@ def _run_one(db: ChunkedDb, body: str, itype: str, *, fetch_bodies: bool, legal_
         if it.public_url and _is_asset_disposal(it):
             continue
         if it.public_url:
+            _reject_placeholder_date(it)
             _reject_future_news_date(it)
             _drop_furniture_bodies(it)
             by_url[(it.body_code, it.item_type, it.public_url)] = it

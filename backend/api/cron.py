@@ -1029,8 +1029,8 @@ async def cron_sync_daily(
 # three daily batches fired at 10:00 / 15:00 / 21:00 UTC (otherwise-quiet hours)
 # so the scraper load is spread rather than hitting every EU site at once.
 # `commission` is intentionally excluded: its sources (sanctions, comitology,
-# GIs, trade defence, JRC, transparency register) are already on the daily and
-# weekly tiers via their dedicated backfill scripts.
+# trade defence, JRC, transparency register) are on the daily and weekly tiers
+# via their dedicated scripts; its geographical indications are in commission_heavy.
 _ECONOMY_BATCHES: list[list[str]] = [
     # batch 0 (10:00 UTC) — financial-sector + early-alphabet bodies
     # Playwright-fed body for this window: cepol (one heavy Chromium body per
@@ -1228,6 +1228,10 @@ _COMMISSION_HEAVY_TYPES: list[str] = [
     "tariff_ruling",       # EBTI binding tariff rulings (~76k; slow EBTI export)
     "tariff_code",         # TARIC tariff codes (~13k)
     "funding_recipient",   # FTS funding recipients (~186k)
+    # eAmbrosia's two full lists (/geographical-indications/eu-register and /third-country). No job
+    # read them: frozen since 17 Aug 2026, 19 entries behind the register on 27 Dec.
+    "geographical_indication",
+    "third_country_gi",
 ]
 # DG COMP cases: state aid (weekly since June) and DMA, which had no scheduler (last read 17 Aug 2026).
 _COMPETITION_CASE_TYPES: tuple = ("state_aid_case", "dma_case")
@@ -1331,7 +1335,8 @@ async def cron_sync_commission_heavy(authorization: str = Header(...)):
 # ---- Weekly Cellar reconciles --------------------------------------------
 # Each sync reads its whole span again and inserts what a rolling window missed (the Cellar query
 # answers short at random). One after the other, on Saturday night, away from the warm Cellar
-# syncs and from each other; at worst 2 h 40. The --reconcile flags come with 71587d2e.
+# syncs and from each other; at worst 2 h 55, within the 01:55
+# cut-off from 23:00. The --reconcile flags come with 71587d2e.
 _CELLAR_RECONCILE_JOBS: tuple = (
     # (ledger key, script, arguments, seconds)
     ("cjeu_case_law_full_year", "scripts/sync_economy.py",
@@ -1342,6 +1347,10 @@ _CELLAR_RECONCILE_JOBS: tuple = (
     ("reconcile_general_publications", "scripts/sync_general_publications.py", ("--apply", "--reconcile"), 600),
     ("reconcile_general_publication_bodies", "scripts/fetch_general_publication_bodies.py",
      ("--apply", "--limit", "50", "--workers", "2"), 900),
+    # Agency publications by corporate author (/<body>/publications), last 180 days. Last, so it is
+    # the one left to next week when the night runs out.
+    ("cellar_body_publications", "scripts/sync_cellar_body_publications.py",
+     ("--apply", "--body-limit", "60", "--max-seconds", "350", "--body-seconds", "300"), 900),
 )
 _cellar_reconcile_running: set = set()
 # The warm and fast tiers read Cellar too, and the pause between requests holds inside one process

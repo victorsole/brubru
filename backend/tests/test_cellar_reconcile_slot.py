@@ -38,9 +38,9 @@ def test_one_at_a_time_with_the_stated_timeouts_and_a_failure_does_not_stop_the_
     assert [(k, t) for k, _, t in seen] == [
         ("cjeu_case_law_full_year", 3600), ("reconcile_register_documents", 2700), ("reconcile_register_bodies", 900),
         ("reconcile_secondary_acts", 900), ("reconcile_general_publications", 600),
-        ("reconcile_general_publication_bodies", 900)]
+        ("reconcile_general_publication_bodies", 900), ("cellar_body_publications", 900)]
     assert all("--apply" in a for _, a, _ in seen[1:])
-    assert rows[0] == ("cellar_reconcile", "cjeu_case_law_full_year", "failed") and len(rows) == 6
+    assert rows[0] == ("cellar_reconcile", "cjeu_case_law_full_year", "failed") and len(rows) == 7
 
 
 def test_the_slot_is_saturday_23_brussels_and_no_other_hour():
@@ -97,7 +97,7 @@ def test_a_job_that_would_run_past_0155_is_skipped_and_says_so(monkeypatch):
     monkeypatch.setattr(cron, "_brussels_now", lambda: clock[0])
     monkeypatch.setattr(cron, "_record_tier_results", lambda tier, res, keys: rows.update(res))
     asyncio.run(cron._run_cellar_reconcile_bg())
-    assert len(rows) == 6 and ran == [k for k, r in rows.items() if r["status"] == "success"]
+    assert len(rows) == 7 and ran == [k for k, r in rows.items() if r["status"] == "success"]
     skipped = {k: r for k, r in rows.items() if r["status"] == "degraded"}
     assert skipped and all("past 01:55" in r["stderr_tail"] for r in skipped.values())
     assert clock[0] - datetime.timedelta(minutes=30) <= datetime.datetime(2027, 1, 3, 1, 55)

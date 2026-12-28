@@ -25,7 +25,8 @@ from api.v1._envelope import PaginatedResponse, build_envelope
 from api.v1._body import plain_summary
 from api.v1._search import title_first
 from api.v1._row_dates import row_updated
-from api.v2._removed_column import has_removed_at
+from api.v2._removed_column import has_removed_at, has_superseded_by
+from scripts.sync_cellar_body_publications import BODIES as CELLAR_BODIES
 from services.funding.shared_fields import legacy, with_body_names
 from api.v1._change_window import (SYNC_ORDERS, SYNC_PARAMS_DOC, UpperBoundDatetime, sql_order,
                                    sql_window, validate_window)
@@ -80,7 +81,7 @@ class EconomyItem(_DataPoints):
     item_type: str = Field(..., description="news | publication | event | legal.")
     title: str
     summary: Optional[str] = None
-    source_kind: Optional[str] = Field(None, description="How the item was ingested: rss | html | pdf | cellar.")
+    source_kind: Optional[str] = Field(None, description="How the item was ingested: rss | html | pdf | cellar | cellar_pub (a publication read from the Publications Office by corporate author).")
     removed_date: Optional[datetime] = Field(None, description="Present only when the source no longer serves this item: when Brubru found it gone. Lists hide such items unless include_removed=true.")
 
     @model_serializer(mode="wrap")
@@ -213,6 +214,8 @@ def _list_items(db: Session, body_code: str, item_type: str, q, since, until, or
     marks = has_removed_at(db)           # migration 360: gone from the source, kept by id
     if marks and not include_removed:
         where.append("removed_at IS NULL")
+    if has_superseded_by(db) and not include_removed:
+        where.append("superseded_by IS NULL")
     params = {"bc": body_code, "it": item_type, "limit": limit, "offset": (page - 1) * limit}
     date_sort = _PROC_DATE_SORT if procurement else _DATE_SORT
     # The incremental-sync window and orders (23 Oct 2026): every factory list carried
@@ -309,7 +312,7 @@ The {noun} this body publishes, newest first. {extra}
 Track what {acro} is publishing without scraping its website. Filter by free text or date, page through the archive, then call the detail endpoint for an item's full body.
 
 **Input**
-`q` free-text search, `since` / `until` (YYYY-MM-DD) on the item date{filters}, `order` (recent | oldest | title), `page`, `limit` ({limits}), `include_body`, `include_removed` (also list items the source no longer serves).
+`q` free-text search, `since` / `until` (YYYY-MM-DD) on the item date{filters}, `order` (recent | oldest | title), `page`, `limit` ({limits}), `include_body`, `include_removed` (also list items the source no longer serves, and Publications Office rows the body's website row has replaced).
 <<SYNC_PARAMS>>
 
 **Try it**
@@ -434,6 +437,10 @@ def register_resource(router, *, body_code, item_type, slug, noun, body_name, ac
     deprecated=True marks both routes deprecated in the schema: a legacy route that still answers.
     coverage_note: how the corpus is bounded; the list then says coverage_complete false."""
     limit_default, limit_max = (50, 200) if funding_standard else (20, 100)
+    if item_type == "publication" and body_code in CELLAR_BODIES:
+        source = (f"{source}; publications the Publications Office files under the body's name, which the "
+                  "website list lacks (reports, studies, factsheets, newsletters and other publications) are "
+                  "added weekly (`source_kind` cellar_pub)")
     if funding_standard:
         FUNDING_LISTS[(body_code, item_type)] = {"procurement": procurement, "reference_name": reference_name}
     filters = (_funding_procurement_filters if procurement else _funding_filters) if funding_standard else _no_filters

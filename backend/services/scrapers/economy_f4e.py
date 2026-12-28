@@ -13,12 +13,18 @@ F4E is the EU agency that manages Europe's contribution to ITER and the Broader
 Approach fusion-energy projects. Reads from economy_items (body row seeded by
 migration 188); 5 mandatory datapoints. Scope: read:economy. No LLM is used.
 
+  - news          : the site's posts through WordPress's JSON API (/wp-json/wp/v2/posts, with the
+    text inline). The press-releases page stopped adding PDFs after 5 March 2025; F4E's
+    announcements have continued as news posts.
+
 (The Governing Board "Meetings & Decisions" PDFs are a deeper follow-up: most are
 untitled download links inside a meetings table rather than titled list items.)
 """
 from __future__ import annotations
 
+import html
 import re
+import time
 from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
@@ -43,6 +49,8 @@ def _title_from_filename(url: str) -> str:
 _BASE = "https://fusionforenergy.europa.eu"
 PRESS_PAGE = f"{_BASE}/press-releases/"
 PUB_PAGE = f"{_BASE}/publications/"
+NEWS_API = f"{_BASE}/wp-json/wp/v2/posts?per_page=100&_fields=date,link,title,content&page="
+NEWS_MAX_PAGES = 30      # 11 pages held 1,025 posts on 27 Dec 2026
 
 _TOPIC_PATHS = [
     "/our-mission-values/", "/what-is-fusion/", "/merits-of-fusion-energy/",
@@ -106,6 +114,49 @@ def _scrape_pdfs(url: str, item_type: str, *, fetch_bodies: bool, en_only: bool)
             dt, _prov = extract_dateline_or_url_date(body_txt or "", it.public_url)
             if dt is not None:
                 it.document_date = dt
+    return items
+
+
+def _post_body(content: str) -> tuple[str | None, str | None]:
+    """(text, html) of a post's content. One line per block: the posts split words across several
+    inline links ("I|T|ER"), which a line-per-tag reading breaks apart."""
+    soup = BeautifulSoup(content, "html.parser")
+    for tag in soup(["script", "style", "noscript", "form", "iframe"]):
+        tag.decompose()
+    blocks = soup.find_all(["p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "figcaption", "td", "th"])
+    lines = [" ".join(b.get_text().split()) for b in blocks
+             if not b.find_parent(["p", "li", "figcaption", "td", "th"])]
+    text = "\n".join(line for line in lines if line) or " ".join(soup.get_text(" ").split())
+    return (text.replace("\x00", ""), str(soup).replace("\x00", "")) if text else (None, None)
+
+
+def ingest_f4e_news(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    """Every post, newest first; the whole archive is eleven requests with the text included."""
+    items: list[Item] = []
+    now = datetime.now(timezone.utc)
+    total = 1
+    for page in range(1, NEWS_MAX_PAGES + 1):
+        if page > total:
+            break
+        if page > 1:
+            time.sleep(1.0)
+        r = http_get(f"{NEWS_API}{page}")
+        if r is None:
+            # A short list would read as complete: fail the read, the next run takes it whole.
+            raise RuntimeError(f"f4e/news: page {page} of {total} of the posts API did not answer")
+        total = int(r.headers.get("x-wp-totalpages") or total)
+        posts = r.json()
+        for post in posts:
+            title = clean(html.unescape((post.get("title") or {}).get("rendered") or ""))
+            link, stamp = post.get("link"), (post.get("date") or "")[:10]
+            if not title or not link or not stamp:
+                continue
+            content = (post.get("content") or {}).get("rendered") or ""
+            body_txt, body_html = _post_body(content) if fetch_bodies else (None, None)
+            items.append(Item(body_code="f4e", item_type="news", title=title[:300], public_url=link,
+                              document_date=datetime.fromisoformat(stamp).replace(tzinfo=timezone.utc),
+                              creation_date=now, source_kind="wp_json", guid=link,
+                              body_txt=body_txt, body_html=body_html))
     return items
 
 

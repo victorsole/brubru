@@ -80,3 +80,13 @@ def test_fail_on_error_exits_1_unless_something_was_read(monkeypatch, outcome):
         with pytest.raises(SystemExit) as stop:
             sync_economy.main()
         assert stop.value.code == 1
+
+
+@pytest.mark.parametrize("item_type", ["geographical_indication", "third_country_gi"])
+def test_the_gi_registers_have_a_weekly_job_that_fails_on_an_empty_read(monkeypatch, item_type):
+    calls, rows = _run(monkeypatch)
+    by_name = {n: (s, a) for n, s, a in calls}
+    script, args = by_name[f"commission_{item_type}"]
+    assert script == "scripts/sync_economy.py"
+    assert args[:4] == ["--body", "commission", "--type", item_type] and "--fail-on-error" in args
+    assert ("commission", item_type) in sync_economy.INGESTORS
