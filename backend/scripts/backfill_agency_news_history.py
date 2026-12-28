@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import time
 from datetime import date, datetime, timezone
@@ -83,7 +84,7 @@ def _sources(body: str):
 
 
 BODIES = ("acer", "easa", "eccc", "emsa", "enisa", "era", "eu_lisa", "eurojust", "euspa", "frontex",
-          "eppo", "esm")
+          "eppo", "esm", "ecb")
 
 
 def _day(value) -> date | None:
@@ -95,6 +96,12 @@ def _day(value) -> date | None:
 
 def listed(body: str, *, get=paced_get) -> tuple[dict, list[str]]:
     """{url: (title, date, summary)} of every listed item dated FLOOR or later, and what was not read."""
+    if body == "ecb":   # not a paged list: the ECB's own database of its publications
+        from services.scrapers import economy_ecb
+        try:
+            return economy_ecb.list_press_history(get)
+        except RuntimeError as exc:
+            return {}, [str(exc)]
     floor = date.fromisoformat(FLOOR)
     found: dict = {}
     unread: list[str] = []
@@ -134,6 +141,20 @@ def listed(body: str, *, get=paced_get) -> tuple[dict, list[str]]:
 
 
 _HELD = "SELECT public_url FROM economy_items WHERE body_code = %s AND item_type = 'news'"
+# The ECB's feeds file some press pages as publications: held under any type is held.
+_HELD_ANY_TYPE = "SELECT public_url FROM economy_items WHERE body_code = %s"
+
+
+def _held_sql(body: str) -> str:
+    return _HELD_ANY_TYPE if body == "ecb" else _HELD
+
+
+def _same_page(body: str, url: str) -> str:
+    """The key two spellings of one page share. ESM re-spelled its bond addresses from
+    "eu1-billion" to "eur1-billion": six held press releases read as missing (28 Dec 2026)."""
+    return re.sub(r"-eur(?=\d)", "-eu", url) if body == "esm" else url
+
+
 _INSERT = ("INSERT INTO economy_items (body_code, item_type, title, summary, public_url, body_txt, body_html, "
            "document_date, creation_date, source_kind, guid) "
            "VALUES (%s, 'news', %s, %s, %s, %s, %s, %s, %s, %s, %s) "
@@ -176,7 +197,7 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
 
     def held_of(body):
         def work(cur):
-            cur.execute(_HELD, (body,))
+            cur.execute(_held_sql(body), (body,))
             return {r[0] for r in cur.fetchall()}
         return session(work)
 
@@ -217,7 +238,9 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
                 continue
             debts += unread
             held = held_of(body) if args.apply else cached[body]
-            missing = sorted((u for u in found if u not in held), key=lambda u: str(found[u][1]), reverse=True)
+            held_pages = {_same_page(body, u) for u in held}
+            missing = sorted((u for u in found if _same_page(body, u) not in held_pages),
+                             key=lambda u: str(found[u][1]), reverse=True)
             total_missing += len(missing)
             print(f"[INFO] {body}: listed since {FLOOR}={len(found)} held={len(held)} missing={len(missing)}"
                   + (f" e.g. {[(_day(found[u][1]).isoformat(), u) for u in missing[:2]]}" if missing else ""),
