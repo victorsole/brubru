@@ -58,6 +58,17 @@ def expired_project(end_date) -> bool:
     return day is not None and day < date.fromisoformat(FLOOR)
 
 
+def expired_comitology(created, meeting_start=None, meeting_end=None) -> bool:
+    """A committee document the rule on eu_comitology_documents would delete (O319)."""
+    def day(d):
+        if isinstance(d, datetime):
+            return d.date()
+        return date.fromisoformat(d[:10]) if isinstance(d, str) and d else d or None
+    created, last = day(created), day(meeting_end) or day(meeting_start) or day(created)
+    floor = date.fromisoformat(FLOOR)
+    return created is not None and created < floor and last < floor
+
+
 @dataclass(frozen=True)
 class Rule:
     table: str
