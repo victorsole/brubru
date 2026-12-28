@@ -54,13 +54,10 @@ def _iso_date(s: str) -> datetime | None:
         return None
 
 
-def ingest_frontex_news(*, fetch_bodies: bool = True) -> list[Item]:
-    items: list[Item] = []
-    now = datetime.now(timezone.utc)
-    r = http_get(_BASE + NEWS_LISTING)
-    if r is None:
-        return items
-    soup = BeautifulSoup(r.text, "html.parser")
+def _parse_news(html: str):
+    """(url, title, date) for each release card of one listing page."""
+    out = []
+    soup = BeautifulSoup(html, "html.parser")
     seen: set[str] = set()
     for art in soup.select("article"):
         link = None
@@ -78,7 +75,18 @@ def ingest_frontex_news(*, fetch_bodies: bool = True) -> list[Item]:
         title = clean(link.get_text(" ", strip=True))
         d = art.select_one("span.date")
         doc_dt = _iso_date(d.get_text(strip=True) if d else "") or _iso_date(art.get_text(" ", strip=True))
-        items.append(Item(body_code="frontex", item_type="news", title=title[:300],
+        out.append((url, title[:300], doc_dt))
+    return out
+
+
+def ingest_frontex_news(*, fetch_bodies: bool = True) -> list[Item]:
+    items: list[Item] = []
+    now = datetime.now(timezone.utc)
+    r = http_get(_BASE + NEWS_LISTING)
+    if r is None:
+        return items
+    for url, title, doc_dt in _parse_news(r.text):
+        items.append(Item(body_code="frontex", item_type="news", title=title,
                           public_url=url, document_date=doc_dt, creation_date=now,
                           source_kind="html", guid=url))
     if fetch_bodies:
