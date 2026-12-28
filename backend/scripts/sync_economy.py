@@ -233,6 +233,7 @@ INGESTORS = {
     # line with the ingested ones so the Tenderator agency feed shows all
     # decentralised EU bodies, not just the original 6.
     ("euaa", "eoi_call"): agency_procurement.ingest_euaa_calls,
+    ("euaa", "tender"): agency_procurement.ingest_euaa_tenders,
     ("euda", "tender"): agency_procurement.ingest_euda_tenders,
     ("enisa", "tender"): agency_procurement.ingest_enisa_tenders,
     ("enisa", "eoi_call"): agency_procurement.ingest_enisa_calls,

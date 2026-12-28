@@ -545,7 +545,7 @@ def ingest_ema_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
 # while the Funding & Tenders portal holds their notices: Eurofound 10 (3 open), FRA 2 (both
 # open, though FRA's own page said "no open procedures"), EU-OSHA's calls for expression of
 # interest. Buyer ids read from SEDIA's cftPartyLegalEntityId on one notice of each.
-_FT_AGENCY_BUYER_IDS = {"eurofound": "47352392", "fra": "47352374", "eu_osha": "47352424"}
+_FT_AGENCY_BUYER_IDS = {"eurofound": "47352392", "fra": "47352374", "eu_osha": "47352424", "euaa": "47352474"}
 _FT_AGENCY_CACHE: dict = {}
 
 
@@ -561,6 +561,12 @@ def _ft_agency(body_code: str) -> list[Item]:
                               split_eoi=True)
     _FT_AGENCY_CACHE[body_code] = (time.time(), items)
     return items
+
+
+def ingest_euaa_tenders(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    """EUAA's tenders, from its notices on the Funding & Tenders portal (buyer 47352474). Its own
+    page, read for /funding/euaa-calls, was never read for tenders (owner decision, 28 Dec 2026)."""
+    return [it for it in _ft_agency("euaa") if it.item_type == "tender"]
 
 
 def ingest_ema_calls(*, fetch_bodies: bool = True, **_) -> list[Item]:

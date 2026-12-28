@@ -152,6 +152,18 @@ register_resource(
 
 # --- EUAA — EU Agency for Asylum ------------------------------------------ #
 register_resource(
+    router, body_code="euaa", item_type="tender", slug="euaa-tenders",
+    noun="EUAA calls for tender",
+    body_name="the European Union Agency for Asylum", acronym="EUAA", tag="v2-funding",
+    source="EUAA's notices on the Funding & Tenders portal.",
+    extra="EUAA's own procurement: ICT, security, cleaning, interpretation and other service and supply "
+          "contracts. Each item carries `tender_reference`, `status` and `deadline`; "
+          "`status=open` lists what can still be bid on. Calls for expression of interest are on "
+          "/api/v2/funding/euaa-calls. Filter with q.",
+    procurement=True, funding_standard=True,
+)
+
+register_resource(
     router, body_code="euaa", item_type="eoi_call", slug="euaa-calls",
     noun="EUAA calls for expression of interest",
     body_name="the European Union Agency for Asylum", acronym="EUAA", tag="v2-funding",
