@@ -21,10 +21,18 @@ from __future__ import annotations
 
 from collections import Counter
 
-from sqlalchemy import text
+from sqlalchemy import or_, text
 
 # TED form types that invite nothing: never an opportunity.
 NOT_OPPORTUNITIES = ("result", "cont-modif", "dir-awa-pre", "completion", "bri")
+
+
+def invites(form_type):
+    """The SQL condition for a notice somebody can answer, on a `form_type` column. Every list and
+    figure that speaks of tenders (Tenderator, the chat, /funding/opportunities) uses it, since the
+    table holds awards too (every TED notice, 28 Dec 2026)."""
+    return or_(form_type.is_(None), form_type.notin_(NOT_OPPORTUNITIES))
+
 
 STATUS_SQL = """CASE
     WHEN form_type IN ('result', 'cont-modif', 'dir-awa-pre', 'completion', 'bri') THEN 'closed'

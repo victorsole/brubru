@@ -30,7 +30,7 @@ from models.tender import Tender, TenderProfile, TenderMatch, TenderFetchJob
 from services.eic_call_calendar import next_batches as _eic_next_batches, conflict_note as _eic_conflict_note
 from services.tenders.tender_service import TenderService
 from services.tenders.matcher import TenderMatcher
-from services.tenders.status import NOT_OPPORTUNITIES
+from services.tenders.status import invites
 from schemas.tender_schemas import (
     TenderSummary, TenderDetail,
     TenderProfileCreate, TenderProfileUpdate, TenderProfileResponse,
@@ -48,7 +48,7 @@ logger = logging.getLogger(__name__)
 
 # TED notices somebody can answer: awards, contract changes and direct-award announcements are not
 # opportunities, and have no deadline to drop them by.
-_TED_OPPORTUNITY = Tender.form_type.is_(None) | Tender.form_type.notin_(NOT_OPPORTUNITIES)
+_TED_OPPORTUNITY = invites(Tender.form_type)
 
 router = APIRouter(
     prefix="/api/tenders",
@@ -384,25 +384,25 @@ def get_statistics(
         from sqlalchemy import func
 
         # Total tenders
-        total_tenders = db.query(Tender).count()
-        open_tenders = db.query(Tender).filter(Tender.status == "open").count()
+        total_tenders = db.query(Tender).filter(_TED_OPPORTUNITY).count()
+        open_tenders = db.query(Tender).filter(_TED_OPPORTUNITY, Tender.status == "open").count()
 
         # Tenders this week
         week_ago = datetime.utcnow() - timedelta(days=7)
         tenders_this_week = db.query(Tender).filter(
-            Tender.publication_date >= week_ago
+            _TED_OPPORTUNITY, Tender.publication_date >= week_ago
         ).count()
 
         # Average value
         avg_value = db.query(func.avg(Tender.estimated_value)).filter(
-            Tender.estimated_value.isnot(None)
+            _TED_OPPORTUNITY, Tender.estimated_value.isnot(None)
         ).scalar()
 
         # By country
         country_counts = db.query(
             Tender.buyer_country,
             func.count(Tender.id)
-        ).group_by(Tender.buyer_country).all()
+        ).filter(_TED_OPPORTUNITY).group_by(Tender.buyer_country).all()
 
         by_country = {c: count for c, count in country_counts if c}
 
@@ -410,7 +410,7 @@ def get_statistics(
         cpv_counts = db.query(
             func.substring(Tender.cpv_main, 1, 2),
             func.count(Tender.id)
-        ).filter(Tender.cpv_main.isnot(None)).group_by(
+        ).filter(_TED_OPPORTUNITY, Tender.cpv_main.isnot(None)).group_by(
             func.substring(Tender.cpv_main, 1, 2)
         ).all()
 
@@ -420,7 +420,7 @@ def get_statistics(
         proc_counts = db.query(
             Tender.procedure_type,
             func.count(Tender.id)
-        ).group_by(Tender.procedure_type).all()
+        ).filter(_TED_OPPORTUNITY).group_by(Tender.procedure_type).all()
 
         by_procedure = {p: count for p, count in proc_counts if p}
 
@@ -544,7 +544,7 @@ def get_calendar_deadlines(
 
     # --- TED ---
     try:
-        qry = db.query(Tender).filter(Tender.submission_deadline != None)  # noqa: E711
+        qry = db.query(Tender).filter(_TED_OPPORTUNITY, Tender.submission_deadline != None)  # noqa: E711
         if only_open:
             qry = qry.filter(Tender.submission_deadline >= now)
         qry = qry.filter(Tender.submission_deadline <= horizon)
@@ -3767,7 +3767,7 @@ async def search_tenders(
         )
 
         # Get total count for pagination
-        total_query = db.query(Tender)
+        total_query = db.query(Tender).filter(_TED_OPPORTUNITY)
         if status:
             total_query = total_query.filter(Tender.status == status)
         if country_list:

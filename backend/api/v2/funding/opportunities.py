@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import Numeric, String, and_, cast, column, func, literal, literal_column, null, or_, select, table, text, union_all
+from sqlalchemy import Numeric, String, and_, cast, column, func, literal, literal_column, null, select, table, text, union_all
 from sqlalchemy.orm import Session
 
 from api.v1 import funding_tenders_collections as ft
@@ -39,7 +39,7 @@ from core.database import get_db
 from models.funding_tenders import FtCallForProposals, FtCallForTenders
 from models.tender import Tender
 from models.user import User
-from services.tenders.status import NOT_OPPORTUNITIES
+from services.tenders.status import invites
 from services.funding.shared_fields import AMOUNT_EUR_RULE, page_amounts_eur, with_body_names
 from ..economy_endpoints import (FUNDING_LISTS, _DETAIL_COLS, _PROCUREMENT_COLS, _as_funding, _row_to_item,
                                  build_envelope)
@@ -92,7 +92,7 @@ _AGENCY_NOT_FT_COPY = text(
 
 
 # Awards, contract changes and direct-award announcements are on /tenders, but nobody can bid on them.
-_TED_INVITES = or_(_t.c.form_type.is_(None), _t.c.form_type.notin_(NOT_OPPORTUNITIES))
+_TED_INVITES = invites(_t.c.form_type)
 
 
 def _utc(col):
