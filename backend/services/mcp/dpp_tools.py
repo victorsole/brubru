@@ -425,15 +425,18 @@ def handle_dpp_data_points(query: Optional[str] = None,
                  "electric vehicle": "Electric vehicle batteries",
                  "lmt": "Light means of transport batteries",
                  "light means of transport": "Light means of transport batteries",
-                 "industrial": "Industrial batteries"}.get(bt)
+                 "industrial": "Industrial batteries above 2 kWh"}.get(bt)
         if label:
             keep = []
             for r in rows:
                 body = r.get("body_txt") or ""
-                i = body.find(label + ":")
+                found = label
+                if label.startswith("Industrial") and label + ":" not in body:
+                    found = "Industrial batteries"      # rows stored before the 28 Dec 2026 relabel
+                i = body.find(found + ":")
                 if i < 0:
                     continue
-                value = body[i + len(label) + 1: i + len(label) + 60].strip().lower()
+                value = body[i + len(found) + 1: i + len(found) + 60].strip().lower()
                 if value.startswith("not to be filled"):
                     continue
                 keep.append(r)

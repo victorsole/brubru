@@ -289,6 +289,11 @@ def ingest_euipo_giview(*, fetch_bodies: bool = True, **_) -> list[Item]:
     recs = _rows_of(r, "resultRecords", "euipo/geographical_indication")
     if not recs:
         raise RuntimeError("euipo/geographical_indication: GIview listed nothing")
+    # The answer states its own total. A partial one above the removal job's floor would mark
+    # live indications as dropped, so it is refused whole.
+    total = r.json().get("totalRecords")
+    if len(recs) != total:
+        raise RuntimeError(f"euipo/geographical_indication: GIview sent {len(recs)} of {total} rows")
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     seen: set[str] = set()

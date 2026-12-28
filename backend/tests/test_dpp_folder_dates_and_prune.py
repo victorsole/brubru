@@ -89,7 +89,25 @@ def test_data_points_are_the_guidance_rows_and_never_say_all_are_due_in_2027():
     by_n = {int(r["guid"].rsplit("-", 1)[1]): r["body_txt"] for r in rows}
     assert "data point 49: Safety measures" in by_n[49]
     assert "data point 16: The material composition" in by_n[16] and "Electric vehicle batteries: Not to be filled" in by_n[16]
-    assert "Industrial batteries: Mandatory" in by_n[67] and "XIII 4 (c)" in by_n[67]
+    assert "Industrial batteries above 2 kWh: Mandatory" in by_n[67] and "XIII 4 (c)" in by_n[67]
     for body in by_n.values():
         assert "Mandatory from 18 February 2027" not in body and "not an official position" in body
         assert "not captured" not in body
+
+
+def test_each_data_point_says_who_may_see_it_and_the_filter_reads_both_labels(monkeypatch):
+    from services.mcp import dpp_tools
+
+    rows = [r for r in job.build_rows(_NoLaws()) if r["item_type"] == "data_point"]
+    by_n = {int(r["guid"].rsplit("-", 1)[1]): r["body_txt"] for r in rows}
+    for n, who in ((16, "the public (Annex XIII, point 1)"), (6, "the public"), (49, "point 2)"),
+                   (50, "notified bodies"), (67, "legitimate interest (Annex XIII, point 4)")):
+        assert who in by_n[n].split("Who can access it: ")[1].split("\n")[0], n
+    assert "Who can access it" not in by_n[1]
+    old = [{"body_txt": b.replace("Industrial batteries above 2 kWh:", "Industrial batteries:")} for b in by_n.values()]
+    new = [{"body_txt": b} for b in by_n.values()]
+    counts = []
+    for stored in (old, new):
+        monkeypatch.setattr(dpp_tools, "_items", lambda *a, _s=stored, **k: list(_s))
+        counts.append(dpp_tools.handle_dpp_data_points(battery_type="industrial")["count"])
+    assert counts[0] == counts[1] and 0 < counts[0] < 71
