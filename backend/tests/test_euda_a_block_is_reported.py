@@ -20,7 +20,7 @@ class _Answer:
         self.status_code, self.text = status, text
 
 
-@pytest.mark.parametrize("status,text", [(403, ""), (429, ""), (200, "<h1>Sorry, you have been blocked</h1>")])
+@pytest.mark.parametrize("status,text", [(401, ""), (403, ""), (429, ""), (200, "<h1>Sorry, you have been blocked</h1>")])
 def test_a_refusal_is_named(status, text):
     with pytest.raises(SourceBlocked, match=f"page: HTTP {status}"):
         raise_if_blocked("page", status, text)

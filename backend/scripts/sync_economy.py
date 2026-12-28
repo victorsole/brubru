@@ -32,7 +32,7 @@ from psycopg2.extras import execute_values  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from services import retention  # noqa: E402
-from services.scrapers.economy_common import PARTIAL, SourceBlocked, take_refusals  # noqa: E402
+from services.scrapers.economy_common import PARTIAL, NothingRead, SourceBlocked, take_refusals  # noqa: E402
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
 from services.scrapers import economy_ecb as e          # noqa: E402
 from services.scrapers import economy_eba as eba        # noqa: E402
@@ -685,6 +685,7 @@ _BLOCKED: list = []
 # that holds rows listed nothing): reported as degraded. Until 27 Dec 2026 an exception only printed
 # a line and the run was recorded `success`; EEA tenders had not been read since 5 December.
 _FAILED: list = []
+_NOTHING_READ: list = []   # resources that expected pages and read none: the run exits 1
 _PROCUREMENT_TYPES = ("tender", "eoi_call", "grant")
 
 
@@ -1109,6 +1110,11 @@ def _run_targets(db, targets, run_one, max_seconds: float | None) -> tuple[int, 
             db.rollback()
             _BLOCKED.append(f"{body}/{itype}: {exc}")
             print(f"[WARN] blocked by the site: {body}/{itype}: {exc}", flush=True)
+        except NothingRead as exc:
+            db.rollback()
+            _NOTHING_READ.append(f"{body}/{itype}")
+            _FAILED.append(f"{body}/{itype}: {exc}")
+            print(f"[ERROR] {body}/{itype}: {exc}", flush=True)
         except Exception as exc:  # one resource failing must not abort the rest
             db.rollback()
             _FAILED.append(f"{body}/{itype}: {type(exc).__name__}: {str(exc).splitlines()[0][:160] if str(exc) else ''}")
@@ -1227,6 +1233,9 @@ def main() -> None:
         except Exception as exc:  # noqa: BLE001 - reporting must never break a sync
             print(f"[WARN] could not report future-dated rejects: "
                   f"{type(exc).__name__}", flush=True)
+        if _NOTHING_READ:
+            print(f"[ERROR] no page was read for {', '.join(_NOTHING_READ)}", flush=True)
+            sys.exit(1)
         if args.fail_on_error and not (stopped or not_started):
             empty = [f"{b}/{t}" for b, t in targets if (b, t) not in read_something]
             if empty:

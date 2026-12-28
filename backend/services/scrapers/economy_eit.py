@@ -39,8 +39,8 @@ _TOPIC_PATHS = [
     "/our-communities/eit-urban-mobility",
     "/our-communities/eit-water",
     "/eit-community/eit-culture-creativity",
-    "/eit-community/eit-health",
-    "/eit-community/eit-manufacturing",
+    "/our-communities/eit-health",
+    "/our-communities/eit-manufacturing",
 ]
 
 
