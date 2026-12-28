@@ -2,6 +2,7 @@
 counted twice; 472 natural persons the file now shows as NATURAL PERSON)."""
 import importlib
 import inspect
+import sqlite3
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
@@ -43,8 +44,10 @@ IDS = {f"k{n}": n for n in range(100)}
 def test_rows_the_file_dropped_are_marked_and_relisted_ones_cleared():
     conn = Conn()
     assert job.mark_removed(conn, IDS, {f"k{n}" for n in range(3, 100)}, 2025, apply=True) == 3
-    (clear_sql, clear), (mark_sql, mark) = conn.run
+    (clear_sql, clear), (again_sql, again), (mark_sql, mark), (hide_sql, hide) = conn.run
     assert "removed_at = NULL" in clear_sql and clear == list(range(3, 100))
+    assert "SET title = title" in again_sql and "search_vector IS NULL" in again_sql and again == clear
+    assert "SET search_vector = NULL" in hide_sql and "<> 'Private Persons'" in hide_sql and hide == [0, 1, 2]
     assert "removed_at = now()" in mark_sql and mark == [0, 1, 2] and conn.commits == 1
 
 
@@ -162,3 +165,22 @@ def test_partners_totals_leave_the_dropped_rows_out(key):
                            key=key, order="amount", matches_cap=5)
     payments = sql[sql.index("'payment' AS kind"):].split("UNION ALL")[0]
     assert "e.removed_at IS NULL" in payments
+
+
+@pytest.mark.parametrize("removed,kind,found", [
+    (None, "Private Persons", True), (None, None, True), ("2026-12-28", "Private Companies", True),
+    ("2026-12-28", "Private Persons", False), ("2026-12-28", None, False),
+])
+def test_the_name_search_condition_on_real_rows(removed, kind, found):
+    """NAMED is plain SQL: run it. A dropped row with no file columns may be a person."""
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE e (removed_at TEXT)")
+    db.execute("CREATE TABLE c (beneficiary_type TEXT)")
+    db.execute("INSERT INTO e VALUES (?)", (removed,))
+    db.execute("INSERT INTO c VALUES (?)", (kind,))
+    assert bool(db.execute(f"SELECT count(*) FROM e, c WHERE {_fts.NAMED}").fetchone()[0]) is found
+
+
+def test_a_dropped_row_with_no_file_columns_is_not_named():
+    item = _fts.to_item(_row(beneficiary_type=None, beneficiary=None, has_columns=False), with_body=True)
+    assert item.title == "NATURAL PERSON" and "Jane" not in item.model_dump_json()

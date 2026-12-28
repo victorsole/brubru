@@ -28,9 +28,10 @@ FROM_ALL = ("FROM economy_items e LEFT JOIN fts_commitments c ON c.economy_item_
 # weekly sync marks. Their ids still answer on the item routes (FROM_ALL).
 FROM = FROM_ALL + " AND e.removed_at IS NULL"
 WITHDRAWN_PERSON = "NATURAL PERSON"  # the file's own words for a name it does not publish
-# The search index and vat_key still hold a withdrawn person's own values: a match on them would
-# confirm that the person was paid, so such rows answer no search.
-NAMED = "(e.removed_at IS NULL OR c.beneficiary_type IS DISTINCT FROM 'Private Persons')"
+# A match on a withdrawn person's name or VAT number would confirm that the person was paid, so such
+# rows answer no search. A removed row with no file columns may be a person (the file no longer says),
+# so it is treated as one: `<>` is not true when the type is missing.
+NAMED = "(e.removed_at IS NULL OR c.beneficiary_type <> 'Private Persons')"
 # A change to the file's values is a change to the item: updated_date is the later of the two.
 UPDATED = "greatest(e.updated_at, c.last_updated)"
 # No index serves UPDATED, so an updated_from window read every FTS line (34.4 s a count, O105). "The
@@ -160,7 +161,8 @@ def with_projects(db, items: list, base: str) -> list:
 
 
 def _without_the_person(item):
-    """A natural person the Commission has since withdrawn from its file is not named by us."""
+    """A natural person the Commission has since withdrawn from its file is not named by us, nor is a
+    dropped row whose beneficiary type we never read."""
     item.title = item.beneficiary = WITHDRAWN_PERSON
     item.summary = item.body_txt = item.body_html = None
     item.city = item.nuts2 = item.vat_number = item.registration_number = None
@@ -184,7 +186,7 @@ def to_item(r, *, with_body: bool, model=FtsItem, **extra):
         document_date=r.document_date, creation_date=r.creation_date, updated_date=row_updated(r),
         removed_date=removed, **extra,
     )
-    return _without_the_person(item) if removed and r.beneficiary_type == "Private Persons" else item
+    return _without_the_person(item) if removed and r.beneficiary_type in (None, "Private Persons") else item
 
 
 def filters(where: list, params: dict, *, dg=None, funding_type=None, programme=None, country=None,
