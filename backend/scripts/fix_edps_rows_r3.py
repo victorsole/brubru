@@ -1,7 +1,8 @@
 """Repair EDPS rows: two news rows the old reader stored wrong, and topic pages that moved or are gone.
 
-Run it before the next economy_edps topic run, or the moved pages are stored a second time.
-Dry run by default; --apply writes.
+Safe before or after an economy_edps run. Where the run came first and already stored a row at the new
+address, the old row is not moved: it is pointed at that row with superseded_by, so lists show one row
+and the old id still answers. Nothing is ever inserted. Dry run by default; --apply writes.
 
 15263492: the card's title belonged to another card. The title below is the page's own h1 (read 28 Dec 2026).
 16462783: the link was stored as two addresses run together. Its title is a date range and the page
@@ -74,20 +75,27 @@ def main(argv=None) -> int:
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args(argv)
     db = SessionLocal()
-    changed = failed = 0
+    changed = 0
     try:
         if not args.apply:
             db.execute(text("SET TRANSACTION READ ONLY"))
         for row_id, (column, old, new) in FIXES.items():
-            found = db.execute(text(f"SELECT {column} FROM economy_items WHERE id = :i AND body_code = 'edps'"),
-                               {"i": row_id}).scalar()
-            if found != old:
+            held = db.execute(text(f"SELECT {column}, item_type, superseded_by FROM economy_items "
+                                   "WHERE id = :i AND body_code = 'edps'"), {"i": row_id}).first()
+            if held is None or held[0] != old or held[2] is not None:
                 print(f"[INFO] {row_id}: {column} is no longer the wrong value, left as it is")
                 continue
-            if column == "public_url" and db.execute(text(
-                    "SELECT 1 FROM economy_items WHERE body_code = 'edps' AND public_url = :u"), {"u": new}).scalar():
-                print(f"[ERROR] {row_id}: another row already has {new}; not changed")
-                failed += 1
+            twin = None
+            if column == "public_url":
+                twin = db.execute(text(
+                    "SELECT id FROM economy_items WHERE body_code = 'edps' AND item_type = :t AND public_url = :u "
+                    "AND id <> :i AND superseded_by IS NULL"), {"t": held[1], "u": new, "i": row_id}).scalar()
+            if twin:
+                print(f"[INFO] {row_id}: row {twin} already holds {new!r}; old row marked superseded by it")
+                changed += 1
+                if args.apply:
+                    db.execute(text("UPDATE economy_items SET superseded_by = :n, updated_at = now() WHERE id = :i"),
+                               {"n": twin, "i": row_id})
                 continue
             print(f"[INFO] {row_id}: {column} {old!r} -> {new!r}")
             changed += 1
@@ -109,7 +117,7 @@ def main(argv=None) -> int:
     finally:
         db.close()
     print(f"[OK] {changed} row(s) {'changed' if args.apply else 'would change (dry run)'}")
-    return 1 if failed else 0
+    return 0
 
 
 if __name__ == "__main__":

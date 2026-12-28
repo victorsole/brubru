@@ -86,11 +86,21 @@ def test_the_filters_act_on_the_composed_entry(monkeypatch):
     assert all(p["q"] is None and p["updated_from"] is None and p["page"] == 1 for p in seen)
 
 
-@pytest.mark.parametrize("missing", ["Malta", "President", "European Commission"])
-def test_an_incomplete_directory_serves_the_old_entry(monkeypatch, missing):
+@pytest.mark.parametrize("missing, label", [("Malta", "Malta"), ("President", "President of the European Council"),
+                                             ("European Commission", "President of the European Commission")])
+def test_a_seat_the_directory_does_not_fill_is_named_as_not_listed(monkeypatch, missing, label):
     c, _ = _client([r for r in _full() if r["seat"] != missing], monkeypatch)
     one = c.get(BASE).json()["data"][0]
-    assert one["body_txt"] == STORED.body_txt and one["updated_date"].startswith("2026-06-05")
+    assert f"\n{label}: not listed in EU Whoiswho on 2026-12-28\n" in one["body_txt"]
+    assert "Austria: Head of Austria" in one["body_txt"] and "ORB" not in one["body_txt"]      # never the June entry
+    assert one["public_url"] == directory.DIRECTORY_PAGE
+
+
+def test_an_empty_directory_never_brings_the_june_entry_back(monkeypatch):
+    c, _ = _client([], monkeypatch)
+    one = c.get(BASE).json()["data"][0]
+    assert "holds no EU Whoiswho listing" in one["body_txt"] and "ORB" not in one["body_txt"]
+    assert c.get(f"{BASE}/{STORED.id}").json()["body_txt"] == one["body_txt"]
 
 
 def test_the_walled_reference_routes_say_when_they_were_read():

@@ -301,7 +301,7 @@ GET /api/v1/euco-members
 A `PaginatedResponse` with one item: `id`, `title`, `body_txt`, `body_html`, `public_url`, `creation_date` and `updated_date`.
 
 **Data freshness**
-Built from EU Whoiswho, the directory of the Publications Office, which Brubru reads every night; the text gives the date it was read. A change of government appears when the directory records it."""
+Built from EU Whoiswho, the directory of the Publications Office, which Brubru reads every night; the text gives the date it was read. A change of government appears when the directory records it. A seat the directory does not fill reads "not listed in EU Whoiswho" with the date; no older list is served in its place."""
 
 
 @members_router.get(
