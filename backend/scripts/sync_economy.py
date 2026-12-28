@@ -32,7 +32,7 @@ from psycopg2.extras import execute_values  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from services import retention  # noqa: E402
-from services.scrapers.economy_common import PARTIAL, SourceBlocked  # noqa: E402
+from services.scrapers.economy_common import PARTIAL, SourceBlocked, take_refusals  # noqa: E402
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
 from services.scrapers import economy_ecb as e          # noqa: E402
 from services.scrapers import economy_eba as eba        # noqa: E402
@@ -1175,6 +1175,7 @@ def main() -> None:
     try:
         total, stopped, not_started = _run_targets(db, targets, one, args.max_seconds or None)
         print(f"[DONE] total upserted: {total}", flush=True)
+        _BLOCKED.extend(take_refusals())   # hosts http_get was refused by (D12)
         if stopped or not_started:
             # Before 14 Oct 2026 the cron killed this run at 600 s: recorded `failed`, with
             # no word on which page it was on. Now it says, and keeps what it stored.
@@ -1182,7 +1183,8 @@ def main() -> None:
             from services.sync.freshness import BUDGET_STOP
             print(f"[SYNC_STATUS] degraded: {BUDGET_STOP} ({args.max_seconds:.0f}s) during "
                   f"{stopped or 'none'}; not started: {', '.join(not_started) or 'none'}; "
-                  f"{total} item(s) stored", flush=True)
+                  f"{total} item(s) stored"
+                  + (f"; blocked by the site ({'; '.join(_BLOCKED)[:300]})" if _BLOCKED else ""), flush=True)
         elif _BLOCKED or _FAILED or PARTIAL:
             # Three ways a run can owe something, named together: A1's _FAILED (a listing not
             # read in full, fed by economy_common.note_partial_read), the site's refusals, and
