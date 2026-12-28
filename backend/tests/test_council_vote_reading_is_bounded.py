@@ -14,14 +14,20 @@ from services.scrapers import council_votes_client as client  # noqa: E402
 EU = [c for c in client.EU27 if c != "GR"]
 
 
+@pytest.fixture(autouse=True)
+def _every_engine_is_listed(monkeypatch):
+    monkeypatch.setattr(client, "usable_engines", lambda key: client.ENGINES)
+
+
 def _reading(yes):
     """27 States in favour; `yes` is the count the sheet prints, None when the table was not read."""
-    totals = None if yes is None else {"yes": {"members": yes}, "no": {"members": 0},
-                                       "abstain": {"members": 27 - yes}, "not_participating": {"members": 0}}
+    totals = None if yes is None else {"yes": {"members": yes, "population_pct": 100}, "no": {"members": 0},
+                                       "abstain": {"members": 27 - yes, "population_pct": 0},
+                                       "not_participating": {"members": 0}}
     return {"countries": [{"code": c, "vote": "for"} for c in EU], "totals": totals}
 
 
-@pytest.mark.parametrize("yes, confidence, calls", [(27, "high", 1), (None, "low", 2), (26, "low", 2)])
+@pytest.mark.parametrize("yes, confidence, calls", [(27, "high", 1), (None, "low", 3), (26, "low", 3)])
 def test_a_second_paid_call_is_made_only_for_a_reading_that_does_not_check_out(monkeypatch, yes, confidence, calls):
     models = []
     monkeypatch.setattr(client, "_vision_call", lambda b64, model, key, answered=None: models.append(model) or _reading(yes))
@@ -62,7 +68,7 @@ def _run(monkeypatch, replied, dropped=()):
     monkeypatch.setattr(job, "fetch_pdf", lambda url: b"pdf")
     monkeypatch.setattr(job, "parse_pdf", lambda pdf: {"has_vote_image": True, "vote_image": b"png"})
     monkeypatch.setattr(job, "vision_extract",
-                        lambda png, key, answered=None: answered.extend(["m"] if replied else []) or None)
+                        lambda png, key, answered=None, year=None: answered.extend(["m"] if replied else []) or None)
     return job.main(["--apply"], today=date(2026, 12, 27)), db
 
 

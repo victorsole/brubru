@@ -13,6 +13,12 @@ from scripts import reread_council_votes as reread  # noqa: E402
 from services.scrapers import council_votes_client as client  # noqa: E402
 
 EU = [c for c in client.EU27 if c != "GR"]
+
+
+@pytest.fixture(autouse=True)
+def _every_engine_is_listed(monkeypatch):
+    monkeypatch.setattr(client, "usable_engines", lambda key: client.ENGINES)
+    monkeypatch.setattr(reread, "usable_engines", lambda key: client.ENGINES)
 # Population share per State as printed on the 2026 sheets, BE to SE. Two columns: all 27 voting, and
 # Denmark not taking part (its cell is blank and the others are shares of the 26).
 def _pop(figures, states):
@@ -55,7 +61,7 @@ def read(monkeypatch, *answers):
     asked = []
     queue = list(answers)
     monkeypatch.setattr(client, "_vision_call",
-                        lambda b64, model, key, answered=None: asked.append(model) or queue.pop(0))
+                        lambda b64, model, key, answered=None: asked.append(model) or (queue.pop(0) if len(queue) > 1 else queue[0]))
     return client.vision_extract(b"png", "key"), asked
 
 
@@ -83,7 +89,7 @@ def test_a_right_reading_of_a_real_sheet_is_stored(monkeypatch, key):
 ])
 def test_a_wrong_reading_of_a_real_sheet_is_withheld_and_flagged(monkeypatch, key, wrong):
     got, asked = read(monkeypatch, sheet(key, **wrong), sheet(key, **wrong))
-    assert got["confidence"] == "low" and got["problems"] and len(asked) == 2 and got["qmv"] == {}
+    assert got["confidence"] == "low" and got["problems"] and len(asked) == len(client.ENGINES) and got["qmv"] == {}
     store = client.stored_form(got)
     assert (store["votes_for"], store["votes_against"], store["votes_abstention"], store["records"]) == (None, None, None, [])
     assert store["breakdown"]["votes"] == {} and store["breakdown"]["review"] == got["problems"]
@@ -117,18 +123,82 @@ def test_percent_strings_with_commas_and_greece_as_gr_are_read(monkeypatch):
     assert got["confidence"] == "high" and got["country_breakdown"]["EL"] == "for"
 
 
+# ---- the official population figures ---------------------------------------
+
+def _swapped():
+    """BE and HU abstain; DE and FR are read as the abstainers: every count stays right."""
+    SHEETS["T-BEHU"] = ([], ["BE", "HU"], [], (95.26, 0, 4.74))
+    right, wrong = sheet("T-BEHU"), sheet("T-BEHU", BE="for", HU="for", DE="abstain", FR="abstain")
+    del SHEETS["T-BEHU"]
+    return right, wrong
+
+
+def _without_row_shares(data):
+    for c in data["countries"]:
+        c.pop("population_pct")
+    return data
+
+
+def _without_printed_shares(data):
+    for row in data["totals"].values():
+        row.pop("population_pct", None)
+    return data
+
+
+@pytest.mark.parametrize("strip", [lambda d: d, _without_row_shares])
+def test_two_states_exchanged_are_caught_without_anything_the_model_says_about_population(monkeypatch, strip):
+    right, wrong = _swapped()
+    assert read(monkeypatch, strip(right))[0]["confidence"] == "high"
+    got, _ = read(monkeypatch, strip(wrong))
+    assert got["confidence"] == "low" and "of the population" in "; ".join(got["problems"])
+
+
+@pytest.mark.parametrize("pick", [0, 1])
+def test_a_reading_without_the_sheets_shares_is_never_high(monkeypatch, pick):
+    got, _ = read(monkeypatch, _without_printed_shares(_swapped()[pick]))
+    assert got["confidence"] == "low" and "share was not read" in "; ".join(got["problems"])
+
+
+def test_an_empty_group_needs_no_share_and_a_filled_one_does(monkeypatch):
+    data = sheet("ST-17479")
+    del data["totals"]["no"]["population_pct"]
+    assert read(monkeypatch, data)[0]["confidence"] == "high"
+    del data["totals"]["abstain"]["population_pct"]
+    assert read(monkeypatch, data)[0]["confidence"] == "low"
+
+
+def test_the_official_tables_add_up_to_the_eu_totals_the_decisions_print():
+    assert {y: (len(t), sum(t.values())) for y, t in client.POPULATION.items()} == {
+        2026: (27, 452_162_974), 2027: (27, 453_849_003)}
+
+
+@pytest.mark.parametrize("year, confidence", [(2026, "high"), (2027, "high"), (2028, "low"), (2029, "low"), (None, "high")])
+def test_the_figures_are_those_of_the_sheets_year_or_the_year_before(year, confidence):
+    data = sheet("ST-11288")
+    votes = {c["code"]: c["vote"] for c in data["countries"]}
+    printed = client._printed_totals(data)
+    assert ("low" if client.check_reading(votes, printed, year) else "high") == confidence
+
+
+def test_a_year_with_no_figures_says_so():
+    data = sheet("ST-11288")
+    votes = {c["code"]: c["vote"] for c in data["countries"]}
+    assert client.check_reading(votes, client._printed_totals(data), 2030) == ["no official population figures for 2030"]
+
+
 # ---- the models -----------------------------------------------------------
 
-# docs.mistral.ai/models, "deprecated and retired" table, image-capable entries and their aliases, read 28 Dec 2026.
-RETIRED = {"pixtral-12b-2409", "pixtral-12b-latest", "pixtral-large-2411", "pixtral-large-latest",
-           "mistral-medium-2505", "mistral-medium-2508", "mistral-medium-3-5", "mistral-medium-latest",
-           "mistral-small-2503", "mistral-small-2506", "mistral-large-2411", "mistral-large-2512",
-           "ministral-3b-2410", "ministral-8b-2410", "mistral-ocr-2503", "mistral-ocr-2505", "mistral-ocr-4-0"}
+# docs.mistral.ai/models, "deprecated and retired" table, image-capable entries, read 28 Dec 2026:
+# name -> retirement date. A deprecated model may be called until that day, not after.
+RETIREMENT = {"pixtral-12b-2409": "2025-12-31", "pixtral-large-2411": "2026-05-31", "pixtral-large-latest": "2026-05-31",
+              "mistral-medium-2505": "2026-08-31", "mistral-medium-2508": "2026-08-31",
+              "mistral-medium-2604": "2027-04-30", "mistral-medium-3-5": "2027-04-30",
+              "mistral-small-2506": "2026-07-31", "mistral-large-2411": "2026-05-31", "mistral-large-2512": "2027-04-30"}
 
 
-def test_no_model_the_reader_calls_is_retired_or_deprecated_and_each_has_a_price():
-    assert client.ENGINES[0] == "mistral-large-4" and not RETIRED & set(client.ENGINES)
-    assert set(client.ENGINES) == set(reread.PRICES)
+def test_no_model_the_reader_calls_is_retired_and_each_has_a_price():
+    assert all(RETIREMENT.get(m, "9999") > "2026-12-28" for m in client.ENGINES)
+    assert "mistral-large-4" not in client.ENGINES and set(client.ENGINES) == set(reread.PRICES)
 
 
 # ---- the re-read script --------------------------------------------------

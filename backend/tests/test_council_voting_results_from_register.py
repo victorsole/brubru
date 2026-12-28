@@ -133,7 +133,7 @@ def test_a_sheet_whose_picture_cannot_be_read_gets_no_row(monkeypatch):
     monkeypatch.setattr(sync, "SessionLocal", lambda: db)
     monkeypatch.setattr(sync, "fetch_pdf", lambda url: b"%PDF")
     monkeypatch.setattr(sync, "parse_pdf", lambda pdf: {"has_vote_image": True, "vote_image": b"x"})
-    monkeypatch.setattr(sync, "vision_extract", lambda *a: None)
+    monkeypatch.setattr(sync, "vision_extract", lambda *a, **k: None)
     assert sync.main(["--apply"], today=date(2026, 12, 27)) == 1 and not db.added
 
 
