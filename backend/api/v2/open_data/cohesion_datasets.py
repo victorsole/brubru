@@ -35,7 +35,7 @@ Returns the catalogue of DG REGIO Cohesion Open Data Platform datasets (Socrata)
 To discover which cohesion-policy datasets exist (finances, achievements, beneficiaries) and where to pull them.
 
 **Input**
-`category`, `tag`, `q`, `limit` (max 200), `page`.
+`category`, `tag`, `q`, `limit` (max 200), `page`, `include_removed` (default false: a dataset the catalogue no longer lists is left out; true lists it with `removed_date`).
 
 **Try it**
 ```
@@ -59,10 +59,11 @@ async def list_cohesion_datasets(
     body_threshold: int = Depends(body_threshold_param),
     user: User = Depends(api_user_with_rate_limit),
     db: Session = Depends(get_db),
+    include_removed: bool = Query(False, description=_v1.INCLUDE_REMOVED),
 ) -> PaginatedResponse[CohesionListItem]:
     return await _v1.list_cohesion(
         request=request, category=category, tag=tag, q=q, limit=limit, page=page,
-        body_threshold=body_threshold, user=user, db=db)
+        body_threshold=body_threshold, user=user, db=db, include_removed=include_removed is True)
 
 
 @router.get(
@@ -112,7 +113,7 @@ GET /api/v2/open-data/cohesion-datasets/7twf-r3rc
 ```
 
 **You get back**
-A single `CohesionDetail` with the full record + the 5 datapoints, or HTTP 404.
+A single `CohesionDetail` with the full record + the 5 datapoints, or HTTP 404. A dataset the catalogue no longer lists still answers, with `removed_date`.
 
 **Data freshness**
 Synced from the Cohesion Open Data Platform catalogue.""",
