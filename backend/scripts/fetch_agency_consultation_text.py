@@ -8,8 +8,9 @@ ERA, ECB banking supervision). Their stored description is a status line such as
 
 Every one of the 753 has its own page URL (none shared), and the page carries the
 consultation's text: BEREC's report background, ACER's case description, AMLA's
-target audience and scope. EMA links straight to the consultation PDF. ECHA answers
-a plain request with 403, so those go through the headless-browser fetcher.
+target audience and scope. EMA links straight to the consultation PDF. A host that answers with a
+human check or a refusal (ECHA answers 403) is not read and the run is degraded (D12): no browser
+is used to get past it.
 
 What may be stored is the point of the guards: the page's <main>/<article> only, with
 navigation, headers, footers and forms removed; at least MIN_CHARS; and never a bot
@@ -22,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import html as _html
-import importlib.util
 import io
 import os
 import pathlib
@@ -31,6 +31,7 @@ import ssl
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter
 
@@ -42,9 +43,13 @@ for p in (str(BACKEND.parent), str(BACKEND)):
 import certifi  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
 
-UA = {"User-Agent": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                     "(KHTML, like Gecko) Chrome/141.0 Safari/537.36"),
-      "Accept": "text/html,application/pdf"}
+from services.scrapers.user_agent import BOT_UA  # noqa: E402
+
+# D12: our own name, and a human check or refusal is reported, never passed.
+UA = {"User-Agent": BOT_UA, "Accept": "text/html,application/pdf"}
+WALL_STATUSES = (202, 403, 429, 503)
+HUMAN_CHECK = re.compile(rb"<title>\s*(?:Client Challenge|Just a moment|Attention Required)|/_fs-ch-|"
+                         rb"AwsWafIntegration|_Incapsula_Resource|you have been blocked", re.I)
 MIN_CHARS = 300
 MAX_CHARS = 200_000
 CHALLENGE = re.compile(r"just a moment|verify you are human|captcha|access denied|"
@@ -116,7 +121,7 @@ def main() -> int:
     g.add_argument("--rehearse", action="store_true")
     g.add_argument("--apply", action="store_true")
     ap.add_argument("--limit", type=int, default=100)
-    ap.add_argument("--pause", type=float, default=0.5)
+    ap.add_argument("--pause", type=float, default=1.0)
     args = ap.parse_args()
 
     engine = create_engine(_db_url(), pool_pre_ping=True, pool_recycle=300)
@@ -129,13 +134,20 @@ def main() -> int:
     got: dict = {}
     walled: list = []
     why: Counter = Counter()
+    stopped: set = set()                 # hosts that showed a check: not asked again this run
     for r in rows:
+        host = urllib.parse.urlsplit(r.portal_url).netloc
+        if host in stopped:
+            walled.append(r)
+            continue
+        time.sleep(args.pause)
         try:
             req = urllib.request.Request(r.portal_url, headers=UA)
             with urllib.request.urlopen(req, timeout=45, context=ctx) as resp:
-                t = _text_of(resp.read())
+                status, data = resp.status, resp.read()
         except urllib.error.HTTPError as e:
-            if e.code in (202, 403, 429, 503):
+            if e.code in WALL_STATUSES:
+                stopped.add(host)
                 walled.append(r)
             else:
                 why[f"http_{e.code}"] += 1
@@ -143,38 +155,22 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             why[type(e).__name__] += 1
             continue
+        if status in WALL_STATUSES or HUMAN_CHECK.search(data[:20000]):
+            stopped.add(host)
+            walled.append(r)
+            continue
+        t = _text_of(data)
         bad = _judge(t)
-        if bad == "challenge" or (bad == "too_short" and len(t) < 50):
-            walled.append(r)       # a wall dressed as a 200: ask the browser
-        elif bad:
+        if bad:
             why[f"{r.source_body}:{bad}"] += 1
         else:
             got[r.id] = (r, t[:MAX_CHARS])
-        time.sleep(args.pause)
 
     if walled:
-        print(f"[INFO] {len(walled)} behind a wall; asking the headless browser")
-        spec = importlib.util.spec_from_file_location(
-            "waf_browser_fetcher", BACKEND / "services" / "scrapers" / "waf_browser_fetcher.py")
-        mod = importlib.util.module_from_spec(spec)
-        sys.modules["waf_browser_fetcher"] = mod
-        spec.loader.exec_module(mod)
-        try:
-            res = mod.fetch_bytes_isolated([r.portal_url for r in walled], timeout_s=1800)
-        except Exception as e:  # noqa: BLE001 -- no fallback is not an empty document
-            print(f"[WARN] browser fallback unavailable: {type(e).__name__}")
-            res = {}
         for r in walled:
-            st, body, err = res.get(r.portal_url, (None, b"", "not fetched"))
-            if not body or (st and st >= 400):
-                why[f"{r.source_body}:walled_{st or err}"] += 1
-                continue
-            t = _text_of(body)
-            bad = _judge(t)
-            if bad:
-                why[f"{r.source_body}:browser_{bad}"] += 1
-            else:
-                got[r.id] = (r, t[:MAX_CHARS])
+            why[f"{r.source_body}:walled"] += 1
+        print(f"[SYNC_STATUS] degraded: {len(walled)} consultation page(s) behind a human check or refusal, "
+              f"not read ({', '.join(sorted({r.source_body for r in walled}))})", flush=True)
 
     per = Counter(r.source_body for r, _ in got.values())
     print(f"[INFO] text found: {len(got)}  {dict(per)}")
@@ -198,7 +194,7 @@ def main() -> int:
     # Scheduled nightly from 15 Oct 2026, after the agency sync. A handful of old pages never
     # yield text (14 that day) and are asked again each run: that alone is not a failure. A
     # NEW consultation left without its text is.
-    if rows and n == 0 and any(r.is_new for r in rows):
+    if rows and n == 0 and any(r.is_new for r in rows if r not in walled):
         print("[ERROR] nothing stored, and new consultations are among those without text")
         return 1
     print("[OK] every stored text is the consultation's own page, past the guards")

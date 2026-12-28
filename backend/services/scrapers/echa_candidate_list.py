@@ -4,22 +4,21 @@ Very High Concern (SVHC). Backs /api/v2/echa/candidate-list.
 The Candidate List is the set of substances of very high concern that may be
 placed on the Authorisation List under REACH. ECHA publishes it on a Liferay
 portlet behind a legal-notice gate; the table is paginated 50 rows per page.
-We accept the disclaimer in a real browser, then walk the pages, parsing one row
+We read it plainly (no browser, nothing accepted on our behalf), one row
 per substance: name, EC and CAS numbers, date of inclusion, the reason for
 inclusion (SVHC property) and the substance-information link. Row IS the content.
 """
 from __future__ import annotations
 
-import asyncio
+import html
 import re
 from datetime import datetime, timezone
 
-from services.scrapers.economy_common import Item, clean
+from services.scrapers.agency_consultations import _degraded, _fetch
+from services.scrapers.economy_common import Item, SourceBlocked, clean
 
 _URL = "https://echa.europa.eu/candidate-list-table"
 _SUBSTANCE = "https://echa.europa.eu/substance-information/-/substanceinfo/{sid}"
-_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
 _ROW = re.compile(
     r'id="_disslists_WAR_disslistsportlet_dislistSearchResultVOsSearchContainer_\d+"')
 
@@ -74,47 +73,34 @@ def _parse_rows(html: str, now: datetime) -> list[Item]:
     return items
 
 
-async def _scrape(max_pages: int = 12) -> list[Item]:
-    from playwright.async_api import async_playwright
+_NEXT = re.compile(r'<a[^>]+href="([^"]*_cur=\d+[^"]*)"[^>]*>\s*(?:<[^>]+>\s*)*Next\b', re.S)
+
+
+def ingest_echa_candidate_list(*, fetch_bodies: bool = True, max_pages: int = 12, **_) -> list[Item]:
+    """Read plainly under our own name (D12, B103). A refusal, a challenge or the legal-notice page
+    in place of the table is a wall (SourceBlocked): no challenge is run and no notice accepted."""
     now = datetime.now(timezone.utc)
     out: dict[str, Item] = {}
-    async with async_playwright() as p:
-        b = await p.chromium.launch(headless=True)
-        ctx = await b.new_context(user_agent=_UA)
-        page = await ctx.new_page()
-        await page.goto(_URL, wait_until="networkidle", timeout=60000)
-        await page.wait_for_timeout(2000)
-        for sel in ("text=I have read", "text=I accept", "text=Accept"):
-            try:
-                await page.click(sel, timeout=4000)
-                break
-            except Exception:
-                pass
-        await page.wait_for_timeout(2500)
-        for _ in range(max_pages):
-            rows = _parse_rows(await page.content(), now)
-            new = 0
-            for it in rows:
-                if it.guid not in out:
-                    out[it.guid] = it
-                    new += 1
-            # advance to next page; stop when no next or no new rows
-            advanced = False
-            for sel in ('a:has-text("Next")', 'a[rel="next"]', 'a[href*="_cur="]:has-text("Next")'):
-                try:
-                    el = page.locator(sel).first
-                    if await el.is_visible():
-                        await el.click(timeout=4000)
-                        await page.wait_for_timeout(2500)
-                        advanced = True
-                        break
-                except Exception:
-                    pass
-            if not advanced or new == 0:
-                break
-        await b.close()
+    url = _URL
+    for _page in range(max_pages):
+        try:
+            content = _fetch(url)
+        except SourceBlocked as exc:
+            if not out:
+                raise
+            _degraded(f"echa candidate list: page {_page + 1} not read ({exc}); {len(out)} read before it")
+            break
+        new = 0
+        for it in _parse_rows(content, now):
+            if it.guid not in out:
+                out[it.guid] = it
+                new += 1
+        if not out:
+            if "legal notice" in content.lower():
+                raise SourceBlocked("echa candidate list: a legal notice to accept stands before the table")
+            raise RuntimeError("ECHA candidate list parsed to 0 substances: a layout change")
+        nxt = _NEXT.search(content)
+        if not nxt or not new:
+            break
+        url = html.unescape(nxt.group(1))
     return list(out.values())
-
-
-def ingest_echa_candidate_list(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return asyncio.run(_scrape())
