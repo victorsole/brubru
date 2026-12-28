@@ -83,7 +83,7 @@ Returns the voting-result sheets of the Council of the EU, newest first: the act
 
 **What it covers, and what it does not**
 - One item for every voting-result sheet Brubru holds from the Council's public register, which it collects three times a day.
-- The vote of each Member State is a picture on the sheet. Brubru reads it by machine for some sheets only; the others give null and say so. The reading can be wrong: check `tally_confidence` and the PDF.
+- The vote of each Member State is a picture on the sheet. Brubru reads it by machine for some sheets only and gives it only when it matches the totals printed on the sheet (`tally_confidence` 'high'); the others give null and say so. Older readings not yet compared with the totals are marked 'medium' or 'unchecked': check the PDF.
 - Explanations of vote and statements are not included.
 
 **When to use it**

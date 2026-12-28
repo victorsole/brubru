@@ -6261,6 +6261,8 @@
       "provenance": "El Consejo publica los resultados por país únicamente como imagen. Brubru lee las flechas (verde hacia arriba = a favor, roja hacia abajo = en contra, círculo amarillo = abstención) automáticamente. Verifica siempre con la hoja de origen.",
       "provShort": "Resultados por país leídos automáticamente de la hoja oficial en imagen del Consejo - votación por mayoría cualificada.",
       "autoread": "Lectura automática",
+      "needsCheck": "La lectura automática no coincide con los totales de la ficha, por lo que no se muestran votos. Véase el PDF original.",
+      "notParticipating": "no participa",
       "noBreakdown": "Acto del Consejo adoptado - no se ha publicado el desglose por Estado miembro para este punto.",
       "states": "estados",
       "meeting": "Reunión",

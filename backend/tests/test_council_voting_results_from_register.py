@@ -135,3 +135,15 @@ def test_a_sheet_whose_picture_cannot_be_read_gets_no_row(monkeypatch):
     monkeypatch.setattr(sync, "parse_pdf", lambda pdf: {"has_vote_image": True, "vote_image": b"x"})
     monkeypatch.setattr(sync, "vision_extract", lambda *a: None)
     assert sync.main(["--apply"], today=date(2026, 12, 27)) == 1 and not db.added
+
+
+def test_a_withheld_reading_says_so_and_not_participating_is_listed():
+    from api.v1._council_votes_from_register import sheet_from
+    withheld = {**TALLY, "votes_for": None, "votes_against": None, "votes_abstention": None,
+                "country_breakdown": {"votes": {}, "review": ["for: 25 rows"], "confidence": "low",
+                                      "unverified_votes": {"DK": "for"}}}
+    s = sheet_from(SHEETS[0], withheld)
+    assert s.tally_confidence == "low" and s.votes_for is None and not s.country_votes
+    assert "did not match the totals printed" in s.body_txt and "DK" not in s.body_txt
+    opted = {**TALLY, "country_breakdown": {"votes": {"DK": "not_participating", "BE": "for"}, "confidence": "high"}}
+    assert "not participating: 1 (DK)" in sheet_from(SHEETS[0], opted).body_txt

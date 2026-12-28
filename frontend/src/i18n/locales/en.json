@@ -6261,6 +6261,8 @@
       "provenance": "The Council publishes per-country results only as an image. Brubru reads the arrows (green up = in favour, red down = against, yellow circle = abstention) automatically. Always verify against the source sheet.",
       "provShort": "Per-country results auto-read from the Council’s official image result sheet - qualified-majority vote.",
       "autoread": "Auto-read",
+      "needsCheck": "The automatic reading did not match the totals on the sheet, so no votes are shown. See the source PDF.",
+      "notParticipating": "not participating",
       "noBreakdown": "Council act adopted - no per-member-state breakdown published for this item.",
       "states": "states",
       "meeting": "Meeting",

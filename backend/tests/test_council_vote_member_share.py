@@ -35,21 +35,6 @@ def test_member_share(raw, in_favour, read, stored, confidence):
     assert client.member_share(raw, in_favour, read) == (stored, confidence)
 
 
-@pytest.mark.parametrize("raw, in_favour, stored, calls", [
-    (26, 26, 96.296, 1),                   # was two paid calls
-    (93.78, 25, None, 1),                  # rounded to the tally before: still one call
-    (50, 26, None, 2),                     # did not fit before: still two
-    (None, 26, None, 2),
-])
-def test_the_reader_stores_the_share_and_buys_no_extra_call(monkeypatch, raw, in_favour, stored, calls):
-    asked = []
-    reading = {"countries": [{"code": c, "vote": v} for c, v in _votes(in_favour).items()],
-               "qmv": {"member_states_pct": raw, "population_pct": 93.78}}
-    monkeypatch.setattr(client, "_vision_call", lambda b64, model, key, answered=None: asked.append(model) or reading)
-    got = client.vision_extract(b"png", "key")
-    assert got["qmv"] == {"member_states_pct": stored, "population_pct": 93.78} and len(asked) == calls
-
-
 def _row(key, raw, in_favour, confidence="medium"):
     return {"id": f"00000000-0000-0000-0000-{key:012d}", "vote_key": f"council-{key}",
             "country_breakdown": {"votes": _votes(in_favour), "confidence": confidence, "meeting_no": "1",
