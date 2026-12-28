@@ -51,7 +51,19 @@ def back_up(found: list[dict], folder: Path) -> Path:
     return path
 
 
+SUPERSEDED = ("[ERROR] superseded (B100, Victor 28 Dec 2026): this repair marks a row 'high' after checking only "
+              "the printed in-favour count. Not run: scripts/reread_council_votes.py (O323) re-reads all "
+              "Council votes against the sheet's four printed totals instead.")
+
+
 def main(argv=None) -> int:
+    """Refuses: Victor's decision of 28 Dec 2026 (B100). Nothing is read or written."""
+    print(SUPERSEDED, flush=True)
+    return 2
+
+
+def _run(argv=None) -> int:
+    """The repair as built (O322), kept for its tests only; main() no longer reaches it."""
     ap = argparse.ArgumentParser(description=__doc__.split("\\n")[0])
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true")

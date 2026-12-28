@@ -81,13 +81,13 @@ def db(monkeypatch, tmp_path):
 
 
 def test_a_dry_run_lists_and_writes_nothing(db, tmp_path, capsys):
-    assert fix.main([]) == 0
+    assert fix._run([]) == 0
     assert db.updates == [] and db.commits == 0 and list(tmp_path.iterdir()) == []
     assert "2 of 4 Council votes would change" in capsys.readouterr().out
 
 
 def test_apply_backs_up_then_rewrites_only_what_changes(db, tmp_path):
-    assert fix.main(["--apply"]) == 0
+    assert fix._run(["--apply"]) == 0
     backup = json.loads(next(tmp_path.iterdir()).read_text())
     assert [b["old"]["qmv"]["member_states_pct"] for b in backup] == [26, 73.13]
     new = [json.loads(u["new"]) for u in db.updates]
@@ -100,7 +100,7 @@ def test_no_backup_no_write(db, monkeypatch):
         raise RuntimeError("disk")
     monkeypatch.setattr(fix, "back_up", broken)
     with pytest.raises(RuntimeError):
-        fix.main(["--apply"])
+        fix._run(["--apply"])
     assert db.updates == []
 
 
@@ -129,7 +129,7 @@ def test_a_row_rewritten_since_the_read_is_left_alone(monkeypatch, tmp_path, cap
     db = _ChangingDb(ROWS)
     monkeypatch.setattr(fix, "SessionLocal", lambda: db)
     monkeypatch.setattr(fix, "BACKUPS", tmp_path)
-    assert fix.main(["--apply"]) == 1
+    assert fix._run(["--apply"]) == 1
     changed, other = db.stored[ROWS[0]["id"]], db.stored[ROWS[2]["id"]]
     assert changed["meeting_no"] == "rewritten since" and changed["qmv"]["member_states_pct"] == 26
     assert other["qmv"]["member_states_pct"] is None
@@ -141,6 +141,17 @@ def test_only_a_dry_run_opens_its_transaction_read_only(db, argv, read_only):
     ran = []
     real = db.execute
     db.execute = lambda statement, params=None: ran.append(str(statement)) or real(statement, params)
-    fix.main(argv)
+    fix._run(argv)
     assert (ran[0] == "SET TRANSACTION READ ONLY") is read_only
     assert any("READ ONLY" in s for s in ran) is read_only
+
+
+def test_the_repair_refuses_to_run_and_touches_nothing(monkeypatch, capsys):
+    """B100 (Victor, 28 Dec 2026): skipped; the O323 re-read replaces it."""
+    def no_db():
+        raise AssertionError("the refused repair opened a database session")
+    monkeypatch.setattr(fix, "SessionLocal", no_db)
+    for argv in ([], ["--apply"], ["--dry-run"]):
+        assert fix.main(argv) != 0
+        out = capsys.readouterr().out
+        assert "B100" in out and "reread_council_votes.py" in out
