@@ -48,6 +48,7 @@ from core.database import SessionLocal
 BODY = "dpp"
 CORPUS = project_root / "backend/data/dpp_corpus"
 EURLEX = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{celex}"
+DATA_POINTS = project_root / "backend/config/battery_passport_data_points.json"
 COMMISSION = "https://single-market-economy.ec.europa.eu/single-market/digital-product-passport"
 
 # --------------------------------------------------------------------------- #
@@ -307,21 +308,22 @@ REGISTRY_FACTS = [
                                       "Implementing Regulation (EU) 2026/1778"}),
 ]
 
+# Checked against ESPR on 28 Dec 2026: what a passport shows, and to whom, is set by each delegated act.
 AUDIENCES = [
     ("economic-operators", "Economic operators", "economic-operators_en",
-     "What the passport requires of manufacturers, importers and distributors: create "
-     "the passport, register it, keep the data accurate, complete and up to date "
-     "(ESPR Art. 9(1)), and give customs the registration identifier."),
+     "What the passport requires of the trade: a product covered by a delegated act can only be placed "
+     "on the market with a passport whose data is accurate, complete and up to date (ESPR Art. 9(1)). "
+     "Whoever places it on the market uploads its identifiers to the registry (Art. 13(4)), and whoever "
+     "releases it for free circulation gives customs the registration identifier (Art. 15(1))."),
     ("consumers", "Consumers", "consumers_en",
-     "What consumers can read from a passport before buying: composition, circularity, "
-     "environmental impact, repair and end-of-life information, accessible before the "
-     "buyer is bound by a contract (ESPR Art. 9(2)(e))."),
+     "What a consumer can read in a passport is set by the delegated act for each product group, which "
+     "also sets how it is made accessible before the consumer is bound by a contract (ESPR Art. 9(2)(e))."),
     ("repairers-and-recyclers", "Repairers and recyclers", "repairers-and-recyclers_en",
-     "What the passport gives the people who keep a product alive or take it apart: "
-     "material composition, disassembly and repair information, and end-of-life routes."),
+     "The delegated act for each product group sets which data repairers and recyclers can access, such "
+     "as composition, repair, disassembly and end-of-life information (ESPR Art. 9(2))."),
     ("public-authorities", "Public authorities", "public-authorities_en",
-     "How market surveillance and customs authorities use the registry: direct access "
-     "under ESPR Art. 13(6) and verification at release for free circulation."),
+     "How market surveillance and customs authorities use the registry: access for their duties under "
+     "ESPR Art. 13(6) and verification at release for free circulation (Art. 15)."),
 ]
 
 GUIDANCE = [
@@ -329,7 +331,7 @@ GUIDANCE = [
      "https://single-market-economy.ec.europa.eu/document/download/"
      "079a45e2-469f-4eec-b1e5-32e8e05d1357_en?filename=dpp_registry_user_guide_for_"
      "economic_operators.pdf",
-     date(2026, 7, 1),
+     date(2026, 7, 28),
      "Commission user guide walking an economic operator through registration in the "
      "DPP registry, including access management, verification and the registration "
      "pathways."),
@@ -337,10 +339,10 @@ GUIDANCE = [
      "https://single-market-economy.ec.europa.eu/document/download/"
      "cd1e5e6c-4a4a-4b99-995a-49eb6916187e_en?filename=Digital%20Batteries%20Passport"
      "%20-%20data%20point%20by%20category.pdf",
-     date(2026, 7, 1),
-     "Commission guidance listing the data points a battery passport must carry, "
-     "grouped by category. The concrete schema reference for the first mandatory "
-     "passport."),
+     date(2026, 7, 28),
+     "Guidance by Commission services (version 1.0, 28 July 2026), not an official Commission position: "
+     "the data points of the battery passport with, for each battery type, whether it is mandatory, "
+     "conditional or not to be filled as of February 2027."),
     ("dpp-faqs", "Digital Product Passport: frequently asked questions",
      "https://single-market-economy.ec.europa.eu/explore-our-faqs_en",
      None,
@@ -501,7 +503,9 @@ def build_rows(db) -> List[Dict[str, Any]]:
         })
 
     # ---- battery passport data points -------------------------------------
-    dp_file = CORPUS / "_battery_data_points.json"
+    # The tracked, checked copy. The first parse of the PDF (backend/data/dpp_corpus) had shifted
+    # names and applicability between rows, e.g. "safety measures" carried the dismantling diagrams.
+    dp_file = DATA_POINTS
     if dp_file.exists():
         import json as _json
 
@@ -513,15 +517,15 @@ def build_rows(db) -> List[Dict[str, Any]]:
                 "Electric vehicle batteries": dp["ev"],
                 "Light means of transport batteries": dp["lmt"],
                 "Industrial batteries": dp["industrial"],
-                "Applicability confidence": dp.get("applicability_confidence", "clean"),
             }
             txt, htm = compose(
                 title,
-                "A field the battery digital product passport must carry, with its "
-                "legal source and its applicability by battery type. Mandatory from "
-                "18 February 2027 for the battery types indicated.",
+                "A data point of the battery passport, with its legal source and its "
+                "applicability by battery type as of February 2027, as the guidance of "
+                "Commission services (28 July 2026, not an official position) gives it. The "
+                "passport itself is required from 18 February 2027 (Regulation (EU) "
+                "2023/1542, Art. 77(1)).",
                 facts,
-                dp.get("parse_note", ""),
             )
             rows.append({
                 "item_type": "data_point", "title": title,
