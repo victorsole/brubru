@@ -139,13 +139,35 @@ def _vision_call(png_b64: str, model: str, key: str, answered: Optional[list] = 
 _CONFIDENCE_RANK = {"low": 0, "medium": 1, "unchecked": 2, "high": 3}
 
 
+def member_share(raw, in_favour: int, read: int) -> Tuple[Optional[float], str]:
+    """(member_states_pct to store, confidence) for the figure a model gave.
+
+    The sheet prints a COUNT of Member States and no percentage (27 Dec 2026, B097), so the reader
+    returns the count, a share it worked out, or the population figure beside it. A count equal to
+    the States read in favour becomes their share of 27; a percentage is kept only when it is that
+    share; anything else is stored as nothing. With fewer than 27 States read a count cannot be
+    turned into a share."""
+    if raw is None:
+        return None, "unchecked" if read == 27 else "low"
+    try:
+        value = float(str(raw).strip().rstrip("%").replace(",", "."))
+    except ValueError:
+        value = None
+    fits = value is not None and read > 0 and abs(value - in_favour / read * 100) <= 0.05
+    if read != 27:
+        return (value if fits and value > 27 else None), "low"
+    if value is not None and value <= 27 and value == int(value) and int(value) == in_favour:
+        return round(in_favour / 27 * 100, 3), "high"
+    return (value, "high") if fits else (None, "medium")
+
+
 def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
                    answered: Optional[list] = None) -> Optional[Dict]:
     """Vision-parse the vote image into per-country votes + tally + a confidence flag.
 
-    Two Pixtral models in turn. confidence: 'high' when the per-country tally matches the sheet's
-    member-states %, 'medium' when it does not, 'unchecked' when the sheet's figure was not read (no
-    cross-check ran), 'low' when fewer than 27 States were read. `answered` collects the models that
+    Two Pixtral models in turn. confidence: 'high' when the per-country tally agrees with the
+    member-states figure (see member_share), 'medium' when it does not, 'unchecked' when no figure
+    was given (no cross-check ran), 'low' when fewer than 27 States were read. `answered` collects the models that
     gave a reply, so a caller can tell an unreadable sheet from a service that is down."""
     b64 = base64.b64encode(png_bytes).decode()
     engines = ["pixtral-large-latest", "pixtral-12b-2409"] if mistral_key else []
@@ -171,13 +193,14 @@ def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
         f = sum(1 for v in countries.values() if v == "for")
         a = sum(1 for v in countries.values() if v == "against")
         ab = sum(1 for v in countries.values() if v == "abstain")
-        qmv = data.get("qmv") or {}
-        ms_pct = qmv.get("member_states_pct")
-        # self-consistency: QMV member-state % should imply the same in-favour count
-        confidence = "low"
-        if len(countries) == 27:
-            implied = round((ms_pct or 0) / 100 * 27) if ms_pct else None
-            confidence = "unchecked" if implied is None else "high" if implied == f else "medium"
+        qmv = dict(data.get("qmv") or {})
+        raw = qmv.get("member_states_pct")
+        stored, confidence = member_share(raw, f, len(countries))
+        if raw is not None:
+            qmv["member_states_pct"] = stored
+        # A reading that rounds to the tally never bought a second paid call, and still does not.
+        close = (len(countries) == 27 and isinstance(raw, (int, float)) and raw > 0
+                 and round(raw / 100 * 27) == f)
         result = {
             "country_breakdown": countries, "votes_for": f, "votes_against": a,
             "votes_abstention": ab, "qmv": qmv, "model": model, "confidence": confidence,
@@ -185,6 +208,6 @@ def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
         }
         if best is None or _CONFIDENCE_RANK[confidence] > _CONFIDENCE_RANK[best["confidence"]]:
             best = result
-        if confidence == "high":
+        if confidence == "high" or close:
             break  # good enough; stop escalating engines
     return best
