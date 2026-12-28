@@ -16,6 +16,7 @@ by migration 176); 5 mandatory datapoints. Scope: read:economy. No LLM is used.
 from __future__ import annotations
 
 import re
+import time
 from datetime import datetime, timezone
 
 import urllib.parse
@@ -23,7 +24,7 @@ import urllib.parse
 from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import (
-    Item, clean, norm_url, http_get, fetch_detail, snapshot_topics,
+    Item, clean, norm_url, http_get, fetch_detail, snapshot_topics, extract_html,
 )
 
 _BASE = "https://eda.europa.eu"
@@ -85,6 +86,19 @@ def _parse_cards(html: str, page_url: str = _BASE):
     return out
 
 
+def _page_text(url: str) -> tuple[str | None, str | None]:
+    """EDA's pages sit inside one <form> (ASP.NET), which extract_html removes as furniture: every
+    topic page and many news, events and publications were stored with no text."""
+    time.sleep(1.0)
+    r = http_get(url)
+    if r is None or "html" not in (r.headers.get("content-type") or "").lower():
+        return None, None
+    soup = BeautifulSoup(r.text, "html.parser")
+    for form in soup.find_all("form"):
+        form.unwrap()
+    return extract_html(str(soup))
+
+
 def _scrape(url: str, item_type: str, *, fetch_bodies: bool) -> list[Item]:
     items: list[Item] = []
     seen: set[str] = set()
@@ -102,6 +116,8 @@ def _scrape(url: str, item_type: str, *, fetch_bodies: bool) -> list[Item]:
     if fetch_bodies:
         for it in items:
             body_txt, body_html, kind = fetch_detail(it.public_url)
+            if not body_txt and kind == "html":
+                body_txt, body_html = _page_text(it.public_url)
             it.body_txt, it.body_html = body_txt, body_html
             if kind == "pdf":
                 it.source_kind = "pdf"
@@ -121,4 +137,8 @@ def ingest_eda_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
 
 
 def ingest_eda_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    return snapshot_topics("eda", _BASE, _TOPIC_PATHS, fetch_bodies=fetch_bodies)
+    items = snapshot_topics("eda", _BASE, _TOPIC_PATHS, fetch_bodies=fetch_bodies)
+    for it in items:
+        if fetch_bodies and not it.body_txt:
+            it.body_txt, it.body_html = _page_text(it.public_url)
+    return items
