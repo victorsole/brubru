@@ -26,9 +26,7 @@ _TOPIC_PATHS = [
     "/asylum-knowledge/vulnerability",
     "/country-origin-information",
     "/operations",
-    "/operations/country-operations",
     "/operations/operational-assistance",
-    "/operations/resettlement",
     "/complaints-mechanism",
     "/euaa-fundamental-rights-officer",
 ]

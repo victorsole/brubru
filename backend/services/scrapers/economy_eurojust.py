@@ -49,7 +49,7 @@ _TOPIC_PATHS = [
     "/judicial-cooperation/instruments/joint-investigation-teams",
     "/judicial-cooperation/instruments/asset-recovery",
     "/judicial-cooperation/instruments/extradition",
-    "/judicial-cooperation/instruments/electronic-evidence",
+    "/judicial-cooperation/instruments/eurojust-e-evidence-hub",
 ]
 
 _MONTHS = {m: i for i, m in enumerate(

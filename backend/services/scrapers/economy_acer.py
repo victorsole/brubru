@@ -41,7 +41,7 @@ _TOPIC_PATHS = [
     "/electricity/connection-codes",
     "/electricity/security-of-supply",
     "/electricity/operation-codes",
-    "/electricity/cybersecurity-network-code",
+    "/electricity/cybersecurity",
     "/flexibility",
     "/gas/about-gas",
     "/gas/lng-price-assessment",

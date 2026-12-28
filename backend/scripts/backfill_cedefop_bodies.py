@@ -5,6 +5,9 @@ Give Cedefop's title-only news, publications and events their text (about 2,000 
 The nightly job reads the pages of what the listings show now; this reads the stock. Only rows
 with under 200 characters of text are read, and a text is written only if longer than what is
 held. Dry run by default; stops at the first challenge (its anti-bot stub included).
+with_text counts pages that gave text; written counts rows changed (a text no longer than the one
+held changes nothing). The order is keyed on the day: a second run on the same day reads the same
+rows first, so the next pages are read on another day.
 
 ORDER (production): 1. the dates (backfill_cedefop_publication_days.py --apply for publications,
 backfill_event_dates.py --body cedefop for events: 632 publications and 888 events of the title-only
@@ -62,7 +65,7 @@ def main(argv=None, *, conn=None, get=cedefop_get, sleep=time.sleep) -> int:
     rows = cur.fetchall()
     conn.rollback()
     started = time.monotonic()
-    text_found = no_text = unreadable = failed = read = 0
+    text_found = written = no_text = unreadable = failed = read = 0
     for item_id, url in rows:
         if args.max_seconds and time.monotonic() - started >= args.max_seconds:
             break
@@ -91,9 +94,10 @@ def main(argv=None, *, conn=None, get=cedefop_get, sleep=time.sleep) -> int:
         text_found += 1
         if args.apply:
             cur.execute(_UPDATE, (text, html, item_id, len(text)))
+            written += max(cur.rowcount, 0)   # 0: the text is no longer than the one held
             conn.commit()
     print(f"[DONE] {'APPLIED' if args.apply else 'DRY RUN'}: rows={len(rows)} read={read} with_text={text_found} "
-          f"no_text={no_text} unreadable={unreadable} not_reached={len(rows) - read}")
+          f"written={written} no_text={no_text} unreadable={unreadable} not_reached={len(rows) - read}")
     return 1 if read and not (text_found + no_text) else 0
 
 
