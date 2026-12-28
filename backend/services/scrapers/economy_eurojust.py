@@ -28,7 +28,10 @@ from services.scrapers.economy_common import Item, clean, norm_url, http_get, fe
 
 _BASE = "https://www.eurojust.europa.eu"
 
-NEWS_PAGES = [f"{_BASE}/media-and-events/press-releases-and-news"]
+# Two lists: press releases and "current affairs" (the agency's meetings, conferences and visits).
+# The second was never read until 28 Dec 2026.
+NEWS_PAGES = [f"{_BASE}/media-and-events/press-releases-and-news",
+              f"{_BASE}/media-and-events/current-affairs"]
 
 _TOPIC_PATHS = [
     "/crime-types-and-cases/crime-types/terrorism",

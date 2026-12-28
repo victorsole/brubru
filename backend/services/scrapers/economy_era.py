@@ -25,7 +25,9 @@ from services.scrapers.economy_common import Item, clean, norm_url, http_get, fe
 
 _BASE = "https://www.era.europa.eu"
 
-NEWS_PAGES = [f"{_BASE}/events-news/news_en"]
+# The press releases have their own list; it was never read until 28 Dec 2026.
+NEWS_PAGES = [f"{_BASE}/events-news/news_en",
+              f"{_BASE}/can-we-help-you/press/press-releases_en"]
 PUB_PAGES = [f"{_BASE}/library/documents-regulations/era-recommendations_en",
              f"{_BASE}/library/documents-regulations/opinions-and-technical-advices",
              f"{_BASE}/library/documents-regulations/era-work-programmes-activity-reports"]

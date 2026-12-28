@@ -85,14 +85,16 @@ def _parse_news(html: str):
     out = []
     for row in main.select(".views-row"):
         w = row.select_one(".related-news-wrapper") or row
-        a = w.select_one(".title-wrapper a") or w.find("a", href=True)
+        # A press-release card links its PDF twice, first from an icon with no text.
+        a = (w.select_one(".title-wrapper a") or w.select_one(".title a")
+             or w.find("a", href=True))
         if not a or not a.get("href"):
             continue
         url = norm_url(a["href"] if a["href"].startswith("http") else _BASE + a["href"])
         title = clean(a.get_text(" ", strip=True))
         if not title:
             continue
-        de = w.select_one(".related-new-date")
+        de = w.select_one(".related-new-date") or w.select_one(".date")
         doc_dt = parse_listing_date(de.get_text(" ", strip=True)) if de else None
         intro = w.select_one(".intro-wrapper")
         summary = clean(intro.get_text(" ", strip=True)[:1000]) if intro else None
