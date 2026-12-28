@@ -58,8 +58,8 @@ def match(rows) -> tuple[list[tuple], list[tuple]]:
             continue
         if len(near) > 1:
             held.append((old, f"{len(near)} canonical rows fit: {[n[0] for n in near]}"))
-        elif old[4] and not near[0][4]:
-            held.append((old, f"canonical row {near[0][0]} has no text and this one has {old[4]} characters"))
+        elif old[4] > near[0][4]:       # hiding the fuller text would take it out of the lists
+            held.append((old, f"canonical row {near[0][0]} has {near[0][4]} characters and this one has {old[4]}"))
         else:
             pairs.append((old, near[0]))
     return pairs, held

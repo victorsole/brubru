@@ -30,7 +30,7 @@ KNOWN = [
 def _rows():
     rows = []
     for n, (old_id, url, old_title, new_title, day) in enumerate(KNOWN):
-        rows.append((old_id, url, old_title, D(day), 100))
+        rows.append((old_id, url, old_title, D(day), 100))  # shorter than the canonical row
         rows.append((900 + n, f"{NEW}slug-{n}", new_title, D(day), 500))
     # the other Data Protection Day item: a dash, not a colon
     rows.append((990, NEW + "data-protection-day-0", "Data Protection Day 2027 - Protecting the vulnerable", D(16), 500))
@@ -56,7 +56,7 @@ def test_rows_that_are_not_doubles_are_left(old, why):
 
 def test_two_candidates_or_a_textless_canonical_row_are_held():
     old = (1, OLD + "x", "A title", D(20), 10)
-    for news in ([(2, NEW + "a", "A title", D(20), 5), (3, NEW + "b", "A title", D(21), 5)],
+    for news in ([(2, NEW + "a", "A title", D(20), 50), (3, NEW + "b", "A title", D(21), 50)],
                  [(2, NEW + "a", "A title", D(20), 0)]):
         pairs, held = s.match([old, *news])
         assert not pairs and [h[0][0] for h in held] == [1]
@@ -108,3 +108,10 @@ def test_apply_backs_up_then_points_old_at_new(tmp_path):
 def test_apply_refuses_without_the_column_or_the_canonical_rows(db, tmp_path):
     assert s.main(["--apply"], conn=db, backups=tmp_path) == 1
     assert not db.commits and not any(q.startswith("UPDATE") for q, _ in db.sql)
+
+
+@pytest.mark.parametrize("old_len,new_len,hidden", [(501, 500, False), (500, 500, True), (0, 0, True), (12935, 400, False)])
+def test_a_longer_old_body_is_held(old_len, new_len, hidden):
+    old = (1, OLD + "x", "A title", D(20), old_len)
+    pairs, held = s.match([old, (2, NEW + "a", "A title", D(20), new_len)])
+    assert bool(pairs) is hidden and bool(held) is not hidden
