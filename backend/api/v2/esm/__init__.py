@@ -22,6 +22,7 @@ from core.database import get_db
 from models.user import User
 from api.v1._deps import api_user_with_rate_limit
 
+from .._removed_column import live_where
 from ..economy_endpoints import register_resource
 
 router = APIRouter(prefix="/esm", tags=["v2-esm"])
@@ -72,8 +73,10 @@ def esm_directory(
     bodies = db.execute(text(
         "SELECT code, acronym, name, mandate, website FROM economy_bodies WHERE folder = 'esm'"
     )).fetchall()
+    # The counts name what the lists serve: a removed or replaced item is in neither.
+    where = " AND ".join(["body_code = 'esm'"] + live_where(db))
     counts = db.execute(text(
-        "SELECT item_type, count(*) AS n FROM economy_items WHERE body_code = 'esm' GROUP BY item_type"
+        f"SELECT item_type, count(*) AS n FROM economy_items WHERE {where} GROUP BY item_type"
     )).fetchall()
     cmap = {c.item_type: c.n for c in counts}
     return [

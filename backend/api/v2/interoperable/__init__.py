@@ -27,6 +27,7 @@ from core.database import get_db
 from models.user import User
 from api.v1._deps import api_user_with_rate_limit
 from api.v1._envelope import PaginatedResponse, build_envelope
+from .._removed_column import live_where
 from ..economy_endpoints import (EconomyItem, _row_to_item, _LIST_COLS, _DETAIL_COLS,
                                   _ORDERS, _ORDER_SQL)
 
@@ -37,7 +38,7 @@ _COLL_LIKE = "public_url ILIKE '%/collection/' || :coll || '/%'"
 
 def _list(db, item_type, *, q, since, until, order, collection, page, limit,
           include_body=False):
-    where = ["body_code = :bc", "item_type = :it"]
+    where = ["body_code = :bc", "item_type = :it"] + live_where(db)
     params = {"bc": _BODY, "it": item_type, "limit": limit, "offset": (page - 1) * limit}
     if q:
         where.append("search_vector @@ plainto_tsquery('english', :q)"); params["q"] = q
@@ -164,8 +165,9 @@ The body record (name, website), an `item_counts` map (news / event / solution /
 Counts are live from the database.""")
 async def directory(db: Session = Depends(get_db), user: User = Depends(api_user_with_rate_limit)):
     b = db.execute(text("SELECT code, name, website FROM economy_bodies WHERE code=:c"), {"c": _BODY}).mappings().first()
+    live = " AND ".join(["body_code=:c"] + live_where(db))   # what the lists serve
     counts = {r.item_type: r.n for r in db.execute(
-        text("SELECT item_type, count(*) n FROM economy_items WHERE body_code=:c GROUP BY item_type"), {"c": _BODY}).fetchall()}
+        text(f"SELECT item_type, count(*) n FROM economy_items WHERE {live} GROUP BY item_type"), {"c": _BODY}).fetchall()}
     if not b:
         raise HTTPException(404, "EU Interoperable body not registered")
     return _Directory(code=b["code"], name=b["name"], website=b["website"],
@@ -267,8 +269,9 @@ def collection_footprint(collection_key: str = PathParam(..., description="Colle
             collection_key = url.rsplit("/collection/", 1)[-1].strip("/")
     def recent(itype):
         cols = _DETAIL_COLS if include_body else _LIST_COLS
+        live = " AND ".join(["body_code=:bc", "item_type=:it", _COLL_LIKE] + live_where(db))
         rows = db.execute(text(f"SELECT {cols} FROM economy_items "
-                               f"WHERE body_code=:bc AND item_type=:it AND {_COLL_LIKE} "
+                               f"WHERE {live} "
                                "ORDER BY document_date DESC NULLS LAST, id DESC LIMIT :lim"),
                           {"bc": _BODY, "it": itype, "coll": collection_key, "lim": limit}).fetchall()
         return [_row_to_item(r, with_body=include_body) for r in rows]
