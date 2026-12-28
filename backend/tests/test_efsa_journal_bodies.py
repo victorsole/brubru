@@ -19,7 +19,9 @@ def test_the_weekly_tier_runs_it_with_apply_and_records_it():
     [call] = [n for n in ast.walk(fn) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_run_script_async"
               and n.args[0].value == "efsa_journal_bodies"]
     assert (BACKEND / call.args[1].value).is_file()
-    assert ast.literal_eval(call.args[2]) == ["--apply"]
+    args = ast.literal_eval(call.args[2])
+    [timeout] = [k.value.value for k in call.keywords if k.arg == "timeout"]
+    assert args[0] == "--apply" and float(args[args.index("--max-seconds") + 1]) < timeout
     assert "efsa_journal_bodies" in cron._WEEKLY_TIER_RECORDED
 
 
@@ -84,3 +86,35 @@ def test_nothing_new_is_a_success_and_a_dead_source_is_not(monkeypatch, capsys):
     assert _run(monkeypatch, [_row(1)], {1: OSError()}, ["--apply"])[0] == 1
     assert _run(monkeypatch, [_row(1), _row(2)], {1: OSError(), 2: (None, "not in Europe PMC")}, ["--apply"])[0] == 0
     assert "[SYNC_STATUS] degraded: 1 of 2" in capsys.readouterr().out
+
+
+def test_a_run_cut_short_keeps_what_it_already_read(monkeypatch):
+    class Cut(BaseException):
+        pass
+
+    db = _Db([_row(1), _row(2)])
+    monkeypatch.setattr(s, "SessionLocal", lambda: db)
+
+    def full_text(doi, title):
+        if doi.endswith("/2"):
+            raise Cut()
+        return "x" * 600, ""
+    monkeypatch.setattr(s, "full_text", full_text)
+    with pytest.raises(Cut):
+        s.main(["--apply"])
+    assert [p["id"] for _, p in db.written] == [1]
+
+
+def test_it_stops_at_its_time_budget_and_says_what_is_left(monkeypatch, capsys):
+    clock = [0.0]
+    monkeypatch.setattr(s.time, "monotonic", lambda: clock[0])
+    db = _Db([_row(1), _row(2), _row(3)])
+    monkeypatch.setattr(s, "SessionLocal", lambda: db)
+
+    def full_text(doi, title):
+        clock[0] += 100
+        return "x" * 600, ""
+    monkeypatch.setattr(s, "full_text", full_text)
+    assert s.main(["--apply", "--max-seconds", "150"]) == 0
+    assert [p["id"] for _, p in db.written] == [1, 2]
+    assert "1 of 3 rows left" in capsys.readouterr().out

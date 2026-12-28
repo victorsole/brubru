@@ -1850,7 +1850,8 @@ async def cron_sync_weekly(
     # EFSA Journal articles' text from Europe PMC (Wiley answers a challenge); an article Europe PMC
     # has only the abstract of is asked again each week.
     results["efsa_journal_bodies"] = await _run_script_async(
-        "efsa_journal_bodies", "scripts/fetch_efsa_journal_bodies.py", ["--apply"], timeout=900)
+        "efsa_journal_bodies", "scripts/fetch_efsa_journal_bodies.py",
+        ["--apply", "--max-seconds", "1500"], timeout=1800)
 
     logger.info(f"[CRON] weekly tier sync complete: {results}")
     _record_tier_results("weekly", results, _WEEKLY_TIER_RECORDED)
