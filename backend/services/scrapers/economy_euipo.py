@@ -268,8 +268,7 @@ def ingest_euipo_trademarks(*, fetch_bodies: bool = True, max_pages: int = 50,
 # productType, countries, euProtectionDate, fileNumber, status).
 _GIVIEW_API = "https://www.tmdn.org/giview/api/search/union_register"
 _GIVIEW_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "User-Agent": _CLIENT,
     "Content-Type": "application/json", "Accept": "application/json",
     "Origin": "https://www.tmdn.org", "Referer": "https://www.tmdn.org/giview/",
 }
