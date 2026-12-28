@@ -269,11 +269,11 @@ def ingest_euipo_giview(*, fetch_bodies: bool = True, **_) -> list[Item]:
             "agreementType": None, "agriRegisterCategories": [], "craftRegisterCategories": []}
     try:
         r = requests.post(_GIVIEW_API, headers=_GIVIEW_HEADERS, data=_json.dumps(body), timeout=90)
-        if r.status_code != 200:
-            return []
+        r.raise_for_status()
         recs = r.json().get("resultRecords", [])
-    except (requests.RequestException, ValueError):
-        return []
+    except (requests.RequestException, ValueError) as exc:
+        # Until 28 Dec 2026 a failed read listed nothing and the run reported success.
+        raise RuntimeError(f"GIView could not be read: {type(exc).__name__}: {exc}") from exc
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     seen: set[str] = set()
@@ -294,6 +294,8 @@ def ingest_euipo_giview(*, fetch_bodies: bool = True, **_) -> list[Item]:
             countries = [countries]
         prot = bd.get("euProtectionDate") or bd.get("date")
         doc_dt = _iso_dt(str(prot)) if prot else None
+        if doc_dt is not None and doc_dt.tzinfo is None:
+            doc_dt = doc_dt.replace(tzinfo=timezone.utc)   # aware, like the stored value it is compared with
         url = norm_url(f"https://www.tmdn.org/giview/gi/{gid}")
         lines = [
             f"Geographical indication: {title}",
