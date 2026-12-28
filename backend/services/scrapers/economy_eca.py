@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
+from services.retention import FLOOR
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.scrapers.economy_common import (
     Item, clean, norm_url, extract_html, http_get, extract_pdf, decode_mixed,
@@ -111,6 +112,31 @@ def publication_pdf(url: str) -> str | None:
         return None
     text = extract_pdf(r.content)
     return text if text and len(text) >= 200 else None
+
+
+def event_page(url: str) -> tuple[str | None, str | None, str | None]:
+    """(body_txt, body_html, page_text). The page's own content, from the SharePoint fields of the served page. The rendered
+    page gave the site's menu and cookie notice instead, and those were stored as the event's text."""
+    r = http_get(url)
+    if r is None:
+        return None, None, None
+    soup = BeautifulSoup(r.text, "html.parser")
+    page_text = (soup.select_one("#DeltaPlaceHolderMain") or soup).get_text(" ", strip=True)
+    fields = [d for d in soup.select("div.ms-rtestate-field") if d.get_text(strip=True)]
+    fields = [d for d in fields if not any(d in other.descendants for other in fields)]
+    if not fields:
+        return None, None, page_text
+    markup = "".join(str(d) for d in fields)
+    block = BeautifulSoup(markup, "html.parser")
+    for tag in block.find_all(["p", "li", "tr", "br", "h1", "h2", "h3", "h4", "div"]):
+        tag.append("\n")
+    for cell in block.find_all(["td", "th"]):
+        cell.append(" ")
+    lines = (" ".join(x.replace("\u200b", "").split()) for x in block.get_text().split("\n"))
+    text = "\n".join(x for x in lines if x)
+    if len(text) < 200:
+        return None, None, page_text
+    return clean(text), clean(markup), page_text
 
 
 def own_body(url: str, item_type: str) -> tuple[str | None, str | None, str | None]:
@@ -205,17 +231,54 @@ async def _ingest_listing(url: str, parser, item_type: str, *, fetch_bodies: boo
             it = Item(body_code="eca", item_type=item_type, title=title[:300],
                       public_url=purl, document_date=doc_dt, creation_date=now,
                       source_kind="html", guid=purl)
+            page_text = None
             if fetch_bodies:
-                txt, html, kind = own_body(purl, item_type)
+                if item_type == "event":
+                    txt, html, page_text = event_page(purl)
+                    kind = "html"
+                else:
+                    txt, html, kind = own_body(purl, item_type)
                 if txt:
                     it.body_txt, it.body_html, it.source_kind = txt, html, kind
                 else:
                     dhtml = await _render(page, purl, settle=2000)
                     if dhtml:
                         it.body_txt, it.body_html = extract_html(dhtml)
+            if item_type == "event" and it.document_date is None:
+                it.document_date = _event_day(it.title, page_text, it.body_txt)
             items.append(it)
         await b.close()
     return items
+
+
+_MONTH_NAMES = ("january february march april may june july august september october november december",
+                "janvier février mars avril mai juin juillet août septembre octobre novembre décembre")
+_MONTHS = {m: i for names in _MONTH_NAMES for i, m in enumerate(names.split(), 1)}
+_D = r"(\d{1,2})(?:(?: and |-)\d{1,2})? (" + "|".join(_MONTHS) + r") (20\d\d)"
+_WEEKDAY = r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day"
+# A conference page names its day in one of these ways. A date alone is not read: the same pages
+# name reports, earlier awards and past presidencies by their dates.
+_HELD = tuple(re.compile(p, re.I) for p in (
+    r"\b" + _D + r" ?(?:,| from) ?\d{1,2} ?[:.h] ?\d",          # "14 June 2024, 10:00"
+    r"\bOn " + _WEEKDAY + " " + _D,                               # "On Thursday 27 October 2022"
+    r"\b(?:meet|held) [^.]{0,40}?\bon " + _D,                     # "meet in Lisbon on 21 and 22 June 2021"
+    r"^(?:Countdown )?" + _D,                                     # the text opens with the day
+))
+
+
+def _event_day(title: str, page_text: str | None, body_txt: str | None = None) -> datetime | None:
+    """The first day of a conference, from a phrase that says when it is held. None before the
+    floor, and None when the page names no day in one of those ways."""
+    texts = [" ".join((t or "").replace("\u200b", "").split()) for t in (body_txt, page_text)]
+    found = [m for i, t in enumerate(texts) for p in (_HELD if i == 0 else _HELD[:3]) for m in [p.search(t)] if m]
+    if not found:
+        return None
+    m = found[0]
+    try:
+        day = datetime(int(m[3]), _MONTHS[m[2].lower()], int(m[1]), tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    return day if day.date().isoformat() >= FLOOR else None
 
 
 def _page_title(soup) -> str:

@@ -35,24 +35,23 @@ PRESS_PAGE = f"{_BASE}/press-publications/press-news/press-releases_en"
 PUB_PAGES = [f"{_BASE}/press-publications/publications/annual-activity-reports_en",
              f"{_BASE}/press-publications/publications/factsheets_en"]
 
+# Addresses followed to where they answered on 28 Dec 2026 (the site moved under /our-work and /organisation).
 _TOPIC_PATHS = [
-    "/about-edps_en",
-    "/about/supervisor_en",
-    "/about/about-us_en",
-    "/data-protection_en",
-    "/data-protection/data-protection/legislation_en",
-    "/data-protection/our-role-supervisor_en",
-    "/data-protection/our-role-advisor_en",
-    "/data-protection/our-work/our-work-by-type/audits_en",
+    "/organisation_en",
+    "/organisation/supervisor_en",
+    "/our-work_en",
+    "/our-work/legal-frameworks/data-protection_en",
+    "/our-work/our-role-supervisor_en",
+    "/our-work/our-role-advisor_en",
+    "/our-work/search-publications/our-work-by-type/audits_en",
     "/data-protection/our-role-supervisor/complaints_en",
-    "/data-protection/our-work/our-work-by-type/guidelines_en",
-    "/data-protection/technology-monitoring_en",
-    "/data-protection/our-work/our-work-by-type/techdispatch_en",
-    "/data-protection/technology-monitoring/techsonar_en",
-    "/data-protection/eu-institutions-dpo_en",
-    "/data-protection/our-work/international-cooperation_en",
-    "/artificial-intelligence/artificial-intelligence-act_en",
-    "/data-protection/our-work/subjects/artificial-intelligence_en",
+    "/our-work/search-publications/our-work-by-type/guidelines_en",
+    "/our-work/our-role-technology-monitoring_en",
+    "/our-work/search-publications/our-work-by-type/techdispatch_en",
+    "/our-work/our-role-technology-monitoring/techsonar_en",
+    "/our-work/our-role-dpos_en",
+    "/our-work/our-role-under-ai-act_en",
+    "/our-work/search-publications/subjects/artificial-intelligence_en",
 ]
 
 
