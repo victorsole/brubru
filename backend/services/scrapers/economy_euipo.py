@@ -107,14 +107,10 @@ def _epoch_dt(ms) -> datetime | None:
 def _algolia(index: str, page: int, hits: int = 100) -> dict:
     url = (f"https://{_APP.lower()}-dsn.algolia.net/1/indexes/{index}/query"
            f"?x-algolia-api-key={_KEY}&x-algolia-application-id={_APP}")
-    try:
-        r = requests.post(url, json={"query": "", "page": page, "hitsPerPage": hits},
-                          timeout=30)
-        if r.status_code == 200:
-            return r.json()
-    except requests.RequestException:
-        return {}
-    return {}
+    r = requests.post(url, json={"query": "", "page": page, "hitsPerPage": hits}, timeout=30)
+    raise_if_blocked(f"euipo/{index}", r.status_code, "" if r.status_code == 200 else r.text)
+    r.raise_for_status()      # a page that cannot be read raises: {} was taken for the end of the list
+    return r.json()
 
 
 def _scrape(item_type: str, *, fetch_bodies: bool = True, max_pages: int = 6) -> list[Item]:
@@ -123,7 +119,13 @@ def _scrape(item_type: str, *, fetch_bodies: bool = True, max_pages: int = 6) ->
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
     for page in range(max_pages):
-        data = _algolia(index, page)
+        try:
+            data = _algolia(index, page)
+        except (SourceBlocked, requests.RequestException, ValueError) as exc:
+            if not items:
+                raise
+            note_partial_read(f"euipo/{item_type} stopped at page {page + 1}: {exc}"[:200])
+            break
         rows = data.get("hits") or []
         if not rows:
             break
@@ -152,6 +154,8 @@ def _scrape(item_type: str, *, fetch_bodies: bool = True, max_pages: int = 6) ->
             ))
         if page + 1 >= int(data.get("nbPages", 0)):
             break
+    if not items:
+        raise RuntimeError(f"euipo/{item_type}: the search listed nothing")
     return items
 
 
