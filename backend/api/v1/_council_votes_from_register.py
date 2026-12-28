@@ -28,7 +28,8 @@ _SHEETS = """
      WHERE source_slug = 'consilium_register' AND title ILIKE '%voting result%'
        AND html_content ~ 'VOTE [0-9]+'"""
 _TALLIES = """
-    SELECT vote_key, votes_for, votes_against, votes_abstention, country_breakdown, created_at
+    SELECT vote_key, votes_for, votes_against, votes_abstention, country_breakdown, created_at,
+           updated_at
       FROM ep_roll_call_votes WHERE level = 'council'"""
 
 _FILE = re.compile(r"Interinstitutional File\s*:\s*(\d{4}/\d{3,4})\s*\(\s*([A-Z]{2,4})\s*\)")
@@ -92,12 +93,15 @@ def sheet_from(row: dict, tally: Optional[dict]) -> Sheet:
               created=row["created_at"], updated=row["updated_at"] or row["created_at"])
     breakdown = (tally or {}).get("country_breakdown") or {}
     votes = breakdown.get("votes") or {}
+    # The item changes when its tally does: read, read again, or withdrawn (updated_at, set by the
+    # table's trigger). Dated by created_at alone, a corrected vote never reached updated_from.
+    stamp = (tally or {}).get("updated_at") or (tally or {}).get("created_at")
+    if stamp and (s.updated is None or stamp > s.updated):
+        s.updated = stamp
     if tally and votes:
         s.votes_for, s.votes_against = tally["votes_for"], tally["votes_against"]
         s.votes_abstention, s.country_votes = tally["votes_abstention"], votes
         s.tally_confidence = breakdown.get("confidence")
-        if tally["created_at"] and (s.updated is None or tally["created_at"] > s.updated):
-            s.updated = tally["created_at"]
         choices = [("for", "in favour"), ("against", "against"), ("abstain", "abstained")]
         if "not_participating" in votes.values():
             choices.append(("not_participating", "not participating"))
@@ -108,8 +112,6 @@ def sheet_from(row: dict, tally: Optional[dict]) -> Sheet:
                              for c, label in choices)]
     elif breakdown.get("review"):
         s.tally_confidence = "low"
-        if tally["created_at"] and (s.updated is None or tally["created_at"] > s.updated):
-            s.updated = tally["created_at"]
         extra = ["Votes by Member State: not given. The machine reading did not match the totals printed "
                  "on the sheet; see page 2 of the PDF."]
     else:
