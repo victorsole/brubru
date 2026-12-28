@@ -370,6 +370,25 @@ _UPSERT = text(
 )
 
 
+# Annex XIII of Regulation (EU) 2023/1542 sorts the passport's information by who may see it.
+_ACCESS = {
+    "1": "the public (Annex XIII, point 1)",
+    "2": "persons with a legitimate interest and the Commission (Annex XIII, point 2)",
+    "3": "notified bodies, market surveillance authorities and the Commission (Annex XIII, point 3)",
+    "4": "persons with a legitimate interest (Annex XIII, point 4)",
+}
+
+
+def access_level(dp: Dict[str, Any]) -> Optional[str]:
+    """From the row's Annex XIII point. Annex VI Part A is public through point 1(a), and row 16
+    is point 1(b) (the guidance gives it no source). None where Annex XIII does not assign one."""
+    source = dp.get("source") or ""
+    if "Annex VI A" in source or dp["number"] == 16:
+        return _ACCESS["1"]
+    point = re.search(r"Annex XIII ([1-4])", source)
+    return _ACCESS[point.group(1)] if point else None
+
+
 def build_rows(db) -> List[Dict[str, Any]]:
     now = datetime.now(timezone.utc)
     rows: List[Dict[str, Any]] = []
@@ -516,7 +535,8 @@ def build_rows(db) -> List[Dict[str, Any]]:
                 "Legal source": dp["source"] or "not stated in the guidance",
                 "Electric vehicle batteries": dp["ev"],
                 "Light means of transport batteries": dp["lmt"],
-                "Industrial batteries": dp["industrial"],
+                "Industrial batteries above 2 kWh": dp["industrial"],
+                "Who can access it": access_level(dp),
             }
             txt, htm = compose(
                 title,
