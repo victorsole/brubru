@@ -29,6 +29,7 @@ from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
+from services.retention import expired_item
 from services.scrapers.economy_common import (
     Item, clean, norm_url, http_get, fetch_detail, snapshot_topics,
     extract_dateline_or_url_date, extract_url_date,
@@ -61,7 +62,8 @@ _TOPIC_PATHS = [
 ]
 
 
-def _scrape_pdfs(url: str, item_type: str, *, fetch_bodies: bool, en_only: bool) -> list[Item]:
+def _scrape_pdfs(url: str, item_type: str, *, fetch_bodies: bool, en_only: bool,
+                 retained_only: bool = False) -> list[Item]:
     items: list[Item] = []
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
@@ -99,8 +101,12 @@ def _scrape_pdfs(url: str, item_type: str, *, fetch_bodies: bool, en_only: bool)
         items.append(Item(body_code="f4e", item_type=item_type, title=title[:300],
                           public_url=u, document_date=extract_url_date(u),
                           creation_date=now, source_kind="pdf", guid=u))
+    if retained_only:
+        # The page lists releases since 2007; what retention removes is not read again each day.
+        items = [it for it in items if not expired_item(item_type, it.document_date)]
     if fetch_bodies:
         for it in items:
+            time.sleep(1.0)
             body_txt, body_html, kind = fetch_detail(it.public_url)
             it.body_txt, it.body_html = body_txt, body_html
             if kind in ("pdf", "html"):
@@ -161,9 +167,11 @@ def ingest_f4e_news(*, fetch_bodies: bool = True, **_) -> list[Item]:
 
 
 def ingest_f4e_press_releases(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    # Catalogue-style (the full PDF archive is ~150 items): title + the PDF link,
-    # no per-document text fetch, to keep the nightly cron bounded.
-    return _scrape_pdfs(PRESS_PAGE, "press_release", fetch_bodies=False, en_only=True)
+    # Most file names carry no date; the PDF's own dateline does. Without it a release is undated and
+    # the news write guard refuses it: 8 releases of 2022 to 2026 never came in (28 Dec 2026).
+    # A release already held with its text is not fetched again.
+    return _scrape_pdfs(PRESS_PAGE, "press_release", fetch_bodies=fetch_bodies, en_only=True,
+                        retained_only=True)
 
 
 def ingest_f4e_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:
