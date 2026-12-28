@@ -33,7 +33,9 @@ register_resource(
     router, body_code="ecb", item_type="legal", slug="legal-acts", noun="legal acts",
     body_name=_BODY, acronym=_ACRO, tag=_TAG,
     source="the EU Publications Office (Cellar SPARQL), with ECB as author. CELEX is taken verbatim, never derived.",
-    extra="ECB regulations, decisions, guidelines and opinions, each linking to its EUR-Lex record.",
+    extra="ECB regulations, decisions, guidelines, recommendations and opinions dated 1 January 2019 or later "
+          "that the Publications Office holds in English, each linking to its EUR-Lex record. The body is the "
+          "title and the CELEX number, not the text of the act.",
 )
 # Database: catalogue of ECB Data Portal statistical datasets (SDMX dataflows).
 register_resource(

@@ -20,7 +20,9 @@ import feedparser
 import requests
 from bs4 import BeautifulSoup
 
+from services.retention import FLOOR
 from services.scrapers.economy_common import (
+    note_partial_read, raise_if_blocked,
     Item, _UA, clean, norm_url, http_get, to_dt, fetch_detail, parse_listing_date,
 )
 
@@ -154,46 +156,72 @@ def ingest_ssm_publications(**kw) -> list[Item]:
 
 
 # --- legal acts (Cellar SPARQL) --------------------------------------------
-def fetch_ecb_legal_acts(limit: int = 100, **_) -> list[Item]:
-    """ECB legal acts via Cellar SPARQL (author = ECB corporate body). CELEX verbatim."""
+_LEGAL_CEILING = 9000   # well above what ECB has authored since 2019; reaching it is an error
+
+
+def _read_ecb_legal_rows() -> list[dict]:
+    """One reading of every ECB act Cellar holds in English, dated FLOOR or later."""
     query = f"""
 PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
 SELECT DISTINCT ?celex ?title ?date WHERE {{
   ?work cdm:work_created_by_agent <{_ECB_AUTHORITY}> .
   ?work cdm:resource_legal_id_celex ?celex .
-  OPTIONAL {{ ?work cdm:work_date_document ?date . }}
+  ?work cdm:work_date_document ?date .
+  FILTER(?date >= "{FLOOR}"^^<http://www.w3.org/2001/XMLSchema#date>)
   ?exp cdm:expression_belongs_to_work ?work .
   ?exp cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> .
   ?exp cdm:expression_title ?title .
 }}
-ORDER BY DESC(?date)
-LIMIT {int(limit)}
+LIMIT {_LEGAL_CEILING}
 """
-    try:
-        r = requests.get(_CELLAR_SPARQL,
-                         params={"query": query, "format": "application/sparql-results+json"},
-                         headers={"User-Agent": _UA, "Accept": "application/sparql-results+json"},
-                         timeout=60)
-        if r.status_code != 200:
-            return []
-        rows = r.json().get("results", {}).get("bindings", [])
-    except (requests.RequestException, ValueError):
-        return []
+    r = requests.get(_CELLAR_SPARQL,
+                     params={"query": query, "format": "application/sparql-results+json"},
+                     headers={"User-Agent": _UA, "Accept": "application/sparql-results+json"},
+                     timeout=90)
+    raise_if_blocked("ecb/legal", r.status_code)
+    r.raise_for_status()
+    rows = r.json()["results"]["bindings"]
+    if len(rows) >= _LEGAL_CEILING:
+        raise RuntimeError(f"ecb/legal: Cellar answered {len(rows)} rows, the ceiling; the list is cut")
+    return rows
+
+
+def fetch_ecb_legal_acts(limit: int = 0, **_) -> list[Item]:
+    """Every ECB legal act dated FLOOR or later (Cellar, author = ECB). CELEX verbatim.
+
+    `limit` is accepted for the sync registry and ignored: until 28 Dec 2026 it kept the newest
+    few hundred only, and 505 of 755 acts since 2019 were never stored. Cellar is read twice and
+    the two answers joined, because one answer can be short. Nothing read raises.
+    """
+    found: dict = {}        # celex -> (date, title)
+    failures = []
+    for attempt in (1, 2):
+        try:
+            rows = _read_ecb_legal_rows()
+        except (requests.RequestException, ValueError, KeyError, RuntimeError) as exc:
+            failures.append(f"read {attempt}: {type(exc).__name__} {exc}"[:160])
+            continue
+        for b in rows:
+            celex = b.get("celex", {}).get("value")
+            title = clean((b.get("title", {}).get("value") or "").strip())
+            date_raw = (b.get("date", {}).get("value") or "")[:10]
+            if not celex or not title:
+                continue
+            # several titles or dates on one act: always the same one, whatever the row order
+            old = found.get(celex)
+            found[celex] = (max(date_raw, old[0]), min(title, old[1])) if old else (date_raw, title)
+    if not found:
+        raise RuntimeError("ecb/legal: Cellar gave no act: " + ("; ".join(failures) or "two empty answers"))
+    if failures:
+        note_partial_read(f"Cellar read once only ({failures[0]})")
 
     now = datetime.now(timezone.utc)
     items: list[Item] = []
-    for b in rows:
-        celex = b.get("celex", {}).get("value")
-        title = clean((b.get("title", {}).get("value") or "").strip())
-        if not celex or not title:
-            continue
-        date_raw = b.get("date", {}).get("value")
-        doc_dt = None
-        if date_raw:
-            try:
-                doc_dt = datetime.fromisoformat(date_raw[:10]).replace(tzinfo=timezone.utc)
-            except ValueError:
-                doc_dt = None
+    for celex, (date_raw, title) in sorted(found.items()):
+        try:
+            doc_dt = datetime.fromisoformat(date_raw).replace(tzinfo=timezone.utc)
+        except ValueError:
+            doc_dt = None
         url = f"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{celex}"
         items.append(Item(body_code="ecb", item_type="legal", title=title, public_url=url,
                           summary=f"ECB legal act — CELEX {celex}",
