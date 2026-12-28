@@ -67,3 +67,10 @@ def test_a_refusal_is_a_wall(monkeypatch):
     _serve(monkeypatch, _Resp([], status=429))
     with pytest.raises(SourceBlocked):
         ecb.fetch_ecb_legal_acts()
+
+
+def test_an_answer_at_the_ceiling_is_a_cut_list_and_stores_nothing(monkeypatch):
+    rows = [_row(f"32020D{n:04d}") for n in range(ecb._LEGAL_CEILING)]
+    _serve(monkeypatch, _Resp(rows), _Resp(rows))
+    with pytest.raises(RuntimeError, match="ceiling"):
+        ecb.fetch_ecb_legal_acts()
