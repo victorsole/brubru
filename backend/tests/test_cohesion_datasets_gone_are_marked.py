@@ -129,3 +129,16 @@ def test_the_routes_leave_out_what_the_catalogue_dropped(world):
     assert client.get("/cohesion-datasets/categories").json() == [{"category": "Finances", "datasets": 39}]
     assert client.get("/cohesion-datasets/aaaa-0000").json()["removed_date"]
     engine.dispose()
+
+
+def test_a_listing_that_never_ends_is_refused_at_page_51(monkeypatch):
+    asked = []
+
+    def fake_open(request, timeout):
+        asked.append(request.full_url)
+        return io.BytesIO(json.dumps([{"id": "x"}] * 200).encode())
+
+    monkeypatch.setattr(job.ureq, "urlopen", fake_open)
+    with pytest.raises(RuntimeError, match="50 pages"):
+        REAL_FETCH()
+    assert len(asked) == 50

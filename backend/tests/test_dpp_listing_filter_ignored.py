@@ -35,3 +35,7 @@ def test_a_failed_read_is_not_an_empty_success(monkeypatch, status, error):
     _answer(monkeypatch, status)
     with pytest.raises(error):
         dpp.ingest_dpp_events()
+
+
+def test_the_listing_is_asked_under_our_own_name():
+    assert dpp._HEADERS["User-Agent"].startswith("BrubruBot/")
