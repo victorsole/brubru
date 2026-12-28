@@ -13,6 +13,12 @@ from scripts import reread_council_votes as reread  # noqa: E402
 from services.scrapers import council_votes_client as client  # noqa: E402
 
 EU = [c for c in client.EU27 if c != "GR"]
+
+
+@pytest.fixture(autouse=True)
+def _every_engine_is_listed(monkeypatch):
+    monkeypatch.setattr(client, "usable_engines", lambda key: client.ENGINES)
+    monkeypatch.setattr(reread, "usable_engines", lambda key: client.ENGINES)
 # Population share per State as printed on the 2026 sheets, BE to SE. Two columns: all 27 voting, and
 # Denmark not taking part (its cell is blank and the others are shares of the 26).
 def _pop(figures, states):
@@ -55,7 +61,7 @@ def read(monkeypatch, *answers):
     asked = []
     queue = list(answers)
     monkeypatch.setattr(client, "_vision_call",
-                        lambda b64, model, key, answered=None: asked.append(model) or queue.pop(0))
+                        lambda b64, model, key, answered=None: asked.append(model) or (queue.pop(0) if len(queue) > 1 else queue[0]))
     return client.vision_extract(b"png", "key"), asked
 
 
@@ -83,7 +89,7 @@ def test_a_right_reading_of_a_real_sheet_is_stored(monkeypatch, key):
 ])
 def test_a_wrong_reading_of_a_real_sheet_is_withheld_and_flagged(monkeypatch, key, wrong):
     got, asked = read(monkeypatch, sheet(key, **wrong), sheet(key, **wrong))
-    assert got["confidence"] == "low" and got["problems"] and len(asked) == 2 and got["qmv"] == {}
+    assert got["confidence"] == "low" and got["problems"] and len(asked) == len(client.ENGINES) and got["qmv"] == {}
     store = client.stored_form(got)
     assert (store["votes_for"], store["votes_against"], store["votes_abstention"], store["records"]) == (None, None, None, [])
     assert store["breakdown"]["votes"] == {} and store["breakdown"]["review"] == got["problems"]
@@ -119,16 +125,17 @@ def test_percent_strings_with_commas_and_greece_as_gr_are_read(monkeypatch):
 
 # ---- the models -----------------------------------------------------------
 
-# docs.mistral.ai/models, "deprecated and retired" table, image-capable entries and their aliases, read 28 Dec 2026.
-RETIRED = {"pixtral-12b-2409", "pixtral-12b-latest", "pixtral-large-2411", "pixtral-large-latest",
-           "mistral-medium-2505", "mistral-medium-2508", "mistral-medium-3-5", "mistral-medium-latest",
-           "mistral-small-2503", "mistral-small-2506", "mistral-large-2411", "mistral-large-2512",
-           "ministral-3b-2410", "ministral-8b-2410", "mistral-ocr-2503", "mistral-ocr-2505", "mistral-ocr-4-0"}
+# docs.mistral.ai/models, "deprecated and retired" table, image-capable entries, read 28 Dec 2026:
+# name -> retirement date. A deprecated model may be called until that day, not after.
+RETIREMENT = {"pixtral-12b-2409": "2025-12-31", "pixtral-large-2411": "2026-05-31", "pixtral-large-latest": "2026-05-31",
+              "mistral-medium-2505": "2026-08-31", "mistral-medium-2508": "2026-08-31",
+              "mistral-medium-2604": "2027-04-30", "mistral-medium-3-5": "2027-04-30",
+              "mistral-small-2506": "2026-07-31", "mistral-large-2411": "2026-05-31", "mistral-large-2512": "2027-04-30"}
 
 
-def test_no_model_the_reader_calls_is_retired_or_deprecated_and_each_has_a_price():
-    assert client.ENGINES[0] == "mistral-large-4" and not RETIRED & set(client.ENGINES)
-    assert set(client.ENGINES) == set(reread.PRICES)
+def test_no_model_the_reader_calls_is_retired_and_each_has_a_price():
+    assert all(RETIREMENT.get(m, "9999") > "2026-12-28" for m in client.ENGINES)
+    assert "mistral-large-4" not in client.ENGINES and set(client.ENGINES) == set(reread.PRICES)
 
 
 # ---- the re-read script --------------------------------------------------

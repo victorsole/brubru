@@ -14,6 +14,11 @@ from services.scrapers import council_votes_client as client  # noqa: E402
 EU = [c for c in client.EU27 if c != "GR"]
 
 
+@pytest.fixture(autouse=True)
+def _every_engine_is_listed(monkeypatch):
+    monkeypatch.setattr(client, "usable_engines", lambda key: client.ENGINES)
+
+
 def _reading(yes):
     """27 States in favour; `yes` is the count the sheet prints, None when the table was not read."""
     totals = None if yes is None else {"yes": {"members": yes}, "no": {"members": 0},
@@ -21,7 +26,7 @@ def _reading(yes):
     return {"countries": [{"code": c, "vote": "for"} for c in EU], "totals": totals}
 
 
-@pytest.mark.parametrize("yes, confidence, calls", [(27, "high", 1), (None, "low", 2), (26, "low", 2)])
+@pytest.mark.parametrize("yes, confidence, calls", [(27, "high", 1), (None, "low", 3), (26, "low", 3)])
 def test_a_second_paid_call_is_made_only_for_a_reading_that_does_not_check_out(monkeypatch, yes, confidence, calls):
     models = []
     monkeypatch.setattr(client, "_vision_call", lambda b64, model, key, answered=None: models.append(model) or _reading(yes))

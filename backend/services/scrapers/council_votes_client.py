@@ -17,9 +17,11 @@ NO Anthropic (non-chat). Always keep the source PDF URL so the UI can link/verif
 from __future__ import annotations
 
 import base64
+import io
 import json
 import logging
 import re
+import time
 from typing import Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
@@ -68,11 +70,27 @@ _MEET = re.compile(
     r"(\d{3,4})\w{0,2}\s+meeting of the COUNCIL OF THE EUROPEAN UNION\s*\(([^)]+)\)", re.I)
 
 
+def prepare_image(image) -> bytes:
+    """PNG of the sheet cut to its content, longest side IMAGE_SIDE.
+
+    At the size stored in the PDF (about 600 x 850) Ministral read 24/0/2 with the wrong rows on
+    ST-7886; enlarged it read every row (28 Dec 2026, one paid call each)."""
+    from PIL import Image, ImageChops
+    im = image.convert("RGB")
+    box = ImageChops.difference(im, Image.new("RGB", im.size, "white")).getbbox()
+    if box:
+        im = im.crop(box)
+    scale = IMAGE_SIDE / max(im.size)
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
 def parse_pdf(pdf_bytes: bytes) -> Dict:
     """page-1 text -> procedure_ref + act title + Council configuration + meeting;
     returns page count + page-2 image bytes."""
     import pypdf
-    import io
     r = pypdf.PdfReader(io.BytesIO(pdf_bytes))
     pages = len(r.pages)
     p1 = re.sub(r"\s+", " ", (r.pages[0].extract_text() or "")) if pages else ""
@@ -84,13 +102,8 @@ def parse_pdf(pdf_bytes: bytes) -> Dict:
         try:
             imgs = list(r.pages[1].images)
             if imgs:
-                # Re-encode to PNG via PIL — Council sheets are sometimes JPEG2000,
-                # which the vision APIs reject; PIL normalises any format to PNG.
-                from PIL import Image as _PILImage  # noqa
-                import io as _io
-                buf = _io.BytesIO()
-                imgs[0].image.save(buf, format="PNG")
-                img = buf.getvalue()
+                # Council sheets are sometimes JPEG2000, which the vision APIs reject.
+                img = prepare_image(imgs[0].image)
         except Exception as e:
             logger.warning("[COUNCIL-VOTES] page-2 image extract failed: %s", e)
     return {
@@ -126,16 +139,78 @@ _VISION_PROMPT = (
 )
 
 
-def _vision_call(png_b64: str, model: str, key: str, answered: Optional[list] = None) -> Optional[dict]:
+def usable_engines(key: str) -> Tuple[str, ...]:
+    """ENGINES this key lists (GET /v1/models, free, read once), less those refused in this run.
+
+    If the list cannot be read every engine is tried: the call itself then says what is refused."""
+    if key not in _listed:
+        import httpx
+        try:
+            r = httpx.get(f"{API}/models", headers={"Authorization": f"Bearer {key}"}, timeout=30)
+            if r.status_code != 200:
+                raise ValueError(f"HTTP {r.status_code}")
+            names = {n for m in r.json()["data"] for n in [m.get("id"), *(m.get("aliases") or [])]}
+        except Exception as e:
+            logger.warning("[COUNCIL-VOTES] model list not read (%s): trying %s", str(e)[:100], ", ".join(ENGINES))
+            return tuple(m for m in ENGINES if m not in _refused)
+        _listed[key] = tuple(m for m in ENGINES if m in names)
+        for model in ENGINES:
+            if model not in names:
+                logger.warning("[COUNCIL-VOTES] %s is not listed for this key: skipped", model)
+    return tuple(m for m in _listed[key] if m not in _refused)
+
+
+def _retry_after(response, attempt: int) -> float:
+    try:
+        wait = float(response.headers.get("retry-after"))
+    except (TypeError, ValueError):
+        wait = 2.0 ** (attempt + 1)
+    return min(max(wait, 0.0), MAX_WAIT)
+
+
+def _note_limit(model: str, response) -> None:
+    """Pace by the requests a minute the answer states; none at all means this key cannot use the model."""
+    try:
+        per_minute = int(response.headers.get("x-ratelimit-limit-req-minute"))
+    except (TypeError, ValueError):
+        return
+    if per_minute > 0:
+        _gap[model] = max(CALL_GAP, 60.0 / per_minute + 0.5)
+    elif model not in _refused:
+        _refused.add(model)
+        logger.warning("[COUNCIL-VOTES] %s: this key has a limit of 0 requests a minute, skipped for the rest "
+                       "of this run", model)
+
+
+def _post(url: str, key: str, payload: dict):
+    """One call, spaced from the last; a 429 is waited out at most RETRIES times."""
     import httpx
-    url = "https://api.mistral.ai/v1/chat/completions"
+    global _last_call
+    for attempt in range(RETRIES + 1):
+        time.sleep(max(0.0, _last_call + _gap.get(payload["model"], CALL_GAP) - time.monotonic()))
+        r = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, json=payload, timeout=120)
+        _last_call = time.monotonic()
+        _note_limit(payload["model"], r)
+        if r.status_code != 429 or attempt == RETRIES or payload["model"] in _refused:
+            return r
+        wait = _retry_after(r, attempt)
+        logger.warning("[COUNCIL-VOTES] %s HTTP 429: retry %s of %s in %.0f s",
+                       payload["model"], attempt + 1, RETRIES, wait)
+        time.sleep(wait)
+
+
+def _vision_call(png_b64: str, model: str, key: str, answered: Optional[list] = None) -> Optional[dict]:
     payload = {"model": model, "temperature": 0, "max_tokens": 4000,
                "messages": [{"role": "user", "content": [
                    {"type": "text", "text": _VISION_PROMPT},
                    {"type": "image_url", "image_url": f"data:image/png;base64,{png_b64}"}]}]}
-    r = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, json=payload, timeout=120)
+    r = _post(f"{API}/chat/completions", key, payload)
     if r.status_code != 200:
-        logger.warning("[COUNCIL-VOTES] vision %s HTTP %s: %s", model, r.status_code, r.text[:160])
+        if r.status_code == 403:       # not in this subscription: asking again cannot change it
+            _refused.add(model)
+            logger.warning("[COUNCIL-VOTES] %s HTTP 403, skipped for the rest of this run: %s", model, r.text[:160])
+        else:
+            logger.warning("[COUNCIL-VOTES] vision %s HTTP %s: %s", model, r.status_code, r.text[:160])
         return None
     if answered is not None:
         answered.append(model)          # a reading was made (and billed), readable or not
@@ -146,9 +221,21 @@ def _vision_call(png_b64: str, model: str, key: str, answered: Optional[list] = 
     return json.loads(m.group(0)) if m else None
 
 
-# Both GA with image input on docs.mistral.ai, 28 Dec 2026 (the pixtral models are retired). Whatever
-# the model, only a reading that matches the sheet's printed table is stored as votes.
-ENGINES = ("mistral-large-4", "mistral-small-2603")
+# Vision models our key lists (GET /v1/models, 28 Dec 2026); mistral-large-4 is not one (403). Being
+# listed is not being allowed: that day Medium 3.5 and Small 4 answered 429 with a limit of 0 requests
+# a minute, so they are dropped at the first call and only Ministral 3 14B reads (2 a minute). They
+# stay first for the day the subscription allows them (Medium 3.5: deprecated, retires 30 Apr 2027).
+# Whatever the model, only a reading that matches the sheet's printed table is stored as votes.
+ENGINES = ("mistral-medium-2604", "mistral-small-2603", "ministral-14b-2512")
+IMAGE_SIDE = 1540         # the sheet is cut to its content and enlarged to this before it is read
+API = "https://api.mistral.ai/v1"
+CALL_GAP = 1.1            # seconds between calls: the free tier allows about one a second
+RETRIES = 3               # of a 429, then the next model
+MAX_WAIT = 60.0
+_last_call = 0.0
+_listed: Dict[str, Tuple[str, ...]] = {}      # per key: the ENGINES it may call
+_refused: set = set()                         # models this run may not call: 403, or no quota
+_gap: Dict[str, float] = {}                   # seconds between calls, from the model's own limit
 CHOICES = ("for", "against", "abstain", "not_participating")
 _PRINTED = {"for": "yes", "against": "no", "abstain": "abstain", "not_participating": "not_participating"}
 _SIGN = {"for": "+", "against": "-", "abstain": "0"}
@@ -229,7 +316,7 @@ def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
     b64 = base64.b64encode(png_bytes).decode()
 
     best = None
-    for model in (ENGINES if mistral_key else ()):
+    for model in (usable_engines(mistral_key) if mistral_key else ()):
         try:
             data = _vision_call(b64, model, mistral_key, answered)
             if not data or not data.get("countries"):

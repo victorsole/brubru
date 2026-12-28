@@ -34,20 +34,22 @@ from sqlalchemy import text  # noqa: E402
 from core.config import settings  # noqa: E402
 from core.database import SessionLocal  # noqa: E402
 from services.scrapers.council_votes_client import (  # noqa: E402
-    ENGINES, EU27, fetch_pdf, parse_pdf, stored_form, vision_extract,
+    ENGINES, EU27, fetch_pdf, parse_pdf, stored_form, usable_engines, vision_extract,
 )
 
 BACKUPS = Path.home() / ".brubru_backups"      # outside the public repository
 
-# USD per million tokens (input, output), docs.mistral.ai pricing and model cards, 28 Dec 2026.
-PRICES = {"mistral-large-4": (0.70, 2.10), "mistral-small-2603": (0.15, 0.60)}
+# USD per million tokens (input, output), read 28 Dec 2026: Medium 3.5 from mistral.ai/news/
+# vibe-remote-agents-mistral-medium-3-5, Small 4 from docs.mistral.ai/inference/pricing, Ministral 3 14B
+# from its model card.
+PRICES = {"mistral-medium-2604": (1.50, 7.50), "mistral-small-2603": (0.15, 0.60), "ministral-14b-2512": (0.20, 0.20)}
 TOKENS = (3000, 900)        # assumed per call: the sheet picture and prompt; 27 rows of JSON
 
 
 def estimate(images: int) -> tuple[float, float]:
-    """(every first reading checks out, every sheet goes to both models), in USD."""
+    """(one reading a sheet by the cheapest model, every sheet read by all of them), in USD."""
     cost = [(PRICES[m][0] * TOKENS[0] + PRICES[m][1] * TOKENS[1]) / 1e6 for m in ENGINES]
-    return round(images * cost[0], 3), round(images * sum(cost), 3)
+    return round(images * min(cost), 3), round(images * sum(cost), 3)
 
 
 def _rows(db) -> list[dict]:
@@ -166,6 +168,12 @@ def main(argv=None) -> int:
     if paid and not key:
         print("[ERROR] no MISTRAL_API_KEY: nothing read, nothing written")
         return 1
+    if paid:
+        engines = usable_engines(key)
+        if not engines:
+            print(f"[ERROR] this key lists none of {', '.join(ENGINES)}: nothing read, nothing written")
+            return 1
+        print(f"[INFO] models this key may call: {', '.join(engines)}")
 
     db = SessionLocal()
     try:
@@ -207,7 +215,7 @@ def main(argv=None) -> int:
             if not paid:
                 low, high = estimate(images)
                 print(f"[DRY-RUN] {len(rows)} of {total} Council votes looked at, {images} with a vote picture, "
-                      f"{len(failed)} not fetched; {images} to {2 * images} paid calls, about USD {low} to {high}. "
+                      f"{len(failed)} not fetched; {images} to {len(ENGINES) * images} paid calls, about USD {low} to {high}. "
                       f"No model called, nothing written")
                 return 1 if failed else 0
 
