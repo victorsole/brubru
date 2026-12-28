@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
+from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.scrapers.economy_common import Item, clean, extract_html
 
 _BASE = "https://www.europol.europa.eu"
@@ -108,9 +109,10 @@ async def _ingest_news_async(*, fetch_bodies: bool) -> list[Item]:
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA)
+        await refuse_challenges(ctx)
         page = await ctx.new_page()
         try:
-            await page.goto(_BASE + NEWS_LISTING, wait_until="networkidle", timeout=55000)
+            await goto_or_stop(page, _BASE + NEWS_LISTING, wait_until="networkidle", timeout=55000)
             await page.wait_for_timeout(2500)
             listing = await page.content()
         except Exception:
@@ -136,7 +138,7 @@ async def _ingest_news_async(*, fetch_bodies: bool) -> list[Item]:
             body_txt = body_html = None
             if fetch_bodies:
                 try:
-                    await page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                    await goto_or_stop(page, url, wait_until="domcontentloaded", timeout=45000)
                     await page.wait_for_timeout(1200)
                     dhtml = await page.content()
                     ds = BeautifulSoup(dhtml, "html.parser")
@@ -163,11 +165,12 @@ async def _ingest_topics_async(*, fetch_bodies: bool) -> list[Item]:
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA)
+        await refuse_challenges(ctx)
         page = await ctx.new_page()
         for path in _TOPIC_PATHS:
             url = _BASE + path
             try:
-                resp = await page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                resp = await goto_or_stop(page, url, wait_until="domcontentloaded", timeout=45000)
                 await page.wait_for_timeout(900)
             except Exception:
                 continue

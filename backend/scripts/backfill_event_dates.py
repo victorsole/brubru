@@ -25,8 +25,9 @@ import psycopg2  # noqa: E402
 
 # Per-body detail-page date resolvers (extend as the tail of bodies is fixed).
 from services.scrapers.cedefop_content import (  # noqa: E402
-    cedefop_event_date, cedefop_event_dates_bulk,
+    cedefop_event_date,
 )
+from services.scrapers.economy_common import SourceBlocked  # noqa: E402
 from services.scrapers import tail_event_dates as _tail  # noqa: E402
 
 _RESOLVERS = {
@@ -41,7 +42,6 @@ _RESOLVERS = {
 # Bodies with a one-browser bulk resolver (rate-limited sites: a persistent
 # Playwright context is throttled far less than per-row requests).
 _BULK_RESOLVERS = {
-    "cedefop": cedefop_event_dates_bulk,
     "euda": _tail.playwright_event_dates_bulk,
     "chips": _tail.playwright_event_dates_bulk,
     "cjeu": _tail.playwright_event_dates_bulk,
@@ -58,6 +58,10 @@ def main() -> None:
     ap.add_argument("--engine", choices=["requests", "playwright"], default="requests",
                     help="playwright = one-browser bulk resolver for rate-limited sites")
     args = ap.parse_args()
+    if args.engine == "playwright" and args.body not in _BULK_RESOLVERS:
+        ap.error(f"{args.body} is read with plain requests only")
+    if args.body == "cedefop":
+        args.pace = max(args.pace, 2.0)
 
     dsn = os.environ.get("DATABASE_URL")
     if not dsn:
@@ -99,7 +103,12 @@ def main() -> None:
     else:
         resolver = _RESOLVERS[args.body]
         for _, url in rows:
-            apply(url, resolver(url))
+            try:
+                found = resolver(url)
+            except SourceBlocked as exc:
+                print(f"[SYNC_STATUS] degraded: stopped at a challenge ({exc}); {stats['seen']} of {len(rows)} read")
+                break
+            apply(url, found)
             time.sleep(args.pace)
 
     if not args.dry_run:

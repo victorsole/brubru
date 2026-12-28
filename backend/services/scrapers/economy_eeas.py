@@ -32,6 +32,7 @@ import asyncio
 import re
 from datetime import datetime, timezone
 
+from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.funding.agency_status import deadline_in_text, from_source
 from services.scrapers.economy_common import Item, clean, extract_html, is_outage_page
 
@@ -171,7 +172,7 @@ def tender_page_date(body_txt: str | None, deadline, today) -> datetime | None:
 
 async def _render(page, url: str, *, scrolls: int = 0, settle_ms: int = 2500) -> str | None:
     try:
-        await page.goto(url, wait_until="networkidle", timeout=55000)
+        await goto_or_stop(page, url, wait_until="networkidle", timeout=55000)
         await page.wait_for_timeout(settle_ms)
         for _ in range(scrolls):
             await page.mouse.wheel(0, 5000)
@@ -189,6 +190,7 @@ async def _scrape_listing(item_type: str, path: str, *, fetch_bodies: bool,
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA)
+        await refuse_challenges(ctx)
         page = await ctx.new_page()
         if await _render(page, _BASE + path, scrolls=scrolls) is None:
             await b.close()
@@ -235,6 +237,7 @@ async def _scrape_topics(*, fetch_bodies: bool) -> list[Item]:
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA)
+        await refuse_challenges(ctx)
         page = await ctx.new_page()
         for path in _TOPIC_PATHS:
             url = _BASE + path

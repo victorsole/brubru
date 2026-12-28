@@ -47,8 +47,7 @@ def test_a_check_or_refusal_is_blocked(monkeypatch, answer):
 
 
 def test_easa_stops_at_the_check_keeps_what_it_read_and_uses_no_browser(monkeypatch, capsys):
-    import services.scrapers.eu_agency_listing as listing
-    monkeypatch.setattr(listing, "ingest_browser", lambda *a, **k: pytest.fail("a browser was used"))
+    monkeypatch.setitem(sys.modules, "playwright.async_api", None)      # a browser would fail loudly
     asked = _web(monkeypatch, lambda u: (200, _easa_page("engine", "cargo")) if u.endswith("page=0") else (200, CHECK))
     items = ac.ingest_easa_consultations()
     assert len(items) == 2 and len(asked) == 2          # the second path is not asked after a check

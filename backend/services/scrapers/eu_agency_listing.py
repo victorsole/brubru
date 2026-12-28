@@ -106,42 +106,29 @@ def walk(base: str, path: str, body_code: str, item_type: str, link_substr: str,
     return list(out.values())
 
 
-async def walk_browser(base: str, path: str, body_code: str, item_type: str, link_substr: str,
-                       source_kind: str, *, min_title: int = 12, max_pages: int = 250,
-                       page_param: str = "page", page_start: int = 0,
-                       settle_ms: int = 1800, on_page=None) -> list[Item]:
-    """Playwright variant for sites behind a JS / proof-of-work wall (e.g. FRA's
-    Anubis). Renders each ?page=N in a real browser, then reuses _parse_page.
-    on_page(list[Item]) is called with each page's NEW items for incremental
-    persistence (the walk is slow, so a resumable backfill upserts per page)."""
-    from playwright.async_api import async_playwright
+def walk_listing(base: str, path: str, body_code: str, item_type: str, link_substr: str,
+                 source_kind: str, *, min_title: int = 12, max_pages: int = 250,
+                 page_param: str = "page", page_start: int = 0, on_page=None) -> list[Item]:
+    """Each ?page=N read plainly under our own name, then parsed by _parse_page. No browser: it
+    used to run sites' proof-of-work checks (FRA's Anubis), which D12 forbids. A check or refusal
+    raises SourceBlocked if nothing was read, else stops the walk and records the run degraded.
+    on_page(list[Item]) is called with each page's new items."""
+    from services.scrapers.agency_consultations import _degraded, _fetch
     now = datetime.now(timezone.utc)
     out: dict[str, Item] = {}
     anchor = _anchor_re(link_substr)
     sep = "&" if "?" in path else "?"
-    async with async_playwright() as p:
-        b = await p.chromium.launch(headless=True)
-        ctx = await b.new_context(user_agent=_UA)
-        page = await ctx.new_page()
-        for n in range(page_start, page_start + max_pages):
-            url = f"{base}{path}{sep}{page_param}={n}"
-            try:
-                await page.goto(url, wait_until="networkidle", timeout=55000)
-                await page.wait_for_timeout(settle_ms)
-            except Exception:
-                break
-            before = set(out)
-            if _parse_page(await page.content(), anchor, base, path, body_code, item_type,
-                           source_kind, min_title, out, now) == 0:
-                break
-            if on_page is not None:
-                on_page([out[u] for u in out if u not in before])
-        await b.close()
+    for n in range(page_start, page_start + max_pages):
+        try:
+            html = _fetch(f"{base}{path}{sep}{page_param}={n}")
+        except Exception as exc:
+            if not out:
+                raise
+            _degraded(f"{body_code} {item_type}: page {n} not read ({exc}); {len(out)} read before it")
+            break
+        before = set(out)
+        if _parse_page(html, anchor, base, path, body_code, item_type, source_kind, min_title, out, now) == 0:
+            break
+        if on_page is not None:
+            on_page([out[u] for u in out if u not in before])
     return list(out.values())
-
-
-def ingest_browser(base, path, body_code, item_type, link_substr, source_kind, **kw):
-    """Sync wrapper around walk_browser for the sync_economy INGESTORS registry."""
-    import asyncio
-    return asyncio.run(walk_browser(base, path, body_code, item_type, link_substr,
-                                    source_kind, **kw))

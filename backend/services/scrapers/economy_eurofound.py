@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
+from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.scrapers.economy_common import Item, clean, extract_html
 
 _BASE = "https://www.eurofound.europa.eu"
@@ -56,11 +57,12 @@ async def _snapshot_async(paths, item_type: str, *, fetch_bodies: bool) -> list[
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA)
+        await refuse_challenges(ctx)
         page = await ctx.new_page()
         for path in paths:
             url = _BASE + path
             try:
-                resp = await page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                resp = await goto_or_stop(page, url, wait_until="domcontentloaded", timeout=45000)
                 await page.wait_for_timeout(900)
             except Exception:
                 continue

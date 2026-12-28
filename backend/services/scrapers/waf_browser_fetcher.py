@@ -226,6 +226,7 @@ class WafBrowserFetcher:
         launch_timeout_ms: int = 30000,
         locale: str = "en-US",
         viewport: tuple[int, int] = (1440, 1200),
+        refuse_challenges: bool = False,
     ) -> None:
         try:
             from playwright.sync_api import sync_playwright  # noqa: F401
@@ -236,6 +237,7 @@ class WafBrowserFetcher:
                 "    python -m playwright install chromium"
             ) from exc
 
+        self.refuse = refuse_challenges   # D12: stop at a check instead of clearing it
         self.user_agent = user_agent
         self.settle_ms = settle_ms
         self.networkidle_ms = networkidle_ms
@@ -275,6 +277,9 @@ class WafBrowserFetcher:
         self._ctx = self._browser.new_context(
             user_agent=self.user_agent, locale=self.locale, viewport=self.viewport
         )
+        if self.refuse:
+            from services.scrapers.challenge_guard import refuse_challenges_sync
+            refuse_challenges_sync(self._ctx)
         return self
 
     def __exit__(self, *exc) -> None:
@@ -315,7 +320,11 @@ class WafBrowserFetcher:
 
         page = self._ctx.new_page()
         try:
-            resp = page.goto(url, wait_until="domcontentloaded", timeout=self.nav_timeout_ms)
+            if self.refuse:
+                from services.scrapers.challenge_guard import goto_or_stop_sync
+                resp = goto_or_stop_sync(page, url, wait_until="domcontentloaded", timeout=self.nav_timeout_ms)
+            else:
+                resp = page.goto(url, wait_until="domcontentloaded", timeout=self.nav_timeout_ms)
             status = resp.status if resp else None
             # The first response is the 202 challenge; the wait lets Chromium
             # run it, set the cookie, and reload the real content.

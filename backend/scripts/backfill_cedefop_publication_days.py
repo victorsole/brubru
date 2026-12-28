@@ -22,12 +22,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from services.scrapers.cedefop_content import publication_day  # noqa: E402
-from services.scrapers.economy_common import http_get  # noqa: E402
+from services.scrapers.cedefop_content import cedefop_get, publication_day  # noqa: E402
+from services.scrapers.economy_common import SourceBlocked  # noqa: E402
 
 PACE_SECONDS = 2.0
 STUB_CHARS = 40000      # Cedefop answers a short stub when it has had enough of us
-MAX_STUBS = 5
+MAX_FAILED = 5
 STAMP_SHARE = 0.02      # a day holding more of the dated rows than this is a stamp, not a date
 STAMP_FLOOR = 3         # in a small run 2% is less than one row: up to 3 on a day is ordinary
 
@@ -45,7 +45,7 @@ def connect():
     return psycopg2.connect(url.replace("postgresql+psycopg2://", "postgresql://"))
 
 
-def main(argv=None, *, conn=None, get=http_get, sleep=time.sleep) -> int:
+def main(argv=None, *, conn=None, get=cedefop_get, sleep=time.sleep) -> int:
     ap = argparse.ArgumentParser(description="Cedefop publication dates from their pages.")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--limit", type=int, default=2000)
@@ -57,20 +57,26 @@ def main(argv=None, *, conn=None, get=http_get, sleep=time.sleep) -> int:
     cur.execute(_SELECT, (args.limit,))
     rows = cur.fetchall()
     conn.rollback()
-    undated = unreadable = stubs = 0
+    undated = unreadable = failed = 0
     found = []
     for item_id, url in rows:
         sleep(PACE_SECONDS)
-        r = get(url)
-        if r is None or len(r.text) < STUB_CHARS:
+        try:
+            r = get(url)
+            if r is not None and len(r.text) < STUB_CHARS:
+                raise SourceBlocked("cedefop: the short challenge page")
+        except SourceBlocked as exc:       # a challenge ends the run: nothing is waited out (D12)
             unreadable += 1
-            stubs += 1
-            if stubs >= MAX_STUBS:
-                print(f"[SYNC_STATUS] degraded: the site stopped answering in full after {len(found) + undated} pages")
+            print(f"[SYNC_STATUS] degraded: stopped at a challenge after {len(found) + undated} pages ({exc})")
+            break
+        if r is None:
+            unreadable += 1
+            failed += 1
+            if failed >= MAX_FAILED:
+                print(f"[SYNC_STATUS] degraded: {failed} pages in a row not read")
                 break
-            sleep(PACE_SECONDS * 10)
             continue
-        stubs = 0
+        failed = 0
         day = publication_day(r.text)
         if day is None:
             undated += 1

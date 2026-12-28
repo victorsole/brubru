@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
+from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.scrapers.economy_common import (
     Item, clean, norm_url, _iso_dt, snapshot_topics,
 )
@@ -54,10 +55,11 @@ async def _scrape_pubs_async(*, fetch_bodies: bool) -> list[Item]:
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA)
+        await refuse_challenges(ctx)
         page = await ctx.new_page()
         for listing in _PUB_PAGES:
             try:
-                await page.goto(listing, wait_until="networkidle", timeout=55000)
+                await goto_or_stop(page, listing, wait_until="networkidle", timeout=55000)
                 await page.wait_for_timeout(2500)
             except Exception:
                 continue
