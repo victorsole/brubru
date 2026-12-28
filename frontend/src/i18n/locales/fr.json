@@ -6261,6 +6261,8 @@
       "provenance": "Le Conseil ne publie les résultats par pays que sous forme d'image. Brubru lit automatiquement les flèches (verte vers le haut = pour, rouge vers le bas = contre, cercle jaune = abstention). Vérifiez toujours avec la fiche source.",
       "provShort": "Résultats par pays lus automatiquement à partir de la fiche officielle en image du Conseil - vote à la majorité qualifiée.",
       "autoread": "Lecture auto",
+      "needsCheck": "La lecture automatique ne correspond pas aux totaux de la fiche : aucun vote n'est affiché. Voir le PDF source.",
+      "notParticipating": "ne participe pas",
       "noBreakdown": "Acte du Conseil adopté - aucune ventilation par État membre publiée pour ce point.",
       "states": "États",
       "meeting": "Réunion",

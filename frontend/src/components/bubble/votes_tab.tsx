@@ -61,6 +61,7 @@ const EU27_ORDER: [string, string][] = [
 const EU27_NAME: Record<string, string> = Object.fromEntries(EU27_ORDER);
 const COUNCIL_VOTE_COLOR: Record<string, string> = {
   for: CHOICE_COLORS['+'], against: CHOICE_COLORS['-'], abstain: CHOICE_COLORS['0'],
+  not_participating: '#94a3b8',
 };
 
 type Level = 'committee' | 'plenary' | 'council' | 'voting_lists';
@@ -95,7 +96,8 @@ interface VoteVotingList {
 
 // Council-specific breakdown shape (auto-read from the Council's image result sheet).
 interface CouncilBreakdown {
-  votes?: Record<string, 'for' | 'against' | 'abstain'>;
+  votes?: Record<string, 'for' | 'against' | 'abstain' | 'not_participating'>;
+  review?: string[];
   qmv?: { member_states_pct?: number | null; population_pct?: number | null };
   confidence?: 'high' | 'medium' | 'low' | 'unchecked' | null;
   vision_model?: string | null;
@@ -212,12 +214,15 @@ const GroupBars = ({ breakdown, compact = false }: { breakdown: Record<string, G
 // ---- Council-specific pieces ----------------------------------------------
 
 // 27-cell member-state strip, coloured by each country's vote.
-const CountryStrip = ({ votes, compact = false }: { votes: Record<string, string>; compact?: boolean }) => (
+const CountryStrip = ({ votes, compact = false }: { votes: Record<string, string>; compact?: boolean }) => {
+  const { t } = useTranslation();
+  return (
   <div className={`votes-cstrip ${compact ? 'is-compact' : ''}`}>
     {EU27_ORDER.map(([code, name]) => {
       const v = votes[code];
       const color = v ? COUNCIL_VOTE_COLOR[v] : '#e5e7eb';
-      const label = v ? `${name}: ${v}` : `${name}: no record`;
+      const said = v === 'not_participating' ? t('votes.council.notParticipating', 'not participating') : v;
+      const label = v ? `${name}: ${said}` : `${name}: no record`;
       return (
         <span key={code} className="votes-cstrip__cell" style={{ background: color }}
           title={label} aria-label={label}>
@@ -226,7 +231,8 @@ const CountryStrip = ({ votes, compact = false }: { votes: Record<string, string
       );
     })}
   </div>
-);
+  );
+};
 
 // QMV gauges: member-states % (threshold 55%) and population % (threshold 65%).
 const QmvBars = ({ qmv }: { qmv: CouncilBreakdown['qmv'] }) => {
@@ -349,15 +355,17 @@ const DetailModal = ({ vote, onClose }: { vote: Vote; onClose: () => void }) => 
           <p className="votes-modal__sub">{vote.subject} · {vote.vote_date}</p>
         </div>
 
+        {isCouncil && cb.review && <p className="votes-muted">{t('votes.council.needsCheck', 'The automatic reading did not match the totals on the sheet, so no votes are shown. See the source PDF.')}</p>}
+
         <div className="votes-modal__outcome">
           <Donut f={vote.votes_for || 0} a={vote.votes_against || 0} ab={vote.votes_abstention || 0} size={88} />
           <div className="votes-tallybig">
             <ResultPill result={vote.result} />
-            <div className="votes-tallybig__row">
+            {!(isCouncil && cb.review) && <div className="votes-tallybig__row">
               <span style={{ color: CHOICE_COLORS['+'] }}>{vote.votes_for} {t('votes.for', 'for')}</span>
               <span style={{ color: CHOICE_COLORS['-'] }}>{vote.votes_against} {t('votes.against', 'against')}</span>
               <span style={{ color: CHOICE_COLORS['0'] }}>{vote.votes_abstention} {t('votes.abstention', 'abstentions')}</span>
-            </div>
+            </div>}
           </div>
         </div>
 
@@ -445,7 +453,9 @@ const DetailModal = ({ vote, onClose }: { vote: Vote; onClose: () => void }) => 
             </div>
           </div>
           {loading ? <ListSkeleton count={4} /> : records.length === 0 ? (
-            <p className="votes-muted">{t('votes.council.noBreakdown', 'Council act adopted — no per-member-state breakdown published for this item.')}</p>
+            <p className="votes-muted">{cb.review
+              ? t('votes.council.needsCheck', 'The automatic reading did not match the totals on the sheet, so no votes are shown. See the source PDF.')
+              : t('votes.council.noBreakdown', 'Council act adopted — no per-member-state breakdown published for this item.')}</p>
           ) : (
             <div className="votes-rcv">
               {(['+', '-', '0'] as const).map((ch) => (
@@ -510,7 +520,9 @@ const VoteCard = ({ vote, onOpen }: { vote: Vote; onOpen: (v: Vote) => void }) =
       {isCouncil && !hasBreakdown ? (
         <div className="votes-card__nodata">
           <Icon path={mdiBankOutline} size={0.9} />
-          <p>{t('votes.council.noBreakdown', 'Council act adopted — no per-member-state breakdown published for this item.')}</p>
+          <p>{cb.review
+            ? t('votes.council.needsCheck', 'The automatic reading did not match the totals on the sheet, so no votes are shown. See the source PDF.')
+            : t('votes.council.noBreakdown', 'Council act adopted — no per-member-state breakdown published for this item.')}</p>
         </div>
       ) : (
         <div className="votes-card__body">

@@ -512,8 +512,8 @@ class CouncilVotingResultModel(CouncilRegisterItemModel):
     votes_for: Optional[int] = Field(None, description="Member States in favour. Null until the sheet's picture has been read.")
     votes_against: Optional[int] = None
     votes_abstention: Optional[int] = None
-    country_votes: Optional[dict] = Field(None, description="Country code to 'for', 'against' or 'abstain'. Read by machine from the picture on the sheet.")
-    tally_confidence: Optional[str] = Field(None, description="'high', 'medium', 'unchecked' (the sheet's figure was not read, so nothing was compared) or 'low': how well the machine reading agrees with the percentages on the sheet.")
+    country_votes: Optional[dict] = Field(None, description="Country code to 'for', 'against', 'abstain' or 'not_participating'. Read by machine from the picture on the sheet; null when the reading did not match the sheet.")
+    tally_confidence: Optional[str] = Field(None, description="'high': the votes by State add up to the Yes, No, Abstain and Not participating totals printed on the sheet. 'low': they did not, and no vote is given. Older readings may still say 'medium' or 'unchecked': not compared with the totals.")
 
 
 def _vote_item(s: "votes_reg.Sheet") -> CouncilVotingResultModel:
@@ -535,7 +535,7 @@ Returns the voting-result sheets of the Council of the EU, newest first: the act
 
 **What it covers, and what it does not**
 - One item for every voting-result sheet Brubru holds from the Council's public register, which it collects three times a day.
-- The vote of each Member State is a picture on the sheet. Brubru reads it by machine for some sheets only; the others give null and say so. The reading can be wrong: check `tally_confidence` and the PDF.
+- The vote of each Member State is a picture on the sheet. Brubru reads it by machine for some sheets only and gives it only when it matches the totals printed on the sheet (`tally_confidence` 'high'); the others give null and say so. Older readings not yet compared with the totals are marked 'medium' or 'unchecked': check the PDF.
 - Explanations of vote and statements are not included.
 
 **When to use it**

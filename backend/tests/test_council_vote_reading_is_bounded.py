@@ -14,16 +14,19 @@ from services.scrapers import council_votes_client as client  # noqa: E402
 EU = [c for c in client.EU27 if c != "GR"]
 
 
-def _reading(pct):
-    return {"countries": [{"code": c, "vote": "for"} for c in EU], "qmv": {"member_states_pct": pct}}
+def _reading(yes):
+    """27 States in favour; `yes` is the count the sheet prints, None when the table was not read."""
+    totals = None if yes is None else {"yes": {"members": yes}, "no": {"members": 0},
+                                       "abstain": {"members": 27 - yes}, "not_participating": {"members": 0}}
+    return {"countries": [{"code": c, "vote": "for"} for c in EU], "totals": totals}
 
 
-@pytest.mark.parametrize("pct, confidence, calls", [(100, "high", 1), (None, "unchecked", 2), (50, "medium", 2)])
-def test_confidence_says_whether_the_count_was_checked(monkeypatch, pct, confidence, calls):
+@pytest.mark.parametrize("yes, confidence, calls", [(27, "high", 1), (None, "low", 2), (26, "low", 2)])
+def test_a_second_paid_call_is_made_only_for_a_reading_that_does_not_check_out(monkeypatch, yes, confidence, calls):
     models = []
-    monkeypatch.setattr(client, "_vision_call", lambda b64, model, key, answered=None: models.append(model) or _reading(pct))
+    monkeypatch.setattr(client, "_vision_call", lambda b64, model, key, answered=None: models.append(model) or _reading(yes))
     assert client.vision_extract(b"png", "key")["confidence"] == confidence
-    assert models == ["pixtral-large-latest", "pixtral-12b-2409"][:calls]
+    assert models == list(client.ENGINES)[:calls]
 
 
 def test_no_openai_model_is_left():

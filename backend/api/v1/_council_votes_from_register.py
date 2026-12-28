@@ -98,12 +98,20 @@ def sheet_from(row: dict, tally: Optional[dict]) -> Sheet:
         s.tally_confidence = breakdown.get("confidence")
         if tally["created_at"] and (s.updated is None or tally["created_at"] > s.updated):
             s.updated = tally["created_at"]
-        by_choice = {c: sorted(k for k, v in votes.items() if v == c) for c in ("for", "against", "abstain")}
+        choices = [("for", "in favour"), ("against", "against"), ("abstain", "abstained")]
+        if "not_participating" in votes.values():
+            choices.append(("not_participating", "not participating"))
+        by_choice = {c: sorted(k for k, v in votes.items() if v == c) for c, _ in choices}
         extra = [f"Votes by Member State (read by machine from the picture on the sheet, confidence "
                  f"{s.tally_confidence or 'not stated'}; check against the PDF): "
                  + "; ".join(f"{label}: {len(by_choice[c])} ({', '.join(by_choice[c]) or 'none'})"
-                             for c, label in (("for", "in favour"), ("against", "against"),
-                                              ("abstain", "abstained")))]
+                             for c, label in choices)]
+    elif breakdown.get("review"):
+        s.tally_confidence = "low"
+        if tally["created_at"] and (s.updated is None or tally["created_at"] > s.updated):
+            s.updated = tally["created_at"]
+        extra = ["Votes by Member State: not given. The machine reading did not match the totals printed "
+                 "on the sheet; see page 2 of the PDF."]
     else:
         extra = ["Votes by Member State: not read yet; they are a picture on page 2 of the PDF."]
     s.body_txt = "\n\n".join(parts + extra)

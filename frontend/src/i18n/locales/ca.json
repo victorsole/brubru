@@ -6261,6 +6261,8 @@
       "provenance": "El Consell publica els resultats per país només com a imatge. Brubru llegeix les fletxes (verda amunt = a favor, vermella avall = en contra, cercle groc = abstenció) automàticament. Verifica sempre amb el full d'origen.",
       "provShort": "Resultats per país llegits automàticament del full oficial en imatge del Consell - votació per majoria qualificada.",
       "autoread": "Lectura automàtica",
+      "needsCheck": "La lectura automàtica no coincideix amb els totals del full, i per això no es mostren vots. Vegeu el PDF original.",
+      "notParticipating": "no participa",
       "noBreakdown": "Acte del Consell adoptat - no s'ha publicat el desglossament per Estat membre per a aquest punt.",
       "states": "estats",
       "meeting": "Reunió",

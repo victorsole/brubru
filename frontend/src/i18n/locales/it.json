@@ -6261,6 +6261,8 @@
       "provenance": "Il Consiglio pubblica i risultati per paese solo come immagine. Brubru legge automaticamente le frecce (verde su = a favore, rossa giù = contro, cerchio giallo = astensione). Verifica sempre con la scheda di origine.",
       "provShort": "Risultati per paese letti automaticamente dalla scheda ufficiale in immagine del Consiglio - voto a maggioranza qualificata.",
       "autoread": "Lettura automatica",
+      "needsCheck": "La lettura automatica non corrisponde ai totali della scheda, quindi non vengono mostrati voti. Vedi il PDF originale.",
+      "notParticipating": "non partecipa",
       "noBreakdown": "Atto del Consiglio adottato - nessuna ripartizione per Stato membro pubblicata per questo punto.",
       "states": "stati",
       "meeting": "Riunione",
