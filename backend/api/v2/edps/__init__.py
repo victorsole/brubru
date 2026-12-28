@@ -22,12 +22,13 @@ router = make_single_body_folder(
          "extra": "News from the European Data Protection Supervisor on supervision, "
                   "opinions, technology monitoring and data-protection events."},
         {"item_type": "press_release", "slug": "press-releases", "noun": "press releases",
-         "source": "the EDPS press-releases listing; bodies are extracted from the source PDFs.",
-         "extra": "Press releases from the EDPS on its opinions, decisions and positions."},
+         "source": "the EDPS press-releases listing, which closed in 2026.",
+         "extra": "An archive: in 2026 the EDPS merged its press releases into one press-news "
+                  "feed, so nothing new is added here. New items are in /api/v2/edps/news."},
         {"item_type": "publication", "slug": "publications", "noun": "publications",
-         "source": "the EDPS publications (annual activity reports and factsheets); "
-                   "bodies are extracted from the source PDFs.",
-         "extra": "EDPS annual activity reports, factsheets and other publications."},
+         "source": "the Publications Office catalogue, for EDPS publications.",
+         "extra": "New items come from the Publications Office. The items read from the EDPS site "
+                  "(annual activity reports, factsheets) are kept but that listing closed in 2026."},
         {"item_type": "topic", "slug": "topics", "noun": "topic pages",
          "source": "a curated set of EDPS about, supervisory-role, work and technology pages.",
          "extra": "Snapshots of the EDPS's about pages, its supervisor and advisor roles, "
