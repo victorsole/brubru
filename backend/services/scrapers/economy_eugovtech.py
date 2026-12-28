@@ -39,8 +39,8 @@ _KIND_TO_TYPE = {"news": "news", "event": "event", "solution": "solution", "docu
 
 # Hub pages snapshotted as topics (the named sub-collections of EU GovTech).
 _TOPIC_PATHS = [
-    "/collection/eugovtech/welcome-eu-govtech",
-    "/collection/eugovtech/govtech-atlas-explore-initiatives-and-startups",
+    "/collection/eugovtech",
+    "/collection/eugovtech/govtech-atlas",
     "/collection/eugovtech/govtech4all-20-public-sector-challenges",
     "/collection/eugovtech/knowledge-centre",
 ]

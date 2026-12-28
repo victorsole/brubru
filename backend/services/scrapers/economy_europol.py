@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
-from services.scrapers.economy_common import Item, clean, extract_html
+from services.scrapers.economy_common import Item, SourceBlocked, clean, extract_html
 
 _BASE = "https://www.europol.europa.eu"
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -117,7 +117,7 @@ async def _ingest_news_async(*, fetch_bodies: bool) -> list[Item]:
             listing = await page.content()
         except Exception:
             await b.close()
-            return items
+            raise   # an unread listing is a failed run, never "no news"
         soup = BeautifulSoup(listing, "html.parser")
         rows: dict[str, tuple[str, datetime | None]] = {}
         for art in soup.select("article"):
@@ -148,6 +148,9 @@ async def _ingest_news_async(*, fetch_bodies: bool) -> list[Item]:
                     body_txt, body_html = extract_html(dhtml)
                     if doc_dt is None:
                         doc_dt = _text_date(ds.get_text(" ", strip=True))
+                except SourceBlocked:
+                    await b.close()
+                    raise
                 except Exception:
                     pass
             items.append(Item(body_code="europol", item_type="news", title=title[:300],
@@ -172,6 +175,9 @@ async def _ingest_topics_async(*, fetch_bodies: bool) -> list[Item]:
             try:
                 resp = await goto_or_stop(page, url, wait_until="domcontentloaded", timeout=45000)
                 await page.wait_for_timeout(900)
+            except SourceBlocked:
+                await b.close()
+                raise
             except Exception:
                 continue
             if resp is None or resp.status != 200:

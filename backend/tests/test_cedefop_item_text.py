@@ -33,6 +33,8 @@ def test_the_nightly_job_reads_item_pages_and_leaves_stored_and_category_pages(m
 
 
 class Db:
+    rowcount = 1
+
     def __init__(self):
         self.writes = []
 
@@ -62,6 +64,14 @@ def test_the_backfill_writes_only_with_apply_and_fails_when_the_site_gives_nothi
     assert run(good) == (0, [])
     assert run(good, "--apply") == (0, [1, 2])
     assert run(lambda u: SimpleNamespace(text="stub"), "--apply") == (1, [])
+
+
+def test_written_counts_the_rows_changed_not_the_texts_found(capsys):
+    class Unchanged(Db):
+        rowcount = 0
+
+    b.main(["--apply"], conn=Unchanged(), get=lambda u: SimpleNamespace(text=PAGE), sleep=lambda _s: None)
+    assert "with_text=2 written=0" in capsys.readouterr().out
 
 
 def test_a_giant_page_is_capped():

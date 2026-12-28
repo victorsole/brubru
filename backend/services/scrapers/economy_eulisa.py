@@ -39,7 +39,7 @@ _TOPIC_PATHS = [
     "/activities/interoperability",
     "/activities/data-protection",
     "/activities/security",
-    "/activities/research-and-development",
+    "/activities/research-and-innovation",
     "/activities/training",
     "/activities/carriers",
     "/activities/empact",
