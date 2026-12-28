@@ -6,6 +6,7 @@ import pytest
 
 from scripts import sync_economy
 from services.scrapers import agency_consultations as ac, echa_candidate_list as cl, echa_news as news
+from services.scrapers import economy_common
 from services.scrapers.economy_common import SourceBlocked
 
 WALLS = [(403, "<title>Service Temporarily Unavailable (503)</title>"), (200, "<title>Azure WAF</title>")]
@@ -61,11 +62,16 @@ def test_the_run_is_degraded_and_stores_nothing(monkeypatch, capsys, itype):
     _web(monkeypatch, lambda u: WALLS[1])
     db = _Db()
     monkeypatch.setattr(sync_economy, "ChunkedDb", lambda *a, **k: db)
+    # Every debt list the run reports starts empty: other tests leave module-level lists filled.
     monkeypatch.setattr(sync_economy, "_BLOCKED", [])
+    monkeypatch.setattr(sync_economy, "_FAILED", [])
+    monkeypatch.setattr(sync_economy, "PARTIAL", [])
+    monkeypatch.setattr(economy_common, "_PARTIAL", [])
     monkeypatch.setattr(sys, "argv", ["x", "--body", "echa", "--type", itype])
     sync_economy.main()
     out = capsys.readouterr().out
-    assert "[SYNC_STATUS] degraded: blocked by the site" in out and "total upserted: 0" in out
+    [line] = [l for l in out.splitlines() if l.startswith("[SYNC_STATUS] degraded:")]
+    assert "blocked by the site" in line and "total upserted: 0" in out
     assert not [q for q in db.sql if "INSERT" in q.upper() or "UPDATE" in q.upper()]
 
 
