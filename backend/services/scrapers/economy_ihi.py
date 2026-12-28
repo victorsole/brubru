@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
+from services.scrapers.agency_consultations import _degraded
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.scrapers.economy_common import Item, clean, norm_url, extract_html
 
@@ -85,6 +86,10 @@ async def _ingest_news_async(*, fetch_bodies: bool) -> list[Item]:
                 seen.add(url)
                 items.append(Item(body_code="ihi", item_type="news", title=title[:300],
                                   public_url=url, creation_date=now, source_kind="html", guid=url))
+        if html and not items:
+            why = "ihi news: the page was read but 0 items were parsed"
+            _degraded(why)
+            raise RuntimeError(why)
         if fetch_bodies:
             for it in items:
                 dhtml = await _render(page, it.public_url, settle=1800)
