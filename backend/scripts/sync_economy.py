@@ -47,10 +47,7 @@ from services.scrapers import economy_esm as esm         # noqa: E402
 from services.scrapers import commission_sanctions as commission_sanctions  # noqa: E402
 from services.scrapers import commission_funding as commission_funding  # noqa: E402
 from services.scrapers import commission_tariff_rulings as commission_tariff_rulings  # noqa: E402
-from services.scrapers import commission_taric as commission_taric  # noqa: E402
 from services.scrapers import eambrosia as eambrosia  # noqa: E402
-from services.scrapers import commission_agridata as commission_agridata  # noqa: E402
-from services.scrapers import commission_cap_beneficiaries as commission_cap_beneficiaries  # noqa: E402
 from services.scrapers import commission_trade_defence as commission_trade_defence  # noqa: E402
 from services.scrapers import commission_rasff as commission_rasff  # noqa: E402
 from services.scrapers.economy_common import brussels_day  # noqa: E402
@@ -189,11 +186,8 @@ INGESTORS = {
     # financial_sanction: scripts/sync_financial_sanctions.py is its one writer (27 Dec 2026).
     ("commission", "funding_recipient"): commission_funding.ingest_eu_funding_recipients,
     ("commission", "tariff_ruling"): commission_tariff_rulings.ingest_tariff_rulings,
-    ("commission", "tariff_code"): commission_taric.ingest_taric_tariffs,
     ("commission", "geographical_indication"): eambrosia.ingest_eambrosia_gis,
     ("commission", "third_country_gi"): eambrosia.ingest_eambrosia_third_country,
-    ("commission", "agri_data_series"): commission_agridata.ingest_agridata_catalogue,
-    ("commission", "cap_beneficiary_portal"): commission_cap_beneficiaries.ingest_cap_beneficiaries,
     # trade_defence_case: scripts/sync_trade_defence.py is its one writer (27 Dec 2026).
     # comitology_committee and expert_group: scripts/sync_commission_registers.py is their one writer (27 Dec 2026).
     # state_aid_case and dma_case: scripts/sync_competition_cases.py is their one writer (27 Dec 2026).
