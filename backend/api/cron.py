@@ -1228,7 +1228,6 @@ async def cron_sync_economy(
 _COMMISSION_HEAVY_TYPES: list[str] = [
     "rasff_notification",  # RASFF food-safety alerts (~32k)
     "tariff_ruling",       # EBTI binding tariff rulings (~76k; slow EBTI export)
-    "tariff_code",         # TARIC tariff codes (~13k)
     "funding_recipient",   # FTS funding recipients (~186k)
     # eAmbrosia's two full lists (/geographical-indications/eu-register and /third-country). No job
     # read them: frozen since 17 Aug 2026, 19 entries behind the register on 27 Dec.
@@ -1264,6 +1263,10 @@ async def _run_commission_heavy_bg() -> None:
     # DG COMP's cases come from its open-data files, with their own writer (27 Dec 2026).
     jobs += [(f"commission_{t}", "scripts/sync_competition_cases.py", ["--type", t, "--apply"])
              for t in _COMPETITION_CASE_TYPES]
+    # CN tariff codes, agri-food data series and CAP beneficiary portals: full lists with their own
+    # writer, which marks what a source dropped. The last two had no schedule (read 17 Aug 2026).
+    jobs += [(f"commission_{t}", "scripts/sync_reference_catalogues.py", ["--type", t, "--apply"])
+             for t in ("tariff_code", "agri_data_series", "cap_beneficiary_portal")]
     # The year before is re-saved too: 556 of its rows were never loaded (read 27 Dec 2026).
     jobs.append(("commission_funding_recipient_previous", "scripts/sync_economy.py",
                  ["--body", "commission", "--type", "funding_recipient", "--no-bodies", "--fail-on-error",

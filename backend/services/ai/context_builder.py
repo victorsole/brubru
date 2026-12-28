@@ -11192,6 +11192,7 @@ class ContextBuilder:
     async def _fetch_cohesion_block(self, query: str, intent: Dict[str, Any]) -> Optional[str]:
         from sqlalchemy import text
         try:
+            from api.v1._column_probe import has_columns
             db = SessionLocal()
             try:
                 params: Dict[str, Any] = {}
@@ -11207,6 +11208,8 @@ class ContextBuilder:
                         params[f"co{i}"] = f"%{t}%"
                     rank = sharpen_terms(clauses, params)
                     where.append("(" + " OR ".join(clauses) + ")")
+                if has_columns(db, "eu_cohesion_datasets", "removed_at"):
+                    where.append("removed_at IS NULL")       # gone from the catalogue
                 where_sql = "WHERE " + " AND ".join(where) if where else ""
                 rows = db.execute(text(f"""
                     SELECT socrata_id, name, category, description, view_count, public_url

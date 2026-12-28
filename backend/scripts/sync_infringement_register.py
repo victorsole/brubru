@@ -53,6 +53,8 @@ for _p in (str(_REPO_ROOT), str(_BACKEND)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from services.retention import FLOOR, RULES  # noqa: E402
+
 REGISTER_API = "https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/api"
 REGISTER_SEARCH_URL = ("https://ec.europa.eu/implementing-eu-law/search-infringement-decisions/"
                        "?typeOfSearch=byDecision&langCode=EN")
@@ -270,6 +272,15 @@ def build_cases(decisions: list[dict]) -> list[dict]:
     return cases
 
 
+def within_retention(decisions: list[dict], cases: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Without what services/retention.py deletes: a closed case whose last decision is older than
+    the floor, and its decisions. The register holds them, so each full read wrote them back."""
+    floor = date.fromisoformat(FLOOR)
+    kept = [c for c in cases if c["active_case"] is not False or c["latest_decision_date"] >= floor]
+    numbers = {c["infringement_number"] for c in kept}
+    return [d for d in decisions if d["infringement_number"] in numbers], kept
+
+
 # --------------------------------------------------------------------------- write
 _DECISION_COLS = ["infringement_number", "member_state", "member_state_name", "lead_dg", "lead_dg_code",
                   "case_type", "title", "active_case", "non_communication", "decision_date", "decision_type",
@@ -296,6 +307,7 @@ def write(decisions: list[dict], cases: list[dict], started: datetime) -> dict:
 
     db = ChunkedDb()
     out = {}
+    purged = {r.table: r.where for r in RULES}
     for table, cols, conflict, rows in (
         ("infringement_decisions", _DECISION_COLS, "infringement_number, decision_date, decision_type", decisions),
         ("infringement_cases", _CASE_COLS, "infringement_number", cases),
@@ -308,14 +320,16 @@ def write(decisions: list[dict], cases: list[dict], started: datetime) -> dict:
             db.commit()
         # Rows the register no longer lists: only after a reconciled sweep (the caller
         # guarantees it), and never more than a sanity share of the table.
-        db.execute(f"SELECT count(*) FROM public.{table} WHERE last_seen_at < %s", (started,))
+        # A row the purge will delete is unseen on purpose: it is the purge's, not this job's.
+        unseen = "last_seen_at < %s AND (" + purged[table] + ") IS NOT TRUE"
+        db.execute(f"SELECT count(*) FROM public.{table} WHERE {unseen}", (started,))
         stale = db.cur.fetchone()[0]
         db.execute(f"SELECT count(*) FROM public.{table}")
         held = db.cur.fetchone()[0]
         if stale and stale > 0.02 * held:
             raise RegisterError(f"{table}: {stale} of {held} rows unseen in a reconciled sweep; refusing to delete")
         if stale:
-            db.execute(f"DELETE FROM public.{table} WHERE last_seen_at < %s", (started,))
+            db.execute(f"DELETE FROM public.{table} WHERE {unseen}", (started,))
             db.commit()
         out[table] = {"upserted": len(tuples), "deleted_unseen": stale}
     db.execute("SELECT count(*) FROM public.infringement_decisions")
@@ -346,7 +360,7 @@ def main() -> int:
         keys = {(d["infringement_number"], d["decision_date"], d["decision_type"]) for d in decisions}
         if len(keys) != len(decisions):
             raise RegisterError(f"natural key not unique: {len(decisions) - len(keys)} duplicate decisions")
-        cases = build_cases(decisions)
+        decisions, cases = within_retention(decisions, build_cases(decisions))
         unmapped = {
             "member_state": sorted({d["member_state_name"] for d in decisions if d["member_state_name"] and not d["member_state"]}),
             "lead_dg": sorted({d["lead_dg"] for d in decisions if d["lead_dg"] and not d["lead_dg_code"]}),
