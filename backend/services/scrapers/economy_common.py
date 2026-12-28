@@ -82,6 +82,11 @@ class Item:
     guid: str | None = None
     extras: dict = field(default_factory=dict)
 
+    def __post_init__(self):
+        # The key every reader writes, whether or not it called norm_url.
+        self.public_url = _INDEX_PHP.sub("", self.public_url) if self.public_url else self.public_url
+        self.guid = _INDEX_PHP.sub("", self.guid) if self.guid else self.guid
+
 
 def brussels_day(value):
     """A stated day must not reach the table as Brussels midnight, which is served as the day before
@@ -227,11 +232,18 @@ def clean(s: str | None) -> str | None:
     return _CTRL_RE.sub("", s)
 
 
+# Drupal answers the same page with and without "index.php/" (or "index%2Ephp/") in the path; one
+# address is the key, or each form is stored as its own item (BEREC 121 rows, EBA 14, 28 Dec 2026).
+_INDEX_PHP = re.compile(r"/index(?:\.|%2[eE])php(?=/)")
+
+
 def norm_url(url: str) -> str:
-    """Collapse doubled slashes after the host (some feeds emit ecb.europa.eu//press/...)."""
+    """One address per page: doubled slashes after the host collapsed (some feeds emit
+    ecb.europa.eu//press/...) and "index.php/" removed. Trailing slashes and #fragments are part of
+    stored keys (600 rows end in a slash, 230,000 rows are told apart by a fragment), so they stay."""
     if not url:
         return url
-    url = url.strip()
+    url = _INDEX_PHP.sub("", url.strip())
     m = re.match(r"^(https?://[^/]+)(/.*)$", url)
     if not m:
         return url
