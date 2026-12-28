@@ -7,10 +7,12 @@ retention's floor, and writes the items the table lacks, dated, with their text.
 changed. Every request is paced at one a second per host; a 202, 403, 429 or a check page is a
 wall: that body stops, is named on the [SYNC_STATUS] degraded line, and nothing more is asked of it.
 
-Dry run by default (lists only, reads the database read-only); `--apply` writes. A run that stops at
---max-seconds or --limit is continued by running it again: held items are skipped.
+Dry run by default (lists, and reads the database read-only); `--sizes` also reads every missing page
+and prints the text and HTML bytes each source would add. `--apply` writes, and stops when the database
+reaches --max-db-gb. A run that stops at --max-seconds or --limit is continued by running it again:
+held items are skipped.
 
-    python3.12 -m scripts.backfill_agency_news_history [--apply] [--body era] [--body emsa]
+    python3.12 -m scripts.backfill_agency_news_history [--apply] [--sizes] [--body era] [--body emsa]
         [--limit 500] [--max-seconds 1500]
 """
 from __future__ import annotations
@@ -32,6 +34,8 @@ from services.scrapers import economy_common as ec  # noqa: E402
 
 PACE_SECONDS = 1.0
 MAX_PAGES = 250
+MAX_DB_GB = 24.3   # decimal gigabytes: the stop for tonight's disk (28 Dec 2026)
+_DB_SIZE = "SELECT pg_database_size(current_database())"
 _WALL_STATUS = (202, 403, 429, 503)
 _last: dict[str, float] = {}
 
@@ -137,6 +141,8 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
     ap.add_argument("--body", action="append", choices=BODIES, help="repeatable; default all")
     ap.add_argument("--limit", type=int, default=5000, help="items written per run")
     ap.add_argument("--max-seconds", type=float, default=0)
+    ap.add_argument("--sizes", action="store_true", help="dry run: read the pages and count the bytes")
+    ap.add_argument("--max-db-gb", type=float, default=MAX_DB_GB)
     args = ap.parse_args(argv)
     conn = conn or connect()
     cur = conn.cursor()
@@ -149,6 +155,10 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
 
     def out_of_time() -> bool:
         return bool(args.max_seconds) and time.monotonic() - started >= args.max_seconds
+
+    def disk_full() -> bool:
+        cur.execute(_DB_SIZE)
+        return cur.fetchone()[0] >= args.max_db_gb * 1e9
 
     for body in args.body or BODIES:
         if out_of_time() or written >= args.limit:
@@ -167,7 +177,27 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
         print(f"[INFO] {body}: listed since {FLOOR}={len(found)} held={len(held)} missing={len(missing)}"
               + (f" e.g. {[(_day(found[u][1]).isoformat(), u) for u in missing[:2]]}" if missing else ""),
               flush=True)
+        if args.sizes and not args.apply:
+            pages = unread_pages = with_text = txt = htm = 0
+            try:
+                for url in missing:
+                    if out_of_time():
+                        debts.append(f"{body}: {len(missing) - pages} page(s) not measured")
+                        break
+                    body_txt, body_html, kind = ec.fetch_detail(url)
+                    pages += 1
+                    unread_pages += kind == "unreachable"
+                    with_text += bool(body_txt)
+                    txt += len((body_txt or "").encode())
+                    htm += len((body_html or "").encode())
+            except ec.SourceBlocked as exc:
+                debts.append(f"{body}: blocked by the site after {pages} page(s) ({exc})")
+            print(f"[INFO] {body}: pages read={pages} not_read={unread_pages} with_text={with_text} "
+                  f"text_bytes={txt} html_bytes={htm}", flush=True)
         if not args.apply:
+            continue
+        if disk_full():
+            debts.append(f"{body}: database at {args.max_db_gb} GB or more, nothing written")
             continue
         n = unfetched = 0
         try:
@@ -187,6 +217,9 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
                 written += max(cur.rowcount, 0)
                 if n % 25 == 0:
                     conn.commit()
+                    if disk_full():
+                        debts.append(f"{body}: stopped at {args.max_db_gb} GB after {n} item(s)")
+                        break
         except ec.SourceBlocked as exc:
             debts.append(f"{body}: blocked by the site after {n} item(s) ({exc})")
         conn.commit()
