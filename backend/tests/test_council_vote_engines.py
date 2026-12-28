@@ -235,8 +235,8 @@ def _job(monkeypatch, sheets, read, seconds_each=0.0):
     db = _Db([f"ST-{n}-2026-INIT" for n in range(sheets)])
     years = []
 
-    def extract(png, key, answered=None, year=None):
-        years.append(year)
+    def extract(png, key, answered=None, day=None):
+        years.append(day)
         assert client._deadline is not None, "the client was not given the job's deadline"
         api.now += seconds_each
         return read.pop(0)
@@ -254,8 +254,8 @@ _GOOD = {"confidence": "high", "country_breakdown": {"BE": "for"}, "votes_for": 
 def test_the_job_stops_at_its_budget_and_says_how_many_are_left(monkeypatch, capsys):
     code, db, years = _job(monkeypatch, sheets=12, read=[dict(_GOOD) for _ in range(12)], seconds_each=100.0)
     out = capsys.readouterr().out
-    assert job.BUDGET_SECONDS <= 750 and code == 0 and len(years) == 8 and years[0] == 2026
-    assert "[SYNC_STATUS] degraded: time budget of 720 s reached, 4 sheet(s) left" in out
+    assert job.BUDGET_SECONDS == 600 and code == 0 and len(years) == 7 and years[0] == date(2026, 12, 18)
+    assert "[SYNC_STATUS] degraded: time budget of 600 s reached, 5 sheet(s) left" in out
     assert client._deadline is None
 
 
@@ -268,3 +268,44 @@ def test_an_unread_sheet_degrades_the_run_even_when_others_are_stored(monkeypatc
 def test_a_clean_run_is_not_degraded(monkeypatch, capsys):
     _job(monkeypatch, sheets=1, read=[dict(_GOOD)])
     assert "[SYNC_STATUS]" not in capsys.readouterr().out
+
+
+def test_a_pause_that_crosses_the_deadline_sends_nothing(monkeypatch):
+    two = _ok()
+    two.headers = {"x-ratelimit-limit-req-minute": "2"}
+    api = _Api(monkeypatch, answers=[two])
+    client._vision_call("x", THIRD, "k")
+    client.set_deadline(api.now + 10)          # open now; the 30.5 s pause ends after it
+    answered = []
+    assert client._vision_call("x", THIRD, "k", answered) is None
+    assert len(api.posts) == 1 and answered == [] and api.slept[-1] == 30.5
+
+
+def test_the_re_read_and_the_job_give_the_reader_the_sheets_date(monkeypatch, tmp_path):
+    days = []
+    row = {"id": "1", "vote_key": "council-x", "source_url": "u", "vote_date": "2026-03-05",
+           "votes_for": None, "votes_against": None, "votes_abstention": None, "country_breakdown": {}}
+
+    class Db:
+        def execute(self, *a, **k):
+            class R:
+                def mappings(self):
+                    return self
+
+                def all(self):
+                    return [row]
+            return R()
+
+        def rollback(self):
+            pass
+
+        def close(self):
+            pass
+    monkeypatch.setattr(reread, "SessionLocal", Db)
+    monkeypatch.setattr(reread, "fetch_pdf", lambda url: b"pdf")
+    monkeypatch.setattr(reread, "parse_pdf", lambda pdf: {"has_vote_image": True, "vote_image": b"png"})
+    monkeypatch.setattr(reread, "usable_engines", lambda key: client.ENGINES)
+    monkeypatch.setattr(reread, "vision_extract", lambda png, key, answered=None, day=None: days.append(day))
+    monkeypatch.setenv("MISTRAL_API_KEY", "k")
+    reread.main(["--read", str(tmp_path / "r.json"), "--pause", "0"])
+    assert days == [date(2026, 3, 5)]

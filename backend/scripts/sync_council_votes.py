@@ -60,7 +60,7 @@ def _config_code(raw):
 
 SINCE_DAYS = 120            # older sheets are read only when asked (--since-days): each read is a paid vision call
 STALE_DAYS = 90             # no sheet this recent means the register collection has stopped
-BUDGET_SECONDS = 720        # no sheet, retry or further model after this: the cron kills the job at 900 s
+BUDGET_SECONDS = 600        # no sheet, retry or further model after this: the cron kills the job at 900 s
 MAX_ATTEMPTS = 3            # an unreadable sheet is given up after this many readings, not paid for for ever
 
 _ATTEMPTS = """coalesce((SELECT (p.extra_metadata->>'vote_read_attempts')::int FROM institutional_publications p
@@ -145,7 +145,7 @@ def main(argv=None, today: date | None = None) -> int:
             if meta["has_vote_image"]:
                 answered: list = []
                 vis = vision_extract(meta["vote_image"], mistral, answered,
-                                     year=sheet["published_date"].year)
+                                     day=sheet["published_date"].date())
                 if not vis:
                     unread += 1      # no row: the sheet is read again, up to MAX_ATTEMPTS
                     if answered:     # a service that did not reply is not the sheet's fault

@@ -4,6 +4,7 @@ The six sheets below were read by eye from their own page 2 (28 Dec 2026)."""
 import json
 import pathlib
 import sys
+from datetime import date
 
 import pytest
 
@@ -62,7 +63,7 @@ def read(monkeypatch, *answers):
     queue = list(answers)
     monkeypatch.setattr(client, "_vision_call",
                         lambda b64, model, key, answered=None: asked.append(model) or (queue.pop(0) if len(queue) > 1 else queue[0]))
-    return client.vision_extract(b"png", "key"), asked
+    return client.vision_extract(b"png", "key", day=date(2026, 6, 29)), asked
 
 
 @pytest.mark.parametrize("key", list(SHEETS))
@@ -172,18 +173,32 @@ def test_the_official_tables_add_up_to_the_eu_totals_the_decisions_print():
         2026: (27, 452_162_974), 2027: (27, 453_849_003)}
 
 
-@pytest.mark.parametrize("year, confidence", [(2026, "high"), (2027, "high"), (2028, "low"), (2029, "low"), (None, "high")])
-def test_the_figures_are_those_of_the_sheets_year_or_the_year_before(year, confidence):
-    data = sheet("ST-11288")
+@pytest.mark.parametrize("day, confidence", [
+    (date(2026, 6, 29), "high"), (date(2026, 1, 15), "high"),
+    (date(2027, 1, 8), "high"),       # dated January: a December 2026 vote, checked against 2026 too
+    (date(2027, 1, 31), "high"),
+    (date(2027, 2, 1), "low"),        # any other month: that year's table only
+    (date(2027, 6, 29), "low"), (date(2027, 12, 31), "low"),
+    (date(2028, 1, 10), "low"),       # no 2028 table yet
+    (date(2025, 6, 1), "low"), (None, "low"),
+])
+def test_the_figures_are_those_of_the_sheets_year_and_the_year_before_only_in_january(day, confidence):
+    data = sheet("ST-11288")          # a 2026 sheet
     votes = {c["code"]: c["vote"] for c in data["countries"]}
-    printed = client._printed_totals(data)
-    assert ("low" if client.check_reading(votes, printed, year) else "high") == confidence
+    assert ("low" if client.check_reading(votes, client._printed_totals(data), day) else "high") == confidence
 
 
-def test_a_year_with_no_figures_says_so():
+@pytest.mark.parametrize("day, says", [(None, "the sheet has no date"), (date(2030, 1, 5), "no official population figures for 2030")])
+def test_a_sheet_with_no_date_or_an_unknown_year_says_why(day, says):
     data = sheet("ST-11288")
     votes = {c["code"]: c["vote"] for c in data["countries"]}
-    assert client.check_reading(votes, client._printed_totals(data), 2030) == ["no official population figures for 2030"]
+    got = client.check_reading(votes, client._printed_totals(data), day)
+    assert len(got) == 1 and says in got[0]
+
+
+def test_a_reading_with_no_date_given_is_never_high(monkeypatch):
+    monkeypatch.setattr(client, "_vision_call", lambda *a, **k: sheet("ST-11288"))
+    assert client.vision_extract(b"png", "key")["confidence"] == "low"
 
 
 # ---- the models -----------------------------------------------------------
@@ -204,6 +219,7 @@ def test_no_model_the_reader_calls_is_retired_and_each_has_a_price():
 # ---- the re-read script --------------------------------------------------
 
 ROW = {"id": "00000000-0000-0000-0000-000000000001", "vote_key": "council-ST-7886", "source_url": "u",
+       "vote_date": "2026-03-30",
        "votes_for": 25, "votes_against": 0, "votes_abstention": 2, "total_records": 27,
        "country_breakdown": {"votes": {c: "abstain" if c in ("HU", "NL") else "for" for c in EU},
                              "confidence": "high", "meeting_no": "4167", "config": "Agriculture", "qmv": {}}}

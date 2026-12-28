@@ -20,7 +20,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -202,7 +202,7 @@ def main(argv=None) -> int:
                 if not paid:
                     print(f"  {row['vote_key']:34s} to read; stored {_tally(row)}")
                     continue
-                vis = vision_extract(png, key, [], year=int(row["vote_date"][:4]) if row.get("vote_date") else None)
+                vis = vision_extract(png, key, [], day=date.fromisoformat(row["vote_date"][:10]) if row.get("vote_date") else None)
                 if not vis:
                     failed.append(row["vote_key"])
                     print(f"  {row['vote_key']:34s} no reading: left as it is")

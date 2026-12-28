@@ -22,6 +22,7 @@ import json
 import logging
 import re
 import time
+from datetime import date
 from typing import Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
@@ -188,11 +189,16 @@ def _note_limit(model: str, response) -> None:
 
 
 def _post(url: str, key: str, payload: dict):
-    """One call, spaced from the last; a 429 is waited out at most RETRIES times."""
+    """One call, spaced from the last; a 429 is waited out at most RETRIES times.
+
+    None when the deadline passed before anything was sent; after a 429, that answer."""
     import httpx
     global _last_call
+    r = None
     for attempt in range(RETRIES + 1):
         time.sleep(max(0.0, _last_call + _gap.get(payload["model"], CALL_GAP) - time.monotonic()))
+        if _deadline is not None and time.monotonic() > _deadline:      # the pause may have crossed it
+            return r
         _last_call = time.monotonic()      # the limit counts requests, from the moment each is sent
         r = httpx.post(url, headers={"Authorization": f"Bearer {key}"}, json=payload, timeout=CALL_TIMEOUT)
         _note_limit(payload["model"], r)
@@ -212,6 +218,8 @@ def _vision_call(png_b64: str, model: str, key: str, answered: Optional[list] = 
                    {"type": "text", "text": _VISION_PROMPT},
                    {"type": "image_url", "image_url": f"data:image/png;base64,{png_b64}"}]}]}
     r = _post(f"{API}/chat/completions", key, payload)
+    if r is None:
+        return None
     if r.status_code != 200:
         if r.status_code == 403:       # not in this subscription: asking again cannot change it
             _refused.add(model)
@@ -323,14 +331,15 @@ def _share_problems(votes: Dict[str, str], printed: dict, figures: Dict[str, int
     return problems
 
 
-def check_reading(votes: Dict[str, str], printed: dict, year: Optional[int] = None) -> List[str]:
+def check_reading(votes: Dict[str, str], printed: dict, day: Optional[date] = None) -> List[str]:
     """Why this reading may not be stored as votes; [] when it agrees with the printed table.
 
     Two tests against that table. The counts of rows. And the population each group holds, worked out
     from the Council's official figures (not from anything the model read): it catches two rows
     exchanged, which leaves every count right. Ireland and Slovakia differ by less than the sheet's
-    rounding, so those two exchanged can pass. `year` is the sheet's: a December vote may be published
-    in January, so the year before is accepted too."""
+    rounding, so those two exchanged can pass. `day` is the sheet's date: no date, or a year with no
+    table, is never passed; the year before is accepted only for a sheet dated January (a December
+    vote published late)."""
     problems = []
     if len(votes) != 27:
         problems.append(f"{len(votes)} of 27 Member States read")
@@ -342,15 +351,17 @@ def check_reading(votes: Dict[str, str], printed: dict, year: Optional[int] = No
         codes = [k for k, v in votes.items() if v == c]
         if len(codes) != printed[c]["members"]:
             problems.append(f"{c}: {len(codes)} rows, the sheet prints {printed[c]['members']}")
-    years = [y for y in (year, year - 1) if y in POPULATION] if year else list(POPULATION)
-    if not years:
-        return problems + [f"no official population figures for {year}"]
+    if day is None:
+        return problems + ["the sheet has no date: its population figures are not known"]
+    if day.year not in POPULATION:
+        return problems + [f"no official population figures for {day.year}"]
+    years = [y for y in ([day.year, day.year - 1] if day.month == 1 else [day.year]) if y in POPULATION]
     by_year = [_share_problems(votes, printed, POPULATION[y]) for y in years]
     return problems + ([] if [] in by_year else by_year[0])
 
 
 def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
-                   answered: Optional[list] = None, year: Optional[int] = None) -> Optional[Dict]:
+                   answered: Optional[list] = None, day: Optional[date] = None) -> Optional[Dict]:
     """Vision-parse the vote image into per-country votes checked against the sheet's own table.
 
     Two models in turn, the second only when the first does not check out. confidence is 'high'
@@ -383,7 +394,7 @@ def vision_extract(png_bytes: bytes, mistral_key: Optional[str],
             continue
         if not votes:
             continue
-        problems = check_reading(votes, printed, year)
+        problems = check_reading(votes, printed, day)
         if twice:
             problems.append(f"read twice with different votes: {', '.join(sorted(twice))}")
         count = {c: sum(1 for v in votes.values() if v == c) for c in CHOICES}

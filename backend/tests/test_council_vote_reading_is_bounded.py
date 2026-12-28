@@ -31,7 +31,7 @@ def _reading(yes):
 def test_a_second_paid_call_is_made_only_for_a_reading_that_does_not_check_out(monkeypatch, yes, confidence, calls):
     models = []
     monkeypatch.setattr(client, "_vision_call", lambda b64, model, key, answered=None: models.append(model) or _reading(yes))
-    assert client.vision_extract(b"png", "key")["confidence"] == confidence
+    assert client.vision_extract(b"png", "key", day=date(2026, 6, 29))["confidence"] == confidence
     assert models == list(client.ENGINES)[:calls]
 
 
@@ -68,7 +68,7 @@ def _run(monkeypatch, replied, dropped=()):
     monkeypatch.setattr(job, "fetch_pdf", lambda url: b"pdf")
     monkeypatch.setattr(job, "parse_pdf", lambda pdf: {"has_vote_image": True, "vote_image": b"png"})
     monkeypatch.setattr(job, "vision_extract",
-                        lambda png, key, answered=None, year=None: answered.extend(["m"] if replied else []) or None)
+                        lambda png, key, answered=None, day=None: answered.extend(["m"] if replied else []) or None)
     return job.main(["--apply"], today=date(2026, 12, 27)), db
 
 
