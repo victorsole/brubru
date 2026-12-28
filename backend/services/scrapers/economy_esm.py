@@ -94,6 +94,22 @@ def _event_date(row) -> datetime | None:
     return cand
 
 
+def parse_news_cards(html: str) -> list[tuple]:
+    """(url, title, date, None) of one newsroom page, for the history walk."""
+    soup = BeautifulSoup(html, "html.parser")
+    out = []
+    for row in soup.select(".views-row") or soup.select("article.node--type-news"):
+        a = row.select_one(".event-title a") or row.select_one("h2 a, h3 a") or row.find("a", href=True)
+        title = _title(row)
+        if not a or not a.get("href") or not title:
+            continue
+        href = a["href"]
+        stamp = row.select_one("time[datetime]")
+        out.append((norm_url(href if href.startswith("http") else _BASE + href), title,
+                    _iso(stamp.get("datetime")) if stamp else None, None))
+    return out
+
+
 def _scrape(item_type: str, path: str, *, date_mode: str,
             fetch_bodies: bool, max_pages: int) -> list[Item]:
     items: list[Item] = []
