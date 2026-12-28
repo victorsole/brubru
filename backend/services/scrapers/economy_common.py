@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from typing import Optional
 
 import requests
+from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 
 _UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 BrubruBot/1.0"
@@ -237,9 +238,36 @@ def norm_url(url: str) -> str:
     return m.group(1) + re.sub(r"/{2,}", "/", m.group(2))
 
 
+# Sites that refused us this run (D12): a 202, 403, 429 or a WAF challenge. http_get still answers
+# None so no caller changes, but the refusal is recorded, the host is asked nothing more, and
+# sync_economy names it in its degraded line. Until 28 Dec 2026 it was silence, and a run that read
+# nothing from a refusing site was recorded `success` (sesarju.eu).
+_REFUSALS: list[str] = []
+_REFUSED_HOSTS: set[str] = set()
+
+
+def take_refusals() -> list[str]:
+    out = list(_REFUSALS)
+    _REFUSALS.clear()
+    return out
+
+
+def reset_refusals() -> None:
+    _REFUSALS.clear()
+    _REFUSED_HOSTS.clear()
+
+
 def http_get(url: str) -> requests.Response | None:
+    host = urlsplit(url).netloc
+    if host in _REFUSED_HOSTS:
+        return None
     try:
         r = requests.get(url, headers={"User-Agent": _UA}, timeout=_TIMEOUT, allow_redirects=True)
+        if r.status_code in (202, 403, 429) or (getattr(r, "headers", None) or {}).get("x-amzn-waf-action"):
+            _REFUSED_HOSTS.add(host)
+            _REFUSALS.append(f"{host} HTTP {r.status_code}")
+            print(f"[WARN] refused by {host}: HTTP {r.status_code} {url}", flush=True)
+            return None
         if r.status_code == 200:
             return r
     except requests.RequestException:
