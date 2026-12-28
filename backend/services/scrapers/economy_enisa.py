@@ -41,7 +41,7 @@ _TOPIC_PATHS = [
     "/topics/digital-identity-and-data-protection",
     "/topics/education-and-career-path",
     "/topics/eu-incident-response-and-cyber-crisis-management",
-    "/topics/incident-management",
+    "/topics/eu-incident-response-and-cyber-crisis-management",
     "/topics/market",
     "/topics/product-security-and-certification",
     "/topics/risk-management",

@@ -48,24 +48,20 @@ _TOPIC_PATHS = [
     "/en/vision",
     "/en/operating-principles",
     "/en/values",
-    "/en/eu-careers/why-an-eu-career",
     "/en/international-environment",
-    "/en/working-and-living-brussels-and-luxembourg",
     "/en/personal-and-professional-development",
-    "/en/salary-and-benefits",
+    "https://eu-careers.europa.eu/benefits-and-pay/salary-and-allowances_en",
     "/en/eu-careers/staff-categories",
-    "/en/eu-careers/benefits",
+    "https://eu-careers.europa.eu/benefits-and-pay_en",
     "/en/selection-process",
     "/en/competitions-permanent-positions",
-    "/en/selection-procedures-contract-staff-positions",
     "/en/selection-procedures-other-staff-categories",
     "/en/selection-procedure/epso-tests",
     "/en/how-apply-competition-overview",
     "/en/what-know-about-testing",
     "/en/instructions-and-policies-candidates",
-    "/en/equal-opportunities/equal-opportunities",
-    "/en/equal-opportunities/diversity-inclusion",
-    "/en/job-opportunities/traineeships",
+    "https://eu-careers.europa.eu/working-us/traineeships_en",
+# walled (403, 28 Dec 2026): the CAST pages. Kept last, so the refusal does not cut the pages above.
 ] + [f"/en/job-opportunities/{c}-cast-permanent" for c in _CAST]
 
 

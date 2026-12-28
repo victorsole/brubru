@@ -36,7 +36,6 @@ PUB_PAGES = [f"{_BASE}/press-publications/publications/annual-activity-reports_e
 _TOPIC_PATHS = [
     "/about-edps_en",
     "/about/supervisor_en",
-    "/about/about-us_en",
     "/data-protection_en",
     "/data-protection/data-protection/legislation_en",
     "/data-protection/our-role-supervisor_en",
@@ -48,7 +47,7 @@ _TOPIC_PATHS = [
     "/data-protection/our-work/our-work-by-type/techdispatch_en",
     "/data-protection/technology-monitoring/techsonar_en",
     "/data-protection/eu-institutions-dpo_en",
-    "/data-protection/our-work/international-cooperation_en",
+    "/our-work/cooperation_en",
     "/artificial-intelligence/artificial-intelligence-act_en",
     "/data-protection/our-work/subjects/artificial-intelligence_en",
 ]

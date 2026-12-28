@@ -39,7 +39,6 @@ NCC_PAGE = f"{_BASE}/nccs-0_en"
 
 _TOPIC_PATHS = [
     "/about-us_en",
-    "/strategic-agenda_en",
     "/funding-opportunities_en",
     "/index_en",
 ]

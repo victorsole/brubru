@@ -43,7 +43,6 @@ _TOPIC_URLS = [
     "https://commission.europa.eu/about/departments-and-executive-agencies/"
     "european-school-administration_en",
     "https://commission.europa.eu/persons/anna-mitelman_en",
-    "https://commission.europa.eu/persons/christiane-keutgens_en",
 ]
 
 

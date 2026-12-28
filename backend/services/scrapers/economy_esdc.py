@@ -35,7 +35,7 @@ _TOPIC_PATHS = [
     "/configurations/doctoral-school_en",
     "/configurations/military-erasmus_en",
     "/configurations/eumssf_en",
-    "/configurations/war-colleges-initiative_en",
+    "/configurations/european-war-colleges-initiative_en",
     "/faq_en",
 ]
 
