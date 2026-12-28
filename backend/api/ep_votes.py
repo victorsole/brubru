@@ -18,6 +18,7 @@ from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from core.database import get_db
+from api.v1._council_votes_from_register import superseded
 from models.user import User
 from models.ep_vote import EpVote, EpVoteRecord
 from services.tracking.tracked_files_seeder import _interest_list
@@ -250,8 +251,9 @@ def list_council(
             q = q.filter(EpVote.title.ilike(f"%{search}%"))
         if procedure:
             q = q.filter(EpVote.procedure_ref == procedure.strip())
-        total = q.count()
-        rows = q.all()
+        replaced = superseded(k for (k,) in db.query(EpVote.vote_key).filter(EpVote.level == "council"))
+        rows = [v for v in q.all() if v.vote_key not in replaced]
+        total = len(rows)
         items = [_vote_summary(v, [], both) for v in rows]
         items = _sort(items, sort_by)[offset:offset + limit]
         # configuration facets for the filter chips
