@@ -12,7 +12,8 @@ Runs in the weekly commission-heavy tier right after the FTS rows are loaded (ap
 stored row the file no longer lists (the Commission revised it, so the loader stored the revised
 one as a new row, or withdrew it, as it does with natural persons' names) is marked removed_at
 (migration 360, owner rule): lists and totals stop counting it, its id still answers, and the mark
-is cleared if the file lists it again. Nothing is deleted. Above 5% of a year's rows nothing is
+is cleared if the file lists it again. A dropped row that is or may be a natural person also loses
+its search text. Nothing is deleted. Above 5% of a year's rows nothing is
 marked and the run is degraded.
 
 Run: python3.12 scripts/sync_fts_commitments.py [--apply] [--year 2025 --year 2024]
@@ -76,9 +77,17 @@ def mark_removed(conn, ids: dict, seen: set, year: int, *, apply: bool) -> int:
         with conn.cursor() as cur:
             cur.execute("UPDATE economy_items SET removed_at = NULL WHERE id = ANY(%s) AND removed_at IS NOT NULL",
                         (sorted(ids[k] for k in seen if k in ids),))
+            # A row listed again is searchable again: naming title fires the search-text trigger.
+            cur.execute("UPDATE economy_items SET title = title WHERE id = ANY(%s) AND search_vector IS NULL",
+                        (sorted(ids[k] for k in seen if k in ids),))
             cur.execute("UPDATE economy_items SET removed_at = now() WHERE id = ANY(%s) AND removed_at IS NULL "
                         "RETURNING id", (stale,))
             marked = sorted(r[0] for r in cur.fetchall())
+            # A dropped row that is a person, or may be one (no file columns), loses its search text, so
+            # no search on the name finds it. The stored values stay (owner decision, 28 Dec 2026).
+            cur.execute("UPDATE economy_items e SET search_vector = NULL WHERE e.id = ANY(%s) "
+                        "AND e.search_vector IS NOT NULL AND NOT EXISTS (SELECT 1 FROM fts_commitments c "
+                        "WHERE c.economy_item_id = e.id AND c.beneficiary_type <> 'Private Persons')", (stale,))
         conn.commit()
         if marked:  # ids only: a withdrawn natural person's name must not reach the log
             print(f"[INFO] {year}: marked removed (undo: set removed_at = NULL) ids {marked}")

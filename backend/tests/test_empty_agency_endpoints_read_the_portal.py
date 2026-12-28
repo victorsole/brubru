@@ -61,3 +61,18 @@ def test_a_body_selling_its_own_assets_is_not_a_tender():
     for t in ("Provision of auction platform services", "Sale of publications service"):
         assert not se._is_asset_disposal(it(t)), t
     assert not se._is_asset_disposal(it("Fixed Premium Auction for RFNBO hydrogen", "grant"))
+
+
+def test_euaa_tenders_come_from_the_portal_and_have_a_route_and_a_scheduled_job(monkeypatch):
+    calls = _fake_portal(monkeypatch)
+    assert [i.title for i in ap.ingest_euaa_tenders()] == ["euaa tender"]
+    assert calls == [("euaa", "47352474", True)]
+    from scripts import sync_economy
+    assert sync_economy.INGESTORS[("euaa", "tender")] is ap.ingest_euaa_tenders
+    from api.v2.funding.agency_procurement import router
+    paths = {r.path: r for r in router.routes}
+    assert {"/euaa-tenders", "/euaa-tenders/{item_id}"} <= set(paths)
+    said = paths["/euaa-tenders"].description
+    assert all(f"**{h}**" in said for h in ("What it does", "When to use it", "Input", "Try it", "You get back"))
+    from api import cron
+    assert any("euaa" in batch for batch in cron._ECONOMY_BATCHES)   # the daily windows run every type of a body
