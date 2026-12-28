@@ -104,6 +104,9 @@ class TenderFetcher:
     - Progress tracking and logging
     """
 
+    all_notices = False
+    only_new = False
+
     def __init__(
         self,
         max_value: float = DEFAULT_MAX_VALUE,
