@@ -35,6 +35,7 @@ from api.v1._envelope import PaginatedResponse
 from api.v1._pagination import stable
 from api.v1._search import text_match
 from api.v1._search import orm_title_first
+from api.v2._removed_column import INCLUDE_REMOVED_DOC, live_where, removal_cols
 from core.database import get_db
 from models.funding_tenders import FtCallForProposals, FtCallForTenders
 from models.tender import Tender
@@ -100,7 +101,7 @@ def _utc(col):
     return func.timezone("UTC", col)
 
 
-def _sources(q: Optional[str], programme: Optional[str]):
+def _sources(q: Optional[str], programme: Optional[str], live: tuple = ()):
     """One SELECT per source with the union's columns; q is matched on each source's own text columns."""
     cols = ("src", "rid", "item_type", "body_code", "title", "document_date", "creation_date", "updated_date",
             "deadline", "status", "amount_eur", "country", "programme")
@@ -135,7 +136,8 @@ def _sources(q: Optional[str], programme: Optional[str]):
         side("agency", _e.c.id, _e.c.item_type, _e.c.body_code, _e, func.coalesce(_e.c.document_date, _e.c.creation_date),
              _e.c.creation_date, _e.c.updated_at, _e.c.deadline, _e.c.status, cast(null(), Numeric), cast(null(), String),
              cast(null(), String), (_e.c.title, _e.c.summary, _e.c.body_txt),
-             _e.c.item_type.in_(_AGENCY_TYPES), _AGENCY_NOT_FT_COPY),
+             _e.c.item_type.in_(_AGENCY_TYPES), _AGENCY_NOT_FT_COPY,
+             *(text(c) for c in live)),   # removed or replaced agency items (live_where)
     ]
     u = union_all(*sides).subquery("opp")
     assert tuple(u.c.keys()) == cols
@@ -209,7 +211,8 @@ def _build(db: Session, rows, include_body: bool, base: str, routes: dict) -> Li
                           {"ids": [int(i) for i in ids["cascade"]]}).mappings().all()
         built.update({("cascade", str(r["id"])): cascade._item(r, with_body=True) for r in recs})
     if ids.get("agency"):
-        recs = db.execute(text(f"SELECT {_DETAIL_COLS}{_PROCUREMENT_COLS}, status FROM economy_items WHERE id = ANY(:ids)"),
+        recs = db.execute(text(f"SELECT {_DETAIL_COLS}{_PROCUREMENT_COLS}, status{removal_cols(db)} "
+                               "FROM economy_items WHERE id = ANY(:ids)"),
                           {"ids": [int(i) for i in ids["agency"]]}).fetchall()
         for r in recs:
             how = FUNDING_LISTS.get((r.body_code, r.item_type), {"procurement": True, "reference_name": None})
@@ -238,6 +241,7 @@ def _build(db: Session, rows, include_body: bool, base: str, routes: dict) -> Li
 def _same_as(db: Session, rows, base: str, routes: dict) -> Dict[tuple, List[str]]:
     """The copies of the page's items, by the keys that folded them in (one query per kind)."""
     out: Dict[tuple, List[str]] = {}
+    live = "".join(f" AND {c}" for c in live_where(db, "economy_items"))   # never point at a removed copy
     ted_ids = [int(r.rid) for r in rows if r.src == "ted"]
     ft_ids = [r.rid for r in rows if r.src == "ft_tender"]
     call_ids = [r.rid for r in rows if r.src == "ft_call"]
@@ -257,10 +261,10 @@ def _same_as(db: Session, rows, base: str, routes: dict) -> Dict[tuple, List[str
     for src, ids, sql in (
             ("ft_tender", ft_ids, "SELECT x.id, economy_items.id, economy_items.body_code, economy_items.item_type "
                                   f"FROM ft_calls_for_tenders x JOIN economy_items ON {_AGENCY_FT_TENDER} = x.tender_reference "
-                                  "AND economy_items.item_type = ANY(:types) WHERE x.id = ANY(CAST(:ids AS uuid[]))"),
+                                  f"AND economy_items.item_type = ANY(:types){live} WHERE x.id = ANY(CAST(:ids AS uuid[]))"),
             ("ft_call", call_ids, "SELECT x.id, economy_items.id, economy_items.body_code, economy_items.item_type "
                                   f"FROM ft_calls_for_proposals x JOIN economy_items ON {_AGENCY_FT_TOPIC} = upper(x.topic_id) "
-                                  "AND economy_items.item_type = ANY(:types) WHERE x.id = ANY(CAST(:ids AS uuid[]))")):
+                                  f"AND economy_items.item_type = ANY(:types){live} WHERE x.id = ANY(CAST(:ids AS uuid[]))")):
         if not ids:
             continue
         # item_type first: the funding rows of economy_items are a few thousand of its news, events and files
@@ -278,17 +282,18 @@ Every call and tender Brubru holds, in one list, **each procedure once**: TED no
 "What can I bid for or apply to?" across every source at once, for example every open call or tender on a subject: `status=open&q=hydrogen`. To work with one source and its own fields, use its list; each item's `self` opens it there.
 
 **Input**
-`q` (words in the title or text; accents ignored), `status` (forthcoming | open | closed | cancelled | unknown), `item_type` (tender | grant | cascade_call | eoi_call | startup_funding), `body` (`ftportal` for the portal's items, an agency's code such as `efsa`, `agencies` for every agency's own items), `country` (a TED buyer's two-letter country; the other items name none), `programme` (words in a call's programme), `deadline_from`/`deadline_to`, `published_from`/`published_to` (the item's `document_date`; `since`, `until`, `from`, `to` are aliases), `created_from`/`created_to` and `updated_from`/`updated_to` (incremental sync; a bare date as `_to` covers the whole day), `min_amount_eur`/`max_amount_eur`, `order` (recent | oldest | deadline | amount | updated_asc | updated_desc | created_asc | created_desc), `page`, `limit` (default 50, max 200), `include_body` (default true).
+`q` (words in the title or text; accents ignored), `status` (forthcoming | open | closed | cancelled | unknown), `item_type` (tender | grant | cascade_call | eoi_call | startup_funding), `body` (`ftportal` for the portal's items, an agency's code such as `efsa`, `agencies` for every agency's own items), `country` (a TED buyer's two-letter country; the other items name none), `programme` (words in a call's programme), `deadline_from`/`deadline_to`, `published_from`/`published_to` (the item's `document_date`; `since`, `until`, `from`, `to` are aliases), `created_from`/`created_to` and `updated_from`/`updated_to` (incremental sync; a bare date as `_to` covers the whole day), `min_amount_eur`/`max_amount_eur`, `order` (recent | oldest | deadline | amount | updated_asc | updated_desc | created_asc | created_desc), `page`, `limit` (default 50, max 200), `include_body` (default true), `include_removed` (default false: an agency item its source no longer publishes, or one another item has replaced, is left out; true lists it, marked).
 
 **Try it**
 ```
 GET /api/v2/funding/opportunities?status=open&q=hydrogen
 GET /api/v2/funding/opportunities?item_type=grant&deadline_from=2026-11-01
 GET /api/v2/funding/opportunities?updated_from=2026-10-29&order=updated_asc
+GET /api/v2/funding/opportunities?updated_from=2026-12-01&include_removed=true
 ```
 
 **You get back**
-A paginated list. Each item is the item of its own list, field for field (a TED notice carries the TED fields, a call its topic and programme), with `self` (that list's item) and `same_as`: the other lists' items for the same procedure. A procedure Brubru stores twice is served once: a TED notice the portal re-lists under its TED number is the TED item; a portal tender (copied into the TED table for the Tenderator), a TED notice of a procedure the portal lists (the procedure id, `ContractFolderID`, it states: 224 on 30 Oct 2026) and an agency's page that links to a portal tender or topic are the portal's item.
+A paginated list. Each item is the item of its own list, field for field (a TED notice carries the TED fields, a call its topic and programme), with `self` (that list's item) and `same_as`: the other lists' items for the same procedure. With `include_removed=true`, a marked agency item also carries `removed_date` (when Brubru found it gone from its source) or `superseded_by` (the id of the item that replaces it). To keep a copy in step, pull `updated_from` with `include_removed=true` and drop or swap what comes back marked. A procedure Brubru stores twice is served once: a TED notice the portal re-lists under its TED number is the TED item; a portal tender (copied into the TED table for the Tenderator), a TED notice of a procedure the portal lists (the procedure id, `ContractFolderID`, it states: 224 on 30 Oct 2026) and an agency's page that links to a portal tender or topic are the portal's item.
 
 **Data freshness**
 As each source: TED and the F&T Portal daily; the agencies' pages as they are re-read. The F&T Portal's calls and tenders are complete from those that started on 1 January 2021 (the closed ones read back from the portal on 29 October 2026); earlier ones are held only where Brubru read them while they were open. TED notices are those `/tenders` holds."""
@@ -324,6 +329,7 @@ async def list_opportunities(
     page: int = Query(1, ge=1),
     limit: int = Query(50, ge=1, le=200),
     include_body: bool = include_body_param(),
+    include_removed: bool = Query(False, description=INCLUDE_REMOVED_DOC + " Only agency items carry these marks."),
 ):
     if order not in _ORDERS and order not in SYNC_ORDERS:
         raise HTTPException(status_code=400, detail=f"order must be one of {list(_ORDERS) + list(SYNC_ORDERS)}")
@@ -331,7 +337,7 @@ async def list_opportunities(
         raise HTTPException(status_code=400, detail=f"item_type must be one of {list(ITEM_TYPES)}")
     window = validate_window(created_from, created_to, updated_from, updated_to)
     amounts = amounts if isinstance(amounts, tuple) else (None, None)     # called directly, outside a request
-    u = _sources(q, programme)
+    u = _sources(q, programme, tuple(live_where(db, "economy_items", include_removed is True)))
     where = []
     if item_type:
         where.append(u.c.item_type == item_type)
