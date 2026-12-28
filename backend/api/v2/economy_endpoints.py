@@ -628,8 +628,10 @@ def make_single_body_folder(*, body_code, prefix, body_name, acronym, tag, resou
             text("SELECT code, acronym, name, mandate, website FROM economy_bodies WHERE code = :c"),
             {"c": body_code},
         ).fetchall()
+        # The counts name what the lists serve: a removed or replaced item is in neither.
+        where = " AND ".join(["body_code = :c"] + live_where(db))
         counts = db.execute(
-            text("SELECT item_type, count(*) AS n FROM economy_items WHERE body_code = :c GROUP BY item_type"),
+            text(f"SELECT item_type, count(*) AS n FROM economy_items WHERE {where} GROUP BY item_type"),
             {"c": body_code},
         ).fetchall()
         cmap = {c.item_type: c.n for c in counts}

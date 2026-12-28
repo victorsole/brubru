@@ -5,7 +5,7 @@ eu-LISA — EU Agency for the Operational Management of Large-Scale IT Systems
 eu-LISA runs a clean Drupal site (eulisa.europa.eu). Each listing item is an
 article.node--type-{news|event|publication} with a heading link and a
 <time datetime>. Source map (verified):
-  - news         : /news-and-events?ts=&tp=77 — node--type-news; ?page=N paginated.
+  - news         : /news-and-events?ts=&tp=76 (highlights) and tp=77 (press releases), node--type-news; ?page=N.
   - events       : /news-and-events?ts=&tp=78 — node--type-event.
   - publications : /our-publications — node--type-publication (detail page links
                    to the PDF). Detail = HTML.
@@ -50,10 +50,14 @@ _TOPIC_PATHS = [
 def ingest_eulisa_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:
     return snapshot_topics("eu_lisa", _BASE, _TOPIC_PATHS, fetch_bodies=fetch_bodies)
 
+# News is two filters of the same page: tp=76 "Highlights" (the agency's current news) and tp=77
+# "Press Releases". Only tp=77 was read until 28 Dec 2026, so nothing newer than the last press release
+# (9 September) was ever stored.
 _SOURCES = {
-    "news": (f"{_BASE}/news-and-events?ts=&tp=77", ".node--type-news"),
-    "event": (f"{_BASE}/news-and-events?ts=&tp=78", ".node--type-event"),
-    "publication": (f"{_BASE}/our-publications", ".node--type-publication"),
+    "news": ((f"{_BASE}/news-and-events?ts=&tp=76", f"{_BASE}/news-and-events?ts=&tp=77"),
+             ".node--type-news"),
+    "event": ((f"{_BASE}/news-and-events?ts=&tp=78",), ".node--type-event"),
+    "publication": ((f"{_BASE}/our-publications",), ".node--type-publication"),
 }
 
 
@@ -75,28 +79,29 @@ def _parse(html: str, node_sel: str):
 
 
 def _scrape(item_type: str, *, fetch_bodies: bool, max_pages: int) -> list[Item]:
-    listing, node_sel = _SOURCES[item_type]
+    listings, node_sel = _SOURCES[item_type]
     items: list[Item] = []
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
-    for page in range(max_pages):
-        sep = "&" if "?" in listing else "?"
-        url = listing if page == 0 else f"{listing}{sep}page={page}"
-        r = http_get(url)
-        if r is None:
-            break
-        rows = _parse(r.text, node_sel)
-        new = 0
-        for u, title, doc_dt in rows:
-            if u in seen:
-                continue
-            seen.add(u)
-            new += 1
-            items.append(Item(body_code="eu_lisa", item_type=item_type, title=title,
-                              public_url=u, document_date=doc_dt, creation_date=now,
-                              source_kind="html", guid=u))
-        if new == 0:
-            break
+    for listing in listings:
+        for page in range(max_pages):
+            sep = "&" if "?" in listing else "?"
+            url = listing if page == 0 else f"{listing}{sep}page={page}"
+            r = http_get(url)
+            if r is None:
+                break
+            rows = _parse(r.text, node_sel)
+            new = 0
+            for u, title, doc_dt in rows:
+                if u in seen:
+                    continue
+                seen.add(u)
+                new += 1
+                items.append(Item(body_code="eu_lisa", item_type=item_type, title=title,
+                                  public_url=u, document_date=doc_dt, creation_date=now,
+                                  source_kind="html", guid=u))
+            if new == 0:
+                break
     if fetch_bodies:
         for it in items:
             body_txt, body_html, kind = fetch_detail(it.public_url)
