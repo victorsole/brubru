@@ -9,7 +9,8 @@ News and events are different: the Commission adds to them without warning, and 
 are the surface a subscriber watches to know that something moved. So those two are
 ingested here and refreshed by cron like any other body feed.
 
-The Commission's single-market listings render server-side, so plain HTTP is enough
+The Commission's single-market listings render server-side, so plain HTTP is enough (but on
+28 Dec 2026 they answered 403 to our own client name: walled, see D12)
 and no Chromium render is needed. That is why `dpp` can sit in any cron window.
 
 Listing URLs are the site's own facet filters on the title token "dpp".
@@ -23,7 +24,8 @@ from typing import List
 
 import requests
 
-from services.scrapers.economy_common import Item, clean
+from services.scrapers.economy_common import Item, SourceBlocked, clean, note_partial_read
+from services.scrapers.user_agent import BOT_UA
 
 logger = logging.getLogger(__name__)
 
@@ -32,11 +34,7 @@ _NEWS = f"{_BASE}/news_en?f%5B0%5D=oe_news_title%3Adpp"
 _EVENTS = (f"{_BASE}/events_en?f%5B0%5D=oe_event_status%3Apast"
            "&f%5B1%5D=oe_event_status%3Aupcoming&f%5B2%5D=oe_event_title%3Adpp")
 
-_HEADERS = {
-    "User-Agent": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                   "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36"),
-    "Accept-Language": "en",
-}
+_HEADERS = {"User-Agent": BOT_UA, "Accept-Language": "en"}
 
 # The slug always ends in the publication date, which is far more reliable than the
 # listing's three-line "07 JUL 2026" date rendering. The anchor text carries the real
@@ -44,17 +42,19 @@ _HEADERS = {
 # ("Eu digital product passport dpp web page" rather than the published headline).
 _SLUG = r'href="(/{kind}/[a-z0-9\-]+-(\d{{4}})-(\d{{2}})-(\d{{2}})_en)"[^>]*>(.*?)</a>'
 _TAGS = re.compile(r"<[^>]+>")
+# 28 Dec 2026: asked without compression, the same address answered the unfiltered newsroom (683
+# news, an edge-cache variant). An item is kept only when its own title or address names the passport.
+_ABOUT = re.compile(r"passport|\bdpp\b", re.I)
 
 
 def _harvest(url: str, kind: str, item_type: str, noun: str) -> List[Item]:
     now = datetime.now(timezone.utc)
-    try:
-        r = requests.get(url, headers=_HEADERS, timeout=45)
-        r.raise_for_status()
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("[DPP] %s listing fetch failed: %s", kind, exc)
-        return []
+    r = requests.get(url, headers=_HEADERS, timeout=45)
+    if r.status_code in (202, 403, 429):
+        raise SourceBlocked(f"the {kind} listing answered {r.status_code}")
+    r.raise_for_status()
 
+    other = 0
     seen: set = set()
     items: List[Item] = []
     for m in re.finditer(_SLUG.format(kind=kind), r.text, re.S):
@@ -67,6 +67,9 @@ def _harvest(url: str, kind: str, item_type: str, noun: str) -> List[Item]:
         if len(title) < 10:
             # fall back to the slug if the anchor held only an image or an icon
             title = slug[: -len(f"-{y}-{mo}-{d}_en")].replace("-", " ").strip().capitalize()
+        if not _ABOUT.search(f"{title} {slug}"):
+            other += 1
+            continue
         try:
             doc_date = datetime(int(y), int(mo), int(d), tzinfo=timezone.utc)
         except ValueError:
@@ -97,6 +100,9 @@ def _harvest(url: str, kind: str, item_type: str, noun: str) -> List[Item]:
             source_kind="html",
             guid=f"dpp-{item_type}-{slug[:60]}",
         ))
+    if other:
+        note_partial_read(f"the {kind} listing also held {other} item(s) that do not name the passport: "
+                          "its title filter is not applied, so older items may be off the first page")
     logger.info("[DPP] %s: %d item(s)", kind, len(items))
     return items
 

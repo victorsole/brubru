@@ -49,5 +49,7 @@ def test_it_writes_only_on_a_proven_rename(rows, status, location, args, code, w
     conn = _Conn(rows)
     assert job.main(args, conn=conn, head=_head(status, location)) == code
     assert conn.committed is writes and any("UPDATE" in s for s in conn.sql) is writes
+    if writes:
+        assert any("updated_at = NOW()" in s for s in conn.sql)
     if not args:
         assert conn.sql[0] == "SET TRANSACTION READ ONLY"
