@@ -30,6 +30,7 @@ from urllib.parse import quote, unquote
 import requests
 
 from services.funding.agency_status import from_source
+from services.scrapers.user_agent import BOT_UA
 from services.scrapers.economy_common import Item, SourceBlocked, clean, note_partial_read, raise_if_blocked
 
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -1947,12 +1948,22 @@ def _echa_merge_double_listings(items: list[Item], rows: list[dict]) -> list[Ite
     return [it for it in items if it.public_url not in drop]
 
 
+def _echa_page(url: str) -> str:
+    """One ECHA page under Brubru's own name; a refusal or a challenge page raises SourceBlocked."""
+    r = requests.get(url, headers={"User-Agent": BOT_UA}, timeout=40)
+    raise_if_blocked("procurement page", r.status_code, r.text)
+    if "Azure WAF" in r.text[:4000]:
+        raise SourceBlocked(f"procurement page: HTTP {r.status_code} with a JavaScript challenge")
+    return r.text
+
+
 def _echa_all(*, fetch_bodies: bool = True) -> list[Item]:
-    """Current and closed calls in ONE browser session; detail pages for every current
-    call each run, and for the closed archive once, with ECHA_FULL_DETAILS=1."""
+    """Current and closed calls; detail pages for every current call each run, and for the closed
+    archive once, with ECHA_FULL_DETAILS=1. Read plainly under our own name: ECHA's firewall asks a
+    browser to solve a JavaScript challenge, and we do not pass challenges (D12, 27 Dec 2026), so a
+    refusal is a wall (SourceBlocked) and the run reads the portal's notices only, degraded."""
     import os
     import time
-    from services.scrapers.waf_browser_fetcher import WafBrowserFetcher
     full = os.environ.get("ECHA_FULL_DETAILS") == "1"
     key = (fetch_bodies, full)
     hit = _ECHA_CACHE.get(key)
@@ -1961,29 +1972,29 @@ def _echa_all(*, fetch_bodies: bool = True) -> list[Item]:
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     seen: set = set()
-    with WafBrowserFetcher() as f:
-        rows = (_echa_rows(f.fetch(_ECHA_PROCUREMENT_URL, strip_chrome=False).html, current=True)
-                + _echa_rows(f.fetch(_ECHA_CLOSED_URL, strip_chrome=False).html, current=False))
-        if not rows:
-            raise RuntimeError("ECHA business-opportunities pages parsed to zero rows")
-        unique_rows = []
-        for r in rows:                  # a call moving to the closed page mid-run
-            if r["url"] not in seen:
-                seen.add(r["url"])
-                unique_rows.append(r)
-        rows = unique_rows
-        proc_keys = [_echa_same_procedure_key(r) for r in rows]
-        doubled = {k for k in proc_keys if k and proc_keys.count(k) > 1}
-        for row, proc_key in zip(rows, proc_keys):
-            detail = None
-            # Pages of a procedure listed twice are read every run, so the choice of
-            # which page to keep (the longer text) is the same every day.
-            if fetch_bodies and (row["current"] or full or proc_key in doubled):
-                try:
-                    detail = _echa_detail(f.fetch(row["url"], strip_chrome=False).html)
-                except Exception as exc:  # noqa: BLE001 - one page must not stop the run
-                    print(f"    [WARN] echa detail {row['url'][-60:]}: {type(exc).__name__}", flush=True)
-            items.append(_echa_item(row, detail, now))
+    rows = (_echa_rows(_echa_page(_ECHA_PROCUREMENT_URL), current=True)
+            + _echa_rows(_echa_page(_ECHA_CLOSED_URL), current=False))
+    if not rows:
+        raise RuntimeError("ECHA business-opportunities pages parsed to zero rows")
+    unique_rows = []
+    for r in rows:                  # a call moving to the closed page mid-run
+        if r["url"] not in seen:
+            seen.add(r["url"])
+            unique_rows.append(r)
+    rows = unique_rows
+    proc_keys = [_echa_same_procedure_key(r) for r in rows]
+    doubled = {k for k in proc_keys if k and proc_keys.count(k) > 1}
+    for row, proc_key in zip(rows, proc_keys):
+        detail = None
+        # Pages of a procedure listed twice are read every run, so the choice of
+        # which page to keep (the longer text) is the same every day.
+        if fetch_bodies and (row["current"] or full or proc_key in doubled):
+            try:
+                time.sleep(1)
+                detail = _echa_detail(_echa_page(row["url"]))
+            except Exception as exc:  # noqa: BLE001 - one page must not stop the run
+                print(f"    [WARN] echa detail {row['url'][-60:]}: {type(exc).__name__}", flush=True)
+        items.append(_echa_item(row, detail, now))
     items = _echa_merge_double_listings(items, rows)
     _ECHA_CACHE[key] = (time.time(), items)
     return items

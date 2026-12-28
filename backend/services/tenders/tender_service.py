@@ -32,6 +32,7 @@ from .eforms_parser import EFormsParser
 from .sme_scorer import SMEScorer, SMEProfile, SMECategory
 from .country_codes import normalise_country
 from models.tender import Tender, TenderProfile, TenderMatch, TenderFetchJob
+from services.tenders.status import invites
 
 logger = logging.getLogger(__name__)
 
@@ -597,7 +598,7 @@ class TenderService:
         Returns:
             List of matching Tender objects
         """
-        db_query = self.db.query(Tender)
+        db_query = self.db.query(Tender).filter(invites(Tender.form_type))
 
         if status:
             db_query = db_query.filter(Tender.status == status)

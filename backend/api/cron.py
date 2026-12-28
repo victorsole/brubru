@@ -837,7 +837,8 @@ async def cron_sync_daily(
         # full, verifies it against TED's totalNoticeCount and exits non-zero on
         # an incomplete day. Timeout sized for one new day of XML (~1,600 at
         # <= 8 req/s, plus 429 back-off measured at ~10 min under contention).
-        ["--days", "2"], timeout=2700,
+        # Every notice kind since 28 Dec 2026 (owner decision): about 3,000 a day.
+        ["--days", "2", "--all-notices"], timeout=2700,
     )
     # TED publishes no status: the fetch stores every new notice as "open". This sets each one
     # from its notice type and deadline (services/tenders/status.py): until 23 Oct 2026 nothing

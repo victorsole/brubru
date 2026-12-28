@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field
 
 from core.database import get_db
 from models.user import User
+from services.tenders.status import invites
 from models.tender import Tender, TenderProfile, TenderMatch, TenderFetchJob, TenderatorSettings as TenderatorSettingsModel
 from services.tenders.tender_service import TenderService
 from services.tenders.matcher import TenderMatcher
@@ -677,37 +678,38 @@ def get_admin_stats(
     """
     Get comprehensive admin statistics for Tenderator.
     """
-    # Tender counts
-    total_tenders = db.query(Tender).count()
-    open_tenders = db.query(Tender).filter(Tender.status == "open").count()
-    closed_tenders = db.query(Tender).filter(Tender.status == "closed").count()
-    awarded_tenders = db.query(Tender).filter(Tender.status == "awarded").count()
+    # Tender counts: notices somebody can answer, as on the public statistics
+    open_to_bids = invites(Tender.form_type)
+    total_tenders = db.query(Tender).filter(open_to_bids).count()
+    open_tenders = db.query(Tender).filter(open_to_bids, Tender.status == "open").count()
+    closed_tenders = db.query(Tender).filter(open_to_bids, Tender.status == "closed").count()
+    awarded_tenders = db.query(Tender).filter(open_to_bids, Tender.status == "awarded").count()
 
     # Tenders this week
     week_ago = datetime.utcnow() - timedelta(days=7)
     tenders_this_week = db.query(Tender).filter(
-        Tender.created_at >= week_ago
+        open_to_bids, Tender.created_at >= week_ago
     ).count()
 
     # By country
     country_counts = db.query(
         Tender.buyer_country,
         func.count(Tender.id)
-    ).group_by(Tender.buyer_country).all()
+    ).filter(open_to_bids).group_by(Tender.buyer_country).all()
     tenders_by_country = {c: count for c, count in country_counts if c}
 
     # By sector (CPV prefix)
     cpv_counts = db.query(
         func.substring(Tender.cpv_main, 1, 2),
         func.count(Tender.id)
-    ).filter(Tender.cpv_main.isnot(None)).group_by(
+    ).filter(open_to_bids, Tender.cpv_main.isnot(None)).group_by(
         func.substring(Tender.cpv_main, 1, 2)
     ).all()
     tenders_by_sector = {cpv: count for cpv, count in cpv_counts if cpv}
 
     # Average value
     avg_value = db.query(func.avg(Tender.estimated_value)).filter(
-        Tender.estimated_value.isnot(None)
+        open_to_bids, Tender.estimated_value.isnot(None)
     ).scalar()
 
     # Profile stats

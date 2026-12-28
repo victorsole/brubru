@@ -26,6 +26,7 @@ from sqlalchemy import func
 
 from core.database import SessionLocal
 from models.tender import Tender, TenderProfile, TenderMatch
+from services.tenders.status import invites
 from services.tenders.tender_service import TenderService
 from services.tenders.dg_grow_enrichment import DGGrowEnrichment
 from services.tenders.vocabulary import contract_nature_label, procedure_label
@@ -731,16 +732,16 @@ class TenderContextProvider:
     async def _get_statistics(self, db: Session) -> Dict[str, Any]:
         """Get tender statistics"""
         try:
-            total_tenders = db.query(Tender).count()
-            open_tenders = db.query(Tender).filter(Tender.status == 'open').count()
+            total_tenders = db.query(Tender).filter(invites(Tender.form_type)).count()
+            open_tenders = db.query(Tender).filter(invites(Tender.form_type), Tender.status == 'open').count()
 
             week_ago = datetime.utcnow() - timedelta(days=7)
             new_this_week = db.query(Tender).filter(
-                Tender.publication_date >= week_ago
+                invites(Tender.form_type), Tender.publication_date >= week_ago
             ).count()
 
             avg_value = db.query(func.avg(Tender.estimated_value)).filter(
-                Tender.estimated_value.isnot(None),
+                invites(Tender.form_type), Tender.estimated_value.isnot(None),
                 Tender.status == 'open'
             ).scalar()
 
