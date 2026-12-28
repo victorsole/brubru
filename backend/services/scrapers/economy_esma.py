@@ -26,6 +26,7 @@ from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import (
     Item, clean, norm_url, http_get, fetch_detail, parse_listing_date, _iso_dt,
+    raise_if_blocked,
 )
 
 _BASE = "https://www.esma.europa.eu"
@@ -172,6 +173,7 @@ def _latest_dltins_link():
     for _ in range(3):
         try:
             r = s.post(_FIRDS_SEARCH, headers=_FIRDS_HEADERS, data=_json.dumps(body), timeout=60)
+            raise_if_blocked("esma/financial_instrument", r.status_code)
             if r.text.strip().startswith("{"):
                 docs = r.json().get("response", {}).get("docs", [])
                 if docs:
@@ -189,12 +191,11 @@ def ingest_esma_financial_instruments(*, fetch_bodies: bool = True, max_instrume
 
     link, pub = _latest_dltins_link()
     if not link:
-        return []
-    try:
-        zb = requests.get(link, headers={"User-Agent": _FIRDS_HEADERS["User-Agent"]}, timeout=240).content
-        z = zipfile.ZipFile(io.BytesIO(zb))
-    except (requests.RequestException, zipfile.BadZipFile):
-        return []
+        raise RuntimeError("esma/financial_instrument: no delta file listed by the register")
+    r = requests.get(link, headers={"User-Agent": _FIRDS_HEADERS["User-Agent"]}, timeout=240)
+    raise_if_blocked("esma/financial_instrument", r.status_code)
+    r.raise_for_status()
+    z = zipfile.ZipFile(io.BytesIO(r.content))     # a bad archive raises
 
     def ln(t):
         return t.rsplit("}", 1)[-1]
