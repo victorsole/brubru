@@ -39,7 +39,9 @@ PACE_SECONDS = 1.1
 # Rows with no text, and rows holding only the abstract this script stored.
 _SELECT = ("SELECT id, title, public_url, coalesce(body_txt, '') AS held FROM economy_items WHERE body_code = 'efsa' "
            "AND public_url LIKE '%onlinelibrary.wiley.com/doi/%' "
-           "AND (coalesce(length(body_txt), 0) = 0 OR body_txt LIKE :mark) ORDER BY id")
+           "AND (coalesce(length(body_txt), 0) = 0 OR body_txt LIKE :mark) "
+           # a new order each week: a run stopped at its time budget reaches the others next time
+           "ORDER BY md5(id::text || to_char(now(), 'IYYY-IW'))")
 _UPDATE = ("UPDATE economy_items SET body_txt = :t, body_html = :h, fetched_at = now() WHERE id = :id "
            "AND (coalesce(length(body_txt), 0) = 0 OR (body_txt LIKE :mark AND length(body_txt) < length(:t)))")
 
@@ -91,16 +93,32 @@ def full_text(doi: str, title: str) -> tuple[str | None, str]:
     return (txt, "") if len(txt) >= 500 else (None, "full text too short")
 
 
+def _store(rid, txt: str, mark: str) -> int:
+    db = SessionLocal()
+    try:
+        n = db.execute(text(_UPDATE), {"t": txt, "h": body_from_html_or_text(txt)[0], "id": rid, "mark": mark}).rowcount
+        db.commit()
+        return n
+    finally:
+        db.close()
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--max-seconds", type=float, default=0, help="stop after this long; the rest waits")
     args = ap.parse_args(argv)
+    started = time.monotonic()
     mark = ABSTRACT_MARK + "%"
     db = SessionLocal()
     rows = db.execute(text(_SELECT), {"mark": mark}).fetchall()
     db.close()                       # the reads take minutes: no connection is held across them
-    full, abstracts, errors, reasons, found = 0, 0, 0, {}, []
-    for r in rows:
+    full, abstracts, errors, stored, reasons, found = 0, 0, 0, 0, {}, []
+    for n, r in enumerate(rows):
+        if args.max_seconds and time.monotonic() - started >= args.max_seconds:
+            print(f"[INFO] stopped at the time budget: {len(rows) - n} of {len(rows)} rows left for next week")
+            rows = rows[:n]
+            break
         doi = r.public_url.split("/doi/", 1)[1].split("?")[0]
         try:
             txt, why = full_text(doi, r.title)
@@ -113,6 +131,8 @@ def main(argv=None) -> int:
             abstracts += why == "abstract"
             full += why != "abstract"
             found.append((r.id, txt))
+            if args.apply:           # written as found: a run cut at its time limit keeps what it read
+                stored += _store(r.id, txt, mark)
         else:
             reasons[why] = reasons.get(why, 0) + 1
     sizes = sorted(len(t) for _, t in found)
@@ -120,13 +140,6 @@ def main(argv=None) -> int:
           f"characters min {sizes[0] if sizes else 0}, median {sizes[len(sizes) // 2] if sizes else 0}, "
           f"max {sizes[-1] if sizes else 0}")
     if args.apply and found:
-        db = SessionLocal()
-        stored = 0
-        for rid, txt in found:
-            stored += db.execute(text(_UPDATE), {"t": txt, "h": body_from_html_or_text(txt)[0],
-                                                 "id": rid, "mark": mark}).rowcount
-        db.commit()
-        db.close()
         print(f"[OK] stored {stored}")
     # Most weeks there is nothing new, which is not a failure. A source that did not answer is.
     if rows and errors == len(rows):
