@@ -25,7 +25,7 @@ from api.v1._envelope import PaginatedResponse, build_envelope
 from api.v1._body import plain_summary
 from api.v1._search import title_first
 from api.v1._row_dates import row_updated
-from api.v2._removed_column import has_removed_at, has_superseded_by
+from api.v2._removed_column import RemovalMarks, live_where, removal_cols
 from scripts.sync_cellar_body_publications import BODIES as CELLAR_BODIES
 from services.funding.shared_fields import legacy, with_body_names
 from api.v1._change_window import (SYNC_ORDERS, SYNC_PARAMS_DOC, UpperBoundDatetime, sql_order,
@@ -75,22 +75,13 @@ class _DataPoints(BaseModel):
     updated_date: Optional[datetime] = Field(None, description="When this record last changed, for incremental sync. Null when the source table keeps no change signal.")
 
 
-class EconomyItem(_DataPoints):
+class EconomyItem(RemovalMarks, _DataPoints):
     id: int = Field(..., description="Stable Brubru item id (use it on the detail endpoint).")
     body_code: str = Field(..., description="Body code: 'ecb' or 'ecb_ssm'.")
     item_type: str = Field(..., description="news | publication | event | legal.")
     title: str
     summary: Optional[str] = None
     source_kind: Optional[str] = Field(None, description="How the item was ingested: rss | html | pdf | cellar | cellar_pub (a publication read from the Publications Office by corporate author).")
-    removed_date: Optional[datetime] = Field(None, description="Present only when the source no longer serves this item: when Brubru found it gone. Lists hide such items unless include_removed=true.")
-
-    @model_serializer(mode="wrap")
-    def _omit_unremoved(self, handler):
-        # An item still at its source carries no removed_date key at all, so its answer is unchanged.
-        data = handler(self)
-        if data.get("removed_date") is None:
-            data.pop("removed_date", None)
-        return data
 
 
 class ProcurementItem(EconomyItem):
@@ -191,6 +182,7 @@ def _row_to_item(r, *, with_body: bool, procurement: bool = False) -> EconomyIte
         body_html=(r.body_html if with_body else None),
         document_date=r.document_date, creation_date=r.creation_date,
         updated_date=row_updated(r), removed_date=getattr(r, "removed_at", None),
+        superseded_by=getattr(r, "superseded_by", None),
     )
 
 
@@ -203,19 +195,12 @@ _DETAIL_COLS = "id, body_code, item_type, title, summary, public_url, body_txt, 
 _PROCUREMENT_COLS = ", tender_reference, status, deadline"
 
 
-def _removed_select(marks: bool) -> str:
-    return ", removed_at" if marks else ", NULL AS removed_at"
-
-
 def _list_items(db: Session, body_code: str, item_type: str, q, since, until, order,
                 page, limit, include_body: bool = False, procurement: bool = False, window=None,
                 status=None, deadline_from=None, deadline_to=None, include_removed: bool = False):
     where = ["body_code = :bc", "item_type = :it"]
-    marks = has_removed_at(db)           # migration 360: gone from the source, kept by id
-    if marks and not include_removed:
-        where.append("removed_at IS NULL")
-    if has_superseded_by(db) and not include_removed:
-        where.append("superseded_by IS NULL")
+    # migrations 360 and 390: gone from the source, or replaced; both kept by id
+    where += live_where(db, include_removed=include_removed)
     params = {"bc": body_code, "it": item_type, "limit": limit, "offset": (page - 1) * limit}
     date_sort = _PROC_DATE_SORT if procurement else _DATE_SORT
     # The incremental-sync window and orders (23 Oct 2026): every factory list carried
@@ -253,7 +238,7 @@ def _list_items(db: Session, body_code: str, item_type: str, q, since, until, or
     cols = _DETAIL_COLS if include_body else _LIST_COLS
     if procurement:
         cols += _PROCUREMENT_COLS
-    cols += _removed_select(marks)
+    cols += removal_cols(db)
     # A search shows what has the words in its title before what only mentions them.
     if q and order == "recent":
         order_sql = f"{title_first(q, params)}, {order_sql}"
@@ -265,7 +250,7 @@ def _list_items(db: Session, body_code: str, item_type: str, q, since, until, or
 
 
 def _get_item(db: Session, body_code: str, item_type: str, item_id: int, procurement: bool = False):
-    cols = _DETAIL_COLS + (_PROCUREMENT_COLS if procurement else "") + _removed_select(has_removed_at(db))
+    cols = _DETAIL_COLS + (_PROCUREMENT_COLS if procurement else "") + removal_cols(db)
     r = db.execute(
         text(f"SELECT {cols} FROM economy_items "
              "WHERE id = :id AND body_code = :bc AND item_type = :it"),

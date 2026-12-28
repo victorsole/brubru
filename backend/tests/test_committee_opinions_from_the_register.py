@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from api.v1._deps import api_user_with_rate_limit
-from api.v2 import economy_endpoints
+from api.v2 import _removed_column
 from core.database import get_db
 
 OLD_ID = 489016
@@ -51,7 +51,8 @@ def client(monkeypatch):
     db.execute(text("CREATE TABLE economy_bodies (code TEXT, acronym TEXT, name TEXT, mandate TEXT, website TEXT)"))
     db.execute(text("INSERT INTO economy_bodies VALUES ('eesc', 'EESC', 'EESC', NULL, NULL)"))
     db.commit()
-    monkeypatch.setattr(economy_endpoints, "has_removed_at", lambda db: False)
+    for name in ("has_removed_at", "has_superseded_by"):          # sqlite has no information_schema
+        monkeypatch.setattr(_removed_column, name, lambda db: False)
     from api.v2.eesc import router
     app = FastAPI()
     app.include_router(router, prefix="/api/v2")

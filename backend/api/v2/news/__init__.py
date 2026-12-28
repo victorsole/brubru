@@ -32,6 +32,7 @@ from models.user import User
 from api.v1._date_bounds import UpperBoundDatetime
 from api.v1._deps import api_user_with_rate_limit
 from api.v1._envelope import PaginatedResponse, build_envelope
+from api.v2._removed_column import INCLUDE_REMOVED_DOC, RemovalMarks, live_where, removal_cols
 from services.economy.body_families import (
     FAMILIES, bodies_for_family, unknown_families, body_codes, families_for_body, CALENDAR_ONLY_BODY_NAMES,
 )
@@ -60,7 +61,7 @@ _ORDERS = {"recent": f"{_DATE_SORT} DESC NULLS LAST, id DESC",
            "title": "title ASC, id ASC"}
 
 
-class NewsItem(BaseModel):
+class NewsItem(RemovalMarks):
     id: Union[int, str] = Field(..., description=(
         "Stable Brubru item id (use on the detail endpoint). An INTEGER for agency "
         "items and a UUID STRING for items from the institutional news store (the "
@@ -138,6 +139,13 @@ def _resolve_scope(bodies, family):
     if bodies:
         codes |= body_codes(bodies)
     return codes or None
+
+
+def _dedup_sql(db) -> str:
+    """Only a LIVE agency row hides its institutional twin: a removed or replaced one is not served,
+    so it must not take the twin out of the feed with it."""
+    live = live_where(db, "e") if db is not None else []
+    return _DEDUP_SQL[:-1] + "".join(f" AND {c}" for c in live) + ")"
 
 
 def _build_where(codes, kinds, since, until, q, updated_from=None, updated_to=None):
@@ -351,7 +359,8 @@ def _coerce_id(raw):
     return int(txt) if txt.isdigit() else txt
 
 
-def _institutional_sql(codes, kinds, since, until, q, updated_from=None, updated_to=None, with_body=True):
+def _institutional_sql(codes, kinds, since, until, q, updated_from=None, updated_to=None, with_body=True,
+                       db=None):
     """Projection of eu_news_items onto the economy_items news shape.
 
     Returns (sql, params), or (None, {}) when the requested scope excludes all
@@ -372,7 +381,7 @@ def _institutional_sql(codes, kinds, since, until, q, updated_from=None, updated
     # something outside the list would silently leave the feed, which is the same
     # disappearance a client sees as a deleted document.
     where = ["n.institution = ANY(:i_insts)",
-             f"({_EU_NEWS_KIND_SQL}) = ANY(:i_kinds)", _DEDUP_SQL]
+             f"({_EU_NEWS_KIND_SQL}) = ANY(:i_kinds)", _dedup_sql(db)]
     params = {"i_insts": list(wanted.values()),
               "i_kinds": list(kinds)}
 
@@ -447,17 +456,24 @@ def _institutional_sql(codes, kinds, since, until, q, updated_from=None, updated
         # summary beats serving nothing. TODO: compose on write in the eu_news
         # ingest so the fallback stops being reachable.
         + ("coalesce(n.body_txt, n.summary) AS body_txt, n.body_html " if with_body else _NO_BODY + " ")
+        # the institutional store marks nothing removed or replaced; the union needs the two columns
+        + (", CAST(NULL AS timestamptz) AS removed_at, CAST(NULL AS bigint) AS superseded_by " if db is not None else "")
         + f"FROM eu_news_items n WHERE {' AND '.join(where)}"
     )
     return sql, params
 
 
-def _news_source_sql(codes, kinds, since, until, q, updated_from=None, updated_to=None, with_body=True):
+def _news_source_sql(codes, kinds, since, until, q, updated_from=None, updated_to=None, with_body=True,
+                     db=None, include_removed=False):
     """The full news corpus: agencies (economy_items) + institutions (eu_news_items)."""
     clause, params = _build_where(codes, kinds, since, until, q, updated_from, updated_to)
     cols = _ECONOMY_COLS if with_body else _ECONOMY_COLS.replace("body_txt, body_html", _NO_BODY)
+    if db is not None:
+        cols += removal_cols(db)
+        clause += "".join(f" AND {c}" for c in live_where(db, include_removed=include_removed))
     econ = f"SELECT {cols} FROM economy_items WHERE {clause}"
-    inst_sql, inst_params = _institutional_sql(codes, kinds, since, until, q, updated_from, updated_to, with_body)
+    inst_sql, inst_params = _institutional_sql(codes, kinds, since, until, q, updated_from, updated_to, with_body,
+                                               db=db)
     if inst_sql is None:
         return f"({econ})", params
     return f"({econ} UNION ALL {inst_sql})", {**params, **inst_params}
@@ -518,6 +534,7 @@ def _to_item(r, names, *, with_body):
         public_url=r.public_url, document_date=r.document_date, creation_date=r.creation_date,
         updated_date=row_updated(r),
         body_txt=body_txt, body_html=body_html,
+        removed_date=getattr(r, "removed_at", None), superseded_by=getattr(r, "superseded_by", None),
     )
 
 
@@ -542,7 +559,7 @@ class NewsDirectory(BaseModel):
                 "`/api/v2/news/bodies`, or `/api/v2/news/{id}`.\n\n**Data freshness**\nLive, across both news stores."))
 async def directory(request: Request, db: Session = Depends(get_db),
                     user: User = Depends(api_user_with_rate_limit)):
-    src, src_params = _news_source_sql(None, _NEWS_TYPES, None, None, None)
+    src, src_params = _news_source_sql(None, _NEWS_TYPES, None, None, None, db=db)
     row = db.execute(text(
         "SELECT count(*) total, count(*) FILTER (WHERE item_type='news') n, "
         "count(*) FILTER (WHERE item_type='press_release') pr, "
@@ -565,10 +582,13 @@ async def directory(request: Request, db: Session = Depends(get_db),
                 "body.\n\n**Input**\n`body`, `family`, `kind` (news | press_release | publication | all), `from` / `to` "
                 "(YYYY-MM-DD), `days` (shorthand for the last N days; ignored when `from` is given), "
                 "`q` (free text), `order` (recent | oldest | title), `page`, `limit` (max "
-                "100).\n\n**Try it**\n```\nGET /api/v2/news/all?days=3\n"
+                "100), `updated_from` / `updated_to` (only what changed in that window) and `include_removed` "
+                "(default false: an item its source no longer publishes, or one another item has replaced, is "
+                "left out; true lists it, marked).\n\n**Try it**\n```\nGET /api/v2/news/all?days=3\n"
                 "GET /api/v2/news/all?family=finance-economy&order=recent\n"
-                "GET /api/v2/news/all?body=commission,ecb&q=inflation\n```\n\n**You get back**\nA paginated "
-                "envelope. Each item carries the 5 datapoints. `document_date` is the date the publisher states and is **null when it states none**; such items are still found by `from` / `to` / `days` and ordered, by `creation_date` (when Brubru captured them). **`body_txt` / `body_html` are returned on every item by default**; pass `include_body=false` for a light list of titles and dates only. (Until 1 October 2026 they were null unless `include_body=true` was passed, which broke the five-datapoint contract and was reported by a subscriber who read the list and found the text missing while the source had it.) Agency items carry the full scraped article; items from the institutional news store (Commission, Parliament, Council, EEAS and other bodies' own newsrooms) carry the article read from the institution's own page, three times a day; an item whose page could not be read yet (the Council's site challenges automated readers) carries the title, summary and link until it is. Each item also carries body_code, body_name, the policy families and kind. `published_from` / `published_to` echo the date window actually applied, so you can confirm your filter took effect.\n\n**Coverage**\nThe Commission's press corner is held in full from 15 July 2024 (press releases, statements, speeches, daily news). The other newsrooms are read from their RSS feeds, which carry only recent items: Parliament, Council, EEAS, the Court of Justice and the EIB are held in full from late May 2026 and only in part before. Read `coverage_note` and `coverage_complete` in the envelope."
+                "GET /api/v2/news/all?body=commission,ecb&q=inflation\n"
+                "GET /api/v2/news/all?updated_from=2026-12-01T00:00:00Z&include_removed=true\n```\n\n**You get back**\nA paginated "
+                "envelope. Each item carries the 5 datapoints. `document_date` is the date the publisher states and is **null when it states none**; such items are still found by `from` / `to` / `days` and ordered, by `creation_date` (when Brubru captured them). **`body_txt` / `body_html` are returned on every item by default**; pass `include_body=false` for a light list of titles and dates only. (Until 1 October 2026 they were null unless `include_body=true` was passed, which broke the five-datapoint contract and was reported by a subscriber who read the list and found the text missing while the source had it.) Agency items carry the full scraped article; items from the institutional news store (Commission, Parliament, Council, EEAS and other bodies' own newsrooms) carry the article read from the institution's own page, three times a day; an item whose page could not be read yet (the Council's site challenges automated readers) carries the title, summary and link until it is. Each item also carries body_code, body_name, the policy families and kind. `published_from` / `published_to` echo the date window actually applied, so you can confirm your filter took effect. With `include_removed=true`, a marked item also carries `removed_date` (the day Brubru found it gone from its source) or `superseded_by` (the id of the item that replaces it). To keep a copy in step, pull `updated_from` with `include_removed=true` and drop or swap what comes back marked.\n\n**Coverage**\nThe Commission's press corner is held in full from 15 July 2024 (press releases, statements, speeches, daily news). The other newsrooms are read from their RSS feeds, which carry only recent items: Parliament, Council, EEAS, the Court of Justice and the EIB are held in full from late May 2026 and only in part before. Read `coverage_note` and `coverage_complete` in the envelope."
                 "\n\n**Data freshness**\nLive. Agency news comes from Brubru's economy store; the Commission, Parliament, Council, EEAS and 44 other bodies' own newsroom items are unioned in from the institutional news store, so this feed covers both; an article held in both stores is served once, from the economy store, which carries the full article. Agency items keep their INTEGER `id`; institutional items carry a UUID STRING `id`. Either way, pass the id you were given through to `/api/v2/news/{id}` unchanged. Note `q` is full-text over the agency half and a substring match over the institutional half."))
 async def list_news(
     request: Request,
@@ -610,6 +630,7 @@ async def list_news(
             "a light list when you only need titles and dates."
         ),
     ),
+    include_removed: bool = Query(False, description=INCLUDE_REMOVED_DOC),
 ):
     if kind not in _KINDS:
         raise HTTPException(400, f"kind must be one of {sorted(_KINDS)}")
@@ -644,7 +665,8 @@ async def list_news(
     # Agencies (economy_items) UNION institutions (eu_news_items) -- see
     # _INSTITUTIONAL_NEWS. Before 25 Aug 2026 this read economy_items alone and
     # could not return a single Commission, Parliament or Council item.
-    src, params = _news_source_sql(codes, kinds, from_, to, q, updated_from, updated_to, with_body=include_body)
+    src, params = _news_source_sql(codes, kinds, from_, to, q, updated_from, updated_to, with_body=include_body,
+                                   db=db, include_removed=include_removed is True)
     total = db.execute(text(f"SELECT count(*) FROM {src} u"), params).scalar() or 0
     params2 = {**params, "limit": limit, "offset": (page - 1) * limit}
     # Newest first, but a search shows what has the words in its title before what only mentions them.
@@ -704,13 +726,15 @@ async def list_ft_portal_news(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     include_body: bool = Query(True, description="Return `body_txt` / `body_html` on every item (default true)."),
+    include_removed: bool = Query(False, description=INCLUDE_REMOVED_DOC),
 ):
     """/news/all with body=ftportal (Phase 3, proposal of 23 Oct 2026 §2). Every argument is passed: a
     route function called directly binds its Query default for any argument left out."""
     return await list_news(request=request, db=db, user=user, body="ftportal", family=None, kind=kind,
                            from_=from_, to=to, days=days, since=since, until=until, q=q,
                            updated_from=updated_from, updated_to=updated_to, updated_end=updated_end,
-                           order=order, page=page, limit=limit, include_body=include_body)
+                           order=order, page=page, limit=limit, include_body=include_body,
+                           include_removed=include_removed)
 
 
 _FULL_NEWSROOMS_FROM = date(2026, 5, 26)
@@ -798,7 +822,7 @@ def latest_news(request: Request,
     # Over the SAME union /all serves. Reading economy_items alone made this probe
     # report the agency feed's freshness while calling it the whole corpus -- and
     # `dpp_watch.py` independently read "commission 0 news rows" from it.
-    src, src_params = _news_source_sql(None, _NEWS_TYPES, None, None, None)
+    src, src_params = _news_source_sql(None, _NEWS_TYPES, None, None, None, db=db)
     row = db.execute(text(
         "SELECT max(document_date) FILTER (WHERE document_date <= now()) AS latest, "
         "       count(*) AS n, "
@@ -960,7 +984,7 @@ def latest_news(request: Request,
 def bodies_facet(request: Request, db: Session = Depends(get_db),
                        user: User = Depends(api_user_with_rate_limit)):
     # Same union: a body the picker cannot show is a body nobody can filter to.
-    src, src_params = _news_source_sql(None, _NEWS_TYPES, None, None, None)
+    src, src_params = _news_source_sql(None, _NEWS_TYPES, None, None, None, db=db)
     rows = db.execute(text(
         f"SELECT body_code, count(*) n FROM {src} u GROUP BY body_code"),
         src_params).fetchall()
@@ -1018,7 +1042,7 @@ def get_news(request: Request,
     elif item_id.isdigit():
         r = db.execute(text(
             "SELECT id, body_code, news_kind AS item_type, title, summary, public_url, "
-            "body_txt, body_html, document_date, creation_date FROM economy_items "
+            f"body_txt, body_html, document_date, creation_date, updated_at{removal_cols(db)} FROM economy_items "
             "WHERE id = :id AND news_kind = ANY(:t)"),
             {"id": int(item_id), "t": _NEWS_TYPES}).fetchone()
     else:
@@ -1040,7 +1064,7 @@ def get_news(request: Request,
                 # The same dedup as the list: an id the list never hands out must not
                 # resolve here either, or one article has two ids.
                 f"WHERE n.id = :id AND n.institution = ANY(:i) "
-                f"AND n.news_kind IS NOT NULL AND {_DEDUP_SQL}"),
+                f"AND n.news_kind IS NOT NULL AND {_dedup_sql(db)}"),
                 {"id": item_id, "i": list(_INSTITUTIONAL_NEWS.values())}).fetchone()
         except Exception:
             # A malformed UUID is a bad id, not a server fault. Roll back so the
