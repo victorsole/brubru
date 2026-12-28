@@ -22,16 +22,29 @@
   RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
   RewriteRule ^$ llms.txt [L,E=BRUBRU_MD:1]
 
-  # Client-only app routes (/main, /my-eu-bubble, /amendator, ...) fall through
-  # to app.html, the CLEAN SPA shell (empty #root). Serving the prerendered
-  # homepage (index.html) here makes React hydrate homepage markup onto a
-  # different route -> hydration mismatch (#418). "/" and prerendered routes
-  # (/about, /login, ...) are still served by their own index.html via
-  # DirectoryIndex, so they keep their SEO content and hydrate correctly.
+  # Addresses we once linked to under another name.
+  RewriteRule ^sitemap_index\.xml$ /sitemap.xml [R=301,L]
+  RewriteRule ^eu-law-comply/?$ /eulawcomply [R=301,L]
+  RewriteRule ^api-platform/?$ /api/ [R=301,L]
+  RewriteRule ^passenger-mobility-package-2026/?$ /passenger-mobility-package-2026/en/ [R=301,L]
+  RewriteRule ^pricing/?$ /#demo [R=302,NE,L]
+  RewriteRule ^eucanon/2017-1283_apple/?$ /eucanon/2017-1283_apple_state_aid/ [R=301,L]
+  RewriteRule ^eucanon/(2018-859_amazon|2018-1046_amazon_state_aid)/?$ /eucanon/2018-859_amazon_state_aid/ [R=301,L]
+
+  # App routes fall through to app.html, the CLEAN SPA shell (empty #root), never to the
+  # prerendered homepage (React #418). ONLY the routes of src/App.tsx are listed: any other
+  # unknown address gets a real 404. Until 28 Dec 2026 every unknown address answered 200
+  # with the homepage's canonical, so each typo became a duplicate of the homepage.
+  # scripts/check_seo.mjs fails the build when a route of App.tsx is missing here.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ app.html [L]
+  RewriteRule ^(about|admin|amendator|api|billing|chat|comparator|contact|cookies|eulawcomply|forgot-password|login|main|mcp|my-eu-bubble|privacy|profile|reset-password|signup|subprocessors|subscription|tenderator|terms|api/console|api/try)/?$ app.html [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(auth|claim)/ app.html [L]
 </IfModule>
+
+ErrorDocument 404 /404.html
 
 # Security headers
 <IfModule mod_headers.c>
@@ -78,4 +91,16 @@
   <Files "api-catalog">
     ForceType application/linkset+json
   </Files>
+</IfModule>
+
+# The Catalan acts (41,000+ pages) carry no canonical tag in their HTML. The same statement as an
+# HTTP header is equivalent for search engines and needs no re-upload of the corpus.
+# Older annex pages also load the Contentsquare tracker in their HTML, before any consent: the
+# script policy below stops it, and leaves the pages' own scripts and the consent loader working.
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "^(/legislacio-ue-catala/[^/]+/)(index\.html)?$" BRUBRU_LAW=$1
+</IfModule>
+<IfModule mod_headers.c>
+  Header add Link "<https://brubru.beresol.eu%{BRUBRU_LAW}e>; rel=\"canonical\"" env=BRUBRU_LAW
+  Header set Content-Security-Policy "script-src 'self' 'unsafe-inline' https://*.clarity.ms" env=BRUBRU_LAW
 </IfModule>

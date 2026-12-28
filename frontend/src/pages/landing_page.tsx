@@ -631,6 +631,10 @@ export const LandingPage = () => {
           </div>
           <div className="footer__links">
             <a href="https://beresol.eu" target="_blank" rel="noopener noreferrer">{t('landing.footer.aboutUs')}</a>
+            <a href="/explainers/">{t('footer.explainers')}</a>
+            <a href="/eucanon/">{t('footer.euCanon')}</a>
+            <a href="/guides/">{t('footer.guides')}</a>
+            <a href="/legislacio-ue-catala/">{t('footer.catalanLaw')}</a>
             <Link to="/privacy">{t('landing.footer.privacy')}</Link>
             <Link to="/terms">{t('landing.footer.terms')}</Link>
             <Link to="/cookies">{t('landing.footer.cookies')}</Link>

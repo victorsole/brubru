@@ -59,9 +59,19 @@ for (const slug of slugs) {
   for (const lang of LANGS) {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     const ok = await page.evaluate((l) => {
+      const english = document.title;
       if (typeof setLang !== 'function') return false;
       setLang(l);
       document.documentElement.setAttribute('lang', l);
+      // A page whose setLang() leaves the English <title> gets it, and its description, from its own translated text.
+      if (document.title === english) {
+        const h1 = document.querySelector('h1');
+        const say = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+        const after = h1 && [...document.querySelectorAll('p')].find((p) =>
+          h1.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING && say(p).length > 80);
+        if (h1) document.title = `${say(h1)} | Brubru`;
+        if (after) document.querySelector('meta[name="description"]')?.setAttribute('content', say(after).replace(/^(.{1,220})(\s.*)?$/, '$1'));
+      }
       return true;
     }, lang);
     if (!ok) { console.log(`   [skip] ${slug}: no setLang()`); break; }

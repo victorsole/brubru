@@ -1,0 +1,59 @@
+/**
+ * Fails the build when dist/ has a fault that hides a page from search engines or AI crawlers.
+ * Every rule is a fault found live on 28 Dec 2026. Last step of build:prerender.
+ */
+import { existsSync, readFileSync, statSync } from 'fs';
+import { resolve } from 'path';
+import { DIST, FRONTEND, SITE, htmlFiles, pathOf, isUnlisted, read, headOf, meta, title, canonicals, isNoindex } from './seo_lib.mjs';
+
+const faults = [], warnings = [];
+const htaccess = readFileSync(resolve(DIST, '.htaccess'), 'utf8');
+const list = (htaccess.match(/RewriteRule \^\((about\|[^)]*)\)/) || [])[1]?.split('|') || [];
+const routes = [...readFileSync(resolve(FRONTEND, 'src/App.tsx'), 'utf8').matchAll(/path="\/([^"]+)"/g)].map((m) => m[1]);
+for (const r of routes) if (!list.includes(r) && !/^(auth|claim)\//.test(r)) faults.push(`/${r} is a route of App.tsx but not in .htaccess: it would answer 404`);
+const redirects = [...htaccess.matchAll(/RewriteRule (\S+) \S+ \[R=/g)].map((m) => new RegExp(m[1]));
+
+const sitemap = new Set([...(read(resolve(DIST, 'sitemap-pages.xml'))).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].replace(SITE, '')));
+const laws = read(resolve(DIST, 'sitemap-legislacio.xml'));
+if ((laws.match(/<loc>/g) || []).length > 49000) faults.push('sitemap-legislacio.xml is at the 50,000-address limit: split it');
+const linked = new Set(), titles = new Map(), dead = new Map();
+const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
+function resolves(p) {
+  const f = resolve(DIST, '.' + decodeURIComponent(p));
+  return isFile(f) || existsSync(resolve(f, 'index.html')) || isFile(`${f}.html`) || list.includes(p.replace(/^\/|\/$/g, '')) || /^\/(auth|claim|legislacio-ue-catala)\//.test(p)
+    || redirects.some((r) => r.test(p.slice(1)));
+}
+for (const file of htmlFiles()) {
+  const path = pathOf(file), html = read(file);
+  if (/<script[^>]*src="https:\/\/(t\.contentsquare\.net|www\.clarity\.ms)/.test(html)) faults.push(`${path} loads a tracker before consent`);
+  const body = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+  for (const [, href] of body.matchAll(/<a\b[^>]*\bhref=["']([^"'#]+)/gi)) {
+    let u; try { u = new URL(href.replace(/&amp;/g, '&'), SITE + path); } catch { continue; }
+    if (u.origin !== SITE) continue;
+    linked.add(u.pathname.replace(/index\.html$/, ''));
+    if (!resolves(u.pathname)) dead.set(u.pathname, [...(dead.get(u.pathname) || []), path]);
+  }
+  if (isUnlisted(path) || isNoindex(html)) { if (sitemap.has(path)) faults.push(`${path} is noindex but in the sitemap`); continue; }
+  const canon = canonicals(html);
+  if (canon.length !== 1) faults.push(`${path} has ${canon.length} canonicals`);
+  else if (canon[0] !== SITE + path) { if (sitemap.has(path)) faults.push(`${path} is in the sitemap but names ${canon[0]} as the original`); continue; }
+  if (!sitemap.has(path) && !laws.includes(`${SITE}${path}<`)) faults.push(`${path} is public but not in the sitemap`);
+  const t = title(html);
+  if (!t) faults.push(`${path} has no title`);
+  titles.set(t, [...(titles.get(t) || []), path]);
+  if (!/application\/ld\+json/i.test(html)) faults.push(`${path} has no structured data`);
+  for (const k of ['og:image', 'og:title']) if (!meta(html, k)) faults.push(`${path} has no ${k}`);
+  if (!meta(html, 'description')) warnings.push(`${path} has no description`);
+  if (!/<h1[\s>]/i.test(html)) warnings.push(`${path} has no h1`);
+}
+for (const [t, ps] of titles) if (ps.length > 1) faults.push(`same title on ${ps.length} pages: "${t}" ${ps.slice(0, 3).join(' ')}`);
+for (const [p, from] of dead) faults.push(`dead link ${p} on ${from.length} page(s), e.g. ${from[0]}`);
+for (const p of sitemap) if (!linked.has(p) && !linked.has(p.replace(/\/$/, ''))) warnings.push(`no page links to ${p}`);
+const llms = read(resolve(DIST, 'llms.txt'));
+for (const [, p] of llms.matchAll(/https:\/\/brubru\.beresol\.eu(\/[^\s)`;,#]*)/g)) if (!resolves(p.replace(/\.$/, '')) && !p.startsWith('/.well-known/')) faults.push(`llms.txt links to ${p}, which does not exist`);
+for (const p of sitemap) if (/^\/[^/]+\/$/.test(p) && !llms.includes(SITE + p.slice(0, -1))) warnings.push(`llms.txt does not mention ${p}`);
+
+for (const w of warnings) console.log(`[WARN] ${w}`);
+for (const f of faults) console.error(`[ERROR] ${f}`);
+console.log(`[seo] ${sitemap.size} pages in the sitemap, ${faults.length} faults, ${warnings.length} warnings`);
+process.exit(faults.length ? 1 : 0);

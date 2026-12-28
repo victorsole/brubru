@@ -273,7 +273,7 @@ active link by adding class="active" to the matching <a>.
 <p><strong>From code:</strong> both routes are public and free, and need no key.</p>
 <pre><code>curl https://brubru-production.up.railway.app/api/v2/bundles
 curl https://brubru-production.up.railway.app/api/v2/bundles/funding-procurement</code></pre>
-<p>The <a href="/api/v2/openapi.json">OpenAPI spec</a> names each route's bundles in <code>x-brubru-bundles</code>.</p>
+<p>The <a href="https://brubru-production.up.railway.app/api/v2/openapi.json">OpenAPI spec</a> names each route's bundles in <code>x-brubru-bundles</code>.</p>
 
 <h2 id="limit">Limit a key to bundles</h2>
 <p>When you <a href="/api#your-keys">create a key</a>, choose "Only the bundles I choose". The key is then refused on anything else, with the error <code>route_not_included</code>, and routes added later join their bundle by themselves. The price of a call does not change.</p>
