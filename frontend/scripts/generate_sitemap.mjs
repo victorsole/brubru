@@ -21,7 +21,7 @@
  * Usage:  node scripts/generate_sitemap.mjs
  */
 
-import { readdirSync, statSync, writeFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { execFileSync } from 'child_process';
 import { join, relative, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -195,6 +195,23 @@ function walkCatalanData(urls) {
         added++;
       }
     } catch { /* no index */ }
+  }
+  // The daily Official Journal job publishes acts that are not in this folder. Refresh the list first:
+  // python3.12 backend/scripts/export_live_catalan_ids.py
+  const list = resolve(DATA_CATALAN, '..', 'catalan_live_ids.tsv');
+  if (!existsSync(list)) {
+    console.warn('[sitemap] WARNING data/catalan_live_ids.tsv not found: acts published by the daily job are left out');
+    return added;
+  }
+  const ageDays = (Date.now() - statSync(list).mtimeMs) / 86400000;
+  if (ageDays > 7) console.warn(`[sitemap] WARNING catalan_live_ids.tsv is ${Math.round(ageDays)} days old: run export_live_catalan_ids.py`);
+  for (const line of readFileSync(list, 'utf-8').split('\n').filter(Boolean)) {
+    const [act, day] = line.split('\t');
+    const path = `/legislacio-ue-catala/${act}/`;
+    if (urls.has(path)) continue;
+    urls.add(path);
+    CATALAN_DATES.set(path, day);
+    added++;
   }
   return added;
 }
