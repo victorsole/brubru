@@ -24,21 +24,17 @@ NEWS_PAGES = [f"{_BASE}/en/news/latest"]
 # Curated thematic / reference pages (api_socjust.md): EFCA's activities and the
 # sea-basin operations / joint deployment plans. Snapshotted as item_type='topic'.
 _TOPIC_PATHS = [
-    "/en/content/efca-activities",
-    "/en/content/eu-operations",
-    "/en/content/data-and-systems-fisheries-activities",
-    "/en/content/efca-fisheries-information-system",
-    "/en/content/training",
-    "/en/content/real-time-closures-rtc",
-    "/en/content/international-operations",
-    "/en/content/cooperation-regional-bodies",
-    "/en/content/joint-deployment-plans-eu-waters",
-    "/en/content/mediterranean",
-    "/en/content/baltic-sea",
-    "/en/content/north-sea",
-    "/en/content/black-sea",
-    "/en/content/western-waters",
-    "/en/content/eu-coast-guard-cooperation",
+    "/en/about-us/mission-and-strategy",
+    "/en/what-we-do/operational-coordination",
+    "/en/what-we-do/assistance-to-operations/fisheries-information-systems",
+    "/en/what-we-do/assistance-to-operations/training",
+    "/en/what-we-do/international-dimension/cooperation-with-international-organisations",
+    "/en/what-we-do/operational-coordination/joint-deployment-plans",
+    "/en/what-we-do/operational-coordination/joint-deployment-plans/baltic-sea",
+    "/en/what-we-do/operational-coordination/joint-deployment-plans/north-sea",
+    "/en/what-we-do/operational-coordination/joint-deployment-plans/black-sea",
+    "/en/what-we-do/operational-coordination/joint-deployment-plans/western-waters",
+    "/en/what-we-do/Innovation-and-cooperation/european-cooperation-on-coastguard-functions-initiative",
 ]
 
 

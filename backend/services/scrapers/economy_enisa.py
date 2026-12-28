@@ -41,13 +41,12 @@ _TOPIC_PATHS = [
     "/topics/digital-identity-and-data-protection",
     "/topics/education-and-career-path",
     "/topics/eu-incident-response-and-cyber-crisis-management",
-    "/topics/incident-management",
     "/topics/market",
     "/topics/product-security-and-certification",
     "/topics/risk-management",
     "/topics/skills-and-competences",
     "/topics/state-of-cybersecurity-in-the-eu",
-    "/topics/vulnerability-disclosure",
+    "/topics/vulnerability-services",
 ]
 
 
