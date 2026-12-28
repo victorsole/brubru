@@ -30,8 +30,6 @@ _APP = "ZYN8P9OCP2"
 _KEY = "428a6eab6ad825546f741c199084e245"  # public search-only key shipped by the EUIPO site
 _SITE = "https://www.euipo.europa.eu/"
 _INDEXES = {"news": ("ews-en-news", "date"), "event": ("ews-en-events", "startDate")}
-_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
 
 # Curated about + IP-domain landing pages. euipo.europa.eu is a JS SPA, so these
 # are rendered through Playwright (local refresh / cron with Chromium).
@@ -63,7 +61,7 @@ async def _scrape_topics_async(*, fetch_bodies: bool) -> list[Item]:
     now = datetime.now(timezone.utc)
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
-        ctx = await b.new_context(user_agent=_UA)
+        ctx = await b.new_context(user_agent="Brubru/1.0 (+https://brubru.beresol.eu)")
         await refuse_challenges(ctx)
         page = await ctx.new_page()
         for path in _TOPIC_PATHS:

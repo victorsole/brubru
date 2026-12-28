@@ -13,3 +13,9 @@ def test_tmview(headers):
 
 def test_giview():
     assert euipo._GIVIEW_HEADERS["User-Agent"] == euipo._TMVIEW_HEADERS["User-Agent"]
+
+
+def test_euipo_browser_gives_our_name():
+    import inspect
+    source = inspect.getsource(euipo)
+    assert "Chrome/" not in source and "Mozilla" not in source
