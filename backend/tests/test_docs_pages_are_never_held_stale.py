@@ -48,7 +48,7 @@ def test_htaccess_serves_every_docs_page_at_its_bare_address_before_the_app_shel
     text = (FRONTEND / "public" / ".htaccess").read_text(encoding="utf-8")
     rule = re.search(r"RewriteCond %\{REQUEST_FILENAME\}\.html -f\n\s*RewriteRule \^api/docs/(\S+)\$ api/docs/\$1\.html \[L\]", text)
     assert rule, "the docs rule is missing"
-    assert rule.start() < text.index("RewriteRule ^ app.html [L]"), "the docs rule must come before the app-shell fallback"
+    assert rule.start() < re.search(r"RewriteRule \S+ app\.html \[L\]", text).start(), "the docs rule must come before the app-shell fallback"
     pattern = re.compile(rule.group(1) + "$")
     names = [p.stem for p in PAGES if p.stem != "index"]
     assert all(pattern.fullmatch(n) for n in names), [n for n in names if not pattern.fullmatch(n)]
@@ -56,8 +56,10 @@ def test_htaccess_serves_every_docs_page_at_its_bare_address_before_the_app_shel
 
 
 def test_the_sitemap_lists_docs_pages_at_their_bare_address():
-    text = (FRONTEND / "scripts" / "generate_sitemap.mjs").read_text(encoding="utf-8")
-    assert "rel.startsWith('/api/docs/') ? rel.replace(/\\.html$/, '') : rel" in text
+    # Both the sitemap and the canonical tags take a page's address from pathOf().
+    text = (FRONTEND / "scripts" / "seo_lib.mjs").read_text(encoding="utf-8")
+    assert "p.startsWith('/api/docs/') ? p.replace(/\\.html$/, '') : p" in text
+    assert "const path = pathOf(file)" in (FRONTEND / "scripts" / "generate_sitemap.mjs").read_text(encoding="utf-8")
 
 
 def test_every_fetch_of_a_fixed_site_json_file_asks_the_server_first():
