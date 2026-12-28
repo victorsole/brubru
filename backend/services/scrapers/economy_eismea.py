@@ -23,13 +23,14 @@ mandatory datapoints. Scope: read:economy. No LLM is used.
 from __future__ import annotations
 
 from services.scrapers.economy_common import (
+    ECL_EVENT_MAX_PAGES, ecl_events_url,
     Item, scrape_ecl_listing, scrape_ecl_file_listing, snapshot_topics,
 )
 
 _BASE = "https://eismea.ec.europa.eu"
 
 NEWS_PAGES = [f"{_BASE}/news_en"]
-EVENT_PAGES = [f"{_BASE}/events_en"]
+EVENT_PAGES = [ecl_events_url(f"{_BASE}/events_en")]
 PUB_PAGES = [f"{_BASE}/documents_en"]
 CALL_PAGES = [f"{_BASE}/funding-opportunities/calls-proposals_en"]
 
@@ -50,7 +51,8 @@ def ingest_eismea_news(**kw) -> list[Item]:
 
 
 def ingest_eismea_events(**kw) -> list[Item]:
-    return scrape_ecl_listing("eismea", "event", EVENT_PAGES, _BASE, **kw)
+    return scrape_ecl_listing("eismea", "event", EVENT_PAGES, _BASE,
+                              max_pages=ECL_EVENT_MAX_PAGES, **kw)
 
 
 def ingest_eismea_publications(**kw) -> list[Item]:

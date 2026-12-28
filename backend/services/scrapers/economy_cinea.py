@@ -18,13 +18,14 @@ No LLM is used.
 from __future__ import annotations
 
 from services.scrapers.economy_common import (
+    ECL_EVENT_MAX_PAGES, ecl_events_url,
     Item, scrape_ecl_listing, snapshot_topics,
 )
 
 _BASE = "https://cinea.ec.europa.eu"
 
 NEWS_PAGES = [f"{_BASE}/news-events/news_en"]
-EVENT_PAGES = [f"{_BASE}/news-events/events_en"]
+EVENT_PAGES = [ecl_events_url(f"{_BASE}/news-events/events_en")]
 
 _TOPIC_PATHS = [
     "/about-us_en",
@@ -54,7 +55,8 @@ def ingest_cinea_news(**kw) -> list[Item]:
 
 
 def ingest_cinea_events(**kw) -> list[Item]:
-    return scrape_ecl_listing("cinea", "event", EVENT_PAGES, _BASE, **kw)
+    return scrape_ecl_listing("cinea", "event", EVENT_PAGES, _BASE,
+                              max_pages=ECL_EVENT_MAX_PAGES, **kw)
 
 
 def ingest_cinea_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:

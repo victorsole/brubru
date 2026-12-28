@@ -28,13 +28,14 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import (
+    ECL_EVENT_MAX_PAGES, ecl_events_url,
     Item, clean, norm_url, http_get, fetch_detail, scrape_ecl_listing, snapshot_topics,
 )
 
 _BASE = "https://www.eacea.ec.europa.eu"
 
 NEWS_PAGES = [f"{_BASE}/news-events/news_en"]
-EVENT_PAGES = [f"{_BASE}/news-events/events_en"]
+EVENT_PAGES = [ecl_events_url(f"{_BASE}/news-events/events_en")]
 PUB_REGISTER = f"{_BASE}/about-eacea/document-register/annual-activity-reports-and-work-programmes_en"
 _YEAR = re.compile(r"\b(19|20)\d{2}\b")
 
@@ -62,7 +63,8 @@ def ingest_eacea_news(**kw) -> list[Item]:
 
 
 def ingest_eacea_events(**kw) -> list[Item]:
-    return scrape_ecl_listing("eacea", "event", EVENT_PAGES, _BASE, **kw)
+    return scrape_ecl_listing("eacea", "event", EVENT_PAGES, _BASE,
+                              max_pages=ECL_EVENT_MAX_PAGES, **kw)
 
 
 def ingest_eacea_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:
