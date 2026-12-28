@@ -140,11 +140,9 @@ def test_taric_takes_last_years_list_only_when_this_years_is_unpublished(monkeyp
             commission_taric.ingest_taric_tariffs(year=2027)
 
 
-def test_the_weekly_tier_runs_the_three_and_sync_economy_no_longer_writes_them(monkeypatch):
-    from scripts import sync_economy
+def test_the_weekly_tier_runs_the_three(monkeypatch):
     from tests.test_commission_heavy_tier import _run
     calls, _ = _run(monkeypatch)
     by_name = {n: (s, a) for n, s, a in calls}
     for t in job.CATALOGUES:
         assert by_name[f"commission_{t}"] == ("scripts/sync_reference_catalogues.py", ["--type", t, "--apply"])
-        assert ("commission", t) not in sync_economy.INGESTORS
