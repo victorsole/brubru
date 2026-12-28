@@ -257,6 +257,13 @@ def upsert_fund(db: ChunkedDb, fund: str, rows: list[dict], source_dataset: str 
                 "public_url": public_url, "body_txt": body_txt, "body_html": body_html,
             },
         )
+    # A short or empty answer must not delete a fund's rows (28 Dec 2026: it did, unguarded).
+    db.execute("SELECT count(*) FILTER (WHERE fetched_at < %s), count(*) FROM eu_cohesion_finances WHERE fund = %s",
+               (started, fund))
+    gone, held = db.cur.fetchone()
+    if gone and gone > 0.1 * held:
+        db.conn.rollback()
+        raise RuntimeError(f"{fund}: {gone} of {held} rows are not in the answer: nothing written")
     db.execute("DELETE FROM eu_cohesion_finances WHERE fund = %s AND fetched_at < %s", (fund, started))
 
 

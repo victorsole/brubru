@@ -32,6 +32,7 @@ from bs4 import BeautifulSoup
 from services.scrapers.economy_common import (
     Item, clean, norm_url, http_get, fetch_detail, snapshot_topics,
 )
+from services.retention import FLOOR
 from services.sync import cellar_union as cu
 
 _BASE = "https://curia.europa.eu"
@@ -93,6 +94,50 @@ def _ddmmyyyy(s: str) -> datetime | None:
         return None
 
 
+_MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July",
+                                      "August", "September", "October", "November", "December"), 1)}
+_DAY = r"(\d{1,2}) (" + "|".join(_MONTHS) + r")(?: (20\d\d))?"
+# The events list has no date field. Only a sentence that says when the event is held is read:
+# these pages also open with dates of history ("On 1 May 2004, ten new Member States joined").
+_HELD = (
+    re.compile(r"will take place (?:on|from) " + _DAY + r"(?: to \d{1,2} \w+)?"),
+    re.compile(r"^On (?:\w+day )?" + _DAY + r", (?:the Court of Justice of the European Union (?:will hold|hosted)"
+               r"|at the seat of the Court[^,]*, a day of reflection took place)"),
+    re.compile(r"was held on " + _DAY),
+    re.compile(r"Conference (\d{1,2}) ?- ?\d{1,2} (" + "|".join(_MONTHS) + r") (20\d\d) hosted"),
+)
+
+
+def _event_day(description: str, title: str) -> datetime | None:
+    """The first day of the event, from the sentence that says so. A sentence without a year takes
+    the one the title ends with ("... Final 2026"). Before retention's floor: not given."""
+    text = " ".join((description or "").split())
+    for pattern in _HELD:
+        m = pattern.search(text)
+        if not m:
+            continue
+        year = m[3] or next(iter(re.findall(r"(20\d\d)$", title.strip())), None)
+        if not year:
+            return None
+        try:
+            day = datetime(int(year), _MONTHS[m[2]], int(m[1]), tzinfo=timezone.utc)
+        except ValueError:
+            return None
+        return day if day.date().isoformat() >= FLOOR else None
+    return None
+
+
+def _event_days(html: str) -> dict:
+    """{title: day} from the descriptions on the events list."""
+    out = {}
+    for li in BeautifulSoup(html, "html.parser").select("li.curia-itemlist-item"):
+        title, text = li.select_one("h3"), li.select_one(".curia-itemlist-item-description")
+        if title and text:
+            name = clean(title.get_text(" ", strip=True))
+            out[name] = _event_day(text.get_text(" ", strip=True), name)
+    return out
+
+
 def _parse_itemlist(html: str, item_type: str):
     """li.curia-itemlist-item rows -> (url, title, doc_dt, summary, is_pdf)."""
     soup = BeautifulSoup(html, "html.parser")
@@ -149,10 +194,12 @@ def ingest_cjeu_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
     r = http_get(EVENTS_PAGE)
     if r is None:
         return items
+    days = _event_days(r.text)
     for url, title, doc_dt, summary, is_pdf in _parse_itemlist(r.text, "event"):
         if url in seen:
             continue
         seen.add(url)
+        doc_dt = doc_dt or days.get(title)
         items.append(Item(body_code="cjeu", item_type="event", title=title[:300],
                           public_url=url, summary=summary, document_date=doc_dt,
                           creation_date=now, source_kind="html", guid=url))

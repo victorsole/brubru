@@ -36,6 +36,8 @@ from ._deps import api_user_with_rate_limit
 from ._envelope import PaginatedResponse
 from .council_register import CouncilRegisterItemModel, _list, _detail
 from . import _council_feed_meetings as feed
+from . import _euco_members as directory
+from ._envelope import build_envelope
 
 
 conclusions_router = APIRouter(prefix="/euco-conclusions", tags=["v1-euco-conclusions"])
@@ -68,7 +70,7 @@ def _DESC(what: str, when: str, gives: str, example: str) -> str:
 {gives} Each item carries the five envelope datapoints: `public_url`, `body_txt`, `body_html`, `document_date`, `creation_date`.
 
 **Data freshness**
-Synced from consilium.europa.eu (fresh-context browser fetch) + the un-walled data.consilium PDF store. Bodies are composed/captured at scrape time and stored, so the body is always present and the API never scrapes on the request path."""
+Read from consilium.europa.eu on 5 June 2026 and not read again since: the site answers Brubru with a human check, so the text may be out of date. Check the linked page."""
 
 
 def _params(
@@ -278,22 +280,52 @@ async def get_euco_strategic_agenda(
 # --------------------------------------------------------------------------- #
 # 5. Members                                                                  #
 # --------------------------------------------------------------------------- #
+MEMBERS_DESCRIPTION = """**What it does**
+Returns who sits on the European Council: the 27 Heads of State or Government by Member State, the President of the European Council and the President of the European Commission, in one entry.
+
+**When to use it**
+As a reference for who sits on the European Council.
+
+**Input**
+- `q`: words in the entry, for example a name or a Member State.
+- `updated_from`, `updated_to`: when the membership last changed in Brubru, for incremental sync.
+- `published_from`, `published_to`: the entry carries no publication date, so either one returns nothing.
+- `limit` (default 25, max 100), `page` (1-indexed).
+
+**Try it**
+```
+GET /api/v1/euco-members
+```
+
+**You get back**
+A `PaginatedResponse` with one item: `id`, `title`, `body_txt`, `body_html`, `public_url`, `creation_date` and `updated_date`.
+
+**Data freshness**
+Built from EU Whoiswho, the directory of the Publications Office, which Brubru reads every night; the text gives the date it was read. A change of government appears when the directory records it. A seat the directory does not fill reads "not listed in EU Whoiswho" with the date; no older list is served in its place."""
+
+
 @members_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
     summary="Members of the European Council",
-    description=_DESC(
-        "Returns the members of the European Council — the EU heads of state or government, plus the President of the European Council and the President of the European Commission — as a reference entry with the membership listing.",
-        "As a reference for who sits on the European Council.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` with the members entry.",
-        "GET /api/v1/euco-members",
-    ),
+    description=MEMBERS_DESCRIPTION,
 )
 async def list_euco_members(
     request: Request, params: dict = Depends(_params),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return _list(db, request, "euco_member", op_title="Members of the European Council", op_type="European Council member", **params)
+    asked = {k: params[k] for k in ("q", "published_from", "published_to", "updated_from", "updated_to")}
+    everything = {**params, **dict.fromkeys(asked), "limit": 100, "page": 1}
+    stored = _list(db, request, "euco_member", op_title="Members of the European Council",
+                   op_type="European Council member", **everything).data
+    found = [m for m in (directory.compose(db, s) for s in stored) if directory.matches(m, **asked)]
+    limit, page = params["limit"], params["page"]
+    return build_envelope(
+        found[(page - 1) * limit: page * limit], total=len(found), page=page, limit=limit,
+        published_from=asked["published_from"], published_to=asked["published_to"],
+        updated_from=asked["updated_from"], updated_to=asked["updated_to"],
+        op_core_title="Members of the European Council", op_core_type="European Council member",
+        op_core_identifier=str(request.url))
 
 
 @members_router.get(
@@ -305,7 +337,7 @@ async def list_euco_members(
 async def get_euco_member(
     item_id: PkUuid, user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> CouncilRegisterItemModel:
-    return _detail(db, item_id, "euco_member")
+    return directory.compose(db, _detail(db, item_id, "euco_member"))
 
 
 # --------------------------------------------------------------------------- #

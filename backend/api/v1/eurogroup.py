@@ -62,7 +62,7 @@ def _DESC(what: str, when: str, gives: str, example: str) -> str:
 {gives} Each item carries the five envelope datapoints: `public_url`, `body_txt`, `body_html`, `document_date`, `creation_date`.
 
 **Data freshness**
-Synced from consilium.europa.eu (fresh-context browser fetch) + the un-walled data.consilium PDF store. Bodies are composed/captured at scrape time and stored, so the body is always present and the API never scrapes on the request path."""
+Read from consilium.europa.eu on 5 June 2026 and not read again since: the site answers Brubru with a human check, so the text may be out of date. Check the linked page."""
 
 
 def _params(

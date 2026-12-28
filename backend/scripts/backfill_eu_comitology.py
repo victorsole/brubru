@@ -37,7 +37,9 @@ from psycopg2.extras import Json
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _specialised_helpers import ChunkedDb  # noqa: E402
+from services.retention import expired_comitology  # noqa: E402
 
 BASE = "https://ec.europa.eu/transparency/comitology-register/core/api/front"
 # The Comitology Register is an Angular SPA. /screen/documents/{ref} on its own
@@ -261,7 +263,7 @@ def upsert_documents(db: ChunkedDb, throttle: float, dry_run: bool, limit: int =
               f"resume at page {page} next run", flush=True)
         return 0
     total = 0
-    counts = {"upserted": 0, "errors": 0}
+    counts = {"upserted": 0, "errors": 0, "expired": 0}
     print("[INFO] Paging through Comitology documents...", flush=True)
     while True:
         page_started = time.monotonic()
@@ -286,6 +288,10 @@ def upsert_documents(db: ChunkedDb, throttle: float, dry_run: bool, limit: int =
         for row in rows:
             doc_ref = row.get("documentReference")
             if not doc_ref:
+                continue
+            # Never write back what services/retention.py deletes: the walk reads the whole register.
+            if expired_comitology(row.get("creationDate"), row.get("meetingStartDate"), row.get("meetingEndDate")):
+                counts["expired"] += 1
                 continue
             dt = row.get("documentType") or {}
             params = {
@@ -344,7 +350,7 @@ def upsert_documents(db: ChunkedDb, throttle: float, dry_run: bool, limit: int =
     if not dry_run:
         db.commit()
     print(f"[DONE documents] upserted={counts['upserted']:,} of {total:,} "
-          f"(pages {first_page}..{page - 1})")
+          f"(pages {first_page}..{page - 1}), {counts['expired']:,} older than the retention floor left out")
     return counts["upserted"]
 
 

@@ -1273,6 +1273,8 @@ async def _run_commission_heavy_bg() -> None:
     # writer, which marks what a source dropped. The last two had no schedule (read 17 Aug 2026).
     jobs += [(f"commission_{t}", "scripts/sync_reference_catalogues.py", ["--type", t, "--apply"])
              for t in ("tariff_code", "agri_data_series", "cap_beneficiary_portal")]
+    jobs.append(("euipo_giview_removals", "scripts/sync_reference_catalogues.py",
+                 ["--type", "geographical_indication", "--apply"]))
     # The year before is re-saved too: 556 of its rows were never loaded (read 27 Dec 2026).
     jobs.append(("commission_funding_recipient_previous", "scripts/sync_economy.py",
                  ["--body", "commission", "--type", "funding_recipient", "--no-bodies", "--fail-on-error",

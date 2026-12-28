@@ -73,7 +73,7 @@ def _portals(n, edition=None):
 
 
 def _source(monkeypatch, items, floor=25):
-    monkeypatch.setitem(job.CATALOGUES, "cap_beneficiary_portal", (lambda: items, floor))
+    monkeypatch.setitem(job.CATALOGUES, "cap_beneficiary_portal", ("commission", lambda: items, floor))
 
 
 def _removed(cur):
@@ -144,5 +144,17 @@ def test_the_weekly_tier_runs_the_three(monkeypatch):
     from tests.test_commission_heavy_tier import _run
     calls, _ = _run(monkeypatch)
     by_name = {n: (s, a) for n, s, a in calls}
-    for t in job.CATALOGUES:
-        assert by_name[f"commission_{t}"] == ("scripts/sync_reference_catalogues.py", ["--type", t, "--apply"])
+    for t, (body, _reader, _floor) in job.CATALOGUES.items():
+        name = f"commission_{t}" if body == "commission" else "euipo_giview_removals"
+        assert by_name[name] == ("scripts/sync_reference_catalogues.py", ["--type", t, "--apply"])
+
+
+def test_a_failed_giview_read_raises_and_is_not_an_empty_list(monkeypatch):
+    from services.scrapers import economy_euipo
+
+    def fail(*a, **k):
+        raise economy_euipo.requests.ConnectionError("down")
+
+    monkeypatch.setattr(economy_euipo.requests, "post", fail)
+    with pytest.raises(RuntimeError, match="GIView could not be read"):
+        economy_euipo.ingest_euipo_giview()

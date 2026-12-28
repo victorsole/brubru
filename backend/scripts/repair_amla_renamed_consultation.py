@@ -52,7 +52,7 @@ def main(argv=None, *, conn=None, head=requests.head) -> int:
         print(f"[ERROR] the old address answers {got.status_code} {got.headers.get('location')}; nothing done")
         return 1
     if args.apply:
-        cur.execute("UPDATE economy_items SET superseded_by = %s WHERE id = %s AND superseded_by IS NULL",
+        cur.execute("UPDATE economy_items SET superseded_by = %s, updated_at = NOW() WHERE id = %s AND superseded_by IS NULL",
                     (NEW_ID, OLD_ID))
         conn.commit()
     conn.rollback()
