@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(location.hostname==='brubru.beresol.eu'&&/\.html$/.test(location.pathname))location.replace(location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'')+location.search+location.hash)</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU Extract Engine: Issues &amp; Fixes — Brubru</title>
+<meta name="description" content="Brubru's field guide to extracting structured data from the EU web estate: 8 platform types, 7 anti-bot walls, the issue catalogue and the fixes, from a scan of 8,544 EU URLs.">
+<style>
+  :root{--blue:#0693e3;--ink:#1a2733;--mut:#5a6b7b;--line:#e4ebf1;--bg:#f7fafc;--ok:#1f8a4c;--warn:#c2841a;--lim:#8a5a1f;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Adobe Caslon Pro',Georgia,'Times New Roman',serif;color:var(--ink);line-height:1.55;background:#fff}
+  .wrap{max-width:880px;margin:0 auto;padding:48px 32px 80px}
+  header.hero{background:linear-gradient(120deg,#062b41 0%,#0693e3 100%);color:#fff;padding:54px 32px 46px}
+  header.hero .wrap{padding:0;max-width:880px}
+  .eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;opacity:.85;font-family:system-ui,sans-serif}
+  h1{font-size:40px;line-height:1.1;margin:.25em 0 .35em;font-weight:700}
+  .lede{font-size:18px;opacity:.95;max-width:640px}
+  h2{font-size:25px;margin:2.4em 0 .5em;padding-bottom:.18em;border-bottom:2px solid var(--line)}
+  h3{font-size:18px;margin:1.6em 0 .3em}
+  p,li{font-size:16.5px}
+  .mut{color:var(--mut)}
+  code{font-family:'SF Mono',ui-monospace,Menlo,monospace;font-size:.86em;background:var(--bg);padding:.1em .4em;border-radius:4px;color:#0b3b54}
+  table{width:100%;border-collapse:collapse;margin:1em 0;font-size:15px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:system-ui,sans-serif;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:1.4em 0}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 14px}
+  .stat .n{font-size:30px;font-weight:700;color:var(--blue);font-family:system-ui,sans-serif}
+  .stat .l{font-size:12.5px;color:var(--mut);font-family:system-ui,sans-serif;line-height:1.3;margin-top:3px}
+  .issue{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:14px 18px;margin:14px 0;background:#fff}
+  .issue.lim{border-left-color:var(--lim)}
+  .issue.mit{border-left-color:var(--warn)}
+  .issue h3{margin:.1em 0 .4em;font-size:17px}
+  .tag{font-family:system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.05em;padding:2px 8px;border-radius:20px;color:#fff;background:var(--ok);vertical-align:middle;margin-left:8px}
+  .tag.mit{background:var(--warn)} .tag.lim{background:var(--lim)}
+  .issue p{font-size:15px;margin:.35em 0}
+  .bars{margin:1em 0}
+  .bar{display:flex;align-items:center;gap:10px;margin:6px 0;font-family:system-ui,sans-serif;font-size:13px}
+  .bar .lab{width:120px;color:var(--mut)} .bar .track{flex:1;background:var(--bg);border-radius:6px;overflow:hidden;height:20px;display:block}
+  .bar .fill{display:block;height:100%;min-width:3px;background:linear-gradient(90deg,#0693e3,#41b6f0);border-radius:6px}
+  .bar .v{width:52px;text-align:right;color:var(--ink);font-weight:700}
+  /* segmented stacked bar */
+  .stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:.8em 0;font-family:system-ui,sans-serif;border:1px solid var(--line)}
+  .stack span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;min-width:0;overflow:hidden}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-family:system-ui,sans-serif;font-size:13px;color:var(--mut);margin:.4em 0 1.2em}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:1.2em 0}
+  .kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .kpi .n{font-size:26px;font-weight:700;font-family:system-ui,sans-serif} .kpi .l{font-size:12.5px;color:var(--mut);font-family:system-ui,sans-serif;margin-top:2px}
+  .kpi.green .n{color:var(--ok)} .kpi.warn .n{color:var(--warn)} .kpi.blue .n{color:var(--blue)}
+  footer{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;color:var(--mut);font-size:13.5px;font-family:system-ui,sans-serif}
+  .backlink{display:inline-block;margin-bottom:8px;color:var(--blue);text-decoration:none;font-family:system-ui,sans-serif;font-size:14px}
+  @media print{header.hero{background:#062b41 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .stat,.issue,.bar .track{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    h2{break-after:avoid} .issue{break-inside:avoid} .backlink,.paywall{display:none}}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:30px}.bar .lab{width:90px}}
+</style>
+  <script src="/analytics.js" defer></script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Brubru EU Extract Standard</div>
+    <h1>The EU web estate, extracted.</h1>
+    <p class="lede">A field guide to pulling clean, structured data from every EU
+    institution: 8 platform types, 7 anti-bot walls, and the catalogue of issues we hit
+    (and fixed) across a scan of 8,544 EU URLs.</p>
+  </div>
+</header>
+<div class="wrap">
+  <a class="backlink" href="/api/">&larr; Brubru API reference</a>
+  &nbsp;·&nbsp; <a class="backlink" href="/api/docs/Brubru_EU_Extract_Standard.pdf">Download as PDF &darr;</a>
+
+  <p>Brubru runs one config-driven <strong>extract engine</strong>: give it any EU
+  institutional listing URL (news, events, publications) and it returns clean,
+  structured, EuroVoc-tagged items, whichever platform the page is built on. This page
+  is the practical companion to that engine: how the estate is built, the real-world
+  problems extraction hits, and how each was fixed. Every item carries the 5-datapoint
+  contract: <code>public_url</code>, <code>body_txt</code>, <code>body_html</code>,
+  <code>document_date</code>, <code>creation_date</code>.</p>
+
+  <h2>The estate, in numbers</h2>
+  <p class="mut">Concurrent scan of every URL referenced by Brubru's API source docs.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">8,544</div><div class="l">distinct EU URLs analysed</div></div>
+    <div class="stat"><div class="n">232</div><div class="l">domains</div></div>
+    <div class="stat"><div class="n">87%</div><div class="l">reachable (HTTP 200)</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">mojibake titles (after fix)</div></div>
+  </div>
+
+  <h3>Platform mix (reachable HTML)</h3>
+  <div class="bars">
+    <div class="bar"><span class="lab">Drupal</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="v">4,068</span></div>
+    <div class="bar"><span class="lab">ECL</span><span class="track"><span class="fill" style="width:69%"></span></span><span class="v">2,808</span></div>
+    <div class="bar"><span class="lab">SPA</span><span class="track"><span class="fill" style="width:7%"></span></span><span class="v">285</span></div>
+    <div class="bar"><span class="lab">WordPress</span><span class="track"><span class="fill" style="width:2%"></span></span><span class="v">75</span></div>
+    <div class="bar"><span class="lab">JCMS</span><span class="track"><span class="fill" style="width:1.5%"></span></span><span class="v">48</span></div>
+    <div class="bar"><span class="lab">SharePoint</span><span class="track"><span class="fill" style="width:1%"></span></span><span class="v">20</span></div>
+    <div class="bar"><span class="lab">Dynamics</span><span class="track"><span class="fill" style="width:1%"></span></span><span class="v">14</span></div>
+  </div>
+  <p class="mut">Two platforms (Drupal + ECL) are ~80% of the estate, so two matching
+  handlers cover most of it. The long tail is anti-bot walls and fully-JS SPAs.</p>
+
+  <h3>Reachability (8,544 URLs, single concurrent pass)</h3>
+  <div class="stack">
+    <span style="flex:7517;background:#1f8a4c">200 · 88%</span>
+    <span style="flex:341;background:#c2841a" title="429 rate-limited"></span>
+    <span style="flex:318;background:#d98324" title="403 blocked"></span>
+    <span style="flex:204;background:#b1542f" title="network error"></span>
+    <span style="flex:113;background:#7aa0b5" title="202"></span>
+    <span style="flex:48;background:#8a3324" title="404"></span>
+  </div>
+  <div class="legend">
+    <span><i style="background:#1f8a4c"></i>200 OK — 7,517</span>
+    <span><i style="background:#c2841a"></i>429 rate-limited — 341</span>
+    <span><i style="background:#d98324"></i>403 blocked — 318</span>
+    <span><i style="background:#b1542f"></i>network error — 204</span>
+    <span><i style="background:#7aa0b5"></i>202 — 113</span>
+    <span><i style="background:#8a3324"></i>404 — 48</span>
+  </div>
+  <p class="mut">The 429/403 share is partly self-inflicted (28 concurrent workers trip
+  per-host limits) — treat it as an upper bound on "blocked". The hard walls underneath
+  are EUDA (403) and FRA (Anubis proof-of-work).</p>
+
+  <h3>What the URLs are</h3>
+  <div class="stack">
+    <span style="flex:6752;background:#0693e3">detail · 79%</span>
+    <span style="flex:1660;background:#34a0d4">listing · 19%</span>
+    <span style="flex:127;background:#8bbfd9" title="files"></span>
+    <span style="flex:5;background:#c4dced" title="api"></span>
+  </div>
+  <div class="legend">
+    <span><i style="background:#0693e3"></i>detail pages — 6,752</span>
+    <span><i style="background:#34a0d4"></i>listings — 1,660</span>
+    <span><i style="background:#8bbfd9"></i>files (PDF/XML) — 127</span>
+    <span><i style="background:#c4dced"></i>api — 5</span>
+  </div>
+  <p class="mut">Of the 1,660 listings, 465 need a browser (top: europarl, FRA,
+  commission); the rest extract from a plain request.</p>
+
+  <h2>Platform taxonomy: what you are fetching</h2>
+  <table>
+    <tr><th>Platform</th><th>Where</th><th>Recognise by</th><th>Fetch</th></tr>
+    <tr><td><strong>ECL</strong> (Europa Component Library)</td><td><code>*.ec.europa.eu</code> DG sites</td><td><code>.ecl-content-item</code></td><td>requests</td></tr>
+    <tr><td><strong>Drupal</strong> / OpenEuropa</td><td>agencies (EMA, ECHA, EASA, ACER)</td><td><code>.views-row</code>, <code>.field--name-</code></td><td>requests, some browser</td></tr>
+    <tr><td><strong>WordPress</strong></td><td>Joint Undertakings (F4E, rail, H2)</td><td><code>article</code></td><td>requests</td></tr>
+    <tr><td><strong>Power Pages / Dynamics</strong></td><td>chips-ju, some JUs</td><td><code>powerappsportal</code>, JS data-grid</td><td>browser + render-settle</td></tr>
+    <tr><td><strong>Jalios JCMS</strong></td><td>curia (CJEU)</td><td><code>/jcms/</code> paths</td><td>browser</td></tr>
+    <tr><td><strong>SharePoint</strong></td><td>ECA</td><td>SharePoint markup</td><td>browser</td></tr>
+    <tr><td><strong>SPA + search backend</strong></td><td>EUIPO, EUR-Lex search</td><td>empty shell + XHR</td><td>browser</td></tr>
+    <tr><td><strong>Bespoke</strong></td><td>long tail</td><td>none of the above</td><td>content-anchor fallback</td></tr>
+  </table>
+
+  <h2>Anti-bot walls</h2>
+  <p>The fetcher escalates: plain request &rarr; headless browser &rarr; cooldown retry,
+  with TLS-relaxed and render-settle modes. Seven wall types appear across the estate:
+  JS-WAF (EUR-Lex), Anubis proof-of-work (FRA), Cloudflare cooldown, 403/UA blocks
+  (EUDA), cookie handshakes, broken-TLS, JS-faceted search. Genuinely hard walls (EUDA
+  403, FRA Anubis) remain blocked — Brubru does not try to defeat them.</p>
+
+  <h2>Issue catalogue</h2>
+  <div class="kpis">
+    <div class="kpi green"><div class="n">9</div><div class="l">issues fixed</div></div>
+    <div class="kpi warn"><div class="n">1</div><div class="l">mitigated (deep mode)</div></div>
+    <div class="kpi blue"><div class="n">3</div><div class="l">honest residual limits</div></div>
+  </div>
+  <p class="mut">Symptom &rarr; diagnosis &rarr; fix. Status: <span class="tag">FIXED</span>
+  <span class="tag mit">MITIGATED</span> <span class="tag lim">KNOWN-LIMIT</span></p>
+
+  <h3>Date coverage, before &amp; after the fix</h3>
+  <div class="bars">
+    <div class="bar"><span class="lab">ACER</span><span class="track"><span class="fill" style="width:2%;background:#c2841a"></span></span><span class="v">0%</span></div>
+    <div class="bar"><span class="lab">ACER ✓</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="v">100%</span></div>
+    <div class="bar"><span class="lab">EASA</span><span class="track"><span class="fill" style="width:2%;background:#c2841a"></span></span><span class="v">0%</span></div>
+    <div class="bar"><span class="lab">EASA ✓</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="v">100%</span></div>
+    <div class="bar"><span class="lab">EIGE</span><span class="track"><span class="fill" style="width:2%;background:#c2841a"></span></span><span class="v">0%</span></div>
+    <div class="bar"><span class="lab">EIGE ✓</span><span class="track"><span class="fill" style="width:88%"></span></span><span class="v">88%</span></div>
+  </div>
+  <p class="mut">Light amber = before; blue = after the format-robust parser + detail-page
+  <code>complete_dates</code>. EIGE's 88% (not 100%) is a few non-article rows; enisa
+  stays low because its dates are not machine-extractable (the one honest residual).</p>
+
+  <div class="issue"><h3>I1 · Mojibake in titles <span class="tag">FIXED</span></h3>
+  <p><strong>Symptom:</strong> "Europe<code>â€™</code>s" — apostrophes and accents garbled.</p>
+  <p><strong>Diagnosis:</strong> plain requests defaults an undeclared <code>text/*</code> charset to ISO-8859-1, but EU pages are UTF-8.</p>
+  <p><strong>Fix:</strong> honour the page's real encoding when the charset header is absent. Result: <strong>0 mojibake</strong> across the whole estate.</p></div>
+
+  <div class="issue"><h3>I2 · Navigation / CTA junk as items <span class="tag">FIXED</span></h3>
+  <p><strong>Symptom:</strong> "Subscribe to F4E News", "Read more", "Registration" extracted as items and tagged into nonsense.</p>
+  <p><strong>Diagnosis:</strong> the noise filter only ran in the fallback path, not the platform card handlers.</p>
+  <p><strong>Fix:</strong> a centralised junk-title filter at every item-build site. 16/16 junk caught, 0 legit dropped.</p></div>
+
+  <div class="issue"><h3>I3 · Proper-noun / acronym pollution in tags <span class="tag">FIXED</span></h3>
+  <p><strong>Symptom:</strong> "Chips JU" &rarr; "jute"; "2nd EU-Japan" &rarr; "second stage of EMU".</p>
+  <p><strong>Diagnosis:</strong> short titles give the embedder nothing real; absolute cosine score does not separate signal from noise.</p>
+  <p><strong>Fix:</strong> a confidence gate — keep a tag only when several top matches agree on a EuroVoc domain, or the score margin is clear. No tags beats wrong tags. 8/8 garbage cases suppressed, 6/7 real topics kept.</p></div>
+
+  <div class="issue"><h3>I4 · Organisation / treaty NAMES as subjects <span class="tag">FIXED</span></h3>
+  <p><strong>Symptom:</strong> "Pacific Islands Forum", "EAEC Treaty" appear as subject tags.</p>
+  <p><strong>Diagnosis:</strong> EuroVoc mixes organisation, institution and treaty names into the same descriptor set as subjects.</p>
+  <p><strong>Fix:</strong> filter by EuroVoc's own domain structure (the organisations + institutions microthesauri + named treaties). 431 names removed; geography ("Community of Madrid") and legal subjects ("judgment of the Court") kept.</p></div>
+
+  <div class="issue"><h3>I5 · Power Pages data-grid returns 0 items <span class="tag">FIXED</span></h3>
+  <p><strong>Symptom:</strong> a Microsoft Power Pages portal (chips-ju Publications) yields nothing.</p>
+  <p><strong>Diagnosis:</strong> the data-grid renders ~12s after load; a short wait snapshots an empty "loading" state.</p>
+  <p><strong>Fix:</strong> a render-settle wait (poll until body text stops growing and no spinner shows) + a one-shot browser retry. chips-ju Publications: 0 &rarr; 6, now reliable.</p></div>
+
+  <div class="issue"><h3>I6 · Power Pages title in &lt;p&gt;, link is a JS span <span class="tag">FIXED</span></h3>
+  <p><strong>Symptom:</strong> even once loaded, the title sits in a <code>&lt;p&gt;</code> and the link is a "Click here" span with no <code>&lt;a&gt;</code>.</p>
+  <p><strong>Fix:</strong> permissive extraction for explicit item-class cards (<code>.publication-item</code>): title = a heading, else the longest paragraph; anchor optional. Scoped to item-class cards so generic chrome is untouched.</p></div>
+
+  <div class="issue"><h3>I7 · Permissive extraction over-matched chrome <span class="tag">FIXED</span></h3>
+  <p><strong>Symptom:</strong> after I6, JCMS (curia) started returning "About us" / language-switcher items.</p>
+  <p><strong>Fix:</strong> gate permissive extraction to explicit item-class cards only; generic cards keep the strict anchor-required path. Lesson: every relaxation needs a cross-platform regression sweep.</p></div>
+
+  <div class="issue mit"><h3>I8 · Thin-title classification <span class="tag mit">MITIGATED</span></h3>
+  <p><strong>Symptom:</strong> event listings (mostly proper-noun names) tag poorly even after I3.</p>
+  <p><strong>Fix:</strong> opt-in <code>?deep=true</code> fetches each item's detail page and classifies on the full article body. F4E "liquid nitrogen cooling" went from no tags to "reactor cooling system / nuclear fusion".</p></div>
+
+  <div class="issue"><h3>I9 · Dates near-zero across the estate <span class="tag">FIXED</span></h3>
+  <p><strong>Symptom:</strong> most listings returned items with no date.</p>
+  <p><strong>Diagnosis (parser):</strong> the date regex required "DD Month YYYY" exactly — missing ordinals ("24th June"), US order, and numeric dates.</p>
+  <p><strong>Diagnosis (location):</strong> some Drupal sites carry no date on the listing card at all; it lives only on the article's detail page.</p>
+  <p><strong>Fix:</strong> a format-robust date parser (preferring real date elements) + opt-in <code>?complete_dates=true</code> to recover the date from the detail page. ACER/agriculture/transport 0% &rarr; 100%; eige 0% &rarr; 88%; easa 0% &rarr; 100%.</p></div>
+
+  <div class="issue"><h3>I10 · Source-data hygiene <span class="tag">REPORTED</span></h3>
+  <p><strong>Symptom:</strong> some source URLs 404 or carry trailing zero-width spaces / <code>http://</code> (7 zero-width, 31 http, ~48 hard 404s in commission / consilium).</p>
+  <p><strong>Diagnosis:</strong> copy-paste artefacts in the API docs, not engine bugs. The scan flags them for a clean-up pass.</p></div>
+
+  <div class="issue"><h3>I11 · Filter/search forms extracted as items <span class="tag">FIXED</span></h3>
+  <p><strong>Symptom:</strong> dateless "items" that are really form fields (a call-deadline filter, an <code>ecl-datepicker</code> widget).</p>
+  <p><strong>Fix:</strong> strip <code>form</code>, <code>.ecl-datepicker</code>, <code>[role=search]</code>, <code>.js-form-item</code> before card selection.</p></div>
+
+  <h2>Residual limitations (honest)</h2>
+  <div class="issue lim"><p><strong>Hard anti-bot walls</strong> (EUDA 403, FRA Anubis) stay blocked.</p>
+  <p><strong>EuroVoc data-modelling quirks:</strong> a few bodies (EUISS, "Conference on Disarmament") are filed under topic domains, so they survive the I4 filter on security/defence text.</p>
+  <p><strong>Non-extractable dates:</strong> a small class of fully-JS sites (enisa) hide the date in relative or image form, unrecoverable even when rendered.</p></div>
+
+  <h2>Methodology</h2>
+  <p>Golden URLs per platform (probed N passes; non-determinism is a bug) + an estate-wide
+  concurrent scan that characterises every URL (kind, status, platform, anti-bot) and
+  scores listing extraction (items, date coverage, junk, duplicates, mojibake). Every new
+  bug becomes a regression fixture. <span class="mut">Caveat: the 28-worker scan trips some
+  per-host rate limits, so 429/403 counts are an upper bound on "blocked".</span></p>
+
+  <footer>
+    Brubru &middot; All the EU, with AI. &middot; <a href="mailto:hello@beresol.eu">hello@beresol.eu</a><br>
+    Data: estate scan of 8,544 EU URLs across 232 domains. Engine: <code>/api/v2/extract</code>.
+  </footer>
+</div>
+</body>
+</html>

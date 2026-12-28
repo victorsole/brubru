@@ -21,18 +21,18 @@
  * Usage:  node scripts/generate_sitemap.mjs
  */
 
-import { readdirSync, statSync, writeFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
+import { execFileSync } from 'child_process';
 import { join, relative, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { htmlFiles, pathOf, isUnlisted, read, canonicals, isNoindex } from './seo_lib.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = resolve(__dirname, '..', 'dist');
-const DATA_CATALAN = resolve(__dirname, '..', '..', 'data', 'legislacio-ue-catala');
+// Gitignored, so a git worktree does not have it: point CATALAN_DIR at the main checkout's copy.
+const DATA_CATALAN = process.env.CATALAN_DIR || resolve(__dirname, '..', '..', 'data', 'legislacio-ue-catala');
 const SITE = 'https://brubru.beresol.eu';
-const TODAY = new Date().toISOString().slice(0, 10);
 
-const SKIP_DIRS = new Set(['assets', 'New-Yorker-Font', 'efpia']);
-const SKIP_FILES = new Set(['_original_index.html']);
 
 const ROUTE_META = {
   '/':                              { priority: 1.0, changefreq: 'weekly'  },
@@ -48,8 +48,6 @@ const ROUTE_META = {
   '/subprocessors/':                { priority: 0.4, changefreq: 'yearly'  },
   '/guides/':                       { priority: 0.9, changefreq: 'daily'   },
   '/data-architecture/':            { priority: 0.8, changefreq: 'monthly' },
-  '/clientpitch/':                  { priority: 0.5, changefreq: 'monthly' },
-  '/innoviris/':                    { priority: 0.4, changefreq: 'yearly'  },
   '/eu-inc/':                       { priority: 0.9, changefreq: 'weekly'  },
   '/industrial-accelerator-act/':   { priority: 0.9, changefreq: 'weekly'  },
   '/digital-networks-act/':         { priority: 0.9, changefreq: 'weekly'  },
@@ -117,14 +115,7 @@ const ROUTE_META = {
   '/eucanon/2022-2464_csrd/':                { priority: 0.9, changefreq: 'monthly' },
   '/eucanon/2024-1760_csddd/':               { priority: 0.9, changefreq: 'monthly' },
   '/legislacio-ue-catala/':         { priority: 0.9, changefreq: 'daily'   },
-  '/main/':                         { priority: 0.9, changefreq: 'daily'   },
-  '/my-eu-bubble/':                 { priority: 0.9, changefreq: 'daily'   },
-  '/amendator/':                    { priority: 0.9, changefreq: 'daily'   },
-  '/eulawcomply/':                  { priority: 0.8, changefreq: 'weekly'  },
-  '/tenderator/':                   { priority: 0.8, changefreq: 'weekly'  },
 };
-
-const SPA_ROUTES = ['/main/', '/my-eu-bubble/', '/amendator/', '/eulawcomply/', '/tenderator/'];
 
 const DEEP_DIVE_DIRS = [
   'eu-inc', 'industrial-accelerator-act', 'digital-networks-act',
@@ -152,44 +143,35 @@ function metaFor(urlPath) {
   return { priority: 0.7, changefreq: 'monthly' };
 }
 
-function shouldSkipName(name) {
-  if (name.startsWith('.')) return true;     // .htaccess, .DS_Store
-  if (name.startsWith('_')) return true;     // _assets, _original_index.html, etc.
-  if (name.includes(' ')) return true;       // macOS Finder duplicates ("foo 2.html")
-  if (SKIP_DIRS.has(name)) return true;
-  if (SKIP_FILES.has(name)) return true;
-  return false;
+/** Every public page of dist/ that names itself as the original. App routes (/main, ...) are an empty shell: not listed. */
+function addPages(urls) {
+  for (const file of htmlFiles()) {
+    const path = pathOf(file);
+    if (isUnlisted(path)) continue;
+    const html = read(file);
+    if (!isNoindex(html) && canonicals(html)[0] === SITE + path) urls.add(path);
+  }
 }
 
-function walkDir(root, urls) {
-  let entries;
-  try {
-    entries = readdirSync(root, { withFileTypes: true });
-  } catch {
-    return urls;
+/** Date of the last commit that changed each file under frontend/public/. A date that moves on every build teaches crawlers to ignore it. */
+function commitDates() {
+  const log = execFileSync('git', ['log', '--format=@%cs', '--name-only', '--relative', '--', 'public'], { cwd: resolve(__dirname, '..'), maxBuffer: 1 << 28 }).toString();
+  const dates = new Map();
+  let day = '';
+  for (const line of log.split('\n')) {
+    if (line.startsWith('@')) day = line.slice(1);
+    else if (line && !dates.has(line)) dates.set(line, day);
   }
-  for (const entry of entries) {
-    if (shouldSkipName(entry.name)) continue;
+  return dates;
+}
+const DATES = commitDates();
+const CATALAN_DATES = new Map();
 
-    const full = join(root, entry.name);
-    if (entry.isDirectory()) {
-      const indexPath = join(full, 'index.html');
-      try {
-        if (statSync(indexPath).isFile()) {
-          const rel = '/' + relative(DIST, full).split('/').join('/') + '/';
-          urls.add(rel);
-        }
-      } catch { /* no index.html */ }
-      walkDir(full, urls);
-    } else if (entry.isFile() && entry.name.endsWith('.html')) {
-      if (entry.name === 'index.html') continue;
-      const rel = '/' + relative(DIST, full).split('/').join('/');
-      // The API docs pages are served at their address without .html: SiteGround's nginx caches a .html address
-      // in the browser for 180 days, the bare one reaches Apache and is never cached (register O284).
-      urls.add(rel.startsWith('/api/docs/') ? rel.replace(/\.html$/, '') : rel);
-    }
-  }
-  return urls;
+function lastmod(path) {
+  if (CATALAN_DATES.has(path)) return CATALAN_DATES.get(path);
+  const base = `public${path}`;
+  // A language file made at build time (/x/ca.html) changes with the page it is made from.
+  return DATES.get(path.endsWith('/') ? `${base}index.html` : base) || DATES.get(`${base}.html`) || DATES.get(`${dirname(base)}/index.html`);
 }
 
 function walkCatalanData(urls) {
@@ -203,14 +185,33 @@ function walkCatalanData(urls) {
   let added = 0;
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
-    if (shouldSkipName(entry.name)) continue;
+    if (/^[._]| |-softcatala$/.test(entry.name)) continue;
     const indexPath = join(DATA_CATALAN, entry.name, 'index.html');
     try {
       if (statSync(indexPath).isFile()) {
-        urls.add(`/legislacio-ue-catala/${entry.name}/`);
+        const path = `/legislacio-ue-catala/${entry.name}/`;
+        urls.add(path);
+        CATALAN_DATES.set(path, statSync(indexPath).mtime.toISOString().slice(0, 10));
         added++;
       }
     } catch { /* no index */ }
+  }
+  // The daily Official Journal job publishes acts that are not in this folder. Refresh the list first:
+  // python3.12 backend/scripts/export_live_catalan_ids.py
+  const list = resolve(DATA_CATALAN, '..', 'catalan_live_ids.tsv');
+  if (!existsSync(list)) {
+    console.warn('[sitemap] WARNING data/catalan_live_ids.tsv not found: acts published by the daily job are left out');
+    return added;
+  }
+  const ageDays = (Date.now() - statSync(list).mtimeMs) / 86400000;
+  if (ageDays > 7) console.warn(`[sitemap] WARNING catalan_live_ids.tsv is ${Math.round(ageDays)} days old: run export_live_catalan_ids.py`);
+  for (const line of readFileSync(list, 'utf-8').split('\n').filter(Boolean)) {
+    const [act, day] = line.split('\t');
+    const path = `/legislacio-ue-catala/${act}/`;
+    if (urls.has(path)) continue;
+    urls.add(path);
+    CATALAN_DATES.set(path, day);
+    added++;
   }
   return added;
 }
@@ -224,7 +225,7 @@ function buildUrlset(urlPaths) {
     const m = metaFor(url);
     lines.push('  <url>');
     lines.push(`    <loc>${SITE}${url}</loc>`);
-    lines.push(`    <lastmod>${TODAY}</lastmod>`);
+    if (lastmod(url)) lines.push(`    <lastmod>${lastmod(url)}</lastmod>`);
     lines.push(`    <changefreq>${m.changefreq}</changefreq>`);
     lines.push(`    <priority>${m.priority.toFixed(1)}</priority>`);
     lines.push('  </url>');
@@ -233,15 +234,16 @@ function buildUrlset(urlPaths) {
   return lines.join('\n') + '\n';
 }
 
-function buildSitemapIndex(childFilenames) {
+function buildSitemapIndex(children) {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ];
-  for (const name of childFilenames) {
+  for (const [name, urls] of children) {
     lines.push('  <sitemap>');
     lines.push(`    <loc>${SITE}/${name}</loc>`);
-    lines.push(`    <lastmod>${TODAY}</lastmod>`);
+    const newest = urls.map(lastmod).filter(Boolean).sort().pop();
+    if (newest) lines.push(`    <lastmod>${newest}</lastmod>`);
     lines.push('  </sitemap>');
   }
   lines.push('</sitemapindex>');
@@ -256,9 +258,8 @@ function isCatalanAct(urlPath) {
 
 function main() {
   const urls = new Set();
-  urls.add('/');
-  walkDir(DIST, urls);
-  for (const r of SPA_ROUTES) urls.add(r);
+  addPages(urls);
+  urls.add('/legislacio-ue-catala/');
   const catalanAdded = walkCatalanData(urls);
 
   const sorted = [...urls].sort();
@@ -266,10 +267,15 @@ function main() {
   const acts = sorted.filter((u) => isCatalanAct(u));
 
   writeFileSync(join(DIST, 'sitemap-pages.xml'), buildUrlset(pages), 'utf-8');
+  // Without the corpus this file would list no act, and uploading it would drop 41,000 pages from the sitemap.
+  if (!acts.length) {
+    console.error('[sitemap] No Catalan act found: set CATALAN_DIR to data/legislacio-ue-catala of the main checkout.');
+    process.exit(1);
+  }
   writeFileSync(join(DIST, 'sitemap-legislacio.xml'), buildUrlset(acts), 'utf-8');
   writeFileSync(
     join(DIST, 'sitemap.xml'),
-    buildSitemapIndex(['sitemap-pages.xml', 'sitemap-legislacio.xml']),
+    buildSitemapIndex([['sitemap-pages.xml', pages], ['sitemap-legislacio.xml', acts]]),
     'utf-8',
   );
 

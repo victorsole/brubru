@@ -15,6 +15,8 @@ User-agent: GPTBot
 User-agent: ChatGPT-User
 User-agent: OAI-SearchBot
 User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
 User-agent: Claude-Web
 User-agent: anthropic-ai
 User-agent: PerplexityBot
@@ -25,6 +27,7 @@ User-agent: CCBot
 User-agent: Amazonbot
 User-agent: Bytespider
 User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
 User-agent: cohere-ai
 User-agent: DuckAssistBot
 User-agent: MistralAI-User
@@ -37,4 +40,4 @@ Sitemap: https://brubru.beresol.eu/sitemap.xml
 
 # LLMs.txt - AI/LLM site description
 # https://llmstxt.org
-Llmstxt: https://brubru.beresol.eu/llms.txt
+# https://brubru.beresol.eu/llms.txt

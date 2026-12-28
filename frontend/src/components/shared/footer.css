@@ -82,8 +82,7 @@
 }
 
 .footer__section:last-child {
-  flex-shrink: 0;
-  min-width: fit-content;
+  min-width: 0;
 }
 
 .footer__section--nav {
@@ -253,8 +252,7 @@
   }
 
   .footer__section--nav {
-    flex: 0 0 auto;
-    min-width: 300px;
+    flex: 1 1 300px;
   }
 }
 

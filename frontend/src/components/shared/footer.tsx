@@ -80,6 +80,18 @@ export const Footer = ({ isSidebarOpen }: FooterProps) => {
               >
                 {t('footer.contact')}
               </a>
+              <a href="/explainers/" className="footer__link">
+                {t('footer.explainers')}
+              </a>
+              <a href="/eucanon/" className="footer__link">
+                {t('footer.euCanon')}
+              </a>
+              <a href="/guides/" className="footer__link">
+                {t('footer.guides')}
+              </a>
+              <a href="/legislacio-ue-catala/" className="footer__link">
+                {t('footer.catalanLaw')}
+              </a>
               <Link to="/privacy" className="footer__link">
                 {t('footer.privacyPolicy')}
               </Link>

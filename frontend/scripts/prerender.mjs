@@ -43,14 +43,14 @@ const ROUTES = [
   { path: '/', title: 'Brubru - AI Companion for EU Advocacy', description: 'AI-powered strategic advocacy assistant for EU policy professionals. Analyse legislation, draft amendments, and navigate EU institutional processes.' },
   { path: '/login', title: 'Login - Brubru', description: 'Sign in to Brubru, your AI companion for EU policy advocacy.' },
   { path: '/signup', title: 'Sign Up - Brubru', description: 'Create your Brubru account and start navigating EU policy with AI.' },
-  { path: '/about', title: 'About - Brubru', description: 'Learn about Brubru, the AI-powered platform helping EU policy professionals with legislative analysis, amendments, and advocacy.' },
+  { path: '/about', title: 'About Brubru: AI assistant for EU policy professionals', description: 'Learn about Brubru, the AI-powered platform helping EU policy professionals with legislative analysis, amendments, and advocacy.' },
   { path: '/contact', title: 'Contact - Brubru', description: 'Get in touch with the Brubru team at Beresol.' },
   { path: '/privacy', title: 'Privacy Policy - Brubru', description: 'Brubru privacy policy. How we handle your data.' },
   { path: '/terms', title: 'Terms of Service - Brubru', description: 'Brubru terms of service and conditions of use.' },
   { path: '/cookies', title: 'Cookie Policy - Brubru', description: 'Brubru cookie policy and tracking information.' },
   { path: '/subprocessors', title: 'Subprocessors - Brubru', description: 'List of third-party subprocessors used by Brubru.' },
   { path: '/api/try', title: 'API Console - Brubru', description: 'Call the Brubru API from your browser, with no account: every route, a form built from its parameters, and the live EU rows that come back.' },
-  { path: '/api', title: 'Brubru API - The EU, structured.', description: 'Brubru Data Provider API. REST + MCP access to 28,500+ EU laws, 2,000+ legislative procedures, live consultation feedback, commissioner agendas, and legal-text intelligence. Professional subscription.' },
+  { path: '/api', title: 'Brubru API - The EU, structured.', description: 'Brubru Data Provider API. REST + MCP access to 28,000+ EU laws, 2,000+ legislative procedures, live consultation feedback, commissioner agendas, and legal-text intelligence. Professional subscription.' },
 ];
 
 async function prerender() {
@@ -97,7 +97,8 @@ async function prerender() {
     await new Promise((r) => setTimeout(r, 1000));
 
     // Inject per-route <title>, <meta description>, canonical, OG and Twitter tags
-    const canonicalUrl = route.path === '/' ? SITE_URL + '/' : SITE_URL + route.path;
+    // The served form: /about/ (what the sitemap lists), not /about, which redirects to it.
+    const canonicalUrl = route.path === '/' ? SITE_URL + '/' : `${SITE_URL}${route.path}/`;
     await page.evaluate((meta) => {
       document.title = meta.title;
 
@@ -212,9 +213,14 @@ async function prerender() {
   // The clean shell has an empty #root, so main.tsx takes the createRoot path
   // (no hydration) and renders the real route fresh.
   try {
-    const { renameSync } = await import('fs');
-    renameSync(backupIndex, resolve(DIST, 'app.html'));
-  } catch { /* no-op */ }
+    const { unlinkSync } = await import('fs');
+    // The shell answers for every app route, so it must not claim to be the homepage, nor be indexed: it has no text.
+    const shell = readFileSync(backupIndex, 'utf8')
+      .replace(/\s*<link rel="canonical"[^>]*>/, '')
+      .replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>');
+    writeFileSync(resolve(DIST, 'app.html'), shell, 'utf-8');
+    unlinkSync(backupIndex);
+  } catch (err) { console.error('[prerender] app.html was not written:', err); process.exit(1); }
 
   const rendered = results.filter((r) => r.hasContent).length;
   const skipped = results.filter((r) => !r.hasContent).length;

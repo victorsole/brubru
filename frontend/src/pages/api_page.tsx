@@ -340,7 +340,7 @@ eurovoc.classify("...", backend="brubru", api_key="brubru_live_...")`}</code></p
               <a className="api-page__cta api-page__cta--primary" href="/api/docs">
                 <span className="mdi mdi-book-open-variant" /> {t('api.cta.openRef')}
               </a>
-              <a className="api-page__cta api-page__cta--secondary" href="/health">
+              <a className="api-page__cta api-page__cta--secondary" href="https://brubru-production.up.railway.app/health">
                 <span className="mdi mdi-heart-pulse" /> {t('api.cta.ping')}
               </a>
             </div>
