@@ -5,7 +5,8 @@ TED publishes no status. Every notice was stored "open" at insert and never revi
 growing every day), and all 104 contract-award notices said "open" though an award ends the
 competition. One rule, as for the F&T calls: the dates decide.
 
-    award (result) and contract-modification notices  -> closed
+    award (result), contract-modification, direct-award announcement (veat), completion and
+    business-registration notices: nothing to answer   -> closed
     no deadline: prior information (planning)          -> forthcoming; a call for competition (eForms
                                                           or a legacy form) -> unknown (28 Oct 2026,
                                                           O98: 10 state none); any other keeps its status
@@ -22,8 +23,11 @@ from collections import Counter
 
 from sqlalchemy import text
 
+# TED form types that invite nothing: never an opportunity.
+NOT_OPPORTUNITIES = ("result", "cont-modif", "dir-awa-pre", "completion", "bri")
+
 STATUS_SQL = """CASE
-    WHEN form_type IN ('result', 'cont-modif') THEN 'closed'
+    WHEN form_type IN ('result', 'cont-modif', 'dir-awa-pre', 'completion', 'bri') THEN 'closed'
     WHEN submission_deadline IS NULL THEN
         CASE WHEN form_type = 'planning' THEN 'forthcoming'
              WHEN form_type IN ('competition', 'legacy') THEN 'unknown' ELSE status END
@@ -47,6 +51,12 @@ def refresh(db, *, apply: bool, chunk: int = 1000) -> Counter:
                 {"ids": ids[i:i + chunk]})
             db.commit()
     return moves
+
+
+def refresh_for(db, publication_numbers: list) -> None:
+    """The same rule for the notices just written, so none is served "unknown" until the daily pass."""
+    db.execute(text(f"UPDATE tenders SET status = {STATUS_SQL} WHERE publication_number = ANY(:pubs) "
+                    f"AND status IS DISTINCT FROM ({STATUS_SQL})"), {"pubs": publication_numbers})
 
 
 # The TED notices the F&T Portal also lists sit in ft_calls_for_tenders under their TED number,

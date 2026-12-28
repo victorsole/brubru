@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import Numeric, String, and_, cast, column, func, literal, literal_column, null, select, table, text, union_all
+from sqlalchemy import Numeric, String, and_, cast, column, func, literal, literal_column, null, or_, select, table, text, union_all
 from sqlalchemy.orm import Session
 
 from api.v1 import funding_tenders_collections as ft
@@ -39,6 +39,7 @@ from core.database import get_db
 from models.funding_tenders import FtCallForProposals, FtCallForTenders
 from models.tender import Tender
 from models.user import User
+from services.tenders.status import NOT_OPPORTUNITIES
 from services.funding.shared_fields import AMOUNT_EUR_RULE, page_amounts_eur, with_body_names
 from ..economy_endpoints import (FUNDING_LISTS, _DETAIL_COLS, _PROCUREMENT_COLS, _as_funding, _row_to_item,
                                  build_envelope)
@@ -56,7 +57,7 @@ _ITEM_PATHS = {"ted": "/api/v2/funding/tenders/{}", "ft_tender": "/api/v2/fundin
 _t = table("tenders", *map(column, (
     "id", "publication_number", "title", "description", "summary", "official_name", "publication_date",
     "created_at", "updated_at", "submission_deadline", "status", "estimated_value", "estimated_value_currency",
-    "buyer_country", "source")))
+    "buyer_country", "source", "form_type")))
 _f = table("ft_calls_for_tenders", *map(column, (
     "id", "tender_reference", "title", "description", "contracting_authority", "published_at", "first_seen_at",
     "content_updated_at", "deadline", "status", "estimated_value", "value_currency", "source_url", "is_test")))
@@ -90,6 +91,10 @@ _AGENCY_NOT_FT_COPY = text(
     f"AND NOT EXISTS (SELECT 1 FROM ft_calls_for_proposals x WHERE NOT x.is_test AND upper(x.topic_id) = {_AGENCY_FT_TOPIC})")
 
 
+# Awards, contract changes and direct-award announcements are on /tenders, but nobody can bid on them.
+_TED_INVITES = or_(_t.c.form_type.is_(None), _t.c.form_type.notin_(NOT_OPPORTUNITIES))
+
+
 def _utc(col):
     """A naive UTC timestamp (the F&T tables) as a timestamptz, so every side of the union compares alike."""
     return func.timezone("UTC", col)
@@ -114,7 +119,7 @@ def _sources(q: Optional[str], programme: Optional[str]):
         side("ted", _t.c.id, literal("tender"), cast(null(), String), _t, _t.c.publication_date, _t.c.created_at,
              _t.c.updated_at, _t.c.submission_deadline, _t.c.status, literal_column(ted._TED_EUR), _t.c.buyer_country,
              cast(null(), String), (_t.c.title, _t.c.description, _t.c.summary, _t.c.official_name),
-             _TED_NOT_FT_COPY),
+             _TED_NOT_FT_COPY, _TED_INVITES),
         side("ft_tender", _f.c.id, literal("tender"), literal("ftportal"), _f, _utc(_f.c.published_at),
              _f.c.first_seen_at, _f.c.content_updated_at, _utc(_f.c.deadline), _f.c.status,
              literal_column(ft._FT_TENDER_EUR), cast(null(), String), cast(null(), String),

@@ -34,12 +34,14 @@ from typing import Optional, List, Dict, Any
 # path. That ImportError is why the TED fetch was never scheduled.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from sqlalchemy.orm import defer  # noqa: E402
 from core.database import SessionLocal  # noqa: E402
 from models.tender import Tender, TenderFetchJob  # noqa: E402
 from services.tenders.ted_client import TEDClient, ProcedureType  # noqa: E402
 from services.tenders.eforms_parser import EFormsParser  # noqa: E402
 from services.tenders.sme_scorer import SMEScorer  # noqa: E402
 from services.tenders.country_codes import normalise_country  # noqa: E402
+from services.tenders.status import refresh_for  # noqa: E402
 
 # Stream only. A FileHandler here wrote tender_fetch.log into whatever the cwd
 # was, which under cron is backend/ -- a log file nobody reads, in the repo.
@@ -71,6 +73,26 @@ SME_FRIENDLY_CPV_PREFIXES = [
 ]
 
 
+# Notices written and committed together: a failure loses one chunk, and no transaction is long.
+CHUNK = 500
+
+
+def in_open_bid_scope(procedure_type, deadline, published) -> bool:
+    """The scope held before 28 Dec 2026: an open procedure with 14 days or more to bid. Only these
+    keep their eForms XML (57 KB a notice; TED serves it again for any other)."""
+    return bool(procedure_type == "open" and deadline and published
+                and (deadline.date() - published.date()).days >= DEFAULT_MIN_DEADLINE_DAYS)
+
+
+def _fit_columns(tender: Tender) -> None:
+    """Keep a notice whose value is longer than its column: cut the text, drop an over-long address."""
+    for column in Tender.__table__.columns:
+        size = getattr(column.type, "length", None)
+        value = getattr(tender, column.key, None)
+        if size and isinstance(value, str) and len(value) > size:
+            setattr(tender, column.key, None if column.key.endswith("_url") else value[:size])
+
+
 class TenderFetcher:
     """
     Fetches and processes tenders from TED API.
@@ -90,6 +112,8 @@ class TenderFetcher:
         dry_run: bool = False,
         xml_concurrency: int = 4,
         xml_rate: float = 8.0,
+        all_notices: bool = False,
+        only_new: bool = False,
     ):
         self.max_value = max_value
         self.min_deadline_days = min_deadline_days
@@ -100,6 +124,10 @@ class TenderFetcher:
         # in flight. ~1,600 notices (a full day) take ~3.5 minutes.
         self.xml_concurrency = xml_concurrency
         self.xml_rate = xml_rate
+        # Every TED notice (awards, prior information, every procedure), not only open calls
+        # with 14 days or more to bid (owner decision, 28 Dec 2026).
+        self.all_notices = all_notices
+        self.only_new = only_new      # a backfill leaves stored notices untouched
 
         self.parser = EFormsParser()
         self.scorer = SMEScorer()
@@ -168,10 +196,10 @@ class TenderFetcher:
                     query_string = client._build_query(
                         cpv_codes=cpv_codes,
                         countries=countries,
-                        procedure_types=[ProcedureType.OPEN],
+                        procedure_types=None if self.all_notices else [ProcedureType.OPEN],
                         publication_date_from=day,
                         publication_date_to=day,
-                        deadline_from=deadline_from,
+                        deadline_from=None if self.all_notices else deadline_from,
                     )
                     scan = await client.fetch_all_notices(query_string)
                     notices = scan["notices"]
@@ -195,8 +223,6 @@ class TenderFetcher:
                         self.stats["incomplete_days"].append(day.isoformat())
 
                     await self._process_day(notices, client)
-                    if not self.dry_run:
-                        self.db.commit()
 
                     if remaining == 0:
                         break
@@ -232,6 +258,24 @@ class TenderFetcher:
         return self.stats
 
     async def _process_day(self, notices: List[Dict[str, Any]], client: TEDClient):
+        """One day's notices in chunks ordered by publication number (the table's unique key), each
+        committed on its own with its statuses set."""
+        ordered = sorted(notices, key=lambda n: self._publication_number(n) or "")
+        for start in range(0, len(ordered), CHUNK):
+            chunk = ordered[start:start + CHUNK]
+            try:
+                await self._process_chunk(chunk, client)
+                if not self.dry_run:
+                    self.db.flush()
+                    refresh_for(self.db, [p for p in (self._publication_number(n) for n in chunk) if p])
+                    self.db.commit()
+            except Exception as e:  # noqa: BLE001 -- one chunk never stops the rest; the run fails
+                self.db.rollback()
+                self.stats["errors"] += 1
+                self.stats["error_details"].append(str(e)[:500])
+                logger.error(f"[ERROR] Chunk of {len(chunk)} notices not written: {str(e)[:500]}")
+
+    async def _process_chunk(self, notices: List[Dict[str, Any]], client: TEDClient):
         """Upsert one day's notices, fetching the XML they need in parallel.
 
         XML used to be fetched one notice at a time with a 0.5 s sleep, about
@@ -242,12 +286,16 @@ class TenderFetcher:
         """
         pubs = [self._publication_number(n) for n in notices]
         pubs = [p for p in pubs if p]
-        has_xml: Dict[str, bool] = {}
+        complete: set = set()        # stored rows whose XML is not asked for again
         if pubs:
-            for pub, xml_present in self.db.query(
-                Tender.publication_number, Tender.xml_content.isnot(None)
+            for pub, xml_present, form, procedure, deadline, published in self.db.query(
+                Tender.publication_number, Tender.xml_content.isnot(None), Tender.form_type,
+                Tender.procedure_type, Tender.submission_deadline, Tender.publication_date,
             ).filter(Tender.publication_number.in_(pubs)).all():
-                has_xml[pub] = bool(xml_present)
+                # Without XML by choice (outside the open-bid scope), not because a download failed.
+                if self.only_new or xml_present or (self.all_notices and form
+                                   and not in_open_bid_scope(procedure, deadline, published)):
+                    complete.add(pub)
         # Hand the connection back BEFORE the XML downloads. A full day is
         # minutes of network work, and a Session held idle across it died on
         # 15 Sep 2026 with "SSL connection has been closed unexpectedly" at the
@@ -255,13 +303,15 @@ class TenderFetcher:
         # checkout). Ending the transaction here makes the re-query below check
         # out a fresh, pinged connection.
         self.db.rollback()
-        need_xml = [p for p in pubs if not has_xml.get(p)]
+        need_xml = [p for p in pubs if p not in complete]
         xml_cache = await self._fetch_xml_batch(need_xml, client)
 
         existing: Dict[str, Tender] = {}
         if pubs:
-            for t in self.db.query(Tender).filter(Tender.publication_number.in_(pubs)).all():
+            for t in (self.db.query(Tender).options(defer(Tender.xml_content), defer(Tender.raw_json))
+                      .filter(Tender.publication_number.in_(pubs)).all()):
                 existing[t.publication_number] = t
+        self._complete = complete
 
         for i, notice in enumerate(notices):
             try:
@@ -350,8 +400,8 @@ class TenderFetcher:
             return
 
         async def _xml() -> Optional[str]:
-            if xml_cache is not None and publication_number in xml_cache:
-                return xml_cache[publication_number]
+            if xml_cache is not None:
+                return xml_cache.get(publication_number)
             try:
                 return await client.get_notice_xml(publication_number)
             except Exception as e:
@@ -365,12 +415,16 @@ class TenderFetcher:
                 Tender.publication_number == publication_number
             ).first()
 
+        if row and self.only_new:
+            self.stats["skipped"] += 1
+            return
+
         if row:
             self._update_tender(row, notice)
             self.stats["updated"] += 1
 
-            # Backfill XML if missing
-            if not row.xml_content:
+            # Backfill XML if missing (never loaded from the row to find out: 57 KB a notice)
+            if (publication_number not in self._complete if xml_cache is not None else not row.xml_content):
                 xml_content = await _xml()
                 if xml_content:
                     row.xml_content = xml_content
@@ -480,7 +534,7 @@ class TenderFetcher:
             lots=parsed_data.get("lots"),
             ted_url=f"https://ted.europa.eu/en/notice/{publication_number}/html",
             xml_content=xml_content,
-            status="open",
+            status="unknown",  # set from the notice type and deadline when the chunk is written
             source="ted_api",
             created_at=datetime.now(timezone.utc),
             updated_at=datetime.now(timezone.utc)
@@ -493,6 +547,10 @@ class TenderFetcher:
         # computed and dropped at commit. `sme_analysis` (JSONB) is the column.
         tender.sme_analysis = sme_analysis
 
+        if (self.all_notices and tender.form_type and not in_open_bid_scope(
+                tender.procedure_type, tender.submission_deadline, tender.publication_date)):
+            tender.xml_content = None
+        _fit_columns(tender)
         return tender
 
     def _update_tender(self, tender: Tender, notice: Dict[str, Any]):
@@ -734,6 +792,11 @@ async def main():
         help="Max XML requests per second across all workers (default: 8)"
     )
     parser.add_argument(
+        "--all-notices",
+        action="store_true",
+        help="Every TED notice of the day, not only open calls with 14 days or more to bid"
+    )
+    parser.add_argument(
         "--include-framework",
         action="store_true",
         help="Include framework agreements (excluded by default)"
@@ -775,6 +838,7 @@ async def main():
         dry_run=args.dry_run,
         xml_concurrency=args.xml_concurrency,
         xml_rate=args.xml_rate,
+        all_notices=args.all_notices,
     )
 
     stats = await fetcher.fetch_tenders(

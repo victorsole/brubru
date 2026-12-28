@@ -30,6 +30,7 @@ from models.tender import Tender, TenderProfile, TenderMatch, TenderFetchJob
 from services.eic_call_calendar import next_batches as _eic_next_batches, conflict_note as _eic_conflict_note
 from services.tenders.tender_service import TenderService
 from services.tenders.matcher import TenderMatcher
+from services.tenders.status import NOT_OPPORTUNITIES
 from schemas.tender_schemas import (
     TenderSummary, TenderDetail,
     TenderProfileCreate, TenderProfileUpdate, TenderProfileResponse,
@@ -44,6 +45,10 @@ from services.tracking.tracked_files_seeder import _interest_list
 from services.tracking.pi_committee_crosswalk import cpv_for_interests, keywords_for_interests
 
 logger = logging.getLogger(__name__)
+
+# TED notices somebody can answer: awards, contract changes and direct-award announcements are not
+# opportunities, and have no deadline to drop them by.
+_TED_OPPORTUNITY = Tender.form_type.is_(None) | Tender.form_type.notin_(NOT_OPPORTUNITIES)
 
 router = APIRouter(
     prefix="/api/tenders",
@@ -2080,7 +2085,7 @@ def get_unified_feed(
         return or_(*ored)
 
     def _ted_query():
-        qry = db.query(Tender)
+        qry = db.query(Tender).filter(_TED_OPPORTUNITY)
         if status_filter == "open":
             qry = qry.filter((Tender.submission_deadline > now) | (Tender.submission_deadline.is_(None)))
         elif status_filter == "closed":
@@ -3215,7 +3220,7 @@ async def get_dashboard_stats(
 
     # --- per-source open-opportunity counts ---
     ted_open = _safe(lambda: db.query(Tender).filter(
-        (Tender.submission_deadline > now) | (Tender.submission_deadline.is_(None))
+        _TED_OPPORTUNITY, (Tender.submission_deadline > now) | (Tender.submission_deadline.is_(None))
     ).count())
     ft_proposals_open = _safe(lambda: db.query(FtCallForProposals).filter(
         FtCallForProposals.is_test == False,
