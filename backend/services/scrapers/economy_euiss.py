@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import (
-    Item, clean, norm_url, http_get, fetch_detail, _iso_dt, snapshot_topics,
+    Item, clean, norm_url, http_get, fetch_detail_dated, _iso_dt, snapshot_topics,
 )
 
 _BASE = "https://www.iss.europa.eu"
@@ -86,7 +86,9 @@ def _scrape(pages, item_type: str, *, fetch_bodies: bool) -> list[Item]:
                               source_kind="html", guid=purl))
     if fetch_bodies:
         for it in items:
-            body_txt, body_html, kind = fetch_detail(it.public_url)
+            # The listing cards carry no date; the item's own page does.
+            body_txt, body_html, kind, page_date, _carrier = fetch_detail_dated(it.public_url)
+            it.document_date = it.document_date or page_date
             it.body_txt, it.body_html = body_txt, body_html
             if kind == "pdf":
                 it.source_kind = "pdf"

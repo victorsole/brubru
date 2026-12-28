@@ -62,6 +62,15 @@ def _mdy(s: str) -> datetime | None:
         return None
 
 
+def _url_day(url: str) -> datetime | None:
+    """An event's address names its day: /events/2027/04/19/..."""
+    m = re.search(r"/events/(\d{4})/(\d{2})/(\d{2})/", url)
+    try:
+        return datetime(int(m[1]), int(m[2]), int(m[3]), tzinfo=timezone.utc) if m else None
+    except ValueError:
+        return None
+
+
 def _parse_cards(html: str, page_url: str = _BASE):
     soup = BeautifulSoup(html, "html.parser")
     out = []
@@ -82,6 +91,7 @@ def _parse_cards(html: str, page_url: str = _BASE):
         url = urllib.parse.urljoin(page_url, href)
         t = card.select_one("time")
         doc_dt = _mdy(t.get("datetime") or t.get_text(" ", strip=True)) if t else None
+        doc_dt = doc_dt or _url_day(url)
         out.append((norm_url(url), title, doc_dt))
     return out
 
