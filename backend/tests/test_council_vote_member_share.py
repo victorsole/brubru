@@ -117,3 +117,45 @@ def test_no_backup_no_write(db, monkeypatch):
     with pytest.raises(RuntimeError):
         fix.main(["--apply"])
     assert db.updates == []
+
+
+class _ChangingDb(_Db):
+    """Another writer rewrites the first row between the read and the update. The update is applied
+    as Postgres would: with the guard, only to a row that still reads as it did."""
+
+    def __init__(self, rows):
+        super().__init__(rows)
+        self.stored = {r["id"]: json.loads(json.dumps(r["country_breakdown"])) for r in rows}
+        self.first = rows[0]["id"]
+
+    def execute(self, statement, params=None):
+        sql = str(statement)
+        if not sql.startswith("UPDATE"):
+            return super().execute(statement, params)
+        self.stored[self.first]["meeting_no"] = "rewritten since"
+        guarded = "AND country_breakdown = CAST(:old AS jsonb)" in sql
+        hit = not guarded or self.stored[params["id"]] == json.loads(params["old"])
+        if hit:
+            self.stored[params["id"]] = json.loads(params["new"])
+        return type("R", (), {"rowcount": int(hit)})()
+
+
+def test_a_row_rewritten_since_the_read_is_left_alone(monkeypatch, tmp_path, capsys):
+    db = _ChangingDb(ROWS)
+    monkeypatch.setattr(fix, "SessionLocal", lambda: db)
+    monkeypatch.setattr(fix, "BACKUPS", tmp_path)
+    assert fix.main(["--apply"]) == 1
+    changed, other = db.stored[ROWS[0]["id"]], db.stored[ROWS[2]["id"]]
+    assert changed["meeting_no"] == "rewritten since" and changed["qmv"]["member_states_pct"] == 26
+    assert other["qmv"]["member_states_pct"] is None
+    assert "1 of 2 row(s) rewritten" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("argv, read_only", [([], True), (["--dry-run"], True), (["--apply"], False)])
+def test_only_a_dry_run_opens_its_transaction_read_only(db, argv, read_only):
+    ran = []
+    real = db.execute
+    db.execute = lambda statement, params=None: ran.append(str(statement)) or real(statement, params)
+    fix.main(argv)
+    assert (ran[0] == "SET TRANSACTION READ ONLY") is read_only
+    assert any("READ ONLY" in s for s in ran) is read_only

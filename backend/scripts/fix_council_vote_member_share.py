@@ -59,6 +59,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     db = SessionLocal()
     try:
+        if not args.apply:
+            db.execute(text("SET TRANSACTION READ ONLY"))      # first statement of the transaction
         rows = db.execute(text("SELECT id, vote_key, country_breakdown FROM ep_roll_call_votes "
                                "WHERE level = 'council' ORDER BY vote_key")).mappings().all()
         found = changes(rows)
