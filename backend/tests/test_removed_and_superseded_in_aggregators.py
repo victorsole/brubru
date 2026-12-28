@@ -49,7 +49,7 @@ CREATE TABLE economy_items (
     guid text, fetched_at timestamptz, detected_lang text, search_vector tsvector, news_kind text,
     tender_reference text, status text, deadline timestamptz, updated_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE economy_bodies (code text, name text);
-CREATE TABLE brubru_change_log (table_name text, row_id text, changed_cols text[]);
+CREATE TABLE brubru_change_log (table_name text, row_id text, changed_cols text[], touched_at timestamptz DEFAULT now());
 CREATE TABLE ecb_reference_rates (currency text, rate numeric, rate_date date);
 CREATE TABLE economy_feed_reads (body_code text, item_type text, scraped_at timestamptz);
 CREATE TABLE news_id_alias (alias_id text, canonical_id text);
@@ -142,7 +142,7 @@ LISTS = {
 @pytest.fixture()
 def db(engine):
     with engine.begin() as c:
-        c.execute(text("TRUNCATE economy_items, eu_news_items"))
+        c.execute(text("TRUNCATE economy_items, eu_news_items, ft_calls_for_tenders, ft_calls_for_proposals"))
         c.execute(text("ALTER TABLE economy_items DROP COLUMN IF EXISTS removed_at, DROP COLUMN IF EXISTS superseded_by"))
         cursor = c.connection.cursor()
         for name in ("360_economy_items_removed_at.sql", "390_economy_items_superseded_by.sql"):
@@ -258,3 +258,26 @@ def test_the_body_list_says_what_replaced_an_item(client, db):
     db.commit()
     items, total = _list_items(db, "eea", "news", None, None, None, "recent", 1, 20, include_removed=True)[:2]
     assert {i.id: i.superseded_by for i in items} == {1: None, 3: 1} and total == 2
+
+
+@pytest.mark.parametrize("portal_table,key,value,item_type,page", [
+    ("ft_calls_for_tenders", "tender_reference", "EC-X-2026-OP-0001-CN", "tender", "tender-details"),
+    ("ft_calls_for_proposals", "topic_id", "HORIZON-X-2026-01", "grant", "topic-details"),
+])
+def test_same_as_never_points_at_a_removed_or_replaced_agency_copy(client, db, monkeypatch, portal_table, key,
+                                                                    value, item_type, page):
+    from api.v2.funding import opportunities
+    monkeypatch.setattr(opportunities, "_item_routes",
+                        lambda app: {("eea", item_type): "/api/v2/eea/list/{item_id}"})
+    db.execute(text(f"INSERT INTO {portal_table} (id, {key}, title, description, status, published_at, "
+                    "first_seen_at, content_updated_at, is_test, source_url) VALUES ('22222222-2222-2222-2222-222222222222', "
+                    ":v, 'portal call', 'text', 'open', :d, :d, :d, false, 'https://x.test/portal')"), {"v": value, "d": OLD})
+    url = f"https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/{page}/{value}"
+    for id_, marks in ((1, {}), (2, {"removed": datetime(2026, 12, 1, tzinfo=timezone.utc)}), (3, {"superseded": 1})):
+        _add(db, id_, "eea", item_type, "agency copy", url=url, **marks)
+    db.commit()
+    for params in ({}, {"include_removed": "true"}):
+        portal = [i for i in client.get("/api/v2/funding/opportunities", params=params).json()["data"]
+                  if i["body_code"] == "ftportal"]
+        assert len(portal) == 1
+        assert [u.rsplit("/", 1)[1] for u in portal[0]["same_as"]] == ["1"]          # the live copy only
