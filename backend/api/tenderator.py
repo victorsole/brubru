@@ -20,7 +20,8 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException, Query, Depends, status, BackgroundTasks
+from fastapi import APIRouter, HTTPException, Query, Depends, BackgroundTasks
+from fastapi import status as http_status  # not `status`: routes take a `status` query parameter
 from sqlalchemy.orm import Session
 from uuid import UUID
 
@@ -138,7 +139,7 @@ async def require_blue_tier(current_user: User = Depends(get_current_user)) -> U
     # Check if user has Blue tier subscription
     if current_user.subscription_tier not in ['blue', 'admin']:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=http_status.HTTP_403_FORBIDDEN,
             detail="Tenderator requires Blue tier subscription"
         )
     return current_user
@@ -189,7 +190,7 @@ async def get_my_profile(
 
         if not profile:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail="No tender profile found. Create one first."
             )
 
@@ -200,7 +201,7 @@ async def get_my_profile(
     except Exception as e:
         logger.error(f"Failed to get profile for user {current_user.id}: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get profile: {str(e)}"
         )
 
@@ -230,7 +231,7 @@ async def suggested_profile_from_interests(
 @router.post(
     "/profile",
     response_model=TenderProfileResponse,
-    status_code=status.HTTP_201_CREATED,
+    status_code=http_status.HTTP_201_CREATED,
     summary="Create tender profile",
     description="Create a new tender matching profile"
 )
@@ -263,7 +264,7 @@ async def create_profile(
 
         if existing:
             raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
+                status_code=http_status.HTTP_409_CONFLICT,
                 detail="Profile already exists. Use PUT to update."
             )
 
@@ -291,7 +292,7 @@ async def create_profile(
         db.rollback()
         logger.error(f"Failed to create profile: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to create profile: {str(e)}"
         )
 
@@ -321,7 +322,7 @@ def update_profile(
 
         if not profile:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail="No profile found. Create one first."
             )
 
@@ -356,7 +357,7 @@ def update_profile(
         db.rollback()
         logger.error(f"Failed to update profile: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update profile: {str(e)}"
         )
 
@@ -437,7 +438,7 @@ def get_statistics(
     except Exception as e:
         logger.error(f"Failed to get statistics: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get statistics: {str(e)}"
         )
 
@@ -510,7 +511,7 @@ def get_my_statistics(
     except Exception as e:
         logger.error(f"Failed to get user statistics: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get statistics: {str(e)}"
         )
 
@@ -855,7 +856,7 @@ async def generate_opportunity_brief(
         kind, raw_id = request.opportunity_id.split(":", 1)
     except ValueError:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=http_status.HTTP_400_BAD_REQUEST,
             detail="opportunity_id must be of the form '<source>:<id>'",
         )
 
@@ -1048,7 +1049,7 @@ async def generate_opportunity_brief(
     except Exception as exc:
         logger.error(f"brief AI call failed: {exc}")
         raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
+            status_code=http_status.HTTP_502_BAD_GATEWAY,
             detail=f"AI brief generation failed: {str(exc)}",
         )
 
@@ -1156,7 +1157,7 @@ def get_similar_projects(
         kind, raw_id = opportunity_id.split(":", 1)
     except ValueError:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=http_status.HTTP_400_BAD_REQUEST,
             detail="opportunity_id must be of the form '<source>:<id>'",
         )
 
@@ -1909,7 +1910,7 @@ def get_unified_feed(
     valid_sources = {"all", "matches", "ted", "ft_proposals", "ft_tenders", "ft_projects", "agency", "intl_coop"}
     if source not in valid_sources:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=http_status.HTTP_400_BAD_REQUEST,
             detail=f"source must be one of {sorted(valid_sources)}",
         )
 
@@ -2830,7 +2831,7 @@ def get_unified_feed(
     except Exception as exc:
         logger.error(f"unified-feed query failed: {exc}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Feed query failed: {str(exc)}",
         )
 
@@ -2979,7 +2980,7 @@ def list_pipeline(
 
 @router.post(
     "/pipeline",
-    status_code=status.HTTP_201_CREATED,
+    status_code=http_status.HTTP_201_CREATED,
     summary="Add an opportunity to my pipeline",
     description=(
         "Snapshots an opportunity at add-time and starts tracking it. The "
@@ -3098,7 +3099,7 @@ def update_pipeline(
 
 @router.delete(
     "/pipeline/{pipeline_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
+    status_code=http_status.HTTP_204_NO_CONTENT,
     summary="Remove a pipeline row",
 )
 def delete_pipeline(
@@ -3446,7 +3447,7 @@ async def get_my_matches(
     except Exception as e:
         logger.error(f"Failed to get matches: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get matches: {str(e)}"
         )
 
@@ -3482,7 +3483,7 @@ async def fetch_tenders(
     # Check admin status
     if current_user.role != 'admin':
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=http_status.HTTP_403_FORBIDDEN,
             detail="Admin access required"
         )
 
@@ -3501,7 +3502,7 @@ async def fetch_tenders(
     except Exception as e:
         logger.error(f"Tender fetch failed: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Fetch failed: {str(e)}"
         )
 
@@ -3522,7 +3523,7 @@ async def run_matching(
     """
     if current_user.role != 'admin':
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=http_status.HTTP_403_FORBIDDEN,
             detail="Admin access required"
         )
 
@@ -3537,7 +3538,7 @@ async def run_matching(
     except Exception as e:
         logger.error(f"Matching failed: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Matching failed: {str(e)}"
         )
 
@@ -3561,7 +3562,7 @@ async def batch_sme_scoring(
     """
     if current_user.role != 'admin':
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=http_status.HTTP_403_FORBIDDEN,
             detail="Admin access required"
         )
 
@@ -3576,7 +3577,7 @@ async def batch_sme_scoring(
     except Exception as e:
         logger.error(f"SME scoring failed: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"SME scoring failed: {str(e)}"
         )
 
@@ -3603,7 +3604,7 @@ async def get_tender_by_publication(
 
         if not tender:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail=f"Tender {publication_number} not found"
             )
 
@@ -3614,7 +3615,7 @@ async def get_tender_by_publication(
     except Exception as e:
         logger.error(f"Failed to get tender {publication_number}: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get tender: {str(e)}"
         )
 
@@ -3706,7 +3707,7 @@ def get_procurement_legal_framework(
     except Exception as e:
         logger.error(f"Error getting procurement legal framework: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to retrieve legal framework: {str(e)}"
         )
 
@@ -3785,7 +3786,7 @@ async def search_tenders(
     except Exception as e:
         logger.error(f"Tender search failed: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Search failed: {str(e)}"
         )
 
@@ -3812,7 +3813,7 @@ async def get_tender(
 
         if not tender:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail=f"Tender {tender_id} not found"
             )
 
@@ -3827,7 +3828,7 @@ async def get_tender(
     except Exception as e:
         logger.error(f"Failed to get tender {tender_id}: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get tender: {str(e)}"
         )
 
@@ -3870,7 +3871,7 @@ async def get_sme_score(
 
         if not result:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail=f"Tender {tender_id} not found"
             )
 
@@ -3881,7 +3882,7 @@ async def get_sme_score(
     except Exception as e:
         logger.error(f"Failed to get SME score for tender {tender_id}: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get SME score: {str(e)}"
         )
 
@@ -3914,7 +3915,7 @@ async def get_tender_summary(
 
         if not tender:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail=f"Tender {tender_id} not found"
             )
 
@@ -4014,7 +4015,7 @@ Respond ONLY with the JSON, no additional text."""
     except Exception as e:
         logger.error(f"Failed to generate summary for tender {tender_id}: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to generate summary: {str(e)}"
         )
 
@@ -4177,7 +4178,7 @@ async def save_match(
 
         if not match:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail=f"Match {match_id} not found"
             )
 
@@ -4188,7 +4189,7 @@ async def save_match(
     except Exception as e:
         logger.error(f"Failed to save match {match_id}: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to save match: {str(e)}"
         )
 
@@ -4233,7 +4234,7 @@ async def mark_match_viewed(
 
         if not match:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail=f"Match {match_id} not found"
             )
 
@@ -4244,7 +4245,7 @@ async def mark_match_viewed(
     except Exception as e:
         logger.error(f"Failed to mark match {match_id} viewed: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to mark match viewed: {str(e)}"
         )
 
@@ -4268,7 +4269,7 @@ async def dismiss_match(
 
         if not match:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail=f"Match {match_id} not found"
             )
 
@@ -4279,7 +4280,7 @@ async def dismiss_match(
     except Exception as e:
         logger.error(f"Failed to dismiss match {match_id}: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to dismiss match: {str(e)}"
         )
 
@@ -4307,7 +4308,7 @@ def update_match(
 
         if not match:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail=f"Match {match_id} not found"
             )
 
@@ -4328,7 +4329,7 @@ def update_match(
         db.rollback()
         logger.error(f"Failed to update match {match_id}: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update match: {str(e)}"
         )
 
@@ -4358,7 +4359,7 @@ def get_tender_legal_requirements(
         tender = db.query(Tender).filter(Tender.id == tender_id).first()
         if not tender:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=http_status.HTTP_404_NOT_FOUND,
                 detail=f"Tender {tender_id} not found"
             )
 
@@ -4419,7 +4420,7 @@ def get_tender_legal_requirements(
     except Exception as e:
         logger.error(f"Error getting tender legal requirements: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to retrieve legal requirements: {str(e)}"
         )
 
