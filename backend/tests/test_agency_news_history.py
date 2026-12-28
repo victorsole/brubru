@@ -53,6 +53,11 @@ class Db:
     def rollback(self):
         pass
 
+    closed = False
+
+    def close(self):
+        self.closed = True
+
 
 BASE = "https://www.era.europa.eu/content/"
 PAGES = [_page(("new", "2026-09-25"), ("held", "2026-09-01")),
@@ -73,6 +78,7 @@ def test_a_dry_run_reads_only():
     db = Db()
     assert h.main(["--body", "era"], conn=db, get=_era(PAGES)) == 0
     assert db.sql[0] == "SET TRANSACTION READ ONLY" and not db.inserted and not db.committed
+    assert db.closed
 
 
 def test_apply_writes_the_missing_items_with_their_text_and_date(monkeypatch):
@@ -136,3 +142,9 @@ def test_sizes_reads_the_pages_and_writes_nothing(monkeypatch, capsys):
     assert h.main(["--body", "era", "--sizes"], conn=db, get=_era(PAGES)) == 0
     assert "pages read=3 not_read=0 with_text=3 text_bytes=12 html_bytes=33" in capsys.readouterr().out
     assert not db.inserted and not db.committed
+
+
+def test_a_run_gives_the_shared_fetcher_back():
+    before = ec.http_get
+    h.main(["--body", "era"], conn=Db(), get=_era(PAGES))
+    assert ec.http_get is before

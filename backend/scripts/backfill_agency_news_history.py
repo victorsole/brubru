@@ -146,9 +146,18 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
     args = ap.parse_args(argv)
     conn = conn or connect()
     cur = conn.cursor()
+    bodies = args.body or BODIES
+    cached: dict = {}
     if not args.apply:
+        # A dry run reads the held addresses once and gives the connection back: it can run for an
+        # hour, and the pooler has few sessions (ten dry runs exhausted them on 28 Dec 2026).
         cur.execute("SET TRANSACTION READ ONLY")
-    ec.http_get = get   # the readers' detail fetch (fetch_detail) goes through the same guard
+        for body in bodies:
+            cur.execute(_HELD, (body,))
+            cached[body] = {r[0] for r in cur.fetchall()}
+        conn.rollback()
+        conn.close()
+    previous_get, ec.http_get = ec.http_get, get   # fetch_detail goes through the same guard
     started = time.monotonic()
     debts: list[str] = []
     written = total_missing = 0
@@ -160,7 +169,7 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
         cur.execute(_DB_SIZE)
         return cur.fetchone()[0] >= args.max_db_gb * 1e9
 
-    for body in args.body or BODIES:
+    for body in bodies:
         if out_of_time() or written >= args.limit:
             debts.append(f"{body}: not started")
             continue
@@ -170,8 +179,11 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
             debts.append(f"{body}: blocked by the site ({exc})")
             continue
         debts += unread
-        cur.execute(_HELD, (body,))
-        held = {r[0] for r in cur.fetchall()}
+        if args.apply:
+            cur.execute(_HELD, (body,))
+            held = {r[0] for r in cur.fetchall()}
+        else:
+            held = cached[body]
         missing = sorted((u for u in found if u not in held), key=lambda u: str(found[u][1]), reverse=True)
         total_missing += len(missing)
         print(f"[INFO] {body}: listed since {FLOOR}={len(found)} held={len(held)} missing={len(missing)}"
@@ -190,6 +202,8 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
                     with_text += bool(body_txt)
                     txt += len((body_txt or "").encode())
                     htm += len((body_html or "").encode())
+                    if pages % 50 == 0:
+                        print(f"[INFO] {body}: {pages} page(s) so far, text_bytes={txt} html_bytes={htm}", flush=True)
             except ec.SourceBlocked as exc:
                 debts.append(f"{body}: blocked by the site after {pages} page(s) ({exc})")
             print(f"[INFO] {body}: pages read={pages} not_read={unread_pages} with_text={with_text} "
@@ -225,8 +239,8 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
         conn.commit()
         if unfetched:
             debts.append(f"{body}: {unfetched} item page(s) not read, not written")
+    ec.http_get = previous_get
     if not args.apply:
-        conn.rollback()
         print(f"[INFO] dry run: {total_missing} item(s) to write, nothing written (--apply to write)")
     else:
         print(f"[OK] written={written} of {total_missing} missing")
