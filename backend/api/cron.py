@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from core.config import settings
 from core.database import SessionLocal
+from core.error_redaction import public_reason
 
 logger = logging.getLogger(__name__)
 
@@ -406,7 +407,7 @@ def _run_script(name: str, script_relpath: str, args: list[str] | None = None, t
             )
         if proc is not None:
             _kill_process_group(proc, name)
-        return {"status": "failed", "error": str(e)}
+        return {"status": "failed", "error": public_reason(e)}
 
 
 async def _run_script_async(name: str, script_relpath: str, args: list[str] | None = None, timeout: int = 600):
@@ -2098,6 +2099,6 @@ def cron_daily_brief(
             logger.error(f"[CRON] Daily brief: scrape failed: {proc.stderr[-200:]}")
     except Exception as e:
         logger.error(f"[CRON] Daily brief: scrape error: {str(e)}")
-        results["scrape"] = {"status": "failed", "error": str(e)}
+        results["scrape"] = {"status": "failed", "error": public_reason(e)}
 
     return {"status": "success", "results": results}
