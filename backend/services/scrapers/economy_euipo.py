@@ -21,7 +21,10 @@ import requests
 from bs4 import BeautifulSoup
 
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
-from services.scrapers.economy_common import Item, clean, norm_url, _BODY_CAP, _iso_dt, extract_html
+from services.scrapers.economy_common import (
+    Item, SourceBlocked, clean, norm_url, _BODY_CAP, _iso_dt, extract_html, note_partial_read,
+    raise_if_blocked,
+)
 
 _APP = "ZYN8P9OCP2"
 _KEY = "428a6eab6ad825546f741c199084e245"  # public search-only key shipped by the EUIPO site
@@ -182,6 +185,16 @@ _TM_FIELDS = ["ST13", "markImageURI", "tmName", "tmOffice", "applicationNumber",
               "applicationDate", "tradeMarkStatus", "niceClass", "applicantName", "markFeature"]
 
 
+def _rows_of(r, key: str, scope: str) -> list:
+    """The rows of one register answer. TMview's firewall answers 200 with a "Request Rejected"
+    page: until 28 Dec 2026 that, like any failure, was an empty read recorded as a success."""
+    raise_if_blocked(scope, r.status_code, "" if r.status_code == 200 else r.text)
+    if "request rejected" in (r.text or "")[:400].lower():
+        raise SourceBlocked(f"{scope}: the firewall rejected the request")
+    r.raise_for_status()
+    return r.json().get(key) or []
+
+
 def ingest_euipo_trademarks(*, fetch_bodies: bool = True, max_pages: int = 50,
                             page_size: int = 100) -> list[Item]:
     """The most recent EU trade marks (EUIPO/EM office) from TMview, newest first."""
@@ -195,10 +208,11 @@ def ingest_euipo_trademarks(*, fetch_bodies: bool = True, max_pages: int = 50,
                 "sortColumn": "applicationDate", "desc": "true", "fields": _TM_FIELDS}
         try:
             r = requests.post(_TMVIEW_API, headers=_TMVIEW_HEADERS, data=_json.dumps(body), timeout=60)
-            if r.status_code != 200:
-                break
-            rows = r.json().get("tradeMarks", [])
-        except (requests.RequestException, ValueError):
+            rows = _rows_of(r, "tradeMarks", "euipo/trademark")
+        except (SourceBlocked, requests.RequestException, ValueError) as exc:
+            if not items:
+                raise
+            note_partial_read(f"euipo/trademark stopped at page {page}: {exc}"[:200])
             break
         if not rows:
             break
@@ -239,6 +253,8 @@ def ingest_euipo_trademarks(*, fetch_bodies: bool = True, max_pages: int = 50,
                               source_kind="tmview", guid=st13))
         if new == 0:
             break
+    if not items:
+        raise RuntimeError("euipo/trademark: TMview listed nothing")
     return items
 
 
@@ -267,13 +283,10 @@ def ingest_euipo_giview(*, fetch_bodies: bool = True, **_) -> list[Item]:
     body = {"databases": _GIVIEW_EU_DBS, "name": "", "pageNumber": 1,
             "productTypes": [], "giTypes": [], "applicationTypes": [], "statuses": [],
             "agreementType": None, "agriRegisterCategories": [], "craftRegisterCategories": []}
-    try:
-        r = requests.post(_GIVIEW_API, headers=_GIVIEW_HEADERS, data=_json.dumps(body), timeout=90)
-        if r.status_code != 200:
-            return []
-        recs = r.json().get("resultRecords", [])
-    except (requests.RequestException, ValueError):
-        return []
+    r = requests.post(_GIVIEW_API, headers=_GIVIEW_HEADERS, data=_json.dumps(body), timeout=90)
+    recs = _rows_of(r, "resultRecords", "euipo/geographical_indication")
+    if not recs:
+        raise RuntimeError("euipo/geographical_indication: GIview listed nothing")
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     seen: set[str] = set()
