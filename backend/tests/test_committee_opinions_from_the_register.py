@@ -136,14 +136,14 @@ def test_the_backfill_takes_own_initiative_opinions_and_a_dry_run_writes_nothing
         def close(self):
             pass
 
-    monkeypatch.setattr(job, "fetch_universe", lambda: [{"celex": f"52026{letters[1]}0001", "title": "T"}])
+    monkeypatch.setattr(job, "fetch_universe", lambda: [{"celex": f"52026{letters[1]}0001", "title": "T", "date": "2026-02-01"}])
     monkeypatch.setattr(job, "fetch_eurovoc_map", lambda: {})
     monkeypatch.setattr(job, "fetch_langs_map", lambda: {})
     monkeypatch.setattr(job, "_open_db", Conn)
     monkeypatch.setattr(job.sys, "argv", ["x"])
     job.main()
     assert Conn.readonly and len(ran) == 1 and ran[0].startswith("SELECT")
-    assert "new 1; nothing written" in capsys.readouterr().out
+    assert "(1 new, 0 of them before 2019-01-01)" in capsys.readouterr().out
     monkeypatch.setattr(job, "fetch_universe", lambda: [])
     with pytest.raises(SystemExit):
         job.main()
