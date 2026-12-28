@@ -84,6 +84,10 @@ def clean_html(html: str | None) -> str | None:
         tag.decompose()
         removed += 1
     for tag in soup.find_all(class_=_WIDGET_CLASS):
+        # The page itself is never a widget: IHI's <body> carries "wt-share--monochrome" (the
+        # Commission's Webtools colour setting), and dropping it left nothing to read.
+        if tag.name in ("html", "body", "main", "article"):
+            continue
         tag.decompose()
         removed += 1
     removed += _drop_related_blocks(soup)
