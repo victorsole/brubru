@@ -82,8 +82,8 @@ def test_no_statement_counts_the_characters_of_a_stored_text():
 def test_the_two_bodies_and_the_source_kind_follow_the_same_test():
     flat = _flat(eco._SET_CLAUSE)
     for col in ("body_txt", "body_html"):
-        assert f"{col} = CASE WHEN {eco._longer(col)} THEN btrim(EXCLUDED.{col}) ELSE economy_items.{col} END" in flat
-    assert f"source_kind = CASE WHEN {eco._longer('body_txt')} THEN EXCLUDED.source_kind ELSE economy_items.source_kind END" in flat
+        assert f"{col} = CASE WHEN {eco._wins(col)} THEN btrim(EXCLUDED.{col}) ELSE economy_items.{col} END" in flat
+    assert f"source_kind = CASE WHEN {eco._wins('body_txt')} THEN EXCLUDED.source_kind ELSE economy_items.source_kind END" in flat
 
 
 def test_the_guard_never_compares_a_stored_body_and_still_compares_everything_else():
@@ -91,9 +91,20 @@ def test_the_guard_never_compares_a_stored_body_and_still_compares_everything_el
     compared = [c.strip() for c in re.search(r"WHERE \(\((.*?)\) IS DISTINCT FROM", guard).group(1).split(",")]
     assert compared == [f"economy_items.{c}" for c in (
         "title", "summary", "document_date", "source_kind", "guid", "tender_reference", "status", "deadline", "creation_date")]
-    assert guard.endswith(f"OR ({eco._longer('body_txt')}) OR ({eco._longer('body_html')}))")
+    assert guard.endswith(f"OR ({eco._wins('body_txt')}) OR ({eco._wins('body_html')}))")
     for sql in (eco._UPSERT, eco._UPSERT_BATCH):
         assert eco._GUARD in sql and sql.index("DO UPDATE SET") < sql.index(eco._GUARD)
+
+
+def test_only_a_topic_row_opens_its_stored_text_to_decide():
+    """B148: a reference page's newer text wins. The comparison sits inside a CASE on the item type, so a
+    news or publication row is still decided by the sizes alone."""
+    topic = eco._replaces_topic()
+    assert topic.startswith("CASE WHEN EXCLUDED.item_type = 'topic' AND ")
+    assert topic.index("THEN btrim(EXCLUDED.body_txt) IS DISTINCT FROM btrim(economy_items.body_txt)") > 0
+    assert topic.count("btrim(economy_items.body_txt)") == 1
+    for col in ("body_txt", "body_html"):
+        assert eco._wins(col).startswith(f"(({eco._longer(col)}) OR (")
 
 
 def test_the_stored_length_is_counted_only_for_a_short_text():
