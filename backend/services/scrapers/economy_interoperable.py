@@ -34,6 +34,7 @@ import asyncio
 import re
 from datetime import datetime, timezone, timedelta
 
+from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.scrapers.economy_common import Item, clean, extract_html
 
 _BASE = "https://interoperable-europe.ec.europa.eu"
@@ -183,9 +184,9 @@ async def _render(page, url: str, *, scrolls: int = 0, settle_ms: int = 2500) ->
         # Listings populate their cards via AJAX after first paint, so wait for
         # the network to settle (domcontentloaded fires too early -> empty page).
         try:
-            await page.goto(url, wait_until="networkidle", timeout=55000)
+            await goto_or_stop(page, url, wait_until="networkidle", timeout=55000)
         except Exception:
-            await page.goto(url, wait_until="domcontentloaded", timeout=55000)
+            await goto_or_stop(page, url, wait_until="domcontentloaded", timeout=55000)
         await page.wait_for_timeout(settle_ms)
         for _ in range(scrolls):
             await page.mouse.wheel(0, 6000)
@@ -203,6 +204,7 @@ async def _scrape_listing(item_type: str, path: str, *, fetch_bodies: bool,
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA)
+        await refuse_challenges(ctx)
         page = await ctx.new_page()
         if await _render(page, _BASE + path, scrolls=scrolls) is None:
             await b.close()
@@ -242,6 +244,7 @@ async def _scrape_collections(*, fetch_bodies: bool) -> list[Item]:
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(user_agent=_UA)
+        await refuse_challenges(ctx)
         page = await ctx.new_page()
         # the site's own labels for each hub, captured from the rendered nav
         if await _render(page, _BASE + "/", settle_ms=2500) is None:

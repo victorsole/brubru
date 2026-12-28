@@ -8,12 +8,12 @@ from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
 
-from services.scrapers.economy_common import Item, clean, http_get, extract_html, stored_complete, _BODY_CAP
-from services.scrapers.eu_agency_listing import walk
+from services.scrapers.agency_consultations import _degraded, walled
+from services.scrapers.economy_common import Item, SourceBlocked, clean, extract_html, stored_complete, _BODY_CAP
+from services.scrapers.user_agent import BOT_UA
 
 _BASE = "https://www.cedefop.europa.eu"
-_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
+_HEADERS = {"User-Agent": BOT_UA}
 _MONTHS = {m: i for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1)}
 _EVENT_NAV = {"/en/events", "/en/events/upcoming-events", "/en/events/past-events"}
@@ -41,14 +41,37 @@ _TOPIC_PATHS = [
 ]
 
 
+STUB_CHARS = 40000      # the anti-bot stub is about 10 KB; a real page is far larger
+
+
+def cedefop_get(url: str) -> requests.Response | None:
+    """One page under our own name, or None when it could not be read. A challenge (a /challenge
+    redirect, the stub page, a refusal) raises SourceBlocked: it is never waited out or retried
+    (D12, 28 Dec 2026)."""
+    try:
+        r = requests.get(url, headers=_HEADERS, timeout=40)
+    except requests.RequestException:
+        return None
+    if walled(r) or (r.status_code == 200 and len(r.text) < STUB_CHARS):
+        raise SourceBlocked(f"cedefop: challenge or refusal (HTTP {r.status_code})")
+    return r if r.status_code == 200 else None
+
+
 def ingest_cedefop_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:
     items: list[Item] = []
     now = datetime.now(timezone.utc)
     for path in _TOPIC_PATHS:
         url = _BASE + path
-        r = http_get(url)
+        try:
+            r = cedefop_get(url)
+        except SourceBlocked as exc:
+            if not items:
+                raise
+            _degraded(f"cedefop topics: {path} and later not read ({exc}); {len(items)} read before it")
+            break
         if r is None:
             continue
+        time.sleep(2.0)
         soup = BeautifulSoup(r.text, "html.parser")
         h1 = soup.select_one("main h1, h1")
         if h1 and len(h1.get_text(strip=True)) > 2:
@@ -65,24 +88,16 @@ def ingest_cedefop_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:
 
 
 def _fetch_listing(path: str, item_type: str, link_substr: str) -> list[Item]:
-    """Cedefop's ?page=N returns a ~10KB anti-bot stub (Aug 2026), which broke the
-    walk() pagination; and even the bare listing URL is rate-limited to that stub
-    after repeated hits. Fetch the bare URL and RETRY with backoff, accepting only a
-    full-size response (the stub is ~10KB), then parse with the shared _parse_page.
-    Recent items only; historical rows already persist in economy_items."""
-    import time
+    """The bare listing URL (the ?page= pager is walled). Asked once: recent items only, the
+    history is already held."""
     from services.scrapers.eu_agency_listing import _anchor_re, _parse_page
-    anchor = _anchor_re(link_substr)
-    for attempt in range(4):
-        r = http_get(_BASE + path)
-        if r is not None and len(r.text) > 40000:  # full page, not the stub
-            out: dict = {}
-            _parse_page(r.text, anchor, _BASE, path, "cedefop", item_type,
-                        "cedefop_drupal", 12, out, datetime.now(timezone.utc))
-            if out:
-                return list(out.values())
-        time.sleep(1.5 * (attempt + 1))
-    return []
+    r = cedefop_get(_BASE + path)
+    if r is None:
+        raise RuntimeError(f"cedefop {path}: listing not read")
+    out: dict = {}
+    _parse_page(r.text, _anchor_re(link_substr), _BASE, path, "cedefop", item_type,
+                "cedefop_drupal", 12, out, datetime.now(timezone.utc))
+    return list(out.values())
 
 
 def ingest_cedefop_news(*, fetch_bodies: bool = True, **_) -> list[Item]:
@@ -151,76 +166,26 @@ def ingest_cedefop_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
     # upcoming + most-recent past events, each correctly dated. The deeper history
     # is held in the DB and date-backfilled from detail pages by
     # scripts/backfill_event_dates.py.
-    s = requests.Session()
-    s.headers.update({"User-Agent": _UA})
     now = datetime.now(timezone.utc)
     out: dict[str, Item] = {}
     for path in ("/en/events", "/en/events/past-events"):
         try:
-            r = s.get(f"{_BASE}{path}", timeout=40)
-        except requests.RequestException:
-            continue
-        if r.status_code == 200 and "/challenge" not in r.url:
+            r = cedefop_get(f"{_BASE}{path}")
+        except SourceBlocked as exc:
+            if not out:
+                raise
+            _degraded(f"cedefop events: {path} not read ({exc}); {len(out)} read before it")
+            break
+        if r is not None:
             _parse_event_cards(r.text, out, now)
-        time.sleep(0.3)
+        time.sleep(2.0)
     return _with_text(list(out.values()), fetch_bodies)
 
 
-async def _cedefop_dates_async(urls, on_result, *, pace: float = 4.0,
-                               cooldown: float = 300.0) -> None:
-    """Resolve event start dates through a single persistent headless-Chromium
-    context. Cedefop rate-limits bursts behind a /challenge interstitial that
-    only clears after an IP-wide cooldown (minutes), so per-row retries are
-    pointless while throttled: instead, on a challenge we pause the WHOLE grind
-    for `cooldown` seconds (letting the limit fully reset) and re-fetch the same
-    row, never skipping it. Slow base pace keeps us under the threshold.
-    on_result(url, date|None) is called per resolved row for incremental commit."""
-    from playwright.async_api import async_playwright
-    async with async_playwright() as p:
-        b = await p.chromium.launch(headless=True)
-        ctx = await b.new_context(user_agent=_UA)
-        pg = await ctx.new_page()
-        for url in urls:
-            dt = None
-            for attempt in range(6):
-                try:
-                    await pg.goto(url, wait_until="domcontentloaded", timeout=45000)
-                    await pg.wait_for_timeout(3000)
-                    html = await pg.content()
-                except Exception:
-                    break
-                if "/challenge" not in pg.url:
-                    dt = _event_start_date(BeautifulSoup(html, "html.parser"))
-                    break
-                await pg.wait_for_timeout(int(cooldown * 1000))  # ride out the IP cooldown
-            on_result(url, dt)
-            await pg.wait_for_timeout(int(pace * 1000))
-        await b.close()
-
-
-def cedefop_event_dates_bulk(urls, on_result) -> None:
-    """Sync wrapper: resolve many Cedefop event dates in one browser session."""
-    import asyncio
-    asyncio.run(_cedefop_dates_async(urls, on_result))
-
-
-def cedefop_event_date(url: str, *, retries: int = 3) -> datetime | None:
-    """Fetch one Cedefop event detail page and return its start date (for the
-    date backfill of rows ingested before the date parser existed). Cedefop trips
-    a bot challenge under load, so a challenged response backs off and retries
-    rather than silently giving up on the date."""
-    for attempt in range(retries):
-        try:
-            r = requests.get(url, headers={"User-Agent": _UA}, timeout=40)
-        except requests.RequestException:
-            return None
-        if r.status_code == 200 and "/challenge" not in r.url:
-            return _event_start_date(BeautifulSoup(r.text, "html.parser"))
-        if "/challenge" in r.url and attempt < retries - 1:
-            time.sleep(10 * (attempt + 1))  # 10s, 20s — let the challenge cool off
-            continue
-        return None
-    return None
+def cedefop_event_date(url: str) -> datetime | None:
+    """One Cedefop event page's start date (the date backfill). A challenge raises SourceBlocked."""
+    r = cedefop_get(url)
+    return _event_start_date(BeautifulSoup(r.text, "html.parser")) if r is not None else None
 
 
 # The date the site migration stamped on publications whose own date it lost (also seen on tenders).
@@ -237,7 +202,6 @@ def publication_day(html: str) -> datetime | None:
 
 
 _ITEM_PAGE = re.compile(r"/en/(publications/\d+|news/[^/?]+|events/[^/?]+)$")
-STUB_CHARS = 40000      # the anti-bot stub is about 10 KB
 _MIN_TEXT = 60
 
 
@@ -262,8 +226,8 @@ def read_item_page(item: Item) -> None:
     """The listing gives a title and a date; the text (and a publication's date) is on the page."""
     if not _ITEM_PAGE.search(item.public_url) or item.public_url.removeprefix(_BASE) in _EVENT_NAV or stored_complete(item.public_url):
         return
-    r = http_get(item.public_url)
-    if r is None or len(r.text) < STUB_CHARS:
+    r = cedefop_get(item.public_url)
+    if r is None:
         return
     text, html = page_body(r.text)
     if text:
@@ -276,7 +240,11 @@ def read_item_page(item: Item) -> None:
 def _with_text(items: list[Item], fetch_bodies: bool) -> list[Item]:
     if fetch_bodies:
         for item in items:
-            read_item_page(item)
+            try:
+                read_item_page(item)
+            except SourceBlocked as exc:
+                _degraded(f"cedefop: item pages not read ({exc})")
+                break
     return items
 
 

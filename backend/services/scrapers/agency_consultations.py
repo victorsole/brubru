@@ -32,7 +32,7 @@ from services.scrapers.user_agent import BOT_UA
 _HEADERS = {"User-Agent": BOT_UA}
 _WALL_STATUSES = (202, 403, 429, 503)
 # Page titles and script paths of checks. NOT the word "captcha": ACER's newsletter form has one.
-_HUMAN_CHECK = re.compile(r"<title>\s*(?:Client Challenge|Just a moment|Attention Required)|/_fs-ch-|"
+_HUMAN_CHECK = re.compile(r"<title>[^<]{0,60}(?:Client Challenge|Just a moment|Attention Required|Verification Required|Making sure you)|/_fs-ch-|"
                           r"AwsWafIntegration|_Incapsula_Resource|Azure WAF|you have been blocked", re.I)
 _DATE = re.compile(r'(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Z][a-z]{2,8}\s+\d{4})')
 
@@ -100,6 +100,12 @@ _PACE = {"www.easa.europa.eu": 5.0, "www.eiopa.europa.eu": 5.0}
 _last: dict[str, float] = {}
 
 
+def walled(r) -> bool:
+    """A refusal or a human check: by status, by a redirect to /challenge, or by the page itself."""
+    return (r.status_code in _WALL_STATUSES or "/challenge" in str(getattr(r, "url", ""))
+            or bool(_HUMAN_CHECK.search(r.text[:20000])))
+
+
 def _fetch(url: str) -> str:
     host = url.split("/")[2]
     wait = _last.get(host, float("-inf")) + _PACE.get(host, 1.1) - time.monotonic()
@@ -107,7 +113,7 @@ def _fetch(url: str) -> str:
         time.sleep(wait)
     _last[host] = time.monotonic()
     r = requests.get(url, headers=_HEADERS, timeout=40)
-    if r.status_code in _WALL_STATUSES or _HUMAN_CHECK.search(r.text[:20000]):
+    if walled(r):
         raise SourceBlocked(f"{url.split('/')[2]}: human check or refusal (HTTP {r.status_code})")
     return r.text
 

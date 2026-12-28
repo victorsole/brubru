@@ -142,7 +142,8 @@ def test_an_eeas_tender_takes_its_page_deadline(monkeypatch):
             return [{"href": "/delegations/x/call_en", "title": "Supply of generators", "date": "2026-10-29"}]
 
     class _Browser:
-        async def new_context(self, **kw): return SimpleNamespace(new_page=self._page)
+        async def new_context(self, **kw): return SimpleNamespace(new_page=self._page, route=self._route)
+        async def _route(self, pattern, handler): pass
         async def _page(self): return _Page()
         async def close(self): pass
 

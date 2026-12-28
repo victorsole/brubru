@@ -28,6 +28,7 @@ from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
 
+from services.scrapers.challenge_guard import goto_or_stop_sync, refuse_challenges_sync
 from services.scrapers.economy_common import (
     Item, clean, norm_url, extract_html, extract_pdf, needs_fetch, parse_listing_date,
 )
@@ -124,9 +125,10 @@ def _render_news_page(url: str) -> str:
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True)
         ctx = b.new_context(user_agent=_UA)
+        refuse_challenges_sync(ctx)
         pg = ctx.new_page()
         try:
-            pg.goto(url, wait_until="networkidle", timeout=45000)
+            goto_or_stop_sync(pg, url, wait_until="networkidle", timeout=45000)
             try:
                 pg.wait_for_selector(".node--view-mode-search-result", timeout=15000)
             except Exception:

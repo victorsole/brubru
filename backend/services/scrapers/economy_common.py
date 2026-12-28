@@ -1068,7 +1068,7 @@ def scrape_dl_listing(body_code: str, item_type: str, pages, base: str, *,
 
     if use_playwright:
         from services.scrapers.waf_browser_fetcher import WafBrowserFetcher
-        with WafBrowserFetcher(settle_ms=settle_ms) as f:
+        with WafBrowserFetcher(settle_ms=settle_ms, refuse_challenges=True) as f:
             for page in pages:
                 res = f.fetch(page, strip_chrome=False)
                 _collect(res.html)

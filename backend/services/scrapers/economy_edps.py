@@ -91,7 +91,7 @@ def _scrape(pages, item_type: str, *, fetch_bodies: bool) -> list[Item]:
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
     page_list = pages if isinstance(pages, list) else [pages]
-    with WafBrowserFetcher() as f:
+    with WafBrowserFetcher(refuse_challenges=True) as f:
         html_by_page = {}
         for page in page_list:
             res = f.fetch(page, strip_chrome=False)

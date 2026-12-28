@@ -23,7 +23,7 @@ def test_the_nightly_job_reads_item_pages_and_leaves_stored_and_category_pages(m
     asked = []
     monkeypatch.setattr(c.time, "sleep", lambda _s: None)
     monkeypatch.setattr(c, "stored_complete", lambda u: u.endswith("/held"))
-    monkeypatch.setattr(c, "http_get", lambda u: asked.append(u) or SimpleNamespace(text=PAGE))
+    monkeypatch.setattr(c, "cedefop_get", lambda u: asked.append(u) or SimpleNamespace(text=PAGE))
     base = "https://www.cedefop.europa.eu/en/"
     items = [item(base + "news/new"), item(base + "news/held"), item(base + "publications/flyers", "publication"),
              item(base + "events/past-events", "event")]
@@ -70,7 +70,7 @@ def test_a_giant_page_is_capped():
     assert len(text) == c._BODY_CAP and html is None
 
 
-def test_five_stubs_in_a_row_stop_the_run_and_say_so(capsys):
+def test_the_first_challenge_page_stops_the_run_and_says_so(capsys):
     class Many(Db):
         def fetchall(self):
             return [(i, str(i)) for i in range(20)]
@@ -78,5 +78,5 @@ def test_five_stubs_in_a_row_stop_the_run_and_say_so(capsys):
     asked = []
     code = b.main(["--apply"], conn=Many(), sleep=lambda _s: None,
                   get=lambda u: asked.append(u) or SimpleNamespace(text="stub"))
-    assert len(asked) == b.MAX_STUBS == 5 and code == 1
+    assert len(asked) == 1 and code == 1
     assert "[SYNC_STATUS] degraded" in capsys.readouterr().out
