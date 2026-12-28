@@ -1,14 +1,16 @@
-"""BEREC pages stored two or three times, under /index%2Ephp/... as well as their own address.
+"""Pages stored again under /index.php/ or /index%2Ephp/ addresses (BEREC, EBA, eu-LISA, ECDC).
 
-For each page: the row at the plain address is the one kept; where there is none, the oldest copy is
-moved to it. Every other copy is pointed at the kept row with superseded_by, so lists show one row and
-every old id still answers. Nothing is inserted or deleted. Safe before or after an economy_berec run.
-Dry run by default; --apply writes.
+Each such copy is pointed, with superseded_by, at the row of the same body and type held at the plain
+address, so lists show one row and every old id still answers. Nothing is inserted, moved or deleted.
+A copy with no live plain twin is left alone and named. Safe before or after the deploy that makes the
+readers write the plain address, and safe to run again. Dry run by default; --apply writes.
 """
 from __future__ import annotations
 
 import argparse
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -20,31 +22,12 @@ load_dotenv()
 from sqlalchemy import text  # noqa: E402
 
 from core.database import SessionLocal  # noqa: E402
-from services.scrapers.economy_berec import canonical  # noqa: E402
 
-_ROWS = ("SELECT id, item_type, public_url, superseded_by, removed_at FROM economy_items "
-         "WHERE body_code = 'berec' ORDER BY id")
-
-
-def plan(rows) -> tuple[list, list, list]:
-    """(moves [(id, url)], points [(id, kept id)], refused [messages])."""
-    groups: dict = {}
-    for r in rows:
-        groups.setdefault((r["item_type"], canonical(r["public_url"])), []).append(r)
-    moves, points, refused = [], [], []
-    for (_type, url), copies in groups.items():
-        others = [c for c in copies if c["public_url"] != url and c["superseded_by"] is None]
-        if not others:
-            continue
-        kept = next((c for c in copies if c["public_url"] == url), None)
-        if kept is None:
-            kept = others.pop(0)
-            moves.append((kept["id"], url))
-        elif kept["removed_at"] is not None or kept["superseded_by"] is not None:
-            refused.append(f"{url}: the row at this address is itself removed or replaced")
-            continue
-        points += [(c["id"], kept["id"]) for c in others]
-    return moves, points, refused
+_INDEX_PHP = re.compile(r"/index(?:\.|%2[eE])php(?=/)")
+_ROWS = ("SELECT id, body_code, item_type, public_url, superseded_by, removed_at FROM economy_items "
+         "WHERE lower(public_url) LIKE '%/index.php/%' OR lower(public_url) LIKE '%/index^%2ephp/%' ESCAPE '^'")
+_TWIN = ("SELECT id FROM economy_items WHERE body_code = :b AND item_type = :t AND public_url = :u "
+         "AND superseded_by IS NULL AND removed_at IS NULL")
 
 
 def main(argv=None) -> int:
@@ -52,25 +35,33 @@ def main(argv=None) -> int:
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args(argv)
     db = SessionLocal()
+    done: Counter = Counter()
+    alone = []
     try:
         if not args.apply:
             db.execute(text("SET TRANSACTION READ ONLY"))
-        moves, points, refused = plan([dict(r) for r in db.execute(text(_ROWS)).mappings()])
-        if args.apply:
-            for row_id, url in moves:
-                db.execute(text("UPDATE economy_items SET public_url = :u, guid = :u, updated_at = now() "
-                                "WHERE id = :i"), {"u": url, "i": row_id})
-            for row_id, kept in points:
+        for r in db.execute(text(_ROWS)).mappings().all():
+            plain = _INDEX_PHP.sub("", r["public_url"])
+            if plain == r["public_url"] or r["superseded_by"] is not None:
+                continue
+            twin = db.execute(text(_TWIN), {"b": r["body_code"], "t": r["item_type"], "u": plain}).scalar()
+            if twin is None:
+                alone.append(f"{r['body_code']} {r['id']} {r['public_url']}")
+                continue
+            done[r["body_code"]] += 1
+            if args.apply:
                 db.execute(text("UPDATE economy_items SET superseded_by = :k, updated_at = now() WHERE id = :i"),
-                           {"k": kept, "i": row_id})
+                           {"k": twin, "i": r["id"]})
+        if args.apply:
             db.commit()
     finally:
         db.close()
-    for message in refused:
-        print(f"[ERROR] {message}; not changed")
-    done = "changed" if args.apply else "would change (dry run)"
-    print(f"[OK] {len(moves)} row(s) moved to the plain address, {len(points)} copies pointed at it: {done}")
-    return 1 if refused else 0
+    for row in alone:
+        print(f"[INFO] no live plain twin, left as it is: {row}")
+    per_body = ", ".join(f"{body} {n}" for body, n in sorted(done.items())) or "none"
+    print(f"[OK] {sum(done.values())} copies {'pointed' if args.apply else 'would be pointed (dry run)'} "
+          f"at their page: {per_body}; {len(alone)} without a twin")
+    return 0
 
 
 if __name__ == "__main__":
