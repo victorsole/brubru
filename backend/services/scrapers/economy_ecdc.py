@@ -144,21 +144,26 @@ def ingest_ecdc_publications(*, fetch_bodies: bool = True, max_pages: int = 4) -
 def ingest_ecdc_surveillance(*, fetch_bodies: bool = True, **_):
     import requests
     from datetime import datetime, timezone
-    from services.scrapers.economy_common import Item, clean
+    from services.scrapers.economy_common import Item, clean, note_partial_read, raise_if_blocked
     B = "https://atlas.ecdc.europa.eu/public/AtlasService/rest"
-    H = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36", "Accept": "application/json"}
+    H = {"User-Agent": "Brubru/1.0 (+https://brubru.beresol.eu)", "Accept": "application/json"}  # our own name (D12)
     topics: dict = {}
+    unread = []
     for did in (27, 1):
         try:
             r = requests.get(f"{B}/GetHealthTopicsForDataset?datasetId={did}", headers=H, timeout=30)
-            if r.status_code == 200:
-                for t in (r.json().get("HealthTopics") or []):
-                    code = t.get("Code")
-                    if code:
-                        topics.setdefault(code, t.get("Label") or code)
-        except requests.RequestException:
-            continue
+            raise_if_blocked("ecdc/surveillance_topic", r.status_code, "" if r.status_code == 200 else r.text)
+            r.raise_for_status()
+            for t in (r.json().get("HealthTopics") or []):
+                code = t.get("Code")
+                if code:
+                    topics.setdefault(code, t.get("Label") or code)
+        except (requests.RequestException, ValueError) as exc:
+            unread.append(f"dataset {did}: {type(exc).__name__}")
+    if not topics:
+        raise RuntimeError("ecdc/surveillance_topic: the Atlas gave no topic: " + ("; ".join(unread) or "empty answers"))
+    if unread:
+        note_partial_read(f"ecdc/surveillance_topic read in part ({unread[0]})")
     now = datetime.now(timezone.utc)
     items = []
     for code, label in topics.items():
