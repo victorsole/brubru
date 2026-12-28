@@ -20,10 +20,11 @@ no count: stored with method 'show of hands' and null counts, never 0.
 
 Writes texts_adopted.vote_results with source 'ep_open_data'. Every vote it finds is
 compared with ep_roll_call_votes where both hold one, and disagreements are printed.
-A text whose EP Open Data call fails is counted as not reachable and skipped (this job only
-ADDS validated votes, it never clears one, so a partial run cannot read an outage as an
-absence). Five failures in a row are treated as an outage and stop the run. Either way what
-was found is written and the run exits 1, so sync_runs records the failure.
+A text whose EP Open Data call fails is asked once more at the end of the run, after a pause.
+One still unanswered is counted as not reachable and skipped (this job only ADDS validated
+votes, it never clears one, so a partial run cannot read an outage as an absence): the run is
+recorded `degraded`. Five failures in a row are treated as an outage and stop the run, and an
+outage, or a run that reached nothing, exits 1. What was found is written either way.
 
     python3.12 scripts/sync_texts_adopted_final_votes.py            # dry-run
     python3.12 scripts/sync_texts_adopted_final_votes.py --apply
@@ -44,6 +45,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
+import scripts.backfill_texts_adopted_procedures as procedures
 from scripts.backfill_texts_adopted_procedures import _get  # noqa: E402
 from scripts.sync_eu_law_eurovoc import _database_url  # noqa: E402
 from scripts.enrich_ep_texts_and_resolutions import _FINAL_VOTE  # noqa: E402
@@ -55,6 +57,8 @@ _METHOD = {
     "VOTE_ELECTRONIC": "electronic",
     "VOTE_HAND": "show of hands",
 }
+
+RETRY_PAUSE_SECONDS = 30
 
 PICK = text("""
     SELECT id, ta_reference, vote_results, adoption_date::date AS adopted FROM texts_adopted
@@ -84,11 +88,13 @@ UNADOPTED = text("""
                         AND t.ta_reference ~ '^P[0-9]+_TA')
       AND c.oeil_key_events::text ~ '(Decision by Parliament|Results of vote in Parliament)'
 """)
+# Only when something changes: the same four rejections used to be rewritten by every run.
 REJECT = text("""
     UPDATE ep_resolutions SET status = 'rejected', adoption_date = NULL, vote_date = :d,
            vote_for = :f, vote_against = :a, vote_abstention = :b,
            vote_total = :f + :a + :b
-    WHERE id = :id
+    WHERE id = :id AND (status::text IS DISTINCT FROM 'rejected' OR vote_for IS DISTINCT FROM :f
+                        OR vote_against IS DISTINCT FROM :a OR vote_abstention IS DISTINCT FROM :b)
 """)
 _TABLED = re.compile(r"^(RC-)?([AB])(\d+)-(\d{4})/(\d{4})$")
 
@@ -193,6 +199,12 @@ def _record(d: dict) -> dict:
     }
 
 
+def _throttle_note(before: str = "") -> str:
+    """The run row is where a need for a slower weekly read shows."""
+    n = procedures.throttled
+    return f"{before}{n} EP answer(s) were 429 or 503" if n else ""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--apply", action="store_true", help="Persist (default dry-run)")
@@ -230,26 +242,40 @@ def main() -> int:
     started = time.monotonic()
     stopped_early = 0
     fetch_failed = consecutive = 0
-    for n, r in enumerate(rows, 1):
+    outage = False
+    queue = [(r, False) for r in rows]       # (text, already asked once)
+    unanswered: list[str] = []
+    last_answer: dict[str, str] = {}
+    n = 0
+    while queue:
         if consecutive >= 5:
-            stopped_early = len(rows) - n + 1
+            outage = True
+            stopped_early = len(queue)
             print(f"[ERROR] 5 EP Open Data failures in a row: treating it as an outage")
             break
+        r, again = queue.pop(0)
+        if r is None:                            # the pause before the second round
+            print(f"[INFO] pausing {RETRY_PAUSE_SECONDS}s, then asking the unanswered texts again", flush=True)
+            time.sleep(RETRY_PAUSE_SECONDS)
+            consecutive = 0
+            continue
         try:
             if args.deadline_seconds and time.monotonic() - started > args.deadline_seconds:
-                stopped_early = len(rows) - n + 1
+                stopped_early = len(queue) + 1
                 break
-            if n % 25 == 0:
-                print(f"   ...{n}/{len(rows)} read, {len(plan)} final votes, "
-                      f"{time.monotonic() - started:.0f}s", flush=True)
+            if not again:
+                n += 1
+                if n % 25 == 0:
+                    print(f"   ...{n}/{len(rows)} read, {len(plan)} final votes, "
+                          f"{time.monotonic() - started:.0f}s", flush=True)
             tid = _ta_id(r.ta_reference)
             doc = (_items(_get(f"adopted-texts/{tid}?language=en")) or [None])[0] if tid else None
+            consecutive = 0       # answered, whatever it said
             if not doc or not doc.get("adopts") or not doc.get("document_date"):
                 why = "not on EP Open Data / no adopted document"
                 reasons[why] = reasons.get(why, 0) + 1
                 examples.setdefault(why, []).append(r.ta_reference)
                 continue
-            consecutive = 0
             day = doc["document_date"][:10]
             if day not in meetings:
                 meetings[day] = Meeting(day)
@@ -273,10 +299,23 @@ def main() -> int:
             plan.append((r.id, r.ta_reference, rec))
             consecutive = 0
         except RuntimeError as exc:  # _get exhausted its retries: not reachable, never "absent"
-            fetch_failed += 1
             consecutive += 1
-            examples.setdefault("EP Open Data not reachable", []).append(r.ta_reference)
             print(f"   [UNREACHABLE] {r.ta_reference}: {exc}", flush=True)
+            if again:
+                unanswered.append(r.ta_reference)
+                last_answer[r.ta_reference] = str(exc)
+            else:
+                if not any(a for _, a in queue):
+                    queue.append((None, True))       # marker: pause once before asking again
+                queue.append((r, True))
+
+    # Texts still waiting for their second ask when the run stopped are unanswered too.
+    unanswered += [r.ta_reference for r, again in queue if again and r is not None]
+    fetch_failed = len(unanswered)
+    if unanswered:
+        examples["EP Open Data not reachable"] = unanswered
+        for ref, answer in last_answer.items():
+            print(f"[INFO] unanswered {ref}: {answer}")
 
     if stopped_early:
         print(f"[INFO] stopped early: {stopped_early} text(s) left for the next run")
@@ -300,7 +339,7 @@ def main() -> int:
     # Phase 2: resolutions decided without an adopted text. Rejected -> recorded as such.
     with engine.connect() as conn:
         pending = list(conn.execute(UNADOPTED))
-    rejected = 0
+    rejected = changed = 0
     for r in pending:
         try:
             docs, day = _tabled_eli(json.loads(r.events or "[]"))
@@ -312,6 +351,7 @@ def main() -> int:
             d = _final_any_outcome(meetings[day], docs)
         except RuntimeError as exc:
             fetch_failed += 1
+            last_answer[r.procedure_ref] = str(exc)
             print(f"   [UNREACHABLE] {r.procedure_ref}: {exc}")
             continue
         if d and str(d.get("decision_outcome", "")).endswith("REJECTED"):
@@ -320,11 +360,20 @@ def main() -> int:
             if f is not None and a is not None and b is not None:
                 rejected += 1
                 with engine.begin() as conn:
-                    conn.execute(REJECT, {"id": r.id, "d": day, "f": f, "a": a, "b": b})
-    print(f"[INFO] resolutions decided without an adopted text: {len(pending)}; recorded rejected: {rejected}")
-    if fetch_failed:
-        print(f"[ERROR] {fetch_failed} text(s) not reachable on EP Open Data this run")
-        return 1
+                    changed += conn.execute(REJECT, {"id": r.id, "d": day, "f": f, "a": a, "b": b}).rowcount
+    print(f"[INFO] resolutions decided without an adopted text: {len(pending)}; rejected: {rejected}, newly written: {changed}")
+    if fetch_failed or outage:
+        why = f"{fetch_failed} text(s) not reachable on EP Open Data this run"
+        # The last answer of each goes on the recorded line: it is all the run log keeps.
+        answers = [f"{ref}: {a.split('(last answer: ')[-1].rstrip(')')}" for ref, a in last_answer.items()]
+        if answers:
+            why += " (" + "; ".join(answers[:8]) + ")"
+        if outage or (rows and fetch_failed >= len(rows)):
+            print(f"[ERROR] {why}")
+            return 1
+        print(f"[SYNC_STATUS] degraded: {why}" + _throttle_note("; "))
+    elif _throttle_note():
+        print(f"[SYNC_STATUS] degraded: {_throttle_note()}, every text answered in the end")
     return 0
 
 

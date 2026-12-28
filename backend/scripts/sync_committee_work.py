@@ -165,6 +165,8 @@ async def main():
                 print(f"  ... and {len(result['items']) - 5} more")
             print()
 
+        if result.get('degraded'):
+            print(f"[SYNC_STATUS] degraded: {result['degraded']}")
         return 0 if result['errors'] == 0 else 1
 
     except Exception as e:

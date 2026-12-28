@@ -5,11 +5,13 @@ The EU's assembly of regional and local representatives, its own folder. Resourc
 under the folder prefix: /api/v2/cor/{news,opinions,topics}. cor.europa.eu is a
 server-rendered site (plain requests).
 
-Reads from economy_items (body row seeded by migration 170); 5 mandatory
+Opinions come from the Publications Office register (api/v2/_committee_opinions.py); the rest
+reads from economy_items (body row seeded by migration 170); 5 mandatory
 datapoints. Scope: read:economy.
 """
 from __future__ import annotations
 
+from .._committee_opinions import add_opinion_routes
 from ..economy_endpoints import make_single_body_folder
 
 router = make_single_body_folder(
@@ -21,10 +23,6 @@ router = make_single_body_folder(
          "source": "the CoR all-news-and-press-releases listing.",
          "extra": "News and press releases from the European Committee of the Regions on "
                   "its opinions, plenary sessions and regional and local initiatives."},
-        {"item_type": "opinion", "slug": "opinions", "noun": "opinions",
-         "source": "the CoR opinions listing.",
-         "extra": "The CoR's adopted opinions on EU legislation with a territorial impact. "
-                  "Filter with q (e.g. a policy area or a file name)."},
         {"item_type": "topic", "slug": "topics", "noun": "topic pages",
          "source": "a curated set of CoR about, members, commission and priority pages.",
          "extra": "Snapshots of the CoR's about and members pages, its six commissions "
@@ -33,3 +31,4 @@ router = make_single_body_folder(
                   "working groups."},
     ],
 )
+add_opinion_routes(router, "cor", "European Committee of the Regions")

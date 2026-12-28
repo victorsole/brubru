@@ -21,14 +21,13 @@ from datetime import datetime, timezone
 
 import requests
 
-from services.scrapers.economy_common import Item, clean, known
+from services.scrapers.economy_common import PARTIAL, Item, SourceBlocked, clean, known
 
 _BASE = "https://www.europarl.europa.eu/thinktank/en/research/advanced-search"
 _DOC = "https://www.europarl.europa.eu/thinktank/en/document/{ref}"
 _CONTRIB = "poldep"  # Policy Departments (the committee supporting-analyses producers)
 _FIRST_YEAR = 1992   # Think Tank poldep corpus starts 31/08/1992
-_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
+_UA = "Brubru/1.0 (+https://brubru.beresol.eu)"   # our own name, never a browser's
 _HEADERS = {"User-Agent": _UA, "X-Requested-With": "XMLHttpRequest"}
 
 _CARD = re.compile(r'<div class="es_document ', re.S)
@@ -98,15 +97,30 @@ def walk_year(session: requests.Session, year: int, *, max_pages: int = 60):
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
     for page in range(max_pages):
+        answer, walled = "no answer", None
         for attempt in range(3):
             try:
                 r = session.get(_year_url(year, page), timeout=40)
+                challenge = r.headers.get("x-amzn-waf-action")
+                if challenge or r.status_code in (202, 403):
+                    walled = f"HTTP {r.status_code}" + (f", x-amzn-waf-action: {challenge}" if challenge else "")
+                    break                       # a wall is not asked again
                 if r.status_code == 200:
                     break
-            except requests.RequestException:
-                pass
+                answer = f"HTTP {r.status_code}"
+            except requests.RequestException as exc:
+                answer = type(exc).__name__
             time.sleep(1.5)
         else:
+            # An unread first page is not an empty year. A later page: keep what was read.
+            if page == 0:
+                raise RuntimeError(f"EP Think Tank unread for {year}: {answer}")
+            PARTIAL.append(f"supporting analyses {year} stopped at page {page + 1}: {answer}")
+            return
+        if walled:
+            if page == 0:
+                raise SourceBlocked(f"D12: EP Think Tank refuses this client ({walled}) for {year}")
+            PARTIAL.append(f"supporting analyses {year} stopped at page {page + 1}: {walled}")
             return
         cards = _parse_cards(r.text, now)
         fresh = [c for c in cards if c.guid not in seen]

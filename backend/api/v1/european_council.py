@@ -18,6 +18,8 @@ always present. Shares the schema + list/detail helpers with the Council-of-the-
 
 from __future__ import annotations
 
+import re
+
 from core.identifiers import PkUuid
 from datetime import date, datetime
 from typing import Optional
@@ -27,6 +29,7 @@ from api.v1._date_bounds import UpperBoundDatetime
 from sqlalchemy.orm import Session
 
 from core.database import get_db
+from models.council_register_item import CouncilRegisterItem
 from models.user import User
 
 from ._deps import api_user_with_rate_limit
@@ -86,25 +89,83 @@ def _params(
 _meeting_params = feed.meeting_params
 
 
+# Corrigenda and revisions loaded before 27 Dec 2026 keep answering on their own id, but the
+# list gives each meeting's conclusions once: the English original.
+ORIGINALS_ONLY = CouncilRegisterItem.item_key.op("!~")("-(cor|rev)-[0-9]+$")
+
+
+def conclusions_coverage(held: list) -> tuple:
+    """(complete, from, to, note) for the rows held. The European Council numbers its
+    conclusions CONCL 1, 2, 3 ... within a year: a year is complete when none is missing."""
+    by_year: dict = {}
+    unnumbered = 0
+    days = []
+    for key, extra, day in held:
+        if day:
+            days.append(day)
+        number = (extra or {}).get("concl")
+        match = re.search(r"-(\d{4})-init$", key)
+        if number is None or not match:
+            unnumbered += 1
+        else:
+            by_year.setdefault(int(match.group(1)), set()).add(int(number))
+    gaps = {y: sorted(set(range(1, max(n) + 1)) - n) for y, n in by_year.items()}
+    gaps = {y: g for y, g in gaps.items() if g}
+    complete = bool(by_year) and not gaps and not unnumbered
+    if complete:
+        note = "Every conclusions number (CONCL 1, 2, 3 ...) of each year held is present."
+    elif gaps:
+        note = "Missing conclusions numbers: " + "; ".join(
+            f"{y}: {', '.join(map(str, g))}" for y, g in sorted(gaps.items())) + "."
+    else:
+        note = "Completeness is not yet checked for every document held."
+    return complete, min(days, default=None), max(days, default=None), note
+
+
 # --------------------------------------------------------------------------- #
 # 1. European Council conclusions                                             #
 # --------------------------------------------------------------------------- #
+CONCLUSIONS_SUMMARY = "European Council conclusions: what EU leaders agreed at each summit, in full text"
+CONCLUSIONS_DESCRIPTION = """**What it does**
+Returns the conclusions of European Council summits, newest first: the meeting, the date of the document, the whole English text and the PDF. One item per conclusions document, the English original.
+
+**When to use it**
+To read what the heads of state or government agreed, or to search their guidance for a subject.
+
+**Input**
+- `q`: words in the title, the reference or the text.
+- `published_from`, `published_to`: the date of the document.
+- `updated_from`, `updated_to`: when the item last changed in Brubru, for incremental sync.
+- `limit` (default 25, max 100), `page` (1-indexed).
+
+**Try it**
+```
+GET /api/v1/euco-conclusions?published_from=2026-01-01
+```
+
+**You get back**
+A `PaginatedResponse` of items with `id`, `title`, `document_ref`, `document_date`, `body_txt`, `body_html`, `pdf_url`, `public_url`, `creation_date` and `updated_date`.
+
+**Coverage**
+Read from the Council's public register (data.consilium.europa.eu). The European Council numbers its conclusions 1, 2, 3 within each year: `coverage_complete` is true only when none of those numbers is missing, and `coverage_note` names any that is."""
+
+
 @conclusions_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="European Council conclusions — the conclusions register (2004-present)",
-    description=_DESC(
-        "Returns European Council conclusions from the conclusions register — the formal political guidance adopted by the EU heads of state or government at their summits, each with date, document number and a link to the PDF.",
-        "To read the most authoritative signal of EU political direction — European Council conclusions set the strategic agenda that Commission proposals and Council decisions follow.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of conclusions documents.",
-        "GET /api/v1/euco-conclusions?published_from=2025-01-01",
-    ),
+    summary=CONCLUSIONS_SUMMARY,
+    description=CONCLUSIONS_DESCRIPTION,
 )
 async def list_euco_conclusions(
     request: Request, params: dict = Depends(_params),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[CouncilRegisterItemModel]:
-    return _list(db, request, "euco_conclusions", op_title="European Council conclusions", op_type="European Council conclusions", **params)
+    out = _list(db, request, "euco_conclusions", op_title="European Council conclusions", op_type="European Council conclusions",
+                only=(ORIGINALS_ONLY,), **params)
+    held = db.query(CouncilRegisterItem.item_key, CouncilRegisterItem.extra, CouncilRegisterItem.document_date).filter(
+        CouncilRegisterItem.content_type == "euco_conclusions", ORIGINALS_ONLY).all()
+    out.coverage_complete, out.coverage_from, out.coverage_to, out.coverage_note = conclusions_coverage(held)
+    return out
 
 
 @conclusions_router.get(

@@ -234,6 +234,7 @@ _WEEKLY_TIER_RECORDED = (
     "eic_fund_portfolio", "cordis_projects", "ft_projects_nonh2020", "project_status_weekly", "org_identities",
     "ft_participants", "fta", "trade_defence", "trade_defence_bodies", "howtheyvote_members", "gi",
     "cohesion", "cohesion_finances", "cohesion_outcomes", "eusf", "cap_payments", "commissioner_agendas",
+    "open_data_hvd",
 )
 _MONTHLY_TIER_RECORDED = ("officials", "euvoc_releases", "authority_labels_freshness")
 
@@ -1695,6 +1696,9 @@ async def cron_sync_weekly(
     results["eusf"] = await _run_script_async("eusf", "scripts/backfill_eusf.py", ["--apply"], timeout=300)
     results["cap_payments"] = await _run_script_async("cap_payments", "scripts/backfill_cap_payments.py", ["--all", "--apply"], timeout=300)
     results["commissioner_agendas"] = await _run_script_async("commissioner_agendas", "scripts/backfill_commissioner_agenda_bodies.py", ["--apply", "--limit", "50"], timeout=600)
+    # data.europa.eu catalogues and High-Value Datasets, a walk of the listing. Last: it is long.
+    results["open_data_hvd"] = await _run_script_async(
+        "open_data_hvd", "scripts/sync_open_data_hvd.py", ["--apply"], timeout=3600)
 
     logger.info(f"[CRON] weekly tier sync complete: {results}")
     _record_tier_results("weekly", results.unrecorded(), _WEEKLY_TIER_RECORDED)

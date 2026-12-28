@@ -247,6 +247,7 @@ class CommitteeWorkInProgressScraper(BaseScraper):
 
             except Exception as e:
                 logger.error(f"Error scraping {committee_code} page {page}: {str(e)}")
+                self.errors = getattr(self, "errors", []) + [f"{committee_code}: {e}"]
                 break
 
         logger.info(f"[OK] Scraped {len(items)} items from {committee_code}")

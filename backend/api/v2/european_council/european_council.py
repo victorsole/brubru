@@ -37,13 +37,8 @@ about_router = APIRouter(prefix="/euco-about", tags=["v2-euco-about"])
 @conclusions_router.get(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
-    summary="European Council conclusions — the conclusions register (2004-present)",
-    description=_DESC(
-        "Returns European Council conclusions from the conclusions register — the formal political guidance adopted by the EU heads of state or government at their summits, each with date, document number and a link to the PDF.",
-        "To read the most authoritative signal of EU political direction — European Council conclusions set the strategic agenda that Commission proposals and Council decisions follow.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` of conclusions documents.",
-        "GET /api/v2/european-council/euco-conclusions?published_from=2025-01-01",
-    ),
+    summary=_v1.CONCLUSIONS_SUMMARY,
+    description=_v1.CONCLUSIONS_DESCRIPTION.replace("/api/v1/", "/api/v2/european-council/"),
 )
 async def list_euco_conclusions(
     request: Request, params: dict = Depends(_params),

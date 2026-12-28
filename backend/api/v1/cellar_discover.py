@@ -19,19 +19,27 @@ Endpoints:
 """
 
 import logging
+import re
 from datetime import date, datetime, timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from pydantic import BaseModel, Field
+from sqlalchemy import text as _sql
+from sqlalchemy.orm import Session
 
+from core.database import get_db
+
+from models.eu_law import EULaw
 from models.user import User
 from services.api_clients.cellar_sparql_client import CellarSPARQLClient
 
+from ._act_ids import not_found, require_celex, unavailable
 from ._deps import api_user_with_rate_limit
 from ._envelope import PaginatedResponse, build_envelope
 
 logger = logging.getLogger(__name__)
+_CONCEPT_RE = re.compile(r"^(?:https?://eurovoc\.europa\.eu/)?(\d{1,9})$")
 
 router = APIRouter(prefix="/discover/cellar", tags=["v1-discover"])
 
@@ -295,7 +303,10 @@ async def cellar_celex_metadata(
     user: User = Depends(api_user_with_rate_limit),
 ) -> CellarMetadata:
     async with CellarSPARQLClient() as client:
-        meta = await client.get_celex_metadata(celex, language=language.upper())
+        try:
+            meta = await client.get_celex_metadata(celex, language=language.upper(), strict=True)
+        except Exception as exc:
+            raise unavailable("this act's metadata") from exc
         if not meta:
             raise HTTPException(status_code=404, detail={"error": f"CELEX {celex} not found in Cellar", "reason_code": "not_found"})
 
@@ -359,7 +370,9 @@ async def cellar_celex_relationships(
     request: Request,
     celex: str = Path(...),
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> PaginatedResponse[CellarRelation]:
+    celex = require_celex(celex)
     # The body fetch + relationship discovery are independent, so kick them
     # off concurrently to keep latency similar to the metadata-only version.
     import asyncio as _asyncio
@@ -376,10 +389,27 @@ async def cellar_celex_relationships(
         return html, _strip_html_to_text(html)
 
     async with CellarSPARQLClient() as client:
-        rows_task = _asyncio.create_task(client.get_related_acts(celex))
+        try:
+            in_cellar = await client.celex_exists(celex)
+        except Exception as exc:
+            raise unavailable("its relationships") from exc
+        if not in_cellar:
+            # Brubru serves acts before Cellar has a record of them (same-day corrigenda).
+            if db.query(EULaw.celex).filter(EULaw.celex == celex).first() is None:
+                raise not_found(celex)
+            return build_envelope(items=[], total=0, page=1, limit=1, coverage_complete=False,
+                                  public_url=_eurlex_url(celex), creation_date=datetime.utcnow(),
+                                  coverage_note="The Publications Office holds no record of this act yet, "
+                                                "so its relationships are not known.")
+        rows_task = _asyncio.create_task(client.get_related_acts(celex, strict=True))
         meta_task = _asyncio.create_task(client.get_celex_metadata(celex, language="ENG"))
         body_task = _asyncio.create_task(_body_pair())
-        rows = await rows_task
+        try:
+            rows = await rows_task
+        except Exception as exc:
+            meta_task.cancel()
+            body_task.cancel()
+            raise unavailable("its relationships") from exc
         meta = await meta_task
         body_html, body_txt = await body_task
 
@@ -435,9 +465,13 @@ async def cellar_celex_languages(
     celex: str = Path(...),
     user: User = Depends(api_user_with_rate_limit),
 ) -> dict:
+    celex = require_celex(celex)
     async with CellarSPARQLClient() as client:
         # First confirm the CELEX exists in Cellar (else 404).
-        meta = await client.get_celex_metadata(celex, language="ENG")
+        try:
+            meta = await client.get_celex_metadata(celex, language="ENG", strict=True)
+        except Exception as exc:
+            raise unavailable("its language versions") from exc
         if not meta:
             raise HTTPException(
                 status_code=404,
@@ -575,14 +609,31 @@ async def acts_by_eurovoc(
     language: str = Query("ENG", description="ISO-3 language code for titles"),
     limit: int = Query(50, ge=1, le=200),
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> PaginatedResponse[CellarRecentItem]:
+    match = _CONCEPT_RE.match(concept_id.strip())
+    if not match or not re.match(r"^[A-Z]{3}$", language.upper()):
+        raise HTTPException(status_code=422, detail={
+            "error": "concept_id must be a EuroVoc concept number or URI, and language three letters",
+            "reason_code": "invalid_query", "field": "concept_id" if not match else "language"})
+    concept_uri = f"http://eurovoc.europa.eu/{match.group(1)}"
     async with CellarSPARQLClient() as client:
-        rows = await client.get_acts_by_eurovoc(
-            eurovoc_concept=concept_id,
-            date_from=published_from,
-            language=language.upper(),
-            limit=limit,
-        )
+        try:
+            rows = await client.get_acts_by_eurovoc(
+                eurovoc_concept=concept_uri,
+                date_from=published_from,
+                language=language.upper(),
+                limit=limit,
+                strict=True,
+            )
+        except Exception as exc:
+            raise unavailable("the acts under this concept") from exc
+    # No act: an empty answer only for a concept that exists.
+    if not rows and not db.execute(_sql("SELECT 1 FROM eurovoc_concepts WHERE concept_uri = :u LIMIT 1"),
+                                   {"u": concept_uri}).first():
+        raise HTTPException(status_code=404, detail={
+            "error": f"EuroVoc concept {match.group(1)} not found", "reason_code": "not_found",
+            "resource": "eurovoc_concept", "id": match.group(1)})
 
     _now = datetime.utcnow()
     items = [

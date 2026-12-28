@@ -45,6 +45,7 @@ class OpenDataDataset(Base):
     source_url = Column(Text)
     first_seen = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     fetched_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    removed_at = Column(DateTime(timezone=True))   # no longer listed by the portal (migration 382)
 
 
 class OpenDataCatalogue(Base):
@@ -63,3 +64,4 @@ class OpenDataCatalogue(Base):
     body_html = Column(Text)
     first_seen = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     fetched_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    removed_at = Column(DateTime(timezone=True))   # no longer listed by the portal (migration 382)

@@ -31,6 +31,7 @@ from sqlalchemy import select, func, or_
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
+from services.scrapers.amendment_document_upsert import upsert_document
 from models.mep_amendment import AmendmentDocument, MEPAmendment
 from services.api_clients.ep_open_data_client import (
     EPOpenDataClient,
@@ -870,7 +871,7 @@ class BulkAmendmentSyncService:
         body_html = doc.get("_body_html") or None
         fetched_at = datetime.now() if text_body else None
 
-        stmt = pg_insert(AmendmentDocument).values(
+        upsert_document(self.db, dict(
             id=uuid4(),
             text_body=text_body,
             body_html=body_html,
@@ -886,33 +887,19 @@ class BulkAmendmentSyncService:
             status=status,
             error_message=error_message,
             ep_identifier=ep_id,
-        ).on_conflict_do_update(
-            index_elements=["pe_reference"],
-            set_={
-                "total_amendments": total_amendments,
-                "status": status,
-                "error_message": error_message,
-                "ep_identifier": ep_id,
-                # The same address on every run, except for a document found to be
-                # published as PDF only, whose .docx address was a 404.
-                "doceo_url": doceo_url,
-                "text_body": func.coalesce(text_body, AmendmentDocument.text_body),
-                "body_html": func.coalesce(body_html, AmendmentDocument.body_html),
-                "body_fetched_at": func.coalesce(fetched_at, AmendmentDocument.body_fetched_at),
-                # A row first stored before its English record existed kept an empty
-                # procedure for ever (21 of the 24 draft reports of October 2026): the
-                # clause never wrote it. An empty one is filled; a stated one is left to
-                # the run that reads the cover, never blanked.
-                "procedure_reference": func.coalesce(
-                    func.nullif(procedure_ref or "", ""), AmendmentDocument.procedure_reference),
-                # The date was absent from this clause, so a row created before the date
-                # was resolvable kept document_date NULL for ever, however many times it
-                # was re-synced: 1,145 of 1,365 document rows and 5,678 amendments stored
-                # today. COALESCE so a document that genuinely has no date upstream is
-                # never overwritten with NULL by a later run that could not read one.
-                "document_date": func.coalesce(
-                    doc_date, AmendmentDocument.document_date),
-                "scraped_at": datetime.now(),
-            },
-        )
-        self.db.execute(stmt)
+        ), {
+            "total_amendments": total_amendments,
+            "status": status,
+            "error_message": error_message,
+            "ep_identifier": ep_id,
+            # The same address on every run, except for a document found to be
+            # published as PDF only, whose .docx address was a 404.
+            "doceo_url": doceo_url,
+            # None keeps what is held: never blank a text, a procedure or a date already read.
+            "text_body": text_body,
+            "body_html": body_html,
+            "body_fetched_at": fetched_at,
+            "procedure_reference": procedure_ref or None,
+            "document_date": doc_date,
+            "scraped_at": datetime.now(),
+        }, keep_if_none=("text_body", "body_html", "body_fetched_at", "procedure_reference", "document_date"))

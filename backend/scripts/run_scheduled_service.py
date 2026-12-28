@@ -80,6 +80,10 @@ def main(argv=None) -> int:
     try:
         out = asyncio.run(SERVICES[args.service](db, args))
         print(count_line(args.service, out), flush=True)
+        if isinstance(out, dict) and out.get("degraded"):
+            # The service ran but a source refused it (committee work behind the EP's wall):
+            # api/cron reads this line and records the run as degraded, not as a success.
+            print(f"[SYNC_STATUS] degraded: {out['degraded']}", flush=True)
         return 0
     except Exception as exc:  # noqa: BLE001 -- the runner reads the reason from this line
         print(f"[ERROR] {args.service}: {type(exc).__name__}: {exc}", flush=True)

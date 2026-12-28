@@ -32,7 +32,7 @@ from psycopg2.extras import execute_values  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from services import retention  # noqa: E402
-from services.scrapers.economy_common import SourceBlocked  # noqa: E402
+from services.scrapers.economy_common import PARTIAL, SourceBlocked  # noqa: E402
 from services.sql_upsert_guard import only_if_changed  # noqa: E402
 from services.scrapers import economy_ecb as e          # noqa: E402
 from services.scrapers import economy_eba as eba        # noqa: E402
@@ -186,7 +186,7 @@ INGESTORS = {
     ("esm", "event"):           esm.ingest_esm_events,
     ("esm", "programme"):       esm.ingest_esm_programmes,
     # European Commission database folders.
-    ("commission", "financial_sanction"): commission_sanctions.ingest_financial_sanctions,
+    # financial_sanction: scripts/sync_financial_sanctions.py is its one writer (27 Dec 2026).
     ("commission", "funding_recipient"): commission_funding.ingest_eu_funding_recipients,
     ("commission", "tariff_ruling"): commission_tariff_rulings.ingest_tariff_rulings,
     ("commission", "tariff_code"): commission_taric.ingest_taric_tariffs,
@@ -194,7 +194,7 @@ INGESTORS = {
     ("commission", "third_country_gi"): eambrosia.ingest_eambrosia_third_country,
     ("commission", "agri_data_series"): commission_agridata.ingest_agridata_catalogue,
     ("commission", "cap_beneficiary_portal"): commission_cap_beneficiaries.ingest_cap_beneficiaries,
-    ("commission", "trade_defence_case"): commission_trade_defence.ingest_trade_defence,
+    # trade_defence_case: scripts/sync_trade_defence.py is its one writer (27 Dec 2026).
     # comitology_committee and expert_group: scripts/sync_commission_registers.py is their one writer (27 Dec 2026).
     # state_aid_case and dma_case: scripts/sync_competition_cases.py is their one writer (27 Dec 2026).
     ("commission", "rasff_notification"): commission_rasff.ingest_rasff,
@@ -1153,12 +1153,17 @@ def main() -> None:
             print(f"[SYNC_STATUS] degraded: {BUDGET_STOP} ({args.max_seconds:.0f}s) during "
                   f"{stopped or 'none'}; not started: {', '.join(not_started) or 'none'}; "
                   f"{total} item(s) stored", flush=True)
-        elif _BLOCKED or _FAILED:
+        elif _BLOCKED or _FAILED or PARTIAL:
+            # Three ways a run can owe something, named together: A1's _FAILED (a listing not
+            # read in full, fed by economy_common.note_partial_read), the site's refusals, and
+            # A2's economy_common.PARTIAL (a reader that stopped part-way).
             why = []
             if _FAILED:
                 why.append(f"not read in full ({'; '.join(_FAILED)[:500]})")
             if _BLOCKED:
                 why.append(f"blocked by the site ({'; '.join(_BLOCKED)[:500]})")
+            if PARTIAL:
+                why.append(f"read part-way ({'; '.join(PARTIAL)[:500]})")
             print(f"[SYNC_STATUS] degraded: {'; '.join(why)}; {total} item(s) stored", flush=True)
 
         # New news items nobody could date were NOT upserted. Record them in the
