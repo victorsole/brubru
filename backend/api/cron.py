@@ -429,6 +429,7 @@ _WEEKLY_TIER_RECORDED = (
     "cordis_projects", "ft_projects_nonh2020", "project_status_weekly", "org_identities",
     "ft_participants", "fta", "trade_defence", "trade_defence_bodies", "howtheyvote_members", "gi",
     "cohesion", "cohesion_finances", "cohesion_outcomes", "eusf", "cap_payments", "commissioner_agendas",
+    "efsa_journal_bodies",
 )
 _MONTHLY_TIER_RECORDED = ("officials", "euvoc_releases", "authority_labels_freshness")
 
@@ -1845,6 +1846,11 @@ async def cron_sync_weekly(
     results["eusf"] = await _run_script_async("eusf", "scripts/backfill_eusf.py", ["--apply"], timeout=300)
     results["cap_payments"] = await _run_script_async("cap_payments", "scripts/backfill_cap_payments.py", ["--all", "--apply"], timeout=300)
     results["commissioner_agendas"] = await _run_script_async("commissioner_agendas", "scripts/backfill_commissioner_agenda_bodies.py", ["--apply", "--limit", "50"], timeout=600)
+
+    # EFSA Journal articles' text from Europe PMC (Wiley answers a challenge); an article Europe PMC
+    # has only the abstract of is asked again each week.
+    results["efsa_journal_bodies"] = await _run_script_async(
+        "efsa_journal_bodies", "scripts/fetch_efsa_journal_bodies.py", ["--apply"], timeout=900)
 
     logger.info(f"[CRON] weekly tier sync complete: {results}")
     _record_tier_results("weekly", results, _WEEKLY_TIER_RECORDED)
