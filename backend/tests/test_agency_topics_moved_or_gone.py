@@ -32,6 +32,7 @@ class Db:
         self.rows, self.sql, self.committed = rows, [], False
 
     def cursor(self):
+        self.closed = False
         return self
 
     def execute(self, sql, params=None):
@@ -45,6 +46,11 @@ class Db:
 
     def rollback(self):
         pass
+
+    closed = True
+
+    def close(self):
+        self.closed = True
 
 
 ROWS = [(1, "efca", "https://e/old"), (2, "efca", "https://e/older"), (3, "efca", "https://e/dead"),
@@ -71,3 +77,11 @@ def test_the_dry_run_reads_only():
     assert t.main([], conn=db, asker=_asker) == 0
     assert db.sql[0][0] == "SET TRANSACTION READ ONLY"
     assert not db.committed and not any(s.startswith("UPDATE") for s, _ in db.sql)
+
+
+@pytest.mark.parametrize("args", [["--apply"], []])
+def test_no_database_session_is_open_while_a_page_is_asked_for(args):
+    db = Db(ROWS[:3])
+    states = []
+    t.main(args, conn=db, asker=lambda u: states.append(db.closed) or "same")
+    assert states == [True, True, True] and db.closed

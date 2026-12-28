@@ -32,6 +32,7 @@ class Db:
         self.sql, self.inserted, self.held, self.committed = [], [], list(held), False
 
     def cursor(self):
+        self.closed = False
         return self
 
     def execute(self, sql, params=None):
@@ -53,7 +54,7 @@ class Db:
     def rollback(self):
         pass
 
-    closed = False
+    closed = True
 
     def close(self):
         self.closed = True
@@ -148,3 +149,13 @@ def test_a_run_gives_the_shared_fetcher_back():
     before = ec.http_get
     h.main(["--body", "era"], conn=Db(), get=_era(PAGES))
     assert ec.http_get is before
+
+
+@pytest.mark.parametrize("args", [["--apply"], ["--sizes"], []])
+def test_no_database_session_is_open_while_a_page_is_asked_for(monkeypatch, args):
+    db = Db()
+    pages = _era(PAGES)
+    states = []
+    monkeypatch.setattr(ec, "fetch_detail", lambda url: states.append(db.closed) or ("t", "<p>t</p>", "html"))
+    h.main(["--body", "era", *args], conn=db, get=lambda u: states.append(db.closed) or pages(u))
+    assert states and all(states) and db.closed
