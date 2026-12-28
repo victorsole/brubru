@@ -158,4 +158,4 @@ def ingest_edps_publications(*, fetch_bodies: bool = True, **_) -> list[Item]:
 def ingest_edps_topics(*, fetch_bodies: bool = True, **_) -> list[Item]:
     # edps.europa.eu rate-limits bursts; pace requests and retry harder.
     return snapshot_topics("edps", _BASE, _TOPIC_PATHS, fetch_bodies=fetch_bodies,
-                           pace=0.6, retries=2)
+                           pace=1.0, retries=2)

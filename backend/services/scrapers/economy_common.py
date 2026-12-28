@@ -1040,12 +1040,17 @@ def scrape_ecl_file_listing(body_code: str, item_type: str, listing_urls, base: 
 # Items: title from the page h1 (or <title>, else the slug) and the body via
 # extract_html. Reference pages carry no publication date, so document_date is
 # left null. Used across single-body agency folders for their "topics" resource.
+class NothingRead(RuntimeError):
+    """A read that expected pages and got none: the run has failed, it did not find "nothing new"."""
+
+
 def snapshot_topics(body_code: str, base: str, paths, *, fetch_bodies: bool = True,
-                    title_max: int = 300, pace: float = 0.3, retries: int = 2,
+                    title_max: int = 300, pace: float = 1.0, retries: int = 2,
                     prefer_title: bool = False):
     # prefer_title=True reads the title from <title> before the page h1 — for sites
     # whose h1 is a fixed banner/slogan repeated on every page (e.g. CdT).
-    items = []
+    # A page that cannot be fetched is named: the run is degraded; with no page at all it has failed.
+    items, unread = [], []
     now = datetime.now(timezone.utc)
     for path in paths:
         url = base + path if path.startswith("/") else path
@@ -1059,6 +1064,7 @@ def snapshot_topics(body_code: str, base: str, paths, *, fetch_bodies: bool = Tr
             r = http_get(url)
         time.sleep(pace)
         if r is None:
+            unread.append(url)
             continue
         soup = BeautifulSoup(r.text, "html.parser")
         h1 = soup.select_one("main h1, h1")
@@ -1075,6 +1081,11 @@ def snapshot_topics(body_code: str, base: str, paths, *, fetch_bodies: bool = Tr
         items.append(Item(body_code=body_code, item_type="topic", title=(title or url)[:title_max],
                           public_url=norm_url(url), creation_date=now, source_kind="html",
                           guid=norm_url(url), body_txt=body_txt, body_html=body_html))
+    if unread:
+        missed = f"{len(unread)} of {len(items) + len(unread)} topic pages not read: {', '.join(unread)}"
+        if not items:
+            raise NothingRead(missed)
+        note_partial_read(missed)
     return items
 
 
