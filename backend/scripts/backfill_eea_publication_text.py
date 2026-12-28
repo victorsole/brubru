@@ -6,7 +6,8 @@ The listing the nightly job reads holds title, date and description. The report 
 publication (Plone `++api++`), often beside annexes and translations. The file is chosen by its title,
 and stored only when its first pages carry the publication's title and it reads as English: otherwise
 the row is left and named. Rows from 2019 on with under 200 characters only; the description is kept at
-the head of the text. Dry run by default.
+the head of the text. A body cut at the cap ends by saying so, and a file that is only an introduction
+says that, each with the PDF's link. Dry run by default.
 
     python3.12 scripts/backfill_eea_publication_text.py                # read, measure, show head and tail
     python3.12 scripts/backfill_eea_publication_text.py --apply
@@ -36,6 +37,8 @@ STUB = 200                    # under this the row holds a description, not a te
 MIN_TEXT = 2000               # a PDF giving less is a scan or a cover
 MAX_PDF_BYTES = 80_000_000
 FRONT_PAGES = 6               # where a report prints its own title
+CUT_MARK = f"Text cut at {_BODY_CAP:,} characters; full report: "
+INTRO_MARK = "Introduction only; full report: "
 _SKIP = re.compile(r"annex|crf|\.zip|\.xls|status updates", re.I)
 _SELECT = ("SELECT id, public_url, title, coalesce(body_txt, '') FROM economy_items WHERE body_code = 'eea' "
            "AND item_type = 'publication' AND document_date >= '2019-01-01' "
@@ -68,8 +71,17 @@ def candidates(item: dict, title: str) -> list[dict]:
     return sorted(found, key=lambda c: -found_share(title, c.get("title") or ""))
 
 
-def read_pdf(data: bytes) -> tuple[str, str, int]:
-    """(text of the first pages, whole text up to the body cap, number of pages)."""
+def marked(body: str, link: str, *, cut: bool, intro: bool) -> str:
+    """The body as stored: within the cap, and saying at its end what the reader is not getting."""
+    note = f"{INTRO_MARK}{link}" if intro else ""
+    if cut or len(body) + (len(note) + 2 if note else 0) > _BODY_CAP:
+        note = f"{note}\n{CUT_MARK}{link}".lstrip()
+        body = body[:_BODY_CAP - len(note) - 2].rstrip()
+    return f"{body}\n\n{note}" if note else body
+
+
+def read_pdf(data: bytes) -> tuple[str, str, int, bool]:
+    """(text of the first pages, whole text up to the body cap, number of pages, whether it was cut)."""
     from pypdf import PdfReader
     pages = PdfReader(io.BytesIO(data)).pages
     parts, total = [], 0
@@ -78,7 +90,9 @@ def read_pdf(data: bytes) -> tuple[str, str, int]:
         total += len(parts[-1])
         if total > _BODY_CAP:
             break
-    return "\n".join(parts[:FRONT_PAGES]), (clean("\n".join(parts).strip()[:_BODY_CAP]) or ""), len(pages)
+    whole = "\n".join(parts).strip()
+    cut = len(parts) < len(pages) or len(whole) > _BODY_CAP
+    return "\n".join(parts[:FRONT_PAGES]), (clean(whole[:_BODY_CAP]) or ""), len(pages), cut
 
 
 class Web:
@@ -97,8 +111,8 @@ class Web:
                         headers={"Accept": "application/json"}).json()
 
 
-def report_text(web, url: str, title: str) -> tuple[str | None, str]:
-    """(text, note). The text is None when no file proves to be this publication's own report."""
+def report_text(web, url: str, title: str) -> tuple[str | None, str, dict]:
+    """(text, note, how to mark it). The text is None when no file proves to be this publication's own report."""
     why = "no PDF file under the item"
     for child in candidates(web.item(url), title)[:3]:
         f = web.item(child["@id"]).get("file") or {}
@@ -107,7 +121,7 @@ def report_text(web, url: str, title: str) -> tuple[str | None, str]:
         if (f.get("size") or 0) > MAX_PDF_BYTES:
             why = f"{f['size'] / 1e6:.0f} MB PDF, over the limit"
             continue
-        front, text, pages = read_pdf(web.get(f["download"]).content)
+        front, text, pages, cut = read_pdf(web.get(f["download"]).content)
         share = found_share(title, front)
         if len(text) < MIN_TEXT:
             why = f"{len(text)} characters only ({f.get('filename')})"
@@ -116,8 +130,10 @@ def report_text(web, url: str, title: str) -> tuple[str | None, str]:
         elif not is_english(text):
             why = f"not English ({f.get('filename')})"
         else:
-            return text, f"{(f.get('size') or 0) / 1e6:.1f} MB, {pages} pages, title {share:.0%}, {f.get('filename')}"
-    return None, why
+            mark = {"link": f["download"], "cut": cut,
+                    "intro": (f.get("filename") or "").lower().startswith("introduction")}
+            return text, f"{(f.get('size') or 0) / 1e6:.1f} MB, {pages} pages, title {share:.0%}, {f.get('filename')}", mark
+    return None, why, {}
 
 
 def connect():
@@ -148,7 +164,7 @@ def main(argv=None, *, conn=None, web=None) -> int:
     found, sizes, left = [], [], []
     for item_id, url, title, held in rows:
         try:
-            text, note = report_text(web, url, title)
+            text, note, mark = report_text(web, url, title)
         except Exception as exc:  # noqa: BLE001 - one item never stops the rest
             text, note = None, f"{type(exc).__name__}: {str(exc)[:80]}"
         if not text:
@@ -156,8 +172,11 @@ def main(argv=None, *, conn=None, web=None) -> int:
             print(f"[LEFT] {title[:60]} | {note}", flush=True)
             continue
         body = f"{held.strip()}\n\n{text}" if held.strip() else text
-        found.append((item_id, body[:_BODY_CAP]))
+        body = marked(body, **mark)
+        found.append((item_id, body))
         sizes.append(len(found[-1][1]))
+        if body.endswith(mark["link"]):
+            print(f"[MARK] {title[:60]} | {body.rsplit(chr(10), 1)[-1]}", flush=True)
         flat = " ".join(text.split())
         print(f"[TEXT] {title[:60]} | {len(text)} chars | {note}\n       head: {flat[:110]}\n       tail: {flat[-110:]}",
               flush=True)
