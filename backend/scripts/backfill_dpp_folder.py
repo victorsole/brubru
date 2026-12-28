@@ -199,36 +199,61 @@ STANDARDS = [
     ("EN 18223:2026", "System interoperability"),
 ]
 
+# Two different dates, never one (28 Dec 2026): until then the working plan's indicative ADOPTION
+# year of a delegated act was served as the date the passport "becomes mandatory". An ESPR delegated
+# act applies no sooner than 18 months after it enters into force (Art. 4(4)).
+_PLANNED = "Delegated act adoption planned"
+_MANDATORY = "Passport mandatory"
+_NO_DATE = ("no date yet; earliest 18 months after the delegated act enters into force "
+            "(ESPR Art. 4(4), except in duly justified cases)")
+
+
+def _espr(slug, name, year, note, extra_summary=""):
+    """An ESPR priority group: only the adoption of its delegated act has a planned year."""
+    return (slug, name,
+            {_PLANNED: f"{year} (Commission working plan COM(2025) 187, indicative)", _MANDATORY: _NO_DATE},
+            f"{name}: delegated act adoption planned for {year} (indicative); no passport date yet.",
+            "ESPR delegated act under Reg. (EU) 2024/1781 Art. 4", note)
+
+
 SECTORS = [
-    ("batteries", "Batteries", "18 February 2027", "Regulation (EU) 2023/1542, Art. 77",
-     "The first product group with a binding passport deadline. Applies to certain "
-     "large batteries: industrial, light means of transport and electric vehicle."),
-    ("textile-apparel", "Textiles and apparel", "Q3-Q4 2027 (indicative)",
-     "ESPR delegated act under Reg. (EU) 2024/1781 Art. 4",
-     "Garments and footwear. Named as a statutory priority in ESPR Article 18(5)(c). "
-     "The delegated act is in preparation; the JRC preparatory study runs under product "
-     "group 467 and the Have Your Say initiative is 16116."),
-    ("iron-steel", "Iron and steel", "Q4 2026 (indicative)", "ESPR delegated act",
-     "Statutory priority under ESPR Article 18(5)(a)."),
-    ("aluminium", "Aluminium", "Q3-Q4 2027 (indicative)", "ESPR delegated act",
-     "Statutory priority under ESPR Article 18(5)(b)."),
-    ("tyres", "Tyres", "Q3-Q4 2027 (indicative)", "ESPR delegated act",
-     "Statutory priority under ESPR Article 18(5)(e)."),
-    ("construction-products", "Construction products", "Q2 2027 (indicative)",
-     "Regulation (EU) 2024/3110, Art. 76",
-     "Passport obligations arrive through the Construction Products Regulation rather "
-     "than an ESPR delegated act."),
-    ("furniture", "Furniture", "2028 (indicative)", "ESPR delegated act",
-     "Statutory priority under ESPR Article 18(5)(d)."),
-    ("mattresses", "Mattresses", "2029 (indicative)", "ESPR delegated act",
-     "Covered within the furniture priority in ESPR Article 18(5)(d)."),
-    ("toys", "Toys", "per Regulation (EU) 2025/2509", "Regulation (EU) 2025/2509, Art. 19",
+    ("batteries", "Batteries", {_MANDATORY: "from 18 February 2027"},
+     "Batteries: passport mandatory from 18 February 2027 (Regulation (EU) 2023/1542, Art. 77(1)).",
+     "Regulation (EU) 2023/1542, Art. 77(1)",
+     "The first product group with a binding passport date. Applies to light means of transport "
+     "batteries, industrial batteries with a capacity greater than 2 kWh and electric vehicle batteries."),
+    _espr("textile-apparel", "Textiles and apparel", 2027,
+          "Garments and footwear are named as a statutory priority in ESPR Article 18(5)(c); the working "
+          "plan treats footwear separately. The JRC preparatory study runs under product group 467 and "
+          "the Have Your Say initiative is 16116."),
+    _espr("iron-steel", "Iron and steel", 2026, "Statutory priority under ESPR Article 18(5)(a)."),
+    _espr("aluminium", "Aluminium", 2027, "Statutory priority under ESPR Article 18(5)(b)."),
+    _espr("tyres", "Tyres", 2027, "Statutory priority under ESPR Article 18(5)(e)."),
+    ("construction-products", "Construction products",
+     {_MANDATORY: "no date yet; 18 months after the entry into force of the delegated act under "
+                  "Art. 75(1) (Regulation (EU) 2024/3110, Art. 22(7))"},
+     "Construction products: no passport date yet; 18 months after the delegated act under "
+     "Art. 75(1) of Regulation (EU) 2024/3110 enters into force.",
+     "Regulation (EU) 2024/3110, Art. 22(7), 75 and 76",
+     "Passport obligations arrive through the Construction Products Regulation rather than an ESPR "
+     "delegated act. The manufacturer makes the passport available through the construction digital "
+     "product passport system set up under Art. 75."),
+    _espr("furniture", "Furniture", 2028, "Statutory priority under ESPR Article 18(5)(d)."),
+    _espr("mattresses", "Mattresses", 2029, "Covered within the furniture priority in ESPR Article 18(5)(d)."),
+    ("toys", "Toys", {_MANDATORY: "from 1 August 2030"},
+     "Toys: passport mandatory from 1 August 2030 (Regulation (EU) 2025/2509).",
+     "Regulation (EU) 2025/2509, Art. 19 and 59",
      "Passport obligations arrive through the Toy Safety Regulation."),
-    ("detergents", "Detergents and surfactants", "per Regulation (EU) 2026/405",
-     "Regulation (EU) 2026/405, Art. 21",
+    ("detergents", "Detergents and surfactants", {_MANDATORY: "from 23 September 2029"},
+     "Detergents and surfactants: passport mandatory from 23 September 2029 (Regulation (EU) 2026/405).",
+     "Regulation (EU) 2026/405, Art. 21 and 37",
      "Covers detergents and end-user surfactants."),
-    ("ict", "ICT products and electronics", "not yet scheduled", "ESPR delegated act",
-     "Statutory priority under ESPR Article 18(5)(k)."),
+    ("ict", "ICT products and electronics",
+     {_MANDATORY: "no date yet; the working plan (COM(2025) 187) does not list ICT products as a product group"},
+     "ICT products and electronics: no passport date and no planned delegated act as a product group.",
+     "ESPR Art. 18(5)(k)",
+     "Statutory priority under ESPR Article 18(5)(k). The working plan leaves some ICT products to "
+     "horizontal requirements and to the energy-related work."),
 ]
 
 REGISTRY_FACTS = [
@@ -416,21 +441,21 @@ def build_rows(db) -> List[Dict[str, Any]]:
         })
 
     # ---- sectors ------------------------------------------------------------
-    for slug, name, when, basis, note in SECTORS:
+    for slug, name, facts, summary, basis, note in SECTORS:
         title = f"Digital product passport: {name}"
         txt, htm = compose(
             title,
             f"When the digital product passport becomes mandatory for {name.lower()}, "
             f"and under which act.",
             {"Sector": name,
-             "Passport mandatory from": when,
+             **facts,
              "Legal basis": basis,
              "Registry": "central DPP registry under ESPR Art. 13"},
             note,
         )
         rows.append({
             "item_type": "sector", "title": title,
-            "summary": f"{name}: passport mandatory from {when}.",
+            "summary": summary,
             "public_url": f"{COMMISSION}/{slug}_en",
             "body_txt": txt, "body_html": htm,
             "document_date": None, "source_kind": "html",
@@ -561,17 +586,62 @@ def build_rows(db) -> List[Dict[str, Any]]:
     return rows
 
 
+# The item types only this script writes. News and events also come from the daily feed and the JRC
+# sync, and the JRC documents only from the latter: the clean-up below must never see any of them
+# (until 28 Dec 2026 it deleted whatever this run had not built).
+_OWNED = ("law", "standard", "sector", "registry", "audience", "guidance", "data_point")
+
+_ORPHANS = ("FROM economy_items WHERE body_code = :b AND item_type = ANY(:types) "
+            "AND NOT (public_url = ANY(:urls))")
+
+
+def show_changes(db, rows: List[Dict[str, Any]], owned_types: List[str]) -> None:
+    """What --apply would change, row by row, before and after."""
+    stored = {(r.item_type, r.public_url): r for r in db.execute(
+        text("SELECT item_type, public_url, title, summary, body_txt FROM economy_items "
+             "WHERE body_code = :b AND item_type = ANY(:types)"),
+        {"b": BODY, "types": sorted({r["item_type"] for r in rows})}).fetchall()}
+    new = changed = 0
+    for r in rows:
+        old = stored.get((r["item_type"], r["public_url"]))
+        if old is None:
+            new += 1
+            print(f"  [NEW] {r['item_type']}: {r['title'][:70]}")
+            continue
+        moved = [k for k in ("title", "summary", "body_txt") if getattr(old, k) != r[k]]
+        if not moved:
+            continue
+        changed += 1
+        print(f"  [CHANGE] {r['item_type']}: {r['title'][:70]} ({', '.join(moved)})")
+        if "summary" in moved:
+            print(f"      before: {old.summary}")
+            print(f"      after : {r['summary']}")
+    gone = db.execute(text("SELECT item_type, title " + _ORPHANS),
+                      {"b": BODY, "types": owned_types, "urls": [r["public_url"] for r in rows]}).fetchall()
+    for o in gone:
+        print(f"  [DELETE] {o.item_type}: {o.title[:70]}")
+    print(f"[INFO] {new} new, {changed} changed, {len(gone)} to delete")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--dry-run", action="store_true")
     g.add_argument("--apply", action="store_true")
+    ap.add_argument("--only", action="append", metavar="TYPE",
+                    help="Write (and prune) only this item type; repeatable. Default: every row built.")
     args = ap.parse_args()
 
     db = SessionLocal()
     try:
         print("=== building rows ===")
         rows = build_rows(db)
+        if args.only:
+            rows = [r for r in rows if r["item_type"] in args.only]
+            if not rows:
+                print(f"[FAIL] no row of type {args.only} was built")
+                return 1
+        owned_types = [t for t in _OWNED if not args.only or t in args.only]
 
         by_type: Dict[str, int] = {}
         empty_bodies = []
@@ -625,6 +695,7 @@ def main() -> int:
         print(f"[OK] all {len(rows)} rows have a distinct (item_type, public_url) key")
 
         if args.dry_run:
+            show_changes(db, rows, owned_types)
             print("\n[DRY-RUN] nothing written")
             return 0
 
@@ -640,28 +711,21 @@ def main() -> int:
         # Prune on public_url, not on guid: when a row's URL changes, the new row is
         # written under the new URL while the old one survives carrying the SAME guid,
         # so a guid-based prune cannot tell them apart and silently keeps both.
-        live_urls = [r["public_url"] for r in rows]
-        orphans = db.execute(
-            text("SELECT id, item_type, public_url, title FROM economy_items "
-                 "WHERE body_code = :b AND NOT (public_url = ANY(:urls))"),
-            {"b": BODY, "urls": live_urls},
-        ).fetchall()
+        params = {"b": BODY, "types": owned_types, "urls": [r["public_url"] for r in rows]}
+        orphans = db.execute(text("SELECT id, item_type, public_url, title " + _ORPHANS), params).fetchall()
         if orphans:
             print(f"\n[INFO] pruning {len(orphans)} orphaned row(s) left by an earlier run:")
             for o in orphans:
                 print(f"    {o.item_type}: {o.title[:52]}")
                 print(f"        stale url {o.public_url}")
-            db.execute(
-                text("DELETE FROM economy_items "
-                     "WHERE body_code = :b AND NOT (public_url = ANY(:urls))"),
-                {"b": BODY, "urls": live_urls},
-            )
+            db.execute(text("DELETE " + _ORPHANS), params)
             db.commit()
 
         # ---- verification ----
         print("\n=== verification ===")
         total = db.execute(
-            text("SELECT count(*) FROM economy_items WHERE body_code = :b"), {"b": BODY}
+            text("SELECT count(*) FROM economy_items WHERE body_code = :b AND item_type = ANY(:types)"),
+            {"b": BODY, "types": owned_types},
         ).scalar()
         nulls = db.execute(
             text("SELECT count(*) FROM economy_items WHERE body_code = :b "
@@ -673,8 +737,9 @@ def main() -> int:
             {"b": BODY},
         ).scalar()
         print(f"  rows built               : {len(rows)}")
+        owned = sum(1 for r in rows if r["item_type"] in owned_types)
         print(f"  rows stored              : {total}   "
-              f"{'OK' if total == len(rows) else 'FAIL: stored count does not match what was built'}")
+              f"{'OK' if total == owned else 'FAIL: stored count does not match what was built'}")
         print(f"  rows with an empty body  : {nulls}   {'OK' if nulls == 0 else 'FAIL'}")
         print(f"  rows without a public_url: {no_url}   {'OK' if no_url == 0 else 'FAIL'}")
         for t, n, mn in db.execute(
@@ -682,7 +747,7 @@ def main() -> int:
                  "WHERE body_code = :b GROUP BY item_type ORDER BY item_type"), {"b": BODY}
         ).fetchall():
             print(f"    {t:<10} {n:>3} rows, smallest body {mn} chars")
-        return 0 if (nulls == 0 and no_url == 0 and total == len(rows)) else 1
+        return 0 if (nulls == 0 and no_url == 0 and total == owned) else 1
     finally:
         db.close()
 

@@ -791,8 +791,9 @@ def _dpp_instructions(coverage: str) -> str:  # noqa: ARG001 - global coverage i
         "rules notified to the Commission (TRIS) with their standstill deadlines, and "
         "the JRC Product Bureau's methodology consultation and textile study.\n\n"
         "The only hard deadline in force is 18 February 2027 for certain large "
-        "batteries; textiles follow in Q3-Q4 2027 on the Commission's indicative "
-        "timetable. For EU policy beyond the passport, use the main Brubru server.\n\n"
+        "batteries. For textiles the delegated act is planned for adoption in 2027 "
+        "(Commission working plan, indicative) and no passport date exists yet: it "
+        "can be no earlier than 18 months after that act enters into force. For EU policy beyond the passport, use the main Brubru server.\n\n"
         f"{len(DPP_TOOLS)} tools. Each call is metered in euros against your Brubru "
         "API balance."
     )
