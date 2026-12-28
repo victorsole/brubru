@@ -360,12 +360,13 @@ def to_dt(struct) -> datetime | None:
 _MIN_BODY_AFTER_STRIPPING = 200
 
 
-def extract_html(html: str) -> tuple[str | None, str | None]:
+def extract_html(html: str, *, listing_ok: bool = False) -> tuple[str | None, str | None]:
     """(body_txt, body_html) from a server-rendered detail page, or (None, None).
 
     Returns nothing rather than furniture: a bot challenge, a WAF rejection, a listing index
     or a page that is navigation and nothing else are all long enough to pass a length check
-    and are not the document.
+    and are not the document. listing_ok=True is for a curated reference page, where the page
+    itself is the item: an overview of links and "read more" cards is then its content.
     """
     from services.news.rendered_article import (looks_like_challenge, looks_like_listing,
                                                 strip_page_furniture)
@@ -390,7 +391,7 @@ def extract_html(html: str) -> tuple[str | None, str | None]:
             body_html = f"<h1>{_html_mod.escape(h1_text)}</h1>{body_html or ''}"
 
         if body_txt:
-            if looks_like_challenge(body_txt) or looks_like_listing(body_txt):
+            if looks_like_challenge(body_txt) or (not listing_ok and looks_like_listing(body_txt)):
                 return None, None
             # Strip the navigation run a page opens with, then judge what is left. An article
             # BEHIND a nav bar survives; a page that is only the nav bar does not.
@@ -1078,7 +1079,7 @@ def snapshot_topics(body_code: str, base: str, paths, *, fetch_bodies: bool = Tr
             title = clean(title_tag.split(" | ")[0].split(" - ")[0])
         else:
             title = clean(url.rstrip("/").rsplit("/", 1)[-1].replace("_en", "").replace("-", " ").title())
-        body_txt, body_html = (extract_html(r.text) if fetch_bodies else (None, None))
+        body_txt, body_html = (extract_html(r.text, listing_ok=True) if fetch_bodies else (None, None))
         items.append(Item(body_code=body_code, item_type="topic", title=(title or url)[:title_max],
                           public_url=norm_url(url), creation_date=now, source_kind="html",
                           guid=norm_url(url), body_txt=body_txt, body_html=body_html))
