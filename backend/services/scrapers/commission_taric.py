@@ -181,7 +181,7 @@ def ingest_taric_tariffs(*, fetch_bodies: bool = True, year: int | None = None,
             if broader and broader.isdigit():
                 # parent notation isn't carried; expose the live TARIC lookup digits
                 parent = re.sub(r"\D", "", broader)[:10] or None
-            title = clean(f"{notation} {desc}")[:120] if desc else f"CN {notation}"
+            title = clean(f"{notation} {desc}")[:120].strip() if desc else f"CN {notation}"
             url = ("https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp"
                    f"?Lang=en&Taric={digits}")
             lines = [
