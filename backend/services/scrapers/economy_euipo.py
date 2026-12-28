@@ -175,9 +175,10 @@ def ingest_euipo_events(*, fetch_bodies: bool = True, max_pages: int = 6) -> lis
 #   basicSearch:"*" + office EM + date-desc gives the most recent EU trade marks.
 #   TMview holds 20M+ global / 2.6M EUTM, so we ingest a BOUNDED recent slice.
 _TMVIEW_API = "https://www.tmdn.org/tmview/api/search/results?translate=true"
+# Our own name, never a browser's (D12). A refusal of it is a wall.
+_CLIENT = "Brubru/1.0 (+https://brubru.beresol.eu)"
 _TMVIEW_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "User-Agent": _CLIENT,
     "Content-Type": "application/json", "Accept": "application/json",
     "Origin": "https://www.tmdn.org", "Referer": "https://www.tmdn.org/tmview/",
 }
