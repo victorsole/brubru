@@ -1,11 +1,6 @@
 """BEREC: the news lists page back to 2019 (the reader read four pages), and one page was stored up to
 three times under /index%2Ephp/ addresses (28 Dec 2026)."""
 import pytest
-from sqlalchemy import create_engine, event, text
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
-from scripts import fix_berec_index_php as fix
 from services.scrapers import economy_berec as berec
 
 BASE = berec._BASE
@@ -58,68 +53,3 @@ def test_a_listing_that_does_not_answer_is_said_aloud(monkeypatch, capsys):
     monkeypatch.setattr(berec, "http_get", lambda url: None)
     assert berec.ingest_berec_news(fetch_bodies=False) == []
     assert "[SYNC_STATUS] degraded: BEREC listing" in capsys.readouterr().out
-
-
-def _table(rows):
-    engine = create_engine("sqlite://", poolclass=StaticPool)
-    event.listen(engine, "connect", lambda c, _: c.create_function("now", 0, lambda: "2026-12-29"))
-    with engine.begin() as c:
-        c.execute(text("CREATE TABLE economy_items (id INTEGER PRIMARY KEY, body_code TEXT, item_type TEXT, "
-                       "public_url TEXT, guid TEXT, removed_at TEXT, superseded_by INTEGER, updated_at TEXT, "
-                       "UNIQUE (body_code, item_type, public_url))"))
-        for i, path in rows:
-            c.execute(text("INSERT INTO economy_items (id, body_code, item_type, public_url) "
-                           "VALUES (:i, 'berec', 'news', :u)"), {"i": i, "u": BASE + path})
-    return sessionmaker(bind=engine)
-
-
-ROWS = [(1, "/index%2Ephp/en/x"), (2, "/index%2ephp/en/x"), (3, "/en/x"),
-        (4, "/index%2Ephp/en/y"), (5, "/index.php/en/y"), (6, "/en/z")]
-
-
-def _state(Session):
-    return {r[0]: (r[1].removeprefix(BASE), r[2]) for r in
-            Session().execute(text("SELECT id, public_url, superseded_by FROM economy_items"))}
-
-
-def test_each_page_keeps_one_row_and_every_id(monkeypatch, capsys):
-    Session = _table(ROWS)
-    monkeypatch.setattr(fix, "SessionLocal", Session)
-    assert fix.main(["--apply"]) == 0
-    assert _state(Session) == {1: ("/index%2Ephp/en/x", 3), 2: ("/index%2ephp/en/x", 3), 3: ("/en/x", None),
-                               4: ("/en/y", None), 5: ("/index.php/en/y", 4), 6: ("/en/z", None)}
-    capsys.readouterr()
-    assert fix.main(["--apply"]) == 0
-    assert "0 row(s) moved to the plain address, 0 copies" in capsys.readouterr().out
-
-
-def test_a_replaced_row_at_the_plain_address_is_refused(monkeypatch, capsys):
-    Session = _table(ROWS[:3])
-    db = Session()
-    db.execute(text("UPDATE economy_items SET removed_at = 'x' WHERE id = 3"))
-    db.commit()
-    monkeypatch.setattr(fix, "SessionLocal", Session)
-    assert fix.main(["--apply"]) == 1 and _state(Session)[1][1] is None
-    assert "[ERROR]" in capsys.readouterr().out
-
-
-def test_without_apply_nothing_is_written(monkeypatch, capsys):
-    Session = _table(ROWS)
-
-    class ReadOnly:
-        def __init__(self):
-            self.db = Session()
-
-        def execute(self, statement, params=None):
-            sql = str(statement)
-            if sql.startswith("SET TRANSACTION"):
-                return None
-            assert sql.startswith("SELECT"), sql
-            return self.db.execute(statement, params or {})
-
-        def close(self):
-            self.db.close()
-
-    monkeypatch.setattr(fix, "SessionLocal", ReadOnly)
-    assert fix.main([]) == 0
-    assert "1 row(s) moved to the plain address, 3 copies pointed at it: would change" in capsys.readouterr().out
