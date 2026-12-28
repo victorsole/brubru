@@ -20,7 +20,8 @@ STARTED = datetime(2026, 10, 20, 10, 0, tzinfo=timezone.utc)
 class _Cur:
     def __init__(self): self.sql = []
     def execute(self, sql, params=None): self.sql.append((sql, params))
-    def fetchone(self): return (STARTED,)
+    def fetchone(self):   # the delete guard counts (not in the answer, held); else now()
+        return (0, 2) if "count(*) FILTER" in self.sql[-1][0] else (STARTED,)
     def mogrify(self, sql, args): return b"(x)"
 
 
