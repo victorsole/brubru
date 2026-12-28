@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
-from services.scrapers.economy_common import Item, clean, extract_html
+from services.scrapers.economy_common import Item, SourceBlocked, clean, extract_html
 
 _BASE = "https://www.cepol.europa.eu"
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -38,14 +38,8 @@ _NEWS_HREF = re.compile(r"^/newsroom/news/[a-z0-9-]{8,}$")
 _TOPIC_PATHS = [
     "/thematic-areas/cepol-exchange-programme",
     "/thematic-areas/counter-terrorism",
-    "/thematic-areas/cybercrime-and-cyber-related-crime",
-    "/thematic-areas/european-union-missions-csdp",
     "/thematic-areas/fundamental-rights-and-data-protection",
-    "/thematic-areas/higher-education-and-research",
-    "/thematic-areas/law-enforcement-cooperation-information-exchange-and-interoperability",
-    "/thematic-areas/law-enforcement-technologies-forensics-and-specific-areas",
-    "/thematic-areas/leadership-training-and-other-skills",
-    "/thematic-areas/public-order-and-prevention",
+    "/thematic-areas/cross-border-law-enforcement-cooperation-information-exchange-and-interoperability",
     "/thematic-areas/serious-and-organised-crime",
     "/training-education/our-learning-portfolio",
     "/training-education/leed",
@@ -105,7 +99,7 @@ async def _ingest_news_async(*, fetch_bodies: bool) -> list[Item]:
             listing = await page.content()
         except Exception:
             await b.close()
-            return items
+            raise   # an unread listing is a failed run, never "no news"
         soup = BeautifulSoup(listing, "html.parser")
         found: dict[str, str] = {}
         for a in soup.select("a[href]"):
@@ -128,6 +122,9 @@ async def _ingest_news_async(*, fetch_bodies: bool) -> list[Item]:
                         title = clean(h1.get_text(" ", strip=True))[:300] or title
                     body_txt, body_html = extract_html(dhtml)
                     doc_dt = _text_date(ds.get_text(" ", strip=True))
+                except SourceBlocked:
+                    await b.close()
+                    raise
                 except Exception:
                     pass
             items.append(Item(body_code="cepol", item_type="news", title=title[:300],
@@ -152,6 +149,9 @@ async def _ingest_topics_async(*, fetch_bodies: bool) -> list[Item]:
             try:
                 resp = await goto_or_stop(page, url, wait_until="domcontentloaded", timeout=45000)
                 await page.wait_for_timeout(900)
+            except SourceBlocked:
+                await b.close()
+                raise
             except Exception:
                 continue
             if resp is None or resp.status != 200:
