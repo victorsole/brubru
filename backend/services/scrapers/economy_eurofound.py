@@ -22,7 +22,8 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
-from services.scrapers.economy_common import Item, clean, extract_html
+from services.scrapers.economy_common import (Item, SourceBlocked, clean, extract_html,
+                                             note_partial_read)
 
 _BASE = "https://www.eurofound.europa.eu"
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -53,6 +54,8 @@ _PUB_PATHS = [
 async def _snapshot_async(paths, item_type: str, *, fetch_bodies: bool) -> list[Item]:
     from playwright.async_api import async_playwright
     items: list[Item] = []
+    unread: list[str] = []
+    wall: SourceBlocked | None = None
     now = datetime.now(timezone.utc)
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
@@ -64,9 +67,14 @@ async def _snapshot_async(paths, item_type: str, *, fetch_bodies: bool) -> list[
             try:
                 resp = await goto_or_stop(page, url, wait_until="domcontentloaded", timeout=45000)
                 await page.wait_for_timeout(900)
-            except Exception:
+            except SourceBlocked as exc:
+                wall = exc
+                break
+            except Exception as exc:  # noqa: BLE001 - one page must not stop the rest
+                unread.append(f"{path} ({type(exc).__name__})")
                 continue
             if resp is None or resp.status != 200:
+                unread.append(f"{path} (HTTP {resp.status if resp else 'none'})")
                 continue
             html = await page.content()
             body_txt, body_html = (extract_html(html) if fetch_bodies else (None, None))
@@ -84,6 +92,15 @@ async def _snapshot_async(paths, item_type: str, *, fetch_bodies: bool) -> list[
                               public_url=url, creation_date=now, source_kind="html",
                               guid=url, body_txt=body_txt, body_html=body_html))
         await b.close()
+    # Until 28 Dec 2026 a wall or a failed page was skipped and the run reported success.
+    if not items:
+        if wall:
+            raise wall
+        raise RuntimeError(f"no {item_type} page could be read: {unread[:3]}")
+    if wall:
+        note_partial_read(f"stopped at a wall after {len(items)} of {len(paths)} {item_type} page(s): {wall}")
+    elif unread:
+        note_partial_read(f"{len(unread)} {item_type} page(s) not read: {', '.join(unread[:3])}")
     return items
 
 
