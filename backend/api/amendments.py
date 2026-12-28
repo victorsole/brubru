@@ -20,6 +20,7 @@ from uuid import UUID
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query, Depends, status
+from fastapi import status as http_status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import select, and_, func
@@ -300,7 +301,7 @@ async def list_amendments(
     except Exception as e:
         logger.error(f"Error listing amendments: {str(e)}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to list amendments: {str(e)}"
         )
 
