@@ -14,6 +14,7 @@ Scope: read:economy. No LLM is used.
 """
 from __future__ import annotations
 
+import html
 from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
@@ -69,14 +70,29 @@ def _parse(html: str):
     return out
 
 
+def _card_texts(html: str) -> dict:
+    """{url: what the list card says}: title, dates and place, without the calendar links."""
+    out = {}
+    for card in BeautifulSoup(html, "html.parser").select("article"):
+        link = card.select_one("a.card-title, .card-title a[href], h2 a[href], h3 a[href]")
+        if not link or not link.get("href"):
+            continue
+        href = link["href"]
+        text = " ".join(card.get_text(" ", strip=True).split()).split("Add to Calendar")[0].strip()
+        out.setdefault(norm_url(href if href.startswith("http") else _BASE + href), text)
+    return out
+
+
 def _scrape(item_type: str, listing_urls, *, fetch_bodies: bool) -> list[Item]:
     items: list[Item] = []
     seen: set[str] = set()
     now = datetime.now(timezone.utc)
+    cards: dict = {}
     for listing in listing_urls:
         r = http_get(listing)
         if r is None:
             continue
+        cards.update(_card_texts(r.text))
         for url, title, doc_dt in _parse(r.text):
             if url in seen:
                 continue
@@ -89,6 +105,9 @@ def _scrape(item_type: str, listing_urls, *, fetch_bodies: bool) -> list[Item]:
             # Some EUSPA event links point at external partner sites; only fetch
             # bodies from euspa.europa.eu pages.
             if "euspa.europa.eu" not in it.public_url:
+                # An event on a partner's own site: the body is what EUSPA's list says about it.
+                it.body_txt = cards.get(it.public_url) or None
+                it.body_html = f"<p>{html.escape(it.body_txt)}</p>" if it.body_txt else None
                 continue
             body_txt, body_html, kind = fetch_detail(it.public_url)
             it.body_txt, it.body_html = body_txt, body_html

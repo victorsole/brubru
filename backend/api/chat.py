@@ -82,6 +82,8 @@ def _chat_owned_by(chat: "Chat", jwt_user_id: Optional[str], pre_user_id: Option
         return False
     return bool(jwt_user_id) and jwt_user_id == str(chat.user_id)
 
+from core.error_redaction import public_reason
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
@@ -1096,9 +1098,10 @@ async def health_check(probe: bool = True):
         }
 
     except Exception as e:
+        logger.error(f"[ERROR] chat health: {e}")
         return {
             'status': 'unhealthy',
-            'error': str(e),
+            'error': public_reason(e),
             'timestamp': datetime.now().isoformat()
         }
 
@@ -1190,10 +1193,8 @@ async def debug_mep_linking():
         return result
 
     except Exception as e:
-        logger.error(f"Debug endpoint error: {str(e)}")
-        import traceback
+        logger.exception(f"Debug endpoint error: {e}")
         return {
-            'error': str(e),
-            'traceback': traceback.format_exc(),
+            'error': public_reason(e),
             'timestamp': datetime.now().isoformat()
         }

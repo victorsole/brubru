@@ -156,7 +156,6 @@ INGESTORS = {
     ("eba", "news"):            eba.ingest_eba_news,
     ("eba", "publication"):     eba.ingest_eba_publications,
     ("eba", "event"):           eba.ingest_eba_events,
-    ("eba", "credit_institution"): eba.ingest_eba_credit_institutions,
     ("esma", "news"):           esma.ingest_esma_news,
     ("esma", "publication"):    esma.ingest_esma_publications,
     ("esma", "financial_instrument"): esma.ingest_esma_financial_instruments,
@@ -469,8 +468,10 @@ INGESTORS = {
 }
 
 # EMA register datasets (downloadable .xlsx) — one resource per dataset.
+# paediatric_plan and post_authorisation (and eba/credit_institution above) are written by the register
+# writer (scripts using services/sync/register_writer), their only writer.
 INGESTORS.update({("ema", _c["item_type"]): ema.EMA_DATASET_INGESTORS[_c["item_type"]]
-                  for _c in ema.EMA_DATASETS})
+                  for _c in ema.EMA_DATASETS if _c["item_type"] not in ("paediatric_plan", "post_authorisation")})
 # EFSA scientific databases (Zenodo .xlsx).
 INGESTORS.update({("efsa", _c["item_type"]): efsa.EFSA_DATASET_INGESTORS[_c["item_type"]]
                   for _c in efsa.EFSA_DATASETS})

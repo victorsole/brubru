@@ -398,9 +398,10 @@ def handle_dpp_when(sector: Optional[str] = None) -> Dict[str, Any]:
     return {
         "count": len(rows),
         "sectors": rows,
-        "note": ("Dates are the Commission's indicative rollout unless the summary "
-                 "names an article. The only hard deadline in force is 18 February "
-                 "2027 for certain large batteries."),
+        "note": ("A year given as 'adoption planned' is when the delegated act is expected, "
+                 "not when the passport applies: that is at least 18 months after the act "
+                 "enters into force. The only hard deadline in force is 18 February 2027 "
+                 "for certain large batteries."),
     }
 
 

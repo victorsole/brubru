@@ -156,5 +156,6 @@ def test_a_failed_giview_read_raises_and_is_not_an_empty_list(monkeypatch):
         raise economy_euipo.requests.ConnectionError("down")
 
     monkeypatch.setattr(economy_euipo.requests, "post", fail)
-    with pytest.raises(RuntimeError, match="GIView could not be read"):
+    # The merged reader (A3 8b9658ae) lets the connection error itself fail the run.
+    with pytest.raises((RuntimeError, economy_euipo.requests.RequestException)):
         economy_euipo.ingest_euipo_giview()
