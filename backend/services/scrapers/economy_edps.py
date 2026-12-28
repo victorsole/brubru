@@ -50,7 +50,6 @@ _TOPIC_PATHS = [
     "/our-work/search-publications/our-work-by-type/techdispatch_en",
     "/our-work/our-role-technology-monitoring/techsonar_en",
     "/our-work/our-role-dpos_en",
-    "/our-work/cooperation_en",          # successor of international-cooperation (A5, 2979b79a)
     "/our-work/our-role-under-ai-act_en",
     "/our-work/search-publications/subjects/artificial-intelligence_en",
 ]
