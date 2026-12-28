@@ -86,6 +86,12 @@ def _resolve_skos_core_url(year: int) -> tuple[str, datetime | None]:
     return file_url, edition
 
 
+def _unpublished(exc: Exception) -> bool:
+    if isinstance(exc, requests.HTTPError):
+        return exc.response is not None and exc.response.status_code == 404
+    return isinstance(exc, RuntimeError) and "no release found" in str(exc)
+
+
 def _download(url: str, dest: str, tries: int = 3) -> bool:
     for _ in range(tries):
         try:
@@ -115,8 +121,11 @@ def ingest_taric_tariffs(*, fetch_bodies: bool = True, year: int | None = None,
     yr = year or datetime.now(timezone.utc).year
     try:
         file_url, edition = _resolve_skos_core_url(yr)
-    except Exception:
-        # Fall back one edition (a new year may not be published in January).
+    except Exception as exc:
+        # Fall back one edition only when this year's is not published (a 404, or a dataset with no
+        # release yet). A timeout or a 500 is not that: it raises.
+        if not _unpublished(exc):
+            raise
         yr -= 1
         file_url, edition = _resolve_skos_core_url(yr)
 
