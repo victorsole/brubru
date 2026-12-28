@@ -2,15 +2,15 @@
  * Completes the <head> of every public page in dist/, so no page depends on its author remembering:
  * a canonical equal to the address in the sitemap, reciprocal hreflang between language versions,
  * Open Graph tags, and Article + breadcrumb data where a page has no structured data of its own.
- * Also writes /explainers/, the page (in six languages) that links the deep-dives: until
+ * Also lightens images, repairs links to index.html, marks up FAQs (improve), and writes /explainers/, the page (in six languages) that links the deep-dives: until
  * 28 Dec 2026 no page of the site linked to them.
  *
- * Adds only what is missing; the one thing it corrects is a canonical that is not the page's address.
+ * In the head it adds only what is missing, and corrects a canonical that is not the page's address.
  * Runs in build:prerender after snapshot_deep_dives.mjs and before generate_sitemap.mjs.
  */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
-import { DIST, SITE, LANGS, htmlFiles, pathOf, isUnlisted, read, headOf, escapeAttr, meta, title, canonicals, lang, isNoindex } from './seo_lib.mjs';
+import { DIST, SITE, LANGS, htmlFiles, pathOf, isUnlisted, read, headOf, decode, escapeAttr, meta, title, canonicals, lang, isNoindex } from './seo_lib.mjs';
 
 const OG_IMAGE = `${SITE}/assets/brubru_og_image.png`;
 const NOT_EXPLAINERS = new Set(['api', 'eucanon', 'guides', 'legislacio-ue-catala', 'explainers']);
@@ -29,10 +29,73 @@ function versions(path) {
   return found.length ? Object.fromEntries([['en', base], ...found.map((l) => [l, `${base}${l}${ext}`])]) : {};
 }
 
+const MORE = {
+  en: ['More EU law explained', 'New laws and proposals', 'Laws in force', 'Guide library'], es: ['Más leyes de la UE explicadas', 'Leyes nuevas y propuestas', 'Leyes en vigor', 'Biblioteca de guías'],
+  ca: ['Més lleis de la UE explicades', 'Lleis noves i propostes', 'Lleis en vigor', 'Biblioteca de guies'], fr: ["D'autres lois de l'UE expliquées", 'Nouvelles lois et propositions', 'Lois en vigueur', 'Bibliothèque de guides'],
+  it: ["Altre leggi dell'UE spiegate", 'Nuove leggi e proposte', 'Leggi in vigore', 'Biblioteca di guide'], nl: ['Meer EU-wetten uitgelegd', 'Nieuwe wetten en voorstellen', 'Geldende wetten', 'Bibliotheek met gidsen'],
+};
+
+/** A description Google can show whole: ends at a sentence or a clause, never in the middle of one. */
+function shorten(d, max = 160) {
+  if (d.length <= max) return d;
+  const cut = d.slice(0, max);
+  const sentence = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '));
+  if (sentence >= 90) return cut.slice(0, sentence + 1);
+  let end = Math.max(cut.lastIndexOf(', '), cut.lastIndexOf('; '));
+  // Not inside brackets, nor inside a number such as "1, 2".
+  while (end > 80 && cut.slice(0, end).split('(').length > cut.slice(0, end).split(')').length) end = Math.max(cut.lastIndexOf(', ', end - 1), cut.lastIndexOf('; ', end - 1));
+  return end > 80 ? `${cut.slice(0, end)}.` : d;
+}
+
+/** Questions and answers a page shows under its FAQ heading, in either of the two forms our pages use. */
+function faqOf(html) {
+  const text = (x) => decode(x.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/ ([.,;:!?)])/g, '$1').trim();
+  const start = html.search(/<section[^>]*id=["']faq["']/i);
+  if (start < 0) return [];
+  const block = html.slice(start, start + html.slice(start).search(/<\/section>/i));
+  const found = [...block.matchAll(/<div class="card__title">([\s\S]*?)<\/div>\s*((?:<(p|ul)[^>]*>[\s\S]*?<\/\3>\s*)+)/g), ...block.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)];
+  return found.map((m) => [text(m[1]), text(m[2])]).filter(([q, a]) => q.endsWith('?') && a.length > 20);
+}
+
+/** What makes a page lighter, better linked and easier to quote. The source files stay as their authors wrote them. */
+function improve(html, path) {
+  // The logos were 1.2 to 1.3 MB files shown 40 pixels high, on every page.
+  html = html.replace(/(\ssrc=["'][^"']*\/assets\/(?:carousel\/(?=brubru_mainlogo))?)(brubru_mainlogo|beresol-logo|brubru_icon)\.png/g, '$1$2.webp')
+    .replace(/(\ssrc=["'][^"']*\/assets\/)brubru-logo\.png/g, '$1brubru_mainlogo.webp')
+    .replace(/<link[^>]*rel=["'][^"']*icon["'][^>]*>/g, (tag) => tag.replace(/(brubru_icon|brubru_mainlogo)\.png/, 'brubru_icon_96.png'));
+  // One address per page: Google counted /x/ and /x/index.html as two.
+  html = html.replace(/(<a\b[^>]*\shref=["'])((?:https:\/\/brubru\.beresol\.eu)?[^"':]*?)index\.html(?=[#"'])/g, (_, a, base) => a + (base || './'));
+  if (isUnlisted(path)) return html;
+  // The homepage's first picture is the still of its video: ask for it first.
+  if (path === '/' && !html.includes('rel="preload"')) html = html.replace(/<\/title>/i, '</title>\n    <link rel="preload" as="image" href="/assets/jubelpark_poster.webp" fetchpriority="high">');
+  // Google shows about 60 characters, and the site's name on its own line: a long title does not need it at the end.
+  html = html.replace(/<title>([\s\S]*?)<\/title>/i, (tag, t) => (decode(t).trim().length > 65 ? `<title>${t.trim().replace(/\s+[|\-·]\s+Brubru[^|·]*$/, '')}</title>` : tag));
+  const d = meta(html, 'description');
+  const short = shorten(d);
+  if (short !== d) html = html.replace(/<meta[^>]*name=["']description["'][^>]*>/i, () => `<meta name="description" content="${escapeAttr(short)}">`);
+  const faq = /"FAQPage"/.test(html) ? [] : faqOf(html);
+  if (faq.length > 1) {
+    const data = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang(html), mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+    html = html.replace(/<\/head>/i, () => `  <script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n</head>`);
+  }
+  const l = lang(html);
+  const reads = isExplainer(path) || /^\/eucanon\/[^/]+\//.test(path);
+  if (reads && MORE[l] && !html.includes('data-more-law')) {
+    const [name, a, b, c] = MORE[l];
+    const file = l === 'en' ? '' : `${l}.html`;
+    const nav = `<nav data-more-law aria-label="${escapeAttr(name)}" style="padding:1.5rem 1.25rem;text-align:center;line-height:2;background:#fff;color:#111827"><strong>${name}:</strong> `
+      + [[`/explainers/${file}`, a], [`/eucanon/${file}`, b], ['/guides/', c]].map(([h, t]) => `<a href="${h}" style="color:#0563a8;margin:0 .5rem;display:inline-block">${t}</a>`).join('') + '</nav>\n';
+    const at = html.lastIndexOf('<footer');
+    if (at > 0) html = html.slice(0, at) + nav + html.slice(at);
+  }
+  return html;
+}
+
 function complete(file) {
-  let html = read(file);
   const path = pathOf(file);
   const url = SITE + path;
+  const before = read(file);
+  let html = improve(before, path);
   if (isUnlisted(path)) {
     html = html.replace(/\s*<link[^>]*rel=["']canonical["'][^>]*>/gi, '');
     if (!isNoindex(html)) html = html.replace(/<\/head>/i, '  <meta name="robots" content="noindex">\n</head>');
@@ -69,8 +132,9 @@ function complete(file) {
     ] };
     add.push(`<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
   }
-  if (add.length) writeFileSync(file, html.replace(/<\/head>/i, () => `  ${add.join('\n  ')}\n</head>`));
-  return add.length > 0;
+  if (add.length) html = html.replace(/<\/head>/i, () => `  ${add.join('\n  ')}\n</head>`);
+  if (html !== before) writeFileSync(file, html);
+  return html !== before;
 }
 
 const isExplainer = (path) => explainers.some((e) => path.startsWith(`/${e}/`));
@@ -134,7 +198,7 @@ function writeHub() {
 </head>
 <body>
   <header>
-    <a href="/"><img src="/assets/brubru_mainlogo.png" alt="Brubru"></a>
+    <a href="/"><img src="/assets/brubru_mainlogo.webp" width="44" height="44" alt="Brubru"></a>
     <nav>${LANGS.map((x) => `<a href="/explainers/${x === 'en' ? '' : `${x}.html`}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="page"' : ''}>${NAMES[x]}</a>`).join('')}</nav>
   </header>
   <main>
@@ -147,7 +211,7 @@ ${items.map((i) => `      <li><h2><a href="${i.href}">${text(i.t)}</a></h2><p>${
   <footer>
     <h2>${text(more)}</h2>
     <p><a href="${canonHref}">${text(canon)}</a> · <a href="/guides/">${text(guides)}</a> · <a href="/legislacio-ue-catala/">${text(catalan)}</a></p>
-    <a href="https://beresol.eu"><img src="/assets/beresol-logo.png" alt="Beresol"></a>
+    <a href="https://beresol.eu"><img src="/assets/beresol-logo.webp" width="32" height="32" alt="Beresol"></a>
   </footer>
 </body>
 </html>

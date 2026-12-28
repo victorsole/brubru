@@ -1917,7 +1917,7 @@
       "title": "Dalla domanda di ricerca all'azione politica in minuti, non settimane",
       "intro": "L'IA di Brubru comprende i processi istituzionali UE, le procedure legislative e il contesto politico. Ecco come i professionisti la usano ogni giorno.",
       "step1Title": "Fai una domanda politica",
-      "step1Content": "Scrivi qualsiasi domanda sulle politiche UE in linguaggio naturale. L'IA di Brubru attinge a una base di conoscenza di oltre 50.000 leggi UE, rapporti delle commissioni del PE, proposte della Commissione, briefing dell'EPRS e 11 rapporti aperti di Beresol che coprono argomenti dall'implementazione della legge sull'IA alla conformità CBAM.",
+      "step1Content": "Scrivi qualsiasi domanda sulle politiche UE in linguaggio naturale. L'IA di Brubru attinge a una base di conoscenza di oltre 28.000 leggi UE, rapporti delle commissioni del PE, proposte della Commissione, briefing dell'EPRS e 11 rapporti aperti di Beresol che coprono argomenti dall'implementazione della legge sull'IA alla conformità CBAM.",
       "step2Title": "Segui ciò che conta",
       "step2Content": "Configura feed RSS dal Parlamento Europeo, dal Consiglio, dalla Commissione, da EUR-Lex e altro. Segui dossier legislativi specifici attraverso il Treno Legislativo, monitora i lavori delle commissioni del PE e ricevi avvisi sulle consultazioni pubbliche con scadenze imminenti.",
       "step3Title": "Redigi emendamenti",
@@ -1958,7 +1958,7 @@
       "multilingualDesc": "L'IA comprende e risponde in tutte le lingue UE.",
       "multiAiTitle": "Motore Multi-IA",
       "multiAiDesc": "Mistral, Claude, GPT-4 e Gemini per l'affidabilità.",
-      "lawsTitle": "50.000+ Leggi UE",
+      "lawsTitle": "28.000+ Leggi UE",
       "lawsDesc": "Base di conoscenza completa della legislazione UE.",
       "founderRole": "Fondatore e CEO",
       "founderBio": "Professionista di affari pubblici e tecnologo con sede a Bruxelles. Victor ha fondato <a href=\"https://beresol.eu\" target=\"_blank\" rel=\"noopener noreferrer\">Beresol</a> per colmare il divario tra l'esperienza nelle politiche UE e la moderna tecnologia IA, rendendo il sapere istituzionale accessibile a tutti nella bolla UE."

@@ -23,6 +23,7 @@ Additional capabilities: AI document generation (position papers, MEP briefings,
 
 Brubru can be used by an AI agent directly, without a browser. There are two machine interfaces over the same data, and both are described in machine-readable files.
 
+- How to connect Claude, ChatGPT, Mistral or Gemini: https://brubru.beresol.eu/mcp/
 - MCP server: `https://brubru-production.up.railway.app/api/mcp` (Model Context Protocol, streamable HTTP, JSON-RPC 2.0, POST). Listed in the official MCP Registry as `eu.beresol/brubru`. It has 15 tools; start with `ask_brubru`, which takes one question and returns the matching policy guides, the relevant EU laws with their links, and live procedure status. `list_brubru_datasets` and `query_brubru_api` reach every route of the REST API. `initialize` answers without credentials; listing and calling tools needs a key or an OAuth sign-in.
 - REST API: base `https://brubru-production.up.railway.app/api/v2/`, read-only GET routes returning JSON. The OpenAPI 3.1 description is at `https://brubru-production.up.railway.app/api/openapi.json`. Human documentation: https://brubru.beresol.eu/api/docs/
 - Authentication: send the key as `X-API-Key: <key>` or `Authorization: Bearer <key>`. MCP clients that support OAuth can have their user sign in instead; the metadata is at `https://brubru-production.up.railway.app/.well-known/oauth-protected-resource/api/mcp`.

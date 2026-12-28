@@ -13,30 +13,32 @@ import { ProtectedRoute } from './components/auth/protected_route';
 import './i18n/config'; // Initialize i18n
 
 // Pages
-import { LandingPage } from './pages/landing_page';
-import { LoginPage } from './pages/login_page';
-import { SignupPage } from './pages/signup_page';
-import { ForgotPasswordPage } from './pages/forgot_password_page';
-import { ResetPasswordPage } from './pages/reset_password_page';
-import { LinkedInCallback } from './pages/linkedin_callback';
-import { ClaimPage } from './pages/claim_page';
-import { MainPage } from './pages/main_page';
-import { AmendatorPage } from './pages/amendator_page';
-import { ProfilePage } from './pages/profile_page';
-import { MyEUBubblePage } from './pages/my_eu_bubble_page';
-import { AdminPanelPage } from './pages/admin_panel_page';
-import { EUComplyPage } from './pages/eu_comply_page';
-import { TenderatorPage } from './pages/tenderator_page';
-import { AboutPage } from './pages/about_page';
-import { ApiPage } from './pages/api_page';
-import { ApiConsolePage } from './pages/api_console_page';
-import { ApiBillingPage } from './pages/api_billing_page';
-import { McpPage } from './pages/mcp_page';
-import { ContactPage } from './pages/contact_page';
-import { PrivacyPage } from './pages/privacy_page';
-import { TermsPage } from './pages/terms_page';
-import { CookiesPage } from './pages/cookies_page';
-import { SubprocessorsPage } from './pages/subprocessors_page';
+import {
+  LandingPage,
+  LoginPage,
+  SignupPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  LinkedInCallback,
+  ClaimPage,
+  MainPage,
+  AmendatorPage,
+  ProfilePage,
+  MyEUBubblePage,
+  AdminPanelPage,
+  EUComplyPage,
+  TenderatorPage,
+  AboutPage,
+  ApiPage,
+  ApiConsolePage,
+  ApiBillingPage,
+  McpPage,
+  ContactPage,
+  PrivacyPage,
+  TermsPage,
+  CookiesPage,
+  SubprocessorsPage,
+} from './pages/pages';
 import './styles/globals.css';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';

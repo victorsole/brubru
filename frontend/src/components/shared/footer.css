@@ -247,8 +247,8 @@
   }
 
   .footer__section--brand {
-    flex: 0 0 auto;
-    max-width: 500px;
+    flex: 0 1 auto;
+    max-width: min(500px, 100%);
   }
 
   .footer__section--nav {

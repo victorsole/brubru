@@ -3,35 +3,35 @@ import { useState } from 'react';
 import './carousel_section.css';
 
 const CAROUSEL_MESSAGES: Record<string, string> = {
-  'beresol_bear_pandora.png': 'For those who opened the Pandora crypto-box.',
-  'brubru_mainlogo.png': 'Meet Brubru, Your AI-powered EU policy assistant. Navigate the EU Bubble with confidence.',
-  'beresol_lito_electricity.png': 'For those who work on energy.',
-  'beresol_lito_housing_crisis.png': 'For those worried about the rampant housing crisis.',
-  'brubru_amendator.png': 'Draft Perfect Amendments. Our AI helps you craft legislative amendments that follow official formatting and best practices.',
-  'beresol_lito_robottoys.png': 'For those playing with the new AI toys.',
-  'beresol_lito_ursi.png': 'For those who want to monitor EU policies and laws easily.',
-  'brubru_profile.png': 'Your Personal EU Profile. Track your interests, saved searches, and stay updated on what matters to you.',
-  'beresol_lito_ursi_robots.png': 'For those who want to know how Europe legislates AI.',
-  'beresol_pixar.png': 'Beresol the Bear will always be there for you.',
-  'brubru_purple.png': 'Manage All Your EU Bubble Projects.',
-  'cat_boxes.png': 'For those like Lito, trying to understand the EU\'s +50k laws.',
-  'lito_beresol_drones.png': 'For those who will have to comply with the new EU defence policy.',
+  'beresol_bear_pandora.webp': 'For those who opened the Pandora crypto-box.',
+  'brubru_mainlogo.webp': 'Meet Brubru, Your AI-powered EU policy assistant. Navigate the EU Bubble with confidence.',
+  'beresol_lito_electricity.webp': 'For those who work on energy.',
+  'beresol_lito_housing_crisis.webp': 'For those worried about the rampant housing crisis.',
+  'brubru_amendator.webp': 'Draft Perfect Amendments. Our AI helps you craft legislative amendments that follow official formatting and best practices.',
+  'beresol_lito_robottoys.webp': 'For those playing with the new AI toys.',
+  'beresol_lito_ursi.webp': 'For those who want to monitor EU policies and laws easily.',
+  'brubru_profile.webp': 'Your Personal EU Profile. Track your interests, saved searches, and stay updated on what matters to you.',
+  'beresol_lito_ursi_robots.webp': 'For those who want to know how Europe legislates AI.',
+  'beresol_pixar.webp': 'Beresol the Bear will always be there for you.',
+  'brubru_purple.webp': 'Manage All Your EU Bubble Projects.',
+  'cat_boxes.webp': 'For those like Lito, trying to understand the EU\'s 28,000+ laws.',
+  'lito_beresol_drones.webp': 'For those who will have to comply with the new EU defence policy.',
 };
 
 const CAROUSEL_IMAGES = [
-  'beresol_bear_pandora.png',
-  'brubru_mainlogo.png',
-  'beresol_lito_electricity.png',
-  'beresol_lito_housing_crisis.png',
-  'brubru_amendator.png',
-  'beresol_lito_robottoys.png',
-  'beresol_lito_ursi.png',
-  'brubru_profile.png',
-  'beresol_lito_ursi_robots.png',
-  'beresol_pixar.png',
-  'brubru_purple.png',
-  'cat_boxes.png',
-  'lito_beresol_drones.png',
+  'beresol_bear_pandora.webp',
+  'brubru_mainlogo.webp',
+  'beresol_lito_electricity.webp',
+  'beresol_lito_housing_crisis.webp',
+  'brubru_amendator.webp',
+  'beresol_lito_robottoys.webp',
+  'beresol_lito_ursi.webp',
+  'brubru_profile.webp',
+  'beresol_lito_ursi_robots.webp',
+  'beresol_pixar.webp',
+  'brubru_purple.webp',
+  'cat_boxes.webp',
+  'lito_beresol_drones.webp',
 ];
 
 export const CarouselSection = () => {
@@ -73,7 +73,8 @@ export const CarouselSection = () => {
                 <div className="carousel__card-front">
                   <img
                     src={`/assets/carousel/${image}`}
-                    alt={image.replace('.png', '')}
+                    alt={CAROUSEL_MESSAGES[image]}
+                    loading="lazy"
                     className="carousel__image"
                   />
                 </div>

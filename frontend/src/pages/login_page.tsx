@@ -66,7 +66,7 @@ export const LoginPage = () => {
       <div className="auth-page__overlay"></div>
       <div className="auth-page__container">
         <div className="auth-page__header">
-          <img src="/assets/brubru_mainlogo.png" alt="Brubru" className="auth-page__logo" />
+          <img src="/assets/brubru_mainlogo.webp" alt="Brubru" className="auth-page__logo" />
           <h1>{t('auth.welcomeBack')}</h1>
           <p>{t('auth.loginSubtitle')}</p>
         </div>

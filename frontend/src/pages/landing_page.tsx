@@ -210,7 +210,7 @@ export const LandingPage = () => {
       {/* ========== NAVIGATION ========== */}
       <nav className="nav-top">
         <Link to="/">
-          <img src="/assets/brubru_mainlogo.png" alt="Brubru" className="nav-top__logo" />
+          <img src="/assets/brubru_mainlogo.webp" alt="Brubru" className="nav-top__logo" />
         </Link>
         <div className="nav-top__links">
           <a href="#features" className="nav-link">
@@ -251,12 +251,12 @@ export const LandingPage = () => {
         {/* ========== 1. HERO ========== */}
         <section className="section section--hero">
           <div className="hero">
-            <video className="hero__video" autoPlay muted loop playsInline poster="/assets/jubelpark_poster.jpg">
+            <video className="hero__video" autoPlay muted loop playsInline poster="/assets/jubelpark_poster.webp">
               <source src="/assets/jubelpark.mp4" type="video/mp4" />
             </video>
             <div className="hero__overlay" />
             <div className="hero__content">
-              <img src="/assets/brubru_mainlogo.png" alt="Brubru Logo" className="hero__logo" />
+              <img src="/assets/brubru_mainlogo.webp" alt="Brubru Logo" className="hero__logo" />
               <h1 className="hero__title">{t('landing.hero.title')}</h1>
               <p className="hero__subtitle">{t('landing.hero.subtitle')}</p>
               <div className="hero__cta">
@@ -287,7 +287,7 @@ export const LandingPage = () => {
         {/* ========== 3. VIDEO ========== */}
         <section className="section video-section">
           <div className="video-container">
-            <video autoPlay muted loop playsInline poster="/assets/eu_flag_poster.jpg">
+            <video autoPlay muted loop playsInline poster="/assets/eu_flag_poster.webp">
               <source src="/assets/eu_flag.mp4" type="video/mp4" />
             </video>
             <div className="video-overlay">
@@ -581,7 +581,7 @@ export const LandingPage = () => {
               </div>
             </div>
             <div className="about__team fade-up">
-              <img src="/assets/victor.JPG" alt="Victor Sole Ferioli, Founder" className="about__team-photo" />
+              <img src="/assets/victor.webp" alt="Victor Solé Ferioli, Founder" loading="lazy" className="about__team-photo" />
               <h3 className="about__team-name">
                 <a href="https://linkedin.com/in/victor-sole" target="_blank" rel="noopener noreferrer">Victor Sol&eacute; Ferioli</a>
               </h3>
@@ -623,7 +623,7 @@ export const LandingPage = () => {
       <footer className="footer">
         <div className="footer__inner">
           <div className="footer__brand">
-            <img src="/assets/beresol-logo.png" alt="Beresol" className="footer__logo" />
+            <img src="/assets/beresol-logo.webp" alt="Beresol" loading="lazy" className="footer__logo" />
             <span
               className="footer__copy"
               dangerouslySetInnerHTML={{ __html: t('landing.footer.copyright') }}

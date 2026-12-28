@@ -16,4 +16,6 @@ export default defineConfig({
     },
   },
   base: '/',
+  // One stylesheet for the whole app: pages rely on rules written in other pages' files.
+  build: { cssCodeSplit: false },
 })

@@ -1,15 +1,9 @@
 // frontend/src/i18n/config.ts
 import i18n from 'i18next';
+import type { BackendModule, ResourceKey } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
-// Static translation imports
-import en from './locales/en.json';
-import es from './locales/es.json';
-import ca from './locales/ca.json';
-import fr from './locales/fr.json';
-import it from './locales/it.json';
-import nl from './locales/nl.json';
 
 // Supported languages (6 total - human-reviewed translations)
 export const SUPPORTED_LANGUAGES = ['en', 'es', 'ca', 'fr', 'it', 'nl'] as const;
@@ -56,19 +50,32 @@ export const applyUserLanguage = (lang: string | null | undefined): void => {
   void i18n.changeLanguage(code);
 };
 
-// Initialize i18next with static resources
-i18n
+// Each language is its own download (about 350 KB): a visitor gets theirs, and English for any missing text.
+const LOCALES: Record<SupportedLanguage, () => Promise<{ default: object }>> = {
+  en: () => import('./locales/en.json'),
+  es: () => import('./locales/es.json'),
+  ca: () => import('./locales/ca.json'),
+  fr: () => import('./locales/fr.json'),
+  it: () => import('./locales/it.json'),
+  nl: () => import('./locales/nl.json'),
+};
+
+const localeFiles: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read: (language, _namespace, done) => {
+    const load = LOCALES[language as SupportedLanguage];
+    if (!load) return done(new Error(`No texts for ${language}`), false);
+    load().then((file) => done(null, file.default as ResourceKey), (error) => done(error, false));
+  },
+};
+
+/** Settles when the texts of the visitor's language are here; main.tsx draws nothing before that. */
+export const languageReady = i18n
+  .use(localeFiles)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: {
-      en: { translation: en },
-      es: { translation: es },
-      ca: { translation: ca },
-      fr: { translation: fr },
-      it: { translation: it },
-      nl: { translation: nl },
-    },
     fallbackLng: 'en',
     supportedLngs: SUPPORTED_LANGUAGES as unknown as string[],
 

@@ -2,6 +2,7 @@
  * Fails the build when dist/ has a fault that hides a page from search engines or AI crawlers.
  * Every rule is a fault found live on 28 Dec 2026. Last step of build:prerender.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'fs';
 import { resolve } from 'path';
 import { DIST, FRONTEND, SITE, htmlFiles, pathOf, isUnlisted, read, headOf, meta, title, canonicals, isNoindex } from './seo_lib.mjs';
@@ -16,7 +17,9 @@ const redirects = [...htaccess.matchAll(/RewriteRule (\S+) \S+ \[R=/g)].map((m) 
 const sitemap = new Set([...(read(resolve(DIST, 'sitemap-pages.xml'))).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].replace(SITE, '')));
 const laws = read(resolve(DIST, 'sitemap-legislacio.xml'));
 if ((laws.match(/<loc>/g) || []).length > 49000) faults.push('sitemap-legislacio.xml is at the 50,000-address limit: split it');
-const linked = new Set(), titles = new Map(), dead = new Map();
+const linked = new Set(), titles = new Map(), dead = new Map(), heavy = new Map();
+// Client logos and a photo are only on the server and on Victor's computer (.gitignore: the repository is public).
+const keptOutOfGit = (f) => { try { execFileSync('git', ['check-ignore', '-q', f.replace(DIST, 'public')], { cwd: FRONTEND }); return true; } catch { return false; } };
 const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
 function resolves(p) {
   const f = resolve(DIST, '.' + decodeURIComponent(p));
@@ -34,6 +37,12 @@ for (const file of htmlFiles()) {
     if (!resolves(u.pathname)) dead.set(u.pathname, [...(dead.get(u.pathname) || []), path]);
   }
   if (isUnlisted(path) || isNoindex(html)) { if (sitemap.has(path)) faults.push(`${path} is noindex but in the sitemap`); continue; }
+  if (/<a\b[^>]*\shref=["'](?:https:\/\/brubru\.beresol\.eu)?[^"':]*index\.html[#"']/i.test(body)) faults.push(`${path} links to an index.html address: Google counts it as a second page`);
+  for (const [, src] of body.matchAll(/<img\b[^>]*\ssrc=["']([^"':?#]+)(?=["'?#])/gi)) {
+    const f = src.startsWith('/') ? resolve(DIST, '.' + src) : resolve(file, '..', src);
+    if (!isFile(f)) (keptOutOfGit(f) ? warnings : faults).push(`${path} shows an image that is not in this build: ${src}`);
+    else if (statSync(f).size > 600_000) heavy.set(src, (heavy.get(src) || 0) + 1);
+  }
   const canon = canonicals(html);
   if (canon.length !== 1) faults.push(`${path} has ${canon.length} canonicals`);
   else if (canon[0] !== SITE + path) { if (sitemap.has(path)) faults.push(`${path} is in the sitemap but names ${canon[0]} as the original`); continue; }
@@ -49,6 +58,7 @@ for (const file of htmlFiles()) {
 for (const [t, ps] of titles) if (ps.length > 1) faults.push(`same title on ${ps.length} pages: "${t}" ${ps.slice(0, 3).join(' ')}`);
 for (const [p, from] of dead) faults.push(`dead link ${p} on ${from.length} page(s), e.g. ${from[0]}`);
 for (const p of sitemap) if (!linked.has(p) && !linked.has(p.replace(/\/$/, ''))) warnings.push(`no page links to ${p}`);
+for (const [src, n] of heavy) warnings.push(`image over 600 KB on ${n} page(s): ${src}`);
 const llms = read(resolve(DIST, 'llms.txt'));
 for (const [, p] of llms.matchAll(/https:\/\/brubru\.beresol\.eu(\/[^\s)`;,#]*)/g)) if (!resolves(p.replace(/\.$/, '')) && !p.startsWith('/.well-known/')) faults.push(`llms.txt links to ${p}, which does not exist`);
 for (const p of sitemap) if (/^\/[^/]+\/$/.test(p) && !llms.includes(SITE + p.slice(0, -1))) warnings.push(`llms.txt does not mention ${p}`);
