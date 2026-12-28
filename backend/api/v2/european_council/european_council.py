@@ -148,12 +148,7 @@ async def get_euco_strategic_agenda(
     "",
     response_model=PaginatedResponse[CouncilRegisterItemModel],
     summary="Members of the European Council",
-    description=_DESC(
-        "Returns the members of the European Council — the EU heads of state or government, plus the President of the European Council and the President of the European Commission — as a reference entry with the membership listing.",
-        "As a reference for who sits on the European Council.",
-        "A `PaginatedResponse[CouncilRegisterItemModel]` with the members entry.",
-        "GET /api/v2/european-council/euco-members",
-    ),
+    description=_v1.MEMBERS_DESCRIPTION.replace("/api/v1/", "/api/v2/european-council/"),
 )
 async def list_euco_members(
     request: Request, params: dict = Depends(_params),
