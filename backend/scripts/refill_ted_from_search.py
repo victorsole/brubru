@@ -5,7 +5,7 @@ Targets: source 'ted_api', form_type and xml_content both NULL. One publication 
 day's notices are read from api.ted.europa.eu (250 a request, paced), then only NULL columns of the
 target rows are filled, in chunks committed on their own, and the notice's status is derived again
 (an award becomes closed). The database is not held open while TED is read. Any answer other than
-200 stops the run; nothing is retried.
+200 stops the run; only a dropped connection is asked once more.
 
 Dry run by default: prints what would be filled, the size of it and 5 sample rows.
 
@@ -65,7 +65,11 @@ def read_day(session: requests.Session, day, pause: float) -> dict:
     body = {"query": f"PD={day:%Y%m%d}", "fields": ["ND"] + FIELDS, "limit": 250, "paginationMode": "ITERATION"}
     notices: dict = {}
     while True:
-        answer = session.post(SEARCH_URL, json=body, timeout=120)
+        try:
+            answer = session.post(SEARCH_URL, json=body, timeout=120)
+        except requests.ConnectionError:       # the line dropped, nothing was refused: once more
+            time.sleep(30)
+            answer = session.post(SEARCH_URL, json=body, timeout=120)
         if answer.status_code != 200:
             raise Stopped(f"TED search answered HTTP {answer.status_code} on {day}")
         data = answer.json()

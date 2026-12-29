@@ -111,3 +111,23 @@ def test_the_ingest_keeps_what_the_search_says_when_there_is_no_xml():
     tender = fetcher._create_tender({**AWARD, "ND": "2-2026", "PD": "2026-10-15+02:00"}, None)
     assert (tender.form_type, tender.cpv_codes, tender.estimated_value_currency) == ("result", ["32321200", "31600000"], "SEK")
     assert tender.description.startswith("Location de son") and tender.xml_content is None
+
+
+def test_a_dropped_connection_is_asked_once_more_and_no_more(db, monkeypatch, capsys):
+    drops = []
+
+    class Dropping(_Session):
+        times = 1
+
+        def post(self, url, json, timeout):
+            if len(drops) < self.times:
+                drops.append(1)
+                raise job.requests.ConnectionError("closed")
+            return super().post(url, json, timeout)
+
+    monkeypatch.setattr(job.requests, "Session", Dropping)
+    assert job.main([]) == 0 and len(drops) == 1
+    drops.clear()
+    Dropping.times = 2
+    assert job.main([]) == 1 and len(drops) == 2
+    assert "Stopped: closed" in capsys.readouterr().out
