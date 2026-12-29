@@ -1,5 +1,6 @@
 #!/usr/bin/env python3.12
-"""Remove the rows services/retention.py no longer keeps: dated before 2019 and no longer live.
+"""Remove the rows services/retention.py no longer keeps: dated before 2019 (committee papers: before
+2024) and no longer live.
 
 Default is a dry run: one count per rule. A row is deleted only in the same run that wrote it to the
 export file (--export DIR, gzip JSON lines, one file per table and run), in chunks by primary key
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import sys
 import time
@@ -77,6 +79,8 @@ def _export(conn, rule, ids: list, folder: Path, stamp: str) -> Path:
     with gzip.open(path, "rt", encoding="utf-8") as back:      # the file reads back, line for line
         if sum(1 for line in back if json.loads(line)) != written:
             raise RuntimeError(f"{rule.table}: the export file does not read back; nothing deleted")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    print(f"[INFO] {rule.table}: {written} row(s) exported to {path}, sha256 {digest}", flush=True)
     return path
 
 

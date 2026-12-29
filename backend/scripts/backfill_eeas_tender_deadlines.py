@@ -5,11 +5,13 @@ fetches nothing, and writes only rows that have neither a status nor a deadline,
 deadline to come whose notice is archived on another page of the same delegation. Dry by default.
 
     python3.12 -m backend.scripts.backfill_eeas_tender_deadlines            # counts and samples
-    python3.12 -m backend.scripts.backfill_eeas_tender_deadlines --apply
+    python3.12 -m backend.scripts.backfill_eeas_tender_deadlines --apply --backup DIR
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import pathlib
 import sys
 from collections import Counter
@@ -56,7 +58,10 @@ def plan(rows, today) -> list[dict]:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true", help="write; without it nothing is written")
+    parser.add_argument("--backup", type=pathlib.Path, help="folder for the rows' earlier values; needed to write")
     args = parser.parse_args(argv)
+    if args.apply and not args.backup:
+        parser.error("--apply needs --backup DIR")
     db = SessionLocal()
     try:
         rows = db.execute(_ROWS).all()
@@ -70,6 +75,14 @@ def main(argv=None) -> int:
         if not args.apply:
             print("[OK] dry run: nothing written")
             return 0
+        before = {r.id: r for r in rows}
+        args.backup.mkdir(parents=True, exist_ok=True)
+        path = args.backup / f"eeas_tender_status_{datetime.now(timezone.utc):%Y%m%d_%H%M%S}.json"
+        path.write_text(json.dumps([{"id": c["id"], "status": before[c["id"]].status,
+                                     "deadline": before[c["id"]].deadline and str(before[c["id"]].deadline)}
+                                    for c in changes], indent=1))
+        print(f"[INFO] {len(changes)} earlier values in {path}, "
+              f"sha256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
         for change in changes:
             if change["was"] == "open":
                 db.execute(_CLOSE, {"id": change["id"]})

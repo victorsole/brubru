@@ -47,12 +47,12 @@ def test_only_own_competitions_not_already_listed_one_a_procedure():
     assert [c["publication_number"] for c in chosen] == ["2-2026", "7-2026"]       # 7 is not inside "17-2026"
     assert [c["notice"]["publication-number"] for c in chosen] == ["2-2026", "7-2026"]
     assert left == {"not_competition": ["3-2026"], "name_only": ["4-2026"], "held": ["5-2026", "6-2026"],
-                    "earlier_notice": ["1-2026"], "not_answered": ["8-2026"]}
+                    "same_title": [], "earlier_notice": ["1-2026"], "not_answered": ["8-2026"]}
 
 
 def test_an_item_carries_the_deadline_ted_states_and_its_status(monkeypatch):
     rows = [_row("1-2026"), _row("2-2026", submission_deadline=datetime(2099, 1, 1, tzinfo=UTC))]
-    monkeypatch.setattr(eeas_ted, "read_tables", lambda: (rows, ""))
+    monkeypatch.setattr(eeas_ted, "read_tables", lambda: (rows, "", []))
     monkeypatch.setattr(eeas_ted, "fetch_notices", lambda numbers: {
         "1-2026": _notice("1-2026", **{"deadline-receipt-request": ["2026-09-07T11:00:59-03:00"]}),
         "2-2026": _notice("2-2026")})
@@ -93,7 +93,7 @@ def test_the_session_is_closed_before_anything_is_fetched(monkeypatch):
             if "FROM tenders" in sql:
                 return SimpleNamespace(mappings=lambda: [_row("1-2026")])
             assert "<> 'eeas_ted'" in sql          # its own earlier rows must not hide a notice
-            return [("u", None, "text")]
+            return [("u", None, "text", "t", None)]
 
         def close(self):
             events.append("closed")
@@ -181,6 +181,70 @@ def test_the_list_and_its_count_carry_the_condition_for_eeas_tenders_only(monkey
     economy_endpoints._list_items(_DB(), body, item_type, None, None, None, "recent", 1, 10, include_removed=True)
     assert len(seen) == 2
     assert [("o.removed_at IS NULL" in s and "eeas_ted" in s) for s in seen] == [applies, applies]
+
+
+def test_a_name_only_notice_is_listed_up_to_2023_and_says_so(monkeypatch):
+    old = {"publication_date": datetime(2023, 12, 31)}
+    rows = [_row("1-2023", **old), _row("2-2026"), _row("3-2024", publication_date=datetime(2024, 1, 1)),
+            _row("4-2022", title="Guards, Lima!", publication_date=datetime(2022, 5, 1)),
+            _row("5-2019", title="Guards, Lima!", publication_date=datetime(2019, 5, 1))]
+    monkeypatch.setattr(eeas_ted, "read_tables", lambda: (
+        rows, "", [SimpleNamespace(title="guards Lima", document_date=datetime(2022, 3, 1, tzinfo=UTC))]))
+    monkeypatch.setattr(eeas_ted, "fetch_notices",
+                        lambda numbers: {n: _notice(n, ids=()) for n in numbers})
+    monkeypatch.setattr(eeas_ted, "fetch_procedures", lambda ids: {})
+    items, left = eeas_ted.ted_tenders([])
+    assert [i.guid for i in items] == ["1-2023", "5-2019"]          # 5 is three years from the listed one
+    assert left["name_only"] == ["2-2026", "3-2024"] and left["same_title"] == ["4-2022"]
+    assert all(eeas_ted._BY_NAME in i.body_txt and "carries no buyer identifier" in i.body_html for i in items)
+
+
+def test_portal_procedures_say_what_they_rest_on(monkeypatch):
+    rows = [_portal("none-CN"), _portal("named-CN"), _portal("else-CN"), _portal("own-CN")]
+    _portal_db(monkeypatch, rows, [])
+    monkeypatch.setattr(eeas_ted, "fetch_procedures", lambda ids: {
+        "named": [_notice("2-2026", ids=())], "else": [_notice("3-2026", names=("Embassy",))],
+        "own": [_notice("4-2026")]})
+    bodies = {i.guid: i.body_txt for i in eeas_ted.portal_history([])}
+    assert list(bodies) == ["none-CN", "named-CN", "own-CN"]
+    assert eeas_ted._BY_PORTAL in bodies["none-CN"] and eeas_ted._BY_PORTAL_NAME in bodies["named-CN"]
+    assert "Matched by" not in bodies["own-CN"]
+
+
+def test_an_empty_answer_for_many_procedures_lists_nothing(monkeypatch):
+    _portal_db(monkeypatch, [_portal(f"p{i}-CN") for i in range(10)], [])
+    monkeypatch.setattr(eeas_ted, "fetch_procedures", lambda ids: {})
+    with pytest.raises(RuntimeError, match="no notice for any of 10"):
+        eeas_ted.portal_history([])
+
+
+def test_the_loader_writes_only_new_rows_and_never_takes_a_stored_reference():
+    from scripts import load_eeas_own_procedures as loader
+
+    def item(url, ref):
+        return Item(body_code="eeas", item_type="tender", title="t", public_url=url,
+                    extras={"tender_reference": ref})
+
+    new = loader.new_items([item("held", "r1"), item("a", "r2"), item("b", "r3"), item("b", "r3")],
+                           [("held", "r1", "{}"), ("other", "r2", "{}")])
+    assert [(i.public_url, i.extras["tender_reference"]) for i in new] == [("a", None), ("b", "r3")]
+
+
+@pytest.mark.parametrize("faults, writes", [(["EEAS: TED refused"], 0), ([], 1)])
+def test_the_loader_backs_up_then_writes_and_writes_nothing_on_a_wall(monkeypatch, tmp_path, faults, writes):
+    from scripts import load_eeas_own_procedures as loader
+
+    written = []
+    one = Item(body_code="eeas", item_type="tender", title="t", public_url="new", source_kind="eeas_ted")
+    monkeypatch.setattr(eeas_ted, "portal_history", lambda own: [])
+    monkeypatch.setattr(eeas_ted, "ted_tenders", lambda own: ([one], {}))
+    monkeypatch.setattr(loader, "take_refusals", lambda: faults)
+    monkeypatch.setattr(loader, "take_partial_reads", lambda: [])
+    monkeypatch.setattr(loader, "stored_rows", lambda: [("held", None, '{"id": 1}')])
+    monkeypatch.setattr(loader, "write", lambda items: written.append(items) or len(items))
+    assert loader.main([]) == (1 if faults else 0) and written == []
+    assert loader.main(["--apply", "--backup", str(tmp_path)]) == (1 if faults else 0)
+    assert len(written) == writes and len(list(tmp_path.iterdir())) == writes
 
 
 def _portal(reference, **extra):
@@ -356,7 +420,7 @@ def test_the_eeas_tender_list_and_count_keep_one_item_a_procedure(monkeypatch, b
 ECHO = "Comisión Europea, DG ECHO"
 
 
-def test_a_joint_procedure_is_listed_and_says_with_whom_and_an_unconfirmed_one_is_not(monkeypatch):
+def test_a_joint_procedure_is_listed_and_says_with_whom(monkeypatch):
     events = []
     _portal_db(monkeypatch, [_portal(r) for r in ("own-CN", "joint-CN", "later-CN", "noid", "mute-CN")], [], events)
     said = {"own": [_notice("1-2026"), _notice("2-2026", names=("Embassy",), ids=())],
@@ -369,8 +433,9 @@ def test_a_joint_procedure_is_listed_and_says_with_whom_and_an_unconfirmed_one_i
         return said
 
     monkeypatch.setattr(eeas_ted, "fetch_procedures", ask)
-    own, joint, later = eeas_ted.portal_history([])
-    assert [own.guid, joint.guid, later.guid] == ["own-CN", "joint-CN", "later-CN"]
+    own, joint, later, noid, mute = eeas_ted.portal_history([])
+    assert [own.guid, joint.guid, later.guid, noid.guid, mute.guid] == ["own-CN", "joint-CN", "later-CN",
+                                                                       "noid", "mute-CN"]
     assert "Joint procurement" not in own.body_txt + own.body_html + own.summary
     assert "\nJoint procurement: the EEAS buys with DG <ECHO>\n" in joint.body_txt
     assert "Joint procurement: the EEAS buys with DG &lt;ECHO&gt;" in joint.body_html
@@ -490,7 +555,7 @@ def test_a_ted_refusal_on_the_history_stops_ted_for_the_run(monkeypatch):
 
 def test_a_joint_ted_notice_is_listed_and_says_with_whom(monkeypatch):
     rows = [_row("1-2026"), _row("2-2026"), _row("3-2026")]
-    monkeypatch.setattr(eeas_ted, "read_tables", lambda: (rows, ""))
+    monkeypatch.setattr(eeas_ted, "read_tables", lambda: (rows, "", []))
     monkeypatch.setattr(eeas_ted, "fetch_notices", lambda numbers: {
         "1-2026": _notice("1-2026", names=(NAME, ECHO)), "2-2026": _notice("2-2026"), "3-2026": _notice("3-2026")})
     asked = []
@@ -587,3 +652,32 @@ def test_a_refusal_does_not_rewrite_a_stored_joint_line(monkeypatch):
     db.execute("INSERT INTO EXCLUDED VALUES (?,?,?, 'tender')", (again.body_txt, again.body_html, again.title))
     for column in ("body_txt", "body_html"):
         assert not db.execute(f"SELECT {sync_economy._wins(column)} FROM economy_items, EXCLUDED").fetchone()[0]
+
+
+def test_the_loaders_write_goes_through_the_syncs_upsert_without_marking_the_feed_read(monkeypatch):
+    import sys
+
+    from scripts import load_eeas_own_procedures as loader
+    monkeypatch.syspath_prepend(str(__import__("pathlib").Path(loader.__file__).parent))
+    import sync_economy
+
+    sent = []
+
+    class _Db:
+        def __init__(self, autocommit):
+            self.cur = SimpleNamespace(execute=lambda *a: None, fetchall=lambda: [])
+
+        def commit(self):
+            sent.append("commit")
+
+        def rollback(self):
+            pass
+
+    monkeypatch.setitem(sync_economy.INGESTORS, ("eeas", "tender"), sync_economy.INGESTORS[("eeas", "tender")])
+    monkeypatch.setattr(sync_economy, "_record_feed_reads", lambda db, rows: sent.append("feed read"))
+    monkeypatch.setattr(sync_economy, "ChunkedDb", _Db)
+    monkeypatch.setattr(sync_economy, "execute_values",
+                        lambda cur, sql, rows, **kw: sent.append([r[4] for r in rows]) or [(True,)] * len(rows))
+    item = Item(body_code="eeas", item_type="tender", title="Guards in Lima", public_url="https://x/1",
+                document_date=datetime(2022, 3, 1, tzinfo=UTC), source_kind="eeas_ted", guid="1-2022")
+    assert loader.write([item]) == 1 and sent == [["https://x/1"], "commit"]

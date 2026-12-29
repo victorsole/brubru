@@ -1,4 +1,5 @@
-"""What Brubru no longer keeps: rows dated before 1 January 2019 that are no longer live.
+"""What Brubru no longer keeps: rows dated before 1 January 2019 that are no longer live (committee
+papers: before 1 January 2024).
 
 Victor, 8 Dec 2026: "delete only the pre-2019 rows that are no longer live". A row dated before the
 floor stays when it is still in effect or still valid today: a law in force, a protected name, an
@@ -58,9 +59,8 @@ def expired_project(end_date) -> bool:
     return day is not None and day < date.fromisoformat(FLOOR)
 
 
-# Two rules govern eu_comitology_documents, on purpose (B169, 29 Dec 2026). What the SYNC stores starts
-# at COMITOLOGY_FROM (scripts/backfill_eu_comitology.py). What the PURGE deletes is still cut at FLOOR
-# (the Rule below), so the 2019 to 2023 rows already held stay until Victor decides on them.
+# Committee papers are kept from 2024, not from FLOOR (B169; Victor, 29 Dec 2026: remove 2019 to 2023
+# too). One date for what the sync stores (scripts/backfill_eu_comitology.py) and what the purge deletes.
 COMITOLOGY_FROM = "2024-01-01"
 
 
@@ -107,10 +107,10 @@ RULES: tuple[Rule, ...] = (
          f"project_uuid IN (SELECT id FROM ft_funded_projects WHERE {_OLD_PROJECTS})",
          "translations of projects that ended before 2019"),
     Rule("ft_funded_projects", "id", _OLD_PROJECTS, "projects that ended before 2019"),
-    # The purge cuts at FLOOR, not at COMITOLOGY_FROM (the sync's start): see the note above.
+    # Cut at COMITOLOGY_FROM, not FLOOR: see the note above.
     Rule("eu_comitology_documents", "id",
-         f"creation_date < DATE '{FLOOR}' AND coalesce(meeting_end_date, meeting_start_date, creation_date) < DATE '{FLOOR}'",
-         "committee documents of meetings before 2019"),
+         f"creation_date < DATE '{COMITOLOGY_FROM}' AND coalesce(meeting_end_date, meeting_start_date, creation_date) < DATE '{COMITOLOGY_FROM}'",
+         "committee documents of meetings before 2024"),
     Rule("economy_items_translations", "id",
          f"item_id IN (SELECT id FROM economy_items WHERE {_OLD_ITEMS})",
          "translations of dated items before 2019"),
