@@ -76,7 +76,7 @@ def test_the_tenderator_search_and_its_total_leave_awards_out(db):
     kwargs = {k: getattr(p.default, "default", p.default) for k, p in
               inspect.signature(tenderator.search_tenders).parameters.items()}
     kwargs.update(db=db, status="open", page=1, page_size=20)
-    got = asyncio.run(tenderator.search_tenders(**kwargs))
+    got = tenderator.search_tenders(**kwargs)
     assert got.total == 1 and len(got.tenders) == 1
 
 

@@ -270,7 +270,7 @@ async def health_check():
     summary="Get my tender profile",
     description="Get the current user's tender matching profile"
 )
-async def get_my_profile(
+def get_my_profile(
     current_user: User = Depends(require_blue_tier),
     db: Session = Depends(get_db)
 ) -> TenderProfileResponse:
@@ -314,7 +314,7 @@ async def get_my_profile(
         "**You get back**\n`cpv_categories` (CPV divisions) + `keywords`, both derived "
         "from your interests. Non-destructive — you edit and save."),
 )
-async def suggested_profile_from_interests(
+def suggested_profile_from_interests(
     current_user: User = Depends(require_blue_tier),
 ):
     interests = _interest_list(current_user)
@@ -332,7 +332,7 @@ async def suggested_profile_from_interests(
     summary="Create tender profile",
     description="Create a new tender matching profile"
 )
-async def create_profile(
+def create_profile(
     profile_data: TenderProfileCreate,
     background_tasks: BackgroundTasks,
     current_user: User = Depends(require_blue_tier),
@@ -3212,14 +3212,19 @@ def get_bodies(
     now = datetime.utcnow()
     open_sql, open_params = _agency_status_sql(None)
     try:
+        # Two grouped reads joined, not count(*) FILTER (WHERE ...): inside FILTER the two portal-copy
+        # NOT EXISTS of the condition run once per row, 58 s for this route (29 Dec 2026). In a WHERE
+        # they are joins.
         rows = db.execute(
             text(
-                "SELECT body_code, count(*) AS total, "
-                f"       count(*) FILTER (WHERE {open_sql}) AS open_count "
-                "FROM economy_items "
-                "WHERE item_type = ANY(:types) AND removed_at IS NULL AND superseded_by IS NULL "
-                "GROUP BY body_code "
-                "ORDER BY open_count DESC NULLS LAST, total DESC"
+                "WITH held AS (SELECT body_code, count(*) AS n FROM economy_items "
+                "              WHERE item_type = ANY(:types) AND removed_at IS NULL AND superseded_by IS NULL "
+                "              GROUP BY body_code), "
+                "     listed AS (SELECT body_code, count(*) AS n FROM economy_items "
+                f"              WHERE item_type = ANY(:types) AND {open_sql} GROUP BY body_code) "
+                "SELECT held.body_code, held.n AS total, coalesce(listed.n, 0) AS open_count "
+                "FROM held LEFT JOIN listed ON listed.body_code = held.body_code "
+                "ORDER BY open_count DESC, total DESC, held.body_code"
             ),
             {"types": list(_AGENCY_FUNDING_ITEM_TYPES), "now": now, **open_params},
         ).fetchall()
@@ -3253,7 +3258,7 @@ def get_bodies(
         "`tender_matches`, and the three F&T tables. Blue tier only."
     ),
 )
-async def get_dashboard_stats(
+def get_dashboard_stats(
     current_user: User = Depends(require_blue_tier),
     db: Session = Depends(get_db),
 ):
@@ -3438,7 +3443,7 @@ async def get_dashboard_stats(
     summary="Get my tender matches",
     description="Get tenders matched to your profile"
 )
-async def get_my_matches(
+def get_my_matches(
     include_dismissed: bool = Query(False, description="Include dismissed matches"),
     saved_only: bool = Query(False, description="Only show saved matches"),
     min_score: Optional[float] = Query(None, ge=0, le=100, description="Minimum match score"),
@@ -3615,7 +3620,7 @@ async def run_matching(
     summary="Batch SME scoring",
     description="Calculate SME scores for tenders (admin only)"
 )
-async def batch_sme_scoring(
+def batch_sme_scoring(
     recalculate: bool = Query(False, description="Recalculate all scores"),
     current_user: User = Depends(get_current_user),
     service: TenderService = Depends(get_tender_service)
@@ -3659,7 +3664,7 @@ async def batch_sme_scoring(
     summary="Get tender by publication number",
     description="Get tender by TED publication number"
 )
-async def get_tender_by_publication(
+def get_tender_by_publication(
     publication_number: str,
     service: TenderService = Depends(get_tender_service)
 ) -> TenderDetail:
@@ -3789,7 +3794,7 @@ def get_procurement_legal_framework(
     summary="Search tenders",
     description="Search EU procurement tenders with filters"
 )
-async def search_tenders(
+def search_tenders(
     query: Optional[str] = Query(None, description="Text search query"),
     countries: Optional[str] = Query(None, description="Comma-separated country codes (e.g., 'BE,FR,DE')"),
     cpv_codes: Optional[str] = Query(None, description="Comma-separated CPV codes"),
@@ -3905,7 +3910,7 @@ async def get_tender(
     summary="Get SME suitability score",
     description="Get personalized SME suitability score for a tender"
 )
-async def get_sme_score(
+def get_sme_score(
     tender_id: int,
     company_size: str = Query("small", description="Company size: micro, small, or medium"),
     annual_turnover: Optional[float] = Query(None, description="Annual turnover in EUR"),
@@ -4232,7 +4237,7 @@ def _build_fallback_summary(tender) -> dict:
     summary="Save a match",
     description="Save a tender match for later"
 )
-async def save_match(
+def save_match(
     match_id: int,
     current_user: User = Depends(require_blue_tier),
     service: TenderService = Depends(get_tender_service)
@@ -4290,7 +4295,7 @@ The updated match, with `is_viewed` true. Calling it again is a no-op: opening
 a match twice is one view, and `updated_at` stays meaningful.
 """
 )
-async def mark_match_viewed(
+def mark_match_viewed(
     match_id: int,
     current_user: User = Depends(require_blue_tier),
     service: TenderService = Depends(get_tender_service)
@@ -4323,7 +4328,7 @@ async def mark_match_viewed(
     summary="Dismiss a match",
     description="Dismiss a tender match (hide from list)"
 )
-async def dismiss_match(
+def dismiss_match(
     match_id: int,
     current_user: User = Depends(require_blue_tier),
     service: TenderService = Depends(get_tender_service)

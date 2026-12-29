@@ -1,6 +1,7 @@
 """B186 (29 Dec 2026): the Tenderator feed answers from what can still be applied to, soonest first,
 and pages notices without a deadline after the dated ones."""
 import asyncio
+import inspect
 import types
 from datetime import datetime, timedelta
 
@@ -120,13 +121,15 @@ def test_every_chip_equals_the_total_of_the_feed_it_opens(db):
     db.add(FtCallForProposals(call_id="C", topic_id="T", title="unknown one", status="unknown",
                               source_url="https://example.org/t", is_test=False))
     db.commit()
-    stats = asyncio.run(t.get_dashboard_stats(current_user=types.SimpleNamespace(id=None), db=db))
+    stats = t.get_dashboard_stats(current_user=types.SimpleNamespace(id=None), db=db)
     chips = stats["by_source"]
     assert chips == {"ted": 3, "ft_proposals": 0, "ft_tenders": 1, "ft_projects": 0, "agency": 2}
     for source, chip in chips.items():
         assert _feed(db, source=source)["totals"][source] == chip, source
     assert {k: v for k, v in _feed(db, source="all")["totals"].items() if k != "intl_coop"} == chips
     assert stats["kpis"]["open_opportunities"] == 6
+    bodies = t.get_bodies(current_user=None, db=db)["items"]
+    assert [(b["body_code"], b["total"], b["open_count"]) for b in bodies] == [("efsa", 3, 2)]
 
 
 def test_the_closed_total_stops_at_its_limit(db, monkeypatch):
@@ -156,5 +159,13 @@ def test_an_agency_copy_of_a_portal_call_is_not_listed_or_counted(db):
     db.commit()
     answer = _feed(db, source="agency")
     assert [i["title"] for i in answer["items"]] == ["own call"] and answer["totals"]["agency"] == 1
-    stats = asyncio.run(t.get_dashboard_stats(current_user=types.SimpleNamespace(id=None), db=db))
+    stats = t.get_dashboard_stats(current_user=types.SimpleNamespace(id=None), db=db)
     assert stats["by_source"]["agency"] == 1
+
+
+def test_no_tenderator_route_reads_the_database_on_the_event_loop():
+    """An `async def` route with nothing to await runs its queries on the loop: every other request waits."""
+    blocking = [r.path for r in t.router.routes
+                if asyncio.iscoroutinefunction(r.endpoint) and "await " not in inspect.getsource(r.endpoint)
+                and r.path.rsplit("/", 1)[-1] != "health"]
+    assert blocking == []
