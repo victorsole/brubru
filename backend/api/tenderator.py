@@ -22,6 +22,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Query, Depends, BackgroundTasks
 from fastapi import status as http_status  # not `status`: routes take a `status` query parameter
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, defer, load_only
 from uuid import UUID
 
@@ -90,6 +91,44 @@ router = APIRouter(
 # dashboard KPI -- and they had drifted: the KPI omitted 'framework', so the
 # headline count contradicted the list rendered directly beneath it.
 _AGENCY_FUNDING_ITEM_TYPES = ("tender", "grant", "eoi_call", "startup_funding", "framework")
+
+# What the feed shows when no status is asked for: what can still be applied to, now or soon. Until
+# 29 Dec 2026 it showed everything without a passed deadline, unknown and closed rows included.
+_FEED_STATUSES = ("open", "forthcoming")
+
+
+def _like(col, word: str):
+    """Case- and accent-insensitive substring through brubru_fold(), which carries the trigram indexes
+    of the TED text columns (migration 320). ILIKE on the raw column read 317k rows (B186)."""
+    return func.brubru_fold(col).like(func.brubru_fold(f"%{word}%"))
+
+
+def _still_open(qry, model, deadline, status_filter: Optional[str], now):
+    """The status and deadline condition of one feed source."""
+    if status_filter == "closed":
+        return qry.filter(deadline < now)
+    wanted = (status_filter.lower(),) if status_filter else _FEED_STATUSES
+    return qry.filter(model.status.in_(wanted), or_(deadline.is_(None), deadline >= now))
+
+
+def _ted_page(qry, status_filter: Optional[str], now, offset: int, limit: int) -> list:
+    """One page of TED notices, soonest deadline first and those without a deadline last.
+
+    Asked for in two steps: the single "deadline >= now OR deadline IS NULL" page walked the
+    deadline index from its first row, through every past notice, and passed the statement
+    timeout at 317k rows (B186, 29 Dec 2026).
+    """
+    # A plain range, not "IS NOT NULL": the planner needs it to start the deadline index at today.
+    dated = qry.filter(Tender.submission_deadline < now if status_filter == "closed"
+                       else Tender.submission_deadline >= now)
+    soonest = Tender.submission_deadline.desc() if status_filter == "closed" else Tender.submission_deadline.asc()
+    rows = stable(dated.order_by(soonest)).offset(offset).limit(limit).all()
+    if len(rows) < limit and status_filter != "closed":
+        skipped = 0 if rows or not offset else max(0, offset - dated.count())      # undated rows already shown
+        undated = qry.filter(Tender.submission_deadline.is_(None))
+        rows += (stable(undated.order_by(Tender.submission_deadline))    # the status index, then the primary key
+                 .offset(skipped).limit(limit - len(rows)).all())
+    return rows
 
 
 # ============================================================================
@@ -1676,25 +1715,23 @@ def get_intl_coop_summary(
     "/unified-feed",
     summary="Mixed-source opportunity feed for the dashboard",
     description=(
-        "Returns a paginated list of opportunities from one of 8 sources: "
-        "**ted** (member-state TED notices), **ft_proposals** (F&T calls "
-        "for proposals), **ft_tenders** (F&T calls for tenders), "
-        "**ft_projects** (F&T funded projects), **agency** (decentralised "
-        "EU agency procurement in economy_items), **intl_coop** (EU FTS "
-        "awards — NDICI / IPA III / Humanitarian Aid), **matches** (the "
-        "user's scored matches across all sources), or **all** "
-        "(interleaved). Lenses: `personalised` (default true), "
-        "`external_action`, `framework_only`, `client_filter`. "
-        "Normalises every source to a common shape: {id, source, "
-        "external_id, title, description, status, deadline, budget, "
-        "currency, source_url, organisation, country, programme, "
-        "published_at, detected_lang, translated_from?}. Blue tier only."
+        "**What it does**: lists EU funding and procurement opportunities from TED, the Funding and "
+        "Tenders Portal and EU agencies in one shape.\n\n"
+        "**When to use it**: to show what can be applied to now or soon, or to browse one source.\n\n"
+        "**Input**: `source` = ted, ft_proposals, ft_tenders, ft_projects, agency, intl_coop, matches "
+        "or all; `status` = open, forthcoming or closed (without it: open and forthcoming, deadline not "
+        "passed); `q` searches titles; `page` and `limit`. Lenses: `personalised` (default true), "
+        "`external_action`, `framework_only`, `client_filter`.\n\n"
+        "**Try it**: `/api/tenders/unified-feed?source=ted&limit=20`\n\n"
+        "**You get back**: `items` (id, source, external_id, title, description, status, deadline, budget, "
+        "currency, source_url, organisation, country, programme, published_at, detected_lang), soonest "
+        "deadline first, and `totals` per source. Blue tier only."
     ),
 )
 def get_unified_feed(
     source: str = Query("all", description="ted | ft_proposals | ft_tenders | ft_projects | agency | matches | all"),
     match_source: str = Query("all", description="When source=matches: all | ted | ft_proposals | ft_tenders | agency. Backed by tender_matches (TED) + on-the-fly scoring (F&T + agency) against the user's TenderProfile keywords + CPV + countries, blended with their MEUB Policy Interests when personalised is on."),
-    q: Optional[str] = Query(None, description="Substring match on title + description"),
+    q: Optional[str] = Query(None, description="Substring match on the title"),
     programme: Optional[str] = Query(None, description="EU funding programme code (e.g. EU4H, HE, CEF) — filters F&T calls/projects by topic_id prefix"),
     eic_programme: Optional[str] = Query(None, description="EIC sub-bucket: accelerator | pathfinder | transition | step-scale | advanced-challenges | pre-accelerator | prize | business-services. Only meaningful when programme=EIC. Narrows the EIC feed by HORIZON-EIC-* topic family (and includes HORIZON-WIDERA-* pre-accelerator rows when bucket=pre-accelerator)."),
     body: Optional[str] = Query(None, description="When source=agency: economy_items.body_code (e.g. efsa, ema, efca) — filters to one decentralised agency."),
@@ -1748,10 +1785,10 @@ def get_unified_feed(
         cs = pursuits.get("countries") or []
         ored = []
         for kw in kws:
-            ored.append(Tender.title.ilike(f"%{kw}%"))
-            ored.append(Tender.description.ilike(f"%{kw}%"))
+            ored.append(_like(Tender.title, kw))
+            ored.append(_like(Tender.description, kw))
         for ca in cas:
-            ored.append(Tender.official_name.ilike(f"%{ca}%"))
+            ored.append(_like(Tender.official_name, ca))
         for c in cs:
             ored.append(Tender.buyer_country == c)
         return qry.filter(or_(*ored)) if ored else qry
@@ -1868,7 +1905,7 @@ def get_unified_feed(
         will start populating without code changes."""
         if not external_action:
             return qry
-        ored = [Tender.official_name.ilike(f"%{pat}%") for pat in _EXT_DG_PATTERNS]
+        ored = [_like(Tender.official_name, pat) for pat in _EXT_DG_PATTERNS]
         return qry.filter(or_(*ored)) if ored else qry
 
     def _apply_external_filter_proposals(qry):
@@ -1897,10 +1934,9 @@ def get_unified_feed(
     def _apply_country_filter_ted(qry):
         if not beneficiary_country:
             return qry
-        c = f"%{beneficiary_country}%"
         return qry.filter(or_(
-            Tender.title.ilike(c),
-            Tender.description.ilike(c),
+            _like(Tender.title, beneficiary_country),
+            _like(Tender.description, beneficiary_country),
             Tender.buyer_country.ilike(beneficiary_country),
         ))
 
@@ -2110,51 +2146,20 @@ def get_unified_feed(
             return and_(or_(*ored), FtCallForProposals.title.ilike("%EIC%"))
         return or_(*ored)
 
-    def _ted_query(dates: Optional[str] = None):
+    def _ted_query():
         qry = db.query(Tender).options(*_without_source()).filter(_TED_OPPORTUNITY)
-        if dates == "dated":
-            qry = qry.filter(Tender.submission_deadline >= now)
-        elif dates == "undated":
-            qry = qry.filter(Tender.submission_deadline.is_(None))
-        elif status_filter == "open":
-            qry = qry.filter((Tender.submission_deadline > now) | (Tender.submission_deadline.is_(None)))
-        elif status_filter == "closed":
-            qry = qry.filter(Tender.submission_deadline < now)
-        else:
-            # Default: hide opportunities whose submission deadline has passed.
-            qry = qry.filter((Tender.submission_deadline >= now) | (Tender.submission_deadline.is_(None)))
+        qry = _still_open(qry, Tender, Tender.submission_deadline, status_filter, now)
         if q:
-            qry = qry.filter(Tender.title.ilike(f"%{q}%"))
+            qry = qry.filter(_like(Tender.title, q))
         qry = _apply_pursuits_filter_ted(qry)
         qry = _apply_pi_filter_ted(qry)
         qry = _apply_external_filter_ted(qry)
         qry = _apply_country_filter_ted(qry)
         return qry
 
-    def _ted_rows(page_offset: int, page_limit: int):
-        """Soonest deadline first, notices without one last. The two are read apart so that the deadline
-        index is walked and stops at the page, instead of matching and sorting every open notice."""
-        # stable() appends the primary key (Tender.id), so each order is total: same SQL as before.
-        by_deadline = Tender.submission_deadline.asc()
-        if status_filter == "closed":
-            return stable(_ted_query().order_by(by_deadline)).offset(page_offset).limit(page_limit).all()
-        rows = stable(_ted_query("dated").order_by(by_deadline)).offset(page_offset).limit(page_limit).all()
-        if len(rows) < page_limit:
-            before = page_offset + len(rows) if rows or not page_offset else _ted_query("dated").count()
-            rows += (stable(_ted_query("undated"))
-                     .offset(max(0, page_offset - before)).limit(page_limit - len(rows)).all())
-        return rows
-
     def _proposals_query():
         qry = db.query(FtCallForProposals).options(_card(FtCallForProposals, _PROPOSAL_CARD)).filter(FtCallForProposals.is_test == False)  # noqa: E712
-        if status_filter == "closed":
-            qry = qry.filter(FtCallForProposals.deadline < now)
-        elif status_filter:
-            qry = qry.filter(FtCallForProposals.status == status_filter.lower())
-            qry = qry.filter((FtCallForProposals.deadline >= now) | (FtCallForProposals.deadline.is_(None)))
-        else:
-            # Default: hide calls whose deadline has passed.
-            qry = qry.filter((FtCallForProposals.deadline >= now) | (FtCallForProposals.deadline.is_(None)))
+        qry = _still_open(qry, FtCallForProposals, FtCallForProposals.deadline, status_filter, now)
         # EIC sub-bucket narrows BEFORE the base programme clause so the
         # pre-accelerator bucket (HORIZON-WIDERA prefix) can include rows that
         # the base 'EIC' prefix would otherwise miss.
@@ -2173,14 +2178,7 @@ def get_unified_feed(
 
     def _tenders_query():
         qry = db.query(FtCallForTenders).options(_card(FtCallForTenders, _FT_TENDER_CARD)).filter(FtCallForTenders.is_test == False)  # noqa: E712
-        if status_filter == "closed":
-            qry = qry.filter(FtCallForTenders.deadline < now)
-        elif status_filter:
-            qry = qry.filter(FtCallForTenders.status == status_filter.lower())
-            qry = qry.filter((FtCallForTenders.deadline >= now) | (FtCallForTenders.deadline.is_(None)))
-        else:
-            # Default: hide calls whose deadline has passed.
-            qry = qry.filter((FtCallForTenders.deadline >= now) | (FtCallForTenders.deadline.is_(None)))
+        qry = _still_open(qry, FtCallForTenders, FtCallForTenders.deadline, status_filter, now)
         if q:
             qry = qry.filter(FtCallForTenders.title.ilike(f"%{q}%"))
         qry = _apply_pursuits_filter_tenders(qry)
@@ -2817,7 +2815,7 @@ def get_unified_feed(
         if source == "ted" or source == "all":
             totals["ted"] = _ted_query().count() if include_totals else None
             if source == "ted":
-                items.extend(_serialise_ted(t) for t in _ted_rows(offset, limit))
+                items.extend(_serialise_ted(t) for t in _ted_page(_ted_query(), status_filter, now, offset, limit))
         if source == "ft_proposals" or source == "all":
             qry = _proposals_query()
             totals["ft_proposals"] = qry.count() if include_totals else None
@@ -2857,7 +2855,7 @@ def get_unified_feed(
         if source == "all":
             slot_count = 6 if external_action else 5
             per_source = max(1, limit // slot_count)
-            slot_ted = _ted_rows(offset, per_source)
+            slot_ted = _ted_page(_ted_query(), status_filter, now, offset, per_source)
             slot_prop = stable(_proposals_query().order_by(FtCallForProposals.deadline.asc().nullslast())).offset(offset).limit(per_source).all()
             slot_tend = stable(_tenders_query().order_by(FtCallForTenders.deadline.asc().nullslast())).offset(offset).limit(per_source).all()
             slot_proj = stable(_projects_query().order_by(FtFundedProject.start_date.desc().nullslast())).offset(offset).limit(per_source).all()

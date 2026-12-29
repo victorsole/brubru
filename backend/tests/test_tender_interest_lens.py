@@ -48,8 +48,8 @@ def test_dated_notices_come_first_and_pages_run_on_into_the_undated(db):  # noqa
     soon, later = (datetime.utcnow() + timedelta(days=n) for n in (3, 30))
     db.execute(text("UPDATE tenders SET cpv_main = '09000000', submission_deadline = NULL WHERE id = 1"))
     for i, when, cpv in ((20, later, "09100000"), (21, soon, "31000000"), (22, soon, "99000000"), (23, None, "65000000")):
-        db.execute(text("INSERT INTO tenders (id, form_type, title, cpv_main, submission_deadline, publication_number, "
-                        "has_lots) VALUES (:i, 'competition', 't', :c, :d, :p, 0)"),
+        db.execute(text("INSERT INTO tenders (id, form_type, status, title, cpv_main, submission_deadline, publication_number, "
+                        "has_lots) VALUES (:i, 'competition', 'open', 't', :c, :d, :p, 0)"),
                    {"i": i, "c": cpv, "d": when.isoformat(sep=" ") if when else None, "p": f"{i}-2026"})
     pages = [[item["external_id"] for item in _feed(db, source="ted", limit=2, page=n)["items"]] for n in (1, 2, 3)]
     assert pages == [["21-2026", "20-2026"], ["1-2026", "23-2026"], []]      # 22 is no energy division
@@ -65,4 +65,6 @@ def test_no_list_of_the_feed_reads_a_notice_source(db):  # noqa: F811
     said = []
     event.listen(db.get_bind(), "before_cursor_execute", lambda c, cur, sql, *a: said.append(sql))
     assert _feed(db, source="ted", personalised=False)["items"]
-    assert any("FROM tenders" in s for s in said) and not any("xml_content" in s or "raw_json" in s for s in said)
+    rows_read = [s for s in said if not s.startswith("SELECT count(")]      # a count reads no column
+    assert any("FROM tenders" in s for s in rows_read)
+    assert not any("xml_content" in s or "raw_json" in s for s in rows_read)

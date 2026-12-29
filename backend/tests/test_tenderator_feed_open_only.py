@@ -1,0 +1,88 @@
+"""B186 (29 Dec 2026): the Tenderator feed answers from what can still be applied to, soonest first,
+and pages notices without a deadline after the dated ones."""
+import types
+from datetime import datetime, timedelta
+
+import pytest
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
+
+from api import tenderator as t
+from models.funding_tenders import FtCallForProposals, FtCallForTenders, FtFundedProject
+from models.tender import Tender
+from tests.test_sync_reference_catalogues import server  # noqa: F401
+
+SOON = datetime.utcnow() + timedelta(days=5)
+LATER = SOON + timedelta(days=5)
+PAST = datetime.utcnow() - timedelta(days=5)
+
+
+@pytest.fixture()
+def db(server):  # noqa: F811
+    engine = create_engine("postgresql+psycopg2://t@/postgres", connect_args={"host": server})
+    tables = [m.__table__ for m in (Tender, FtCallForProposals, FtCallForTenders, FtFundedProject)]
+    with engine.begin() as c:
+        c.execute(text("CREATE OR REPLACE FUNCTION brubru_fold(text) RETURNS text LANGUAGE sql IMMUTABLE AS "
+                       "$$ SELECT translate(lower($1), 'éè', 'ee') $$"))
+        c.execute(text("DROP TABLE IF EXISTS tenders, ft_calls_for_proposals, ft_calls_for_tenders, "
+                       "ft_funded_projects, economy_items CASCADE"))
+        Tender.metadata.create_all(c, tables=tables)
+        c.execute(text("CREATE TABLE economy_items (id serial PRIMARY KEY, body_code text, item_type text, title text, "
+                       "summary text, public_url text, document_date timestamptz, creation_date timestamptz, "
+                       "detected_lang text, status text, deadline timestamptz, removed_at timestamptz, "
+                       "superseded_by int)"))
+    session = sessionmaker(bind=engine)()
+    rows = [("open-later", "open", LATER, "competition"), ("open-soon", "open", SOON, "competition"),
+            ("planned", "forthcoming", None, "planning"), ("unknown", "unknown", None, "competition"),
+            ("over", "open", PAST, "competition"), ("award", "open", None, "result"),
+            ("closed", "closed", None, "competition")]
+    for i, (name, status, deadline, form) in enumerate(rows):
+        session.add(Tender(publication_number=f"{i}-2026", notice_id=name, source="ted_api", title=f"Énergie {name}",
+                           status=status, submission_deadline=deadline, form_type=form,
+                           publication_date=datetime.utcnow()))
+    session.commit()
+    yield session
+    session.close()
+
+
+def _feed(db, **kw):
+    args = dict(source="ted", match_source="all", q=None, programme=None, eic_programme=None, body=None,
+                framework_only=False, status_filter=None, lang=None, client_filter=False, personalised=False,
+                external_action=False, beneficiary_country=None, limit=20, page=1,
+                current_user=types.SimpleNamespace(id=None, private_guide_slug=None), db=db)
+    args.update(kw)
+    return t.get_unified_feed(**args)
+
+
+def _names(answer):
+    return [i["title"].split()[1] for i in answer["items"]]
+
+
+def test_the_default_feed_is_open_then_undated_forthcoming(db):
+    answer = _feed(db)
+    assert _names(answer) == ["open-soon", "open-later", "planned"]
+    assert answer["totals"]["ted"] == 3
+
+
+def test_pages_cross_from_dated_to_undated_without_repeats(db):
+    pages = [_names(_feed(db, limit=2, page=p)) for p in (1, 2, 3)]
+    assert pages == [["open-soon", "open-later"], ["planned"], []]
+    assert [_names(_feed(db, limit=1, page=p)) for p in (2, 3)] == [["open-later"], ["planned"]]
+
+
+def test_status_and_text_filters(db):
+    assert _names(_feed(db, status_filter="open")) == ["open-soon", "open-later"]
+    assert _names(_feed(db, status_filter="forthcoming")) == ["planned"]
+    assert _names(_feed(db, status_filter="closed")) == ["over"]
+    assert _names(_feed(db, q="energie open-soon")) == ["open-soon"]       # accents ignored
+
+
+def test_the_personalised_lens_matches_title_or_cpv(db):
+    db.add(Tender(publication_number="90-2026", notice_id="cpv", source="ted_api", title="Plain works",
+                  description="energy", cpv_main="09310000", status="open", submission_deadline=SOON,
+                  form_type="competition", publication_date=datetime.utcnow()))
+    db.commit()
+    user = types.SimpleNamespace(id=None, private_guide_slug=None, policy_interests=["Energy"])
+    answer = _feed(db, personalised=True, current_user=user)
+    assert answer["personalised_applied"] is True
+    assert [i["title"] for i in answer["items"]] == ["Plain works"]      # CPV 09; the French titles match no keyword
