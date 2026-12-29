@@ -3,7 +3,7 @@
 
 A cross-body AGGREGATOR (it ingests nothing): a query-time UNION of the two event
 stores Brubru already keeps fresh —
-  - economy_items (item_type='event')  : agencies, JUs, ECB, EUIPO, Cedefop, ...
+  - economy_items (event, eic_event)    : agencies, JUs, ECB, EUIPO, Cedefop, ...
   - eu_calendar_events                 : Commission / Parliament / Council / ... institutional calendar
 deduplicated by URL (the calendar copy wins, it is richer), mapped onto one event
 envelope with the 5 mandatory datapoints.
@@ -145,7 +145,7 @@ def _fetch(db, *, codes, since, until, when, q, sources, with_body=False, includ
     out = []
 
     if "economy" in sources:
-        where = ["item_type = 'event'"] + live_where(db, include_removed=include_removed)
+        where = ["item_type IN ('event', 'eic_event')"] + live_where(db, include_removed=include_removed)
         params = {}
         if codes is not None:
             where.append("body_code = ANY(:codes)")
@@ -530,7 +530,7 @@ def get_event(request: Request,
     if event_id.startswith("e") and event_id[1:].isdigit() and int(event_id[1:]) <= PK_MAX:
         r = db.execute(text(
             "SELECT id, body_code, title, summary, public_url, body_txt, body_html, document_date, creation_date, "
-            f"updated_at{removal_cols(db)} FROM economy_items WHERE id = :id AND item_type = 'event'"), {"id": int(event_id[1:])}).fetchone()
+            f"updated_at{removal_cols(db)} FROM economy_items WHERE id = :id AND item_type IN ('event', 'eic_event')"), {"id": int(event_id[1:])}).fetchone()
         if r:
             it = {"id": event_id, "body_code": r.body_code, "source": "economy", "title": r.title,
                   "summary": r.summary, "event_type": None, "venue": None, "public_url": r.public_url,
