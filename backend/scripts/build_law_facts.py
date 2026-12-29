@@ -49,6 +49,9 @@ STATUS = {
 REPLACED = {c: ["32026R2648", "2028-12-24"] for c in ("32000R0141", "32004R0726", "32006R1901")} | {"32001L0083": ["32026L2649", "2028-12-24"]}
 
 
+# The date in the act's own text was moved later (MDR: Regulation 2020/561) or corrected (Machinery: 20 January 2027,
+# corrigendum of 4 July 2023), so "as adopted, it applies from ..." would send the reader to a wrong date.
+MOVED = {"32017R0745", "32023R1230"}
 DATE = r"(\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4})"
 
 
@@ -71,13 +74,13 @@ def kind(celex: str, title: str) -> str:
         return "delegated"
     if title.startswith("Commission Decision"):
         return "decision"
-    if "of the European Parliament and of the Council" not in title[:140]:
+    if "of the European Parliament and of the Council" not in title[:140] and not title.startswith("Council Regulation"):
         raise ValueError(f"{celex}: which kind of act is this? {title[:90]}")
     return "basic"
 
 
 def act(row) -> dict:
-    n = re.match(r"(?:Commission )?(?:Implementing |Delegated )?(?:Regulation|Directive|Decision) (?:\((E[CU])\) )?(?:No )?(\d+/\d+)(?:/(E[CU]))?", row.title)
+    n = re.match(r"(?:Commission |Council )?(?:Implementing |Delegated )?(?:Regulation|Directive|Decision) (?:\((E[CU])\) )?(?:No )?(\d+/\d+)(?:/(E[CU]))?", row.title)
     if not n:
         raise ValueError(f"{row.celex}: no number in {row.title[:80]}")
     eif = row.eif[0] if row.eif else None
@@ -87,13 +90,14 @@ def act(row) -> dict:
     out = {"celex": row.celex, "type": row.celex[5], "kind": k, "num": n[2], "eu": n[1] or n[3], "oj": row.oj, "adopted": row.d}
     if eif:
         out["inForce"] = eif
-    if k != "decision" and (day := applies(row.celex, row.body)) and day != eif:
+    if k != "decision" and row.celex not in MOVED and (day := applies(row.celex, row.body)) and day != eif:
         out["applies"] = day
     trade = bool(re.search(r"(countervailing|anti-dumping) dut", row.title[:260]))
     if trade:
         out["trade"] = True   # such duties lapse or are renewed after five years: we do not say "in force"
     if row.procedures:
-        out["procedure"] = f"{row.procedures[0]}(COD)"
+        # A Council act of 2004 like the Merger Regulation went through consultation, not co-decision.
+        out["procedure"] = f"{row.procedures[0]}({'CNS' if row.title.startswith('Council ') else 'COD'})"
     if row.celex in REPLACED:
         out["replacedBy"], out["replacedOn"] = REPLACED[row.celex]
     return out
