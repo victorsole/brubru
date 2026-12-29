@@ -4,8 +4,8 @@
 Source API discovered via Playwright network capture:
   https://ec.europa.eu/transparency/comitology-register/core/api/front/
 
-Backed by eu_comitology_documents. ~112,832 documents from
-~300 committees overseeing the Commission's implementing acts.
+Backed by eu_comitology_documents: papers of the committees overseeing the Commission's
+implementing acts, from 1 January 2024 (services/retention.py).
 """
 
 from __future__ import annotations

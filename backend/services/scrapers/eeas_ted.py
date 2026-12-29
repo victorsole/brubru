@@ -355,4 +355,6 @@ def ted_tenders(own: list[Item]) -> tuple[list[Item], dict]:
           + ", ".join(f"{k} {len(v)}" for k, v in left.items()), flush=True)
     if left["name_only"]:
         print(f"[INFO] matched by name only, not added: {' '.join(left['name_only'])}", flush=True)
+    if left["same_title"]:      # to be opened on TED before a load: the title is all that matched them
+        print(f"[INFO] same title as a listed item, not added: {' '.join(left['same_title'])}", flush=True)
     return [_item(r, now, o) for r, o in zip(chosen, others)], left

@@ -183,7 +183,7 @@ def test_the_list_and_its_count_carry_the_condition_for_eeas_tenders_only(monkey
     assert [("o.removed_at IS NULL" in s and "eeas_ted" in s) for s in seen] == [applies, applies]
 
 
-def test_a_name_only_notice_is_listed_up_to_2023_and_says_so(monkeypatch):
+def test_a_name_only_notice_is_listed_up_to_2023_and_says_so(monkeypatch, capsys):
     old = {"publication_date": datetime(2023, 12, 31)}
     rows = [_row("1-2023", **old), _row("2-2026"), _row("3-2024", publication_date=datetime(2024, 1, 1)),
             _row("4-2022", title="Guards, Lima!", publication_date=datetime(2022, 5, 1)),
@@ -196,6 +196,7 @@ def test_a_name_only_notice_is_listed_up_to_2023_and_says_so(monkeypatch):
     items, left = eeas_ted.ted_tenders([])
     assert [i.guid for i in items] == ["1-2023", "5-2019"]          # 5 is three years from the listed one
     assert left["name_only"] == ["2-2026", "3-2024"] and left["same_title"] == ["4-2022"]
+    assert "same title as a listed item, not added: 4-2022" in capsys.readouterr().out
     assert all(eeas_ted._BY_NAME in i.body_txt and "carries no buyer identifier" in i.body_html for i in items)
 
 
@@ -681,3 +682,12 @@ def test_the_loaders_write_goes_through_the_syncs_upsert_without_marking_the_fee
     item = Item(body_code="eeas", item_type="tender", title="Guards in Lima", public_url="https://x/1",
                 document_date=datetime(2022, 3, 1, tzinfo=UTC), source_kind="eeas_ted", guid="1-2022")
     assert loader.write([item]) == 1 and sent == [["https://x/1"], "commit"]
+
+
+def test_the_loader_refuses_to_write_without_a_backup_folder(monkeypatch):
+    from scripts import load_eeas_own_procedures as loader
+
+    monkeypatch.setattr(eeas_ted, "portal_history", lambda own: pytest.fail("read before refusing"))
+    with pytest.raises(SystemExit) as refused:
+        loader.main(["--apply"])
+    assert refused.value.code == 2
