@@ -109,18 +109,24 @@ def test_the_repair_lists_both_directions_and_writes_only_on_apply(monkeypatch, 
 def test_an_unanswered_law_is_asked_until_it_answers(monkeypatch, capsys):
     written = _wire(monkeypatch, repair)
     calls = []
+    none = {"in_force": None, "end_validity": None, "seen": False}
 
     def flaky(celexes, **k):
         calls.append(list(celexes))
-        return {c: FACTS.get(c, {"in_force": None, "end_validity": None, "seen": False}) for c in celexes
-                if not (len(calls) < 3 and c == "32026R2648")}
+        got = {c: FACTS.get(c, none) for c in celexes}
+        if len(calls) == 1:
+            del got["32026R2648"]              # the batch timed out
+        if len(calls) < 3:
+            got["32026R2849"] = none           # answered with no row, then in full
+        return got
 
     monkeypatch.setattr(repair, "cellar_facts", flaky)
     assert repair.main([]) == 0 and not written
-    assert calls[1:] == [["32026R2648"], ["32026R2648"]]
+    assert calls[1] == ["32026R2648", "32026R2849", "32099R0001"] and calls[2] == ["32026R2849", "32099R0001"]
+    assert len(calls) == 1 + repair.ROUNDS and calls[-1] == ["32099R0001"]
     out = capsys.readouterr().out
-    assert "still unanswered: 0" in out and "no such CELEX at Cellar: 1 ['32099R0001']" in out
-    assert "false -> true: 1 (1 by the dates" in out
+    assert "still unanswered: 0" in out and "no row at Cellar (kept as stored): 1 ['32099R0001']" in out
+    assert "false -> true: 1 (1 by the dates" in out and "empty -> set: 1 (true 1)" in out
 
 
 def test_too_few_answers_writes_nothing(monkeypatch):

@@ -50,8 +50,10 @@ def main(argv=None) -> int:
     try:
         facts = cellar_facts([r[1] for r in rows], groups=("dossier",), budget=budget, log=lambda m: None)
         retried = 0
-        for _ in range(ROUNDS):   # a batch Cellar timed out on is asked again until none is left unanswered
-            again = [r[1] for r in rows if r[1] not in facts]
+        # A batch Cellar timed out on, and a law it returned no row for, are asked again: on 29 Dec 2026 acts it
+        # held answered "no row" in one run and in full minutes later.
+        for _ in range(ROUNDS):
+            again = [r[1] for r in rows if not (facts.get(r[1]) or {}).get("seen")]
             if not again:
                 break
             retried += len(again)
@@ -62,7 +64,7 @@ def main(argv=None) -> int:
     unread = [r[1] for r in rows if r[1] not in facts]
     unknown = [r[1] for r in rows if r[1] in facts and not facts[r[1]].get("seen")]
     print(f"[INFO] asked again: {retried}; still unanswered: {len(unread)} {unread[:10]}; "
-          f"no such CELEX at Cellar: {len(unknown)} {unknown[:10]}")
+          f"still no row at Cellar (kept as stored): {len(unknown)} {unknown[:40]}")
     seen = sum(1 for r in rows if (facts.get(r[1]) or {}).get("seen"))
     print(f"[INFO] {len(rows)} laws read, Cellar returned {seen}")
     if seen < daily.MIN_ANSWERED * len(rows):
