@@ -60,8 +60,9 @@ class MyAmendableFile(BaseModel):
             summary="Files you track that you can amend",
             description=(
                 "**What it does**\nLists the legislative files you track that can be "
-                "opened in Amendator (legislative acts / proposals with a EUR-Lex "
-                "document), so you can amend a dossier you already follow.\n\n"
+                "opened in Amendator (proposals still open, with a EUR-Lex document; "
+                "adopted, completed and withdrawn files are left out), so you can amend "
+                "a dossier you already follow.\n\n"
                 "**When to use it**\nThe 'Amend a file you track' row in the Amendator "
                 "input panel.\n\n"
                 "**You get back**\nEach file's title, CELEX/procedure ref and a EUR-Lex URL."))
@@ -77,6 +78,9 @@ def my_amendable_files(
           JOIN legislative_carriages lc ON lc.id = uct.carriage_id
          WHERE uct.user_id = :uid AND uct.archived_at IS NULL
            AND (lc.text_type = 'LEGISLATIVE' OR array_length(lc.celex_numbers, 1) > 0)
+           -- Same rule as the 'Load from Tracked Files' panel: adopted, completed and withdrawn
+           -- acts are final, so they are not offered for amendment (29 Dec 2026 Chrome audit).
+           AND lc.current_status::text NOT IN ('ADOPTED', 'COMPLETED', 'WITHDRAWN')
          ORDER BY uct.tracked_since DESC
          LIMIT :lim
         """

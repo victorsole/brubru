@@ -6223,7 +6223,7 @@
       "emptyFiles": "No voting lists on the files you track."
     },
     "title": "Votes",
-    "intro": "How the Parliament voted on the dossiers in your interests: committee and plenary, ordered the way the EP does not.",
+    "intro": "How the Parliament and the Council voted on the dossiers in your interests: committee, plenary and Council results.",
     "committee": "Committee",
     "plenary": "Plenary",
     "committeeResults": "Committee results",

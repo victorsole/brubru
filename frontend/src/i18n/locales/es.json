@@ -6223,7 +6223,7 @@
       "emptyFiles": "No hay listas de votación sobre los expedientes que sigues."
     },
     "title": "Votaciones",
-    "intro": "Cómo votó el Parlamento los expedientes de tu interés: comisión y pleno, ordenados como el PE no lo hace.",
+    "intro": "Cómo votaron el Parlamento y el Consejo los expedientes de tu interés: resultados de comisión, pleno y Consejo.",
     "committee": "Comisión",
     "plenary": "Pleno",
     "committeeResults": "Resultados en comisión",

@@ -6223,7 +6223,7 @@
       "emptyFiles": "Aucune liste de vote sur les dossiers que vous suivez."
     },
     "title": "Votes",
-    "intro": "Comment le Parlement a voté les dossiers de votre intérêt : commission et plénière, classés comme le PE ne le fait pas.",
+    "intro": "Comment le Parlement et le Conseil ont voté sur les dossiers qui vous intéressent : résultats en commission, en plénière et au Conseil.",
     "committee": "Commission",
     "plenary": "Plénière",
     "committeeResults": "Résultats en commission",

@@ -168,7 +168,8 @@ def library_stats(current_user: User = Depends(get_current_user), db: Session = 
     guides_count = len(list(_GUIDES.glob("*.md"))) if _GUIDES.is_dir() else 0
 
     return {
-        "canon": {"count": len(canon), "url": "/eucanon/index.html", "items": _items(canon)},
+        # A law is an entry with a CELEX: the DPP hub explainer is listed but is not a law.
+        "canon": {"count": sum(1 for r in canon if r.get("celex")), "url": "/eucanon/index.html", "items": _items(canon)},
         "deep_dive": {"count": len(deep), "url": "/eucanon/index.html", "items": _items(deep)},
         "guides": {"count": guides_count, "url": "/guides/index.html"},
         "catalan": {"count": catalan_count, "url": "https://brubru.beresol.eu/legislacio-ue-catala/", "items": catalan},
@@ -238,7 +239,7 @@ def canon(current_user: User = Depends(get_current_user)):
         })
     items.sort(key=lambda x: (x.get("year") or "", x.get("title") or ""), reverse=True)
     return {
-        "count": len(items),
+        "count": sum(1 for i in items if i.get("celex")),   # laws explained; hubs are listed, not counted
         "site_url": "/eucanon/",
         "languages": len(langs_seen),
         "items": items,
