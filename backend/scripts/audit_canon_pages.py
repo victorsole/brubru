@@ -21,6 +21,9 @@ Added 16 Nov 2026 (head and switcher), each found live that day:
   - a translation whose blocks did not align with the English skipped the English-left check
     in silence: the French China EV duties page had lost its header and passed.
 
+Added 29 Dec 2026: Search Console showed the canon found by law number and hardly ever by name, and
+91 translated titles had no number at all. Title, description and H1 must all carry the number.
+
 Usage (repo root):
     python3.12 backend/scripts/audit_canon_pages.py --slug 2026-405_detergents
     python3.12 backend/scripts/audit_canon_pages.py --all          # report every page
@@ -111,11 +114,28 @@ def untranslated_blocks(english: list[str], translated: list[str]) -> list[str]:
     return found
 
 
+def missing_number(slug: str, html: str) -> list[str]:
+    """Which of title, description and H1 lack the law number the slug names (YYYY-N or N/YYYY)."""
+    m = re.match(r"(\d{4})-(\d+)_", slug)
+    if not m:
+        return []
+    number = re.compile(rf"(?<!\d)(?:{m[1]}/{m[2]}|{m[2]}/{m[1]})(?!\d)")
+    parts = {
+        "title": re.search(r"<title>(.*?)</title>", html, re.S),
+        "description": re.search(r'<meta\b(?=[^>]*\bname="description")[^>]*>', html),
+        "h1": re.search(r"<h1\b.*?</h1>", html, re.S),
+    }
+    return [name for name, hit in parts.items() if not hit or not number.search(hit.group(0))]
+
+
 def problems(path: Path, english_blocks: list[str] | None) -> list[str]:
     html = path.read_text(encoding="utf-8")
     found = []
     if PLACEHOLDER.search(html):
         found.append(f"placeholder left: {PLACEHOLDER.search(html).group(0)}")
+    lacking = missing_number(path.parent.name, html)
+    if lacking:
+        found.append(f"law number missing from: {', '.join(lacking)}")
     if "Beresol SL" in html:
         found.append("publisher written as Beresol SL (it is Beresol BV)")
     if WRONG_SEAT.search(html):
