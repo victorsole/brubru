@@ -91,7 +91,7 @@ class ProcurementItem(EconomyItem):
     tender_reference: Optional[str] = Field(None, description="The procedure's reference as published by the body, e.g. CEDEFOP/2026/OP/0012.")
     status: Optional[str] = Field(None, description="open | forthcoming | closed, as on the Funding & Tenders routes. 'open' only while the deadline is ahead.")
     deadline: Optional[datetime] = Field(None, description="Submission deadline; the extended closing date when the body extended it.")
-    contracting_authority: Optional[str] = Field(None, description="Every buyer of a joint procurement, separated by '; ', as TED names them (EEAS procedures). Null where Brubru states no joint buyer.")
+    contracting_authority: Optional[str] = Field(None, description="Who buys: the body itself, or every buyer of a joint procurement, separated by '; ', the others as TED names them. Null on calls for proposals (grants).")
 
 
 _BODY_NAME_DOC = "The body's name, as Brubru's directory of EU bodies gives it for body_code."
@@ -175,7 +175,7 @@ def _row_to_item(r, *, with_body: bool, procurement: bool = False) -> EconomyIte
             **_row_to_item(r, with_body=with_body).model_dump(),
             tender_reference=r.tender_reference, status=r.status, deadline=r.deadline,
             contracting_authority=(f"European External Action Service (EEAS); {r.buys_with}"
-                                   if getattr(r, "buys_with", None) else None),
+                                   if getattr(r, "buys_with", None) else getattr(r, "buyer", None)),
         )
     return EconomyItem(
         id=r.id, body_code=r.body_code, item_type=r.item_type, title=r.title,
@@ -195,8 +195,12 @@ def _row_to_item(r, *, with_body: bool, procurement: bool = False) -> EconomyIte
 # of their files). Modules that reuse these lists over another table must project it too.
 _LIST_COLS = "id, body_code, item_type, title, summary, public_url, document_date, creation_date, source_kind, updated_at"
 _DETAIL_COLS = "id, body_code, item_type, title, summary, public_url, body_txt, body_html, document_date, creation_date, source_kind, updated_at"
-# A joint procurement's other buyers are one line of the item's own text (services/scrapers/eeas_ted.py).
-_PROCUREMENT_COLS = (", tender_reference, status, deadline, CASE WHEN body_code = 'eeas' THEN "
+# contracting_authority means one thing across the funding lists: who buys. On a procurement item that is the body
+# itself; a joint EEAS procurement's other buyers are one line of the item's own text (services/scrapers/eeas_ted.py).
+_PROCUREMENT_COLS = (", tender_reference, status, deadline, "
+                     "CASE WHEN item_type IN ('tender', 'eoi_call', 'framework') THEN "
+                     "(SELECT b.name FROM economy_bodies b WHERE b.code = economy_items.body_code) END AS buyer, "
+                     "CASE WHEN body_code = 'eeas' THEN "
                      "substring(body_txt, 'Joint procurement: the EEAS buys with ([^\\n]+)') END AS buys_with")
 
 

@@ -508,3 +508,63 @@ def test_a_joint_ted_notice_is_listed_and_says_with_whom(monkeypatch):
     first, second, third = eeas_ted.ted_tenders([])[0]
     assert ECHO in first.body_txt and "Joint procurement" not in second.body_txt
     assert "without their procedures' joint buyers" in take_partial_reads()[0]
+
+
+def test_every_procurement_item_says_who_buys_and_a_grant_call_does_not():
+    import sqlite3
+
+    from api.v2 import economy_endpoints as ee
+
+    db = sqlite3.connect(":memory:")
+    db.create_function("substring", 2, lambda s, p: (m.group(1) if (m := re.search(p, s or "")) else None))
+    db.execute("CREATE TABLE economy_bodies (code TEXT, name TEXT)")
+    db.executemany("INSERT INTO economy_bodies VALUES (?,?)",
+                   [("eeas", "European External Action Service"), ("frontex", "Frontex")])
+    db.execute("CREATE TABLE economy_items (body_code TEXT, item_type TEXT, body_txt TEXT, tender_reference TEXT, "
+               "status TEXT, deadline TEXT)")
+    joint = eeas_ted._joint_line([ECHO, "FPI"])
+    db.executemany("INSERT INTO economy_items (body_code, item_type, body_txt) VALUES (?,?,?)", [
+        ("frontex", "tender", None), ("frontex", "eoi_call", None), ("eeas", "framework", None),
+        ("eeas", "tender", f"x\n{joint}\ny"), ("frontex", "tender", joint), ("frontex", "grant", None),
+        ("frontex", "call", None)])
+    db.row_factory = sqlite3.Row
+    got = []
+    for r in db.execute(f"SELECT body_code{ee._PROCUREMENT_COLS} FROM economy_items"):
+        row = SimpleNamespace(id=1, body_code=r["body_code"], item_type="tender", title="t", summary=None,
+                              source_kind="x", public_url="u", document_date=None, creation_date=None,
+                              updated_at=None, tender_reference=None, status=None, deadline=None,
+                              buys_with=r["buys_with"], buyer=r["buyer"])
+        got.append(ee._row_to_item(row, with_body=False, procurement=True).contracting_authority)
+    eeas = "European External Action Service"
+    assert got == ["Frontex", "Frontex", eeas, f"European External Action Service (EEAS); {ECHO}; FPI",
+                   "Frontex", None, None]
+
+
+def test_a_refusal_does_not_rewrite_a_stored_joint_line(monkeypatch):
+    """The notice comes back without the line; the sync's own body rule keeps the stored, longer text."""
+    import sqlite3
+
+    from scripts import sync_economy
+    from services.scrapers import agency_procurement
+
+    stored, fresh = _open("aaa"), _open("aaa")
+    eeas_ted.label_open_notices([stored], ask=lambda ids: {"aaa": [_notice("1-2026", names=(NAME, ECHO))]})
+    monkeypatch.setattr(agency_procurement, "with_portal_notices", lambda *a, **k: [fresh])
+
+    def refused(items):
+        raise SourceBlocked("429")
+
+    monkeypatch.setattr(eeas_ted, "label_open_notices", refused)
+    take_partial_reads()
+    [again] = economy_eeas.ingest_eeas_tenders()
+    assert again.summary == stored.summary and again.title == stored.title
+
+    db = sqlite3.connect(":memory:")
+    db.create_function("btrim", 1, lambda s: None if s is None else s.strip())
+    db.create_function("octet_length", 1, lambda s: None if s is None else len(s.encode()))
+    db.execute("CREATE TABLE economy_items (body_txt TEXT, body_html TEXT, title TEXT)")
+    db.execute("CREATE TABLE EXCLUDED (body_txt TEXT, body_html TEXT, title TEXT, item_type TEXT)")
+    db.execute("INSERT INTO economy_items VALUES (?,?,?)", (stored.body_txt, stored.body_html, stored.title))
+    db.execute("INSERT INTO EXCLUDED VALUES (?,?,?, 'tender')", (again.body_txt, again.body_html, again.title))
+    for column in ("body_txt", "body_html"):
+        assert not db.execute(f"SELECT {sync_economy._wins(column)} FROM economy_items, EXCLUDED").fetchone()[0]

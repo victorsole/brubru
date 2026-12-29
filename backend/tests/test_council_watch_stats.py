@@ -112,3 +112,13 @@ def test_a_search_narrows_the_register_count_as_it_narrows_the_list():
             return SimpleNamespace(fetchone=lambda: (3, 1))
 
     assert cw._register_count(_DB(), "cbam", "2026-12-29") == (3, 1)
+
+
+def test_the_tile_says_when_the_lens_searched_only_the_newest(db, monkeypatch):
+    def items(db, user, my_interests, search, seen=None):
+        seen["capped"] = True
+        return [{"meeting_date": None}]
+
+    monkeypatch.setattr(cw, "_register_items", items)
+    got = cw.stats(my_interests=True, db=db, user=USER)
+    assert (got["register_documents"], got["register_searched"]) == (1, cw._REGISTER_CANDIDATES)
