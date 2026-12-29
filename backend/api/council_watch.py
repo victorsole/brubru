@@ -57,7 +57,7 @@ _REGISTER_LISTED = 2000
 _REGISTER = "source_slug = 'consilium_register' AND category = 'document'"
 # The interest lens reads a short document whole and only the head of a long one: a long report mentions
 # everything (a 72,000-character macro-financial paper reached a copper refiner on "energy" and "nature"),
-# so it must match on its title. _LENS_TSV is the expression of idx_inst_pub_council_lens (migration 401):
+# so it must match on its title. _LENS_TSV is the expression of idx_inst_pub_council_lens (migration 403):
 # change them together, or the database reads every document again (about 50 s a load, B212).
 _LENS_WHOLE_BELOW, _LENS_HEAD = 15000, 3000
 _LENS_TSV = ("to_tsvector('simple'::regconfig, CASE WHEN octet_length(html_content) < "

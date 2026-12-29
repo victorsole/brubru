@@ -12,7 +12,7 @@ import pytest
 from api import council_watch as cw
 
 _USER = types.SimpleNamespace(id="u")
-_MIGRATION = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "401_council_register_lens_index.sql"
+_MIGRATION = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "403_council_register_lens_index.sql"
 
 
 def _flat(sql: str) -> str:
