@@ -73,7 +73,10 @@ def load_council_meetings(year: int) -> List[Dict[str, Any]]:
             "start_date": start_date,
             "end_date": end_date,
             "all_day": True,
-            "status": "confirmed",
+            # A Presidency's indicative agenda marks some meetings "(poss.)".
+            "status": meeting.get("status", "confirmed"),
+            "description": meeting.get("description"),
+            "venue": meeting.get("venue"),
             "council_configuration": configuration,
             "source": "council_calendar_json",
             "external_id": ext_id,

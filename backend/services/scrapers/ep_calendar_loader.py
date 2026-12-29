@@ -236,6 +236,39 @@ def load_ep_calendar(year: int, sittings: Optional[List[Dict[str, Any]]] = None)
     with open(filepath, "r") as f:
         data = json.load(f)
 
+    def add_days(week_start: date, daily: Dict[str, str]) -> None:
+        """One event per day and activity."""
+        for day_name, day_value in daily.items():
+            day_date = _get_weekday_date(week_start, day_name)
+            if day_date is None:
+                continue
+            # A split day (the PDF cell is half committee pink, half group
+            # blue) has BOTH committee and political group meetings: emit
+            # one event for each (25 Sep 2026; Thursday 1 Oct 2026 was
+            # labelled a group day while six committees met).
+            for day_activity in SPLIT_DAY_ACTIVITIES.get(day_value, (day_value,)):
+                if day_activity == "plenary_session" and listed_span(day_date):
+                    continue
+                # Identity is the date: the source JSON's week number is not stable.
+                ext_id = f"ep_{day_date.year}_{day_date.isoformat()}_{day_activity}"
+                if ext_id in seen_external_ids:
+                    continue
+                seen_external_ids.add(ext_id)
+                events.append({
+                    "institution": "EP",
+                    "event_type": ACTIVITY_TYPE_MAP.get(day_activity, day_activity),
+                    "title": ACTIVITY_TITLES.get(day_activity, f"EP {day_activity.replace('_', ' ').title()}"),
+                    "description": ACTIVITY_DESCRIPTIONS.get(day_activity),
+                    "start_date": day_date,
+                    "all_day": True,
+                    "status": "confirmed",
+                    "ep_activity_type": day_activity,
+                    "source": "ep_calendar_json",
+                    "external_id": ext_id,
+                    "source_url": ACTIVITY_SOURCE_URLS.get(
+                        day_activity, "https://www.europarl.europa.eu/plenary/en/agendas.html"),
+                })
+
     # Process special dates
     for key, special in data.get("special_dates", {}).items():
         ext_id = f"ep_{year}_special_{key}"
@@ -309,48 +342,16 @@ def load_ep_calendar(year: int, sittings: Optional[List[Dict[str, Any]]] = None)
                         "external_id": ext_id,
                         "source_url": source_url,
                     })
+                # The other days of a sitting week are committee or group days (29 December
+                # 2026: they were dropped, so 25 and 26 January 2027 held nothing).
+                add_days(start_date, {day: value for day, value in week.get("daily", {}).items()
+                                      if value != "plenary_session" and day not in session_days})
             elif week.get("daily") and set(week["daily"].values()) != {activity}:
                 # Mixed week: the days are not all the same activity (e.g.
                 # 7-11 Sep 2026 is committee / group / group / committee).
                 # Emit one event per day so anything answering "what is on
                 # TODAY" gets the right answer instead of the week label.
-                for day_name, day_value in week["daily"].items():
-                    day_date = _get_weekday_date(start_date, day_name)
-                    if day_date is None:
-                        continue
-                    # A split day (the PDF cell is half committee pink, half group
-                    # blue) has BOTH committee and political group meetings: emit
-                    # one event for each (25 Sep 2026; Thursday 1 Oct 2026 was
-                    # labelled a group day while six committees met).
-                    for day_activity in SPLIT_DAY_ACTIVITIES.get(day_value, (day_value,)):
-                        if day_activity == "plenary_session" and listed_span(day_date):
-                            continue
-                        # Date-derived, same reason as the plenary branch above:
-                        # week_num comes from the source JSON and is not stable.
-                        ext_id = f"ep_{day_date.year}_{day_date.isoformat()}_{day_activity}"
-                        if ext_id in seen_external_ids:
-                            continue
-                        seen_external_ids.add(ext_id)
-
-                        events.append({
-                            "institution": "EP",
-                            "event_type": ACTIVITY_TYPE_MAP.get(day_activity, day_activity),
-                            "title": ACTIVITY_TITLES.get(
-                                day_activity,
-                                f"EP {day_activity.replace('_', ' ').title()}",
-                            ),
-                            "description": ACTIVITY_DESCRIPTIONS.get(day_activity),
-                            "start_date": day_date,
-                            "all_day": True,
-                            "status": "confirmed",
-                            "ep_activity_type": day_activity,
-                            "source": "ep_calendar_json",
-                            "external_id": ext_id,
-                            "source_url": ACTIVITY_SOURCE_URLS.get(
-                                day_activity,
-                                "https://www.europarl.europa.eu/plenary/en/agendas.html",
-                            ),
-                        })
+                add_days(start_date, week["daily"])
             else:
                 # Single multi-day event for the week
                 # Date-derived: a whole-week event is identified by the week's

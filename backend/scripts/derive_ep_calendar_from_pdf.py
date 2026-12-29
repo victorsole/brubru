@@ -79,7 +79,10 @@ CALENDAR_PDF_URLS = {
     # Moved by the EP by 25 Sep 2026: the cmsdata/298340 address now answers 404.
     # The current link is the one on https://www.europarl.europa.eu/plenary/en/calendar.html
     2026: "https://www.europarl.europa.eu/sedcms/documents/AGENDA_OUTLINES/1600/calendar-2026_EN.pdf",
+    2027: "https://www.europarl.europa.eu/sedcms/documents/PRIORITY_INFO/1631/Calendar%202027_EN.pdf",
 }
+
+USER_AGENT = "Brubru/1.0 (+https://brubru.beresol.eu)"
 
 # Exact legend swatch colours, sampled from the PDF's own legend block.
 LEGEND = {
@@ -106,6 +109,13 @@ MAX_COLOUR_DISTANCE = 45
 # 1 Oct 2026 read as a group day while six committees met.
 SPLIT_DAY = "committee_and_group"
 SPLIT_MIN_SHARE = 0.25
+
+# A sitting can take only part of a day: the EP colours a Brussels short session
+# from Wednesday afternoon to Thursday morning, half a cell each. Any red that
+# covers this share of a cell makes it a sitting day, whatever colour the rest is
+# (2027's 28 April is half political group, half session, and the majority rule
+# lost it). Red holiday TEXT stays far below this once the glyph is excluded.
+SESSION_MIN_SHARE = 0.20
 
 
 def _legend_activity(pixel):
@@ -159,6 +169,7 @@ OFFICIAL_SESSIONS = {
 
 SPECIAL_DATES = {
     2026: {"europe_day": {"date": "2026-05-09", "description": "Europe Day"}},
+    2027: {"europe_day": {"date": "2027-05-09", "description": "Europe Day"}},
 }
 
 MONTH_NAMES = [
@@ -194,44 +205,20 @@ def fetch_pdf(year: int, workdir: str, pdf_path: Optional[str]) -> str:
         )
     dest = os.path.join(workdir, f"ep_calendar_{year}.pdf")
     print(f"[INFO] Downloading {url}")
-    _run(["curl", "-sL", "-A", "Mozilla/5.0", "-o", dest, url])
-    # europarl.europa.eu answers a plain fetch with a 202 and 0 bytes (WAF).
-    # Scrape.do on any wall (hard rule, 25 Sep 2026).
-    if not os.path.exists(dest) or os.path.getsize(dest) < 10_000:
-        import urllib.parse
-        key = os.environ.get("SCRAPEDO_API_KEY", "")
-        if not key:
-            for env in (os.path.join(os.path.dirname(__file__), "..", ".env"),
-                        os.path.join(os.path.dirname(__file__), "..", "..", ".env")):
-                if os.path.exists(env):
-                    for line in open(env, encoding="utf-8"):
-                        if line.startswith("SCRAPEDO_API_KEY="):
-                            key = line.split("=", 1)[1].strip()
-        if key:
-            print("[INFO] WAF on the direct fetch; retrying through Scrape.do")
-            proxied = ("https://api.scrape.do/?token=" + key + "&url="
-                       + urllib.parse.quote(url, safe=""))
-            _run(["curl", "-s", "-m", "120", "-o", dest, proxied])
-    # Scrape.do's plan is 1,000 requests a month and can be spent (28 Sep 2026): a
-    # headless browser clears the same WAF for free from here.
-    if not os.path.exists(dest) or os.path.getsize(dest) < 10_000:
-        print("[INFO] Still walled; retrying through a headless browser")
-        try:
-            import sys as _sys
-            _backend = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            if _backend not in _sys.path:
-                _sys.path.insert(0, _backend)
-            from services.scrapers.waf_browser_fetcher import fetch_bytes_isolated
-            status, body, err = fetch_bytes_isolated([url], timeout_s=240)[url]
-            if body[:4] == b"%PDF":
-                with open(dest, "wb") as handle:
-                    handle.write(body)
-            else:
-                print(f"[WARN] browser fallback got HTTP {status}, {len(body)} bytes {err or ''}")
-        except Exception as exc:  # noqa: BLE001
-            print(f"[WARN] browser fallback unavailable: {type(exc).__name__}: {exc}")
-    if not os.path.exists(dest) or os.path.getsize(dest) < 10_000:
-        raise RuntimeError("Downloaded calendar PDF looks empty or truncated")
+    result = subprocess.run(
+        ["curl", "-sL", "-m", "120", "-A", USER_AGENT, "-o", dest, "-w", "%{http_code}", url],
+        capture_output=True, text=True)
+    status = (result.stdout or "").strip()
+    head = b""
+    if os.path.exists(dest):
+        with open(dest, "rb") as handle:
+            head = handle.read(4)
+    # One honest request. A wall (403, 429, a 202 with no body, a challenge page) ends the run:
+    # no proxy and no browser. A copy saved by a person is read with --pdf.
+    if result.returncode != 0 or status != "200" or head != b"%PDF":
+        raise RuntimeError(
+            f"The calendar PDF was not served (HTTP {status or 'none'}, curl exit {result.returncode}). "
+            f"Stopping; save it by hand from {url} and pass --pdf.")
     return dest
 
 
@@ -334,9 +321,12 @@ def classify_days(image: "Image.Image", bbox_xml: str,
                 for y in range(max(0, y0), min(height, y1))
             ]
             hits = [a for a in (_legend_activity(p) for p in pixels) if a]
+            session_share = hits.count("plenary_session") / max(1, len(pixels))
             # Measured on the glyph-free samples (25 Sep 2026): a fill covers 0.46-1.0
             # (top-row cells are shallow, hence the low end), holiday text 0.0.
-            if hits and len(hits) / max(1, len(pixels)) > 0.30:
+            if session_share >= SESSION_MIN_SHARE:
+                activity = "plenary_session"
+            elif hits and len(hits) / max(1, len(pixels)) > 0.30:
                 counts = Counter(hits)
                 share = {k: v / len(hits) for k, v in counts.items()}
                 if (share.get("committee_week", 0) >= SPLIT_MIN_SHARE
@@ -441,7 +431,17 @@ def week_label(weekday_activities: List[str]) -> str:
     return min(counts, key=lambda k: (-counts[k], PRECEDENCE.index(k)))
 
 
-def build_calendar(day_activity: Dict[dt.date, str], year: int) -> dict:
+def verification_note(year: int) -> str:
+    """What the output was checked against; never claims a check that did not run."""
+    if OFFICIAL_SESSIONS.get(year):
+        return ("EP published session dates (press release 20250310IPR27231): "
+                "all official sessions located, no session days outside the list.")
+    return ("Not cross-checked: no separately published list of session dates for "
+            "this year is configured in this script.")
+
+
+def build_calendar(day_activity: Dict[dt.date, str], year: int,
+                   source_note: Optional[str] = None) -> dict:
     """Assemble the calendar JSON, keyed by month then week."""
     first = dt.date(year, 1, 1)
     monday = first - dt.timedelta(days=first.weekday())
@@ -507,10 +507,8 @@ def build_calendar(day_activity: Dict[dt.date, str], year: int) -> dict:
                 "official calendar PDF. Week type is encoded only as colour and "
                 "is not recoverable from pdftotext output."
             ),
-            "verified_against": (
-                "EP published session dates (press release 20250310IPR27231): "
-                "all official sessions located, no session days outside the list."
-            ),
+            "verified_against": verification_note(year),
+            **({"copy_used": source_note} if source_note else {}),
             "generated": dt.date.today().isoformat(),
         },
         "special_dates": SPECIAL_DATES.get(year, {}),
@@ -556,6 +554,7 @@ def main() -> int:
     parser.add_argument("--year", type=int, default=2026)
     parser.add_argument("--pdf", help="Path to a local calendar PDF")
     parser.add_argument("--out", help="Output JSON path")
+    parser.add_argument("--source-note", help="Which copy of the PDF was read, recorded in the output")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print the diff without writing")
     args = parser.parse_args()
@@ -575,7 +574,7 @@ def main() -> int:
         verify(day_activity, args.year)
         apply_official_sessions(day_activity, args.year)
 
-    payload = build_calendar(day_activity, args.year)
+    payload = build_calendar(day_activity, args.year, args.source_note)
 
     # Report the delta against whatever is on disk today.
     if os.path.exists(out_path):
