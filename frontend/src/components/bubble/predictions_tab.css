@@ -218,44 +218,6 @@
   margin-bottom: 1.25rem;
 }
 
-/* Circular Gauge */
-.prediction-card__gauge {
-  position: relative;
-  width: 80px;
-  height: 80px;
-  flex-shrink: 0;
-}
-
-.prediction-card__gauge svg {
-  transform: rotate(-90deg);
-}
-
-.prediction-card__gauge-bg {
-  fill: none;
-  stroke: var(--color-gray-200);
-  stroke-width: 8;
-}
-
-.prediction-card__gauge-fill {
-  fill: none;
-  stroke: url(#gaugeGradient);
-  stroke-width: 8;
-  stroke-linecap: round;
-  stroke-dasharray: 283;
-  animation: drawCircle 1.5s ease-out forwards;
-}
-
-.prediction-card__gauge-value {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--color-accent-blue);
-}
-
 .prediction-card__info {
   flex: 1;
 }
@@ -273,31 +235,10 @@
   font-family: var(--font-mono);
 }
 
-/* Overall Progress Bar */
-.prediction-card__progress {
-  margin: 1rem 0;
-}
-
-.prediction-card__progress-bar {
-  height: 10px;
-  background: var(--color-gray-100);
-  border-radius: var(--radius-full);
-  overflow: hidden;
-}
-
-.prediction-card__progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--color-accent-blue), var(--color-accent-cyan));
-  border-radius: var(--radius-full);
-  animation: fillBar 1s ease-out forwards;
-  animation-delay: 0.5s;
-  width: 0;
-}
-
 /* Mini Metrics */
 .prediction-card__metrics {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
   margin-top: 1.25rem;
 }
@@ -574,41 +515,6 @@
 }
 
 /* Council Risk */
-.prediction-card__council-risk {
-  background: var(--color-gray-50);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
-}
-
-.prediction-card__council-status {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.prediction-card__council-badge {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: rgba(5, 150, 105, 0.1);
-  color: var(--color-accent-green);
-  border-radius: var(--radius-full);
-  font-weight: 600;
-  font-size: 0.8125rem;
-}
-
-.prediction-card__council-badge--warning {
-  background: rgba(217, 119, 6, 0.1);
-  color: var(--color-accent-gold);
-}
-
-.prediction-card__council-badge--danger {
-  background: rgba(220, 38, 38, 0.1);
-  color: var(--color-accent-red);
-}
-
 .prediction-card__council-bars {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1010,17 +916,20 @@
 /* ========================================
    RESPONSIVE
    ======================================== */
-@media (max-width: 1024px) {
+/* Three across above 900px, two from 768 to 900px, one on a phone. */
+@media (max-width: 900px) and (min-width: 768px) {
   .prediction-card__metrics {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .prediction-card__metrics {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
   }
+}
 
+@media (max-width: 768px) {
   .prediction-card__ep-group {
     grid-template-columns: 1fr;
     gap: 0.5rem;
@@ -1268,14 +1177,6 @@
   padding: 0.125rem 0.5rem;
   background: var(--color-gray-200);
   border-radius: var(--radius-sm);
-}
-
-.prediction-card__council-note {
-  font-size: 0.8125rem;
-  color: #6b7280;
-  font-style: italic;
-  margin-top: 0.75rem;
-  line-height: 1.5;
 }
 
 /* ========================================
@@ -1608,3 +1509,4 @@
   text-align: center;
 }
 .prediction-card__provenance--vote { color: #64748b; cursor: default; align-items: flex-start; }
+

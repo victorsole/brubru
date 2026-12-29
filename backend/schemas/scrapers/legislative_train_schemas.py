@@ -273,6 +273,8 @@ class TimelinePrediction(BaseModel):
     carriage_id: str
     current_status: CarriageStatus
     estimated_completion_date: Optional[datetime] = None
+    expected_quarter: Optional[str] = Field(None, description="For example Q3 2027; null when there is no forecast")
+    basis: str = Field("", description="What the forecast rests on, in words")
     confidence: float = Field(..., ge=0, le=1, description="Prediction confidence")
     remaining_steps: List[CarriageStatus] = Field(default_factory=list)
     estimated_days_per_step: Dict[str, int] = Field(default_factory=dict)

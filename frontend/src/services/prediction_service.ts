@@ -15,10 +15,9 @@ const API_BASE = `${import.meta.env.VITE_API_URL || ''}/api/predictions`;
 // Types
 // ============================================================================
 
-export type OutcomeType = 'adopted' | 'blocked' | 'withdrawn' | 'rejected' | 'uncertain';
+export type OutcomeType = 'adopted' | 'blocked' | 'withdrawn' | 'rejected' | 'concluded' | 'uncertain';
 export type StagnationLevel = 'normal' | 'warning' | 'alert' | 'critical';
 export type GroupPosition = 'FOR' | 'AGAINST' | 'ABSTENTION' | 'SPLIT';
-export type CouncilRiskLevel = 'low' | 'medium' | 'high' | 'critical';
 
 export interface OutcomeProbability {
   outcome: string;
@@ -30,7 +29,10 @@ export interface TimelinePrediction {
   procedure_ref: string;
   current_status: string;
   days_in_status: number;
-  predicted_days_remaining: number;
+  predicted_days_remaining: number | null;
+  expected_quarter?: string | null;   // "Q3 2027"; null when there is no forecast
+  stage?: string;                     // furthest OEIL step, or concluded / withdrawn / unknown
+  basis?: string;
   confidence: number;
   lower_bound_25?: number;
   upper_bound_75?: number;
@@ -46,9 +48,16 @@ export interface TimelinePrediction {
 export interface OutcomePrediction {
   procedure_ref: string;
   current_status: string;
-  predicted_outcome: OutcomeType;
-  confidence: number;
+  predicted_outcome: OutcomeType | null;  // only for a file that has ended
+  confidence: number | null;              // always null: counts, no percentage
   probabilities: OutcomeProbability[];
+  sample_size?: number;
+  adopted?: number;
+  withdrawn?: number;
+  rejected?: number;
+  still_open?: number;                    // open after waiting longer than this file
+  basis?: string;
+  observed?: boolean;                     // the file has ended
   model_version: string;
   top_factors: Array<{
     factor: string;
@@ -272,11 +281,9 @@ export interface PredictionSummary {
   id: string;
   procedure_ref: string;
   title: string;
-  overall_confidence: number;
   timeline?: TimelinePrediction;
   outcome?: OutcomePrediction;
   ep_vote?: PlenaryVotePrediction;
-  council_risk?: CouncilRiskLevel;
   predicted_at: string;
   // UI state
   is_expanded?: boolean;
@@ -615,32 +622,13 @@ export async function getFullPrediction(
     ),
   ]);
 
-  // Calculate overall confidence as weighted average
-  const confidences: number[] = [];
-  if (timeline) confidences.push(timeline.confidence);
-  if (outcome) confidences.push(outcome.confidence);
-  if (epVote) confidences.push(epVote.confidence);
-
-  const overallConfidence =
-    confidences.length > 0
-      ? confidences.reduce((a, b) => a + b, 0) / confidences.length
-      : 0.5;
-
-  // Estimate council risk (simplified)
-  let councilRisk: CouncilRiskLevel = 'medium';
-  if (outcome?.confidence && outcome.confidence > 0.75) {
-    councilRisk = outcome.predicted_outcome === 'adopted' ? 'low' : 'high';
-  }
-
   return {
     id: `pred-${procedureRef}-${Date.now()}`,
     procedure_ref: procedureRef,
     title,
-    overall_confidence: overallConfidence,
     timeline,
     outcome,
     ep_vote: epVote,
-    council_risk: councilRisk,
     predicted_at: new Date().toISOString(),
     is_expanded: false,
   };
@@ -649,13 +637,6 @@ export async function getFullPrediction(
 // ============================================================================
 // Utility Functions
 // ============================================================================
-
-/**
- * Format confidence as percentage string
- */
-export function formatConfidence(confidence: number): string {
-  return `${Math.round(confidence * 100)}%`;
-}
 
 /**
  * Get confidence level (for styling)
@@ -668,50 +649,6 @@ export function getConfidenceLevel(
   return 'low';
 }
 
-/**
- * Format predicted date from days remaining
- */
-export function formatPredictedDate(daysRemaining: number): string {
-  const targetDate = new Date();
-  targetDate.setDate(targetDate.getDate() + daysRemaining);
-
-  const quarter = Math.ceil((targetDate.getMonth() + 1) / 3);
-  return `Q${quarter} ${targetDate.getFullYear()}`;
-}
-
-/**
- * Get outcome label for display
- */
-export function getOutcomeLabel(outcome: OutcomeType): string {
-  const labels: Record<OutcomeType, string> = {
-    adopted: 'Adopted',
-    blocked: 'Blocked',
-    withdrawn: 'Withdrawn',
-    rejected: 'Rejected',
-    uncertain: 'Uncertain',
-  };
-  return labels[outcome] || outcome;
-}
-
-/**
- * Get council risk label for display
- */
-export function getCouncilRiskLabel(risk: CouncilRiskLevel): string {
-  const labels: Record<CouncilRiskLevel, string> = {
-    low: 'Low Risk',
-    medium: 'Medium',
-    high: 'High Risk',
-    critical: 'Critical',
-  };
-  return labels[risk] || risk;
-}
-
-/**
- * Calculate stroke offset for circular gauge (283 = full circumference)
- */
-export function calculateGaugeOffset(confidence: number): number {
-  return 283 - 283 * confidence;
-}
 
 /**
  * Get group position bar class

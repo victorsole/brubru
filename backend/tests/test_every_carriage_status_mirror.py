@@ -77,7 +77,11 @@ def test_the_pipeline_and_the_prediction_type_know_rejected():
     assert "includes('rejected')" in pipeline and "amendmentsTab.statusRejected" in pipeline
     service = read(FRONTEND / "services/prediction_service.ts")
     assert "'rejected'" in re.search(r"export type OutcomeType = ([^;]+);", service).group(1)
-    assert "rejected: 'Rejected'" in service
+    tab = read(FRONTEND / "components/bubble/predictions_tab.tsx")
+    assert "predictionsTab.outcomeClass." in tab and "stage === 'rejected'" in tab
+    for language in LANGUAGES:
+        words = json.loads(read(FRONTEND / f"i18n/locales/{language}.json"))["predictionsTab"]
+        assert words["outcomeClass"]["rejected"] == words["rejected"] and "{{rejected}}" in words["outcomeCounts"]
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -176,4 +180,64 @@ def test_the_cron_scripts_and_the_small_mirrors_name_rejected():
     assert "'ADOPTED', 'WITHDRAWN', 'REJECTED')" in read(BACKEND / "scripts/link_consultations_to_files.py")
     assert '"WITHDRAWN", "REJECTED")' in read(BACKEND / "scripts/auto_archive_old_items.py")
     assert '"rejected": "red"' in read(BACKEND / "scripts/build_carriage_inventory_html.py")
-    assert "- **rejected**:" in read(BACKEND / "api/predictions.py")
+    assert "withdrawn or rejected." in read(BACKEND / "api/predictions.py")
+
+
+def test_the_timeline_treats_every_finished_status_as_finished():
+    from datetime import date, timedelta
+
+    from services.predictions import stage_timeline as st
+
+    assert set(st.FINISHED_STATUSES) == {"adopted", "completed", "withdrawn", "rejected"}
+    events = [{"date": "2026-03-05", "event_type": "Vote in committee"}]
+    for status in st.FINISHED_STATUSES:
+        forecast = st.forecast("2026/0001(INI)", status, events, [], {}, date(2026, 6, 1))
+        outlook = st.outlook("2026/0001(INI)", status, events, {}, date(2026, 6, 1))
+        assert forecast.stage in ("concluded", "withdrawn", "rejected") and outlook.observed, status
+        assert not any(f.open_since for f in st.build_fates([("2026/0001(INI)", status, events)]).values()), status
+
+
+def test_a_rejected_own_initiative_file_is_neither_open_nor_adopted():
+    from datetime import date
+
+    from services.predictions import stage_timeline as st
+
+    ref, today = "2026/2072(INI)", date(2026, 12, 29)
+    events = [{"date": "2026-12-01", "event_type": "Vote in committee"},
+              {"date": "2026-12-17", "event_type": "Decision by Parliament"}]
+    forecast = st.forecast(ref, "rejected", events, [], {}, today)
+    assert (forecast.stage, forecast.stage_date, forecast.days_remaining) == ("rejected", date(2026, 12, 17), None)
+    assert forecast.basis.startswith("Rejected on 2026-12-17")
+    assert st.outlook(ref, "rejected", events, {}, today).outcome == "rejected"
+
+    fates = st.build_fates([(ref, "rejected", iter(events))])
+    committee = fates[("INI", st.COMMITTEE)]
+    assert (committee.rejected, committee.adopted, committee.open_since) == ([16], [], [])
+    other = st.outlook("2026/0009(INI)", "tabled", events[:1], fates, date(2026, 12, 3))
+    assert (other.rejected, other.adopted, other.sample_size) == (1, 0, 1) and "1 rejected" in other.basis
+
+    # no end date held: left out altogether; a refusal to open negotiations is not the end
+    assert st.build_fates([(ref, "rejected", events[:1])]) == {}
+    assert st.rejected_on([{"date": "2026-01-01", "event_type":
+                            "Rejection by committee to open interinstitutional negotiations"}]) is None
+
+
+def test_the_train_prediction_of_a_rejected_file_names_the_day_it_ended(monkeypatch):
+    import uuid
+    from datetime import date, datetime
+    from types import SimpleNamespace
+
+    from models.legislative_train import CarriageStatusEnum
+    from services.predictions import stage_timeline as st
+    from services.scrapers import legislative_train_analyzer as analyzer
+
+    held = SimpleNamespace(oeil_procedure_ref="2026/2072(INI)", current_status=CarriageStatusEnum.REJECTED,
+                           title="t", last_updated=datetime(2026, 12, 28))
+    db = SimpleNamespace(query=lambda *a: SimpleNamespace(filter=lambda *f: SimpleNamespace(first=lambda: held)))
+    found = st.forecast("2026/2072(INI)", "rejected",
+                        [{"date": "2026-12-17", "event_type": "Decision by Parliament"}], [], {}, date(2026, 12, 29))
+    monkeypatch.setattr(analyzer, "forecast_for", lambda db, ref: ("rejected", found))
+    got = analyzer.LegislativeTrainAnalyzer(db).predict_timeline(uuid.uuid4())
+    assert (got.estimated_completion_date, got.confidence, got.remaining_steps) == (datetime(2026, 12, 17), 1.0, [])
+    monkeypatch.setattr(analyzer, "forecast_for", lambda db, ref: None)
+    assert analyzer.LegislativeTrainAnalyzer(db).predict_timeline(uuid.uuid4()).estimated_completion_date is None

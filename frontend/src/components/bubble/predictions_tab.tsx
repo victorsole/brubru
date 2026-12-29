@@ -2,7 +2,7 @@
  * Predictions Tab
  *
  * Main component for the Predictions tab in My EU Bubble.
- * Displays legislative predictions with confidence gauges, EP group breakdown,
+ * Displays legislative predictions: timeline, outcome counts, EP group breakdown,
  * timeline projections, and Council risk assessment.
  *
  * Follows the mockup design in docs/mockups/predictions-tab.html
@@ -25,11 +25,9 @@ import {
   mdiCheckCircle,
   mdiCalendarClock,
   mdiVote,
-  mdiShieldCheck,
   mdiChevronDown,
   mdiAccountGroup,
   mdiTimeline,
-  mdiShieldAccount,
   mdiLightbulbOn,
   mdiCheck,
   mdiAccountVoice,
@@ -58,12 +56,7 @@ import {
   EP_GROUPS,
 } from '../../hooks/use_predictions';
 import {
-  formatConfidence,
   getConfidenceLevel,
-  formatPredictedDate,
-  getOutcomeLabel,
-  getCouncilRiskLabel,
-  calculateGaugeOffset,
   getResolutionLeadingIndicators,
   getCalibration,
   getInterestFiles,
@@ -91,20 +84,6 @@ interface PredictionsTabProps {
 // ============================================================================
 
 /**
- * SVG Gradient definitions (shared across gauges)
- */
-const GaugeSVGDefs: React.FC = () => (
-  <svg width="0" height="0" style={{ position: 'absolute' }}>
-    <defs>
-      <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" style={{ stopColor: '#0693e3' }} />
-        <stop offset="100%" style={{ stopColor: '#06b6d4' }} />
-      </linearGradient>
-    </defs>
-  </svg>
-);
-
-/**
  * Confidence dots indicator
  */
 const ConfidenceDots: React.FC<{ confidence: number }> = ({ confidence }) => {
@@ -129,30 +108,8 @@ const ConfidenceDots: React.FC<{ confidence: number }> = ({ confidence }) => {
   );
 };
 
-/**
- * Circular confidence gauge
- */
-const ConfidenceGauge: React.FC<{ confidence: number }> = ({ confidence }) => {
-  const offset = calculateGaugeOffset(confidence);
-
-  return (
-    <div className="prediction-card__gauge">
-      <svg width="80" height="80" viewBox="0 0 100 100">
-        <circle className="prediction-card__gauge-bg" cx="50" cy="50" r="45" />
-        <circle
-          className="prediction-card__gauge-fill"
-          cx="50"
-          cy="50"
-          r="45"
-          style={{ '--target-offset': offset } as React.CSSProperties}
-        />
-      </svg>
-      <div className="prediction-card__gauge-value">
-        {formatConfidence(confidence)}
-      </div>
-    </div>
-  );
-};
+// The server's stages, in order (services/predictions/stage_timeline.py).
+const STAGE_ORDER = ['proposal', 'referral', 'committee_report', 'negotiations', 'agreement', 'parliament_vote', 'council_adoption'];
 
 /**
  * EP Group breakdown row
@@ -345,11 +302,20 @@ const PredictionCard: React.FC<{
   // Cross-link to the file's state-of-play (Position Analysis).
   const seeStateOfPlay = () => setSearchParams({ tab: 'position_analysis', ref: prediction.procedure_ref });
 
-  // Forecast provenance (what the prediction is based on).
-  const provenance = prediction.outcome?.model_version
-    || prediction.timeline?.model_version
-    || 'baseline model';
-  const predictedOutcome = prediction.outcome ? getOutcomeLabel(prediction.outcome.predicted_outcome) : null;
+  const predictedOutcome = prediction.outcome?.predicted_outcome
+    ? t(`predictionsTab.outcomeClass.${prediction.outcome.predicted_outcome}`) : null;
+  // Counts, never a percentage: what became of comparable files that reached the same step.
+  const compared = prediction.outcome?.observed ? 0 : prediction.outcome?.sample_size ?? 0;
+  const outcomeNote = compared > 0
+    ? t('predictionsTab.outcomeCounts', {
+        total: compared,
+        type: prediction.procedure_ref.match(/\((\w{3})\)/)?.[1] ?? '',
+        adopted: prediction.outcome?.adopted ?? 0,
+        withdrawn: prediction.outcome?.withdrawn ?? 0,
+        rejected: prediction.outcome?.rejected ?? 0,
+        open: prediction.outcome?.still_open ?? 0,
+      })
+    : null;
 
   // Fetch resolution data when expanded
   useEffect(() => {
@@ -391,28 +357,36 @@ const PredictionCard: React.FC<{
     { day: 'numeric', month: 'short', year: 'numeric' }
   );
 
-  // Get timeline if available
-  const timelineDate = prediction.timeline
-    ? formatPredictedDate(prediction.timeline.predicted_days_remaining)
-    : 'TBD';
+  // The timeline is the server's: a quarter, or why there is none.
+  const stage = prediction.timeline?.stage;
+  const timelineDate = prediction.timeline?.expected_quarter
+    || (stage === 'concluded' ? t('predictionsTab.concluded')
+      : stage === 'withdrawn' ? t('predictionsTab.withdrawn')
+      : stage === 'rejected' ? t('predictionsTab.rejected')
+      : t('predictionsTab.noForecast'));
+  const step = stage ? STAGE_ORDER.indexOf(stage) : -1;
+  const concluded = stage === 'concluded';
+  // Parliament has voted: a forecast of that vote would be stale.
+  const alreadyVoted = concluded || stage === 'rejected' || step >= STAGE_ORDER.indexOf('parliament_vote');
+  const isCod = prediction.procedure_ref.includes('(COD)');
+  const projection = [
+    { key: 'committee', label: t('predictionsTab.committee'), icon: mdiCheck, done: concluded || step >= 2 },
+    ...(isCod ? [{ key: 'trilogue', label: t('predictionsTab.trilogue'), icon: mdiHandshake, done: concluded || step >= 4 }] : []),
+    { key: 'plenary', label: t('predictionsTab.plenary'), icon: mdiAccountVoice, done: alreadyVoted },
+    ...(isCod ? [{ key: 'council', label: t('predictionsTab.councilStage'), icon: mdiGavel, done: concluded || step >= 6 }] : []),
+    { key: 'oj', label: t('predictionsTab.oj'), icon: mdiBookOpenPageVariant, done: concluded },
+  ];
+  const nextUp = projection.findIndex((node) => !node.done);
+  const provenance = step >= 0
+    ? t('predictionsTab.timelineBasis', { step: t(`predictionsTab.stage.${stage}`), days: prediction.timeline?.days_in_status ?? 0 })
+    : t('predictionsTab.noStage');
 
   return (
     <div className="prediction-card">
       <div className="prediction-card__header">
-        <ConfidenceGauge confidence={prediction.overall_confidence} />
         <div className="prediction-card__info">
           <h3 className="prediction-card__title">{prediction.title}</h3>
           <span className="prediction-card__ref">{prediction.procedure_ref}</span>
-          <div className="prediction-card__progress">
-            <div className="prediction-card__progress-bar">
-              <div
-                className="prediction-card__progress-fill"
-                style={{
-                  '--target-width': `${Math.round(prediction.overall_confidence * 100)}%`,
-                } as React.CSSProperties}
-              />
-            </div>
-          </div>
         </div>
       </div>
 
@@ -424,7 +398,6 @@ const PredictionCard: React.FC<{
             {t('predictionsTab.actualOutcome', 'Actual outcome')}: <strong>{(calibration.level || '').toUpperCase()} {calibration.result}</strong>
             {' '}{calibration.votes_for}-{calibration.votes_against}-{calibration.votes_abstention}
             {calibration.vote_date ? ` (${new Date(calibration.vote_date).toLocaleDateString()})` : ''}
-            {predictedOutcome ? ` · ${t('predictionsTab.weForecast', 'forecast')}: ${predictedOutcome}` : ''}
           </span>
           {calibration.source_url && <a href={calibration.source_url} target="_blank" rel="noopener noreferrer"><Icon path={mdiOpenInNew} size={0.6} /></a>}
         </div>
@@ -438,12 +411,10 @@ const PredictionCard: React.FC<{
             className="prediction-card__metric-icon"
           />
           <div className="prediction-card__metric-label">{t('predictionsTab.outcome')}</div>
-          <div className="prediction-card__metric-value">
-            {prediction.outcome
-              ? getOutcomeLabel(prediction.outcome.predicted_outcome)
-              : t('predictionsTab.unknown')}
+          <div className="prediction-card__metric-value" title={prediction.outcome?.basis}>
+            {predictedOutcome ?? (compared > 0 ? t('predictionsTab.outcomeOpen') : t('predictionsTab.unknown'))}
           </div>
-          <ConfidenceDots confidence={prediction.outcome?.confidence || 0.5} />
+          {outcomeNote && <div className="prediction-card__basis-note" title={prediction.outcome?.basis}>{outcomeNote}</div>}
         </div>
 
         <div className="prediction-card__metric">
@@ -454,7 +425,7 @@ const PredictionCard: React.FC<{
           />
           <div className="prediction-card__metric-label">{t('predictionsTab.timeline')}</div>
           <div className="prediction-card__metric-value">{timelineDate}</div>
-          <ConfidenceDots confidence={prediction.timeline?.confidence || 0.5} />
+          {prediction.timeline?.expected_quarter && <ConfidenceDots confidence={prediction.timeline.confidence} />}
         </div>
 
         <div className="prediction-card__metric">
@@ -464,30 +435,13 @@ const PredictionCard: React.FC<{
             className="prediction-card__metric-icon"
           />
           <div className="prediction-card__metric-label">{t('predictionsTab.epVote')}</div>
-          <div className="prediction-card__metric-value">{epVoteMargin}</div>
-          <ConfidenceDots confidence={prediction.ep_vote?.confidence || 0.5} />
-          {epVoteBaselineOnly && (
+          <div className="prediction-card__metric-value">{alreadyVoted ? t('predictionsTab.alreadyVoted') : epVoteMargin}</div>
+          {!alreadyVoted && <ConfidenceDots confidence={prediction.ep_vote?.confidence || 0.5} />}
+          {!alreadyVoted && epVoteBaselineOnly && (
             <div className="prediction-card__basis-note" title={t('predictionsTab.epVoteBasisBaseline') as string}>
               {t('predictionsTab.epVoteNoRecord')}
             </div>
           )}
-        </div>
-
-        <div className="prediction-card__metric">
-          <Icon
-            path={mdiShieldCheck}
-            size={1.5}
-            className="prediction-card__metric-icon"
-          />
-          <div className="prediction-card__metric-label">{t('predictionsTab.council')}</div>
-          <div className="prediction-card__metric-value">
-            {prediction.council_risk
-              ? getCouncilRiskLabel(prediction.council_risk)
-              : t('predictionsTab.unknown')}
-          </div>
-          <ConfidenceDots
-            confidence={prediction.council_risk === 'low' ? 0.9 : 0.6}
-          />
         </div>
       </div>
 
@@ -496,7 +450,7 @@ const PredictionCard: React.FC<{
         <Icon path={mdiInformationOutline} size={0.6} />
         <span>{t('predictionsTab.forecastBasis', 'Forecast basis')}: {provenance}</span>
       </div>
-      {epVoteBaselineOnly && (
+      {!alreadyVoted && epVoteBaselineOnly && (
         <div className="prediction-card__provenance prediction-card__provenance--vote">
           <Icon path={mdiInformationOutline} size={0.6} />
           <span>{t('predictionsTab.epVoteBasisBaseline')}</span>
@@ -556,7 +510,7 @@ const PredictionCard: React.FC<{
         )}
 
         {/* Timeline Projection */}
-        {prediction.timeline && (
+        {(step >= 0 || concluded) && (
           <div className="prediction-card__detail-section">
             <h4 className="prediction-card__detail-title">
               <Icon
@@ -567,79 +521,24 @@ const PredictionCard: React.FC<{
               {t('predictionsTab.timelineProjection')}
             </h4>
             <div className="prediction-card__timeline">
-              <TimelineStage
-                label={t('predictionsTab.committee')}
-                date={t('predictionsTab.done')}
-                icon={mdiCheck}
-                status="completed"
-              />
-              <div className="prediction-card__timeline-connector prediction-card__timeline-connector--active" />
-              <TimelineStage
-                label={t('predictionsTab.plenary')}
-                date={t('predictionsTab.nextUp', 'Next up')}
-                icon={mdiAccountVoice}
-                status="current"
-              />
-              <div className="prediction-card__timeline-connector" />
-              <TimelineStage
-                label={t('predictionsTab.trilogue')}
-                date={t('predictionsTab.later', 'Later')}
-                icon={mdiHandshake}
-                status="pending"
-              />
-              <div className="prediction-card__timeline-connector" />
-              <TimelineStage
-                label={t('predictionsTab.councilStage')}
-                date={t('predictionsTab.later', 'Later')}
-                icon={mdiGavel}
-                status="pending"
-              />
-              <div className="prediction-card__timeline-connector" />
-              <TimelineStage
-                label={t('predictionsTab.oj')}
-                date={timelineDate}
-                icon={mdiBookOpenPageVariant}
-                status="pending"
-              />
+              {projection.map((node, i) => (
+                <React.Fragment key={node.key}>
+                  {i > 0 && (
+                    <div className={`prediction-card__timeline-connector ${i <= nextUp || nextUp < 0 ? 'prediction-card__timeline-connector--active' : ''}`} />
+                  )}
+                  <TimelineStage
+                    label={node.label}
+                    date={node.done ? t('predictionsTab.done')
+                      : node.key === 'oj' ? timelineDate
+                      : i === nextUp ? t('predictionsTab.nextUp', 'Next up') : t('predictionsTab.later', 'Later')}
+                    icon={node.icon}
+                    status={node.done ? 'completed' : i === nextUp ? 'current' : 'pending'}
+                  />
+                </React.Fragment>
+              ))}
             </div>
           </div>
         )}
-
-        {/* Council Risk Assessment */}
-        <div className="prediction-card__detail-section">
-          <h4 className="prediction-card__detail-title">
-            <Icon
-              path={mdiShieldAccount}
-              size={1}
-              className="prediction-card__detail-title-icon"
-            />
-            {t('predictionsTab.councilRiskAssessment')}
-          </h4>
-          <div className="prediction-card__council-risk">
-            <div className="prediction-card__council-status">
-              <span
-                title={glossaryFor('QMV') || undefined}
-                className={`prediction-card__council-badge ${
-                  prediction.council_risk === 'high' ||
-                  prediction.council_risk === 'critical'
-                    ? 'prediction-card__council-badge--danger'
-                    : prediction.council_risk === 'medium'
-                    ? 'prediction-card__council-badge--warning'
-                    : ''
-                }`}
-              >
-                <Icon path={mdiCheckCircle} size={0.75} />
-                QMV:{' '}
-                {prediction.council_risk === 'low'
-                  ? t('predictionsTab.qmvSufficient')
-                  : t('predictionsTab.qmvAtRisk')}
-              </span>
-            </div>
-            <p className="prediction-card__council-note">
-              {t('predictionsTab.qmvNote')}
-            </p>
-          </div>
-        </div>
 
         {/* Resolution Leading Indicator */}
         <div className="prediction-card__detail-section">
@@ -921,7 +820,6 @@ export const PredictionsTab: React.FC<PredictionsTabProps> = ({ className }) => 
   if (isWhiteTier) {
     return (
       <div className={`predictions-tab ${className || ''}`}>
-        <GaugeSVGDefs />
         <LockedState onUpgrade={handleUpgrade} />
       </div>
     );
@@ -939,12 +837,11 @@ export const PredictionsTab: React.FC<PredictionsTabProps> = ({ className }) => 
 
   return (
     <div className={`predictions-tab ${className || ''}`}>
-      <GaugeSVGDefs />
 
       <MeubHeader
         icon={mdiCrystalBall}
         title={t('predictionsTab.headerTitle', 'Predictions')}
-        subtitle={t('predictionsTab.headerSubtitle', 'AI forecasts for the dossiers you track: likely outcome, timing, the Parliament vote and Council risk, each with a confidence level. Forecasts, not facts.')}
+        subtitle={t('predictionsTab.headerSubtitle', 'AI forecasts for the dossiers you track: what became of similar files, timing and the Parliament vote. Forecasts, not facts.')}
       />
 
       <div className="predictions-tab__toolbar">
