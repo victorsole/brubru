@@ -36,6 +36,13 @@ export const PolicyPreferencesSelector = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>(selectedPolicies || []);
+
+  // Both parents (My EU Bubble, Profile) read users.policy_interests in an effect, so the
+  // first render passes []. Without following the prop the selector showed "Selected: 0"
+  // to users with saved interests, and their first click saved one area over all of them.
+  useEffect(() => {
+    setSelected(selectedPolicies || []);
+  }, [selectedPolicies]);
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
   const [query, setQuery] = useState('');
 
