@@ -2239,7 +2239,7 @@
       "allowanceTip": "Puoi provarlo senza account: {{calls}} ricerche al giorno dalla tua connessione, fino a {{rows}} risultati ciascuna. Con la tua chiave API questo limite non c'è e il tuo software può usare gli stessi dati.",
       "freeCallTipLabel": "Informazioni sulle ricerche gratuite",
       "bundleCardsLabel": "Scegli ciò che ti serve",
-      "browseAll": "Oppure sfoglia tutti i {{count}} percorsi",
+      "browseAll": "Oppure sfoglia i {{count}} percorsi che puoi provare qui, sui {{total}} dell'API",
       "routeTipLabel": "Che cos'è un percorso?",
       "routeTip": "Un percorso è un tipo di dati con il proprio indirizzo web, come le leggi dell'UE o le notizie di un'agenzia. Le schede qui sopra sono il punto di partenza migliore; questo elenco contiene tutti i percorsi, raggruppati per istituzione.",
       "bundleLabel": "Mostra solo",

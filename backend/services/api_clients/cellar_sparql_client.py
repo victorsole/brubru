@@ -614,7 +614,9 @@ class CellarSPARQLClient(BaseSPARQLClient):
 
     async def get_force_status(self, celex: str) -> Dict[str, Any]:
         """
-        Returns {'in_force': bool, 'date_in_force': str|None, 'date_end_validity': str|None}.
+        Returns {'in_force': bool, 'date_in_force': str|None, 'date_end_validity': str|None, 'end_dates': list}.
+        date_in_force is the earliest entry-into-force date, date_end_validity the latest end stated (9999-12-31:
+        none); 'in_force' is Cellar's flag as it stands (services/laws_in_force.py applies the dates).
 
         Cellar uses '1' for in-force, '0' for not-in-force; absence = no info.
         """
@@ -626,16 +628,18 @@ class CellarSPARQLClient(BaseSPARQLClient):
             OPTIONAL {{ ?work cdm:resource_legal_in-force ?inForce . }}
             OPTIONAL {{ ?work cdm:resource_legal_date_entry-into-force ?dateInForce . }}
             OPTIONAL {{ ?work cdm:resource_legal_date_end-of-validity ?dateEnd . }}
-        }} LIMIT 1
+        }} LIMIT 500
         """
         try:
             results = await self._cached_select(query, cache_ttl=86400)
             if results:
-                row = results[0]
+                starts = sorted({r["dateInForce"] for r in results if r.get("dateInForce")})
+                ends = sorted({r["dateEnd"] for r in results if r.get("dateEnd")})
                 return {
-                    "in_force": (row.get("inForce") or "").strip() == "1",
-                    "date_in_force": row.get("dateInForce"),
-                    "date_end_validity": row.get("dateEnd"),
+                    "in_force": (results[0].get("inForce") or "").strip() == "1",
+                    "date_in_force": starts[0] if starts else None,
+                    "date_end_validity": ends[-1] if ends else None,
+                    "end_dates": ends,
                 }
             return {"in_force": False, "date_in_force": None, "date_end_validity": None}
         except Exception as e:

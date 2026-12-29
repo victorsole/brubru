@@ -146,8 +146,9 @@ def aliases() -> dict:
 # call carries a control law and counts only if the control comes back as expected.
 CONTROL = "32016R0679"  # GDPR: procedure 2012/0011, in force, created by CONSIL and EP, entered into force 2016-05-24
 GROUPS = {
-    "dossier": ("?c ?s ?f", "OPTIONAL { ?d cdm:dossier_contains_work ?w . ?d owl:sameAs ?s } "
-                            "OPTIONAL { ?w cdm:resource_legal_in-force ?f }"),
+    "dossier": ("?c ?s ?f ?v", "OPTIONAL { ?d cdm:dossier_contains_work ?w . ?d owl:sameAs ?s } "
+                            "OPTIONAL { ?w cdm:resource_legal_in-force ?f } "
+                            "OPTIONAL { ?w cdm:resource_legal_date_end-of-validity ?v }"),
     "work": ("?c ?a ?e", "OPTIONAL { ?w cdm:work_created_by_agent ?a } OPTIONAL { ?w cdm:resource_legal_eli ?e }"),
     "dates": ("?c ?d ?t", "?w cdm:resource_legal_date_entry-into-force ?d . OPTIONAL { ?ax owl:annotatedSource ?w ; "
                           "owl:annotatedProperty cdm:resource_legal_date_entry-into-force ; owl:annotatedTarget ?d ; "
@@ -279,13 +280,15 @@ def read_sparql(req, timeout: float, budget: Budget) -> list:
 def _parse(group: str, rows: list) -> dict:
     got = {}
     for b in rows:
-        g = got.setdefault(b["c"]["value"], {"procedures": set(), "flags": set(), "authors": set(), "elis": set(), "pairs": set()})
+        g = got.setdefault(b["c"]["value"], {"procedures": set(), "flags": set(), "authors": set(), "elis": set(), "pairs": set(), "ends": set()})
         v = lambda k: b.get(k, {}).get("value")
         if group == "dossier":
             if procedure_number(v("s") or ""):
                 g["procedures"].add(procedure_number(v("s")))
             if v("f"):
                 g["flags"].add(v("f"))
+            if v("v"):
+                g["ends"].add(v("v")[:10])
         elif group == "work":
             if v("a"):
                 g["authors"].add(v("a").rsplit("/", 1)[-1])
@@ -340,7 +343,8 @@ def _ask(group: str, batch: list, budget: Budget) -> dict:
         return {}
     # "seen": Cellar returned the law at all (an unknown CELEX gives no row); its facts may still be empty
     return {c: {**got[c], "seen": True} if c in got else {"procedures": set(), "flags": set(), "authors": set(),
-                                                          "elis": set(), "pairs": set(), "seen": False} for c in batch}
+                                                          "elis": set(), "pairs": set(),
+                                                          "ends": set(), "seen": False} for c in batch}
 
 
 def _ask_or_split(group: str, batch: list, budget: Budget) -> dict:
@@ -376,7 +380,7 @@ def cellar_facts(celexes: list, groups=("dossier",), cache: Optional[Path] = Non
                 if group == "dossier":
                     flag = next(iter(g["flags"])) if len(g["flags"]) == 1 else None
                     part = {"procedures": sorted(g["procedures"]) or None, "in_force": {"1": True, "0": False}.get(flag),
-                            "seen": g["seen"]}
+                            "end_validity": sorted(g.get("ends") or []) or None, "seen": g["seen"]}
                 elif group == "work":
                     part = {"authors": sorted(g["authors"]) or None, "eli": next(iter(g["elis"])) if len(g["elis"]) == 1 else None}
                 else:

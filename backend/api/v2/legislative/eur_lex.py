@@ -37,6 +37,7 @@ from core.database import get_db
 from models.eu_law import EULaw
 from models.legislative_train import LegislativeCarriage
 from models.user import User
+from services.laws_in_force import in_force as in_force_rule
 
 from api.v1 import laws as _v1_laws
 from api.v1 import identify as _v1_identify
@@ -157,6 +158,12 @@ def _read_law_xref(db: Session, celex: str) -> Optional[dict]:
         except Exception:
             pass
         return None
+
+
+def _held_in_force(db: Session, celex: str) -> Optional[bool]:
+    """eu_laws.in_force of a law we hold: the one stored answer (refresh_eu_laws_in_force.py)."""
+    row = db.query(EULaw.in_force).filter(EULaw.celex == celex).first()
+    return row[0] if row else None
 
 
 def _write_law_xref(db: Session, celex: str, data: dict) -> None:
@@ -335,6 +342,8 @@ async def resolve_identifier(
                     in_force = meta.get("in_force")
             except Exception:
                 pass
+        held = _held_in_force(db, celex)
+        in_force = held if held is not None else in_force
         canonical = canonical or _eurlex(celex)
         brubru = f"{_V2_BASE}/laws/{celex}"
 
@@ -581,7 +590,7 @@ A `PaginatedResponse[LawItem]` envelope. Each item carries `id`, `celex`, `title
 
 `doc_type` is Brubru's normalised family (from the document's own heading); `document_type` is the official label of the CELEX descriptor. They agree on nearly every law; where a CELEX letter and a heading differ (an act headed "Decision" filed under another descriptor), filter on the one you mean.
 
-The metadata comes from the LEG_2026-10 export (11 Oct 2026) for the laws it holds and from Cellar for the others (16 Oct 2026); procedures also from Brubru's Legislative Observatory data. `in_force` is refreshed daily from Cellar and is null where the Publications Office carries no flag. Dates are split by the type the Publications Office gives them and served as it states them; its placeholder dates are left out. Acts the daily Official Journal sync adds later (every sector-3 act of the OJ L series with an English text; a corrigendum of another language version only is not in this English corpus) carry the CELEX parts and this metadata from the day they are added; a field the Publications Office publishes later is filled then (any empty field within a week of the act's addition, the authors and ELI within 30 days), without moving `updated_date`, and `in_force` is checked daily.
+The metadata comes from the LEG_2026-10 export (11 Oct 2026) for the laws it holds and from Cellar for the others (16 Oct 2026); procedures also from Brubru's Legislative Observatory data. `in_force` is checked daily against Cellar: false once the end of validity has passed, true from the entry-into-force date while it has not, otherwise the Publications Office's flag, null where neither answers. Dates are split by the type the Publications Office gives them and served as it states them; its placeholder dates are left out. Acts the daily Official Journal sync adds later (every sector-3 act of the OJ L series with an English text; a corrigendum of another language version only is not in this English corpus) carry the CELEX parts and this metadata from the day they are added; a field the Publications Office publishes later is filled then (any empty field within a week of the act's addition, the authors and ELI within 30 days), without moving `updated_date`, and `in_force` is checked daily.
 
 **Data freshness**
 Synced every 6 hours (00:00 / 06:00 / 12:00 / 18:00 UTC, hot tier) from EUR-Lex RSS feeds + Cellar SPARQL sector-3.""",
@@ -608,7 +617,7 @@ async def list_laws(
     document_type: Optional[str] = Query(None, description="CELEX descriptor (R, L, D, E...) or its EUR-Lex label (regulation, directive, ...)"),
     alias: Optional[str] = Query(None, description="Common name or acronym, exact and case-insensitive (GDPR, Digital Services Act)"),
     author: Optional[str] = Query(None, description="Creating body, Publications Office code: COM, CONSIL, EP, or a department such as SANTE"),
-    in_force: Optional[bool] = Query(None, description="true: in force per the metadata; false: not in force. Laws whose metadata carries no flag match neither."),
+    in_force: Optional[bool] = Query(None, description="true: in force (see `in_force` on the item); false: not in force. Laws whose metadata carries no flag match neither."),
     procedure: Optional[str] = Query(None, description="Interinstitutional procedure number, YYYY/NNNN (2021/0106 or 2021/0106(COD))"),
     corrects: Optional[str] = Query(None, description="A CELEX: returns the corrigenda of that act"),
     limit: int = Query(50, ge=1, le=100, description="Items per page (default 50, max 100)"),
@@ -1187,6 +1196,9 @@ async def law_xref(
         if cached:
             if live is not None:
                 cached["oj_reference"] = live[0]
+            held = _held_in_force(db, celex)
+            if held is not None:
+                cached["in_force"] = held
             return XrefResult(
                 celex=celex,
                 cached=True,
@@ -1258,7 +1270,7 @@ async def law_xref(
         "oj_reference": row.oj_reference if row else None,
         "procedure_ref": procedure_ref,
         "resource_type": type_label or (row.doc_type_normalized if row else None),
-        "in_force": meta.get("in_force"),
+        "in_force": row.in_force if row is not None and row.in_force is not None else meta.get("in_force"),
         "document_date": doc_date,
         "eurovoc": eurovoc,
         "legal_basis": list(row.legal_basis or []) if row else [],
@@ -1359,7 +1371,7 @@ class LifecycleResult(_DataPoints):
     response_model=LifecycleResult,
     summary="In-force status + entry-into-force / end-of-validity dates for one act",
     description="""**What it does**
-Returns the temporal lifecycle of one act from the Cellar legal-status graph: whether it is in force, its entry-into-force date, its end-of-validity date (when set), the document date, and a derived repealed/expired flag.
+Returns the temporal lifecycle of one act from the Cellar legal-status graph: whether it is in force, its earliest entry-into-force date, its end-of-validity date (when stated; `9999-12-31` means no end), the document date, and whether that end has passed (`repealed_or_expired`). `in_force` is false once the end of validity has passed and true from the entry into force while it has not, even while the Publications Office flag lags; otherwise it is that flag. In force is not the same as applicable.
 
 **When to use it**
 For an "is this law still in force?" check, or to drive a compliance timeline.
@@ -1396,13 +1408,14 @@ async def law_lifecycle(
         if row is None:
             raise unavailable("its status")
     end_validity = status.get("date_end_validity")
+    flag = status.get("in_force")
     return LifecycleResult(
         celex=celex,
-        in_force=status.get("in_force"),
+        in_force=in_force_rule(flag, celex, [status.get("date_in_force")], status.get("end_dates")),
         date_in_force=status.get("date_in_force"),
         date_end_validity=end_validity,
         document_date=row.date if row else None,
-        repealed_or_expired=bool(end_validity) if end_validity is not None else None,
+        repealed_or_expired=str(end_validity)[:10] < date.today().isoformat() if end_validity else None,
         public_url=_eurlex(celex),
         creation_date=row.created_at if row else None,
         updated_date=row_updated(row),

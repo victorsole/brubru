@@ -325,6 +325,7 @@ export const ApiConsole = ({ compact = false, initialRoute = null, initialBundle
   const activeTask = selected ? taskOf(selected.path) ?? null : null;
   const listParent = catalogue && selected ? parentList(catalogue, selected) ?? null : null;
   const routeCount = catalogue ? catalogue.operations.length.toLocaleString(i18n.language) : '';
+  const endpointTotal = catalogue ? catalogue.total.toLocaleString(i18n.language) : '';
 
   return (
     <div ref={rootRef} className={`api-console${compact ? ' api-console--compact' : ''}`}>
@@ -404,7 +405,7 @@ export const ApiConsole = ({ compact = false, initialRoute = null, initialBundle
         <div className="api-console__browse">
           <button type="button" className="api-console__link-button" aria-expanded={browsing} onClick={() => setBrowsing(!browsing)}>
             <span className={`mdi ${browsing ? 'mdi-chevron-down' : 'mdi-chevron-right'}`} aria-hidden="true" />
-            {t('api.console.browseAll', { count: routeCount })}
+            {t('api.console.browseAll', { count: routeCount, total: endpointTotal })}
           </button>
           <ConsoleTip label={t('api.console.routeTipLabel')}><p>{t('api.console.routeTip')}</p></ConsoleTip>
         </div>

@@ -48,6 +48,9 @@ export interface ConsoleFolder {
 export interface ConsoleCatalogue {
   folders: ConsoleFolder[];
   operations: ConsoleOperation[];
+  /** Every endpoint of the spec, by the docs' rule (scripts/sync_api_docs_endpoints.py): GET and POST.
+   *  `operations` holds the GET ones only, the ones the console can send. */
+  total: number;
 }
 
 export interface PickLists {
@@ -213,7 +216,8 @@ export function parseSpec(spec: any): ConsoleCatalogue {
   const folders = [...byFolder.entries()]
     .map(([id, ops]) => ({ id, operations: ops }))
     .sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id));
-  return { folders, operations };
+  const total = Object.values<any>(spec?.paths || {}).reduce((n: number, item) => n + Number(!!item?.get) + Number(!!item?.post), 0);
+  return { folders, operations, total };
 }
 
 // The bundles in the order a user reads them (backend: services/api_keys/bundles.py). Names are in the locales.

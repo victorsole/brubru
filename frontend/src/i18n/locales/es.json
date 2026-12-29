@@ -1180,7 +1180,7 @@
       "allowanceTip": "Puedes probarlo sin cuenta: {{calls}} búsquedas al día desde tu conexión, hasta {{rows}} resultados cada una. Con tu propia clave de API no hay ese límite y tu propio software puede usar los mismos datos.",
       "freeCallTipLabel": "Sobre las búsquedas gratis",
       "bundleCardsLabel": "Elige lo que necesitas",
-      "browseAll": "O explora las {{count}} rutas",
+      "browseAll": "O explora las {{count}} rutas que puedes probar aquí, de las {{total}} de la API",
       "routeTipLabel": "¿Qué es una ruta?",
       "routeTip": "Una ruta es un tipo de datos con su propia dirección web, como las leyes de la UE o las noticias de una agencia. Las tarjetas de arriba son el mejor punto de partida; esta lista contiene todas las rutas, agrupadas por institución.",
       "bundleLabel": "Mostrar solo",
