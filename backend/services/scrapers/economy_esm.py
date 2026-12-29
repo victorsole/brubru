@@ -104,11 +104,39 @@ _BOILERPLATE = (".region-notification-banner, .block-esm-notifications-banner, .
                 ".field--name-field-editor, .card_profile_group, [class*='card_profile--'], #contacts, "
                 ".block-further-information-and-related-content, .block--view-mode-social_links, "
                 ".block--view-mode-copyright_disclaimer, .block--view-mode-editor")
-# A contact block typed into the text itself: a "Contact(s)" line followed within a few lines by an
-# ESM telephone number or address, to the end.
-_CONTACT_TAIL = re.compile(r"\n[ \t]*(?:(?:Press|Media) )?Contacts?[ \t]*:?[ \t]*\n(?:[^\n]*\n){0,6}?[^\n]*"
-                           r"(?:\+352|@esm\.europa\.eu)[\s\S]*\Z", re.I)
+# Contacts typed into the article itself (joint releases list other institutions' people too): a
+# "Contacts" / "please contact" line, or a signature block with no heading, and after it only short
+# lines. Whatever address or number is left in the running text is replaced.
+_CONTACT_HEAD = re.compile(r"(?:(?:press|media) )?contacts?[ \t]*:?|[^\n]{0,80}please contact[^\n]{0,40}", re.I)
+_PERSONAL = re.compile(r"[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}|\(?\+\d{2,3}\)?[ \d]{6,}\d")
+_SENTENCE_END = (".", "?", "!", "\u201d", '"', "*", "-")
+_REMOVED = "(contact removed)"
 _DISCLAIMER = "ESM/EFSF DISCLAIMER"   # the investor gate a funding press release redirects to
+
+
+def _cut_typed_contacts(soup) -> None:
+    """Remove typed contacts from the HTML: the block at the end, then any address still in the text."""
+    for link in soup.select("a[href^='mailto:']"):
+        if link.get_text(strip=True):
+            link.unwrap()
+        else:
+            link.decompose()
+    nodes = [n for n in soup.find_all(string=True) if n.strip()]
+    lines = [n.strip() for n in nodes]
+    start = next((i for i, line in enumerate(lines) if _CONTACT_HEAD.fullmatch(line)
+                  and _PERSONAL.search("\n".join(lines[i:i + 40]))), None)
+    if start is None or any(len(line) > 200 for line in lines[start:]):
+        start = next((i for i, line in enumerate(lines) if _PERSONAL.search(line)), None)
+        if start is not None and all(len(line) <= 200 for line in lines[start:]):
+            while start and len(lines[start - 1]) <= 90 and not lines[start - 1].endswith(_SENTENCE_END):
+                start -= 1
+        else:
+            start = None
+    if start is not None:
+        for node in nodes[start:]:
+            node.extract()
+    for node in soup.find_all(string=_PERSONAL):
+        node.replace_with(_PERSONAL.sub(_REMOVED, node))
 
 
 def clean_esm(body_txt: str | None, body_html: str | None) -> tuple[str | None, str | None]:
@@ -123,6 +151,7 @@ def clean_esm(body_txt: str | None, body_html: str | None) -> tuple[str | None, 
     for name in soup.select("[class*='nr-contact']"):
         if not name.decomposed:
             (name.find_parent(class_="nrmodule") or name).decompose()
+    _cut_typed_contacts(soup)
     txt, html = extract_html(str(soup))
     if not txt:   # too short for the extractor: keep what the page does say
         node = soup.find("main") or soup.find("article") or soup
@@ -130,8 +159,6 @@ def clean_esm(body_txt: str | None, body_html: str | None) -> tuple[str | None, 
         html = str(node) if txt else None
     if txt and _DISCLAIMER in txt[:400]:
         return None, None
-    if txt:
-        txt = _CONTACT_TAIL.sub("", txt).strip() or None
     return txt, html
 
 

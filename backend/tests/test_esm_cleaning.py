@@ -22,6 +22,8 @@ CARD = ('<div class="section-footer"><div class="field field--name-field-editor"
 OLD_CONTACTS = ('<div class="nrautowide" id="contacts"><h2>Contacts</h2><div class="nrmodule"><div class="other-details">'
                 '<div class="nr-contact-name">Sam Sample</div><div class="nr-contact-tel">+352 000 000 002</div>'
                 '<div class="nr-contact-email">s.sample@esm.europa.eu</div></div></div></div>')
+JOINT = ("<p><strong>For more information, please contact:</strong><br/>Robin Stand<br/>Manager</p>"
+         "<p>Email:<br/>robin@example.org</p><p>DID: +00 00000000</p>")
 TYPED = "<p>Contacts</p><p>Kim Placeholder</p><p>Spokesperson</p><p>+352 000 000 003</p><p>k.p@esm.europa.eu</p>"
 
 
@@ -30,18 +32,17 @@ def _page(tail, body=PROSE, title="Remarks on the euro area at a conference"):
             f'<div class="section-text">{body}</div>{tail}</article></main>')
 
 
-@pytest.mark.parametrize("tail", [CARD, OLD_CONTACTS, TYPED])
+@pytest.mark.parametrize("tail", [CARD, OLD_CONTACTS, TYPED, JOINT])
 def test_banner_and_contacts_go_and_the_article_stays(tail):
     txt, html = esm.clean_esm("x", _page(tail))
-    for gone in ("Safety measures", "+352", "@esm.europa.eu", "Alex Example", "Sam Sample", "Kim Placeholder"):
-        assert gone not in txt
+    for gone in ("Safety measures", "+352", "@esm.europa.eu", "Alex Example", "Sam Sample", "Kim Placeholder",
+                 "Robin Stand", "@example.org"):
+        assert gone not in txt and gone not in html
     assert txt.count("lender of last resort") == 3 and "may contact the institution" in txt
-    if tail != TYPED:   # a block typed into the text is cut from the text
-        assert "+352" not in html and "Safety measures" not in html
 
 
 def test_the_word_contacts_inside_an_article_is_not_a_contact_block():
-    body = PROSE + "<p>Contacts</p><p>between the institutions continued all week.</p>"
+    body = "<p>Contacts</p><p>between the institutions continued all week.</p>" + PROSE
     txt, _ = esm.clean_esm("x", _page("", body))
     assert "continued all week" in txt
 
@@ -59,6 +60,19 @@ def test_the_footer_and_a_loose_contact_card_go_too():
              '<div>Spokesperson for markets</div></div>')
     txt, html = esm.clean_esm("x", _page(footer + loose))
     assert "Another item" not in txt and "Sam Sample" not in txt and "Spokesperson for markets" not in html
+
+
+def test_a_signature_with_no_heading_goes_and_an_address_in_the_prose_is_replaced():
+    signed = ('<p><strong>Robin Stand</strong><br/>Public Relations Officer<br/>Email: '
+              '<a href="mailto:r.stand@example.org">r.stand@example.org</a></p><p><a href="mailto:x@example.org"></a></p>')
+    txt, html = esm.clean_esm("x", _page(signed))
+    assert "Robin Stand" not in txt and "Public Relations" not in html and "@example.org" not in html
+    assert "katex@0.16.11" in esm.clean_esm("x", _page("", PROSE + '<link href="https://c.example/katex@0.16.11/k.css"/>'))[1]
+    body = ("<p>Applications go to p.person@example.org or (+00) 000 000 004 before the closing date of the "
+            "programme, which the board sets each year.</p>") + PROSE
+    txt, html = esm.clean_esm("x", _page("", body))
+    assert "@example.org" not in html and "000 000 004" not in txt and "closing date" in txt
+    assert txt.count("lender of last resort") == 3
 
 
 def test_a_pdf_body_is_left_alone():

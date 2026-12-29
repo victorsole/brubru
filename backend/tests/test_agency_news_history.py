@@ -141,7 +141,7 @@ def test_sizes_reads_the_pages_and_writes_nothing(monkeypatch, capsys):
     db = Db()
     monkeypatch.setattr(ec, "fetch_detail", lambda url: ("abcd", "<p>abcd</p>", "html"))
     assert h.main(["--body", "era", "--sizes"], conn=db, get=_era(PAGES)) == 0
-    assert "pages read=3 not_read=0 with_text=3 text_bytes=12 html_bytes=33" in capsys.readouterr().out
+    assert "pages read=3 not_read=0 with_text=3 under_500_chars=3 text_bytes=12 html_bytes=33" in capsys.readouterr().out
     assert not db.inserted and not db.committed
 
 

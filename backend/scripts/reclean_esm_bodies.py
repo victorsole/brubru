@@ -21,10 +21,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from services.scrapers.economy_esm import clean_esm  # noqa: E402
+from services.scrapers.economy_esm import _PERSONAL, clean_esm  # noqa: E402
 
 BACKUPS = Path.home() / ".brubru_tools" / "backups"
-_PERSONAL = re.compile(r"\+352[\d ]{6,}|[\w.\-]+@esm\.europa\.eu")
 _SELECT = ("SELECT id, item_type, public_url, summary, body_txt, body_html FROM economy_items "
            "WHERE body_code = 'esm' AND (body_txt IS NOT NULL OR summary IS NOT NULL) ORDER BY id")
 _UPDATE = ("UPDATE economy_items SET body_txt = %s, body_html = %s, summary = %s, updated_at = NOW() "
@@ -50,7 +49,7 @@ def plan(rows) -> tuple[list, dict]:
             new_summary = (new_txt or "")[:300] or None
         if txt and not new_txt:
             left["emptied"].append(url)
-        if new_txt and _PERSONAL.search(new_txt):
+        if _PERSONAL.search(f"{new_txt or ''} {new_html or ''}"):
             left["personal"].append(url)
         if new_txt and "Safety measures concerning" in new_txt:
             left["banner"].append(url)
@@ -74,7 +73,7 @@ def main(argv=None, *, conn=None) -> int:
     size = lambda k: sum(len((c[k][1] or "").encode()) for c in changes)  # noqa: E731
     print(f"[INFO] esm rows read {len(rows)}, to change {len(changes)}, text {size(3):,} -> {size(4):,} bytes, "
           f"under 500 characters after {sum(len(c[4][1] or '') < 500 for c in changes)}")
-    print(f"[INFO] still holding a telephone number or ESM address: {len(left['personal'])}; "
+    print(f"[INFO] still holding a telephone number or e-mail address: {len(left['personal'])}; "
           f"banner: {len(left['banner'])}; left with no text: {len(left['emptied'])}")
     for name, urls in left.items():
         for url in urls[:5]:
