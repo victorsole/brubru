@@ -169,7 +169,7 @@ def main(argv=None, today: date | None = None) -> int:
             note = meta.get("act_title") or sheet["title"]
             act_title = titles.readable_title(note, short, procedure) or sheet["title"]
             published = sheet["published_date"].date()
-            met = titles.vote_day(meta.get("page_text") or "", published)
+            met = titles.vote_day(meta.get("page_text") or "")
             config_raw = meta.get("config_raw")
             config = _config_code(config_raw)
             conf = store["breakdown"]["confidence"]

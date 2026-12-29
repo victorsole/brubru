@@ -29,7 +29,11 @@ _EP_AND_COUNCIL = re.compile(
     r"^(regulation|directive|decision) of the european parliament and of the counc ?il\b", re.I)
 _COUNCIL_ACT = re.compile(r"^council (regulation|directive|decision)\b", re.I)
 _MONTHS = ("january february march april may june july august september october november december").split()
-_DATE = rf"(?:(\d{{1,2}})\s*(?:-|–|and|to)\s*)?(\d{{1,2}})\s+({'|'.join(_MONTHS)})\s+(\d{{4}})"
+_MONTH = "|".join(_MONTHS)
+# A day, or a range ("11-12 May", "7 and 8 December", "30 November and 1 December"): groups are the
+# first day, its month when it has its own, and the month the date ends with.
+_DATE = (rf"(\d{{1,2}})(?:\s+({_MONTH}))?(?:\s*(?:-|–|and|to)\s*\d{{1,2}})?"
+         rf"\s+({_MONTH})\s+(\d{{4}})")
 _MEETING_DATE = re.compile(rf"meeting of the COUNCIL[^0-9]{{0,200}}?{_DATE}", re.I)
 _WRITTEN_DATE = re.compile(rf"written procedure completed on\s+{_DATE}", re.I)
 # The configuration is in brackets and may itself hold brackets: "(... Energy Council (Transport))".
@@ -121,20 +125,17 @@ def meeting(text: str) -> tuple[Optional[str], Optional[str]]:
     return (m.group(1), _flat(m.group(2))) if m else (None, None)
 
 
-def vote_day(text: str, published: Optional[date] = None) -> Optional[date]:
+def vote_day(text: str) -> Optional[date]:
     """The day of the meeting, or the day the written procedure ended.
 
-    A two-day meeting ("11-12 May") gives its last day, unless the sheet was already published
-    before that day: then the vote was on the first."""
+    A meeting over two days gives its first: where the Council's press release could be checked
+    (16921, 9144, 9149) the vote was on day one."""
     flat = _flat(text)
     m = _MEETING_DATE.search(flat) or _WRITTEN_DATE.search(flat)
     if not m:
         return None
-    first, last, month, year = m.groups()
+    day, own_month, month, year = m.groups()
     try:
-        day = date(int(year), _MONTHS.index(month.lower()) + 1, int(last))
-        if first and published and day > published:
-            day = day.replace(day=int(first))
-        return day
+        return date(int(year), _MONTHS.index((own_month or month).lower()) + 1, int(day))
     except ValueError:
         return None

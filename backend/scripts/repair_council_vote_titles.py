@@ -25,7 +25,7 @@ from services.scrapers import council_vote_titles as titles
 
 _ROWS = """
     SELECT v.vote_key, v.title, v.subject, v.vote_date, v.sitting_date, v.procedure_ref,
-           p.title AS sheet_title, p.html_content AS body, p.published_date,
+           p.title AS sheet_title, p.html_content AS body,
            (SELECT c.title FROM legislative_carriages c
              WHERE c.oeil_procedure_ref = v.procedure_ref ORDER BY c.id LIMIT 1) AS short_title
       FROM ep_roll_call_votes v
@@ -33,6 +33,9 @@ _ROWS = """
         ON p.source_slug = 'consilium_register' AND 'council-' || p.external_id = v.vote_key
      WHERE v.level = 'council'
      ORDER BY v.vote_date DESC NULLS FIRST, v.vote_key"""
+
+# Two-day meeting (8-9 June 2026) with no press release held to say which day the vote was on.
+_DAY_UNCONFIRMED = {f"council-ST-{n}-2026-INIT" for n in (10335, 10336, 10337)}
 
 # Only these four columns; the tallies are another job's.
 _UPDATE = """
@@ -44,8 +47,7 @@ def repaired(row) -> dict:
     """The four values the row should hold. A value that cannot be read stays as it is."""
     body = row["body"] or ""
     note = titles.note_of(body, row["sheet_title"] or row["title"])
-    published = row["published_date"].date() if row["published_date"] else None
-    day = titles.vote_day(body, published)
+    day = titles.vote_day(body)
     return {
         "vote_key": row["vote_key"],
         "title": titles.readable_title(note, row["short_title"], row["procedure_ref"]) or row["title"],
@@ -71,6 +73,8 @@ def main(argv=None) -> int:
             for k in diff:
                 print(f"  {k} before: {' '.join(str(row[k]).split())[:240]}")
                 print(f"  {k} after:  {new[k]}")
+            if row["vote_key"] in _DAY_UNCONFIRMED:
+                print("  [UNCONFIRMED] two-day meeting: first day taken, not checked against a second source")
             if diff:
                 changes.append(new)
         if args.apply and changes:

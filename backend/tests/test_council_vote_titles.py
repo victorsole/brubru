@@ -71,8 +71,11 @@ def test_meeting_configuration_and_day():
     assert titles.vote_day(NESTED) == date(2026, 11, 30)
     assert titles.vote_day(WRITTEN) == date(2026, 7, 2)
     two_days = "meeting of the COUNCIL OF THE EUROPEAN UNION (Education) 11-12 May 2026"
-    assert titles.vote_day(two_days, published=date(2026, 5, 20)) == date(2026, 5, 12)
-    assert titles.vote_day(two_days, published=date(2026, 5, 11)) == date(2026, 5, 11)
+    assert titles.vote_day(two_days) == date(2026, 5, 11)
+    # ST-16921 (plant reproductive material): the press release is dated the first day.
+    assert titles.vote_day("4219th meeting of the Council of the European Union (Employment, Social "
+                           "Policy, Health and Consumer Affairs), 7 and 8 December 2026, Brussels") == date(2026, 12, 7)
+    assert titles.vote_day("meeting of the Council (Environment), 30 November and 1 December 2026") == date(2026, 11, 30)
     assert titles.vote_day("no meeting here, 3 May 2026") is None
 
 
@@ -86,3 +89,15 @@ def test_the_repair_fills_the_fragment_row_and_touches_no_count():
     assert new["title"] == "Temporary derogation from the ePrivacy Directive 2002/58/EC"
     assert new["vote_date"] == new["sitting_date"] == date(2026, 7, 2)
     assert "votes_" not in repair._UPDATE and "country_breakdown" not in repair._UPDATE
+
+
+def test_a_short_name_that_shares_under_half_its_words_is_not_used():
+    """ST-9742: the tracker name is right but shares 2 of its 12 words with the note's."""
+    note = ("COUNCIL DECISION amending the Act concerning the election of the members of the European "
+            "Parliament by direct universal suffrage, annexed to Council Decision 76/787/ECSC, EEC, "
+            "Euratom of 20 September 1976")
+    short = ("Amendment of the European Electoral Act allowing Members to vote in plenary by proxy "
+             "voting during pregnancy and after giving birth")
+    assert titles._stems(short) & titles._stems(note)            # something is shared
+    assert not titles.names_the_same_act(short, note)
+    assert titles.readable_title(note, short, "2025/0900(APP)").startswith("Council Decision amending the Act")
