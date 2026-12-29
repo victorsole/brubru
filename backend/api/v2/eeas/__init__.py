@@ -40,7 +40,7 @@ router = make_single_body_folder(
                   "events hosted or attended by the EEAS and the EU delegations."},
         {"item_type": "tender", "slug": "tenders", "noun": "tenders",
          "source": "the EEAS calls-for-tenders listing (ongoing procurement and grants).",
-         "extra": "Ongoing EEAS calls for tenders and grants — procurement contracts "
+         "extra": "EEAS calls for tenders and grants, ongoing and past: procurement contracts "
                   "for services, supplies or works at headquarters and in the EU "
                   "delegations worldwide. `deadline` is the first deadline the page labels "
                   "(often the one to express interest); `status` follows it, and is empty "
@@ -48,9 +48,12 @@ router = make_single_body_folder(
                   "so `tender_reference` is empty on those. The list also carries the EEAS's own TED "
                   "competition and prior-information notices that its website does not (`tender_reference` is "
                   "then TED's procedure identifier): only notices where the EEAS is the sole buyer and the "
-                  "notice identifies it, one item a procedure. Closed EEAS procedures that no EEAS page names "
+                  "notice identifies it, one item a procedure (a joint purchase published only as a TED notice is "
+                  "not listed). Closed EEAS procedures that no EEAS page names "
                   "come from the Funding & Tenders portal, with the portal page as `public_url`, when TED shows the "
-                  "EEAS as their sole buyer. A procedure the website shows on two pages is listed once. A TED copy "
+                  "EEAS as a buyer. Where the EEAS buys jointly (closed procedures and open portal notices), the "
+                  "item says with whom, in `contracting_authority` and in its text, with TED's buyer names. A "
+                  "procedure the website shows on two pages is listed once. A TED copy "
                   "is not listed while another item names the same procedure.",
          "procurement": True},
         {"item_type": "topic", "slug": "topics", "noun": "topic pages",

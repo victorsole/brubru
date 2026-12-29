@@ -1,5 +1,6 @@
 """/eeas/tenders carries the EEAS's own TED procedures (29 Dec 2026): sole buyer, identified by the notice
 as well as named; competition only; one item a procedure; nothing the list already has."""
+import re
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
@@ -75,7 +76,7 @@ def test_the_search_is_batched_paced_and_stops_on_a_wall():
                                json=lambda: {"notices": [{"publication-number": str(len(asked))}]})
 
     found = eeas_ted.fetch_notices([f"{i}-2026" for i in range(201)], post=post, sleep=slept.append)
-    assert sorted(found) == ["1", "2"] and asked[1] == "publication-number IN (200-2026)" and slept == [1.1]
+    assert sorted(found) == ["1", "2"] and asked[1] == "publication-number IN (200-2026)" and slept == [1.1, 1.1]
     with pytest.raises(SourceBlocked):
         eeas_ted.fetch_notices(["1-2026"], post=lambda *a, **k: SimpleNamespace(status_code=429))
 
@@ -256,7 +257,7 @@ def _sqlite_with_postgres_functions():
     db.create_function("concat_ws", -1, lambda sep, *a: sep.join(str(x) for x in a if x is not None))
     db.create_function("substring", 2, lambda s, p: (m.group(1) if (m := re.search(p, s or "")) else None))
     db.execute("CREATE TABLE economy_items (id INTEGER, body_code TEXT, item_type TEXT, source_kind TEXT, "
-               "public_url TEXT, body_html TEXT, body_txt TEXT, creation_date TEXT, removed_at TEXT)")
+               "public_url TEXT, body_html TEXT, body_txt TEXT, creation_date TEXT, removed_at TEXT, deadline TEXT)")
     db.execute("CREATE TABLE ft_calls_for_tenders (tender_reference TEXT, is_test INTEGER)")
     return db
 
@@ -264,13 +265,14 @@ def _sqlite_with_postgres_functions():
 A, B, C, D = (f"{c * 8}-{c * 4}-{c * 4}-{c * 4}-{c * 12}" for c in "abcd")
 
 
-def _page(db, i, linked, created="2026-01-01", body_code="eeas", kind="html", removed=None, url=None, item="tender"):
+def _page(db, i, linked, created="2026-01-01", body_code="eeas", kind="html", removed=None, url=None, item="tender",
+          deadline=None, words=""):
     link = f'<a href="https://p/screen/opportunities/tender-details/{linked}">F&amp;T</a>' if linked else "none"
-    db.execute("INSERT INTO economy_items VALUES (?,?,?,?,?,?,NULL,?,?)",
-               (i, body_code, item, kind, url or f"https://eeas/{i}", link, created, removed))
+    db.execute("INSERT INTO economy_items VALUES (?,?,?,?,?,?,?,?,?,?)",
+               (i, body_code, item, kind, url or f"https://eeas/{i}", link, words, created, removed, deadline))
 
 
-def test_two_pages_of_one_procedure_are_listed_once_and_the_oldest_stays():
+def test_two_pages_of_one_procedure_are_listed_once():
     from api.v2 import economy_endpoints
 
     db = _sqlite_with_postgres_functions()
@@ -284,9 +286,16 @@ def test_two_pages_of_one_procedure_are_listed_once_and_the_oldest_stays():
     _page(db, 8, f"{C}-CN")
     _page(db, 10, f"{D}-CN", body_code="easa", created="2025-01-01")  # another body's row is no elder
     _page(db, 11, f"{D}-CN")
+    e, f, g = (f"{c * 8}-{c * 4}-{c * 4}-{c * 4}-{c * 12}" for c in "ef0")
+    _page(db, 12, e, words="x" * 900)                                     # longer, but no deadline
+    _page(db, 13, e, created="2026-05-01", deadline="2026-11-03")          # the deadline wins
+    _page(db, 14, f, words="stub")
+    _page(db, 15, f, created="2026-05-01", words="the full invitation")    # then the longest text
+    _page(db, 16, g, deadline="2026-01-01", words="stub")
+    _page(db, 17, g, created="2026-05-01", deadline="2026-01-01", words="the full invitation")
     condition = economy_endpoints._ONE_EEAS_ITEM_A_PROCEDURE.replace("__LIVE__", " AND o.removed_at IS NULL")
     listed = [r[0] for r in db.execute(f"SELECT id FROM economy_items WHERE body_code='eeas' AND {condition}")]
-    assert sorted(listed) == [3, 4, 5, 6, 7, 8, 9, 11]
+    assert sorted(listed) == [3, 4, 5, 6, 7, 8, 9, 11, 13, 15, 17]
 
 
 def test_an_eeas_page_that_links_the_portal_tender_is_folded_into_it():
@@ -338,16 +347,19 @@ def test_the_eeas_tender_list_and_count_keep_one_item_a_procedure(monkeypatch, b
             return SimpleNamespace(scalar=lambda: 0, fetchall=lambda: [])
 
     economy_endpoints._list_items(_DB(), body, "tender", None, None, None, "recent", 1, 10)
-    assert ["ORDER BY o.creation_date, o.id" in s and "<> 'eeas_ted' AND o.removed_at IS NULL) d" in s
+    assert ["ORDER BY o.deadline IS NULL" in s and "<> 'eeas_ted' AND o.removed_at IS NULL) d" in s
             for s in seen] == [applies, applies]
 
 
-def test_a_joint_or_unconfirmed_procedure_is_not_listed_from_the_portal(monkeypatch):
+ECHO = "Comisión Europea, DG ECHO"
+
+
+def test_a_joint_procedure_is_listed_and_says_with_whom_and_an_unconfirmed_one_is_not(monkeypatch):
     events = []
     _portal_db(monkeypatch, [_portal(r) for r in ("own-CN", "joint-CN", "later-CN", "noid", "mute-CN")], [], events)
     said = {"own": [_notice("1-2026"), _notice("2-2026", names=("Embassy",), ids=())],
-            "joint": [_notice("3-2026", names=(NAME, "DG ECHO"))],
-            "later": [_notice("4-2026"), _notice("5-2026", kind="can-standard", names=(NAME, "DG ECHO"))],
+            "joint": [_notice("3-2026", names=(NAME, "DG <ECHO>"))],
+            "later": [_notice("4-2026"), _notice("5-2026", kind="can-standard", names=(NAME, ECHO))],
             "mute": [_notice("6-2026", ids=())]}
 
     def ask(ids):
@@ -355,7 +367,82 @@ def test_a_joint_or_unconfirmed_procedure_is_not_listed_from_the_portal(monkeypa
         return said
 
     monkeypatch.setattr(eeas_ted, "fetch_procedures", ask)
-    assert [i.guid for i in eeas_ted.portal_history([])] == ["own-CN"]
+    own, joint, later = eeas_ted.portal_history([])
+    assert [own.guid, joint.guid, later.guid] == ["own-CN", "joint-CN", "later-CN"]
+    assert "Joint procurement" not in own.body_txt + own.body_html + own.summary
+    assert "\nJoint procurement: the EEAS buys with DG <ECHO>\n" in joint.body_txt
+    assert "Joint procurement: the EEAS buys with DG &lt;ECHO&gt;" in joint.body_html
+    assert later.summary.endswith("joint procurement") and f"buys with {ECHO}" in later.body_txt
+
+
+def test_the_partners_are_those_of_the_fullest_notice_once_each():
+    notices = [_notice("1-2026", names=(NAME, "A"), **{"publication-date": "2026-03-01"}),
+               _notice("2-2026", names=(NAME, "B", "C\nD", "B"), **{"publication-date": "2026-01-01"}),
+               _notice("3-2026", names=(NAME, "E", "F", "G"), **{"publication-date": "2025-01-01"})]
+    assert eeas_ted.partners(notices) == ["E", "F", "G"]
+    assert eeas_ted.partners(notices[:2]) == ["B", "C D"]
+    assert eeas_ted.partners([notices[0], _notice("4-2026", names=(NAME, "Z"), **{"publication-date": "2026-04-01"})]) == ["Z"]
+    assert eeas_ted.partners([_notice("1-2026")]) == [] == eeas_ted.partners([])
+
+
+def _open(procedure, kind="eeas_ft_notice"):
+    return Item(body_code="eeas", item_type="tender", title="t", body_txt="t", body_html="<p>t</p>",
+                public_url=f"https://portal/tender-details/{procedure}-CN", source_kind=kind)
+
+
+def test_open_portal_notices_say_with_whom_the_eeas_buys():
+    items = [_open("aaa"), _open("bbb"), _open("ccc", kind="html")]
+    asked = []
+
+    def ask(ids):
+        asked.extend(ids)
+        return {"aaa": [_notice("1-2026", names=(NAME, ECHO))], "bbb": [_notice("2-2026")]}
+
+    assert eeas_ted.label_open_notices(items, ask=ask) == 1 and asked == ["aaa", "bbb"]
+    assert items[0].body_txt == f"t\nJoint procurement: the EEAS buys with {ECHO}"
+    assert items[0].body_html == f"<p>t</p><p>Joint procurement: the EEAS buys with {ECHO}</p>"
+    assert items[1].body_txt == items[2].body_txt == "t"
+    assert eeas_ted.label_open_notices([items[2]], ask=lambda ids: pytest.fail("nothing to ask")) == 0
+    marked = [_open("ddd")]
+    eeas_ted.label_open_notices(marked, ask=lambda ids: {"ddd": [_notice("3-2026", names=(NAME, "A <b>"))]})
+    assert "buys with A &lt;b&gt;</p>" in marked[0].body_html
+
+
+@pytest.mark.parametrize("error, goes_on", [(SourceBlocked("429"), False), (RuntimeError("500"), True)])
+def test_open_notices_stay_listed_when_ted_cannot_be_asked(monkeypatch, error, goes_on):
+    from services.scrapers import agency_procurement
+
+    own, history = _open("aaa"), _open("old")
+    asked = []
+    monkeypatch.setattr(agency_procurement, "with_portal_notices", lambda *a, **k: [own])
+
+    def refuse(items):
+        raise error
+
+    monkeypatch.setattr(eeas_ted, "label_open_notices", refuse)
+    monkeypatch.setattr(eeas_ted, "portal_history", lambda items: asked.append("history") or [history])
+    monkeypatch.setattr(eeas_ted, "ted_tenders", lambda items: (asked.append("ted") or [], {}))
+    take_partial_reads()
+    got = economy_eeas.ingest_eeas_tenders()
+    assert got == ([own, history] if goes_on else [own]) and asked == (["history", "ted"] if goes_on else [])
+    assert "without their joint buyers" in take_partial_reads()[0] and own.body_txt == "t"
+
+
+def test_the_item_serves_every_buyer_from_the_text_line():
+    from api.v2 import economy_endpoints as ee
+
+    row = SimpleNamespace(id=1, body_code="eeas", item_type="tender", title="t", summary=None, source_kind="x",
+                          public_url="u", document_date=None, creation_date=None, updated_at=None,
+                          tender_reference=None, status=None, deadline=None, buys_with=f"{ECHO}; FPI")
+    item = ee._row_to_item(row, with_body=False, procurement=True)
+    assert item.contracting_authority == f"European External Action Service (EEAS); {ECHO}; FPI"
+    assert ee.FundingProcurementItem(**item.model_dump()).contracting_authority == item.contracting_authority
+    row.buys_with = None
+    assert ee._row_to_item(row, with_body=False, procurement=True).contracting_authority is None
+    pattern = ee._PROCUREMENT_COLS.split("substring(body_txt, '")[1].split("')")[0]
+    text = eeas_ted._portal_item(_portal("x-CN"), "x-CN", None, None, datetime.now(UTC), [ECHO, "FPI"]).body_txt
+    assert re.search(pattern, text).group(1) == f"{ECHO}; FPI"
+    assert "body_code = 'eeas'" in ee._PROCUREMENT_COLS
 
 
 def _answer(notices, total=None, status=200):
@@ -374,7 +461,7 @@ def test_procedures_are_asked_of_ted_in_batches_and_pages_paced():
         return answers[len(asked) - 1]
 
     found = eeas_ted.fetch_procedures([f"p{i}" for i in range(41)], post=post, sleep=slept.append)
-    assert found == {"p0": [a, b], "p40": [c]} and asked == [(40, 1), (40, 2), (1, 1)] and slept == [1.1, 1.1]
+    assert found == {"p0": [a, b], "p40": [c]} and asked == [(40, 1), (40, 2), (1, 1)] and slept == [1.1, 1.1, 1.1]
     with pytest.raises(SourceBlocked):
         eeas_ted.fetch_procedures(["p"], post=lambda *a, **k: _answer([], status=429))
     with pytest.raises(RuntimeError):

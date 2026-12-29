@@ -53,8 +53,7 @@ def fetch_notices(numbers: list[str], *, post=requests.post, sleep=time.sleep) -
     """{publication number: notice} from TED's search API, 200 a request, one request a second."""
     found: dict = {}
     for start in range(0, len(numbers), 200):
-        if start:
-            sleep(1.1)
+        sleep(1.1)
         r = post(_API, headers={"User-Agent": _UA}, timeout=60, json={
             "query": f"publication-number IN ({' '.join(numbers[start:start + 200])})",
             "fields": _FIELDS, "limit": 250, "scope": "ALL"})
@@ -164,8 +163,7 @@ def fetch_procedures(ids: list[str], *, post=requests.post, sleep=time.sleep) ->
         query = f"procedure-identifier IN ({' '.join(ids[start:start + 40])})"
         page, got = 1, 0
         while True:
-            if start or page > 1:
-                sleep(1.1)
+            sleep(1.1)
             r = post(_API, headers={"User-Agent": _UA}, timeout=60, json={
                 "query": query, "fields": _FIELDS, "limit": 250, "page": page, "scope": "ALL"})
             raise_if_blocked("eeas/tender (TED search)", r.status_code)
@@ -191,11 +189,45 @@ def procedure_buyer(notices: list[dict]) -> str:
     return next((who for who in ("joint", "own", "name_only", "other") if who in said), "no_notice")
 
 
+def partners(notices: list[dict]) -> list[str]:
+    """Who buys with the EEAS: the other names on the procedure's notice that names the most buyers
+    (the latest of them), as TED writes them."""
+    joint = [n for n in notices if buyer(n) == "joint"]
+    if not joint:
+        return []
+    best = max(joint, key=lambda n: (len(set(map(str, _values(n.get("buyer-name"))))), str(n.get("publication-date", ""))))
+    names = (clean(str(x)).replace("\n", " ") for x in _values(best.get("buyer-name")))
+    return list(dict.fromkeys(x for x in names if x and _NAME not in x.lower()))
+
+
+def _joint_line(others: list[str]) -> str:
+    return f"Joint procurement: the EEAS buys with {'; '.join(others)}"
+
+
+def label_open_notices(items: list[Item], *, ask=None) -> int:
+    """Say on each open portal notice with whom the EEAS buys, when TED shows other buyers. Returns how
+    many were labelled. A TED refusal raises: the notices stay listed as they are."""
+    open_ones = {_procedure(i.public_url): i for i in items if str(i.source_kind).endswith("_ft_notice")}
+    if not open_ones:
+        return 0
+    notices = (ask or fetch_procedures)(list(open_ones))
+    labelled = 0
+    for procedure, item in open_ones.items():
+        others = partners(notices.get(procedure, []))
+        if not others:
+            continue
+        line = _joint_line(others)
+        item.body_txt = f"{item.body_txt or item.title}\n{line}"
+        item.body_html = f"{item.body_html or ''}<p>{html.escape(line)}</p>"
+        labelled += 1
+    return labelled
+
+
 def portal_history(own: list[Item]) -> list[Item]:
     """The EEAS's closed procedures the F&T portal table holds and no EEAS page names, one a procedure.
     The portal table names the EEAS alone even for a joint purchase, so each procedure is asked of TED by its
-    identifier and listed only when TED shows the EEAS as sole buyer and its identifier. Nothing is written to
-    `tenders` or to the portal table. A TED refusal raises: that run lists no history (D12)."""
+    identifier and listed only when TED shows the EEAS as a buyer: alone with its identifier, or with others,
+    whom the item then names. Nothing is written to `tenders` or to the portal table. A TED refusal raises: that run lists no history (D12)."""
     from services.retention import expired_item
 
     db = SessionLocal()
@@ -223,14 +255,17 @@ def portal_history(own: list[Item]) -> list[Item]:
             continue
         candidates.append((procedure, row, portal.get(url) or reference, published, deadline))
     notices = fetch_procedures([c[0] for c in candidates]) if candidates else {}
-    out, left = [], {"joint": 0, "no_notice": 0, "name_only": 0, "other": 0}
+    out, joint, left = [], 0, {"no_notice": 0, "name_only": 0, "other": 0}
     for procedure, row, reference, published, deadline in candidates:
         who = procedure_buyer(notices.get(procedure, []))
-        if who == "own":
-            out.append(_portal_item(row, reference, published, deadline, now))
+        if who in ("own", "joint"):
+            others = partners(notices.get(procedure, []))
+            joint += bool(others)
+            out.append(_portal_item(row, reference, published, deadline, now, others))
         else:
             left[who] += 1
-    print(f"[INFO] eeas/tender from the F&T portal table: {len(rows)} closed, {len(out)} listed, "
+    print(f"[INFO] eeas/tender from the F&T portal table: {len(rows)} closed, {len(out)} listed "
+          f"({joint} joint), "
           f"{named} already named by an EEAS page; left out: "
           + ", ".join(f"{k} {v}" for k, v in left.items()), flush=True)
     return out
@@ -240,20 +275,20 @@ def _procedure(url: str) -> str:
     return re.sub(r"-[A-Z]+$", "", (url or "").rstrip("/").rsplit("/", 1)[-1])
 
 
-def _portal_item(row: dict, reference: str, published, deadline, now: datetime) -> Item:
+def _portal_item(row: dict, reference: str, published, deadline, now: datetime, others: list[str]) -> Item:
     url, title = row["source_url"], clean(row["title"] or f"Procedure {reference}")
     description = clean(row["description"] or "")
     facts = [("Buyer", "European External Action Service (EEAS)"), ("Reference", reference),
              ("Contract type", row["contract_type"] or ""),
              ("Published", published.date().isoformat() if published else ""),
              ("Deadline", deadline.date().isoformat() if deadline else ""), ("Status", "closed")]
-    lines = [f"{k}: {v}" for k, v in facts if v] + [url]
+    lines = [f"{k}: {v}" for k, v in facts if v] + ([_joint_line(others)] if others else []) + [url]
     return Item(body_code="eeas", item_type="tender", title=title[:300], public_url=url,
                 body_txt="\n".join(x for x in [title, description, *lines] if x),
                 body_html=f"<h1>{html.escape(title)}</h1>"
                           + (f"<p>{html.escape(description)}</p>" if description else "")
                           + "<ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in lines) + "</ul>",
-                summary=clean(f"{reference} · closed"), document_date=published, creation_date=now,
+                summary=clean(f"{reference} · closed" + (" · joint procurement" if others else "")), document_date=published, creation_date=now,
                 source_kind="eeas_ft_notice", guid=row["tender_reference"],
                 extras={"tender_reference": reference, "status": "closed", "deadline": deadline})
 
