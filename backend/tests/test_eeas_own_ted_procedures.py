@@ -8,7 +8,7 @@ import pytest
 
 from api.v2.funding import opportunities
 from services.scrapers import economy_eeas, eeas_ted
-from services.scrapers.economy_common import Item, SourceBlocked, take_partial_reads
+from services.scrapers.economy_common import Item, SourceBlocked, take_partial_reads, take_refusals
 
 UTC = timezone.utc
 NAME = "European External Action Service (EEAS)"
@@ -424,10 +424,12 @@ def test_open_notices_stay_listed_when_ted_cannot_be_asked(monkeypatch, error, g
     monkeypatch.setattr(eeas_ted, "label_open_notices", refuse)
     monkeypatch.setattr(eeas_ted, "portal_history", lambda items: asked.append("history") or [history])
     monkeypatch.setattr(eeas_ted, "ted_tenders", lambda items: (asked.append("ted") or [], {}))
-    take_partial_reads()
+    take_partial_reads(), take_refusals()
     got = economy_eeas.ingest_eeas_tenders()
     assert got == ([own, history] if goes_on else [own]) and asked == (["history", "ted"] if goes_on else [])
-    assert "without their joint buyers" in take_partial_reads()[0] and own.body_txt == "t"
+    partial, blocked = take_partial_reads(), take_refusals()
+    said, silent = (partial, blocked) if goes_on else (blocked, partial)     # a refusal is not a partial read
+    assert "without their joint buyers" in said[0] and silent == [] and own.body_txt == "t"
 
 
 def test_the_item_serves_every_buyer_from_the_text_line():
@@ -481,9 +483,9 @@ def test_a_ted_refusal_on_the_history_stops_ted_for_the_run(monkeypatch):
 
     monkeypatch.setattr(eeas_ted, "portal_history", refused)
     monkeypatch.setattr(eeas_ted, "ted_tenders", lambda items: pytest.fail("TED asked again after its refusal"))
-    take_partial_reads()
+    take_partial_reads(), take_refusals()
     assert economy_eeas.ingest_eeas_tenders() == [own]
-    assert "TED refused" in take_partial_reads()[0]
+    assert "TED refused" in take_refusals()[0] and take_partial_reads() == []
 
 
 def test_a_joint_ted_notice_is_listed_and_says_with_whom(monkeypatch):
@@ -503,11 +505,28 @@ def test_a_joint_ted_notice_is_listed_and_says_with_whom(monkeypatch):
     def refused(ids):
         raise SourceBlocked("429")
 
-    take_partial_reads()
+    take_partial_reads(), take_refusals()
     monkeypatch.setattr(eeas_ted, "fetch_procedures", refused)
     first, second, third = eeas_ted.ted_tenders([])[0]
     assert ECHO in first.body_txt and "Joint procurement" not in second.body_txt
-    assert "without their procedures' joint buyers" in take_partial_reads()[0]
+    assert "without their procedures' joint buyers" in take_refusals()[0] and take_partial_reads() == []
+
+
+def test_a_refusal_of_the_ted_notices_themselves_is_blocked_not_partial(monkeypatch):
+    from services.scrapers import agency_procurement
+
+    own = Item(body_code="eeas", item_type="tender", title="page", public_url="u")
+    monkeypatch.setattr(agency_procurement, "with_portal_notices", lambda *a, **k: [own])
+    monkeypatch.setattr(eeas_ted, "portal_history", lambda items: [])
+
+    def refused(items):
+        raise SourceBlocked("eeas/tender (TED search): HTTP 429")
+
+    monkeypatch.setattr(eeas_ted, "ted_tenders", refused)
+    monkeypatch.setattr(eeas_ted, "label_open_notices", lambda items: 0)
+    take_partial_reads(), take_refusals()
+    assert economy_eeas.ingest_eeas_tenders() == [own]
+    assert "HTTP 429" in take_refusals()[0] and take_partial_reads() == []
 
 
 def test_every_procurement_item_says_who_buys_and_a_grant_call_does_not():
@@ -535,8 +554,8 @@ def test_every_procurement_item_says_who_buys_and_a_grant_call_does_not():
                               updated_at=None, tender_reference=None, status=None, deadline=None,
                               buys_with=r["buys_with"], buyer=r["buyer"])
         got.append(ee._row_to_item(row, with_body=False, procurement=True).contracting_authority)
-    eeas = "European External Action Service"
-    assert got == ["Frontex", "Frontex", eeas, f"European External Action Service (EEAS); {ECHO}; FPI",
+    eeas = "European External Action Service (EEAS)"
+    assert got == ["Frontex", "Frontex", eeas, f"{eeas}; {ECHO}; FPI",
                    "Frontex", None, None]
 
 

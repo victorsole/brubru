@@ -346,20 +346,23 @@ def ingest_eeas_tenders(*, fetch_bodies: bool = True) -> list[Item]:
     try:
         eeas_ted.label_open_notices(items)
     except SourceBlocked as exc:
-        note_partial_read(f"EEAS: TED refused, open notices listed without their joint buyers; no portal history "
-                          f"and no TED notices this run ({exc})"[:300])
+        eeas_ted.note_refused(f"EEAS: TED refused, open notices listed without their joint buyers; no portal history "
+                              f"and no TED notices this run ({exc})")
         return items
     except Exception as exc:  # noqa: BLE001 -- the notices are still listed
         note_partial_read(f"EEAS: open notices listed without their joint buyers ({type(exc).__name__}: {exc})"[:300])
     try:
         items = items + eeas_ted.portal_history(items)
     except SourceBlocked as exc:      # TED refused: nothing more is asked of it in this run
-        note_partial_read(f"EEAS: TED refused, no portal history and no TED notices this run ({exc})"[:300])
+        eeas_ted.note_refused(f"EEAS: TED refused, no portal history and no TED notices this run ({exc})")
         return items
     except Exception as exc:  # noqa: BLE001 -- the EEAS's own rows are still written
         note_partial_read(f"EEAS: its closed portal procedures could not be read ({type(exc).__name__}: {exc})"[:300])
     try:
         return items + eeas_ted.ted_tenders(items)[0]
+    except SourceBlocked as exc:
+        eeas_ted.note_refused(f"EEAS: TED refused, no TED notices this run ({exc})")
+        return items
     except Exception as exc:  # noqa: BLE001 -- the EEAS's own rows are still written
         note_partial_read(f"EEAS: its TED notices could not be read ({type(exc).__name__}: {exc})"[:300])
         return items

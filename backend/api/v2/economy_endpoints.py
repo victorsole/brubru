@@ -169,13 +169,22 @@ def _row_to_document(r, *, with_body: bool, self_url: str) -> ProcurementDocumen
     )
 
 
+_EEAS_AS_BUYER = "European External Action Service (EEAS)"     # one name, bought alone or with others
+
+
+def _contracting_authority(r) -> Optional[str]:
+    if getattr(r, "buys_with", None):
+        return f"{_EEAS_AS_BUYER}; {r.buys_with}"
+    buyer = getattr(r, "buyer", None)
+    return _EEAS_AS_BUYER if buyer and r.body_code == "eeas" else buyer
+
+
 def _row_to_item(r, *, with_body: bool, procurement: bool = False) -> EconomyItem:
     if procurement:
         return ProcurementItem(
             **_row_to_item(r, with_body=with_body).model_dump(),
             tender_reference=r.tender_reference, status=r.status, deadline=r.deadline,
-            contracting_authority=(f"European External Action Service (EEAS); {r.buys_with}"
-                                   if getattr(r, "buys_with", None) else getattr(r, "buyer", None)),
+            contracting_authority=_contracting_authority(r),
         )
     return EconomyItem(
         id=r.id, body_code=r.body_code, item_type=r.item_type, title=r.title,
