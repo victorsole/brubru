@@ -1006,7 +1006,8 @@
         "cta": "Create your first API key"
       },
       "cap": {
-        "reached": "You have reached the maximum of 3 active API keys. Revoke an unused key to create a new one."
+        "reached": "You have reached the maximum of {{max}} active API keys. Revoke an unused key to create a new one.",
+        "over": "You have {{active}} active keys and the limit is {{max}}. Revoke at least {{toRevoke}} to create a new one."
       },
       "signedOut": {
         "title": "Get your own key",
@@ -1028,7 +1029,9 @@
           "active": "Active",
           "revoked": "Revoked",
           "expired": "Expired"
-        }
+        },
+        "noExpiry": "No expiry",
+        "consoleKey": "Used by the public API console"
       },
       "create": {
         "title": "Create API key",
@@ -1079,7 +1082,12 @@
         "confirm": "Revoke",
         "working": "Revoking…"
       },
-      "manageCredits": "Manage credits"
+      "manageCredits": "Manage credits",
+      "activeOverLimit": "{{active}} active, limit {{max}}",
+      "noneActive": "No active keys.",
+      "showRevoked_one": "Show {{count}} revoked key",
+      "showRevoked_other": "Show {{count}} revoked keys",
+      "hideRevoked": "Hide revoked keys"
     },
     "billing": {
       "titlePre": "API",

@@ -26,7 +26,8 @@ Created: January 2026
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
-from sqlalchemy import func, or_, and_
+from sqlalchemy import func, or_, and_, text
+from core.live_rows import live_mirror_sql
 from uuid import UUID
 from datetime import datetime, date
 
@@ -208,6 +209,11 @@ def _body_name(consultation: PublicConsultation) -> Optional[str]:
     return None
 
 
+def _served(db: Session, *columns):
+    """db.query over public_consultations without the copies of removed or replaced agency rows."""
+    return db.query(*(columns or (PublicConsultation,))).filter(text(live_mirror_sql(db)))
+
+
 def consultation_to_list_item(
     consultation: PublicConsultation,
     is_tracked: bool = False
@@ -279,7 +285,7 @@ def get_consultations(
     check_yellow_tier(current_user)
 
     try:
-        query = db.query(PublicConsultation)
+        query = _served(db)
 
         filters_applied = {}
 
@@ -411,7 +417,7 @@ def get_dgs(db: Session = Depends(get_db)) -> DGListResponse:
     from knowledge_base.eu_calendar_institutions import COMMISSION_DG_NAME
 
     codes = [
-        r[0] for r in db.query(PublicConsultation.dg_responsible)
+        r[0] for r in _served(db, PublicConsultation.dg_responsible)
         .filter(PublicConsultation.dg_responsible.isnot(None)).distinct().all()
     ]
     dgs = []
@@ -422,7 +428,7 @@ def get_dgs(db: Session = Depends(get_db)) -> DGListResponse:
     # All-EU hub: append the decentralised agency bodies present in the data, so
     # the single "Body" filter spans the Commission and every agency.
     agency_codes = [
-        r[0] for r in db.query(PublicConsultation.source_body)
+        r[0] for r in _served(db, PublicConsultation.source_body)
         .filter(PublicConsultation.source_body.isnot(None)).distinct().all()
     ]
     for code in sorted({c for c in agency_codes if c}):
@@ -516,27 +522,28 @@ async def get_sync_status(
 ) -> SyncStatusResponse:
     """Get sync status and statistics."""
     try:
-        total = db.query(PublicConsultation).count()
+        total = _served(db).count()
 
         # Count by status
-        open_count = db.query(PublicConsultation).filter(
+        open_count = _served(db).filter(
             PublicConsultation.status == ConsultationStatusEnum.OPEN
         ).count()
-        closed_count = db.query(PublicConsultation).filter(
+        closed_count = _served(db).filter(
             PublicConsultation.status == ConsultationStatusEnum.CLOSED
         ).count()
-        outcome_count = db.query(PublicConsultation).filter(
+        outcome_count = _served(db).filter(
             PublicConsultation.status == ConsultationStatusEnum.OUTCOME_PUBLISHED
         ).count()
 
         # Last sync time
-        last_item = db.query(PublicConsultation).order_by(
+        last_item = _served(db).order_by(
             PublicConsultation.scraped_at.desc()
         ).first()
         last_sync = last_item.scraped_at if last_item else None
 
         # Count by DG
-        dg_counts = db.query(
+        dg_counts = _served(
+            db,
             PublicConsultation.dg_responsible,
             func.count(PublicConsultation.id)
         ).filter(

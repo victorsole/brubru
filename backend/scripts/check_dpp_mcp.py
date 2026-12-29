@@ -73,7 +73,9 @@ def admin_key():
             return None
         plaintext, inst = ApiKey.generate(
             _uuid.UUID(str(uid)), name="test_dpp_mcp (ephemeral)",
-            scopes=["*"], expires_in_days=None,
+            # One day, never open-ended: a run killed before its `finally` otherwise leaves a live
+            # wildcard admin key behind (two such keys were still active on 29 Dec 2026).
+            scopes=["*"], expires_in_days=1,
         )
         db.add(inst)
         db.commit()

@@ -114,6 +114,7 @@ class ApiKeySummary(BaseModel):
     revoked_at: Optional[datetime]
     is_active: bool
     is_expired: bool
+    is_sandbox: bool = Field(False, description="The public console's key: outside the cap, and not revocable here.")
 
 
 class ScopeCatalogueResponse(BaseModel):
@@ -160,13 +161,15 @@ async def get_scope_catalogue() -> ScopeCatalogueResponse:
 # ---------------------------------------------------------------------------
 
 def _count_active_keys(db: Session, user_id: UUID) -> int:
-    """Count non-revoked, non-expired keys for `user_id`."""
+    """Count non-revoked, non-expired keys for `user_id`. The public sandbox key is Brubru's own,
+    held by an admin account, and does not use one of the admin's places."""
     now = datetime.now(timezone.utc)
     return (
         db.query(ApiKey)
         .filter(
             ApiKey.user_id == user_id,
             ApiKey.revoked_at.is_(None),
+            ApiKey.is_sandbox.isnot(True),
             or_(ApiKey.expires_at.is_(None), ApiKey.expires_at > now),
         )
         .count()
@@ -326,6 +329,7 @@ def _summary(r: ApiKey) -> ApiKeySummary:
         revoked_at=r.revoked_at,
         is_active=r.is_active,
         is_expired=r.is_expired,
+        is_sandbox=bool(r.is_sandbox),
     )
 
 
@@ -340,7 +344,7 @@ def _summary(r: ApiKey) -> ApiKeySummary:
     description=(
         "Sets revoked_at = NOW() on the key. Idempotent: revoking an already-revoked "
         "key returns 204 without changes. Returns 404 if the key does not belong to "
-        "the current user."
+        "the current user, and 403 for the public sandbox key, which the API console uses."
     ),
 )
 def revoke_my_api_key(
@@ -357,6 +361,11 @@ def revoke_my_api_key(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="API key not found")
     if key.revoked_at is not None:
         return  # idempotent — already revoked
+    if key.is_sandbox:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This is the public sandbox key the API console uses, so it cannot be revoked here.",
+        )
 
     key.revoked_at = datetime.now(timezone.utc)
     db.commit()

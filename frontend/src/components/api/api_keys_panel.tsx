@@ -36,6 +36,8 @@ export const ApiKeysPanel = () => {
   const [error, setError] = useState<string | null>(null);
   const [catalogue, setCatalogue] = useState<ScopeCatalogue | null>(null);
 
+  const [showRevoked, setShowRevoked] = useState(false);
+
   // Modal state
   const [creating, setCreating] = useState(false);
   const [revealing, setRevealing] = useState<CreateKeyResponse | null>(null);
@@ -58,11 +60,22 @@ export const ApiKeysPanel = () => {
     ApiKeysService.getScopeCatalogue().then(setCatalogue).catch(() => undefined);
   }, [refresh]);
 
+  // The public console's key is Brubru's own and takes none of the account's places.
   const activeCount = (keys ?? []).filter(
-    (k) => !k.revoked_at && !k.is_expired,
+    (k) => !k.revoked_at && !k.is_expired && !k.is_sandbox,
   ).length;
   const maxKeys = catalogue?.max_active_keys ?? 3;
+  // The server refuses a new key while active >= max, for every role. Older and admin-made keys can
+  // leave an account above the limit, so the label and the notice say how far above.
   const atCap = activeCount >= maxKeys;
+  const overCap = activeCount > maxKeys;
+  const capMessage = t(overCap ? 'api.keys.cap.over' : 'api.keys.cap.reached', {
+    active: activeCount,
+    max: maxKeys,
+    toRevoke: activeCount - maxKeys + 1,
+  }) as string;
+  const revokedCount = (keys ?? []).filter((k) => k.revoked_at).length;
+  const shownKeys = (keys ?? []).filter((k) => showRevoked || !k.revoked_at);
 
   const handleCreated = (result: CreateKeyResponse) => {
     setCreating(false);
@@ -81,10 +94,12 @@ export const ApiKeysPanel = () => {
         <div>
           <h2 className="api-keys-panel__title">{t('api.keys.title')}</h2>
           <p className="api-keys-panel__lede">
-            {t('api.keys.lede')}{' '}
-            <span style={{ color: '#888' }}>
-              ({t('api.keys.activeCount', { active: activeCount, max: maxKeys })})
-            </span>
+            {t('api.keys.lede')}
+            {keys !== null && (
+              <span className="api-keys-panel__count">
+                {' '}({t(overCap ? 'api.keys.activeOverLimit' : 'api.keys.activeCount', { active: activeCount, max: maxKeys })})
+              </span>
+            )}
           </p>
         </div>
         <div className="api-keys-panel__cta-row">
@@ -97,7 +112,7 @@ export const ApiKeysPanel = () => {
             className="api-keys-btn api-keys-btn--primary"
             onClick={() => setCreating(true)}
             disabled={atCap}
-            title={atCap ? (t('api.keys.cap.reached') as string) : undefined}
+            title={atCap ? capMessage : undefined}
           >
             <span className="mdi mdi-plus" aria-hidden="true" />
             {t('api.keys.createCta')}
@@ -115,7 +130,7 @@ export const ApiKeysPanel = () => {
       {atCap && !error && (
         <div className="api-keys-error-banner" style={{ background: '#fff8e1', borderColor: '#ffe082', color: '#6a4d00' }}>
           <span className="mdi mdi-information-outline" aria-hidden="true" />
-          {t('api.keys.cap.reached')}
+          {capMessage}
         </div>
       )}
 
@@ -136,7 +151,24 @@ export const ApiKeysPanel = () => {
           </button>
         </div>
       ) : (
-        <ApiKeysList keys={keys} onRevoke={setRevoking} />
+        <>
+          {shownKeys.length > 0 ? (
+            <ApiKeysList keys={shownKeys} onRevoke={setRevoking} />
+          ) : (
+            <p className="api-keys-loading">{t('api.keys.noneActive')}</p>
+          )}
+          {revokedCount > 0 && (
+            <button
+              type="button"
+              className="api-keys-btn api-keys-btn--secondary api-keys-panel__toggle"
+              aria-expanded={showRevoked}
+              onClick={() => setShowRevoked((v) => !v)}
+            >
+              <span className={`mdi ${showRevoked ? 'mdi-chevron-up' : 'mdi-chevron-down'}`} aria-hidden="true" />
+              {showRevoked ? t('api.keys.hideRevoked') : t('api.keys.showRevoked', { count: revokedCount })}
+            </button>
+          )}
+        </>
       )}
 
       {creating && (

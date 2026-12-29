@@ -119,7 +119,8 @@ def test_the_list_and_its_total_leave_removed_rows_out_unless_asked(name, includ
 def test_the_other_readers_of_fts_rows_leave_removed_rows_out():
     from api import tenderator
     assert "e.removed_at IS NULL" in inspect.getsource(partners)
-    assert inspect.getsource(tenderator).count('"removed_at IS NULL"') == 3
+    # The Tenderator's readers use the shared live filter: tests/test_readers_hide_marked_rows.py runs them.
+    assert "live_sql(db)" in inspect.getsource(tenderator)
 
 
 def _queries(name, **given):

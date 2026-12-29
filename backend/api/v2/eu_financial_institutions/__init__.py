@@ -15,6 +15,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text
+from core.live_rows import live_sql
 from sqlalchemy.orm import Session
 
 from core.database import get_db
@@ -79,7 +80,7 @@ def fin_directory(
     counts = db.execute(text(
         "SELECT body_code, item_type, count(*) AS n FROM economy_items "
         "WHERE body_code IN (SELECT code FROM economy_bodies WHERE folder = 'eu_financial_institutions') "
-        "GROUP BY body_code, item_type"
+        + live_sql(db) + " GROUP BY body_code, item_type"
     )).fetchall()
     by_body: dict[str, dict] = {}
     for c in counts:

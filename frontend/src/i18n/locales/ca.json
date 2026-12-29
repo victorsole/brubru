@@ -1006,7 +1006,8 @@
         "cta": "Crea la primera clau API"
       },
       "cap": {
-        "reached": "Has arribat al màxim de 3 claus API actives. Revoca una clau no utilitzada per crear-ne una de nova."
+        "reached": "Has arribat al màxim de {{max}} claus API actives. Revoca una clau no utilitzada per crear-ne una de nova.",
+        "over": "Tens {{active}} claus actives i el límit és {{max}}. Revoca’n almenys {{toRevoke}} per crear-ne una de nova."
       },
       "signedOut": {
         "title": "Aconsegueix la teva pròpia clau",
@@ -1028,7 +1029,9 @@
           "active": "Activa",
           "revoked": "Revocada",
           "expired": "Caducada"
-        }
+        },
+        "noExpiry": "No caduca",
+        "consoleKey": "La fa servir la consola pública de l’API"
       },
       "create": {
         "title": "Crear clau API",
@@ -1079,7 +1082,12 @@
         "confirm": "Revocar",
         "working": "Revocant…"
       },
-      "manageCredits": "Gestionar crèdits"
+      "manageCredits": "Gestionar crèdits",
+      "activeOverLimit": "{{active}} actives, límit {{max}}",
+      "noneActive": "No hi ha cap clau activa.",
+      "showRevoked_one": "Mostra {{count}} clau revocada",
+      "showRevoked_other": "Mostra {{count}} claus revocades",
+      "hideRevoked": "Amaga les claus revocades"
     },
     "billing": {
       "titlePre": "Facturació",

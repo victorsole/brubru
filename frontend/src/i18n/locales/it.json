@@ -2065,7 +2065,8 @@
         "cta": "Crea la prima chiave API"
       },
       "cap": {
-        "reached": "Hai raggiunto il limite di 3 chiavi API attive. Revoca una chiave inutilizzata per crearne una nuova."
+        "reached": "Hai raggiunto il massimo di {{max}} chiavi API attive. Revoca una chiave inutilizzata per crearne una nuova.",
+        "over": "Hai {{active}} chiavi attive e il limite è {{max}}. Revocane almeno {{toRevoke}} per crearne una nuova."
       },
       "signedOut": {
         "title": "Ottieni la tua chiave",
@@ -2087,7 +2088,9 @@
           "active": "Attiva",
           "revoked": "Revocata",
           "expired": "Scaduta"
-        }
+        },
+        "noExpiry": "Senza scadenza",
+        "consoleKey": "Usata dalla console pubblica dell’API"
       },
       "create": {
         "title": "Crea chiave API",
@@ -2138,7 +2141,12 @@
         "confirm": "Revoca",
         "working": "Revoca in corso…"
       },
-      "manageCredits": "Gestisci crediti"
+      "manageCredits": "Gestisci crediti",
+      "activeOverLimit": "{{active}} attive, limite {{max}}",
+      "noneActive": "Nessuna chiave attiva.",
+      "showRevoked_one": "Mostra {{count}} chiave revocata",
+      "showRevoked_other": "Mostra {{count}} chiavi revocate",
+      "hideRevoked": "Nascondi le chiavi revocate"
     },
     "billing": {
       "titlePre": "Fatturazione",

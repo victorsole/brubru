@@ -45,6 +45,7 @@ export interface ApiKeySummary {
   revoked_at: string | null;
   is_active: boolean;
   is_expired: boolean;
+  is_sandbox?: boolean;
 }
 
 export interface CreateKeyRequest {

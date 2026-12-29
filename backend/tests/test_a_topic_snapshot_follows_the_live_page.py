@@ -4,59 +4,37 @@ With "the longer body wins" a page that dropped last year's call kept it for goo
 upsert statement of sync_economy on a throwaway local PostgreSQL."""
 from __future__ import annotations
 
-import os
-import shutil
-import socket
-import subprocess
-import tempfile
-import glob
 
 import psycopg2
 import pytest
 from psycopg2.extras import execute_values
 
 from scripts.sync_economy import _UPSERT_BATCH
+from tests import pg_cluster
+
+pytestmark = pg_cluster.needs_postgres
 
 OLD = "2025 call for proposals, closed on 12 November 2025. " * 40
 NEW = "HORIZON-CL3-2027-01 call, deadline 4 November 2027. " * 18
 
 
-def _bin(name):
-    found = shutil.which(name)
-    if found:
-        return found
-    hits = sorted(glob.glob(f"/usr/lib/postgresql/*/bin/{name}"))
-    return hits[-1] if hits else None
-
-
 @pytest.fixture(scope="module")
 def conn():
-    initdb, pg_ctl = _bin("initdb"), _bin("pg_ctl")
-    if not (initdb and pg_ctl):
-        pytest.skip("no PostgreSQL binaries here")
-    root = tempfile.mkdtemp(prefix="pg")
-    env = {**os.environ, "LC_ALL": "C"}
-    data = os.path.join(root, "d")
-    subprocess.run([initdb, "-D", data, "-A", "trust", "-U", "t", "--no-locale", "-E", "UTF8"],
-                   check=True, capture_output=True, env=env)
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    subprocess.run([pg_ctl, "-D", data, "-w", "-l", os.path.join(root, "log"),
-                    "-o", f"-p {port} -k {root} -c listen_addresses=''", "start"],
-                   check=True, capture_output=True, env=env)
-    c = psycopg2.connect(host=root, port=port, user="t", dbname="postgres")
-    c.autocommit = True
-    cur = c.cursor()
+    with pg_cluster.server() as at:
+        c = psycopg2.connect(**at)
+        c.autocommit = True
+        cur = c.cursor()
+        _create(cur)
+        yield c
+        c.close()
+
+
+def _create(cur):
     cur.execute("""CREATE TABLE economy_items (
         id bigserial PRIMARY KEY, body_code text, item_type text, title text, summary text, public_url text,
         body_txt text, body_html text, document_date timestamptz, creation_date timestamptz, source_kind text,
         guid text, fetched_at timestamptz DEFAULT now(), tender_reference text, status text, deadline timestamptz,
         UNIQUE (body_code, item_type, public_url))""")
-    yield c
-    c.close()
-    subprocess.run([pg_ctl, "-D", data, "-m", "immediate", "stop"], capture_output=True, env=env)
-    shutil.rmtree(root, ignore_errors=True)
 
 
 def _upsert(c, item_type, url, title, txt):

@@ -5271,7 +5271,10 @@ class ContextBuilder:
             policy_area_mentions = list(set(policy_area_mentions))
 
             # Build query
-            base_query = db.query(PublicConsultation)
+            from sqlalchemy import text as _sa_text
+            from core.live_rows import live_mirror_sql
+            served = _sa_text(live_mirror_sql(db))
+            base_query = db.query(PublicConsultation).filter(served)
 
             # Prioritise open consultations
             base_query = base_query.filter(
@@ -5307,7 +5310,7 @@ class ContextBuilder:
             # If no results but it's a consultation query, try without filters
             if not results and is_consultation_query:
                 fallback_query = db.query(PublicConsultation).filter(
-                    PublicConsultation.status == ConsultationStatusEnum.OPEN
+                    served, PublicConsultation.status == ConsultationStatusEnum.OPEN
                 ).order_by(
                     PublicConsultation.end_date.asc().nulls_last()
                 ).limit(5)
@@ -8754,7 +8757,9 @@ class ContextBuilder:
                 from sqlalchemy import or_, func
                 db = SessionLocal()
                 try:
-                    q = db.query(PublicConsultation)
+                    from sqlalchemy import text as _sa_text
+                    from core.live_rows import live_mirror_sql
+                    q = db.query(PublicConsultation).filter(_sa_text(live_mirror_sql(db)))
                     conds = []
                     for t in tokens:
                         like = f"%{t}%"

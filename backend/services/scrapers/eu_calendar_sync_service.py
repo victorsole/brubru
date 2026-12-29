@@ -885,13 +885,14 @@ class EUCalendarSyncService:
         today = _date.today()
         db = self._get_db()
         try:
-            rows = db.execute(_text("""
+            from core.live_rows import live_sql
+            rows = db.execute(_text(f"""
                 SELECT title, document_date::date AS d, public_url, summary
                   FROM economy_items
                  WHERE body_code = 'dpp' AND guid LIKE 'jrc-pb-%' AND item_type = 'event'
                    AND document_date IS NOT NULL
                    AND title !~* 'day not yet fixed'
-                   AND document_date::date >= :lo
+                   AND document_date::date >= :lo{live_sql(db)}
             """), {"lo": today - _td(days=30)}).mappings().all()
             result["scraped"] = len(rows)
             for r in rows:
