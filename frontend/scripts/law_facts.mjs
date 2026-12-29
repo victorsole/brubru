@@ -5,8 +5,9 @@
  * line. The facts come from law_facts.json (backend/scripts/build_law_facts.py, from our own tables); the page's text
  * stays as its author wrote it. seo_heads.mjs calls this for every canon page and deep-dive.
  */
-import { readFileSync } from 'fs';
-import { escapeAttr, title as titleOf } from './seo_lib.mjs';
+import { existsSync, readFileSync } from 'fs';
+import { resolve } from 'path';
+import { FRONTEND, escapeAttr, title as titleOf } from './seo_lib.mjs';
 
 const FACTS = JSON.parse(readFileSync(new URL('./law_facts.json', import.meta.url), 'utf8'));
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -115,6 +116,12 @@ export const WITHOUT_BOX = new Set(['/passenger-mobility-package-2026/']);
 /** "COM(2026) 231, 233, 232" for proposals of one year. */
 const comsOf = (p) => p.proposals.map((x, i) => (i ? x.com.replace(/^COM\(\d{4}\) /, '') : x.com)).join(', ');
 
+/** Our own page on the procedure when there is one (it links the Observatory), else the Observatory. */
+const procedureLink = (ref, l) => {
+  const slug = ref.replace(/^(\d{4})\/(\w+)\((\w+)\)$/, '$1-$2-$3').toLowerCase();
+  return existsSync(resolve(FRONTEND, 'public/procedures', slug, 'index.html')) ? `<a href="/procedures/${slug}/"${l === 'en' ? '' : ' hreflang="en"'}>${ref}</a>` : link(OEIL(ref), ref);
+};
+
 const STYLE = `<style>
 [data-law-facts]{box-sizing:border-box;max-width:68rem;margin:2rem auto;padding:1.5rem 1.75rem;background:#fff;color:#111827;border:1px solid #d1d5db;border-left:5px solid #0693e3;border-radius:10px;line-height:1.6;text-align:left;font-size:1rem}
 [data-law-facts] h2{margin:0 0 1rem;font-size:1.4rem;line-height:1.25;color:#111827;text-align:left;border:0;padding:0}
@@ -136,7 +143,7 @@ function box(path, l) {
   const rows = [];
   const name = called(p, l);
   if (p.proposals) {
-    for (const x of p.proposals) rows.push([t.num, link(EURLEX(comCelex(x.com), l), x.com)], [t.proc, link(OEIL(x.procedure), x.procedure)]);
+    for (const x of p.proposals) rows.push([t.num, link(EURLEX(comCelex(x.com), l), x.com)], [t.proc, procedureLink(x.procedure, l)]);
   } else {
     for (const c of p.acts) {
       const a = FACTS.acts[c];
@@ -144,7 +151,7 @@ function box(path, l) {
       if (a.inForce) rows.push([t.since, esc(dateOf(a.inForce, l))]);
       else rows.push([t.adopted, esc(dateOf(a.adopted, l))]);
       rows.push([t.text, link(EURLEX(c, l), `EUR-Lex, ${c}`)]);
-      if (a.procedure) rows.push([t.proc, link(OEIL(a.procedure), a.procedure)]);
+      if (a.procedure) rows.push([t.proc, procedureLink(a.procedure, l)]);
     }
   }
   const also = [...new Set([...(l === 'en' ? [] : [p.names.en]), ...p.also])].filter((x) => !name.toLowerCase().includes(x.toLowerCase()));

@@ -14,7 +14,7 @@ import { DIST, SITE, LANGS, htmlFiles, pathOf, isUnlisted, read, headOf, decode,
 import { WITHOUT_BOX, addBox, betterTitle, legislationOf, lawOf, listOf, questionsOf } from './law_facts.mjs';
 
 const OG_IMAGE = `${SITE}/assets/brubru_og_image.png`;
-const NOT_EXPLAINERS = new Set(['api', 'eucanon', 'guides', 'legislacio-ue-catala', 'explainers']);
+const NOT_EXPLAINERS = new Set(['api', 'eucanon', 'guides', 'legislacio-ue-catala', 'explainers', 'procedures']);
 
 /** The language versions of a page: {en: '/x/', ca: '/x/ca.html'} or {en: '/x/en/', ca: '/x/ca/'}. */
 function versions(path) {
@@ -183,6 +183,7 @@ const HUB = {
   it: ["Nuove leggi e proposte dell'UE, spiegate", "Spiegazioni gratuite delle leggi nuove e proposte dell'UE: che cosa dice ogni testo, chi decide e che cosa cambia per voi. In sei lingue.", 'Altro su Brubru', 'EU Canon: le leggi in vigore, spiegate', 'Biblioteca di guide', "Legislazione dell'UE in catalano"],
   nl: ['Nieuwe EU-wetten en voorstellen, uitgelegd', 'Gratis uitleg bij nieuwe en voorgestelde EU-wetten: wat elke tekst zegt, wie beslist en wat er voor u verandert. In zes talen.', 'Meer van Brubru', 'EU Canon: geldende wetten, uitgelegd', 'Bibliotheek met gidsen', 'EU-wetgeving in het Catalaans'],
 };
+const PROCEDURES = {"en": "EU legislative procedures: status and timeline", "es": "Procedimientos legislativos de la UE: estado y calendario (en inglés)", "ca": "Procediments legislatius de la UE: estat i calendari (en anglès)", "fr": "Procédures législatives de l'UE : état et calendrier (en anglais)", "it": "Procedure legislative dell'UE: stato e calendario (in inglese)", "nl": "EU-wetgevingsprocedures: stand van zaken en tijdlijn (in het Engels)"};
 const NAMES = { en: 'English', es: 'Español', ca: 'Català', fr: 'Français', it: 'Italiano', nl: 'Nederlands' };
 
 function writeHub() {
@@ -249,7 +250,7 @@ ${listOf(l, true).map((x) => `      <li><a href="${x.path}${l === 'en' ? '' : `$
   </main>
   <footer>
     <h2>${text(more)}</h2>
-    <p><a href="${canonHref}">${text(canon)}</a> · <a href="/guides/">${text(guides)}</a> · <a href="/legislacio-ue-catala/">${text(catalan)}</a></p>
+    <p><a href="${canonHref}">${text(canon)}</a> · <a href="/procedures/">${text(PROCEDURES[l])}</a> · <a href="/guides/">${text(guides)}</a> · <a href="/legislacio-ue-catala/">${text(catalan)}</a></p>
     <a href="https://beresol.eu"><img src="/assets/beresol-logo.webp" width="32" height="32" alt="Beresol"></a>
   </footer>
 </body>

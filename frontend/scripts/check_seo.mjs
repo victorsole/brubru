@@ -52,6 +52,9 @@ for (const file of htmlFiles()) {
   // Every law page says its name, its number and whether it is in force (29 Dec 2026).
   const lawPage = /^\/eucanon\/[^/]+\/$/.test(path) || (/^\/[a-z0-9-]+\/$/.test(path) && /class="hero|deep dive/i.test(html) && existsSync(resolve(file, '../ca.html')) && !/^\/(eucanon|explainers|mcp|api|about|terms|privacy|cookies|contact|subprocessors)\/$/.test(path));
   if (lawPage && !NOT_ONE_LAW.has(path) && !WITHOUT_BOX.has(path) && !html.includes('data-law-facts')) faults.push(lawOf(path) ? `${path} lost its essentials box` : `${path} has no line in scripts/law_names.txt: add one and run backend/scripts/build_law_facts.py`);
+  // A procedure moves: a page read at the Observatory long ago may state an old status.
+  const readOn = path.startsWith('/procedures/2') && meta(html, 'brubru:last-reviewed');
+  if (readOn && Date.now() - Date.parse(readOn) > 14 * 864e5) warnings.push(`${path} was read at the Observatory on ${readOn}: rebuild with backend/scripts/build_procedure_pages.py`);
   const t = title(html);
   if (!t) faults.push(`${path} has no title`);
   const said = `${lang(html)} ${t}`;   // "MiFID II: Directiva 2014/65/UE" is right in Spanish and in Catalan

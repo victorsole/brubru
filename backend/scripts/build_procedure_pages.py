@@ -426,7 +426,7 @@ th,td{text-align:left;vertical-align:top;padding:.55rem .7rem .55rem 0;border-bo
 details{border-bottom:1px solid var(--line);padding:.8rem 0}summary{font-weight:700;cursor:pointer}details p{margin-top:.4rem;max-width:46rem}
 .cta{background:linear-gradient(120deg,#0369a1,#7e3bbf);color:#fff;border-radius:12px;padding:1.8rem}.cta p{margin-bottom:1.1rem}
 .footer{border-top:1px solid var(--line);background:#faf8f3;padding:1.6rem 2rem;font-size:.95rem;color:var(--soft)}.footer div{max-width:980px;margin:0 auto;display:flex;gap:1.5rem;align-items:center}.footer img{height:44px;width:auto}
-@media(max-width:767px){main{padding:1.1rem 1.25rem 2.5rem}.header{padding:.8rem 1.25rem}.header .button{display:none}h1{font-size:1.9rem;overflow-wrap:anywhere}.lead,.answer{font-size:1.1rem}
+@media(max-width:767px){.scroll:not(.list) table{font-size:.92rem}.scroll:not(.list) :is(th,td){padding-right:.45rem}.list thead{display:none}.list tr{display:grid;grid-template-columns:auto 1fr;column-gap:1rem;padding:.7rem 0;border-bottom:1px solid #e5e7eb}.list th,.list td{padding:0;border:0}.list th{grid-column:1/-1}main{padding:1.1rem 1.25rem 2.5rem}.header{padding:.8rem 1.25rem}.header .button{display:none}h1{font-size:1.9rem;overflow-wrap:anywhere}.lead,.answer{font-size:1.1rem}
 .steps{grid-template-columns:1fr;gap:0;border-left:4px solid var(--line);margin-left:.4rem}.step{border-top:0;padding:.35rem 0 .35rem 1.3rem;flex-direction:row;justify-content:space-between;gap:1rem}.step__dot{left:-11px;top:.6rem}
 .timeline li{grid-template-columns:1fr;gap:0}.two{grid-template-columns:1fr;gap:1.5rem}.cols{columns:1}.footer{padding:1.4rem 1.25rem}.footer div{flex-direction:column;align-items:flex-start}}
 """
@@ -459,10 +459,10 @@ def shell(title, desc, url, today, data, body) -> str:
 
 def index(pages: list, today: str) -> str:
     rows = "".join(f'<tr><th scope="row"><a href="/procedures/{slug(r)}/">{E(n)}</a></th><td>{r}</td><td>{E(st)}</td></tr>' for r, n, st in sorted(pages, reverse=True))
-    title, desc, url = "EU legislative procedures: status and timeline", "EU laws in the making, by name and procedure number: status, who decides, every step so far, what comes next and the official documents.", f"{SITE}/procedures/"
+    title, desc, url = "EU legislative procedures: status and timeline", "EU laws and proposals, by name and procedure number: whether each is law, who decides, every step so far, what comes next and the official documents.", f"{SITE}/procedures/"
     data = {"@context": "https://schema.org", "@type": "CollectionPage", "url": url, "name": title, "description": desc, "inLanguage": "en", "dateModified": today}
     body = f"""<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Brubru</a> <span>/</span> EU legislative procedures</nav><section class="hero"><h1>EU legislative procedures</h1><p class="lead">{desc}</p></section>
-<section><div class="scroll"><table><thead><tr><th scope="col">Law or proposal</th><th scope="col">Procedure</th><th scope="col">Where it stands</th></tr></thead><tbody>{rows}</tbody></table></div></section>"""
+<section><div class="scroll list"><table><thead><tr><th scope="col">Law or proposal</th><th scope="col">Procedure</th><th scope="col">Where it stands</th></tr></thead><tbody>{rows}</tbody></table></div></section>"""
     return shell(title, desc, url, today, data, body)
 
 
@@ -507,7 +507,9 @@ def main() -> None:
     for p in read_all:
         d = out / slug(p["ref"])
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(build(p, notes.get(p["ref"], {}), laws, today, others), encoding="utf-8")
+        copy = pathlib.Path(a.cache) / f"{slug(p['ref'])}.html" if a.cache else None
+        seen = dt.date.fromtimestamp(copy.stat().st_mtime).isoformat() if copy else today      # the day the Observatory was read
+        (d / "index.html").write_text(build(p, notes.get(p["ref"], {}), laws, seen, others), encoding="utf-8")
     state = lambda p: "Law" if step_of(p) == 5 else {1: "In committee", 2: "Voted in committee", 3: "Parliament ready to negotiate", 4: "Text agreed"}.get(step_of(p), "Proposal")
     (out / "index.html").write_text(index([(p["ref"], n, state(p)) for p, (_, n) in zip(read_all, others)], today), encoding="utf-8")
     print(f"[OK] {len(read_all)} pages in {out}")
