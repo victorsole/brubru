@@ -6304,7 +6304,9 @@
       "status": {
         "open": "Open",
         "closed": "Gesloten",
-        "awarded": "Toegewezen"
+        "awarded": "Toegewezen",
+        "cancelled": "Geannuleerd",
+        "unknown": "Status niet vermeld"
       },
       "searchButton": "Zoeken",
       "loading": "Aanbestedingen worden geladen...",

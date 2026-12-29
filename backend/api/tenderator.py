@@ -19,7 +19,7 @@ Endpoints:
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Query, Depends, BackgroundTasks
 from fastapi import status as http_status  # not `status`: routes take a `status` query parameter
@@ -1792,7 +1792,7 @@ def get_intl_coop_summary(
         "**Try it**: `/api/tenders/unified-feed?source=ted&limit=20`\n\n"
         "**You get back**: `items` (id, source, external_id, title, description, status, deadline, budget, "
         "currency, source_url, organisation, country, programme, published_at, detected_lang), soonest "
-        "deadline first, `totals` per source (null unless `include_totals=true`, which counts every match and takes longer) and `totals_capped`, naming any source whose total is a floor "
+        "deadline first; with `source=matches` also `new_this_week`, how many of the matches appeared in the last 7 days; `totals` per source (null unless `include_totals=true`, which counts every match and takes longer) and `totals_capped`, naming any source whose total is a floor "
         "rather than a count (empty otherwise). Blue tier only."
     ),
 )
@@ -2636,6 +2636,13 @@ def get_unified_feed(
                 total_proposal_matches = 0
                 total_tender_matches = 0
                 total_agency_matches = 0
+                # Of the same matches, how many appeared in the last 7 days: a TED match by when it was
+                # made, a call scored on the fly by when Brubru first saw it.
+                week_ago = now - timedelta(days=7)
+                new_this_week = 0
+
+                def _recent(seen) -> bool:
+                    return seen is not None and seen.replace(tzinfo=None) >= week_ago
 
                 bucket_ted: List[Dict[str, Any]] = []
                 bucket_proposals: List[Dict[str, Any]] = []
@@ -2655,6 +2662,7 @@ def get_unified_feed(
                     if q:
                         qry_ted = qry_ted.filter(Tender.title.ilike(f"%{q}%"))
                     total_ted_matches = qry_ted.count()
+                    new_this_week += qry_ted.filter(TenderMatch.created_at >= week_ago).count()
                     if match_source == "ted":
                         ted_limit = limit
                         ted_offset = offset
@@ -2690,7 +2698,7 @@ def get_unified_feed(
                     # Score every open call, then read the cards of the page only.
                     rows_prop = qry_prop.with_entities(
                         FtCallForProposals.id, FtCallForProposals.title, FtCallForProposals.status,
-                        FtCallForProposals.description).all() if kw_lower else []
+                        FtCallForProposals.description, FtCallForProposals.first_seen_at).all() if kw_lower else []
                     scored: List[Tuple[float, Any]] = []
                     for p in rows_prop:
                         title_l = (p.title or "").lower()
@@ -2708,6 +2716,7 @@ def get_unified_feed(
                             scored.append((score, p))
                     scored.sort(key=lambda x: x[0], reverse=True)
                     total_proposal_matches = len(scored)
+                    new_this_week += sum(_recent(p.first_seen_at) for _, p in scored)
                     take_offset = offset if match_source == "ft_proposals" else 0
                     take_limit = limit if match_source == "ft_proposals" else max(1, limit // 3)
                     page_prop = scored[take_offset : take_offset + take_limit]
@@ -2733,7 +2742,7 @@ def get_unified_feed(
                     rows_tend = qry_tend.with_entities(
                         FtCallForTenders.id, FtCallForTenders.title, FtCallForTenders.cpv_codes,
                         FtCallForTenders.contracting_authority,
-                        FtCallForTenders.description,
+                        FtCallForTenders.description, FtCallForTenders.first_seen_at,
                     ).all() if (kw_lower or cpv_two or countries) else []
                     scored: List[Tuple[float, Any]] = []
                     for ftt in rows_tend:
@@ -2760,6 +2769,7 @@ def get_unified_feed(
                             scored.append((score, ftt))
                     scored.sort(key=lambda x: x[0], reverse=True)
                     total_tender_matches = len(scored)
+                    new_this_week += sum(_recent(t.first_seen_at) for _, t in scored)
                     take_offset = offset if match_source == "ft_tenders" else 0
                     take_limit = limit if match_source == "ft_tenders" else max(1, limit // 3)
                     page_tend = scored[take_offset : take_offset + take_limit]
@@ -2823,6 +2833,7 @@ def get_unified_feed(
                             scored.append((score, ar))
                     scored.sort(key=lambda x: x[0], reverse=True)
                     total_agency_matches = len(scored)
+                    new_this_week += sum(_recent(ar.creation_date) for _, ar in scored)
                     take_offset = offset if match_source == "agency" else 0
                     take_limit = limit if match_source == "agency" else max(1, limit // 4)
                     bucket_agency = [
@@ -2863,6 +2874,7 @@ def get_unified_feed(
                         "ft_projects": 0,
                         "agency": total_agency_matches,
                     },
+                    "new_this_week": new_this_week,
                     "items": items,
                     "personalised_applied": personalised_applied,
                     "personalised_requested": personalised,

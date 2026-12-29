@@ -5,6 +5,7 @@ import type { Tender, TenderMatch } from '../../pages/tenderator_page';
 import { useAuth } from '../../hooks/use_auth';
 import './tender_detail.css';
 import { uiDateLocale } from '../../i18n/config';
+import { tenderStatusLabel } from './tender_status';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -385,7 +386,7 @@ export const TenderDetail = ({
               {getSectorName(tender.cpv_main)}
             </span>
             <span className={`tender-detail__badge tender-detail__badge--status tender-detail__badge--${tender.status}`}>
-              {tender.status}
+              {tenderStatusLabel(t, tender.status)}
             </span>
             {regulatoryRisk && regulatoryRisk.risk_level !== 'low' && (
               <span className={`tender-detail__badge ${getRiskBadgeClass(regulatoryRisk.risk_level)}`}>

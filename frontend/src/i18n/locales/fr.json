@@ -4001,7 +4001,9 @@
       "status": {
         "open": "Ouvert",
         "closed": "Fermé",
-        "awarded": "Attribué"
+        "awarded": "Attribué",
+        "cancelled": "Annulé",
+        "unknown": "Statut non précisé"
       },
       "searchButton": "Rechercher",
       "loading": "Chargement des appels d'offres...",

@@ -84,6 +84,17 @@
   color: #553c9a;
 }
 
+.tender-detail__badge--forthcoming {
+  background: #bee3f8;
+  color: #2a4365;
+}
+
+.tender-detail__badge--cancelled,
+.tender-detail__badge--unknown {
+  background: #edf2f7;
+  color: #4a5568;
+}
+
 .tender-detail__title {
   font-size: 1.75rem;
   font-weight: 700;

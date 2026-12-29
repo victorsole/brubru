@@ -4001,7 +4001,9 @@
       "status": {
         "open": "Abierta",
         "closed": "Cerrada",
-        "awarded": "Adjudicada"
+        "awarded": "Adjudicada",
+        "cancelled": "Cancelada",
+        "unknown": "Estado no indicado"
       },
       "searchButton": "Buscar",
       "loading": "Cargando licitaciones...",

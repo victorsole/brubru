@@ -4001,7 +4001,9 @@
       "status": {
         "open": "Open",
         "closed": "Closed",
-        "awarded": "Awarded"
+        "awarded": "Awarded",
+        "cancelled": "Cancelled",
+        "unknown": "Status not stated"
       },
       "searchButton": "Search",
       "loading": "Loading tenders...",

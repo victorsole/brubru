@@ -1329,7 +1329,9 @@
       "status": {
         "open": "Aperto",
         "closed": "Chiuso",
-        "awarded": "Aggiudicato"
+        "awarded": "Aggiudicato",
+        "cancelled": "Annullato",
+        "unknown": "Stato non indicato"
       },
       "searchButton": "Cerca",
       "loading": "Caricamento bandi...",
