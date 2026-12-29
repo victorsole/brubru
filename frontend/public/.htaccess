@@ -9,6 +9,24 @@
   # exclusions below, which would end the rewriting for the law translations.
   RewriteRule ^legislacio-ue-catala/null/?$ /legislacio-ue-catala/ [R=301,L]
   RewriteRule ^legislacio-ue-catala/32025l1892/?$ /legislacio-ue-catala/32025L1892/ [R=301,L]
+  # These numbers belong to a real regulation: never send its readers to another law. When that
+  # regulation gets its own Catalan page, the page wins.
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^legislacio-ue-catala/(?:31989R0548|31996R0704|31998R(?:0386|0575)|31999R0036|32002R0840|32004R(?:0037|0054|0411|0433|0446|0545|0600|0631|0634|0637|0667|0741|0785|0834|0853|0869|0926)|32005R(?:0006|0037|0105|0358|0378)|32006R(?:0066|0084|0216|0217|0952)|32007R(?:0088|0116|0141|0142|0148|0149|0160|0161|0166|0306|0321|0324|0327|0864)|32008R(?:0167|0169|0180|0181|0182|0192|0197|0198|0207|0212|0331|0357|0360|0365|0400|0415|0416|0438|0541|0552|0553|0566|0571|0580|0622|0755|0763|0767|0770|0771|0784)|32009R(?:0042|0045|0046|0047|0052|0097|0103|0112|0113|0162|0184|0344|0386|0387|0401|0430|0446|0447|0450|0452|0477|0490|0593|0626|0698|0708|0964|0965|1010|1023)|32010R(?:0008|0009|0030|0031|0032|0036|0066|0082|0097|0109|0110|0114|0115|0116|0118|0147|0148|0152|0229|0234|0237|0238|0249|0250|0256|0257|0273|0404|0429|0465|0473|0478|0558|0697|0713|0717|0783|0812)|32011R(?:0031|0036|0091|0092|0094|0095|0096|0097|0102|0106|0112|0113|0118|0126|0160|0161|0182|0189|0194|0196|0202|0207|0208|0209|0213|0217|0234|0305|0343|0349|0374|0404|0406|0443|0448|0501|0505|0513|0514|0620|0637|0719|0731|0853)|32012R(?:0015|0022|0023|0044|0055|0075|0076|0085|0105|0118|0136|0145|0148|0149|0154|0177|0186|0187|0188|0200|0201|0202|0218|0231|0297|0308|0399|0434|0451|0471|0488|0491|0493|0510|0642|0643|0649|0712|0735)|32013R(?:0007|0035|0040|0042|0043|0049|0051|0072|0086|0115|0126|0145|0150|0155|0160|0162|0172|0175|0197|0200|0202|0206|0245|0267|0275|0285|0346|0402|0434|0454|0462|0473|0489|0628|0659|0671|0785)|32014R(?:0011|0012|0016|0017|0018|0020|0021|0028|0040|0044|0048|0049|0050|0051|0057|0059|0066|0068|0069|0070|0071|0078|0085|0089|0094|0107|0115|0116|0119|0143|0172|0180|0181|0185|0198|0204|0218|0228|0241|0251|0257|0295|0315|0326|0334|0368|0369|0447|0480|0481|0492|0505|0508|0514|0537|0640|0665|0691|0717|0733|0764|0821|0835|0853|0866|0907|0910|0912|0928))(?:/|$) - [R=404,L]
+  # Decisions, directives and recommendations once published under the letter R (bug B181, 29 Dec 2026).
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/legislacio-ue-catala/3$1D$2/index.html -f
+  RewriteRule ^legislacio-ue-catala/3(\d{4})R(\d{4})(?:/(?:index\.html)?)?$ /legislacio-ue-catala/3$1D$2/ [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/legislacio-ue-catala/3$1L$2/index.html -f
+  RewriteRule ^legislacio-ue-catala/3(\d{4})R(\d{4})(?:/(?:index\.html)?)?$ /legislacio-ue-catala/3$1L$2/ [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/legislacio-ue-catala/3$1H$2/index.html -f
+  RewriteRule ^legislacio-ue-catala/3(\d{4})R(\d{4})(?:/(?:index\.html)?)?$ /legislacio-ue-catala/3$1H$2/ [R=301,L]
+  RewriteRule ^legislacio-ue-catala/32026D1472(?:/(?:index\.html)?)?$ /legislacio-ue-catala/32026L1472/ [R=301,L]
   RewriteRule ^api/(v2/)?openapi\.json$ https://brubru-production.up.railway.app/api/$1openapi.json [R=302,L]
 
   # Exclude static content directories from SPA routing

@@ -31,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -285,18 +286,37 @@ def classify_act(title: str) -> tuple:
     return 'Altres', 'Other'
 
 
+def _fold(text: str) -> str:
+    """Lower case without accents ("Decisió" -> "decisio")."""
+    return ''.join(c for c in unicodedata.normalize('NFD', text.lower()) if not unicodedata.combining(c))
+
+
 def detect_doc_type(title: str) -> str:
-    """Detect document type from title."""
-    t = title.lower()
-    if 'implementing regulation' in t or "reglament d'execucio" in t.lower():
-        return 'implementing'
-    if 'delegated regulation' in t or 'reglament delegat' in t.lower():
-        return 'delegated'
-    if 'directive' in t or 'directiva' in t.lower():
-        return 'directive'
-    if 'decision' in t or 'decisio' in t.lower():
-        return 'decision'
-    return 'regulation'
+    """Detect document type from title. The type is the FIRST act named: "Directiva ... que modifica la Decisió"
+    is a directive. Until 29 Dec 2026 the accent of "Decisió" was not read, so decisions were stored as regulations."""
+    t = _fold(title)
+    named = [(t.find(w), kind) for w, kind in (
+        ('implementing regulation', 'implementing'), ("reglament d'execucio", 'implementing'), ('reglament d’execucio', 'implementing'),
+        ('delegated regulation', 'delegated'), ('reglament delegat', 'delegated'),
+        ('regulation', 'regulation'), ('reglament', 'regulation'),
+        ('directive', 'directive'), ('directiva', 'directive'),
+        ('decision', 'decision'), ('decisio', 'decision'),
+        ('recommendation', 'recommendation'), ('recomanacio', 'recommendation')) if w in t]
+    # At the same place "reglament delegat" stands before "reglament" in the list above: min() keeps the first.
+    return min(named, key=lambda x: x[0])[1] if named else 'regulation'
+
+
+def celex_type_conflict(celex: str, title: str) -> str:
+    """Why this number cannot belong to this title, or ''. Only when the title BEGINS with the kind of act.
+
+    The batches of March to July 2026 read their numbers from a queue file in which every act was an "R": 9,656
+    decisions, directives and recommendations were published at the address of a regulation (bug B181)."""
+    m = re.match(r'^3\d{4}([RLDH])\d{4}', celex or '')
+    first = re.match(r'\W*(reglament|regulation|directiv|decisi|recomanaci|recommendation)', _fold(title or ''))
+    if not m or not first:
+        return ''
+    letter = {'reglament': 'R', 'regulation': 'R', 'directiv': 'L', 'decisi': 'D'}.get(first[1], 'H')
+    return '' if letter == m[1] else f'{celex} has the letter {m[1]} but the title says {letter}: {title[:80]}'
 
 
 def audit_translation(celex: str) -> list:
@@ -385,6 +405,10 @@ def import_to_db(celex: str, title_ca: str, articles: int, recitals: int, size: 
     from core.database import SessionLocal
     from models.catalan_translation import CatalanTranslation
     from datetime import datetime
+
+    conflict = celex_type_conflict(celex, title_ca)
+    if conflict:
+        raise ValueError(conflict)
 
     cat_ca, cat_en = classify_act(title_ca)
     doc_type = detect_doc_type(title_ca)
