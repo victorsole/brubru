@@ -18,8 +18,6 @@ COR = _sheet(3, "ST-16648-2026-COR-1", datetime(2026, 12, 2, tzinfo=UTC), "DIREC
 
 class _DB:
     def execute(self, statement, *a):
-        if "legislative_carriages" in str(statement):
-            return _Result([])
         return _Result([{**TALLY, "vote_key": "council-ST-16648-2026-INIT"}]
                        if "ep_roll_call_votes" in str(statement) else [INIT, REV, COR])
 
@@ -45,8 +43,7 @@ def test_the_list_hides_the_replaced_sheet_and_the_item_names_its_replacement(ba
 def test_the_replaced_sheet_counts_as_changed_when_its_revision_arrived():
     class _Unread(_DB):
         def execute(self, statement, *a):
-            sql = str(statement)
-            return _Result([] if "ep_roll_call_votes" in sql or "legislative_carriages" in sql else [INIT, REV])
+            return _Result([] if "ep_roll_call_votes" in str(statement) else [INIT, REV])
 
     old = _client(_Unread()).get(f"/api/v2/council/council-voting-results/{INIT['id']}").json()
     assert old["updated_date"].startswith("2026-12-01")

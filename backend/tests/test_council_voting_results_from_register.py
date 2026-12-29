@@ -48,13 +48,8 @@ class _Old:
 class _DB:
     old = None
 
-    short_titles = [{"ref": "2026/0044(COD)", "title": "Wine names"}]
-
     def execute(self, statement, *a):
-        sql = str(statement)
-        if "legislative_carriages" in sql:
-            return _Result(self.short_titles)
-        return _Result([TALLY] if "ep_roll_call_votes" in sql else SHEETS)
+        return _Result([TALLY] if "ep_roll_call_votes" in str(statement) else SHEETS)
 
     def query(self, *a):
         return self
@@ -78,7 +73,7 @@ def test_the_list_carries_the_sheet_and_the_tally():
     r = _client(_DB()).get("/api/v2/council/council-voting-results")
     assert r.status_code == 200 and r.json()["total"] == 2
     first, second = r.json()["data"]
-    assert first["title"] == "Wine names"
+    assert first["title"] == "Regulation on wine names"
     assert (first["meeting_date"], first["document_date"][:10]) == ("2026-11-30", "2026-11-30")
     assert (first["interinstitutional_ref"], first["council_configuration"], first["document_ref"]) == (
         "2026/0044(COD)", "TTE", "ST 16638 2026 INIT")
@@ -174,7 +169,7 @@ class _Rewritten(_DB):
     def execute(self, statement, *a):
         sql = str(statement)
         if "ep_roll_call_votes" not in sql:
-            return _Result([] if "legislative_carriages" in sql else SHEETS)
+            return _Result(SHEETS)
         self.asked.append(sql)
         # only the columns the query names, as the database would
         columns = [c.strip() for c in sql.split("SELECT")[1].split("FROM")[0].split(",")]
@@ -200,12 +195,15 @@ def test_a_tally_without_updated_at_falls_back_to_created_at_and_an_older_one_ch
     assert got({**TALLY, "created_at": old, "updated_at": old}).startswith("2026-11-30")
 
 
-def test_the_route_gives_the_stored_rows_title_and_meeting_day():
-    """The API and the MEUB card must agree (B188): both use council_vote_titles."""
-    class _NoShort(_DB):
-        short_titles = [{"ref": "2026/0044(COD)", "title": "CO2 standards for new cars"}]   # another file's
+def test_the_route_names_the_act_and_gives_the_vote_day_apart_from_the_sheet_day():
+    late = [{**SHEETS[0], "published_date": datetime(2026, 12, 18, tzinfo=UTC)}]
 
-    first = _client(_NoShort()).get("/api/v2/council/council-voting-results").json()["data"][0]
-    assert first["title"] == "Regulation on wine names"
-    one = _client(_NoShort()).get(f"/api/v2/council/council-voting-results/{SHEETS[0]['id']}").json()
-    assert (one["title"], one["meeting_date"]) == ("Regulation on wine names", "2026-11-30")
+    class _Late(_DB):
+        def execute(self, statement, *a):
+            return _Result([] if "ep_roll_call_votes" in str(statement) else late)
+
+    c = _client(_Late())
+    one = c.get(f"/api/v2/council/council-voting-results/{SHEETS[0]['id']}").json()
+    assert (one["title"], one["meeting_date"], one["document_date"][:10]) == (
+        "Regulation on wine names", "2026-11-30", "2026-12-18")
+    assert c.get("/api/v2/council/council-voting-results?published_from=2026-12-18").json()["total"] == 1

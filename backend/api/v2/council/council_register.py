@@ -107,7 +107,7 @@ GET /api/v2/council/council-voting-results?limit=5
 **You get back**
 A `PaginatedResponse` of items with `id`, `title`, `document_ref`, `interinstitutional_ref`, `council_configuration`, `votes_for`, `votes_against`, `votes_abstention`, `country_votes`, `pdf_url`, `public_url`, `body_txt`, `body_html`, `document_date`, `meeting_date`, `creation_date` and `updated_date`.
 
-`title` is the name of the act alone: the short name Brubru's legislative tracker gives the file where it agrees with the sheet, else the name printed on the sheet (budget votes always the sheet's). `meeting_date` is the day of the Council meeting that took the vote, or the day a written procedure ended; null when the sheet does not say. `document_date` is the date of the sheet.""",
+`title` is the name of the act as the sheet prints it, without the 'Voting result' heading or what follows the name. `meeting_date` is the day of the vote: the day of the Council meeting (the first day of a two-day meeting) or the day a written procedure ended; null when the sheet does not say. `document_date` is the day the sheet was published in the register, which can be days or weeks later.""",
 )
 async def list_council_voting_results(
     request: Request,
