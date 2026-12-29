@@ -42,7 +42,7 @@ _READ = text(r"""
     SELECT c.id::text AS id, c.oeil_procedure_ref AS ref, c.current_status::text AS status,
            c.source::text AS source, c.oeil_key_events AS events, c.last_updated,
            COALESCE(p.oeil_status,
-                    substring(c.oeil_text_body from 'Status\s+(Procedure rejected|Procedure completed|Procedure lapsed or withdrawn)'))
+                    substring(c.oeil_text_body from 'Status\s+(Procedure rejected|Procedure completed|Procedure lapsed or withdrawn|Awaiting Parliament.s vote)'))
                AS oeil_status,
            p.key_events AS procedure_events,
            (SELECT count(*) FROM user_carriage_tracks t

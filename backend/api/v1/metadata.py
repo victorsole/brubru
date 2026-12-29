@@ -431,7 +431,7 @@ PROCEDURE_STATUSES = [
     {"slug": "announced", "name": "Announced", "description": "Procedure announced but not yet tabled"},
     {"slug": "legislative_initiative", "name": "Legislative initiative", "description": "EP own-initiative legislative request"},
     {"slug": "tabled", "name": "Tabled", "description": "Proposal formally tabled by Commission"},
-    {"slug": "close_to_adoption", "name": "Close to adoption", "description": "Legislative files: an agreed text approved in committee, or a Parliament vote not referred back. Own-initiative and resolution files: committee report tabled, plenary vote pending"},
+    {"slug": "close_to_adoption", "name": "Close to adoption", "description": "Legislative files: an agreed text approved in committee, or a Parliament vote not referred back. Own-initiative and resolution files: voted in committee or awaiting the plenary vote"},
     {"slug": "completed", "name": "Completed", "description": "Procedure completed (adopted or otherwise terminated)"},
     {"slug": "adopted", "name": "Adopted", "description": "Final act adopted and published. Own-initiative and resolution files: adopted by Parliament in plenary"},
     {"slug": "blocked", "name": "Blocked", "description": "9+ months without progress"},

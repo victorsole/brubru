@@ -337,8 +337,8 @@ def infer_carriage_status(event_types, stage: Optional[str] = None,
     reading", "Final act published in Official Journal", ...). The procedure type
     in `procedure_ref` decides what brings a file near adoption (B224, 29 Dec 2026):
 
-    INI, INL, RSP: a tabled committee report is CLOSE_TO_ADOPTION; the plenary
-    vote ("Decision by Parliament") is ADOPTED, unless OEIL says rejected.
+    INI, INL, RSP: a committee vote, a tabled report or OEIL's "Awaiting
+    Parliament's vote" is CLOSE_TO_ADOPTION; the plenary vote ("Decision by Parliament") is ADOPTED, unless OEIL says rejected.
 
     COD, CNS, APP, NLE: CLOSE_TO_ADOPTION only once a committee has approved the
     agreed interinstitutional text, or Parliament has decided and did not refer
@@ -370,9 +370,10 @@ def infer_carriage_status(event_types, stage: Optional[str] = None,
             return "adopted"
         if "procedure completed" in st:  # ended without a vote on a text
             return "completed"
-        if has("committee report tabled"):
+        # voted in committee and not yet in plenary (Victor, 29 Dec 2026)
+        if has("committee report tabled", "vote in committee") or "awaiting parliament's vote" in st.replace("’", "'"):
             return "close_to_adoption"
-        return "tabled" if has(*committee, *tabled) else None
+        return "tabled" if has(*tabled) else None
     if has("act adopted by council") or "procedure completed" in st:
         return "completed"
     if kind in _LEGISLATIVE_TYPES:

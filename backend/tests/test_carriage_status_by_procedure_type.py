@@ -24,7 +24,11 @@ def status(ref, *events, stage=None):
 @pytest.mark.parametrize("kind", ["INI", "INL", "RSP"])
 def test_parliaments_own_texts(kind):
     ref = f"2026/0001({kind})"
-    assert status(ref, REFERRAL, VOTE) == "tabled"
+    assert status(ref, REFERRAL) == "tabled"
+    assert status(ref, REFERRAL, VOTE) == "close_to_adoption"
+    for awaiting in ("Awaiting Parliament's vote", "Awaiting Parliament’s vote"):
+        assert status(ref, REFERRAL, stage=awaiting) == "close_to_adoption"
+    assert status(ref, REFERRAL, stage="Awaiting committee decision") == "tabled"
     assert status(ref, REFERRAL, VOTE, REPORT) == "close_to_adoption"
     assert status(ref, REFERRAL, REPORT, PLENARY) == "adopted"
     assert status(ref, PLENARY, stage="Procedure completed") == "adopted"
