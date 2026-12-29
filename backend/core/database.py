@@ -88,6 +88,10 @@ def _set_idle_in_transaction_timeout(dbapi_conn, _conn_record):
         cur = dbapi_conn.cursor()
         cur.execute("SET idle_in_transaction_session_timeout = '300000'")  # 5 min
         cur.close()
+        # Commit it: psycopg2 opened a transaction for the SET, and the pool's reset-on-return
+        # rolled it back, so from the second checkout on the cap was 0 (29 Dec 2026: production
+        # sessions sat idle in transaction for 26 min, each holding one of the pooler's 15 clients).
+        dbapi_conn.commit()
     except Exception as exc:  # never block a connection over this
         _db_log.warning("could not set idle_in_transaction_session_timeout: %s", exc)
 
