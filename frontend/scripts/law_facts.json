@@ -1,0 +1,1962 @@
+{
+ "checked": "2026-12-29",
+ "acts": {
+  "32000R0141": {
+   "celex": "32000R0141",
+   "type": "R",
+   "kind": "basic",
+   "num": "141/2000",
+   "eu": "EC",
+   "oj": "OJ L 18, 22.1.2000, p. 1",
+   "adopted": "1999-12-16",
+   "inForce": "2000-01-22",
+   "procedure": "1998/0240(COD)",
+   "replacedBy": "32026R2648",
+   "replacedOn": "2028-12-24"
+  },
+  "32001L0083": {
+   "celex": "32001L0083",
+   "type": "L",
+   "kind": "basic",
+   "num": "2001/83",
+   "eu": "EC",
+   "oj": "OJ L 311, 28.11.2001, p. 67",
+   "adopted": "2001-11-06",
+   "inForce": "2001-12-18",
+   "procedure": "1999/0134(COD)",
+   "replacedBy": "32026L2649",
+   "replacedOn": "2028-12-24"
+  },
+  "32004L0024": {
+   "celex": "32004L0024",
+   "type": "L",
+   "kind": "basic",
+   "num": "2004/24",
+   "eu": "EC",
+   "oj": "OJ L 136, 30.4.2004, p. 85",
+   "adopted": "2004-03-31",
+   "inForce": "2004-04-30",
+   "procedure": "2002/0008(COD)"
+  },
+  "32004R0726": {
+   "celex": "32004R0726",
+   "type": "R",
+   "kind": "basic",
+   "num": "726/2004",
+   "eu": "EC",
+   "oj": "OJ L 136, 30.4.2004, p. 1",
+   "adopted": "2004-03-31",
+   "inForce": "2004-05-20",
+   "procedure": "2001/0252(COD)",
+   "replacedBy": "32026R2648",
+   "replacedOn": "2028-12-24"
+  },
+  "32006R1901": {
+   "celex": "32006R1901",
+   "type": "R",
+   "kind": "basic",
+   "num": "1901/2006",
+   "eu": "EC",
+   "oj": "OJ L 378, 27.12.2006, p. 1",
+   "adopted": "2006-12-12",
+   "inForce": "2007-01-26",
+   "procedure": "2004/0217(COD)",
+   "replacedBy": "32026R2648",
+   "replacedOn": "2028-12-24"
+  },
+  "32007R1394": {
+   "celex": "32007R1394",
+   "type": "R",
+   "kind": "basic",
+   "num": "1394/2007",
+   "eu": "EC",
+   "oj": "OJ L 324, 10.12.2007, p. 121",
+   "adopted": "2007-11-13",
+   "inForce": "2007-12-30",
+   "applies": "2008-12-30",
+   "procedure": "2005/0227(COD)"
+  },
+  "32009L0138": {
+   "celex": "32009L0138",
+   "type": "L",
+   "kind": "basic",
+   "num": "2009/138",
+   "eu": "EC",
+   "oj": "OJ L 335, 17.12.2009, p. 1",
+   "adopted": "2009-11-25",
+   "inForce": "2010-01-06",
+   "procedure": "2007/0143(COD)"
+  },
+  "32010L0084": {
+   "celex": "32010L0084",
+   "type": "L",
+   "kind": "basic",
+   "num": "2010/84",
+   "eu": "EU",
+   "oj": "OJ L 348, 31.12.2010, p. 74",
+   "adopted": "2010-12-15",
+   "inForce": "2011-01-20",
+   "applies": "2012-07-21",
+   "procedure": "2008/0260(COD)"
+  },
+  "32011L0062": {
+   "celex": "32011L0062",
+   "type": "L",
+   "kind": "basic",
+   "num": "2011/62",
+   "eu": "EU",
+   "oj": "OJ L 174, 1.7.2011, p. 74",
+   "adopted": "2011-06-08",
+   "inForce": "2011-07-21",
+   "applies": "2013-01-02",
+   "procedure": "2008/0261(COD)"
+  },
+  "32011R1007": {
+   "celex": "32011R1007",
+   "type": "R",
+   "kind": "basic",
+   "num": "1007/2011",
+   "eu": "EU",
+   "oj": "OJ L 272, 18.10.2011, p. 1",
+   "adopted": "2011-09-27",
+   "inForce": "2011-11-07",
+   "applies": "2012-05-08",
+   "procedure": "2009/0006(COD)"
+  },
+  "32012L0026": {
+   "celex": "32012L0026",
+   "type": "L",
+   "kind": "basic",
+   "num": "2012/26",
+   "eu": "EU",
+   "oj": "OJ L 299, 27.10.2012, p. 1",
+   "adopted": "2012-10-25",
+   "inForce": "2012-11-16",
+   "applies": "2013-10-28",
+   "procedure": "2012/0025(COD)"
+  },
+  "32013R0575": {
+   "celex": "32013R0575",
+   "type": "R",
+   "kind": "basic",
+   "num": "575/2013",
+   "eu": "EU",
+   "oj": "OJ L 176, 27.6.2013, p. 1",
+   "adopted": "2013-06-26",
+   "inForce": "2013-06-28",
+   "applies": "2014-01-01",
+   "procedure": "2011/0202(COD)"
+  },
+  "32014L0065": {
+   "celex": "32014L0065",
+   "type": "L",
+   "kind": "basic",
+   "num": "2014/65",
+   "eu": "EU",
+   "oj": "OJ L 173, 12.6.2014, p. 349",
+   "adopted": "2014-05-15",
+   "inForce": "2014-07-02",
+   "procedure": "2011/0298(COD)"
+  },
+  "32014R0536": {
+   "celex": "32014R0536",
+   "type": "R",
+   "kind": "basic",
+   "num": "536/2014",
+   "eu": "EU",
+   "oj": "OJ L 158, 27.5.2014, p. 1",
+   "adopted": "2014-04-16",
+   "inForce": "2014-06-16",
+   "procedure": "2012/0192(COD)"
+  },
+  "32016D0633": {
+   "celex": "32016D0633",
+   "type": "D",
+   "kind": "decision",
+   "num": "2016/633",
+   "eu": "EU",
+   "oj": "OJ L 113, 27.4.2016, p. 32",
+   "adopted": "2014-07-23"
+  },
+  "32016R0429": {
+   "celex": "32016R0429",
+   "type": "R",
+   "kind": "basic",
+   "num": "2016/429",
+   "eu": "EU",
+   "oj": "OJ L 84, 31.3.2016, p. 1",
+   "adopted": "2016-03-09",
+   "inForce": "2016-04-20",
+   "applies": "2021-04-21",
+   "procedure": "2013/0136(COD)"
+  },
+  "32016R0679": {
+   "celex": "32016R0679",
+   "type": "R",
+   "kind": "basic",
+   "num": "2016/679",
+   "eu": "EU",
+   "oj": "OJ L 119, 4.5.2016, p. 1",
+   "adopted": "2016-04-27",
+   "inForce": "2016-05-24",
+   "applies": "2018-05-25",
+   "procedure": "2012/0011(COD)"
+  },
+  "32017D1283": {
+   "celex": "32017D1283",
+   "type": "D",
+   "kind": "decision",
+   "num": "2017/1283",
+   "eu": "EU",
+   "oj": "OJ L 187, 19.7.2017, p. 1",
+   "adopted": "2016-08-30"
+  },
+  "32017R0625": {
+   "celex": "32017R0625",
+   "type": "R",
+   "kind": "basic",
+   "num": "2017/625",
+   "eu": "EU",
+   "oj": "OJ L 95, 7.4.2017, p. 1",
+   "adopted": "2017-03-15",
+   "inForce": "2017-04-27",
+   "applies": "2019-12-14",
+   "procedure": "2013/0140(COD)"
+  },
+  "32018D0859": {
+   "celex": "32018D0859",
+   "type": "D",
+   "kind": "decision",
+   "num": "2018/859",
+   "eu": "EU",
+   "oj": "OJ L 153, 15.6.2018, p. 1",
+   "adopted": "2017-10-04"
+  },
+  "32018L1972": {
+   "celex": "32018L1972",
+   "type": "L",
+   "kind": "basic",
+   "num": "2018/1972",
+   "eu": "EU",
+   "oj": "OJ L 321, 17.12.2018, p. 36",
+   "adopted": "2018-12-11",
+   "inForce": "2018-12-20",
+   "applies": "2020-12-21",
+   "procedure": "2016/0288(COD)"
+  },
+  "32019R0881": {
+   "celex": "32019R0881",
+   "type": "R",
+   "kind": "basic",
+   "num": "2019/881",
+   "eu": "EU",
+   "oj": "OJ L 151, 7.6.2019, p. 15",
+   "adopted": "2019-04-17",
+   "inForce": "2019-06-27",
+   "procedure": "2017/0225(COD)"
+  },
+  "32019R2175": {
+   "celex": "32019R2175",
+   "type": "R",
+   "kind": "basic",
+   "num": "2019/2175",
+   "eu": "EU",
+   "oj": "OJ L 334, 27.12.2019, p. 1",
+   "adopted": "2019-12-18",
+   "inForce": "2019-12-30",
+   "procedure": "2017/0230(COD)"
+  },
+  "32020D1412": {
+   "celex": "32020D1412",
+   "type": "D",
+   "kind": "decision",
+   "num": "2020/1412",
+   "eu": "EU",
+   "oj": "OJ L 332, 12.10.2020, p. 45",
+   "adopted": "2020-03-02"
+  },
+  "32020R0776": {
+   "celex": "32020R0776",
+   "type": "R",
+   "kind": "implementing",
+   "num": "2020/776",
+   "eu": "EU",
+   "oj": "OJ L 189, 15.6.2020, p. 1",
+   "adopted": "2020-06-12",
+   "inForce": "2020-06-16",
+   "trade": true
+  },
+  "32021R2011": {
+   "celex": "32021R2011",
+   "type": "R",
+   "kind": "implementing",
+   "num": "2021/2011",
+   "eu": "EU",
+   "oj": "OJ L 410, 18.11.2021, p. 51",
+   "adopted": "2021-11-17",
+   "inForce": "2021-11-19",
+   "trade": true
+  },
+  "32022L2464": {
+   "celex": "32022L2464",
+   "type": "L",
+   "kind": "basic",
+   "num": "2022/2464",
+   "eu": "EU",
+   "oj": "OJ L 322, 16.12.2022, p. 15",
+   "adopted": "2022-12-14",
+   "inForce": "2023-01-05",
+   "procedure": "2021/0104(COD)"
+  },
+  "32022L2555": {
+   "celex": "32022L2555",
+   "type": "L",
+   "kind": "basic",
+   "num": "2022/2555",
+   "eu": "EU",
+   "oj": "OJ L 333, 27.12.2022, p. 80",
+   "adopted": "2022-12-14",
+   "inForce": "2023-01-16",
+   "applies": "2024-10-18",
+   "procedure": "2020/0359(COD)"
+  },
+  "32022R0433": {
+   "celex": "32022R0433",
+   "type": "R",
+   "kind": "implementing",
+   "num": "2022/433",
+   "eu": "EU",
+   "oj": "OJ L 88, 16.3.2022, p. 24",
+   "adopted": "2022-03-15",
+   "inForce": "2022-03-17",
+   "trade": true
+  },
+  "32022R1925": {
+   "celex": "32022R1925",
+   "type": "R",
+   "kind": "basic",
+   "num": "2022/1925",
+   "eu": "EU",
+   "oj": "OJ L 265, 12.10.2022, p. 1",
+   "adopted": "2022-09-14",
+   "inForce": "2022-11-01",
+   "applies": "2023-05-02",
+   "procedure": "2020/0374(COD)"
+  },
+  "32022R2065": {
+   "celex": "32022R2065",
+   "type": "R",
+   "kind": "basic",
+   "num": "2022/2065",
+   "eu": "EU",
+   "oj": "OJ L 277, 27.10.2022, p. 1",
+   "adopted": "2022-10-19",
+   "inForce": "2022-11-16",
+   "applies": "2024-02-17",
+   "procedure": "2020/0361(COD)"
+  },
+  "32022R2554": {
+   "celex": "32022R2554",
+   "type": "R",
+   "kind": "basic",
+   "num": "2022/2554",
+   "eu": "EU",
+   "oj": "OJ L 333, 27.12.2022, p. 1",
+   "adopted": "2022-12-14",
+   "inForce": "2023-01-16",
+   "applies": "2025-01-17",
+   "procedure": "2020/0266(COD)"
+  },
+  "32023D1683": {
+   "celex": "32023D1683",
+   "type": "D",
+   "kind": "decision",
+   "num": "2023/1683",
+   "eu": "EU",
+   "oj": "OJ L 217, 4.9.2023, p. 5",
+   "adopted": "2022-07-26"
+  },
+  "32023R0956": {
+   "celex": "32023R0956",
+   "type": "R",
+   "kind": "basic",
+   "num": "2023/956",
+   "eu": "EU",
+   "oj": "OJ L 130, 16.5.2023, p. 52",
+   "adopted": "2023-05-10",
+   "inForce": "2023-05-17",
+   "applies": "2023-10-01",
+   "procedure": "2021/0214(COD)"
+  },
+  "32023R1114": {
+   "celex": "32023R1114",
+   "type": "R",
+   "kind": "basic",
+   "num": "2023/1114",
+   "eu": "EU",
+   "oj": "OJ L 150, 9.6.2023, p. 40",
+   "adopted": "2023-05-31",
+   "inForce": "2023-06-29",
+   "applies": "2024-12-30",
+   "procedure": "2020/0265(COD)"
+  },
+  "32023R1542": {
+   "celex": "32023R1542",
+   "type": "R",
+   "kind": "basic",
+   "num": "2023/1542",
+   "eu": "EU",
+   "oj": "OJ L 191, 28.7.2023, p. 1",
+   "adopted": "2023-07-12",
+   "inForce": "2023-08-17",
+   "applies": "2024-02-18",
+   "procedure": "2020/0353(COD)"
+  },
+  "32024L1760": {
+   "celex": "32024L1760",
+   "type": "L",
+   "kind": "basic",
+   "num": "2024/1760",
+   "eu": "EU",
+   "oj": "OJ L, 2024/1760, 5.7.2024",
+   "adopted": "2024-06-13",
+   "inForce": "2024-07-25",
+   "procedure": "2022/0051(COD)"
+  },
+  "32024R1252": {
+   "celex": "32024R1252",
+   "type": "R",
+   "kind": "basic",
+   "num": "2024/1252",
+   "eu": "EU",
+   "oj": "OJ L, 2024/1252, 3.5.2024",
+   "adopted": "2024-04-11",
+   "inForce": "2024-05-23",
+   "procedure": "2023/0079(COD)"
+  },
+  "32024R1689": {
+   "celex": "32024R1689",
+   "type": "R",
+   "kind": "basic",
+   "num": "2024/1689",
+   "eu": "EU",
+   "oj": "OJ L, 2024/1689, 12.7.2024",
+   "adopted": "2024-06-13",
+   "inForce": "2024-08-01",
+   "applies": "2026-08-02",
+   "procedure": "2021/0106(COD)"
+  },
+  "32024R1781": {
+   "celex": "32024R1781",
+   "type": "R",
+   "kind": "basic",
+   "num": "2024/1781",
+   "eu": "EU",
+   "oj": "OJ L, 2024/1781, 28.6.2024",
+   "adopted": "2024-06-13",
+   "inForce": "2024-07-18",
+   "procedure": "2022/0095(COD)"
+  },
+  "32024R2754": {
+   "celex": "32024R2754",
+   "type": "R",
+   "kind": "implementing",
+   "num": "2024/2754",
+   "eu": "EU",
+   "oj": "OJ L, 2024/2754, 29.10.2024",
+   "adopted": "2024-10-29",
+   "inForce": "2024-10-30",
+   "trade": true
+  },
+  "32024R2847": {
+   "celex": "32024R2847",
+   "type": "R",
+   "kind": "basic",
+   "num": "2024/2847",
+   "eu": "EU",
+   "oj": "OJ L, 2024/2847, 20.11.2024",
+   "adopted": "2024-10-23",
+   "inForce": "2024-12-10",
+   "applies": "2027-12-11",
+   "procedure": "2022/0272(COD)"
+  },
+  "32024R3110": {
+   "celex": "32024R3110",
+   "type": "R",
+   "kind": "basic",
+   "num": "2024/3110",
+   "eu": "EU",
+   "oj": "OJ L, 2024/3110, 18.12.2024",
+   "adopted": "2024-11-27",
+   "inForce": "2025-01-07",
+   "applies": "2026-01-08",
+   "procedure": "2022/0094(COD)"
+  },
+  "32025D1963": {
+   "celex": "32025D1963",
+   "type": "D",
+   "kind": "decision",
+   "num": "2025/1963",
+   "eu": "EU",
+   "oj": "OJ L, 2025/1963, 15.10.2025",
+   "adopted": "2024-11-21"
+  },
+  "32025L1892": {
+   "celex": "32025L1892",
+   "type": "L",
+   "kind": "basic",
+   "num": "2025/1892",
+   "eu": "EU",
+   "oj": "OJ L, 2025/1892, 26.9.2025",
+   "adopted": "2025-09-10",
+   "inForce": "2025-10-16",
+   "procedure": "2023/0234(COD)"
+  },
+  "32025R0038": {
+   "celex": "32025R0038",
+   "type": "R",
+   "kind": "basic",
+   "num": "2025/38",
+   "eu": "EU",
+   "oj": "OJ L, 2025/38, 15.1.2025",
+   "adopted": "2024-12-19",
+   "inForce": "2025-02-04",
+   "procedure": "2023/0109(COD)"
+  },
+  "32025R0040": {
+   "celex": "32025R0040",
+   "type": "R",
+   "kind": "basic",
+   "num": "2025/40",
+   "eu": "EU",
+   "oj": "OJ L, 2025/40, 22.1.2025",
+   "adopted": "2024-12-19",
+   "inForce": "2025-02-11",
+   "applies": "2026-08-12",
+   "procedure": "2022/0396(COD)"
+  },
+  "32025R0327": {
+   "celex": "32025R0327",
+   "type": "R",
+   "kind": "basic",
+   "num": "2025/327",
+   "eu": "EU",
+   "oj": "OJ L, 2025/327, 5.3.2025",
+   "adopted": "2025-02-11",
+   "inForce": "2025-03-25",
+   "applies": "2027-03-26",
+   "procedure": "2022/0140(COD)"
+  },
+  "32025R0500": {
+   "celex": "32025R0500",
+   "type": "R",
+   "kind": "implementing",
+   "num": "2025/500",
+   "eu": "EU",
+   "oj": "OJ L, 2025/500, 14.3.2025",
+   "adopted": "2025-03-13",
+   "inForce": "2025-03-15",
+   "trade": true
+  },
+  "32025R2509": {
+   "celex": "32025R2509",
+   "type": "R",
+   "kind": "basic",
+   "num": "2025/2509",
+   "eu": "EU",
+   "oj": "OJ L, 2025/2509, 12.12.2025",
+   "adopted": "2025-11-26",
+   "inForce": "2026-01-01",
+   "applies": "2030-08-01",
+   "procedure": "2023/0290(COD)"
+  },
+  "32026D1736": {
+   "celex": "32026D1736",
+   "type": "D",
+   "kind": "implementing",
+   "num": "2026/1736",
+   "eu": "EU",
+   "oj": "OJ L, 2026/1736, 15.7.2026",
+   "adopted": "2026-07-14",
+   "inForce": "2026-07-15"
+  },
+  "32026L2649": {
+   "celex": "32026L2649",
+   "type": "L",
+   "kind": "basic",
+   "num": "2026/2649",
+   "eu": "EU",
+   "oj": "OJ L, 2026/2649, 3.12.2026",
+   "adopted": "2026-11-25",
+   "inForce": "2026-12-23",
+   "applies": "2028-12-24",
+   "procedure": "2023/0132(COD)"
+  },
+  "32026R0002": {
+   "celex": "32026R0002",
+   "type": "R",
+   "kind": "implementing",
+   "num": "2026/2",
+   "eu": "EU",
+   "oj": "OJ L, 2026/2, 10.2.2026",
+   "adopted": "2026-02-09",
+   "inForce": "2026-03-02",
+   "applies": "2027-03-02"
+  },
+  "32026R0296": {
+   "celex": "32026R0296",
+   "type": "R",
+   "kind": "delegated",
+   "num": "2026/296",
+   "eu": "EU",
+   "oj": "OJ L, 2026/296, 22.4.2026",
+   "adopted": "2026-02-09",
+   "inForce": "2026-05-12",
+   "applies": "2026-07-19"
+  },
+  "32026R0405": {
+   "celex": "32026R0405",
+   "type": "R",
+   "kind": "basic",
+   "num": "2026/405",
+   "eu": "EU",
+   "oj": "OJ L, 2026/405, 2.3.2026",
+   "adopted": "2026-02-11",
+   "inForce": "2026-03-22",
+   "procedure": "2023/0124(COD)"
+  },
+  "32026R1738": {
+   "celex": "32026R1738",
+   "type": "R",
+   "kind": "basic",
+   "num": "2026/1738",
+   "eu": "EU",
+   "oj": "OJ L, 2026/1738, 24.7.2026",
+   "adopted": "2026-07-08",
+   "inForce": "2026-08-13",
+   "applies": "2028-09-01",
+   "procedure": "2023/0284(COD)"
+  },
+  "32026R1744": {
+   "celex": "32026R1744",
+   "type": "R",
+   "kind": "basic",
+   "num": "2026/1744",
+   "eu": "EU",
+   "oj": "OJ L, 2026/1744, 24.7.2026",
+   "adopted": "2026-07-08",
+   "inForce": "2026-07-27",
+   "procedure": "2025/0359(COD)"
+  },
+  "32026R1778": {
+   "celex": "32026R1778",
+   "type": "R",
+   "kind": "implementing",
+   "num": "2026/1778",
+   "eu": "EU",
+   "oj": "OJ L, 2026/1778, 17.7.2026",
+   "adopted": "2026-07-16",
+   "inForce": "2026-08-06"
+  },
+  "32026R2648": {
+   "celex": "32026R2648",
+   "type": "R",
+   "kind": "basic",
+   "num": "2026/2648",
+   "eu": "EU",
+   "oj": "OJ L, 2026/2648, 3.12.2026",
+   "adopted": "2026-11-25",
+   "inForce": "2026-12-23",
+   "applies": "2028-12-24",
+   "procedure": "2023/0131(COD)"
+  }
+ },
+ "pages": {
+  "/affordable-housing-act/": {
+   "names": {
+    "en": "Affordable Housing Act",
+    "es": "Ley de vivienda asequible",
+    "fr": "Acte sur le logement abordable",
+    "it": "Legge sull'abitare accessibile",
+    "nl": "Wet betaalbaar wonen",
+    "ca": "Llei d'habitatge assequible"
+   },
+   "also": [
+    "Affordable Housing Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0268(COD)",
+     "com": "COM(2026) 599",
+     "status": "committee",
+     "read": "2026-12-28"
+    }
+   ]
+  },
+  "/biotech-act/": {
+   "names": {
+    "en": "European Biotech Act",
+    "es": "Ley Europea de Biotecnología",
+    "fr": "Acte européen sur les biotechnologies",
+    "it": "Legge europea sulle biotecnologie",
+    "nl": "Europese biotechwet",
+    "ca": "Llei Europea de Biotecnologia"
+   },
+   "also": [
+    "Biotech Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2025/0406(COD)",
+     "com": "COM(2025) 1022",
+     "status": "committee",
+     "read": "2026-12-28"
+    }
+   ]
+  },
+  "/chips-act-2/": {
+   "names": {
+    "en": "Chips Act 2.0",
+    "es": "Chips Act 2.0",
+    "fr": "Chips Act 2.0",
+    "it": "Chips Act 2.0",
+    "nl": "Chips Act 2.0",
+    "ca": "Chips Act 2.0"
+   },
+   "also": [
+    "Chips Act 2",
+    "EU Chips Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0139(COD)",
+     "com": "COM(2026) 504",
+     "status": "committee",
+     "read": "2026-12-27"
+    }
+   ]
+  },
+  "/cloud-ai-act/": {
+   "names": {
+    "en": "Cloud and AI Development Act",
+    "es": "Ley de Desarrollo de la Nube y la IA",
+    "fr": "Acte sur le développement de l'informatique en nuage et de l'IA",
+    "it": "Legge sullo sviluppo del cloud e dell'IA",
+    "nl": "Wet inzake cloud- en AI-ontwikkeling",
+    "ca": "Llei de Desenvolupament del Núvol i la IA"
+   },
+   "also": [
+    "CADA",
+    "Cloud and AI Development Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0138(COD)",
+     "com": "COM(2026) 502",
+     "status": "committee",
+     "read": "2026-12-27"
+    }
+   ]
+  },
+  "/critical-medicines-act/": {
+   "names": {
+    "en": "Critical Medicines Act",
+    "es": "Ley de Medicamentos Críticos",
+    "fr": "Acte sur les médicaments critiques",
+    "it": "Legge sui medicinali critici",
+    "nl": "Wet kritieke geneesmiddelen",
+    "ca": "Reglament sobre medicaments crítics"
+   },
+   "also": [
+    "CMA",
+    "Critical Medicines Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2025/0102(COD)",
+     "com": "COM(2025) 102",
+     "status": "unpublished",
+     "read": "2026-12-16"
+    }
+   ]
+  },
+  "/csam-regulation/": {
+   "names": {
+    "en": "CSAM Regulation",
+    "es": "Reglamento contra el abuso sexual de menores en línea",
+    "fr": "Règlement contre les abus sexuels sur enfants en ligne",
+    "it": "Regolamento contro gli abusi sessuali sui minori online",
+    "nl": "Verordening tegen online seksueel kindermisbruik",
+    "ca": "Reglament contra l'abús sexual infantil en línia"
+   },
+   "also": [
+    "CSAM",
+    "Chat Control"
+   ],
+   "proposals": [
+    {
+     "procedure": "2022/0155(COD)",
+     "com": "COM(2022) 209",
+     "status": "parliament",
+     "read": "2026-12-28"
+    }
+   ]
+  },
+  "/digital-networks-act/": {
+   "names": {
+    "en": "Digital Networks Act",
+    "es": "Ley de Redes Digitales",
+    "fr": "Loi sur les réseaux numériques",
+    "it": "Legge sulle reti digitali",
+    "nl": "Wet op de digitale netwerken",
+    "ca": "Llei de Xarxes Digitals"
+   },
+   "also": [
+    "DNA",
+    "Digital Networks Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0013(COD)",
+     "com": "COM(2026) 16",
+     "status": "committee",
+     "read": "2026-12-29"
+    }
+   ]
+  },
+  "/eu-inc/": {
+   "names": {
+    "en": "EU Inc.",
+    "es": "EU Inc.",
+    "fr": "EU Inc.",
+    "it": "EU Inc.",
+    "nl": "EU Inc.",
+    "ca": "EU Inc."
+   },
+   "also": [
+    "EU Inc",
+    "28th regime",
+    "European company"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0074(COD)",
+     "com": "COM(2026) 321",
+     "status": "committee",
+     "read": "2026-12-28"
+    }
+   ]
+  },
+  "/european-innovation-act/": {
+   "names": {
+    "en": "European Innovation Act",
+    "es": "Ley Europea de Innovación",
+    "fr": "Acte européen sur l'innovation",
+    "it": "Legge europea sull'innovazione",
+    "nl": "Europese innovatiewet",
+    "ca": "Llei Europea d'Innovació"
+   },
+   "also": [
+    "European Innovation Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0264(COD)",
+     "com": "COM(2026) 567",
+     "status": "committee",
+     "read": "2026-12-27"
+    }
+   ]
+  },
+  "/industrial-accelerator-act/": {
+   "names": {
+    "en": "Industrial Accelerator Act",
+    "es": "Reglamento acelerador industrial",
+    "fr": "Règlement accélérateur industriel",
+    "it": "Regolamento acceleratore industriale",
+    "nl": "Industriële versnellingsverordening",
+    "ca": "Llei d'Acceleració Industrial"
+   },
+   "also": [
+    "IAA",
+    "Industrial Accelerator Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0068(COD)",
+     "com": "COM(2026) 100",
+     "status": "parliament",
+     "read": "2026-12-28"
+    }
+   ]
+  },
+  "/kids-act/": {
+   "names": {
+    "en": "EU KIDS Act",
+    "es": "EU KIDS Act",
+    "fr": "EU KIDS Act",
+    "it": "EU KIDS Act",
+    "nl": "EU KIDS Act",
+    "ca": "EU KIDS Act"
+   },
+   "also": [
+    "KIDS Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0286(COD)",
+     "com": "COM(2026) 681",
+     "status": "committee",
+     "read": "2026-12-27"
+    }
+   ]
+  },
+  "/late-payments/": {
+   "names": {
+    "en": "Late Payments Regulation",
+    "es": "Reglamento sobre morosidad",
+    "fr": "Règlement sur les retards de paiement",
+    "it": "Regolamento sui ritardi di pagamento",
+    "nl": "Verordening betalingsachterstand",
+    "ca": "Reglament sobre morositat"
+   },
+   "also": [
+    "Late Payment Regulation"
+   ],
+   "proposals": [
+    {
+     "procedure": "2023/0323(COD)",
+     "com": "COM(2023) 533",
+     "status": "council",
+     "read": "2026-12-28"
+    }
+   ]
+  },
+  "/pharma-laws/": {
+   "names": {
+    "en": "EU pharmaceutical laws",
+    "es": "Legislación farmacéutica de la UE",
+    "fr": "Législation pharmaceutique de l'UE",
+    "it": "Legislazione farmaceutica dell'UE",
+    "nl": "EU-geneesmiddelenwetgeving",
+    "ca": "Legislació farmacèutica de la UE"
+   },
+   "also": [
+    "EU pharma package"
+   ],
+   "acts": [
+    "32026R2648",
+    "32026L2649"
+   ]
+  },
+  "/public-procurement-act/": {
+   "names": {
+    "en": "Public Procurement Act",
+    "es": "Ley de Contratación Pública",
+    "fr": "Acte sur les marchés publics",
+    "it": "Legge sugli appalti pubblici",
+    "nl": "Wet inzake overheidsopdrachten",
+    "ca": "Llei de Contractació Pública"
+   },
+   "also": [
+    "Public Procurement Act"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0265(COD)",
+     "com": "COM(2026) 590",
+     "status": "committee",
+     "read": "2026-12-28"
+    }
+   ]
+  },
+  "/eucanon/2000-141_orphan/": {
+   "names": {
+    "en": "Orphan Medicines Regulation",
+    "es": "Reglamento sobre medicamentos huérfanos",
+    "fr": "Règlement sur les médicaments orphelins",
+    "it": "Regolamento sui medicinali orfani",
+    "nl": "Verordening weesgeneesmiddelen",
+    "ca": "Reglament de medicaments orfes"
+   },
+   "also": [
+    "Orphan Drug Regulation",
+    "Orphan Medicinal Products Regulation"
+   ],
+   "acts": [
+    "32000R0141"
+   ]
+  },
+  "/eucanon/2001-83_community_code/": {
+   "names": {
+    "en": "Community Code on Medicines",
+    "es": "Código comunitario sobre medicamentos",
+    "fr": "Code communautaire relatif aux médicaments",
+    "it": "Codice comunitario dei medicinali",
+    "nl": "Communautair wetboek geneesmiddelen",
+    "ca": "Codi comunitari de medicaments"
+   },
+   "also": [
+    "Human Medicines Directive"
+   ],
+   "acts": [
+    "32001L0083"
+   ]
+  },
+  "/eucanon/2004-24_herbal/": {
+   "names": {
+    "en": "Herbal Medicines Directive",
+    "es": "Directiva sobre medicamentos a base de plantas",
+    "fr": "Directive sur les médicaments à base de plantes",
+    "it": "Direttiva sui medicinali vegetali tradizionali",
+    "nl": "Richtlijn kruidengeneesmiddelen",
+    "ca": "Directiva de medicaments a base de plantes"
+   },
+   "also": [
+    "Traditional Herbal Medicinal Products Directive",
+    "THMPD"
+   ],
+   "acts": [
+    "32004L0024"
+   ]
+  },
+  "/eucanon/2004-726_ema/": {
+   "names": {
+    "en": "EMA Regulation",
+    "es": "Reglamento de la EMA",
+    "fr": "Règlement EMA",
+    "it": "Regolamento EMA",
+    "nl": "EMA-verordening",
+    "ca": "Reglament de l'EMA"
+   },
+   "also": [
+    "European Medicines Agency Regulation"
+   ],
+   "acts": [
+    "32004R0726"
+   ]
+  },
+  "/eucanon/2006-1901_paediatric/": {
+   "names": {
+    "en": "Paediatric Medicines Regulation",
+    "es": "Reglamento sobre medicamentos pediátricos",
+    "fr": "Règlement sur les médicaments pédiatriques",
+    "it": "Regolamento sui medicinali pediatrici",
+    "nl": "Verordening geneesmiddelen voor kinderen",
+    "ca": "Reglament de medicaments pediàtrics"
+   },
+   "also": [
+    "Paediatric Regulation"
+   ],
+   "acts": [
+    "32006R1901"
+   ]
+  },
+  "/eucanon/2007-1394_atmp/": {
+   "names": {
+    "en": "Advanced Therapies Regulation",
+    "es": "Reglamento sobre terapias avanzadas",
+    "fr": "Règlement sur les thérapies innovantes",
+    "it": "Regolamento sulle terapie avanzate",
+    "nl": "Verordening geavanceerde therapieën",
+    "ca": "Reglament de teràpies avançades"
+   },
+   "also": [
+    "ATMP Regulation",
+    "ATMP"
+   ],
+   "acts": [
+    "32007R1394"
+   ]
+  },
+  "/eucanon/2009-138_solvency2/": {
+   "names": {
+    "en": "Solvency II",
+    "es": "Solvencia II",
+    "fr": "Solvabilité II",
+    "it": "Solvibilità II",
+    "nl": "Solvabiliteit II",
+    "ca": "Solvència II"
+   },
+   "also": [
+    "Solvency II Directive",
+    "Solvency 2"
+   ],
+   "acts": [
+    "32009L0138"
+   ]
+  },
+  "/eucanon/2010-84_pharmacovigilance/": {
+   "names": {
+    "en": "Pharmacovigilance Directive",
+    "es": "Directiva de farmacovigilancia",
+    "fr": "Directive sur la pharmacovigilance",
+    "it": "Direttiva sulla farmacovigilanza",
+    "nl": "Richtlijn geneesmiddelenbewaking",
+    "ca": "Directiva de farmacovigilància"
+   },
+   "also": [
+    "Pharmacovigilance Directive"
+   ],
+   "acts": [
+    "32010L0084"
+   ]
+  },
+  "/eucanon/2011-1007_textile_labelling/": {
+   "names": {
+    "en": "Textile Labelling Regulation",
+    "es": "Reglamento sobre etiquetado textil",
+    "fr": "Règlement sur l'étiquetage des textiles",
+    "it": "Regolamento sull'etichettatura dei tessili",
+    "nl": "Verordening textieletikettering",
+    "ca": "Reglament d'etiquetatge tèxtil"
+   },
+   "also": [
+    "Textile Regulation",
+    "textile fibre names"
+   ],
+   "acts": [
+    "32011R1007"
+   ]
+  },
+  "/eucanon/2011-62_falsified_medicines/": {
+   "names": {
+    "en": "Falsified Medicines Directive",
+    "es": "Directiva sobre medicamentos falsificados",
+    "fr": "Directive sur les médicaments falsifiés",
+    "it": "Direttiva sui medicinali falsificati",
+    "nl": "Richtlijn vervalste geneesmiddelen",
+    "ca": "Directiva de medicaments falsificats"
+   },
+   "also": [
+    "FMD",
+    "Falsified Medicines Directive"
+   ],
+   "acts": [
+    "32011L0062"
+   ]
+  },
+  "/eucanon/2012-26_pv_amend/": {
+   "names": {
+    "en": "Pharmacovigilance Amendments",
+    "es": "Modificaciones de farmacovigilancia",
+    "fr": "Modifications de la pharmacovigilance",
+    "it": "Modifiche sulla farmacovigilanza",
+    "nl": "Wijzigingen geneesmiddelenbewaking",
+    "ca": "Modificacions de farmacovigilància"
+   },
+   "also": [
+    "Pharmacovigilance Directive 2012"
+   ],
+   "acts": [
+    "32012L0026"
+   ]
+  },
+  "/eucanon/2013-575_crr/": {
+   "names": {
+    "en": "Capital Requirements Regulation",
+    "es": "Reglamento sobre requisitos de capital",
+    "fr": "Règlement sur les exigences de fonds propres",
+    "it": "Regolamento sui requisiti patrimoniali",
+    "nl": "Verordening kapitaalvereisten",
+    "ca": "Reglament de requisits de capital"
+   },
+   "also": [
+    "CRR",
+    "Capital Requirements Regulation"
+   ],
+   "acts": [
+    "32013R0575"
+   ]
+  },
+  "/eucanon/2014-536_ctr/": {
+   "names": {
+    "en": "Clinical Trials Regulation",
+    "es": "Reglamento sobre ensayos clínicos",
+    "fr": "Règlement sur les essais cliniques",
+    "it": "Regolamento sulle sperimentazioni cliniche",
+    "nl": "Verordening klinische proeven",
+    "ca": "Reglament d'assaigs clínics"
+   },
+   "also": [
+    "CTR",
+    "Clinical Trials Regulation"
+   ],
+   "acts": [
+    "32014R0536"
+   ]
+  },
+  "/eucanon/2014-65_mifid2/": {
+   "names": {
+    "en": "MiFID II",
+    "es": "MiFID II",
+    "fr": "MiFID II",
+    "it": "MiFID II",
+    "nl": "MiFID II",
+    "ca": "MiFID II"
+   },
+   "also": [
+    "Markets in Financial Instruments Directive",
+    "MiFID 2"
+   ],
+   "acts": [
+    "32014L0065"
+   ]
+  },
+  "/eucanon/2016-429_animal_health_law/": {
+   "names": {
+    "en": "Animal Health Law",
+    "es": "Ley de sanidad animal",
+    "fr": "Loi sur la santé animale",
+    "it": "Normativa in materia di sanità animale",
+    "nl": "Diergezondheidswetgeving",
+    "ca": "Legislació sobre sanitat animal"
+   },
+   "also": [
+    "AHL",
+    "Animal Health Law"
+   ],
+   "acts": [
+    "32016R0429"
+   ]
+  },
+  "/eucanon/2016-633_nimes_airport/": {
+   "names": {
+    "en": "Nîmes Airport State aid decision",
+    "es": "Ayudas estatales al aeropuerto de Nîmes",
+    "fr": "Aides d'État à l'aéroport de Nîmes",
+    "it": "Aiuti di Stato all'aeroporto di Nîmes",
+    "nl": "Staatssteun aan de luchthaven van Nîmes",
+    "ca": "Ajuts estatals a l'aeroport de Nîmes"
+   },
+   "also": [
+    "SA.33961",
+    "Ryanair Nîmes"
+   ],
+   "acts": [
+    "32016D0633"
+   ]
+  },
+  "/eucanon/2016-679_gdpr/": {
+   "names": {
+    "en": "General Data Protection Regulation",
+    "es": "Reglamento General de Protección de Datos",
+    "fr": "Règlement général sur la protection des données",
+    "it": "Regolamento generale sulla protezione dei dati",
+    "nl": "Algemene verordening gegevensbescherming",
+    "ca": "Reglament general de protecció de dades"
+   },
+   "also": [
+    "GDPR",
+    "RGPD",
+    "AVG"
+   ],
+   "acts": [
+    "32016R0679"
+   ]
+  },
+  "/eucanon/2017-1283_apple_state_aid/": {
+   "names": {
+    "en": "Apple State aid decision (Ireland)",
+    "es": "Ayuda estatal de Irlanda a Apple",
+    "fr": "Aide d'État de l'Irlande à Apple",
+    "it": "Aiuto di Stato dell'Irlanda ad Apple",
+    "nl": "Staatssteun van Ierland aan Apple",
+    "ca": "Ajut estatal d'Irlanda a Apple"
+   },
+   "also": [
+    "SA.38373",
+    "Apple tax case"
+   ],
+   "acts": [
+    "32017D1283"
+   ]
+  },
+  "/eucanon/2017-625_official_controls/": {
+   "names": {
+    "en": "Official Controls Regulation",
+    "es": "Reglamento sobre controles oficiales",
+    "fr": "Règlement sur les contrôles officiels",
+    "it": "Regolamento sui controlli ufficiali",
+    "nl": "Verordening officiële controles",
+    "ca": "Reglament de controls oficials"
+   },
+   "also": [
+    "OCR",
+    "Official Controls Regulation"
+   ],
+   "acts": [
+    "32017R0625"
+   ]
+  },
+  "/eucanon/2018-1972_eecc/": {
+   "names": {
+    "en": "European Electronic Communications Code",
+    "es": "Código Europeo de las Comunicaciones Electrónicas",
+    "fr": "Code des communications électroniques européen",
+    "it": "Codice europeo delle comunicazioni elettroniche",
+    "nl": "Europees wetboek voor elektronische communicatie",
+    "ca": "Codi europeu de les comunicacions electròniques"
+   },
+   "also": [
+    "EECC",
+    "telecoms code"
+   ],
+   "acts": [
+    "32018L1972"
+   ]
+  },
+  "/eucanon/2018-859_amazon_state_aid/": {
+   "names": {
+    "en": "Amazon State aid decision (Luxembourg)",
+    "es": "Ayuda estatal de Luxemburgo a Amazon",
+    "fr": "Aide d'État du Luxembourg à Amazon",
+    "it": "Aiuto di Stato del Lussemburgo ad Amazon",
+    "nl": "Staatssteun van Luxemburg aan Amazon",
+    "ca": "Ajut estatal de Luxemburg a Amazon"
+   },
+   "also": [
+    "SA.38944",
+    "Amazon tax case"
+   ],
+   "acts": [
+    "32018D0859"
+   ]
+  },
+  "/eucanon/2019-2175_esas_review/": {
+   "names": {
+    "en": "ESAs Review",
+    "es": "Revisión de las AES",
+    "fr": "Révision des AES",
+    "it": "Revisione delle AEV",
+    "nl": "Herziening van de ESA's",
+    "ca": "Revisió de les AES"
+   },
+   "also": [
+    "EBA EIOPA ESMA review"
+   ],
+   "acts": [
+    "32019R2175"
+   ]
+  },
+  "/eucanon/2019-881_csa/": {
+   "names": {
+    "en": "Cybersecurity Act",
+    "es": "Reglamento sobre la Ciberseguridad",
+    "fr": "Règlement sur la cybersécurité",
+    "it": "Regolamento sulla cibersicurezza",
+    "nl": "Cyberbeveiligingsverordening",
+    "ca": "Reglament de ciberseguretat"
+   },
+   "also": [
+    "CSA",
+    "EU Cybersecurity Act"
+   ],
+   "acts": [
+    "32019R0881"
+   ]
+  },
+  "/eucanon/2020-1412_tirrenia/": {
+   "names": {
+    "en": "Tirrenia State aid decision",
+    "es": "Ayudas estatales a Tirrenia",
+    "fr": "Aides d'État à Tirrenia",
+    "it": "Aiuti di Stato a Tirrenia",
+    "nl": "Staatssteun aan Tirrenia",
+    "ca": "Ajuts estatals a Tirrenia"
+   },
+   "also": [
+    "SA.32014",
+    "Tirrenia CIN"
+   ],
+   "acts": [
+    "32020D1412"
+   ]
+  },
+  "/eucanon/2020-776_china_egypt_glass_fibre/": {
+   "names": {
+    "en": "EU duties on glass fibre fabrics from China and Egypt",
+    "es": "Derechos de la UE sobre tejidos de fibra de vidrio de China y Egipto",
+    "fr": "Droits de l'UE sur les tissus en fibre de verre de Chine et d'Égypte",
+    "it": "Dazi dell'UE sui tessuti in fibra di vetro da Cina ed Egitto",
+    "nl": "EU-rechten op glasvezelweefsels uit China en Egypte",
+    "ca": "Drets de la UE sobre la fibra de vidre de la Xina i Egipte"
+   },
+   "also": [
+    "glass fibre fabrics countervailing duties"
+   ],
+   "acts": [
+    "32020R0776"
+   ]
+  },
+  "/eucanon/2021-2011_optical_fibre_cables/": {
+   "names": {
+    "en": "EU duties on optical fibre cables from China",
+    "es": "Derechos de la UE sobre cables de fibra óptica de China",
+    "fr": "Droits de l'UE sur les câbles à fibres optiques de Chine",
+    "it": "Dazi dell'UE sui cavi in fibra ottica dalla Cina",
+    "nl": "EU-rechten op glasvezelkabels uit China",
+    "ca": "Drets de la UE sobre els cables de fibra òptica de la Xina"
+   },
+   "also": [
+    "optical fibre cables anti-dumping"
+   ],
+   "acts": [
+    "32021R2011"
+   ]
+  },
+  "/eucanon/2022-1925_dma/": {
+   "names": {
+    "en": "Digital Markets Act",
+    "es": "Reglamento de Mercados Digitales",
+    "fr": "Règlement sur les marchés numériques",
+    "it": "Regolamento sui mercati digitali",
+    "nl": "Digitalemarktenverordening",
+    "ca": "Reglament de mercats digitals"
+   },
+   "also": [
+    "DMA",
+    "Digital Markets Act"
+   ],
+   "acts": [
+    "32022R1925"
+   ]
+  },
+  "/eucanon/2022-2065_dsa/": {
+   "names": {
+    "en": "Digital Services Act",
+    "es": "Reglamento de Servicios Digitales",
+    "fr": "Règlement sur les services numériques",
+    "it": "Regolamento sui servizi digitali",
+    "nl": "Digitaledienstenverordening",
+    "ca": "Reglament de serveis digitals"
+   },
+   "also": [
+    "DSA",
+    "Digital Services Act"
+   ],
+   "acts": [
+    "32022R2065"
+   ]
+  },
+  "/eucanon/2022-2464_csrd/": {
+   "names": {
+    "en": "Corporate Sustainability Reporting Directive",
+    "es": "Directiva sobre información de sostenibilidad de las empresas",
+    "fr": "Directive sur la publication d'informations en matière de durabilité",
+    "it": "Direttiva sulla rendicontazione di sostenibilità",
+    "nl": "Richtlijn duurzaamheidsrapportering",
+    "ca": "Directiva d'informació sobre sostenibilitat"
+   },
+   "also": [
+    "CSRD",
+    "Corporate Sustainability Reporting Directive"
+   ],
+   "acts": [
+    "32022L2464"
+   ]
+  },
+  "/eucanon/2022-2554_dora/": {
+   "names": {
+    "en": "Digital Operational Resilience Act",
+    "es": "Reglamento de Resiliencia Operativa Digital",
+    "fr": "Règlement sur la résilience opérationnelle numérique",
+    "it": "Regolamento sulla resilienza operativa digitale",
+    "nl": "Verordening digitale operationele weerbaarheid",
+    "ca": "Reglament de resiliència operativa digital"
+   },
+   "also": [
+    "DORA",
+    "Digital Operational Resilience Act"
+   ],
+   "acts": [
+    "32022R2554"
+   ]
+  },
+  "/eucanon/2022-2555_nis2/": {
+   "names": {
+    "en": "NIS2 Directive",
+    "es": "Directiva NIS2",
+    "fr": "Directive NIS2",
+    "it": "Direttiva NIS2",
+    "nl": "NIS2-richtlijn",
+    "ca": "Directiva NIS2"
+   },
+   "also": [
+    "NIS2",
+    "NIS 2",
+    "Network and Information Security"
+   ],
+   "acts": [
+    "32022L2555"
+   ]
+  },
+  "/eucanon/2022-433_india_indonesia_stainless_steel/": {
+   "names": {
+    "en": "EU duties on stainless steel from India and Indonesia",
+    "es": "Derechos de la UE sobre el acero inoxidable de la India e Indonesia",
+    "fr": "Droits de l'UE sur l'acier inoxydable d'Inde et d'Indonésie",
+    "it": "Dazi dell'UE sull'acciaio inossidabile da India e Indonesia",
+    "nl": "EU-rechten op roestvrij staal uit India en Indonesië",
+    "ca": "Drets de la UE sobre l'acer inoxidable de l'Índia i Indonèsia"
+   },
+   "also": [
+    "stainless steel cold-rolled countervailing duties"
+   ],
+   "acts": [
+    "32022R0433"
+   ]
+  },
+  "/eucanon/2023-1114_mica/": {
+   "names": {
+    "en": "Markets in Crypto-Assets Regulation",
+    "es": "Reglamento sobre los mercados de criptoactivos",
+    "fr": "Règlement sur les marchés de crypto-actifs",
+    "it": "Regolamento sui mercati delle cripto-attività",
+    "nl": "Verordening cryptoactivamarkten",
+    "ca": "Reglament sobre els mercats de criptoactius"
+   },
+   "also": [
+    "MiCA",
+    "MiCAR",
+    "crypto regulation"
+   ],
+   "acts": [
+    "32023R1114"
+   ]
+  },
+  "/eucanon/2023-1542_batteries/": {
+   "names": {
+    "en": "Batteries Regulation",
+    "es": "Reglamento sobre pilas y baterías",
+    "fr": "Règlement sur les batteries",
+    "it": "Regolamento sulle batterie",
+    "nl": "Batterijenverordening",
+    "ca": "Reglament de bateries"
+   },
+   "also": [
+    "EU Battery Regulation"
+   ],
+   "acts": [
+    "32023R1542"
+   ]
+  },
+  "/eucanon/2023-1683_la_rochelle_airport/": {
+   "names": {
+    "en": "La Rochelle Airport State aid decision",
+    "es": "Ayudas estatales al aeropuerto de La Rochelle",
+    "fr": "Aides d'État à l'aéroport de La Rochelle",
+    "it": "Aiuti di Stato all'aeroporto di La Rochelle",
+    "nl": "Staatssteun aan de luchthaven van La Rochelle",
+    "ca": "Ajuts estatals a l'aeroport de La Rochelle"
+   },
+   "also": [
+    "Ryanair La Rochelle"
+   ],
+   "acts": [
+    "32023D1683"
+   ]
+  },
+  "/eucanon/2023-956_cbam/": {
+   "names": {
+    "en": "Carbon Border Adjustment Mechanism",
+    "es": "Mecanismo de Ajuste en Frontera por Carbono",
+    "fr": "Mécanisme d'ajustement carbone aux frontières",
+    "it": "Meccanismo di adeguamento del carbonio alle frontiere",
+    "nl": "Mechanisme voor koolstofgrenscorrectie",
+    "ca": "Mecanisme d'ajust en frontera per carboni"
+   },
+   "also": [
+    "CBAM",
+    "MAFC",
+    "MACF"
+   ],
+   "acts": [
+    "32023R0956"
+   ]
+  },
+  "/eucanon/2024-1252_crma/": {
+   "names": {
+    "en": "Critical Raw Materials Act",
+    "es": "Reglamento de Materias Primas Fundamentales",
+    "fr": "Règlement sur les matières premières critiques",
+    "it": "Regolamento sulle materie prime critiche",
+    "nl": "Verordening kritieke grondstoffen",
+    "ca": "Reglament de matèries primeres crítiques"
+   },
+   "also": [
+    "CRMA",
+    "Critical Raw Materials Act"
+   ],
+   "acts": [
+    "32024R1252"
+   ]
+  },
+  "/eucanon/2024-1689_aiact/": {
+   "names": {
+    "en": "Artificial Intelligence Act",
+    "es": "Reglamento de Inteligencia Artificial",
+    "fr": "Règlement sur l'intelligence artificielle",
+    "it": "Regolamento sull'intelligenza artificiale",
+    "nl": "AI-verordening",
+    "ca": "Reglament d'intel·ligència artificial"
+   },
+   "also": [
+    "AI Act",
+    "EU AI Act"
+   ],
+   "acts": [
+    "32024R1689"
+   ]
+  },
+  "/eucanon/2024-1760_csddd/": {
+   "names": {
+    "en": "Corporate Sustainability Due Diligence Directive",
+    "es": "Directiva sobre diligencia debida de las empresas",
+    "fr": "Directive sur le devoir de vigilance",
+    "it": "Direttiva sul dovere di diligenza",
+    "nl": "Richtlijn passende zorgvuldigheid",
+    "ca": "Directiva de diligència deguda"
+   },
+   "also": [
+    "CSDDD",
+    "CS3D"
+   ],
+   "acts": [
+    "32024L1760"
+   ]
+  },
+  "/eucanon/2024-1781_espr/": {
+   "names": {
+    "en": "Ecodesign for Sustainable Products Regulation",
+    "es": "Reglamento de diseño ecológico",
+    "fr": "Règlement sur l'écoconception",
+    "it": "Regolamento sulla progettazione ecocompatibile",
+    "nl": "Ecodesignverordening",
+    "ca": "Reglament de disseny ecològic"
+   },
+   "also": [
+    "ESPR",
+    "Ecodesign Regulation"
+   ],
+   "acts": [
+    "32024R1781"
+   ]
+  },
+  "/eucanon/2024-2754_china_bev_duties/": {
+   "names": {
+    "en": "EU duties on electric cars from China",
+    "es": "Derechos de la UE sobre los coches eléctricos chinos",
+    "fr": "Droits de l'UE sur les voitures électriques chinoises",
+    "it": "Dazi dell'UE sulle auto elettriche cinesi",
+    "nl": "EU-rechten op elektrische auto's uit China",
+    "ca": "Drets de la UE sobre els cotxes elèctrics xinesos"
+   },
+   "also": [
+    "EV tariffs",
+    "BEV countervailing duties"
+   ],
+   "acts": [
+    "32024R2754"
+   ]
+  },
+  "/eucanon/2024-2847_cra/": {
+   "names": {
+    "en": "Cyber Resilience Act",
+    "es": "Reglamento de Ciberresiliencia",
+    "fr": "Règlement sur la cyberrésilience",
+    "it": "Regolamento sulla ciberresilienza",
+    "nl": "Verordening cyberweerbaarheid",
+    "ca": "Reglament de ciberresiliència"
+   },
+   "also": [
+    "CRA",
+    "Cyber Resilience Act"
+   ],
+   "acts": [
+    "32024R2847"
+   ]
+  },
+  "/eucanon/2024-3110_cpr/": {
+   "names": {
+    "en": "Construction Products Regulation",
+    "es": "Reglamento de productos de construcción",
+    "fr": "Règlement sur les produits de construction",
+    "it": "Regolamento sui prodotti da costruzione",
+    "nl": "Bouwproductenverordening",
+    "ca": "Reglament de productes de construcció"
+   },
+   "also": [
+    "CPR",
+    "new CPR"
+   ],
+   "acts": [
+    "32024R3110"
+   ]
+  },
+  "/eucanon/2025-1892_wfd_textiles/": {
+   "names": {
+    "en": "Textile and Food Waste Directive",
+    "es": "Directiva sobre residuos textiles y alimentarios",
+    "fr": "Directive sur les déchets textiles et alimentaires",
+    "it": "Direttiva sui rifiuti tessili e alimentari",
+    "nl": "Richtlijn textiel- en voedselafval",
+    "ca": "Directiva de residus tèxtils i alimentaris"
+   },
+   "also": [
+    "revised Waste Framework Directive",
+    "textile EPR"
+   ],
+   "acts": [
+    "32025L1892"
+   ]
+  },
+  "/eucanon/2025-1963_cineca/": {
+   "names": {
+    "en": "Cineca State aid decision",
+    "es": "Decisión sobre ayudas estatales a Cineca",
+    "fr": "Décision d'aide d'État Cineca",
+    "it": "Decisione sugli aiuti di Stato a Cineca",
+    "nl": "Staatssteunbesluit Cineca",
+    "ca": "Decisió sobre ajuts estatals a Cineca"
+   },
+   "also": [
+    "SA.39639"
+   ],
+   "acts": [
+    "32025D1963"
+   ]
+  },
+  "/eucanon/2025-2509_toys/": {
+   "names": {
+    "en": "Toy Safety Regulation",
+    "es": "Reglamento sobre la seguridad de los juguetes",
+    "fr": "Règlement sur la sécurité des jouets",
+    "it": "Regolamento sulla sicurezza dei giocattoli",
+    "nl": "Speelgoedveiligheidsverordening",
+    "ca": "Reglament de seguretat de les joguines"
+   },
+   "also": [
+    "EU toy safety",
+    "Toy Safety Regulation"
+   ],
+   "acts": [
+    "32025R2509"
+   ]
+  },
+  "/eucanon/2025-327_ehds/": {
+   "names": {
+    "en": "European Health Data Space",
+    "es": "Espacio Europeo de Datos de Salud",
+    "fr": "Espace européen des données de santé",
+    "it": "Spazio europeo dei dati sanitari",
+    "nl": "Europese ruimte voor gezondheidsgegevens",
+    "ca": "Espai Europeu de Dades Sanitàries"
+   },
+   "also": [
+    "EHDS",
+    "EEDS"
+   ],
+   "acts": [
+    "32025R0327"
+   ]
+  },
+  "/eucanon/2025-38_cybersolidarity/": {
+   "names": {
+    "en": "Cyber Solidarity Act",
+    "es": "Reglamento de Cibersolidaridad",
+    "fr": "Règlement sur la cybersolidarité",
+    "it": "Regolamento sulla cibersolidarietà",
+    "nl": "Verordening cybersolidariteit",
+    "ca": "Reglament de cibersolidaritat"
+   },
+   "also": [
+    "Cyber Solidarity Act"
+   ],
+   "acts": [
+    "32025R0038"
+   ]
+  },
+  "/eucanon/2025-40_ppwr/": {
+   "names": {
+    "en": "Packaging and Packaging Waste Regulation",
+    "es": "Reglamento sobre envases y residuos de envases",
+    "fr": "Règlement sur les emballages et les déchets d'emballages",
+    "it": "Regolamento sugli imballaggi",
+    "nl": "Verpakkingsverordening",
+    "ca": "Reglament d'envasos i residus d'envasos"
+   },
+   "also": [
+    "PPWR",
+    "Packaging Regulation"
+   ],
+   "acts": [
+    "32025R0040"
+   ]
+  },
+  "/eucanon/2025-500_morocco_aluminium_wheels/": {
+   "names": {
+    "en": "EU duties on aluminium wheels from Morocco",
+    "es": "Derechos de la UE sobre las ruedas de aluminio de Marruecos",
+    "fr": "Droits de l'UE sur les roues en aluminium du Maroc",
+    "it": "Dazi dell'UE sulle ruote in alluminio dal Marocco",
+    "nl": "EU-rechten op aluminium wielen uit Marokko",
+    "ca": "Drets de la UE sobre les rodes d'alumini del Marroc"
+   },
+   "also": [
+    "aluminium road wheels countervailing duties"
+   ],
+   "acts": [
+    "32025R0500"
+   ]
+  },
+  "/eucanon/2026-1736_dpp_standards/": {
+   "names": {
+    "en": "Digital product passport standards",
+    "es": "Normas del pasaporte digital de producto",
+    "fr": "Normes du passeport numérique de produit",
+    "it": "Norme del passaporto digitale di prodotto",
+    "nl": "Normen voor het digitaal productpaspoort",
+    "ca": "Normes del passaport digital de producte"
+   },
+   "also": [
+    "DPP harmonised standards"
+   ],
+   "acts": [
+    "32026D1736"
+   ]
+  },
+  "/eucanon/2026-1738_elv/": {
+   "names": {
+    "en": "End-of-Life Vehicles Regulation",
+    "es": "Reglamento sobre vehículos al final de su vida útil",
+    "fr": "Règlement sur les véhicules hors d'usage",
+    "it": "Regolamento sui veicoli fuori uso",
+    "nl": "Verordening autowrakken",
+    "ca": "Reglament de vehicles al final de la vida útil"
+   },
+   "also": [
+    "ELV Regulation",
+    "ELVR"
+   ],
+   "acts": [
+    "32026R1738"
+   ]
+  },
+  "/eucanon/2026-1744_aiomnibus/": {
+   "names": {
+    "en": "Digital Omnibus on AI",
+    "es": "Ómnibus digital sobre IA",
+    "fr": "Omnibus numérique sur l'IA",
+    "it": "Omnibus digitale sull'IA",
+    "nl": "Digitale omnibus inzake AI",
+    "ca": "Òmnibus digital sobre IA"
+   },
+   "also": [
+    "AI Omnibus"
+   ],
+   "acts": [
+    "32026R1744"
+   ]
+  },
+  "/eucanon/2026-1778_dpp_registry/": {
+   "names": {
+    "en": "Digital product passport registry",
+    "es": "Registro del pasaporte digital de producto",
+    "fr": "Registre du passeport numérique de produit",
+    "it": "Registro del passaporto digitale di prodotto",
+    "nl": "Register voor het digitaal productpaspoort",
+    "ca": "Registre del passaport digital de producte"
+   },
+   "also": [
+    "DPP registry"
+   ],
+   "acts": [
+    "32026R1778"
+   ]
+  },
+  "/eucanon/2026-296_unsold_ban/": {
+   "names": {
+    "en": "Unsold goods destruction ban: exceptions",
+    "es": "Prohibición de destruir productos no vendidos",
+    "fr": "Interdiction de détruire les invendus",
+    "it": "Divieto di distruggere i prodotti invenduti",
+    "nl": "Verbod op vernietiging van onverkochte producten",
+    "ca": "Prohibició de destruir productes no venuts"
+   },
+   "also": [
+    "ESPR unsold goods derogations"
+   ],
+   "acts": [
+    "32026R0296"
+   ]
+  },
+  "/eucanon/2026-2_unsold_disclosure/": {
+   "names": {
+    "en": "Unsold goods disclosure rules",
+    "es": "Declaración de productos no vendidos",
+    "fr": "Publication d'informations sur les invendus",
+    "it": "Comunicazione dei prodotti invenduti",
+    "nl": "Openbaarmaking van onverkochte producten",
+    "ca": "Divulgació dels productes no venuts"
+   },
+   "also": [
+    "ESPR unsold goods disclosure"
+   ],
+   "acts": [
+    "32026R0002"
+   ]
+  },
+  "/eucanon/2026-405_detergents/": {
+   "names": {
+    "en": "Detergents Regulation",
+    "es": "Reglamento sobre detergentes",
+    "fr": "Règlement sur les détergents",
+    "it": "Regolamento sui detergenti",
+    "nl": "Detergentenverordening",
+    "ca": "Reglament de detergents"
+   },
+   "also": [
+    "Detergents and surfactants Regulation"
+   ],
+   "acts": [
+    "32026R0405"
+   ]
+  },
+  "/passenger-mobility-package-2026/": {
+   "names": {
+    "en": "Passenger Mobility Package",
+    "es": "Paquete de movilidad de los viajeros",
+    "fr": "Paquet mobilité des passagers",
+    "it": "Pacchetto mobilità passeggeri",
+    "nl": "Pakket reizigersmobiliteit",
+    "ca": "Paquet de mobilitat dels passatgers"
+   },
+   "also": [
+    "multimodal ticketing",
+    "rail passenger rights",
+    "single ticket"
+   ],
+   "proposals": [
+    {
+     "procedure": "2026/0113(COD)",
+     "com": "COM(2026) 231",
+     "status": "committee",
+     "read": "2026-12-28"
+    },
+    {
+     "procedure": "2026/0114(COD)",
+     "com": "COM(2026) 233",
+     "status": "committee",
+     "read": "2026-12-28"
+    },
+    {
+     "procedure": "2026/0115(COD)",
+     "com": "COM(2026) 232",
+     "status": "committee",
+     "read": "2026-12-28"
+    }
+   ]
+  }
+ }
+}

@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { DIST, SITE, LANGS, htmlFiles, pathOf, isUnlisted, read, headOf, decode, escapeAttr, meta, title, canonicals, lang, isNoindex } from './seo_lib.mjs';
+import { WITHOUT_BOX, addBox, betterTitle, legislationOf, lawOf, listOf, questionsOf } from './law_facts.mjs';
 
 const OG_IMAGE = `${SITE}/assets/brubru_og_image.png`;
 const NOT_EXPLAINERS = new Set(['api', 'eucanon', 'guides', 'legislacio-ue-catala', 'explainers']);
@@ -77,12 +78,36 @@ function improve(html, path) {
   const d = meta(html, 'description');
   const short = shorten(d);
   if (short !== d) html = html.replace(/<meta[^>]*name=["']description["'][^>]*>/i, () => `<meta name="description" content="${escapeAttr(short)}">`);
-  const faq = /"FAQPage"/.test(html) ? [] : faqOf(html);
-  if (faq.length > 1) {
-    const data = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang(html), mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-    html = html.replace(/<\/head>/i, () => `  <script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n</head>`);
-  }
+  // A law page opens with what people ask first: its name, its number, whether it is in force (law_facts.mjs).
+  const law = lawOf(path) && !html.includes('data-law-facts');
   const l = lang(html);
+  const boxed = law && ![...WITHOUT_BOX].some((x) => path.startsWith(x));
+  if (boxed) html = addBox(html, path, l);
+  const asked = boxed ? questionsOf(path, l) : [];
+  const asData = (list) => list.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
+  const put = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+  let own = false;
+  // One list of questions per page: ours join the page's own.
+  html = html.replace(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi, (tag, json) => {
+    if (own || !/"FAQPage"/.test(json)) return tag;
+    const data = JSON.parse(json);
+    const faqPage = [data, ...(data['@graph'] || []), ...(Array.isArray(data) ? data : [])].find((x) => x['@type'] === 'FAQPage');
+    if (!faqPage) throw new Error(`${path}: a FAQPage in a form this script does not know`);
+    own = true;
+    if (!asked.length) return tag;
+    faqPage.mainEntity = [...asData(asked), ...[].concat(faqPage.mainEntity)];
+    return put(data);
+  });
+  const faq = own ? [] : [...asked, ...faqOf(html)];
+  if (!own && faq.length > (asked.length ? 0 : 1)) html = html.replace(/<\/head>/i, () => `  ${put({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: l, mainEntity: asData(faq) })}\n</head>`);
+  if (law) {
+    if (!/"@type"\s*:\s*"Legislation"/.test(html)) html = html.replace(/<\/head>/i, () => `  ${legislationOf(path, l, SITE + path).map(put).join('\n  ')}\n</head>`);
+    const better = betterTitle(html, path, l);
+    if (better) {
+      html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeAttr(better)}</title>`)
+        .replace(/(<meta[^>]*(?:property|name)=["'](?:og|twitter):title["'][^>]*content=)(?:"[^"]*"|'[^']*')/gi, (_, a) => `${a}"${escapeAttr(better)}"`);
+    }
+  }
   const reads = isExplainer(path) || /^\/eucanon\/[^/]+\//.test(path);
   if (reads && MORE[l] && !html.includes('data-more-law')) {
     const [name, a, b, c] = MORE[l];
@@ -196,10 +221,14 @@ function writeHub() {
     .list li { border: 1px solid #d1d5db; border-radius: 8px; padding: 1.25rem; }
     .list p { margin: 0; color: #4b5563; }
     a { color: #0563a8; }
+    .canon-title { font-size: 1.6rem; margin: 2.5rem 0 1rem; }
+    .laws { columns: 2; column-gap: 2rem; padding: 0; margin: 0; list-style: none; }
+    .laws li { break-inside: avoid; padding: .3rem 0; }
+    .laws span { color: #4b5563; font-size: .9rem; display: block; }
     footer { border-top: 1px solid #e5e7eb; margin-top: 2.5rem; }
     footer img { height: 32px; }
     @media (max-width: 1024px) { .list { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 767px) { .list { grid-template-columns: 1fr; } h1 { font-size: 1.9rem; } header, main, footer { padding: 1.25rem; } }
+    @media (max-width: 767px) { .laws { columns: 1; } .list { grid-template-columns: 1fr; } h1 { font-size: 1.9rem; } header, main, footer { padding: 1.25rem; } }
   </style>
 </head>
 <body>
@@ -212,6 +241,10 @@ function writeHub() {
     <p class="intro">${text(intro)}</p>
     <ul class="list">
 ${items.map((i) => `      <li><h2><a href="${i.href}">${text(i.t)}</a></h2><p>${text(i.d)}</p></li>`).join('\n')}
+    </ul>
+    <h2 class="canon-title"><a href="${canonHref}">${text(canon)}</a></h2>
+    <ul class="laws">
+${listOf(l, true).map((x) => `      <li><a href="${x.path}${l === 'en' ? '' : `${l}.html`}">${text(x.name)}</a> <span>${text(x.number)}</span></li>`).join('\n')}
     </ul>
   </main>
   <footer>
