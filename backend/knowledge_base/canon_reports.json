@@ -1,7 +1,7 @@
 {
   "schema": "brubru-canon-reports/1",
   "site": "https://brubru.beresol.eu",
-  "count": 66,
+  "count": 77,
   "reports": [
     {
       "slug": "2000-141_orphan",
@@ -60,10 +60,38 @@
       "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32001L0083"
     },
     {
+      "slug": "2004-139_eumr",
+      "report_type": "canon",
+      "title": "EU Merger Regulation (EUMR): Regulation (EC) No 139/2004",
+      "summary": "The EU Merger Regulation, Regulation (EC) No 139/2004: who must notify a merger, the turnover thresholds, the two-phase review, referrals and fines.",
+      "celex": "32004R0139",
+      "doc_type": "Regulation",
+      "publication_date": "2004-01-29",
+      "legal_family": "eu_competition_mergers",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2004-139_eumr/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2004-139_eumr/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2004-139_eumr/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2004-139_eumr/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2004-139_eumr/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2004-139_eumr/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2004-139_eumr/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0139"
+    },
+    {
       "slug": "2004-24_herbal",
       "report_type": "canon",
-      "title": "Traditional Herbal Medicines: a plain-language explainer | Brubru EU Canon",
-      "summary": "A plain-language explainer of the EU traditional-use registration for herbal medicines: the 30 and 15 year rule, the HMPC, Community herbal monographs, and how each Member State transposed it.",
+      "title": "Traditional Herbal Medicines: Directive 2004/24/EC explained",
+      "summary": "Directive 2004/24/EC on traditional herbal medicines: the 30 and 15 year rule, the HMPC, EU herbal monographs and national transposition.",
       "celex": "32004L0024",
       "doc_type": "Directive",
       "publication_date": "2004-04-30",
@@ -86,6 +114,34 @@
         "nl": "https://brubru.beresol.eu/eucanon/2004-24_herbal/nl.html"
       },
       "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004L0024"
+    },
+    {
+      "slug": "2004-261_airpassengers",
+      "report_type": "canon",
+      "title": "EU261 air passenger rights: Regulation (EC) No 261/2004",
+      "summary": "EU261, Regulation (EC) No 261/2004: EUR 250 to 600 for a cancelled flight or a three-hour delay. New air passenger rules apply from 23 October 2027.",
+      "celex": "32004R0261",
+      "doc_type": "Regulation",
+      "publication_date": "2004-02-17",
+      "legal_family": "eu_passenger_rights",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2004-261_airpassengers/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2004-261_airpassengers/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2004-261_airpassengers/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2004-261_airpassengers/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2004-261_airpassengers/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2004-261_airpassengers/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2004-261_airpassengers/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0261"
     },
     {
       "slug": "2004-726_ema",
@@ -175,7 +231,7 @@
       "slug": "2009-138_solvency2",
       "report_type": "canon",
       "title": "Solvency II explained: Directive 2009/138/EC",
-      "summary": "The EU rules for insurers: the three pillars, the solvency and minimum capital requirements, own risk assessment, public reporting and group supervision.",
+      "summary": "Solvency II, Directive 2009/138/EC: the EU rules for insurers, from the three pillars and capital requirements to reporting and group supervision.",
       "celex": "32009L0138",
       "doc_type": "Directive",
       "publication_date": "2009-11-25",
@@ -202,8 +258,8 @@
     {
       "slug": "2010-84_pharmacovigilance",
       "report_type": "canon",
-      "title": "The Pharmacovigilance Directive: a plain-language explainer | Brubru EU Canon",
-      "summary": "A plain-language explainer of the 2010 EU pharmacovigilance overhaul: the PRAC, EudraVigilance reporting, risk management plans, the black triangle, PSUR single assessment, the urgent Union procedure, and how Member States transposed it.",
+      "title": "Pharmacovigilance Directive 2010/84/EU explained",
+      "summary": "Pharmacovigilance Directive 2010/84/EU: the PRAC, EudraVigilance reporting, risk management plans, the black triangle and the urgent Union procedure.",
       "celex": "32010L0084",
       "doc_type": "Directive",
       "publication_date": "2010-12-31",
@@ -258,8 +314,8 @@
     {
       "slug": "2011-62_falsified_medicines",
       "report_type": "canon",
-      "title": "The Falsified Medicines Directive: a plain-language explainer | Brubru EU Canon",
-      "summary": "A plain-language explainer of the EU Falsified Medicines Directive: the unique identifier and anti-tampering safety features, the EMVS, active-substance controls, the online-pharmacy logo, and how Member States transposed it.",
+      "title": "Falsified Medicines Directive (FMD) 2011/62/EU explained",
+      "summary": "Falsified Medicines Directive 2011/62/EU: the unique identifier, anti-tampering features, active-substance controls and the online-pharmacy logo.",
       "celex": "32011L0062",
       "doc_type": "Directive",
       "publication_date": "2011-06-08",
@@ -286,8 +342,8 @@
     {
       "slug": "2012-26_pv_amend",
       "report_type": "canon",
-      "title": "Pharmacovigilance Amendments: a plain-language explainer | Brubru EU Canon",
-      "summary": "A plain-language explainer of the 2012 EU pharmacovigilance amendments, the post-Mediator follow-up: automatic triggering of the urgent Union procedure, mandatory disclosure of safety-driven withdrawals, and how Member States transposed it.",
+      "title": "Pharmacovigilance amendments: Directive 2012/26/EU explained",
+      "summary": "Directive 2012/26/EU, the pharmacovigilance amendments after Mediator: the automatic urgent Union procedure and disclosure of safety withdrawals.",
       "celex": "32012L0026",
       "doc_type": "Directive",
       "publication_date": "2012-10-25",
@@ -314,7 +370,7 @@
     {
       "slug": "2013-575_crr",
       "report_type": "canon",
-      "title": "CRR explained: the EU Capital Requirements Regulation",
+      "title": "Capital Requirements Regulation (CRR) (EU) 575/2013",
       "summary": "Regulation (EU) No 575/2013 in plain words: how much capital banks must hold, CET1, own funds, credit risk and internal models, with links to the official text.",
       "celex": "32013R0575",
       "doc_type": "Regulation (EU) No",
@@ -343,7 +399,7 @@
       "slug": "2014-536_ctr",
       "report_type": "canon",
       "title": "Clinical Trials Regulation (EU) 536/2014 explained",
-      "summary": "How clinical trials are authorised in the EU: one portal (CTIS), a coordinated assessment and a single decision per country. Applicable since 31 January 2022.",
+      "summary": "Clinical Trials Regulation (EU) No 536/2014: one portal (CTIS), a coordinated assessment and a single decision per country since 31 January 2022.",
       "celex": "32014R0536",
       "doc_type": "Regulation (EU) No",
       "publication_date": "2014-05-27",
@@ -371,7 +427,7 @@
       "slug": "2014-65_mifid2",
       "report_type": "canon",
       "title": "MiFID II explained: Directive 2014/65/EU",
-      "summary": "The EU rules for investment firms and trading venues: authorisation, algorithmic trading, investor protection, best execution and the 2024 review.",
+      "summary": "MiFID II, Directive 2014/65/EU: the EU rules for investment firms and trading venues, from algorithmic trading to best execution and later changes.",
       "celex": "32014L0065",
       "doc_type": "Directive",
       "publication_date": "2014-05-15",
@@ -394,6 +450,34 @@
         "nl": "https://brubru.beresol.eu/eucanon/2014-65_mifid2/nl.html"
       },
       "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014L0065"
+    },
+    {
+      "slug": "2014-910_eidas",
+      "report_type": "canon",
+      "title": "eIDAS Regulation 910/2014 and the EU Digital Identity Wallet",
+      "summary": "eIDAS, Regulation (EU) 910/2014: EU rules for digital ID and e-signatures. Each state must offer a free wallet, due by 24 December 2026 by our calculation.",
+      "celex": "32014R0910",
+      "doc_type": "Regulation",
+      "publication_date": "2014-08-28",
+      "legal_family": "eu_digital_identity",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2014-910_eidas/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2014-910_eidas/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2014-910_eidas/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2014-910_eidas/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2014-910_eidas/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2014-910_eidas/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2014-910_eidas/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0910"
     },
     {
       "slug": "2016-429_animal_health_law",
@@ -455,7 +539,7 @@
       "slug": "2016-679_gdpr",
       "report_type": "canon",
       "title": "GDPR explained: Regulation (EU) 2016/679",
-      "summary": "The GDPR in plain words: the seven principles, six legal bases, people",
+      "summary": "The GDPR, Regulation (EU) 2016/679: seven principles, six legal bases, people&#x27;s rights, breach notification, and fines up to EUR 20m or 4% of turnover.",
       "celex": "32016R0679",
       "doc_type": "Regulation",
       "publication_date": "2016-04-27",
@@ -536,9 +620,37 @@
       "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32017R0625"
     },
     {
+      "slug": "2017-745_mdr",
+      "report_type": "canon",
+      "title": "EU Medical Devices Regulation (MDR) 2017/745 explained",
+      "summary": "EU MDR, Regulation (EU) 2017/745: rules for makers, importers and sellers of medical devices since 26 May 2021; legacy devices until 2027 or 2028.",
+      "celex": "32017R0745",
+      "doc_type": "Regulation (EU)",
+      "publication_date": "2017-05-05",
+      "legal_family": "eu_medical_devices",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2017-745_mdr/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2017-745_mdr/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2017-745_mdr/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2017-745_mdr/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2017-745_mdr/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2017-745_mdr/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2017-745_mdr/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32017R0745"
+    },
+    {
       "slug": "2018-1972_eecc",
       "report_type": "canon",
-      "title": "European Electronic Communications Code explained",
+      "title": "European Electronic Communications Code (EU) 2018/1972",
       "summary": "Directive (EU) 2018/1972, the EU telecoms law: fast networks, spectrum rights, rules for dominant operators, shared investment and the rights of end users.",
       "celex": "32018L1972",
       "doc_type": "Directive",
@@ -623,7 +735,7 @@
       "slug": "2019-881_csa",
       "report_type": "canon",
       "title": "EU Cybersecurity Act explained: Regulation (EU) 2019/881",
-      "summary": "The EU cybersecurity certification framework, its three assurance levels, the role of ENISA, the EUCC scheme and the proposed Cybersecurity Act 2.",
+      "summary": "The EU Cybersecurity Act, Regulation (EU) 2019/881: the certification framework, its three assurance levels, the role of ENISA and the EUCC scheme.",
       "celex": "32019R0881",
       "doc_type": "Regulation (EU)",
       "publication_date": "2019-06-07",
@@ -646,6 +758,34 @@
         "nl": "https://brubru.beresol.eu/eucanon/2019-881_csa/nl.html"
       },
       "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R0881"
+    },
+    {
+      "slug": "2019-882_eaa",
+      "report_type": "canon",
+      "title": "European Accessibility Act (EAA): Directive (EU) 2019/882",
+      "summary": "The European Accessibility Act, Directive (EU) 2019/882, has applied since 28 June 2025 to phones, e-books, banking, e-shops and other services.",
+      "celex": "32019L0882",
+      "doc_type": "Directive",
+      "publication_date": "2019-06-07",
+      "legal_family": "eu_accessibility",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2019-882_eaa/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2019-882_eaa/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2019-882_eaa/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2019-882_eaa/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2019-882_eaa/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2019-882_eaa/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2019-882_eaa/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019L0882"
     },
     {
       "slug": "2020-1412_tirrenia",
@@ -706,8 +846,8 @@
     {
       "slug": "2021-2011_optical_fibre_cables",
       "report_type": "canon",
-      "title": "Optical fibre cables from China: the EU anti-dumping duties explained",
-      "summary": "Complete guide to Commission Implementing Regulation (EU) 2021/2011: definitive anti-dumping duties on optical fibre cables from China. FiberHome (FTT) group 44.0%, ZTT group 19.7%. Article 2(6a) significant-distortions methodology, Argentina as representative country, lesser-duty rule applied.",
+      "title": "Optical fibre cables from China: EU duties, Reg. 2021/2011",
+      "summary": "Complete guide to Commission Implementing Regulation (EU) 2021/2011: definitive anti-dumping duties on optical fibre cables from China. FiberHome (FTT) group 88.0%, ZTT group 39.4%. Article 2(6a) significant-distortions methodology, Argentina as representative country, lesser-duty rule applied.",
       "celex": "32021R2011",
       "doc_type": "Commission Implementing Regulation",
       "publication_date": "2021-11-17",
@@ -735,7 +875,7 @@
       "slug": "2022-1925_dma",
       "report_type": "canon",
       "title": "Digital Markets Act explained: Regulation (EU) 2022/1925",
-      "summary": "Who counts as a gatekeeper under the DMA, what Articles 5, 6 and 7 oblige them to do, how the Commission enforces it, and what businesses and users gain.",
+      "summary": "The Digital Markets Act (DMA), Regulation (EU) 2022/1925: who counts as a gatekeeper, what Articles 5, 6 and 7 require, and how it is enforced.",
       "celex": "32022R1925",
       "doc_type": "Regulation (EU)",
       "publication_date": "2022-09-14",
@@ -763,7 +903,7 @@
       "slug": "2022-2065_dsa",
       "report_type": "canon",
       "title": "Digital Services Act explained: Regulation (EU) 2022/2065",
-      "summary": "What the DSA requires of online services and very large platforms: notice and action, dark patterns, risk checks, audits, and fines up to 6% of turnover.",
+      "summary": "The Digital Services Act (DSA), Regulation (EU) 2022/2065: notice and action, dark patterns, risk checks, audits, and fines up to 6% of turnover.",
       "celex": "32022R2065",
       "doc_type": "Regulation",
       "publication_date": "2022-10-19",
@@ -791,7 +931,7 @@
       "slug": "2022-2464_csrd",
       "report_type": "canon",
       "title": "CSRD explained: Directive (EU) 2022/2464 after the Omnibus",
-      "summary": "Who must publish a sustainability report, from when, and under which standards, after the 2026 Omnibus changes to the CSRD. Double materiality and assurance too.",
+      "summary": "The CSRD, Directive (EU) 2022/2464, after the 2026 Omnibus: who must publish a sustainability report, from when, and under which standards.",
       "celex": "32022L2464",
       "doc_type": "Directive",
       "publication_date": "2022-12-14",
@@ -819,7 +959,7 @@
       "slug": "2022-2554_dora",
       "report_type": "canon",
       "title": "DORA explained: Regulation (EU) 2022/2554",
-      "summary": "The EU digital resilience rules for finance: five pillars, oversight of critical technology providers, and who is covered. Applicable since 17 January 2025.",
+      "summary": "DORA, Regulation (EU) 2022/2554: the EU digital resilience rules for finance, who is covered, and the five pillars. Applicable since 17 January 2025.",
       "celex": "32022R2554",
       "doc_type": "Regulation",
       "publication_date": "2022-12-14",
@@ -847,7 +987,7 @@
       "slug": "2022-2555_nis2",
       "report_type": "canon",
       "title": "NIS2 Directive explained: Directive (EU) 2022/2555",
-      "summary": "Who is covered by NIS2, the 10 minimum security measures, reporting in 24 hours, 72 hours and one month, and fines up to EUR 10m or 2% of turnover.",
+      "summary": "The NIS2 Directive (EU) 2022/2555: who is covered, 10 minimum security measures, reporting in 24 and 72 hours, and fines up to EUR 10m or 2% of turnover.",
       "celex": "32022L2555",
       "doc_type": "Directive",
       "publication_date": "2022-12-14",
@@ -902,7 +1042,7 @@
     {
       "slug": "2023-1114_mica",
       "report_type": "canon",
-      "title": "MiCA explained: the EU Markets in Crypto-Assets Regulation",
+      "title": "MiCA: Markets in Crypto-Assets Regulation (EU) 2023/1114",
       "summary": "Complete guide to Regulation (EU) 2023/1114 (MiCA): the EU",
       "celex": "32023R1114",
       "doc_type": "Regulation (EU)",
@@ -926,6 +1066,62 @@
         "nl": "https://brubru.beresol.eu/eucanon/2023-1114_mica/nl.html"
       },
       "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1114"
+    },
+    {
+      "slug": "2023-1115_eudr",
+      "report_type": "canon",
+      "title": "EU Deforestation Regulation (EUDR) 2023/1115 explained",
+      "summary": "The EUDR, Regulation (EU) 2023/1115: cattle, cocoa, coffee, palm oil, rubber, soya and wood must be deforestation-free from 30 December 2026.",
+      "celex": "32023R1115",
+      "doc_type": "Regulation",
+      "publication_date": "2023-06-09",
+      "legal_family": "eu_deforestation",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2023-1115_eudr/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2023-1115_eudr/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2023-1115_eudr/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2023-1115_eudr/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2023-1115_eudr/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2023-1115_eudr/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2023-1115_eudr/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1115"
+    },
+    {
+      "slug": "2023-1230_machinery",
+      "report_type": "canon",
+      "title": "EU Machinery Regulation (EU) 2023/1230 explained",
+      "summary": "The EU Machinery Regulation (EU) 2023/1230 applies from 20 January 2027: what makers, importers and distributors must do, and what changes for AI.",
+      "celex": "32023R1230",
+      "doc_type": "Regulation",
+      "publication_date": "2023-06-29",
+      "legal_family": "eu_product_safety",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2023-1230_machinery/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2023-1230_machinery/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2023-1230_machinery/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2023-1230_machinery/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2023-1230_machinery/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2023-1230_machinery/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2023-1230_machinery/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1230"
     },
     {
       "slug": "2023-1542_batteries",
@@ -984,9 +1180,37 @@
       "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023D1683"
     },
     {
+      "slug": "2023-2854_dataact",
+      "report_type": "canon",
+      "title": "EU Data Act explained: Regulation (EU) 2023/2854",
+      "summary": "The EU Data Act, Regulation (EU) 2023/2854, lets users of connected products get and share their data and eases cloud switching since September 2025.",
+      "celex": "32023R2854",
+      "doc_type": "Regulation",
+      "publication_date": "2023-12-22",
+      "legal_family": "eu_data",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2023-2854_dataact/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2023-2854_dataact/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2023-2854_dataact/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2023-2854_dataact/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2023-2854_dataact/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2023-2854_dataact/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2023-2854_dataact/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R2854"
+    },
+    {
       "slug": "2023-956_cbam",
       "report_type": "canon",
-      "title": "CBAM explained: the EU carbon border adjustment mechanism",
+      "title": "CBAM: EU carbon border mechanism, Regulation (EU) 2023/956",
       "summary": "Which imports pay the EU carbon border charge, how CBAM certificates work, the timeline, and the link with free emission allowances. Regulation (EU) 2023/956.",
       "celex": "32023R0956",
       "doc_type": "Regulation (EU)",
@@ -1012,10 +1236,66 @@
       "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R0956"
     },
     {
+      "slug": "2023-970_paytransparency",
+      "report_type": "canon",
+      "title": "EU Pay Transparency Directive (EU) 2023/970",
+      "summary": "EU Pay Transparency Directive (EU) 2023/970: applicants get pay ranges, workers get pay data, large employers report pay gaps. Due by 7 June 2026.",
+      "celex": "32023L0970",
+      "doc_type": "Directive",
+      "publication_date": "2023-05-17",
+      "legal_family": "eu_equal_pay",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2023-970_paytransparency/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2023-970_paytransparency/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2023-970_paytransparency/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2023-970_paytransparency/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2023-970_paytransparency/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2023-970_paytransparency/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2023-970_paytransparency/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023L0970"
+    },
+    {
+      "slug": "2023-988_gpsr",
+      "report_type": "canon",
+      "title": "General Product Safety Regulation (GPSR) (EU) 2023/988",
+      "summary": "The GPSR, Regulation (EU) 2023/988: consumer products sold in the EU, also online, must be safe and have a responsible person. Applies since December 2024.",
+      "celex": "32023R0988",
+      "doc_type": "Regulation",
+      "publication_date": "2023-05-23",
+      "legal_family": "eu_product_safety",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2023-988_gpsr/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2023-988_gpsr/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2023-988_gpsr/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2023-988_gpsr/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2023-988_gpsr/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2023-988_gpsr/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2023-988_gpsr/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R0988"
+    },
+    {
       "slug": "2024-1252_crma",
       "report_type": "canon",
       "title": "Critical Raw Materials Act explained: (EU) 2024/1252",
-      "summary": "The lists of strategic and critical raw materials, the 2030 targets for extraction, processing and recycling, and how Strategic Projects get faster permits.",
+      "summary": "The Critical Raw Materials Act (CRMA), Regulation (EU) 2024/1252: strategic and critical raw materials, the 2030 targets and faster permits.",
       "celex": "32024R1252",
       "doc_type": "Regulation (EU)",
       "publication_date": "2024-04-11",
@@ -1043,7 +1323,7 @@
       "slug": "2024-1689_aiact",
       "report_type": "canon",
       "title": "EU AI Act explained: Regulation (EU) 2024/1689",
-      "summary": "The EU AI Act as amended in 2026: banned practices, high-risk systems, general-purpose models, fines, and the new dates from which each rule applies.",
+      "summary": "The EU AI Act, Regulation (EU) 2024/1689, as amended in 2026: banned practices, high-risk systems, general-purpose models, fines and dates.",
       "celex": "32024R1689",
       "doc_type": "Regulation (EU)",
       "publication_date": "2024-06-13",
@@ -1071,7 +1351,7 @@
       "slug": "2024-1760_csddd",
       "report_type": "canon",
       "title": "CSDDD explained: Directive (EU) 2024/1760 after Omnibus I",
-      "summary": "Due diligence on human rights and the environment: which companies are covered, what they must check, and what Omnibus I changed in scope, dates and liability.",
+      "summary": "The CSDDD, Directive (EU) 2024/1760: which companies must check human rights and the environment, and what Omnibus I changed in scope and dates.",
       "celex": "32024L1760",
       "doc_type": "Directive",
       "publication_date": "2024-06-13",
@@ -1099,7 +1379,7 @@
       "slug": "2024-1781_espr",
       "report_type": "canon",
       "title": "Ecodesign Regulation (ESPR) explained: (EU) 2024/1781",
-      "summary": "The EU ecodesign rules in plain words: the digital product passport, the ban on destroying unsold goods, green public buying and the 11 priority sectors.",
+      "summary": "The ESPR, Ecodesign Regulation (EU) 2024/1781: the digital product passport, the ban on destroying unsold goods and the 11 priority sectors.",
       "celex": "32024R1781",
       "doc_type": "Regulation",
       "publication_date": "2024-06-28",
@@ -1155,7 +1435,7 @@
       "slug": "2024-2847_cra",
       "report_type": "canon",
       "title": "Cyber Resilience Act explained: Regulation (EU) 2024/2847",
-      "summary": "What manufacturers must do under the Cyber Resilience Act: incident reporting since 11 September 2026, full rules from 11 December 2027, fines up to EUR 15m.",
+      "summary": "The Cyber Resilience Act (CRA), Regulation (EU) 2024/2847: incident reporting since 11 September 2026, full rules from 11 December 2027, fines.",
       "celex": "32024R2847",
       "doc_type": "Regulation (EU)",
       "publication_date": "2024-10-23",
@@ -1180,10 +1460,38 @@
       "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R2847"
     },
     {
+      "slug": "2024-2853_pld",
+      "report_type": "canon",
+      "title": "EU Product Liability Directive (EU) 2024/2853",
+      "summary": "The new EU Product Liability Directive (EU) 2024/2853 covers software and AI and sets who pays for defective products from 9 December 2026.",
+      "celex": "32024L2853",
+      "doc_type": "Directive",
+      "publication_date": "2024-11-18",
+      "legal_family": "eu_product_liability",
+      "languages": [
+        "en",
+        "es",
+        "ca",
+        "fr",
+        "it",
+        "nl"
+      ],
+      "public_url": "https://brubru.beresol.eu/eucanon/2024-2853_pld/index.html",
+      "lang_urls": {
+        "en": "https://brubru.beresol.eu/eucanon/2024-2853_pld/index.html",
+        "es": "https://brubru.beresol.eu/eucanon/2024-2853_pld/es.html",
+        "ca": "https://brubru.beresol.eu/eucanon/2024-2853_pld/ca.html",
+        "fr": "https://brubru.beresol.eu/eucanon/2024-2853_pld/fr.html",
+        "it": "https://brubru.beresol.eu/eucanon/2024-2853_pld/it.html",
+        "nl": "https://brubru.beresol.eu/eucanon/2024-2853_pld/nl.html"
+      },
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L2853"
+    },
+    {
       "slug": "2024-3110_cpr",
       "report_type": "canon",
       "title": "Construction Products Regulation (EU) 2024/3110 explained",
-      "summary": "CE marking, the declaration of performance and conformity, the new environmental requirements and the digital product passport for construction products.",
+      "summary": "The Construction Products Regulation (CPR), Regulation (EU) 2024/3110: CE marking, declaration of performance and the digital product passport.",
       "celex": "32024R3110",
       "doc_type": "Regulation",
       "publication_date": "2024-12-18",
@@ -1211,7 +1519,7 @@
       "slug": "2025-1892_wfd_textiles",
       "report_type": "canon",
       "title": "Textile producer responsibility: Directive (EU) 2025/1892",
-      "summary": "Who pays for textile and footwear waste in the EU, and the first binding targets to cut food waste. The 2025 change to the Waste Framework Directive, explained.",
+      "summary": "Directive (EU) 2025/1892 changes the Waste Framework Directive: who pays for textile and footwear waste, and the first targets to cut food waste.",
       "celex": "32025L1892",
       "doc_type": "Directive",
       "publication_date": null,
@@ -1238,7 +1546,7 @@
     {
       "slug": "2025-1963_cineca",
       "report_type": "canon",
-      "title": "Cineca State aid case (SA.39639) explained",
+      "title": "Cineca State aid case: Decision (EU) 2025/1963",
       "summary": "Why the Commission found no State aid in Italy",
       "celex": "32025D1963",
       "doc_type": "Commission Decision",
@@ -1267,7 +1575,7 @@
       "slug": "2025-2509_toys",
       "report_type": "canon",
       "title": "Toy Safety Regulation (EU) 2025/2509 explained",
-      "summary": "The new EU toy rules: a digital product passport for toys, new bans on harmful chemicals, fragrance rules, and the switch from the 2009 directive in 2030.",
+      "summary": "The Toy Safety Regulation (EU) 2025/2509: a digital product passport for toys, new bans on harmful chemicals, and the switch from the old rules in 2030.",
       "celex": "32025R2509",
       "doc_type": "Regulation",
       "publication_date": "2025-12-12",
@@ -1295,7 +1603,7 @@
       "slug": "2025-327_ehds",
       "report_type": "canon",
       "title": "European Health Data Space explained: Regulation 2025/327",
-      "summary": "Six patient rights over health data, sharing across borders, reuse for research, certification of health record systems, and fines up to 4% of turnover.",
+      "summary": "The European Health Data Space (EHDS), Regulation (EU) 2025/327: six patient rights, sharing across borders, reuse for research, and fines.",
       "celex": "32025R0327",
       "doc_type": "Regulation (EU)",
       "publication_date": "2025-02-11",
@@ -1351,7 +1659,7 @@
       "slug": "2025-40_ppwr",
       "report_type": "canon",
       "title": "Packaging Regulation (PPWR) explained: (EU) 2025/40",
-      "summary": "The EU packaging rules that apply from 12 August 2026: recyclability grades, limits on PFAS, deposit return systems and reuse targets.",
+      "summary": "The PPWR, Packaging Regulation (EU) 2025/40, applies from 12 August 2026: recyclability grades, PFAS limits, deposit return and reuse targets.",
       "celex": "32025R0040",
       "doc_type": "Regulation (EU)",
       "publication_date": "2024-12-19",
@@ -1378,7 +1686,7 @@
     {
       "slug": "2025-500_morocco_aluminium_wheels",
       "report_type": "canon",
-      "title": "Aluminium road wheels from Morocco: the EU countervailing duties explained",
+      "title": "Aluminium wheels from Morocco: EU duties, Reg. 2025/500",
       "summary": "Complete guide to Commission Implementing Regulation (EU) 2025/500: definitive countervailing duties on aluminium road wheels from Morocco. DMA 31.4%, Hands 8 5.6%. Cross-border subsidy doctrine, CITIC Dicastal, Belt and Road Initiative, Hengshi/Jushi Egypt judgment.",
       "celex": "32025R0500",
       "doc_type": "Commission Implementing Regulation",
@@ -1406,7 +1714,7 @@
     {
       "slug": "2026-1736_dpp_standards",
       "report_type": "canon",
-      "title": "DPP harmonised standards | EU Canon",
+      "title": "Digital product passport standards: Decision (EU) 2026/1736",
       "summary": "Plain-language guide to Commission Implementing Decision (EU) 2026/1736, which publishes six harmonised EN standards for digital product passports drafted in support of the ESPR, giving conformity with them a legal presumption of compliance with Articles 10 and 11 of Regulation (EU) 2024/1781.",
       "celex": "32026D1736",
       "doc_type": "Commission Implementing Decision",
@@ -1463,7 +1771,7 @@
       "slug": "2026-1744_aiomnibus",
       "report_type": "canon",
       "title": "AI Omnibus explained: Regulation (EU) 2026/1744",
-      "summary": "What the 2026 omnibus changes in the AI Act: high-risk rules moved to December 2027 and August 2028, two new bans, and relief for smaller companies.",
+      "summary": "The AI Omnibus, Regulation (EU) 2026/1744: high-risk AI Act rules moved to December 2027 and August 2028, two new bans, relief for smaller firms.",
       "celex": "32026R1744",
       "doc_type": "Regulation (EU)",
       "publication_date": "2026-07-24",
@@ -1491,7 +1799,7 @@
       "slug": "2026-1778_dpp_registry",
       "report_type": "canon",
       "title": "Digital product passport registry: Regulation 2026/1778",
-      "summary": "How the EU registry of digital product passports works: identity checks, the ways to register, the shared vocabulary, and when each part starts to apply.",
+      "summary": "The digital product passport registry, Implementing Regulation (EU) 2026/1778: identity checks, ways to register, and when each part applies.",
       "celex": "32026R1778",
       "doc_type": "Commission Implementing Regulation",
       "publication_date": "2026-07-17",
@@ -1518,7 +1826,7 @@
     {
       "slug": "2026-296_unsold_ban",
       "report_type": "canon",
-      "title": "Unsold goods destruction ban | EU Canon",
+      "title": "Unsold goods destruction ban: Regulation (EU) 2026/296",
       "summary": "Plain-language guide to Commission Delegated Regulation (EU) 2026/296, which sets out the ten exhaustive derogations from the ESPR",
       "celex": "32026R0296",
       "doc_type": "Commission Delegated Regulation",
@@ -1547,7 +1855,7 @@
       "slug": "2026-2_unsold_disclosure",
       "report_type": "canon",
       "title": "Unsold goods: how to report them under Regulation 2026/2",
-      "summary": "The common EU format in which large companies, and medium-sized ones from 2030, must state each year how many unsold products they discard, and why.",
+      "summary": "Implementing Regulation (EU) 2026/2: the common EU format in which companies must state how many unsold products they discard, and why.",
       "celex": "32026R0002",
       "doc_type": "Commission Implementing Regulation",
       "publication_date": "2026-02-10",
@@ -1575,7 +1883,7 @@
       "slug": "2026-405_detergents",
       "report_type": "canon",
       "title": "Detergents Regulation (EU) 2026/405 explained",
-      "summary": "The new EU detergent rules: a digital product passport, digital labels, biodegradability, rules on micro-organisms, and why there is no CE mark.",
+      "summary": "The Detergents Regulation (EU) 2026/405: a digital product passport, digital labels, biodegradability, micro-organisms, and why there is no CE mark.",
       "celex": "32026R0405",
       "doc_type": "Regulation",
       "publication_date": "2026-03-02",
