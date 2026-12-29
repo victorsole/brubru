@@ -48,6 +48,8 @@
   pointer-events: none;
   transition: opacity 0.12s ease, transform 0.12s ease;
   white-space: normal;
+  /* Set by keepPopInView() so the bubble stays on screen. */
+  translate: var(--pop-shift, 0px) 0;
 }
 .info-dot__pop::after,
 .code-chip__pop::after {
@@ -58,6 +60,8 @@
   transform: translateX(-50%);
   border: 5px solid transparent;
   border-top-color: #0f172a;
+  /* Undo the bubble's shift so the arrow still points at its chip. */
+  translate: calc(-1 * var(--pop-shift, 0px)) 0;
 }
 .info-dot:hover .info-dot__pop,
 .info-dot:focus-visible .info-dot__pop,

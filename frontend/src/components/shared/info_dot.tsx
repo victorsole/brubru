@@ -18,6 +18,24 @@ import { mdiInformationOutline } from '@mdi/js';
 import { glossaryFor } from '../../utils/code_glossary';
 import './info_dot.css';
 
+/**
+ * Keep a popover inside the viewport: on hover, focus or tap, measure the
+ * bubble and shift it sideways (CSS `translate`, separate from `transform`)
+ * so it never runs past either screen edge on a phone.
+ */
+const keepPopInView = (e: { currentTarget: HTMLElement }) => {
+  const pop = e.currentTarget.querySelector<HTMLElement>('.info-dot__pop, .code-chip__pop');
+  if (!pop) return;
+  pop.style.setProperty('--pop-shift', '0px');
+  const r = pop.getBoundingClientRect();
+  const margin = 8;
+  const vw = document.documentElement.clientWidth;
+  let shift = 0;
+  if (r.right > vw - margin) shift = vw - margin - r.right;
+  if (r.left + shift < margin) shift = margin - r.left;
+  pop.style.setProperty('--pop-shift', `${Math.round(shift)}px`);
+};
+
 interface InfoDotProps {
   text: string;
   size?: number;
@@ -31,6 +49,9 @@ export const InfoDot = ({ text, size = 0.65, className }: InfoDotProps) => (
     role="note"
     aria-label={text}
     title={text}
+    onMouseEnter={keepPopInView}
+    onFocus={keepPopInView}
+    onTouchStart={keepPopInView}
   >
     <Icon path={mdiInformationOutline} size={size} />
     <span className="info-dot__pop" role="tooltip">{text}</span>
@@ -59,6 +80,9 @@ export const CodeChip = ({ code, label, className }: CodeChipProps) => {
       className={`code-chip code-chip--known ${className || ''}`}
       tabIndex={0}
       title={expansion}
+      onMouseEnter={keepPopInView}
+      onFocus={keepPopInView}
+      onTouchStart={keepPopInView}
     >
       {label || code}
       <span className="code-chip__pop" role="tooltip">{expansion}</span>
