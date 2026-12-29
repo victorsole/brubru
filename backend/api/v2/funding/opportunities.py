@@ -87,9 +87,15 @@ _FT_NOT_TED_NOTICE = text(
     "WHERE x.publication_number = ft_calls_for_tenders.tender_reference))")
 _AGENCY_FT_TENDER = "substring(economy_items.public_url from '/tender-details/([^/?#]+)$')"
 _AGENCY_FT_TOPIC = "upper(substring(economy_items.public_url from '/topic-details/([^/?#]+)$'))"
+# An EEAS page's address is its own; the portal tender it is a copy of is linked in its text.
+_EEAS_FT_LINK = ("substring(concat_ws(' ', economy_items.body_html, economy_items.body_txt), "
+                 "'tender-details/([0-9A-Za-z-]+)')")
+_EEAS_PAGE = "economy_items.body_code = 'eeas' AND economy_items.item_type = 'tender'"
 _AGENCY_NOT_FT_COPY = text(
     f"NOT EXISTS (SELECT 1 FROM ft_calls_for_tenders x WHERE NOT x.is_test AND x.tender_reference = {_AGENCY_FT_TENDER}) "
     f"AND NOT EXISTS (SELECT 1 FROM ft_calls_for_proposals x WHERE NOT x.is_test AND upper(x.topic_id) = {_AGENCY_FT_TOPIC}) "
+    f"AND NOT ({_EEAS_PAGE} AND EXISTS (SELECT 1 FROM ft_calls_for_tenders x WHERE NOT x.is_test "
+    f"AND x.tender_reference = {_EEAS_FT_LINK})) "
     # An agency list's copy of a TED notice Brubru holds (/eeas/tenders, services/scrapers/eeas_ted.py).
     "AND NOT (coalesce(economy_items.source_kind, '') = 'eeas_ted' AND EXISTS (SELECT 1 FROM tenders x "
     "WHERE x.publication_number = economy_items.guid))")
@@ -272,6 +278,10 @@ def _same_as(db: Session, rows, base: str, routes: dict) -> Dict[tuple, List[str
     for src, ids, sql in (
             ("ft_tender", ft_ids, "SELECT x.id, economy_items.id, economy_items.body_code, economy_items.item_type "
                                   f"FROM ft_calls_for_tenders x JOIN economy_items ON {_AGENCY_FT_TENDER} = x.tender_reference "
+                                  f"AND economy_items.item_type = ANY(:types){live} WHERE x.id = ANY(CAST(:ids AS uuid[]))"),
+            ("ft_tender", ft_ids, "SELECT x.id, economy_items.id, economy_items.body_code, economy_items.item_type "
+                                  f"FROM ft_calls_for_tenders x JOIN economy_items ON {_EEAS_FT_LINK} = x.tender_reference "
+                                  f"AND {_EEAS_PAGE} AND {_AGENCY_FT_TENDER} IS DISTINCT FROM x.tender_reference "
                                   f"AND economy_items.item_type = ANY(:types){live} WHERE x.id = ANY(CAST(:ids AS uuid[]))"),
             ("ft_call", call_ids, "SELECT x.id, economy_items.id, economy_items.body_code, economy_items.item_type "
                                   f"FROM ft_calls_for_proposals x JOIN economy_items ON {_AGENCY_FT_TOPIC} = upper(x.topic_id) "

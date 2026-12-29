@@ -205,6 +205,18 @@ _NO_SECOND_EEAS_COPY = (
     "OR strpos(concat_ws(' ', o.public_url, o.body_html, o.body_txt), economy_items.guid) > 0)))")
 
 
+# The EEAS website has two pages for some procedures, each linking the same Funding & Tenders tender: the oldest
+# item stays (its id is the one clients hold). Hidden at query time, not marked: nothing is written, and a page
+# whose link changes, or whose elder is removed, is listed again by itself.
+_LINKED_TENDER = ("substring(concat_ws(' ', o.public_url, o.body_html, o.body_txt), "
+                  "'tender-details/([0-9a-fA-F-]{36})')")
+_ONE_EEAS_ITEM_A_PROCEDURE = (
+    "economy_items.id NOT IN (SELECT d.id FROM (SELECT o.id, " + _LINKED_TENDER + " AS linked, "
+    "row_number() OVER (PARTITION BY " + _LINKED_TENDER + " ORDER BY o.creation_date, o.id) AS n "
+    "FROM economy_items o WHERE o.body_code = 'eeas' AND o.item_type = 'tender' "
+    "AND coalesce(o.source_kind, '') <> 'eeas_ted'__LIVE__) d WHERE d.linked IS NOT NULL AND d.n > 1)")
+
+
 def _list_items(db: Session, body_code: str, item_type: str, q, since, until, order,
                 page, limit, include_body: bool = False, procurement: bool = False, window=None,
                 status=None, deadline_from=None, deadline_to=None, include_removed: bool = False):
@@ -212,7 +224,9 @@ def _list_items(db: Session, body_code: str, item_type: str, q, since, until, or
     # migrations 360 and 390: gone from the source, or replaced; both kept by id
     where += live_where(db, include_removed=include_removed)
     if (body_code, item_type) == ("eeas", "tender"):
-        where.append(_NO_SECOND_EEAS_COPY.format(live="".join(f" AND {c}" for c in live_where(db, "o"))))
+        live = "".join(f" AND {c}" for c in live_where(db, "o"))
+        where.append(_NO_SECOND_EEAS_COPY.format(live=live))
+        where.append(_ONE_EEAS_ITEM_A_PROCEDURE.replace("__LIVE__", live))
     params = {"bc": body_code, "it": item_type, "limit": limit, "offset": (page - 1) * limit}
     date_sort = _PROC_DATE_SORT if procurement else _DATE_SORT
     # The incremental-sync window and orders (23 Oct 2026): every factory list carried

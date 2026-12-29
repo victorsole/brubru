@@ -243,3 +243,97 @@ def test_the_eeas_job_adds_the_portal_history_before_it_asks_ted(monkeypatch):
     monkeypatch.setattr(eeas_ted, "portal_history", broken)
     assert economy_eeas.ingest_eeas_tenders() == [own]
     assert "closed portal procedures could not be read" in take_partial_reads()[0]
+
+
+def _sqlite_with_postgres_functions():
+    import re
+    import sqlite3
+
+    db = sqlite3.connect(":memory:")
+    db.create_function("concat_ws", -1, lambda sep, *a: sep.join(str(x) for x in a if x is not None))
+    db.create_function("substring", 2, lambda s, p: (m.group(1) if (m := re.search(p, s or "")) else None))
+    db.execute("CREATE TABLE economy_items (id INTEGER, body_code TEXT, item_type TEXT, source_kind TEXT, "
+               "public_url TEXT, body_html TEXT, body_txt TEXT, creation_date TEXT, removed_at TEXT)")
+    db.execute("CREATE TABLE ft_calls_for_tenders (tender_reference TEXT, is_test INTEGER)")
+    return db
+
+
+A, B, C, D = (f"{c * 8}-{c * 4}-{c * 4}-{c * 4}-{c * 12}" for c in "abcd")
+
+
+def _page(db, i, linked, created="2026-01-01", body_code="eeas", kind="html", removed=None, url=None, item="tender"):
+    link = f'<a href="https://p/screen/opportunities/tender-details/{linked}">F&amp;T</a>' if linked else "none"
+    db.execute("INSERT INTO economy_items VALUES (?,?,?,?,?,?,NULL,?,?)",
+               (i, body_code, item, kind, url or f"https://eeas/{i}", link, created, removed))
+
+
+def test_two_pages_of_one_procedure_are_listed_once_and_the_oldest_stays():
+    from api.v2 import economy_endpoints
+
+    db = _sqlite_with_postgres_functions()
+    _page(db, 9, f"{A}-CN", created="2026-01-01")            # oldest by date, not by id
+    _page(db, 2, f"{A}-CN", created="2026-02-01")
+    _page(db, 3, f"{B}-CN", removed="2026-03-01")            # the elder is gone: the other is listed
+    _page(db, 4, B, created="2026-02-01")
+    _page(db, 5, None)
+    _page(db, 6, None)                                        # no link: never folded together
+    _page(db, 7, f"{C}-CN", kind="eeas_ted", created="2025-01-01")    # a TED copy is no elder
+    _page(db, 8, f"{C}-CN")
+    _page(db, 10, f"{D}-CN", body_code="easa", created="2025-01-01")  # another body's row is no elder
+    _page(db, 11, f"{D}-CN")
+    condition = economy_endpoints._ONE_EEAS_ITEM_A_PROCEDURE.replace("__LIVE__", " AND o.removed_at IS NULL")
+    listed = [r[0] for r in db.execute(f"SELECT id FROM economy_items WHERE body_code='eeas' AND {condition}")]
+    assert sorted(listed) == [3, 4, 5, 6, 7, 8, 9, 11]
+
+
+def test_an_eeas_page_that_links_the_portal_tender_is_folded_into_it():
+    db = _sqlite_with_postgres_functions()
+    db.executemany("INSERT INTO ft_calls_for_tenders VALUES (?,?)", [(f"{A}-CN", 0), (f"{B}-CN", 1)])
+    _page(db, 1, f"{A}-CN")
+    _page(db, 2, f"{B}-CN")                        # the portal row is a test row: the page stays
+    _page(db, 3, f"{C}-CN")                        # a tender the table lacks: stays
+    _page(db, 4, None)
+    _page(db, 5, f"{A}-CN", body_code="easa")      # the rule is the EEAS's
+    _page(db, 6, f"{A}-CN", item="grant")
+    start = "NOT (economy_items.body_code = 'eeas'"
+    clause = str(opportunities._AGENCY_NOT_FT_COPY)
+    one = clause[clause.index(start):clause.index("AND NOT (coalesce")]
+    assert [r[0] for r in db.execute(f"SELECT id FROM economy_items WHERE {one} ORDER BY id")] == [2, 3, 4, 5, 6]
+
+
+def test_the_folded_page_is_in_the_portal_items_same_as(monkeypatch):
+    from api.v2.funding import opportunities as o
+
+    asked = []
+
+    class _DB:
+        def execute(self, statement, params=None):
+            sql = str(statement)
+            asked.append(sql)
+            hit = [("ft-1", 77, "eeas", "tender")] if "tender-details/([0-9A-Za-z-]+)" in sql else []
+            return SimpleNamespace(fetchall=lambda: hit)
+
+    monkeypatch.setattr(o, "live_where", lambda db, alias: [f"{alias}.removed_at IS NULL"])
+    out = o._same_as(_DB(), [SimpleNamespace(src="ft_tender", rid="ft-1")], "https://b",
+                     {("eeas", "tender"): "/eeas/tenders/{item_id}"})
+    assert out == {("ft_tender", "ft-1"): ["https://b/eeas/tenders/77"]}
+    joined = next(s for s in asked if "tender-details/([0-9A-Za-z-]+)" in s)
+    assert "removed_at IS NULL" in joined and "IS DISTINCT FROM x.tender_reference" in joined
+
+
+@pytest.mark.parametrize("body, applies", [("eeas", True), ("easa", False)])
+def test_the_eeas_tender_list_and_count_keep_one_item_a_procedure(monkeypatch, body, applies):
+    from api.v2 import _removed_column, economy_endpoints
+
+    monkeypatch.setattr(_removed_column, "has_removed_at", lambda db: True)
+    monkeypatch.setattr(_removed_column, "has_superseded_by", lambda db: False)
+    seen = []
+
+    class _DB:
+        def execute(self, statement, params=None):
+            seen.append(str(statement))
+            return SimpleNamespace(scalar=lambda: 0, fetchall=lambda: [])
+
+    economy_endpoints._list_items(_DB(), body, "tender", None, None, None, "recent", 1, 10)
+    assert ["ORDER BY o.creation_date, o.id" in s and "<> 'eeas_ted' AND o.removed_at IS NULL) d" in s
+            for s in seen] == [applies, applies]
