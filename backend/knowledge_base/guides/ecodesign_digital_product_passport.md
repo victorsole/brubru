@@ -1,29 +1,22 @@
 # Ecodesign for Sustainable Products Regulation (ESPR) and Digital Product Passport (DPP)
 
 ## QUICK FACTS
-- Full name: Ecodesign for Sustainable Products Regulation (ESPR)
-- Reference: Regulation (EU) 2024/1781 -- CELEX 32024R1781 -- entry into force 18 July 2024
-- EUR-Lex: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1781
-- **The registry implementing act: Commission Implementing Regulation (EU) 2026/1778** of 16 July 2026, CELEX **32026R1778**, OJ L, 2026/1778, 17.7.2026, in force. https://eur-lex.europa.eu/eli/reg_impl/2026/1778/oj/eng
-- **DPP Registry: legal deadline 19 July 2026 (Art. 13(1)); live 20 July 2026.** Both are correct, say which you mean. Registration by user interface or API; the registry returns a unique registration identifier, which is NOT proof of compliance (Art. 13(5)).
-- **DPP for textiles, garments and footwear: Q3-Q4 2027** (Commission indicative rollout). This is the date that matters for textile operators.
-- **First hard DPP deadline: 18 February 2027, certain large batteries.** Everything else is later.
-- **The battery passport carries 71 data points**, fixed in **Annex XIII of the Batteries Regulation (EU) 2023/1542**, mandatory 18 Feb 2027: 28 public, 5 for notified bodies and market surveillance, 21 for persons with a legitimate interest, the rest recorded over the battery's life. Applicability varies by battery type. The only passport whose content is already fixed in law.
-- **The ESPR creates no DPP by itself.** Substance arrives via **delegated acts under Article 4**; Article 9(2) lists the seven things each delegated act must specify (data per Annex III, data carrier, layout, model/batch/item level, customer accessibility, who reads, who writes).
-- Ecodesign Forum: **Article 19** ESPR. Member States Expert Group: **Article 20**, a subgroup of the Forum. This is the formal consultation channel where delegated acts are prepared.
-- Public DPP web portal to search and compare passport data: **Article 14** ESPR -- a separate surface from the Registry.
-- Customs: **Article 15** ESPR -- the unique registration identifier must be given to customs for release for free circulation; CSW-CERTEX interconnection due within four years of Reg. 2026/1778.
-- Harmonised standards: Commission Implementing Decision (EU) 2026/1736 (CELEX 32026D1736), OJ 14 July 2026 -- presumption of conformity for DPP requirements.
-- Same registry, other laws (Reg. 2026/1778 Art. 1): batteries 2023/1542 Art. 77; construction products 2024/3110 Art. 76; toys 2025/2509 Art. 19; detergents 2026/405 Art. 21.
-- Procedure: 2022/0095(COD), ordinary legislative procedure. Legal basis Article 114 TFEU. EP rapporteur Alessandra Moretti (S&D, Italy), lead committee ENVI. EP first reading 473-110-69 (12 July 2023).
-- OEIL procedure: https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2022/0095(COD)
-- Responsible DGs: DG ENV (ecodesign requirements), DG GROW (DPP infrastructure). Commission DPP contact: GROW-DIGITAL-PRODUCT-PASSPORT@ec.europa.eu
-- Commission DPP web page (launched 17 July 2026): https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en
-- Working Plan 2025-2030: SWD(2025)130 (adopted 16 April 2025; statutory deadline 19 April 2025 under Art. 18(5))
-- Related: textile EPR Directive (EU) 2025/1892 -- see guide `textile_epr_waste_framework_directive_2025_1892`
-- **LATEST (20 July 2026, THE DPP REGISTRY IS LIVE):** product data stays **decentralised**; what operators register centrally is each passport's unique product identifier and metadata. Scope: ESPR delegated-act products plus certain large batteries, construction products, toys, detergents and surfactants. Testing environment, documentation and helpdesk on the DPP website.
-- **LATEST (14 July 2026, HARMONISED STANDARDS ADOPTED):** Implementing Decision (EU) 2026/1736 on harmonised standards for digital product passports. They carry a **presumption of conformity**, giving industry the technical baseline for the data carrier and interoperability as the Registry goes live.
-- ESPR press release: COM(2022)142
+- **The only hard passport date: 18 February 2027, certain batteries** (electric vehicle, light means of transport, industrial above 2 kWh; Art. 77(1), Regulation (EU) 2023/1542).
+- **Textiles have NO mandatory passport date yet. 2027 is the indicative year the delegated act is ADOPTED, NOT the year the passport applies.** A delegated act applies not earlier than 18 months after it enters into force, except in duly justified cases (ESPR Art. 4(4)).
+- **Indicative ADOPTION years of the delegated acts** (Working Plan, COM(2025) 187): iron and steel 2026; textiles and apparel, tyres, aluminium 2027; furniture 2028; mattresses 2029. None is a passport date.
+- ESPR: Regulation (EU) 2024/1781, CELEX 32024R1781, in force since 18 July 2024. https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1781
+- ESPR creates no passport by itself: each product group needs a delegated act (Art. 4); Art. 9(2) lists what it must fix.
+- Registry: Commission Implementing Regulation (EU) 2026/1778, CELEX 32026R1778, OJ L, 2026/1778, 17.7.2026, in force. https://eur-lex.europa.eu/eli/reg_impl/2026/1778/oj/eng
+- DPP Registry: legal deadline 19 July 2026 (ESPR Art. 13(1)); live 20 July 2026. The registration identifier is NOT proof of compliance (Art. 13(5)).
+- Battery passport: 71 data points in Annex XIII of Regulation (EU) 2023/1542; 28 public, 5 for authorities and notified bodies, 21 for persons with a legitimate interest, the rest recorded over the battery's life.
+- Harmonised standards: Implementing Decision (EU) 2026/1736 (CELEX 32026D1736), OJ 14 July 2026.
+- Same registry, other laws: batteries Art. 77; construction products (EU) 2024/3110 Art. 76; toys (EU) 2025/2509 Art. 19; detergents (EU) 2026/405 Art. 21.
+- Packaging: Regulation (EU) 2025/40 creates NO packaging passport of its own.
+- Ecodesign Forum: ESPR Art. 19. Member States Expert Group: Art. 20. Public web portal: Art. 14. Customs: Art. 15.
+- Procedure 2022/0095(COD), Article 114 TFEU, rapporteur Alessandra Moretti (S&D, Italy), ENVI. https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2022/0095(COD)
+- Commission DPP page: https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en ; contact GROW-DIGITAL-PRODUCT-PASSPORT@ec.europa.eu
+- Textile producer responsibility: Directive (EU) 2025/1892, guide `textile_epr_waste_framework_directive_2025_1892`.
+- Search words (other languages): passeport numérique de produit, passaport digital de producte, pasaporte digital de producto, passaporto digitale di prodotto, digitaal productpaspoort.
 
 ## Overview
 
@@ -123,41 +116,41 @@ The Forum contributes in particular to:
 
 This is the formal consultation channel through which ESPR delegated acts are prepared, so it is where a sector first sees the shape of its future requirements. Recital material also records that the Commission should give financial support to SME representatives, in particular microenterprises, so they can participate effectively in the Forum.
 
-## Commission indicative rollout by sector
+## Commission indicative timeline
 
-Published on the Commission DPP web page (launched 17 July 2026). These are indicative Commission planning dates, not dates fixed in the ESPR itself -- treat them as planning signal and verify against the delegated act when it appears.
+Published on the Commission DPP web page (read 29 December 2026), which marks it indicative and says that after a delegated act is adopted economic operators have a transition period of at least 18 months. **For every ESPR product group the date below is when the delegated act is planned to be ADOPTED, not when the passport becomes mandatory.**
 
-| Date | Milestone |
-|------|-----------|
-| July 2026 | DPP Registry framework established |
-| 20 July 2026 | Registry operational, with testing environment |
-| September 2026 | Implementing Decision on remaining DPP standards |
-| Q4 2026 | Iron and steel requirements; battery access rights |
-| **18 February 2027** | **DPP mandatory for certain large batteries -- the first hard deadline** |
-| Q2 2027 | Construction products; DPP service providers |
-| **Q3-Q4 2027** | **Textiles**, aluminium, tyres |
-| 2028 | Furniture |
-| 2029 | Mattresses; recycled content requirements |
-
-**Commission guidance published July 2026:** "Digital Batteries Passport -- Data Points by Category" and "DPP Registry -- User Guide for Economic Operators". Commission contact for DPP questions: GROW-DIGITAL-PRODUCT-PASSPORT@ec.europa.eu.
+| Date | Milestone on the Commission page |
+|------|----------------------------------|
+| July 2026 | Registry framework: registry implementing act and decision on six standards |
+| 20 July 2026 | Registry operational |
+| November 2026 | Implementing decision on the remaining two standards (planned) |
+| Q4 2026 | Adoption of the delegated act for iron and steel (planned) |
+| Q1 2027 | Implementing act on battery access rights (planned) |
+| **18 February 2027** | **Passport mandatory for certain types of batteries (fixed in law)** |
+| Q2 2027 | Delegated acts on DPP service providers and construction materials (planned) |
+| Q3 2027 | Guidelines for DPP service providers (planned) |
+| Q3-Q4 2027 | Adoption of the delegated acts for textiles, aluminium and tyres (planned) |
+| 2028 | Adoption of the delegated act for furniture (planned) |
+| 2029 | Adoption of the delegated acts for mattresses and recycled content (planned) |
 
 ### Sector lookup: is my product covered, and from when
 
-The date table above reads chronologically. This one reads by sector, which is how an operator asks the question. Both come from the same Commission rollout; "indicative" means Commission planning, not a date fixed in law.
+| Sector | Delegated act adoption (indicative) | Passport mandatory from |
+|--------|-------------------------------------|-------------------------|
+| Batteries (the categories in Art. 77(1)) | not needed: the Batteries Regulation requires it | **18 February 2027** |
+| Iron and steel | 2026 | no date yet |
+| Textiles and apparel | 2027 | no date yet |
+| Tyres | 2027 | no date yet |
+| Aluminium | 2027 | no date yet |
+| Furniture | 2028 | no date yet |
+| Mattresses | 2029 | no date yet |
+| Construction products | under Regulation (EU) 2024/3110 | 18 months after its delegated act enters into force (Art. 22(7)) |
+| Toys | under Regulation (EU) 2025/2509 | 1 August 2030, when that Regulation applies |
+| Detergents and surfactants | under Regulation (EU) 2026/405 | 23 September 2029, when that Regulation applies |
+| ICT products and electronics | no product act of their own planned; covered by the horizontal repairability (2027) and recycled content (2029) measures | no date yet |
 
-| Sector | Passport mandatory from |
-|--------|-------------------------|
-| Batteries (certain large batteries) | **18 February 2027** (fixed in Reg. (EU) 2023/1542) |
-| Iron and steel | Q4 2026 (indicative) |
-| Construction products | Q2 2027 (indicative) |
-| Textiles and apparel | **Q3-Q4 2027** (indicative) |
-| Aluminium | Q3-Q4 2027 (indicative) |
-| Tyres | Q3-Q4 2027 (indicative) |
-| Furniture | 2028 (indicative) |
-| Mattresses | 2029 (indicative) |
-| Toys | per Regulation (EU) 2025/2509 |
-| Detergents and surfactants | per Regulation (EU) 2026/405 |
-| ICT products and electronics | not yet scheduled |
+"No date yet" means exactly that: the date is set by the delegated act, which does not exist. Under ESPR Art. 4(4) it cannot be earlier than 18 months after that act enters into force, except in duly justified cases.
 
 ## The battery passport: 71 data points
 
@@ -182,7 +175,7 @@ Brubru serves these as data, one row per point with its legal source and applica
 
 ## Research informing the delegated acts
 
-JRC Paper (22 April 2026, Springer, JRC145962): "Advancing the circular economy assessment framework for the Ecodesign policy" (Gonzalez Torres, Magrini, Rodriguez Manotas, Senatore, Bernad Beltran, Gama Caldas). Reviews the EcoReport tool used to assess economic + environmental impacts of Ecodesign requirements; proposes a new assessment framework integrating resource-loop circularity indicators to fill gaps in the current approach while balancing added complexity vs policymaking delay. Directly informs the 2026-2027 delegated-act pipeline on iron/steel, aluminium, textiles, furniture, mattresses, tyres. doi: 10.1007/s12053-026-10423-8
+JRC Paper (22 April 2026, Springer, JRC145962): "Advancing the circular economy assessment framework for the Ecodesign policy" (Gonzalez Torres, Magrini, Rodriguez Manotas, Senatore, Bernad Beltran, Gama Caldas). Reviews the EcoReport tool used to assess economic + environmental impacts of Ecodesign requirements; proposes a new assessment framework integrating resource-loop circularity indicators to fill gaps in the current approach while balancing added complexity vs policymaking delay. Directly informs the delegated-act pipeline on iron/steel, aluminium, textiles, furniture, mattresses, tyres. doi: 10.1007/s12053-026-10423-8
 
 ## Working Plan 2025-2030
 
@@ -192,14 +185,19 @@ Article 18(5) sets the **statutory** priority list for the first working plan, w
 
 Article 18(6) carries a separate obligation on **cement**: where the Construction Products Regulation lacks adequate environmental and carbon footprint requirements, the Commission shall set ecodesign requirements for cement in a delegated act **not earlier than 31 December 2028 and not later than 1 January 2030**.
 
-The first ESPR and Energy Labelling Working Plan was adopted on 16 April 2025 (SWD(2025)130). It prioritises product categories for delegated acts:
+The first ESPR and Energy Labelling Working Plan was adopted on 16 April 2025 (COM(2025) 187 final). Its indicative timeline is for ADOPTION of the measures:
 
-| Wave | Product Groups | Expected Delegated Act |
-|------|---------------|----------------------|
-| First (2025-2026) | Iron and steel, Aluminium, Textiles and apparel, Furniture, Mattresses, Tyres | 2026 |
-| First (2025-2026) | 16 energy-related products (carried over from 2009 Directive) | 2025-2026 |
-| Second (2027) | Electronics (smartphones, tablets, laptops), Detergents, Paints, Lubricants | 2027-2028 |
-| Third (2028-2030) | Remaining product categories | 2028-2030 |
+| Measure | Indicative adoption |
+|---------|---------------------|
+| Iron and steel | 2026 |
+| Textiles and apparel, tyres, aluminium | 2027 |
+| Furniture | 2028 |
+| Mattresses | 2029 |
+| Horizontal: repairability, including scoring | 2027 |
+| Horizontal: recycled content and recyclability of electrical and electronic equipment | 2029 |
+| Energy-related products carried over from earlier plans | 2026 to 2030, product by product |
+
+Detergents, paints, lubricants and chemicals, which Article 18(5) lists, are **not** in the first working plan. ICT products are not listed separately: they are covered in the work on the two horizontal measures and on energy-related products.
 
 ## DPP in Other EU Legislation
 
@@ -208,13 +206,12 @@ The DPP concept is not limited to ESPR. Several EU instruments mandate product p
 | Legislation | CELEX | DPP requirement | Registry hook | Deadline |
 |-------------|-------|-----------------|---------------|----------|
 | Battery Regulation (EU) 2023/1542 | 32023R1542 | Battery passport for EV and industrial batteries >2 kWh | Art. 77 | 18 February 2027 |
-| Construction Products Regulation (EU) 2024/3110 | 32024R3110 | DPP for construction products | Art. 76 | Q2 2027 (indicative) |
-| Toy Safety Regulation (EU) 2025/2509 | 32025R2509 | DPP for toys | Art. 19 | per that regulation |
-| Detergents Regulation (EU) 2026/405 | 32026R0405 | DPP for detergents and end-user surfactants | Art. 21 | per that regulation |
-| ESPR (EU) 2024/1781 | 32024R1781 | DPP for product groups via delegated acts | Art. 4 | 2027 onwards |
-| PPWR (EU) 2025/40 | 32025R0040 | DPP for packaging | not listed in 2026/1778 Art. 1 | 2028-2029 |
+| Construction Products Regulation (EU) 2024/3110 | 32024R3110 | DPP for construction products | Art. 76 | 18 months after its delegated act (Art. 22(7)) |
+| Toy Safety Regulation (EU) 2025/2509 | 32025R2509 | DPP for toys | Art. 19 | 1 August 2030 |
+| Detergents Regulation (EU) 2026/405 | 32026R0405 | DPP for detergents and end-user surfactants | Art. 21 | 23 September 2029 |
+| ESPR (EU) 2024/1781 | 32024R1781 | DPP for product groups via delegated acts | Art. 4 | set by each delegated act; none yet |
 
-Note the distinction: the first five are named in Implementing Regulation (EU) 2026/1778 Article 1 as feeding the **central DPP registry**. Packaging under the PPWR is not in that list, so do not assume registry registration for packaging on the same basis; Art. 1(1)(f) leaves the door open for other Union law to be added.
+All five are named in Implementing Regulation (EU) 2026/1778 Article 1 as feeding the **central DPP registry**; Art. 1(1)(f) leaves the door open for other Union law. The Packaging Regulation (EU) 2025/40 creates no passport of its own: where the packaged product already needs a passport under other Union law, that passport should also carry the packaging information.
 
 ## Legislative History
 
@@ -227,7 +224,7 @@ Note the distinction: the first five are named in Implementing Regulation (EU) 2
 | 28 Jun 2024 | Published in OJ | OJ L, 2024/1781 |
 | 18 Jul 2024 | Entry into force | -- |
 | 19-20 Feb 2025 | First Ecodesign Forum meeting | -- |
-| 16 Apr 2025 | First Working Plan adopted | SWD(2025)130 |
+| 16 Apr 2025 | First Working Plan adopted | COM(2025) 187 final |
 | 9 Apr 2025 | DPP data management consultation launched | DG GROW |
 | 9 Feb 2026 | Delegated act on destruction of unsold products | -- |
 | 19 Jul 2026 | DPP Registry operational | -- |
@@ -265,7 +262,7 @@ Note the distinction: the first five are named in Implementing Regulation (EU) 2
 | Ecodesign Directive 2009/125/EC | 32009L0125 | Predecessor -- replaced by ESPR |
 | Energy Labelling Regulation (EU) 2017/1369 | 32017R1369 | Complementary: energy labels + EPREL database |
 | Battery Regulation (EU) 2023/1542 | 32023R1542 | First mandatory DPP (battery passport, Feb 2027) |
-| PPWR (EU) 2025/40 | 32025R0040 | DPP for packaging (2028-2029) |
+| PPWR (EU) 2025/40 | 32025R0040 | Uses a product's existing passport where there is one; creates none of its own |
 | CSRD Directive (EU) 2022/2464 | 32022L2464 | Complementary: corporate sustainability reporting feeds into DPP data |
 | Circular Economy Action Plan | COM(2020)98 | Policy framework |
 | Construction Products Regulation (EU) 2024/3110 | 32024R3110 | Related: DPP for construction products |
