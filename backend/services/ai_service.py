@@ -5749,6 +5749,18 @@ USER QUESTION: {user_message}
         (r"\bes debatuda\b", "és debatuda"),
     )
 
+    # The masculine article is elided before a vowel or a silent h ("el expedient", 29 December
+    # 2026), but not before a semivowel (el iogurt, el hiat). "El" with a capitalised word is left:
+    # it is a name (El Ejido). "la" has its own exceptions and is not touched.
+    _CA_VOWEL = r"(?=\**(?![iu][aeiouàèéíòóú]|h[iu][aeiouàèéíòóú])h?[aeiouàèéíòóúïü])"
+    _CA_ELISIONS = (
+        (re.compile(r"\b([Dd])el " + _CA_VOWEL, re.IGNORECASE), r"\1e l'"),
+        (re.compile(r"\b([Aa])l " + _CA_VOWEL), r"\1 l'"),
+        (re.compile(r"\b([Pp])el " + _CA_VOWEL), r"\1er l'"),
+        (re.compile(r"\bel " + _CA_VOWEL), "l'"),
+        (re.compile(r"\bEl " + _CA_VOWEL + r"(?!\**[A-ZÀÈÉÍÒÓÚ])"), "L'"),
+    )
+
     def _apply_catalan_corrections(self, text: str, query: str) -> str:
         """Fix the recurring Catalan slips, but only on Catalan answers."""
         if not text or _detect_query_language(query) != "CA":
@@ -5756,6 +5768,8 @@ USER QUESTION: {user_message}
         result = text
         for pattern, replacement in self._CATALAN_CORRECTIONS:
             result = re.sub(pattern, replacement, result, flags=re.IGNORECASE)
+        for pattern, replacement in self._CA_ELISIONS:
+            result = pattern.sub(replacement, result)
         return result
 
     def _strip_contradicting_act_numbers(self, text: str) -> str:

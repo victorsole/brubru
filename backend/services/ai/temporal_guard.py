@@ -11,7 +11,7 @@ from __future__ import annotations
 import calendar
 import re
 from datetime import date, timedelta
-from typing import Iterable, List, Optional
+from typing import Iterable, List, Optional, Tuple
 
 PAST_NOTE = " [date already past]"
 
@@ -25,47 +25,114 @@ STATUS_LABELS = {
 _STATUS = re.compile(r"(?<![/=\w-])(" + "|".join(STATUS_LABELS) + r")(?![\w-])", re.IGNORECASE)
 
 _MONTHS = {m.lower(): i for i, m in enumerate(calendar.month_name) if m}
-_MONTHS.update({m.lower(): i for i, m in enumerate(calendar.month_abbr) if m})
-_MONTHS["sept"] = 9
-_MON = "(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\.?"
-_SPAN = r"\d{1,2}(?:st|nd|rd|th)?(?:\s*(?:-|–|to|and)\s*\d{1,2}(?:st|nd|rd|th)?)?"
+# French, Dutch, Spanish, Catalan and Italian month names, accented and not.
+for _names in (
+    "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
+    "januari februari maart april mei juni juli augustus september oktober november december",
+    "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
+    "gener febrer març abril maig juny juliol agost setembre octubre novembre desembre",
+    "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre",
+):
+    _MONTHS.update({m: i for i, m in enumerate(_names.split(), 1)})
+_MONTHS.update({"fevrier": 2, "aout": 8, "decembre": 12, "marc": 3, "setiembre": 9})
+_FULL = "|".join(sorted(_MONTHS, key=len, reverse=True))          # full names: enough without a year
+_ABBR = {m.lower(): i for i, m in enumerate(calendar.month_abbr) if m}
+_ABBR["sept"] = 9
+_MONTHS.update(_ABBR)
+_MON = "(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\b\.?"
+_DAY = r"\d{1,2}(?:st|nd|rd|th|er|º)?"
+_SPAN = _DAY + r"(?:\s*(?:-|–|to|and|au|al|a|à|tot|t/m|i|y|e|et|en)\s*" + _DAY + ")?"
+_OF = r"(?:(?:de|del|di|of)\s+|d['’]\s*)?"                        # "23 de novembre de 2026"
 _DATE = re.compile(
-    rf"(?<![\w/=-])(?:(?P<iso>20\d\d-\d\d-\d\d)"
-    rf"|(?P<d1>{_SPAN})\s+(?P<m1>{_MON})\s+(?P<y1>20\d\d)"
+    rf"(?<![\w/=.-])(?:(?P<iso>20\d\d-\d\d-\d\d)"
+    rf"|(?P<d1>{_SPAN})\s+{_OF}(?P<m1>{_MON})\s+{_OF}(?P<y1>20\d\d)"
     rf"|(?P<m2>{_MON})\s+(?P<d2>{_SPAN}),?\s+(?P<y2>20\d\d)"
-    rf"|(?P<m3>{_MON})\s+(?P<y3>20\d\d))(?![\w/-])",
+    rf"|(?P<m3>{_MON})\s+{_OF}(?P<y3>20\d\d)"
+    rf"|(?P<d4>{_SPAN})\s+{_OF}(?P<m4>(?!(?-i:may|march)\b)(?:{_FULL})\b)"
+    rf"|(?P<m5>(?-i:January|February|March|April|June|July|August|September|October|November|December))"
+    rf"\s+(?P<d5>{_SPAN}))(?![\w/-])",
     re.IGNORECASE)
 
-# Words that present a date as still to come.
+# Words that present a date as still to come, in the six languages Brubru answers in.
 _AHEAD = re.compile(
-    r"\b(upcoming|expected|scheduled|planned|foreseen|forthcoming|awaited|will|due (?:to|in|on|for|by)|"
-    r"set to|to be (?:voted|announced|adopted|held|presented|published|debated|confirmed)|"
-    r"next (?:plenary|session|sitting|step|steps|meeting|vote|week|month|stage|council|summit))\b",
+    r"\b(?:"
+    # English
+    r"upcoming|expected|scheduled|planned|foreseen|forthcoming|awaited|will|due (?:to|in|on|for|by)|set to|"
+    r"to be (?:voted|announced|adopted|held|presented|published|debated|confirmed)|"
+    r"next (?:plenary|session|sitting|step|steps|meeting|vote|week|month|stage|council|summit)|"
+    # French
+    r"prochaine?s?|pr[ée]vue?s?|attendue?s?|[àa] venir|aura lieu|auront lieu|sera|seront|devrait|devraient|"
+    # Dutch
+    r"verwachte?|gepland[e]?|voorzien[e]?|aanstaande|komende|volgende|zal|zullen|"
+    # Spanish
+    r"pr[oó]xim[oa]s?|previst[oa]s?|prev[ée]n?|esperad[oa]s?|se espera|programad[oa]s?|tendr[áa] lugar|"
+    r"ser[áa]n?|se votar[áa]|"
+    # Catalan
+    r"pr[òo]xim[s]?|pr[òo]xima|pr[òo]ximes|previst[es]*|previstes|preveu|s['’]espera|esperada|esperat|"
+    r"vinent|propvinent|tindr[àa] lloc|es votar[àa]|"
+    # Italian
+    r"prossim[oaie]|attes[oaie]|si attende|in programma|si terr[àa]|sar[àa]|saranno|si voter[àa]|prevede"
+    r")\b",
     re.IGNORECASE)
 
 
-def _last_day(match: "re.Match[str]") -> Optional[date]:
-    """The last day a written date covers; None when it is not a date."""
+def _month(match: "re.Match[str]") -> Optional[int]:
+    name = next((match.group(g) for g in ("m1", "m2", "m3", "m4", "m5") if match.group(g)), None)
+    return _MONTHS.get(name.rstrip(".").lower()) if name else None
+
+
+def _written_year(match: "re.Match[str]") -> Optional[int]:
+    if match.group("iso"):
+        return int(match.group("iso")[:4])
+    year = match.group("y1") or match.group("y2") or match.group("y3")
+    return int(year) if year else None
+
+
+def _context_year(context: str, month: int) -> Optional[int]:
+    """The year of a date written without one: that of the dates beside it, when they all agree and
+    none falls in a later month (after "December 2026", "18 January" is the following year's)."""
+    dated = [m for m in _DATE.finditer(context) if _written_year(m)]
+    if len({_written_year(m) for m in dated}) != 1:
+        return None
+    latest = max(int(m.group("iso")[5:7]) if m.group("iso") else _month(m) for m in dated)
+    return _written_year(dated[0]) if month >= latest else None
+
+
+def _last_day(match: "re.Match[str]", contexts: Iterable[str] = ()) -> Optional[date]:
+    """The last day a written date covers; None when it is not a date or its year is unknown."""
     try:
         if match.group("iso"):
             return date.fromisoformat(match.group("iso"))
-        month = _MONTHS[(match.group("m1") or match.group("m2") or match.group("m3")).rstrip(".").lower()]
-        year = int(match.group("y1") or match.group("y2") or match.group("y3"))
-        days = match.group("d1") or match.group("d2")
+        month = _month(match)
+        year = _written_year(match)
+        if year is None:
+            year = next((y for y in (_context_year(c, month) for c in contexts) if y), None)
+            if year is None:
+                return None
+        days = next((match.group(g) for g in ("d1", "d2", "d4", "d5") if match.group(g)), None)
         day = int(re.findall(r"\d{1,2}", days)[-1]) if days else calendar.monthrange(year, month)[1]
         return date(year, month, day)
-    except (ValueError, KeyError):
+    except (ValueError, KeyError, TypeError):
         return None
 
 
-def _mark(text: str, today: date) -> str:
-    def add(match):
-        last = _last_day(match)
-        if last is None or last >= today or text.startswith(PAST_NOTE, match.end()):
-            return match.group(0)
-        return match.group(0) + PAST_NOTE
+def _passed(part: str, line: str, today: date):
+    """The dates of a sentence that have passed: (match, last day)."""
+    for match in _DATE.finditer(part):
+        last = _last_day(match, (part, line))
+        if last is not None and last < today:
+            yield match, last
 
-    return _DATE.sub(add, text)
+
+def _sentences(text: str, whole: bool):
+    """(sentence or separator, its line, whether it presents dates as still to come), in order."""
+    ahead_anywhere = whole and bool(_AHEAD.search(text))
+    for number, line in enumerate(text.split("\n")):
+        if number:
+            yield "\n", "", False
+        query = not whole and line.startswith("USER QUERY")
+        for part in re.split(r"((?<=;)\s+|(?<=[.!?])\s+(?=[^a-z]))", line):
+            yield part, line, not query and (ahead_anywhere if whole else bool(_AHEAD.search(part)))
 
 
 def mark_passed_dates(text: str, today: date, whole: bool = False) -> str:
@@ -76,16 +143,20 @@ def mark_passed_dates(text: str, today: date, whole: bool = False) -> str:
     forward-looking word anywhere marks every past date in it."""
     if not text:
         return text
-    if whole:
-        return _mark(text, today) if _AHEAD.search(text) else text
     out: List[str] = []
-    for line in text.split("\n"):
-        if line.startswith("USER QUERY"):
-            out.append(line)
-            continue
-        parts = re.split(r"((?<=[.!?;])\s+)", line)
-        out.append("".join(_mark(p, today) if _AHEAD.search(p) else p for p in parts))
-    return "\n".join(out)
+    for part, line, ahead in _sentences(text, whole):
+        if ahead:
+            for match, _ in reversed(list(_passed(part, line, today))):
+                if not part.startswith(PAST_NOTE, match.end()):
+                    part = part[:match.end()] + PAST_NOTE + part[match.end():]
+        out.append(part)
+    return "".join(out)
+
+
+def passed_dates(text: str, today: date) -> List[Tuple[str, date]]:
+    """(sentence, last day) for every past date the text presents as still to come."""
+    return [(part.strip(), last) for part, line, ahead in _sentences(text or "", False) if ahead
+            for _, last in _passed(part, line, today)]
 
 
 def humanise_statuses(text: str) -> str:
