@@ -33,7 +33,7 @@ def db(server):  # noqa: F811
         c.execute(text("CREATE TABLE economy_items (id serial PRIMARY KEY, body_code text, item_type text, title text, "
                        "summary text, public_url text, document_date timestamptz, creation_date timestamptz, "
                        "detected_lang text, status text, deadline timestamptz, removed_at timestamptz, "
-                       "superseded_by int)"))
+                       "superseded_by int, body_html text, body_txt text, source_kind text, guid text)"))
     session = sessionmaker(bind=engine)()
     rows = [("open-later", "open", LATER, "competition"), ("open-soon", "open", SOON, "competition"),
             ("planned", "forthcoming", None, "planning"), ("unknown", "unknown", None, "competition"),
