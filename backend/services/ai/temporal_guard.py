@@ -15,11 +15,13 @@ from typing import Iterable, List, Optional, Tuple
 
 PAST_NOTE = " [date already past]"
 
-# The meaning in oeil_procedure_parser.infer_carriage_status: a committee vote or a Parliament
-# decision. It says nothing about a provisional agreement (2025/0543: talks authorised only).
+# The meaning in oeil_procedure_parser.infer_carriage_status (B224): a tabled committee report on
+# Parliament's own texts; on legislation an agreed text approved in committee or a Parliament
+# decision not referred back. It does not by itself prove a provisional agreement.
 STATUS_LABELS = {
-    "close_to_adoption": ("advanced stage, not yet adopted (a committee has voted or Parliament has "
-                          "taken a decision; this does not mean a provisional agreement)"),
+    "close_to_adoption": ("advanced stage, not yet adopted (a committee report awaits the plenary vote, "
+                          "Parliament has taken its position, or a committee has approved an agreed text; "
+                          "this status alone does not mean a provisional agreement)"),
     "legislative_initiative": "legislative initiative (Parliament asks the Commission for a proposal)",
 }
 _STATUS = re.compile(r"(?<![/=\w-])(" + "|".join(STATUS_LABELS) + r")(?![\w-])", re.IGNORECASE)
