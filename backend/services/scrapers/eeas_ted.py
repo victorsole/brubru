@@ -19,7 +19,8 @@ from sqlalchemy import text
 
 from core.database import SessionLocal
 from services.scrapers import economy_common
-from services.scrapers.economy_common import Item, SourceBlocked, clean, note_partial_read, raise_if_blocked
+from services.scrapers.economy_common import (Item, SourceBlocked, clean, note_partial_read, note_refused,
+                                              raise_if_blocked)
 
 _API = "https://api.ted.europa.eu/v3/notices/search"
 _UA = "Brubru/1.0 (+https://brubru.beresol.eu)"
@@ -36,12 +37,6 @@ _ROWS = text("""SELECT publication_number, title, description, publication_date,
 _HELD = text("""SELECT public_url, body_html, body_txt FROM economy_items
                  WHERE body_code = 'eeas' AND item_type IN ('tender', 'framework')
                    AND coalesce(source_kind, '') <> 'eeas_ted'""")
-
-
-def note_refused(what: str) -> None:
-    """A refusal met part-way, with items still to be written: sync_economy takes these at the end of the run
-    and reports them as "blocked by the site", as it does a refused page. Not a partial read."""
-    economy_common._REFUSALS.append(what[:300])
 
 
 def read_tables() -> tuple[list[dict], str]:

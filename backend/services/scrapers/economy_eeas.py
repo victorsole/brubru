@@ -36,7 +36,7 @@ from services.scrapers import eeas_ted
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.funding.agency_status import _first_date, from_source
 from services.scrapers.economy_common import (Item, SourceBlocked, clean, extract_html, is_outage_page,
-                                             note_partial_read)
+                                             note_partial_read, note_refused)
 
 _BASE = "https://www.eeas.europa.eu"
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -195,6 +195,28 @@ def _plain_dates(s: str) -> str:
     s = re.sub(r"\b(\d{1,2})(?:er)?(?:\s+de)?\s+(" + "|".join(_FOREIGN_MONTHS) + r")(?:\s+de)?\s+(\d{4})\b",
                lambda m: f"{m.group(1)} {_FOREIGN_MONTHS[m.group(2).lower()]} {m.group(3)}", s, flags=re.I)
     return re.sub(r"\b(\d{1,2}/\d{1,2}/)(\d{2})\b", r"\g<1>20\2", s)
+# The page's own date for launching the procedure. Interest cannot be asked for after the launch.
+_LAUNCH = re.compile(r"(?:date (?:indicative|pr[ée]vue) de lancement|fecha (?:indicativa|prevista) de lanzamiento|"
+                     r"(?:indicative|estimated|expected|envisaged|planned) (?:date (?:of|for) (?:the )?launch|"
+                     r"launch(?:ing)? date))", re.I)
+_REFERENCE = re.compile(r"\bEEAS-PN-\d{4}-\d{6}\b")
+
+
+def _reference(title: str | None, body_txt: str | None) -> str | None:
+    """The notice's own reference: the first one in its title, else in its text."""
+    m = _REFERENCE.search(title or "") or _REFERENCE.search(body_txt or "")
+    return m.group(0) if m else None
+
+
+def closed_notices(pages) -> set:
+    """References whose page is archived, from (title, body) pairs. The EEAS publishes one notice on more
+    than one page, and only one may carry the banner: the notice is closed on all of them."""
+    return {ref for title, body in pages
+            if (body or "")[:200].upper().find(_ARCHIVED) >= 0 and (ref := _reference(title, body))}
+
+
+def closed_elsewhere(title: str | None, body_txt: str | None, closed: set) -> bool:
+    return _reference(title, body_txt) in closed
 
 
 def eeas_deadline(body_txt: str | None, published: datetime | None = None) -> tuple[datetime | None, bool]:
@@ -220,7 +242,15 @@ def eeas_deadline(body_txt: str | None, published: datetime | None = None) -> tu
         hit = _first_date(s[m.end():m.end() + 60])
         if hit and hit[0] < 45:
             found.append((m.start(), hit[1]))
+    launch = None
+    for m in _LAUNCH.finditer(s):
+        hit = _first_date(s[m.end():m.end() + 80])
+        if hit:
+            launch = hit[1].date()
+            break
     for _, day in sorted(found):
+        if launch and day.date() > launch:
+            continue
         if published is None or 0 <= (day.date() - published.date()).days <= 400:
             return day, closed
     return None, closed
@@ -284,6 +314,10 @@ async def _scrape_listing(item_type: str, path: str, *, fetch_bodies: bool,
                                      "status": from_source("closed" if says_closed else None,
                                                            deadline, now.date())}
         await b.close()
+    closed = closed_notices((it.title, it.body_txt) for it in items)
+    for it in items:
+        if it.item_type == "tender" and it.extras and closed_elsewhere(it.title, it.body_txt, closed):
+            it.extras["status"] = "closed"
     return items
 
 
@@ -346,7 +380,7 @@ def ingest_eeas_tenders(*, fetch_bodies: bool = True) -> list[Item]:
     try:
         eeas_ted.label_open_notices(items)
     except SourceBlocked as exc:
-        eeas_ted.note_refused(f"EEAS: TED refused, open notices listed without their joint buyers; no portal history "
+        note_refused(f"EEAS: TED refused, open notices listed without their joint buyers; no portal history "
                               f"and no TED notices this run ({exc})")
         return items
     except Exception as exc:  # noqa: BLE001 -- the notices are still listed
@@ -354,14 +388,14 @@ def ingest_eeas_tenders(*, fetch_bodies: bool = True) -> list[Item]:
     try:
         items = items + eeas_ted.portal_history(items)
     except SourceBlocked as exc:      # TED refused: nothing more is asked of it in this run
-        eeas_ted.note_refused(f"EEAS: TED refused, no portal history and no TED notices this run ({exc})")
+        note_refused(f"EEAS: TED refused, no portal history and no TED notices this run ({exc})")
         return items
     except Exception as exc:  # noqa: BLE001 -- the EEAS's own rows are still written
         note_partial_read(f"EEAS: its closed portal procedures could not be read ({type(exc).__name__}: {exc})"[:300])
     try:
         return items + eeas_ted.ted_tenders(items)[0]
     except SourceBlocked as exc:
-        eeas_ted.note_refused(f"EEAS: TED refused, no TED notices this run ({exc})")
+        note_refused(f"EEAS: TED refused, no TED notices this run ({exc})")
         return items
     except Exception as exc:  # noqa: BLE001 -- the EEAS's own rows are still written
         note_partial_read(f"EEAS: its TED notices could not be read ({type(exc).__name__}: {exc})"[:300])
