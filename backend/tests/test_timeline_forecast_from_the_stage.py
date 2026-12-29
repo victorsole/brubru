@@ -139,3 +139,30 @@ def test_the_outcome_routes_give_no_percentage_under_twenty(monkeypatch):
             rows = getattr(got, "probabilities", None)
             rows = got.outcomes if rows is None else rows
             assert [r.probability for r in rows] == shares and got.confidence == confidence
+
+
+def test_the_legislative_train_prediction_has_no_default_date(monkeypatch):
+    import uuid
+    from datetime import datetime
+    from types import SimpleNamespace
+    from models.legislative_train import CarriageStatusEnum
+    from services.scrapers import legislative_train_analyzer as analyzer
+
+    held = SimpleNamespace(oeil_procedure_ref="2025/0001(COD)", current_status=CarriageStatusEnum.TABLED, title="t")
+    db = SimpleNamespace(query=lambda *a: SimpleNamespace(filter=lambda *f: SimpleNamespace(first=lambda: held)))
+    run = lambda: analyzer.LegislativeTrainAnalyzer(db).predict_timeline(uuid.uuid4())
+
+    found = _f(_events((TRILOGUE, TODAY - timedelta(days=200))))
+    monkeypatch.setattr(analyzer, "forecast_for", lambda db, ref: ("tabled", found))
+    got = run()
+    assert got.expected_quarter == "Q2 2027" and got.basis == found.basis
+    assert got.estimated_completion_date.date() == date.today() + timedelta(days=100)
+
+    monkeypatch.setattr(analyzer, "forecast_for", lambda db, ref: ("tabled", _f([])))
+    empty = run()
+    assert (empty.estimated_completion_date, empty.expected_quarter, empty.confidence) == (None, None, 0.0)
+
+    done = _f(_events(("Final act signed", "2026-03-01")))
+    monkeypatch.setattr(analyzer, "forecast_for", lambda db, ref: ("adopted", done))
+    held.current_status = CarriageStatusEnum.ADOPTED
+    assert run().estimated_completion_date == datetime(2026, 3, 1)
