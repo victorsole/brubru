@@ -5,7 +5,9 @@ FastAPI endpoints for Legislative Train Schedule data.
 Provides access to trains, carriages, analytics, and user tracking.
 """
 
+import asyncio
 import re
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -37,6 +39,11 @@ from services.scrapers.legislative_train_scraper import LegislativeTrainScraper
 from services.scrapers.legislative_train_enricher import LegislativeTrainEnricher
 from services.scrapers.legislative_train_analyzer import LegislativeTrainAnalyzer
 from services.scrapers.oeil_scraper import OEILScraper
+from services.scrapers.oeil_carriage_builder import (
+    NotOnOeil, PageUnread, carriage_from, fetch_row, stored_row,
+)
+from services.scrapers.oeil_probe import parse_ref
+from services.scrapers.oeil_sync_service import PROCEDURE_TYPE_TO_TEXT_TYPE
 from services.tracking.file_dates import active_on_sql
 from services.tracking.tracked_files_seeder import sync_tracked_files_from_interests, _interest_list
 from services.tracking.pi_committee_crosswalk import keywords_for_interests
@@ -1569,90 +1576,42 @@ async def track_oeil_procedure(
                 "title": existing.title
             }
 
-        # Fetch full OEIL procedure data
-        oeil_scraper = OEILScraper()
+        parsed = parse_ref(procedure_ref)
+        if not parsed or parsed[2] not in PROCEDURE_TYPE_TO_TEXT_TYPE:
+            raise HTTPException(status_code=422, detail=f"Not an OEIL procedure reference: {procedure_ref}")
 
-        try:
-            procedure = await oeil_scraper.get_procedure(procedure_ref)
+        row = stored_row(db, procedure_ref)
+        if row is None:
+            db.commit()  # hand the connection back while OEIL answers
+            try:
+                row = await asyncio.to_thread(fetch_row, procedure_ref)
+            except NotOnOeil:
+                raise HTTPException(status_code=404, detail=f"Procedure not found in OEIL: {procedure_ref}")
+            except PageUnread as e:
+                logger.warning(f"[WARN] track/oeil: {e}")
+                raise HTTPException(status_code=503, detail="OEIL did not give the page; try again later")
 
-            if not procedure or isinstance(procedure, dict) and procedure.get("error"):
-                raise HTTPException(
-                    status_code=404,
-                    detail=f"Procedure not found in OEIL: {procedure_ref}"
-                )
+        carriage = carriage_from(row, datetime.now(timezone.utc))
+        db.add(carriage)
+        db.flush()  # Get the ID
+        db.add(UserCarriageTrack(user_id=current_user.id, carriage_id=carriage.id))
+        db.commit()
 
-            # Extract basic info from OEIL data
-            basic_info = procedure.get("basic_info", {})
-            key_players = procedure.get("key_players", {})
-
-            title = basic_info.get("title") or f"Procedure {procedure_ref}"
-            status = basic_info.get("status", "")
-
-            # Map OEIL status to our status enum
-            status_mapping = {
-                "awaiting": CarriageStatusEnum.TABLED,
-                "committee": CarriageStatusEnum.TABLED,
-                "plenary": CarriageStatusEnum.CLOSE_TO_ADOPTION,
-                "completed": CarriageStatusEnum.COMPLETED,
-                "adopted": CarriageStatusEnum.ADOPTED,
-                "rejected": CarriageStatusEnum.WITHDRAWN,
-                "withdrawn": CarriageStatusEnum.WITHDRAWN,
-            }
-
-            carriage_status = CarriageStatusEnum.ANNOUNCED  # default
-            status_lower = status.lower()
-            for key, enum_val in status_mapping.items():
-                if key in status_lower:
-                    carriage_status = enum_val
-                    break
-
-            # Extract committee info
-            committee_responsible = key_players.get("committee_responsible", {})
-            lead_committee = committee_responsible.get("code") if isinstance(committee_responsible, dict) else None
-
-            # Create new carriage
-            file_id = f"oeil-{procedure_ref.replace('/', '-').replace('(', '-').replace(')', '')}"
-
-            carriage = LegislativeCarriage(
-                file_id=file_id,
-                title=title,
-                description=basic_info.get("title"),  # OEIL often has extended title in description
-                current_status=carriage_status,
-                source=CarriageSourceEnum.OEIL_DIRECT,
-                oeil_procedure_ref=procedure_ref,
-                oeil_procedure_data=procedure,
-                lead_committee=lead_committee,
-            )
-
-            db.add(carriage)
-            db.flush()  # Get the ID
-
-            # Create tracking entry
-            track = UserCarriageTrack(
-                user_id=current_user.id,
-                carriage_id=carriage.id
-            )
-            db.add(track)
-            db.commit()
-
-            return {
-                "message": "Created and tracking new OEIL procedure",
-                "carriage_id": str(carriage.id),
-                "procedure_ref": procedure_ref,
-                "title": title,
-                "status": carriage_status.value,
-                "source": "oeil_direct"
-            }
-
-        finally:
-            await oeil_scraper.close()
+        return {
+            "message": "Created and tracking new OEIL procedure",
+            "carriage_id": str(carriage.id),
+            "procedure_ref": procedure_ref,
+            "title": carriage.title,
+            "status": carriage.current_status.value,
+            "source": "oeil_direct"
+        }
 
     except HTTPException:
         raise
     except Exception as e:
         logger.exception(f"Failed to track OEIL procedure: {str(e)}")
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to track procedure: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to track procedure")
 
 
 # ===== Amendment Cross-Reference Endpoints (Priority #4) =====
