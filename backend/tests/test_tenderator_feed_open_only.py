@@ -44,6 +44,7 @@ def db(server):  # noqa: F811
                            status=status, submission_deadline=deadline, form_type=form,
                            publication_date=datetime.utcnow()))
     session.commit()
+    t._ted_open_cache.clear()      # each test has its own notices
     yield session
     session.close()
 
@@ -169,3 +170,16 @@ def test_no_tenderator_route_reads_the_database_on_the_event_loop():
                 if asyncio.iscoroutinefunction(r.endpoint) and "await " not in inspect.getsource(r.endpoint)
                 and r.path.rsplit("/", 1)[-1] != "health"]
     assert blocking == []
+
+
+def test_a_republished_call_is_listed_once_in_its_latest_wording(db):
+    for number, folder, title, days, deadline in (("1", "p", "oils", 9, SOON), ("2", "p", "oils", 2, LATER),
+                                                  ("3", "p", "another lot", 9, SOON), ("4", None, "oils", 9, SOON)):
+        db.add(Tender(publication_number=f"90{number}-2026", notice_id=number, source="ted_api", title=f"z {title} {number}"
+                      if title != "oils" else "z oils", status="open", submission_deadline=deadline,
+                      contract_folder_id=folder, notice_subtype="cn-standard", form_type="competition",
+                      publication_date=datetime.utcnow() - timedelta(days=days)))
+    db.commit()
+    listed = {i["external_id"] for i in _feed(db, q="z ")["items"]}
+    assert listed == {"902-2026", "903-2026", "904-2026"}
+    assert _feed(db, q="z ")["totals"]["ted"] == 3

@@ -18,12 +18,13 @@ Endpoints:
 
 import logging
 from typing import Any, Dict, List, Optional, Tuple
+import time
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Query, Depends, BackgroundTasks
 from fastapi import status as http_status  # not `status`: routes take a `status` query parameter
-from sqlalchemy import func, or_
-from sqlalchemy.orm import Session, defer, load_only
+from sqlalchemy import and_, exists, func, or_
+from sqlalchemy.orm import Session, aliased, defer, load_only
 from uuid import UUID
 
 from core.database import get_db
@@ -125,9 +126,41 @@ def _still_open(qry, model, deadline, status_filter: Optional[str], now):
 
 def _ted_listed(qry, status_filter: Optional[str], now):
     """Which TED notices are listed for a status, on the feed and the card alike: the ones somebody
-    can bid on, without the Portal's own tenders, which the F&T tenders source lists."""
-    return _still_open(qry.filter(_TED_OPPORTUNITY, _TED_NOT_FT_COPY), Tender, Tender.submission_deadline,
-                       status_filter, now)
+    can bid on, without the Portal's own tenders, which the F&T tenders source lists, and each call
+    once, in its latest wording."""
+    return _still_open(qry.filter(_TED_OPPORTUNITY, _TED_NOT_FT_COPY, ~_republished()), Tender,
+                       Tender.submission_deadline, status_filter, now)
+
+
+# The card's TED count walks every open notice (6 s with the republication check) and is the same for
+# every user, so one count serves ten minutes of page loads.
+_TED_OPEN_SECONDS = 600
+_ted_open_cache: Dict[str, Tuple[float, int]] = {}
+
+
+def _ted_open_count(db: Session, now) -> int:
+    key = str(db.get_bind().url)
+    held = _ted_open_cache.get(key)
+    if held and held[0] > time.monotonic():
+        return held[1]
+    found = _ted_listed(db.query(Tender), None, now).count()
+    _ted_open_cache[key] = (time.monotonic() + _TED_OPEN_SECONDS, found)
+    return found
+
+
+def _republished():
+    """A later notice of the same procedure, kind and title: the correction TED publishes as a new
+    notice (810958-2026 was republished as 850239-2026). 2,834 of 33,008 open notices on 29 Dec 2026,
+    2,717 of the later ones declaring the change. A notice with no procedure id stays."""
+    newer = aliased(Tender)
+    return exists().where(
+        newer.contract_folder_id == Tender.contract_folder_id,      # ix_tenders_contract_folder_id
+        newer.notice_subtype == Tender.notice_subtype,
+        newer.form_type == Tender.form_type,
+        newer.title == Tender.title,
+        or_(newer.publication_date > Tender.publication_date,
+            and_(newer.publication_date == Tender.publication_date, newer.id > Tender.id)),
+    )
 
 
 # Closed TED notices are some 100,000 and counting them all took over a minute (29 Dec 2026).
@@ -3304,7 +3337,7 @@ def get_dashboard_stats(
     # Each is the total of the feed it opens (no lens, no status): open and forthcoming calls, the
     # same conditions, from the same helpers. Until 29 Dec 2026 the card counted every notice without
     # a passed deadline, 184,000 of unknown status among them.
-    ted_open = _safe(lambda: _ted_listed(db.query(Tender), None, now).count())
+    ted_open = _safe(lambda: _ted_open_count(db, now))
     ft_proposals_open = _safe(lambda: _still_open(
         db.query(FtCallForProposals).filter(FtCallForProposals.is_test == False),
         FtCallForProposals, FtCallForProposals.deadline, None, now).count())
