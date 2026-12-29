@@ -4283,7 +4283,7 @@
       "sourceCaption": "Les xifres compten convocatòries obertes i properes; projectes finançats compta subvencions passades."
     },
     "unifiedFeed": {
-      "searchPlaceholder": "Cercar per títol, organització, programa...",
+      "searchPlaceholder": "Cercar per títol...",
       "searchClear": "Esborrar cercar",
       "deadlineNoDeadline": "sense termini",
       "deadlineClosed": "tancat",

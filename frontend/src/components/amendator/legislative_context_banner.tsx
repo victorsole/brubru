@@ -157,7 +157,7 @@ export const LegislativeContextBanner = ({
                 {matchedFile.lead_committee}
               </span>
             )}
-            {matchedFile.days_in_current_status && (
+            {!!matchedFile.days_in_current_status && (
               <span className="legislative-context-banner__days">
                 {t('amendator.banner.daysInStatus', { count: matchedFile.days_in_current_status, defaultValue: '{{count}} days in status' })}
               </span>
