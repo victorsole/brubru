@@ -1,0 +1,1228 @@
+{
+ "about": "Common names of EU laws in the six languages of Brubru, so a law is found by the name people use. English names checked against the official title in eu_laws (29 Dec 2026); canon laws in all six languages, from frontend/scripts/law_names.txt. Read by services/parsers/law_alias_resolver.py; the acronym files win on a clash.",
+ "names": {
+  "31993L0013": [
+   "Unfair Contract Terms Directive"
+  ],
+  "31996L0071": [
+   "Posting of Workers Directive"
+  ],
+  "32000R0141": [
+   "Orphan Medicines Regulation",
+   "Reglamento sobre medicamentos huérfanos",
+   "Règlement sur les médicaments orphelins",
+   "Regolamento sui medicinali orfani",
+   "Verordening weesgeneesmiddelen",
+   "Reglament de medicaments orfes",
+   "Orphan Drug Regulation",
+   "Orphan Medicinal Products Regulation"
+  ],
+  "32001L0083": [
+   "Community Code on Medicines",
+   "Código comunitario sobre medicamentos",
+   "Code communautaire relatif aux médicaments",
+   "Codice comunitario dei medicinali",
+   "Communautair wetboek geneesmiddelen",
+   "Codi comunitari de medicaments",
+   "Human Medicines Directive"
+  ],
+  "32004L0024": [
+   "Herbal Medicines Directive",
+   "Directiva sobre medicamentos a base de plantas",
+   "Directive sur les médicaments à base de plantes",
+   "Direttiva sui medicinali vegetali tradizionali",
+   "Richtlijn kruidengeneesmiddelen",
+   "Directiva de medicaments a base de plantes",
+   "Traditional Herbal Medicinal Products Directive",
+   "THMPD"
+  ],
+  "32004L0038": [
+   "Free Movement Directive"
+  ],
+  "32004L0048": [
+   "IP Enforcement Directive",
+   "IPRED"
+  ],
+  "32004L0109": [
+   "Transparency Directive"
+  ],
+  "32004R0139": [
+   "EU Merger Regulation",
+   "Reglamento de concentraciones",
+   "Règlement sur les concentrations",
+   "Regolamento sulle concentrazioni",
+   "Concentratieverordening",
+   "Reglament de concentracions",
+   "EUMR",
+   "EC Merger Regulation",
+   "EU merger control"
+  ],
+  "32004R0261": [
+   "EU261 air passenger rights",
+   "Derechos de los pasajeros aéreos (EU261)",
+   "Droits des passagers aériens (EU261)",
+   "Diritti dei passeggeri aerei (EU261)",
+   "Rechten van luchtreizigers (EU261)",
+   "Drets dels passatgers aeris (EU261)",
+   "EU261",
+   "EC 261",
+   "Flight Compensation Regulation",
+   "flight delay compensation",
+   "EU Air Passenger Rights Regulation"
+  ],
+  "32004R0726": [
+   "EMA Regulation",
+   "Reglamento de la EMA",
+   "Règlement EMA",
+   "Regolamento EMA",
+   "EMA-verordening",
+   "Reglament de l'EMA",
+   "European Medicines Agency Regulation"
+  ],
+  "32004R0852": [
+   "Food Hygiene Regulation"
+  ],
+  "32004R0883": [
+   "Social Security Coordination Regulation"
+  ],
+  "32005L0029": [
+   "Unfair Commercial Practices Directive",
+   "UCPD"
+  ],
+  "32005L0036": [
+   "Professional Qualifications Directive"
+  ],
+  "32005R0396": [
+   "Pesticide Residues Regulation"
+  ],
+  "32006L0007": [
+   "Bathing Water Directive"
+  ],
+  "32006L0042": [
+   "Machinery Directive"
+  ],
+  "32006L0054": [
+   "Gender Equality in Employment Directive"
+  ],
+  "32006L0112": [
+   "VAT Directive"
+  ],
+  "32006L0123": [
+   "Services Directive"
+  ],
+  "32006R1107": [
+   "Air Passengers with Reduced Mobility Regulation"
+  ],
+  "32006R1901": [
+   "Paediatric Medicines Regulation",
+   "Reglamento sobre medicamentos pediátricos",
+   "Règlement sur les médicaments pédiatriques",
+   "Regolamento sui medicinali pediatrici",
+   "Verordening geneesmiddelen voor kinderen",
+   "Reglament de medicaments pediàtrics",
+   "Paediatric Regulation"
+  ],
+  "32006R1907": [
+   "REACH Regulation"
+  ],
+  "32006R1924": [
+   "Nutrition and Health Claims Regulation"
+  ],
+  "32007L0036": [
+   "Shareholder Rights Directive"
+  ],
+  "32007R0864": [
+   "Rome II Regulation",
+   "Rome II"
+  ],
+  "32007R1394": [
+   "Advanced Therapies Regulation",
+   "Reglamento sobre terapias avanzadas",
+   "Règlement sur les thérapies innovantes",
+   "Regolamento sulle terapie avanzate",
+   "Verordening geavanceerde therapieën",
+   "Reglament de teràpies avançades",
+   "ATMP Regulation",
+   "ATMP"
+  ],
+  "32008L0050": [
+   "Ambient Air Quality Directive 2008"
+  ],
+  "32008L0056": [
+   "Marine Strategy Framework Directive",
+   "MSFD"
+  ],
+  "32008L0098": [
+   "Waste Framework Directive"
+  ],
+  "32008L0104": [
+   "Temporary Agency Work Directive"
+  ],
+  "32008L0115": [
+   "Return Directive"
+  ],
+  "32008R0593": [
+   "Rome I Regulation",
+   "Rome I"
+  ],
+  "32008R0765": [
+   "Accreditation Regulation"
+  ],
+  "32008R0767": [
+   "VIS Regulation"
+  ],
+  "32008R1008": [
+   "Air Services Regulation"
+  ],
+  "32009L0038": [
+   "European Works Council Directive"
+  ],
+  "32009L0048": [
+   "Toy Safety Directive"
+  ],
+  "32009L0065": [
+   "UCITS Directive"
+  ],
+  "32009L0110": [
+   "Electronic Money Directive"
+  ],
+  "32009L0125": [
+   "Ecodesign Directive"
+  ],
+  "32009L0138": [
+   "Solvency II",
+   "Solvencia II",
+   "Solvabilité II",
+   "Solvibilità II",
+   "Solvabiliteit II",
+   "Solvència II",
+   "Solvency II Directive",
+   "Solvency 2"
+  ],
+  "32009L0147": [
+   "Birds Directive"
+  ],
+  "32009R0810": [
+   "Visa Code"
+  ],
+  "32009R1069": [
+   "Animal By-products Regulation"
+  ],
+  "32009R1107": [
+   "Plant Protection Products Regulation",
+   "PPPR"
+  ],
+  "32009R1223": [
+   "Cosmetics Regulation"
+  ],
+  "32010L0013": [
+   "Audiovisual Media Services Directive",
+   "AVMSD"
+  ],
+  "32010L0075": [
+   "Industrial Emissions Directive"
+  ],
+  "32010L0084": [
+   "Pharmacovigilance Directive",
+   "Directiva de farmacovigilancia",
+   "Directive sur la pharmacovigilance",
+   "Direttiva sulla farmacovigilanza",
+   "Richtlijn geneesmiddelenbewaking",
+   "Directiva de farmacovigilància"
+  ],
+  "32010R1177": [
+   "Ship Passenger Rights Regulation"
+  ],
+  "32011L0016": [
+   "Directive on Administrative Cooperation in Taxation"
+  ],
+  "32011L0061": [
+   "Alternative Investment Fund Managers Directive",
+   "AIFMD"
+  ],
+  "32011L0062": [
+   "Falsified Medicines Directive",
+   "Directiva sobre medicamentos falsificados",
+   "Directive sur les médicaments falsifiés",
+   "Direttiva sui medicinali falsificati",
+   "Richtlijn vervalste geneesmiddelen",
+   "Directiva de medicaments falsificats"
+  ],
+  "32011L0065": [
+   "RoHS Directive",
+   "RoHS"
+  ],
+  "32011L0083": [
+   "Consumer Rights Directive"
+  ],
+  "32011L0092": [
+   "Environmental Impact Assessment Directive"
+  ],
+  "32011R0181": [
+   "Bus and Coach Passenger Rights Regulation"
+  ],
+  "32011R1007": [
+   "Textile Labelling Regulation",
+   "Reglamento sobre etiquetado textil",
+   "Règlement sur l'étiquetage des textiles",
+   "Regolamento sull'etichettatura dei tessili",
+   "Verordening textieletikettering",
+   "Reglament d'etiquetatge tèxtil",
+   "Textile Regulation"
+  ],
+  "32011R1169": [
+   "Food Information to Consumers Regulation"
+  ],
+  "32012L0019": [
+   "WEEE Directive",
+   "WEEE"
+  ],
+  "32012L0026": [
+   "Pharmacovigilance Amendments",
+   "Modifications de la pharmacovigilance",
+   "Modifiche sulla farmacovigilanza",
+   "Wijzigingen geneesmiddelenbewaking",
+   "Modificacions de farmacovigilància",
+   "Pharmacovigilance Directive 2012"
+  ],
+  "32012R0260": [
+   "SEPA Regulation"
+  ],
+  "32012R0528": [
+   "Biocidal Products Regulation"
+  ],
+  "32012R0648": [
+   "European Market Infrastructure Regulation",
+   "EMIR"
+  ],
+  "32012R0650": [
+   "Succession Regulation"
+  ],
+  "32012R1215": [
+   "Brussels I Recast Regulation",
+   "Brussels Ia"
+  ],
+  "32012R1257": [
+   "Unitary Patent Regulation"
+  ],
+  "32013L0036": [
+   "Capital Requirements Directive"
+  ],
+  "32013R0575": [
+   "Capital Requirements Regulation",
+   "Reglamento sobre requisitos de capital",
+   "Règlement sur les exigences de fonds propres",
+   "Regolamento sui requisiti patrimoniali",
+   "Verordening kapitaalvereisten",
+   "Reglament de requisits de capital",
+   "CRR"
+  ],
+  "32013R0604": [
+   "Dublin III Regulation",
+   "Dublin III"
+  ],
+  "32013R0952": [
+   "Union Customs Code"
+  ],
+  "32013R1308": [
+   "Common Market Organisation Regulation"
+  ],
+  "32013R1380": [
+   "Common Fisheries Policy Regulation"
+  ],
+  "32014L0017": [
+   "Mortgage Credit Directive"
+  ],
+  "32014L0023": [
+   "Concessions Directive"
+  ],
+  "32014L0024": [
+   "Public Procurement Directive"
+  ],
+  "32014L0025": [
+   "Utilities Procurement Directive"
+  ],
+  "32014L0030": [
+   "Electromagnetic Compatibility Directive"
+  ],
+  "32014L0035": [
+   "Low Voltage Directive"
+  ],
+  "32014L0053": [
+   "Radio Equipment Directive"
+  ],
+  "32014L0059": [
+   "Bank Recovery and Resolution Directive",
+   "BRRD"
+  ],
+  "32014L0065": [
+   "MiFID II",
+   "Markets in Financial Instruments Directive",
+   "MiFID 2",
+   "Markets in Financial Instruments Directive II"
+  ],
+  "32014R0536": [
+   "Clinical Trials Regulation",
+   "Reglamento sobre ensayos clínicos",
+   "Règlement sur les essais cliniques",
+   "Regolamento sulle sperimentazioni cliniche",
+   "Verordening klinische proeven",
+   "Reglament d'assaigs clínics"
+  ],
+  "32014R0596": [
+   "Market Abuse Regulation"
+  ],
+  "32014R0600": [
+   "Markets in Financial Instruments Regulation",
+   "MiFIR"
+  ],
+  "32014R0806": [
+   "Single Resolution Mechanism Regulation",
+   "SRMR"
+  ],
+  "32014R0910": [
+   "eIDAS Regulation",
+   "Reglamento eIDAS",
+   "Règlement eIDAS",
+   "Regolamento eIDAS",
+   "eIDAS-verordening",
+   "Reglament eIDAS",
+   "eIDAS",
+   "eIDAS 2.0",
+   "EU Digital Identity Wallet"
+  ],
+  "32015L0849": [
+   "Fourth Anti-Money Laundering Directive"
+  ],
+  "32015L1535": [
+   "TRIS Directive"
+  ],
+  "32015L2302": [
+   "Package Travel Directive"
+  ],
+  "32015L2366": [
+   "Second Payment Services Directive",
+   "PSD2"
+  ],
+  "32015R2120": [
+   "Open Internet Regulation"
+  ],
+  "32015R2283": [
+   "Novel Foods Regulation"
+  ],
+  "32016D0633": [
+   "Nîmes Airport State aid decision",
+   "Ayudas estatales al aeropuerto de Nîmes",
+   "Aides d'État à l'aéroport de Nîmes",
+   "Aiuti di Stato all'aeroporto di Nîmes",
+   "Staatssteun aan de luchthaven van Nîmes",
+   "Ajuts estatals a l'aeroport de Nîmes",
+   "SA.33961",
+   "Ryanair Nîmes"
+  ],
+  "32016L0680": [
+   "Law Enforcement Directive"
+  ],
+  "32016L0681": [
+   "Passenger Name Record Directive"
+  ],
+  "32016L0943": [
+   "Trade Secrets Directive"
+  ],
+  "32016L1164": [
+   "Anti-Tax Avoidance Directive",
+   "ATAD"
+  ],
+  "32016R0399": [
+   "Schengen Borders Code"
+  ],
+  "32016R0425": [
+   "Personal Protective Equipment Regulation"
+  ],
+  "32016R0429": [
+   "Animal Health Law",
+   "Ley de sanidad animal",
+   "Loi sur la santé animale",
+   "Normativa in materia di sanità animale",
+   "Diergezondheidswetgeving",
+   "Legislació sobre sanitat animal"
+  ],
+  "32016R0679": [
+   "General Data Protection Regulation",
+   "Reglamento General de Protección de Datos",
+   "Règlement général sur la protection des données",
+   "Regolamento generale sulla protezione dei dati",
+   "Algemene verordening gegevensbescherming",
+   "Reglament general de protecció de dades",
+   "GDPR"
+  ],
+  "32016R0794": [
+   "Europol Regulation"
+  ],
+  "32017D1283": [
+   "Apple State aid decision (Ireland)",
+   "Ayuda estatal de Irlanda a Apple",
+   "Aide d'État de l'Irlande à Apple",
+   "Aiuto di Stato dell'Irlanda ad Apple",
+   "Staatssteun van Ierland aan Apple",
+   "Ajut estatal d'Irlanda a Apple",
+   "SA.38373",
+   "Apple tax case"
+  ],
+  "32017R0625": [
+   "Official Controls Regulation",
+   "Reglamento sobre controles oficiales",
+   "Règlement sur les contrôles officiels",
+   "Regolamento sui controlli ufficiali",
+   "Verordening officiële controles",
+   "Reglament de controls oficials"
+  ],
+  "32017R0745": [
+   "EU Medical Devices Regulation",
+   "Reglamento sobre productos sanitarios",
+   "Règlement sur les dispositifs médicaux",
+   "Regolamento sui dispositivi medici",
+   "Verordening medische hulpmiddelen",
+   "Reglament sobre productes sanitaris",
+   "MDR",
+   "EU MDR",
+   "Medical Device Regulation",
+   "Medical Devices Regulation"
+  ],
+  "32017R0746": [
+   "In Vitro Diagnostic Medical Devices Regulation",
+   "IVDR"
+  ],
+  "32017R1001": [
+   "EU Trade Mark Regulation",
+   "EUTMR"
+  ],
+  "32017R1129": [
+   "Prospectus Regulation"
+  ],
+  "32017R1369": [
+   "Energy Labelling Regulation"
+  ],
+  "32017R1939": [
+   "EPPO Regulation"
+  ],
+  "32017R2226": [
+   "Entry/Exit System Regulation"
+  ],
+  "32017R2394": [
+   "Consumer Protection Cooperation Regulation",
+   "CPC Regulation"
+  ],
+  "32018D0859": [
+   "Amazon State aid decision (Luxembourg)",
+   "Ayuda estatal de Luxemburgo a Amazon",
+   "Aide d'État du Luxembourg à Amazon",
+   "Aiuto di Stato del Lussemburgo ad Amazon",
+   "Staatssteun van Luxemburg aan Amazon",
+   "Ajut estatal de Luxemburg a Amazon",
+   "SA.38944",
+   "Amazon tax case"
+  ],
+  "32018L1972": [
+   "European Electronic Communications Code",
+   "Código Europeo de las Comunicaciones Electrónicas",
+   "Code des communications électroniques européen",
+   "Codice europeo delle comunicazioni elettroniche",
+   "Europees wetboek voor elektronische communicatie",
+   "Codi europeu de les comunicacions electròniques",
+   "EECC",
+   "telecoms code"
+  ],
+  "32018L2001": [
+   "Renewable Energy Directive",
+   "RED II"
+  ],
+  "32018R0302": [
+   "Geo-blocking Regulation"
+  ],
+  "32018R0841": [
+   "LULUCF Regulation",
+   "LULUCF"
+  ],
+  "32018R0842": [
+   "Effort Sharing Regulation"
+  ],
+  "32018R0848": [
+   "Organic Regulation"
+  ],
+  "32018R0858": [
+   "Vehicle Type-Approval Regulation"
+  ],
+  "32018R1139": [
+   "EASA Basic Regulation"
+  ],
+  "32018R1240": [
+   "ETIAS Regulation",
+   "ETIAS"
+  ],
+  "32018R1725": [
+   "EU Institutions Data Protection Regulation",
+   "EUDPR"
+  ],
+  "32018R1806": [
+   "Visa List Regulation"
+  ],
+  "32018R1807": [
+   "Free Flow of Non-Personal Data Regulation"
+  ],
+  "32018R1999": [
+   "Governance Regulation"
+  ],
+  "32019L0770": [
+   "Digital Content Directive"
+  ],
+  "32019L0771": [
+   "Sale of Goods Directive"
+  ],
+  "32019L0790": [
+   "Copyright in the Digital Single Market Directive"
+  ],
+  "32019L0882": [
+   "European Accessibility Act",
+   "Directiva europea de accesibilidad",
+   "Directive européenne sur l'accessibilité",
+   "Direttiva europea sull'accessibilità",
+   "Europese toegankelijkheidsrichtlijn",
+   "Directiva europea d'accessibilitat",
+   "EAA",
+   "EU accessibility directive"
+  ],
+  "32019L0904": [
+   "Single-Use Plastics Directive"
+  ],
+  "32019L0944": [
+   "Electricity Market Directive"
+  ],
+  "32019L1024": [
+   "Open Data Directive"
+  ],
+  "32019L1152": [
+   "Transparent and Predictable Working Conditions Directive"
+  ],
+  "32019L1158": [
+   "Work-Life Balance Directive"
+  ],
+  "32019L1937": [
+   "Whistleblower Protection Directive"
+  ],
+  "32019R0452": [
+   "Foreign Direct Investment Screening Regulation",
+   "FDI Screening Regulation"
+  ],
+  "32019R0631": [
+   "CO2 Standards for Cars and Vans Regulation"
+  ],
+  "32019R0881": [
+   "Cybersecurity Act",
+   "Reglamento sobre la Ciberseguridad",
+   "Règlement sur la cybersécurité",
+   "Regolamento sulla cibersicurezza",
+   "Cyberbeveiligingsverordening",
+   "Reglament de ciberseguretat",
+   "EU Cybersecurity Act"
+  ],
+  "32019R0943": [
+   "Electricity Market Regulation"
+  ],
+  "32019R1020": [
+   "Market Surveillance Regulation"
+  ],
+  "32019R1021": [
+   "POPs Regulation"
+  ],
+  "32019R1111": [
+   "Brussels IIb Regulation",
+   "Brussels IIb"
+  ],
+  "32019R1150": [
+   "Platform-to-Business Regulation"
+  ],
+  "32019R2144": [
+   "General Safety Regulation"
+  ],
+  "32019R2175": [
+   "ESAs Review",
+   "Revisión de las AES",
+   "Révision des AES",
+   "Revisione delle AEV",
+   "Herziening van de ESA's",
+   "Revisió de les AES",
+   "EBA EIOPA ESMA review"
+  ],
+  "32020D1412": [
+   "Tirrenia State aid decision",
+   "Ayudas estatales a Tirrenia",
+   "Aides d'État à Tirrenia",
+   "Aiuti di Stato a Tirrenia",
+   "Staatssteun aan Tirrenia",
+   "Ajuts estatals a Tirrenia",
+   "SA.32014",
+   "Tirrenia CIN"
+  ],
+  "32020L1828": [
+   "Representative Actions Directive"
+  ],
+  "32020L2184": [
+   "Drinking Water Directive"
+  ],
+  "32020R0776": [
+   "EU duties on glass fibre fabrics from China and Egypt",
+   "Derechos de la UE sobre tejidos de fibra de vidrio de China y Egipto",
+   "Droits de l'UE sur les tissus en fibre de verre de Chine et d'Égypte",
+   "Dazi dell'UE sui tessuti in fibra di vetro da Cina ed Egitto",
+   "EU-rechten op glasvezelweefsels uit China en Egypte",
+   "Drets de la UE sobre la fibra de vidre de la Xina i Egipte",
+   "glass fibre fabrics countervailing duties"
+  ],
+  "32020R0852": [
+   "EU Taxonomy Regulation"
+  ],
+  "32021L1883": [
+   "EU Blue Card Directive"
+  ],
+  "32021L2167": [
+   "Credit Servicers Directive"
+  ],
+  "32021R0241": [
+   "Recovery and Resilience Facility Regulation"
+  ],
+  "32021R0695": [
+   "Horizon Europe Regulation"
+  ],
+  "32021R0697": [
+   "European Defence Fund Regulation"
+  ],
+  "32021R0782": [
+   "Rail Passenger Rights Regulation"
+  ],
+  "32021R0784": [
+   "Terrorist Content Online Regulation"
+  ],
+  "32021R0821": [
+   "Dual-Use Regulation"
+  ],
+  "32021R1060": [
+   "Common Provisions Regulation"
+  ],
+  "32021R1119": [
+   "European Climate Law"
+  ],
+  "32021R2011": [
+   "EU duties on optical fibre cables from China",
+   "Derechos de la UE sobre cables de fibra óptica de China",
+   "Droits de l'UE sur les câbles à fibres optiques de Chine",
+   "Dazi dell'UE sui cavi in fibra ottica dalla Cina",
+   "EU-rechten op glasvezelkabels uit China",
+   "Drets de la UE sobre els cables de fibra òptica de la Xina",
+   "optical fibre cables anti-dumping"
+  ],
+  "32021R2115": [
+   "CAP Strategic Plans Regulation"
+  ],
+  "32022L2041": [
+   "Minimum Wage Directive"
+  ],
+  "32022L2381": [
+   "Women on Boards Directive"
+  ],
+  "32022L2464": [
+   "Corporate Sustainability Reporting Directive",
+   "Directiva sobre información de sostenibilidad de las empresas",
+   "Directive sur la publication d'informations en matière de durabilité",
+   "Direttiva sulla rendicontazione di sostenibilità",
+   "Richtlijn duurzaamheidsrapportering",
+   "Directiva d'informació sobre sostenibilitat",
+   "CSRD"
+  ],
+  "32022L2523": [
+   "Pillar Two Directive"
+  ],
+  "32022L2555": [
+   "NIS2 Directive",
+   "Directiva NIS2",
+   "Directive NIS2",
+   "Direttiva NIS2",
+   "NIS2-richtlijn",
+   "NIS2",
+   "NIS 2",
+   "Network and Information Security"
+  ],
+  "32022L2557": [
+   "Critical Entities Resilience Directive",
+   "CER Directive"
+  ],
+  "32022R0433": [
+   "EU duties on stainless steel from India and Indonesia",
+   "Derechos de la UE sobre el acero inoxidable de la India e Indonesia",
+   "Droits de l'UE sur l'acier inoxydable d'Inde et d'Indonésie",
+   "Dazi dell'UE sull'acciaio inossidabile da India e Indonesia",
+   "EU-rechten op roestvrij staal uit India en Indonesië",
+   "Drets de la UE sobre l'acer inoxidable de l'Índia i Indonèsia",
+   "stainless steel cold-rolled countervailing duties"
+  ],
+  "32022R0612": [
+   "Roaming Regulation"
+  ],
+  "32022R1031": [
+   "International Procurement Instrument"
+  ],
+  "32022R1925": [
+   "Digital Markets Act",
+   "Reglamento de Mercados Digitales",
+   "Règlement sur les marchés numériques",
+   "Regolamento sui mercati digitali",
+   "Digitalemarktenverordening",
+   "Reglament de mercats digitals",
+   "DMA"
+  ],
+  "32022R2065": [
+   "Digital Services Act",
+   "Reglamento de Servicios Digitales",
+   "Règlement sur les services numériques",
+   "Regolamento sui servizi digitali",
+   "Digitaledienstenverordening",
+   "Reglament de serveis digitals",
+   "DSA"
+  ],
+  "32022R2554": [
+   "Digital Operational Resilience Act",
+   "Reglamento de Resiliencia Operativa Digital",
+   "Règlement sur la résilience opérationnelle numérique",
+   "Regolamento sulla resilienza operativa digitale",
+   "Verordening digitale operationele weerbaarheid",
+   "Reglament de resiliència operativa digital",
+   "DORA"
+  ],
+  "32022R2560": [
+   "Foreign Subsidies Regulation"
+  ],
+  "32023D1683": [
+   "La Rochelle Airport State aid decision",
+   "Ayudas estatales al aeropuerto de La Rochelle",
+   "Aides d'État à l'aéroport de La Rochelle",
+   "Aiuti di Stato all'aeroporto di La Rochelle",
+   "Staatssteun aan de luchthaven van La Rochelle",
+   "Ajuts estatals a l'aeroport de La Rochelle",
+   "Ryanair La Rochelle"
+  ],
+  "32023L0970": [
+   "EU Pay Transparency Directive",
+   "Directiva de transparencia retributiva",
+   "Directive sur la transparence des rémunérations",
+   "Direttiva sulla trasparenza retributiva",
+   "Richtlijn loontransparantie",
+   "Directiva de transparència retributiva",
+   "EUPTD",
+   "equal pay directive",
+   "Pay Transparency Directive"
+  ],
+  "32023L1791": [
+   "Energy Efficiency Directive"
+  ],
+  "32023L2225": [
+   "Consumer Credit Directive 2"
+  ],
+  "32023L2413": [
+   "Renewable Energy Directive III",
+   "RED III"
+  ],
+  "32023R0956": [
+   "Carbon Border Adjustment Mechanism",
+   "Mecanismo de Ajuste en Frontera por Carbono",
+   "Mécanisme d'ajustement carbone aux frontières",
+   "Meccanismo di adeguamento del carbonio alle frontiere",
+   "Mechanisme voor koolstofgrenscorrectie",
+   "Mecanisme d'ajust en frontera per carboni",
+   "CBAM",
+   "MAFC",
+   "MACF"
+  ],
+  "32023R0988": [
+   "General Product Safety Regulation",
+   "Reglamento general de seguridad de los productos",
+   "Règlement général sur la sécurité des produits",
+   "Regolamento generale sulla sicurezza dei prodotti",
+   "Verordening algemene productveiligheid",
+   "Reglament general de seguretat dels productes",
+   "GPSR",
+   "EU product safety regulation"
+  ],
+  "32023R1114": [
+   "Markets in Crypto-Assets Regulation",
+   "Reglamento sobre los mercados de criptoactivos",
+   "Règlement sur les marchés de crypto-actifs",
+   "Regolamento sui mercati delle cripto-attività",
+   "Verordening cryptoactivamarkten",
+   "Reglament sobre els mercats de criptoactius",
+   "MiCA",
+   "MiCAR",
+   "crypto regulation"
+  ],
+  "32023R1115": [
+   "EU Deforestation Regulation",
+   "Reglamento sobre deforestación",
+   "Règlement sur la déforestation",
+   "Regolamento sulla deforestazione",
+   "Ontbossingsverordening",
+   "Reglament sobre desforestació",
+   "EUDR",
+   "Deforestation-free Products Regulation"
+  ],
+  "32023R1230": [
+   "EU Machinery Regulation",
+   "Reglamento de máquinas",
+   "Règlement Machines",
+   "Regolamento macchine",
+   "Machineverordening",
+   "Reglament de màquines",
+   "Machinery Regulation",
+   "EU machinery rules"
+  ],
+  "32023R1542": [
+   "Batteries Regulation",
+   "Reglamento sobre pilas y baterías",
+   "Règlement sur les batteries",
+   "Regolamento sulle batterie",
+   "Batterijenverordening",
+   "Reglament de bateries",
+   "EU Battery Regulation"
+  ],
+  "32023R1781": [
+   "Chips Act"
+  ],
+  "32023R1804": [
+   "Alternative Fuels Infrastructure Regulation",
+   "AFIR"
+  ],
+  "32023R1805": [
+   "FuelEU Maritime Regulation",
+   "FuelEU Maritime"
+  ],
+  "32023R2405": [
+   "ReFuelEU Aviation Regulation",
+   "ReFuelEU Aviation"
+  ],
+  "32023R2411": [
+   "Craft and Industrial Geographical Indications Regulation"
+  ],
+  "32023R2675": [
+   "Anti-Coercion Instrument"
+  ],
+  "32023R2854": [
+   "EU Data Act",
+   "Reglamento de Datos",
+   "Règlement sur les données",
+   "Regolamento sui dati",
+   "Dataverordening",
+   "Reglament de dades",
+   "Data Act"
+  ],
+  "32024L1203": [
+   "Environmental Crime Directive"
+  ],
+  "32024L1275": [
+   "Energy Performance of Buildings Directive",
+   "EPBD"
+  ],
+  "32024L1619": [
+   "Capital Requirements Directive VI",
+   "CRD6"
+  ],
+  "32024L1640": [
+   "Sixth Anti-Money Laundering Directive",
+   "AMLD6"
+  ],
+  "32024L1760": [
+   "Corporate Sustainability Due Diligence Directive",
+   "Directiva sobre diligencia debida de las empresas",
+   "Directive sur le devoir de vigilance",
+   "Direttiva sul dovere di diligenza",
+   "Richtlijn passende zorgvuldigheid",
+   "Directiva de diligència deguda",
+   "CSDDD",
+   "CS3D"
+  ],
+  "32024L2831": [
+   "Platform Work Directive"
+  ],
+  "32024L2853": [
+   "EU Product Liability Directive",
+   "Directiva sobre responsabilidad por productos defectuosos",
+   "Directive sur la responsabilité du fait des produits défectueux",
+   "Direttiva sulla responsabilità per danno da prodotti difettosi",
+   "Richtlijn productaansprakelijkheid",
+   "Directiva de responsabilitat per productes defectuosos",
+   "PLD",
+   "new Product Liability Directive",
+   "defective products directive",
+   "Product Liability Directive"
+  ],
+  "32024L2881": [
+   "Ambient Air Quality Directive"
+  ],
+  "32024L3019": [
+   "Urban Wastewater Treatment Directive",
+   "UWWTD"
+  ],
+  "32024R0573": [
+   "F-gas Regulation"
+  ],
+  "32024R0900": [
+   "Political Advertising Regulation",
+   "TTPA"
+  ],
+  "32024R0903": [
+   "Interoperable Europe Act"
+  ],
+  "32024R1083": [
+   "European Media Freedom Act",
+   "EMFA"
+  ],
+  "32024R1143": [
+   "Geographical Indications Regulation"
+  ],
+  "32024R1157": [
+   "Waste Shipments Regulation"
+  ],
+  "32024R1252": [
+   "Critical Raw Materials Act",
+   "Reglamento de Materias Primas Fundamentales",
+   "Règlement sur les matières premières critiques",
+   "Regolamento sulle materie prime critiche",
+   "Verordening kritieke grondstoffen",
+   "Reglament de matèries primeres crítiques",
+   "CRMA"
+  ],
+  "32024R1257": [
+   "Euro 7 Regulation",
+   "Euro 7"
+  ],
+  "32024R1309": [
+   "Gigabit Infrastructure Act"
+  ],
+  "32024R1348": [
+   "Asylum Procedure Regulation"
+  ],
+  "32024R1351": [
+   "Asylum and Migration Management Regulation"
+  ],
+  "32024R1358": [
+   "Eurodac Regulation"
+  ],
+  "32024R1620": [
+   "Anti-Money Laundering Authority Regulation"
+  ],
+  "32024R1623": [
+   "Capital Requirements Regulation III",
+   "CRR3"
+  ],
+  "32024R1624": [
+   "Anti-Money Laundering Regulation",
+   "AMLR"
+  ],
+  "32024R1689": [
+   "Artificial Intelligence Act",
+   "Reglamento de Inteligencia Artificial",
+   "Règlement sur l'intelligence artificielle",
+   "Regolamento sull'intelligenza artificiale",
+   "AI-verordening",
+   "Reglament d'intel·ligència artificial",
+   "AI Act",
+   "EU AI Act"
+  ],
+  "32024R1781": [
+   "Ecodesign for Sustainable Products Regulation",
+   "Reglamento de diseño ecológico",
+   "Règlement sur l'écoconception",
+   "Regolamento sulla progettazione ecocompatibile",
+   "Ecodesignverordening",
+   "Reglament de disseny ecològic",
+   "ESPR",
+   "Ecodesign Regulation"
+  ],
+  "32024R1787": [
+   "EU Methane Regulation"
+  ],
+  "32024R1991": [
+   "Nature Restoration Law"
+  ],
+  "32024R2747": [
+   "Internal Market Emergency and Resilience Act",
+   "IMERA"
+  ],
+  "32024R2754": [
+   "EU duties on electric cars from China",
+   "Derechos de la UE sobre los coches eléctricos chinos",
+   "Droits de l'UE sur les voitures électriques chinoises",
+   "Dazi dell'UE sulle auto elettriche cinesi",
+   "EU-rechten op elektrische auto's uit China",
+   "Drets de la UE sobre els cotxes elèctrics xinesos",
+   "EV tariffs",
+   "BEV countervailing duties"
+  ],
+  "32024R2847": [
+   "Cyber Resilience Act",
+   "Reglamento de Ciberresiliencia",
+   "Règlement sur la cyberrésilience",
+   "Regolamento sulla ciberresilienza",
+   "Verordening cyberweerbaarheid",
+   "Reglament de ciberresiliència",
+   "CRA"
+  ],
+  "32024R3015": [
+   "Forced Labour Regulation"
+  ],
+  "32024R3110": [
+   "Construction Products Regulation",
+   "Reglamento de productos de construcción",
+   "Règlement sur les produits de construction",
+   "Regolamento sui prodotti da costruzione",
+   "Bouwproductenverordening",
+   "Reglament de productes de construcció",
+   "new CPR"
+  ],
+  "32025D1963": [
+   "Cineca State aid decision",
+   "Decisión sobre ayudas estatales a Cineca",
+   "Décision d'aide d'État Cineca",
+   "Decisione sugli aiuti di Stato a Cineca",
+   "Staatssteunbesluit Cineca",
+   "Decisió sobre ajuts estatals a Cineca",
+   "SA.39639"
+  ],
+  "32025L1892": [
+   "Textile and Food Waste Directive",
+   "Directiva sobre residuos textiles y alimentarios",
+   "Directive sur les déchets textiles et alimentaires",
+   "Direttiva sui rifiuti tessili e alimentari",
+   "Richtlijn textiel- en voedselafval",
+   "Directiva de residus tèxtils i alimentaris",
+   "revised Waste Framework Directive",
+   "textile EPR"
+  ],
+  "32025L2360": [
+   "Soil Monitoring Law"
+  ],
+  "32025R0012": [
+   "API Border Control Regulation"
+  ],
+  "32025R0038": [
+   "Cyber Solidarity Act",
+   "Reglamento de Cibersolidaridad",
+   "Règlement sur la cybersolidarité",
+   "Regolamento sulla cibersolidarietà",
+   "Verordening cybersolidariteit",
+   "Reglament de cibersolidaritat"
+  ],
+  "32025R0040": [
+   "Packaging and Packaging Waste Regulation",
+   "Reglamento sobre envases y residuos de envases",
+   "Règlement sur les emballages et les déchets d'emballages",
+   "Regolamento sugli imballaggi",
+   "Verpakkingsverordening",
+   "Reglament d'envasos i residus d'envasos",
+   "PPWR",
+   "Packaging Regulation"
+  ],
+  "32025R0327": [
+   "European Health Data Space",
+   "Espacio Europeo de Datos de Salud",
+   "Espace européen des données de santé",
+   "Spazio europeo dei dati sanitari",
+   "Europese ruimte voor gezondheidsgegevens",
+   "Espai Europeu de Dades Sanitàries",
+   "EHDS",
+   "EEDS"
+  ],
+  "32025R0500": [
+   "EU duties on aluminium wheels from Morocco",
+   "Derechos de la UE sobre las ruedas de aluminio de Marruecos",
+   "Droits de l'UE sur les roues en aluminium du Maroc",
+   "Dazi dell'UE sulle ruote in alluminio dal Marocco",
+   "EU-rechten op aluminium wielen uit Marokko",
+   "Drets de la UE sobre les rodes d'alumini del Marroc",
+   "aluminium road wheels countervailing duties"
+  ],
+  "32025R1106": [
+   "SAFE Regulation"
+  ],
+  "32025R2509": [
+   "Toy Safety Regulation",
+   "Reglamento sobre la seguridad de los juguetes",
+   "Règlement sur la sécurité des jouets",
+   "Regolamento sulla sicurezza dei giocattoli",
+   "Speelgoedveiligheidsverordening",
+   "Reglament de seguretat de les joguines",
+   "EU toy safety"
+  ],
+  "32026D1736": [
+   "Digital product passport standards",
+   "Normas del pasaporte digital de producto",
+   "Normes du passeport numérique de produit",
+   "Norme del passaporto digitale di prodotto",
+   "Normen voor het digitaal productpaspoort",
+   "Normes del passaport digital de producte",
+   "DPP harmonised standards"
+  ],
+  "32026R0002": [
+   "Unsold goods disclosure rules",
+   "Declaración de productos no vendidos",
+   "Publication d'informations sur les invendus",
+   "Comunicazione dei prodotti invenduti",
+   "Openbaarmaking van onverkochte producten",
+   "Divulgació dels productes no venuts",
+   "ESPR unsold goods disclosure"
+  ],
+  "32026R0296": [
+   "Unsold goods destruction ban: exceptions",
+   "Prohibición de destruir productos no vendidos",
+   "Interdiction de détruire les invendus",
+   "Divieto di distruggere i prodotti invenduti",
+   "Verbod op vernietiging van onverkochte producten",
+   "Prohibició de destruir productes no venuts",
+   "ESPR unsold goods derogations"
+  ],
+  "32026R0405": [
+   "Detergents Regulation",
+   "Reglamento sobre detergentes",
+   "Règlement sur les détergents",
+   "Regolamento sui detergenti",
+   "Detergentenverordening",
+   "Reglament de detergents",
+   "Detergents and surfactants Regulation"
+  ],
+  "32026R1738": [
+   "End-of-Life Vehicles Regulation",
+   "Reglamento sobre vehículos al final de su vida útil",
+   "Règlement sur les véhicules hors d'usage",
+   "Regolamento sui veicoli fuori uso",
+   "Verordening autowrakken",
+   "Reglament de vehicles al final de la vida útil",
+   "ELV Regulation",
+   "ELVR"
+  ],
+  "32026R1744": [
+   "Digital Omnibus on AI",
+   "Ómnibus digital sobre IA",
+   "Omnibus numérique sur l'IA",
+   "Omnibus digitale sull'IA",
+   "Digitale omnibus inzake AI",
+   "Òmnibus digital sobre IA",
+   "AI Omnibus"
+  ],
+  "32026R1778": [
+   "Digital product passport registry",
+   "Registro del pasaporte digital de producto",
+   "Registre du passeport numérique de produit",
+   "Registro del passaporto digitale di prodotto",
+   "Register voor het digitaal productpaspoort",
+   "Registre del passaport digital de producte",
+   "DPP registry"
+  ]
+ }
+}
