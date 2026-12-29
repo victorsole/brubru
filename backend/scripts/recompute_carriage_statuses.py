@@ -38,10 +38,13 @@ from sqlalchemy.pool import NullPool  # noqa: E402
 from services.scrapers.oeil_procedure_parser import STATUS_RANK, infer_carriage_status  # noqa: E402
 
 BACKUP_DIR = _REPO_ROOT / "docs" / "data_quality" / "backups"  # docs/ is not in git
-_READ = text("""
+_READ = text(r"""
     SELECT c.id::text AS id, c.oeil_procedure_ref AS ref, c.current_status::text AS status,
            c.source::text AS source, c.oeil_key_events AS events, c.last_updated,
-           p.oeil_status, p.key_events AS procedure_events,
+           COALESCE(p.oeil_status,
+                    substring(c.oeil_text_body from 'Status\s+(Procedure rejected|Procedure completed|Procedure lapsed or withdrawn)'))
+               AS oeil_status,
+           p.key_events AS procedure_events,
            (SELECT count(*) FROM user_carriage_tracks t
              WHERE t.carriage_id = c.id AND t.archived_at IS NULL) AS tracks
       FROM legislative_carriages c
@@ -70,6 +73,9 @@ def plan(rows) -> tuple[list, collections.Counter]:
         new = infer_carriage_status(events, stage, r["ref"])
         if "lapsed or withdrawn" in (stage or "").lower():
             new = "withdrawn"
+        if new == "adopted" and not stage:
+            left["plenary voted but OEIL Status not stored, so not marked adopted: " + stored] += 1
+            continue
         if new == stored:
             left["already right"] += 1
             continue

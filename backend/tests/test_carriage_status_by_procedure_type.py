@@ -77,7 +77,8 @@ def row(n, ref, stored, events, source="OEIL_DIRECT", stage=None):
 def test_the_plan_moves_up_and_lowers_only_an_unproved_close_to_adoption():
     changes, left = recompute.plan([
         row(1, "2026/0001(COD)", "close_to_adoption", [REFERRAL, VOTE]),
-        row(2, "2026/0002(INI)", "completed", [REPORT, PLENARY], source="LEGISLATIVE_TRAIN"),
+        row(2, "2026/0002(INI)", "completed", [REPORT, PLENARY], source="LEGISLATIVE_TRAIN", stage="Procedure completed"),
+        row(7, "2026/0007(INI)", "completed", [REPORT, PLENARY]),  # no Status stored: the vote may be lost
         row(3, "2026/0003(COD)", "completed", [REFERRAL, VOTE]),
         row(4, "2026/0004(COD)", "adopted", []),
         row(5, "2026/0005(COD)", "withdrawn", [VOTE]),
@@ -116,3 +117,13 @@ def test_apply_backs_up_and_resets_the_baseline_so_no_tracker_is_told(tmp_path):
     assert baselines == ["TABLED", None, "CLOSE_TO_ADOPTION"]
     saved = json.loads(next(tmp_path.glob("*.json")).read_text())
     assert [t["last_notified_status"] for t in saved["tracks"]].count("CLOSE_TO_ADOPTION") == 2
+
+
+def test_events_alone_never_adopt_parliaments_own_text():
+    from types import SimpleNamespace
+    from services.scrapers.oeil_sync_service import OEILSyncService
+
+    carriage = SimpleNamespace(oeil_procedure_ref="2026/0001(INI)", current_status=CarriageStatusEnum.TABLED,
+                               oeil_key_events=[{"event_type": PLENARY}], last_updated=None)
+    assert OEILSyncService.__new__(OEILSyncService)._refresh_status_from_events(carriage) is False
+    assert carriage.current_status == CarriageStatusEnum.TABLED

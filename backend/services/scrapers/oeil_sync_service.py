@@ -407,6 +407,10 @@ class OEILSyncService:
         from services.scrapers.oeil_procedure_parser import infer_carriage_status
         value = infer_carriage_status([e.get('event_type') for e in events if isinstance(e, dict)],
                                       procedure_ref=carriage.oeil_procedure_ref)
+        # Events alone cannot tell a lost plenary vote from a won one: only the sweep that reads
+        # OEIL's Status line adopts Parliament's own texts.
+        if value == "adopted" and any(t in (carriage.oeil_procedure_ref or "") for t in ("(INI)", "(INL)", "(RSP)")):
+            return False
         inferred = CarriageStatusEnum(value) if value else None
 
         if not inferred:
