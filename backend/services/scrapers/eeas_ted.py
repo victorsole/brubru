@@ -1,10 +1,10 @@
 """The EEAS's own TED procedures, for /api/v2/eeas/tenders (Victor, 29 Dec 2026, round 3 question).
 
-The notices come from the `tenders` table (the TED ingest is its writer). A notice is the EEAS's own
-only when the EEAS is its sole buyer AND the notice identifies it: the organisation identifier "eeas",
-or the buyer's website eeas.europa.eu, asked of TED's search API, together with the name. A notice with
-the name only is left out and counted apart. Competition and prior-information notices only; one item a
-procedure; nothing the EEAS list already carries from its own site or the F&T portal.
+The notices come from the `tenders` table (the TED ingest is its writer). A notice is listed when the EEAS
+is its sole buyer AND the notice identifies it (the organisation identifier "eeas", or the buyer's website
+eeas.europa.eu, asked of TED's search API, together with the name), or when the EEAS is one of several buyers:
+the item then says with whom. A sole-buyer notice with the name only is left out and counted apart.
+Competition and prior-information notices only; one item a procedure; nothing the EEAS list already carries from its own site or the F&T portal.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import requests
 from sqlalchemy import text
 
 from core.database import SessionLocal
-from services.scrapers.economy_common import Item, clean, raise_if_blocked
+from services.scrapers.economy_common import Item, clean, note_partial_read, raise_if_blocked
 
 _API = "https://api.ted.europa.eu/v3/notices/search"
 _UA = "Brubru/1.0 (+https://brubru.beresol.eu)"
@@ -96,7 +96,7 @@ def _day(value) -> datetime | None:
 
 def select(rows: list[dict], notices: dict, held: str) -> tuple[list[dict], dict]:
     """The rows to serve, newest notice of each procedure, and what was left out."""
-    left: dict = {"not_competition": [], "joint": [], "name_only": [], "not_answered": [], "held": [],
+    left: dict = {"not_competition": [], "name_only": [], "not_answered": [], "held": [],
                   "earlier_notice": []}
     by_procedure: dict = {}
     for row in rows:
@@ -109,8 +109,8 @@ def select(rows: list[dict], notices: dict, held: str) -> tuple[list[dict], dict
             left["not_competition"].append(number)
             continue
         who = buyer(notice)
-        if who != "own":
-            left["joint" if who == "joint" else "name_only"].append(number)
+        if who not in ("own", "joint"):
+            left["name_only"].append(number)      # the rows name the EEAS, so "other" is a name TED spells otherwise
             continue
         procedure = str(next(iter(_values(notice.get("procedure-identifier"))), "") or row["contract_folder_id"] or "")
         if (procedure and procedure in held) or re.search(rf"(?<![0-9]){re.escape(number)}(?![0-9])", held):
@@ -119,13 +119,13 @@ def select(rows: list[dict], notices: dict, held: str) -> tuple[list[dict], dict
         key = procedure or number
         if key in by_procedure:
             left["earlier_notice"].append(by_procedure[key]["publication_number"])
-        by_procedure[key] = {**row, "procedure": procedure,
+        by_procedure[key] = {**row, "procedure": procedure, "notice": notice,
                              "deadline": row["submission_deadline"] or _day(notice.get("deadline-receipt-tender-date-lot")
                                                              or notice.get("deadline-receipt-request"))}
     return list(by_procedure.values()), left
 
 
-def _item(row: dict, now: datetime) -> Item:
+def _item(row: dict, now: datetime, others: list[str]) -> Item:
     number, url = row["publication_number"], _NOTICE_URL.format(row["publication_number"])
     published, deadline = _day(row["publication_date"]), _day(row["deadline"])
     title = clean(row["title"] or f"TED notice {number}")
@@ -133,7 +133,7 @@ def _item(row: dict, now: datetime) -> Item:
              ("Procedure identifier", row["procedure"]),
              ("Published", published.date().isoformat() if published else ""),
              ("Deadline", deadline.date().isoformat() if deadline else "")]
-    lines = [f"{k}: {v}" for k, v in facts if v] + [url]
+    lines = [f"{k}: {v}" for k, v in facts if v] + ([_joint_line(others)] if others else []) + [url]
     description = clean(row["description"] or "")
     body = "\n".join(x for x in [title, description, *lines] if x)
     markup = (f"<h1>{html.escape(title)}</h1>" + (f"<p>{html.escape(description)}</p>" if description else "")
@@ -299,9 +299,19 @@ def ted_tenders(own: list[Item]) -> tuple[list[Item], dict]:
     held += " " + " ".join(f"{i.public_url} {i.body_html or ''} {i.body_txt or ''}" for i in own)
     notices = fetch_notices([r["publication_number"] for r in rows]) if rows else {}
     chosen, left = select(rows, notices, held)
+    # The same rule as the history: a later notice of the procedure (an award) may be the one naming partners.
+    ids = [r["procedure"] for r in chosen if r["procedure"]]
+    try:
+        all_notices = fetch_procedures(ids) if ids else {}
+    except Exception as exc:  # noqa: BLE001 -- the items are still listed, labelled from the notice in hand
+        note_partial_read(f"EEAS: TED notices listed without their procedures' joint buyers "
+                          f"({type(exc).__name__}: {exc})"[:300])
+        all_notices = {}
+    others = [partners(all_notices.get(r["procedure"], []) + [r["notice"]]) for r in chosen]
     now = datetime.now(timezone.utc)
-    print("[INFO] eeas/tender from TED: " + f"{len(rows)} notices name the EEAS, {len(chosen)} added; left out: "
+    print("[INFO] eeas/tender from TED: " + f"{len(rows)} notices name the EEAS, {len(chosen)} added "
+          f"({sum(map(bool, others))} joint); left out: "
           + ", ".join(f"{k} {len(v)}" for k, v in left.items()), flush=True)
     if left["name_only"]:
         print(f"[INFO] matched by name only, not added: {' '.join(left['name_only'])}", flush=True)
-    return [_item(r, now) for r in chosen], left
+    return [_item(r, now, o) for r, o in zip(chosen, others)], left

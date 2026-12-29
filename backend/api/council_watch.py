@@ -244,16 +244,24 @@ def _register_items(db, user, my_interests, search, seen: Optional[dict] = None)
     return out
 
 
+def _register_count(db, search, today: str):
+    """(documents, upcoming) of the register without the interest lens: the list's own filter, counted."""
+    from sqlalchemy import text as _text
+    where, params = "source_slug = 'consilium_register' AND category = 'document'", {"today": today}
+    if search:
+        where += " AND (title ILIKE :s OR external_id ILIKE :s)"
+        params["s"] = f"%{search}%"
+    row = db.execute(_text(
+        "SELECT count(*), count(CASE WHEN extra_metadata->>'meeting_date' >= :today THEN 1 END) "
+        f"FROM institutional_publications WHERE {where}"), params).fetchone()
+    return int(row[0]), int(row[1])
+
+
 def _register_figures(db, user, my_interests, today: str):
     """(documents, upcoming, capped). Without the lens both are counted in the database. With it, relevance
     is decided on the newest candidates only, so `capped` says when older documents were not looked at."""
-    from sqlalchemy import text as _text
     if not my_interests:
-        row = db.execute(_text(
-            "SELECT count(*), count(CASE WHEN extra_metadata->>'meeting_date' >= :today THEN 1 END) "
-            "FROM institutional_publications "
-            "WHERE source_slug = 'consilium_register' AND category = 'document'"), {"today": today}).fetchone()
-        return int(row[0]), int(row[1]), False
+        return (*_register_count(db, None, today), False)
     seen: dict = {}
     items = _register_items(db, user, my_interests, None, seen)
     return len(items), sum(1 for r in items if (r["meeting_date"] or "") >= today), seen.get("capped", False)
@@ -269,20 +277,30 @@ def list_activity(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    """Unified Council activity feed (meetings, outcomes, Council documents and the Council's own register), PI-filtered, newest first."""
+    """Unified Council activity feed (meetings, outcomes, Council documents and the Council's own register), PI-filtered, newest first.
+
+    `total` counts everything that matches; `listed` is how many of them paging reaches (the newest of each kind).
+    `register_searched` is set when the interest lens looked at only that many of the newest register documents."""
     _require_yellow(user)
     items: List[dict] = []
+    total, seen = 0, {}
     if kind in ("all", "meeting"):
         items += _meeting_items(db, user, my_interests, search)
+        total += _meeting_query(db, user, my_interests, search).count()
     if kind in ("all", "outcome"):
         items += _outcome_items(db, user, my_interests, search)
+        total += _outcome_query(db, user, my_interests, search).count()
     if kind in ("all", "document"):
         items += _document_items(db, user, my_interests, search)
+        total += count_council_watch_documents(db, *_document_lens(user, my_interests), search)
     if kind in ("all", "register"):
-        items += _register_items(db, user, my_interests, search)
+        register = _register_items(db, user, my_interests, search, seen)
+        items += register
+        total += len(register) if my_interests else _register_count(db, search, date.today().isoformat())[0]
     items.sort(key=lambda x: x["date"] or "", reverse=True)
     pi_active = my_interests and bool(any(_pi(user)))
-    return {"total": len(items), "pi_active": pi_active,
+    return {"total": total, "listed": len(items), "pi_active": pi_active,
+            "register_searched": _REGISTER_CANDIDATES if my_interests and seen.get("capped") else None,
             "items": items[offset:offset + limit]}
 
 

@@ -84,3 +84,31 @@ def test_the_search_is_capped_only_when_the_candidates_fill_it(monkeypatch, foun
 
     seen = {}
     assert cw._register_items(_DB(), USER, True, None, seen) == [] and seen == {"capped": capped}
+
+
+@pytest.mark.parametrize("kind, total, listed", [("meeting", 150, 1), ("outcome", 106, 1), ("document", 95, 1),
+                                                 ("register", 2500, 1), ("all", 2851, 4)])
+def test_the_list_total_counts_what_matches_not_what_was_fetched(db, monkeypatch, kind, total, listed):
+    for name in ("_meeting_items", "_outcome_items", "_document_items", "_register_items"):
+        monkeypatch.setattr(cw, name, lambda *a, **k: [{"date": "2026-01-01"}])
+    got = cw.list_activity(my_interests=False, kind=kind, search=None, limit=60, offset=0, db=db, user=USER)
+    assert (got["total"], got["listed"], got["register_searched"]) == (total, listed, None)
+
+
+def test_with_the_lens_the_register_total_is_what_was_found_and_says_so(db, monkeypatch):
+    def items(db, user, my_interests, search, seen=None):
+        seen["capped"] = True
+        return [{"date": None}, {"date": None}]
+
+    monkeypatch.setattr(cw, "_register_items", items)
+    got = cw.list_activity(my_interests=True, kind="register", search=None, limit=60, offset=0, db=db, user=USER)
+    assert (got["total"], got["listed"], got["register_searched"]) == (2, 2, cw._REGISTER_CANDIDATES)
+
+
+def test_a_search_narrows_the_register_count_as_it_narrows_the_list():
+    class _DB:
+        def execute(self, statement, params):
+            assert "(title ILIKE :s OR external_id ILIKE :s)" in str(statement) and params["s"] == "%cbam%"
+            return SimpleNamespace(fetchone=lambda: (3, 1))
+
+    assert cw._register_count(_DB(), "cbam", "2026-12-29") == (3, 1)

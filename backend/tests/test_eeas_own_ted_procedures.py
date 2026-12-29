@@ -45,8 +45,9 @@ def test_only_own_competitions_not_already_listed_one_a_procedure():
     held = ".../tender-details/portal-uuid-CN see https://ted.europa.eu/en/notice/-/detail/6-2026 and 17-2026"
     chosen, left = eeas_ted.select(rows, notices, held)
     assert [c["publication_number"] for c in chosen] == ["2-2026", "7-2026"]       # 7 is not inside "17-2026"
+    assert [c["notice"]["publication-number"] for c in chosen] == ["2-2026", "7-2026"]
     assert left == {"not_competition": ["3-2026"], "name_only": ["4-2026"], "held": ["5-2026", "6-2026"],
-                    "earlier_notice": ["1-2026"], "not_answered": ["8-2026"], "joint": []}
+                    "earlier_notice": ["1-2026"], "not_answered": ["8-2026"]}
 
 
 def test_an_item_carries_the_deadline_ted_states_and_its_status(monkeypatch):
@@ -55,6 +56,7 @@ def test_an_item_carries_the_deadline_ted_states_and_its_status(monkeypatch):
     monkeypatch.setattr(eeas_ted, "fetch_notices", lambda numbers: {
         "1-2026": _notice("1-2026", **{"deadline-receipt-request": ["2026-09-07T11:00:59-03:00"]}),
         "2-2026": _notice("2-2026")})
+    monkeypatch.setattr(eeas_ted, "fetch_procedures", lambda ids: {})
     past, ahead = eeas_ted.ted_tenders([])[0]
     assert past.public_url == "https://ted.europa.eu/en/notice/-/detail/1-2026" and past.source_kind == "eeas_ted"
     assert past.extras == {"tender_reference": "proc-1-2026", "status": "closed",
@@ -482,3 +484,27 @@ def test_a_ted_refusal_on_the_history_stops_ted_for_the_run(monkeypatch):
     take_partial_reads()
     assert economy_eeas.ingest_eeas_tenders() == [own]
     assert "TED refused" in take_partial_reads()[0]
+
+
+def test_a_joint_ted_notice_is_listed_and_says_with_whom(monkeypatch):
+    rows = [_row("1-2026"), _row("2-2026"), _row("3-2026")]
+    monkeypatch.setattr(eeas_ted, "read_tables", lambda: (rows, ""))
+    monkeypatch.setattr(eeas_ted, "fetch_notices", lambda numbers: {
+        "1-2026": _notice("1-2026", names=(NAME, ECHO)), "2-2026": _notice("2-2026"), "3-2026": _notice("3-2026")})
+    asked = []
+    later = {"proc-2-2026": [_notice("9-2026", kind="can-standard", names=(NAME, "FPI"))]}   # its award is joint
+    monkeypatch.setattr(eeas_ted, "fetch_procedures", lambda ids: asked.extend(ids) or later)
+    first, second, third = eeas_ted.ted_tenders([])[0]
+    assert asked == ["proc-1-2026", "proc-2-2026", "proc-3-2026"]
+    assert f"\nJoint procurement: the EEAS buys with {ECHO}\n" in first.body_txt and ECHO in first.body_html
+    assert "\nJoint procurement: the EEAS buys with FPI\n" in second.body_txt
+    assert "Joint procurement" not in third.body_txt
+
+    def refused(ids):
+        raise SourceBlocked("429")
+
+    take_partial_reads()
+    monkeypatch.setattr(eeas_ted, "fetch_procedures", refused)
+    first, second, third = eeas_ted.ted_tenders([])[0]
+    assert ECHO in first.body_txt and "Joint procurement" not in second.body_txt
+    assert "without their procedures' joint buyers" in take_partial_reads()[0]
