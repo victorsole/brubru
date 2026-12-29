@@ -26,6 +26,7 @@ from models.w4_entities import TransparencyMeeting as TM
 from models.mep_lobby_meeting import MepLobbyMeeting as MLM
 from knowledge_base.eu_calendar_institutions import COMMISSION_DG_NAME
 from services.tracking.tracked_files_seeder import _interest_list
+from services.tracking.pi_filter import any_keyword
 from services.tracking.pi_committee_crosswalk import (
     dgs_for_interests, keywords_for_interests, committees_for_interests,
 )
@@ -64,8 +65,8 @@ def _filtered_query(db: Session, user: User, my_interests: bool,
             clauses = []
             if dgs:
                 clauses.append(TM.host_dg.in_(list(dgs)))
-            for kw in kws:
-                clauses.append(TM.subject.ilike(f"%{kw}%"))
+            if kws:
+                clauses.append(any_keyword(TM.subject, kws))
             if clauses:
                 q = q.filter(or_(*clauses))
                 pi_active = True
@@ -166,38 +167,31 @@ def stats(
     _require_yellow(user)
     q, pi_active = _filtered_query(db, user, my_interests, dg, search, date_from, date_to)
 
-    total = q.count()
-    distinct_orgs = q.with_entities(func.count(distinct(TM.organisation_met))).scalar() or 0
-    distinct_dgs = q.with_entities(func.count(distinct(TM.host_dg))).scalar() or 0
+    # One read of the matching meetings for all six figures: each aggregate of its own repeated the
+    # interest match over the table, and the tiles took 21 s (B212).
+    rows = q.with_entities(TM.organisation_met, TM.host_dg, TM.meeting_date).all()
     since = date.today() - timedelta(days=90)
-    recent = q.with_entities(func.count()).filter(TM.meeting_date >= since).scalar() or 0
+    total = len(rows)
+    orgs = Counter(o for o, _, _ in rows)
+    dgs = Counter(d for _, d, _ in rows if d is not None)
+    months = Counter(t.strftime("%Y-%m") for _, _, t in rows if t)
+    distinct_orgs = len([o for o in orgs if o is not None])
+    distinct_dgs = len(dgs)
+    recent = sum(1 for _, _, t in rows if t and t >= since)
+    def ranked(counts, n):          # equal counts go by name, so a reload shows the same list
+        return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0] or ""))[:n]
 
-    top_orgs = [
-        {"organisation": o, "count": c}
-        for o, c in q.with_entities(TM.organisation_met, func.count().label("c"))
-        .group_by(TM.organisation_met).order_by(func.count().desc()).limit(10).all()
-    ]
-    top_dgs = [
-        {"dg": d, "dg_name": _dg_name(d), "count": c}
-        for d, c in q.with_entities(TM.host_dg, func.count().label("c"))
-        .filter(TM.host_dg.isnot(None))
-        .group_by(TM.host_dg).order_by(func.count().desc()).limit(8).all()
-    ]
-    month = func.to_char(TM.meeting_date, "YYYY-MM")
-    monthly = [
-        {"month": m, "count": c}
-        for m, c in q.with_entities(month.label("m"), func.count().label("c"))
-        .group_by(month).order_by(month).all()
-    ]
-    # keep the last 12 months for the sparkline
-    monthly = monthly[-12:]
+    top_orgs = [{"organisation": o, "count": c} for o, c in ranked(orgs, 10)]
+    top_dgs = [{"dg": d, "dg_name": _dg_name(d), "count": c} for d, c in ranked(dgs, 8)]
+    # the last 12 months for the sparkline
+    monthly = [{"month": m, "count": c} for m, c in sorted(months.items())][-12:]
 
     return {
         "pi_active": pi_active,
         "total": total,
-        "distinct_organisations": int(distinct_orgs),
-        "distinct_dgs": int(distinct_dgs),
-        "recent_90d": int(recent),
+        "distinct_organisations": distinct_orgs,
+        "distinct_dgs": distinct_dgs,
+        "recent_90d": recent,
         "top_organisations": top_orgs,
         "top_dgs": top_dgs,
         "monthly": monthly,
@@ -221,8 +215,8 @@ def _mlm_query(db: Session, user: User, my_interests: bool,
             clauses = []
             if coms:
                 clauses.append(MLM.committee.in_(list(coms)))
-            for kw in kws:
-                clauses.append(MLM.organisation.ilike(f"%{kw}%"))
+            if kws:
+                clauses.append(any_keyword(MLM.organisation, kws))
             if clauses:
                 q = q.filter(or_(*clauses))
                 pi_active = True

@@ -30,6 +30,7 @@ from core.database import get_db
 from models.user import User
 from models.w4_entities import ParliamentaryQuestion
 from services.tracking.tracked_files_seeder import _interest_list
+from services.tracking.pi_filter import any_keyword
 from services.tracking.pi_committee_crosswalk import keywords_for_interests
 from services.tracking.tracked_lens import tracked_anchors
 from .auth import get_current_user
@@ -89,12 +90,8 @@ def _apply_pi(query, user: User):
     kws = keywords_for_interests(interests)
     if not kws:
         return query, False
-    clauses = []
-    for kw in kws:
-        like = f"%{kw}%"
-        clauses.append(ParliamentaryQuestion.subject.ilike(like))
-        clauses.append(ParliamentaryQuestion.text_question.ilike(like))
-    return query.filter(or_(*clauses)), True
+    return query.filter(or_(any_keyword(ParliamentaryQuestion.subject, kws),
+                            any_keyword(ParliamentaryQuestion.text_question, kws))), True
 
 
 def _tracked_file_names(db, tracked_procs) -> List[str]:

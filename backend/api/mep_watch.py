@@ -18,12 +18,13 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import or_
 from sqlalchemy import text
-from sqlalchemy.orm import Session, defer
+from sqlalchemy.orm import Session
 
 from core.database import get_db
 from models.user import User
 from models.w4_entities import ParliamentaryQuestion
 from services.tracking.tracked_files_seeder import _interest_list
+from services.tracking.pi_filter import any_keyword
 from services.tracking.pi_committee_crosswalk import keywords_for_interests
 from .auth import get_current_user
 
@@ -51,12 +52,8 @@ def _pi_filter(q, user: User):
     kws = keywords_for_interests(_interest_list(user))
     if not kws:
         return q, False
-    clauses = []
-    for kw in kws:
-        like = f"%{kw}%"
-        clauses.append(ParliamentaryQuestion.subject.ilike(like))
-        clauses.append(ParliamentaryQuestion.text_question.ilike(like))
-    return q.filter(or_(*clauses)), True
+    return q.filter(or_(any_keyword(ParliamentaryQuestion.subject, kws),
+                        any_keyword(ParliamentaryQuestion.text_question, kws))), True
 
 
 @router.get("")
@@ -69,9 +66,9 @@ def list_meps(
 ):
     """MEPs ranked by how many questions they tabled on the user's interests."""
     _require_yellow(user)
-    # The ranking counts names and subjects: the question and answer texts are not read (B199).
-    q = db.query(ParliamentaryQuestion).options(
-        defer(ParliamentaryQuestion.text_question), defer(ParliamentaryQuestion.text_answer))
+    # The ranking counts names and subjects: nothing else is read (B199, B212).
+    q = db.query(ParliamentaryQuestion.asking_mep_names, ParliamentaryQuestion.asking_mep_ids,
+                 ParliamentaryQuestion.submitted_date, ParliamentaryQuestion.subject)
     pi_active = False
     if my_interests:
         q, pi_active = _pi_filter(q, user)
@@ -79,7 +76,8 @@ def list_meps(
         q = q.filter(ParliamentaryQuestion.subject.ilike(f"%{search}%"))
     # Bounded aggregation in Python (preserves name<->id pairing, which a GROUP BY
     # on the array column would lose).
-    rows = q.order_by(ParliamentaryQuestion.submitted_date.desc().nullslast()).limit(4000).all()
+    rows = (q.order_by(ParliamentaryQuestion.submitted_date.desc().nullslast(), ParliamentaryQuestion.id)
+            .limit(4000).all())     # the id settles which of one day's questions are inside the 4,000
     agg: dict = {}
     for r in rows:
         names = list(r.asking_mep_names or [])

@@ -18,6 +18,9 @@ interests" register).
 """
 
 from dataclasses import dataclass, field
+
+from sqlalchemy import Text, any_, func, literal
+from sqlalchemy.dialects.postgresql import ARRAY
 from typing import Dict, Iterable, List, Tuple
 
 from services.tracking.pi_committee_crosswalk import (
@@ -50,6 +53,12 @@ def _in_clause(col: str, codes: Iterable[str], pfx: str, params: Dict) -> str | 
         params[k] = c
         keys.append(f":{k}")
     return f"{col} IN ({', '.join(keys)})"
+
+
+def any_keyword(column, keywords):
+    """`column` mentions any of the keywords, whatever the case. The same rows as one ILIKE per keyword, but
+    the column is lowered once per row: with 39 keywords that took Parliamentary Questions 5 s a scan (B212)."""
+    return func.lower(column).like(any_(literal([f"%{k.lower()}%" for k in sorted(keywords)], ARRAY(Text))))
 
 
 def build_pi_clause(
@@ -91,13 +100,14 @@ def build_pi_clause(
     # 3. Keyword ILIKE over text columns (coarse fallback / recall booster).
     if spec.keyword_cols:
         kws = sorted(keywords_for_interests(interests))
-        likes = []
+        keys = []
         for i, kw in enumerate(kws):
             k = f"{pfx}_kw_{i}"
-            params[k] = f"%{kw}%"
-            for col in spec.keyword_cols:
-                likes.append(f"{col} ILIKE :{k}")
-        if likes:
+            params[k] = f"%{kw.lower()}%"
+            keys.append(f":{k}")
+        if keys:
+            # The column is lowered once per row, not once per keyword: see any_keyword.
+            likes = [f"lower({col}) LIKE ANY (ARRAY[{', '.join(keys)}])" for col in spec.keyword_cols]
             ors.append("(" + " OR ".join(likes) + ")")
 
     if not ors:
