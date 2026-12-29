@@ -5,6 +5,12 @@
   RewriteEngine On
   RewriteBase /
 
+  # Addresses Google still asks for (Search Console, 29 Dec 2026). They stand before the
+  # exclusions below, which would end the rewriting for the law translations.
+  RewriteRule ^legislacio-ue-catala/null/?$ /legislacio-ue-catala/ [R=301,L]
+  RewriteRule ^legislacio-ue-catala/32025l1892/?$ /legislacio-ue-catala/32025L1892/ [R=301,L]
+  RewriteRule ^api/(v2/)?openapi\.json$ https://brubru-production.up.railway.app/api/$1openapi.json [R=302,L]
+
   # Exclude static content directories from SPA routing
   RewriteRule ^legislacio-ue-catala/ - [L]
   RewriteRule ^late-payments/ - [L]
