@@ -1877,8 +1877,12 @@ def get_intl_coop_summary(
         "**Try it**: `/api/tenders/unified-feed?source=ted&limit=20`\n\n"
         "**You get back**: `items` (id, source, external_id, title, description, status, deadline, budget, "
         "currency, source_url, organisation, country, programme, published_at, detected_lang), soonest "
-        "deadline first; with `source=matches` also `new_this_week`, how many of the matches appeared in the last 7 days; `totals` per source (null unless `include_totals=true`, which counts every match and takes longer) and `totals_capped`, naming any source whose total is a floor "
-        "rather than a count (empty otherwise). Blue tier only."
+        "deadline first; with `source=matches` also `new_this_week`, how many of the matches were made (TED) or first seen by Brubru (calls and agency items) in the last 7 days; `totals` per source (null unless `include_totals=true`, which counts every match and takes longer) and `totals_capped`, naming any source whose total is a floor "
+        "rather than a count (empty otherwise).\n\n"
+        "**Corrected TED notices**: TED publishes a correction as a new notice. The feed lists the latest one. "
+        "In `source=matches` a call appears once: a match on an earlier notice is shown under the latest one, "
+        "unless you also hold a match on the latest (then that one is listed, or nothing if you dismissed it). "
+        "Matches you saved or applied to are always kept. Blue tier only."
     ),
 )
 def get_unified_feed(
