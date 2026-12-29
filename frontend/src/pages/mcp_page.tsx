@@ -26,21 +26,21 @@ import './api_page.css';   // reuse the eyebrow / hero / sidebar layout
 import './mcp_page.css';
 
 const TOOLS = [
-  { name: 'ask_brubru',                    scope: 'read:knowledge',  costEur: 0.005 },
-  { name: 'search',                        scope: 'read:knowledge',  costEur: 0.005 },
-  { name: 'fetch',                         scope: 'read:knowledge',  costEur: 0.005 },
+  { name: 'ask_brubru',                    scope: 'read:knowledge' },
+  { name: 'search',                        scope: 'read:knowledge' },
+  { name: 'fetch',                         scope: 'read:knowledge' },
   { name: 'search_eu_legislation',         scope: 'read:laws',       costEur: 0.005 },
-  { name: 'search_knowledge_guides',       scope: 'read:knowledge',  costEur: 0.005 },
-  { name: 'get_procedure_status',          scope: 'read:procedures', costEur: 0.005 },
+  { name: 'search_knowledge_guides',       scope: 'read:knowledge' },
+  { name: 'get_procedure_status',          scope: 'read:procedures' },
   { name: 'get_calendar_events',           scope: 'read:calendar',   costEur: 0.005 },
-  { name: 'search_eprs',                   scope: 'read:knowledge',  costEur: 0.005 },
-  { name: 'search_funding',                scope: 'read:knowledge',  costEur: 0.005 },
-  { name: 'search_sanctions',              scope: 'read:knowledge',  costEur: 0.005 },
-  { name: 'search_geographical_indications', scope: 'read:knowledge', costEur: 0.005 },
-  { name: 'search_lobbyists',              scope: 'read:knowledge',  costEur: 0.005 },
-  { name: 'search_consultations',          scope: 'read:knowledge',  costEur: 0.005 },
-  { name: 'list_brubru_datasets',          scope: 'read:knowledge',  costEur: 0.005 },
-  { name: 'query_brubru_api',              scope: 'read:knowledge',  costEur: 0.005 },
+  { name: 'search_eprs',                   scope: 'read:knowledge' },
+  { name: 'search_funding',                scope: 'read:knowledge' },
+  { name: 'search_sanctions',              scope: 'read:knowledge' },
+  { name: 'search_geographical_indications', scope: 'read:knowledge' },
+  { name: 'search_lobbyists',              scope: 'read:knowledge' },
+  { name: 'search_consultations',          scope: 'read:knowledge' },
+  { name: 'list_brubru_datasets',          scope: 'read:knowledge' },
+  { name: 'query_brubru_api',              scope: 'read:knowledge' },
 ] as const;
 
 // Production URL — used in the copy-paste blocks. This is the Railway backend
@@ -307,7 +307,6 @@ export const McpPage = () => {
                     <span className="mcp-tool-card__scope">
                       <span className="mdi mdi-lock-outline" aria-hidden="true" /> {tool.scope}
                     </span>
-                    <span className="mcp-tool-card__cost">€{tool.costEur.toFixed(3)}</span>
                   </div>
                 </article>
               ))}
