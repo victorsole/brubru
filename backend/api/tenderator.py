@@ -134,8 +134,12 @@ def _ted_listed(qry, status_filter: Optional[str], now):
 _CLOSED_TOTAL_CAP = 10_000
 
 
-def _ted_total(qry, status_filter: Optional[str]) -> int:
-    return (qry.limit(_CLOSED_TOTAL_CAP) if status_filter == "closed" else qry).count()
+def _ted_total(qry, status_filter: Optional[str]) -> Tuple[int, bool]:
+    """The TED total and whether it stopped at the limit (then there are more than it says)."""
+    if status_filter != "closed":
+        return qry.count(), False
+    found = qry.limit(_CLOSED_TOTAL_CAP + 1).count()      # one more than the limit tells "exactly" from "more"
+    return min(found, _CLOSED_TOTAL_CAP), found > _CLOSED_TOTAL_CAP
 
 
 def _ted_page(qry, status_filter: Optional[str], now, offset: int, limit: int) -> list:
@@ -1749,13 +1753,14 @@ def get_intl_coop_summary(
         "**Input**: `source` = ted, ft_proposals, ft_tenders, ft_projects, agency, intl_coop, matches "
         "or all; `status` = open, forthcoming or closed (without it: open and forthcoming, deadline not "
         "passed); `q` searches titles; `page` and `limit`. With `status=closed` the TED "
-        "total stops at 10,000: for the whole set of closed notices use "
-        "/api/v2/funding/tenders. Lenses: `personalised` (default true), "
+        "total stops at 10,000 and `totals_capped.ted` is true (there are more): for the whole "
+        "set of closed notices use /api/v2/funding/tenders. Lenses: `personalised` (default true), "
         "`external_action`, `framework_only`, `client_filter`.\n\n"
         "**Try it**: `/api/tenders/unified-feed?source=ted&limit=20`\n\n"
         "**You get back**: `items` (id, source, external_id, title, description, status, deadline, budget, "
         "currency, source_url, organisation, country, programme, published_at, detected_lang), soonest "
-        "deadline first, and `totals` per source. Blue tier only."
+        "deadline first, `totals` per source (null unless `include_totals=true`, which counts every match and takes longer) and `totals_capped`, naming any source whose total is a floor "
+        "rather than a count (empty otherwise). Blue tier only."
     ),
 )
 def get_unified_feed(
@@ -2008,6 +2013,7 @@ def get_unified_feed(
     offset = (page - 1) * limit
     items: List[dict] = []
     totals = {"ted": 0, "ft_proposals": 0, "ft_tenders": 0, "ft_projects": 0, "agency": 0, "intl_coop": 0}
+    totals_capped: Dict[str, bool] = {}      # sources whose total is a floor, not a count
     now = datetime.utcnow()
 
     # Translation overlay (MEUB-news pattern, migration 133).
@@ -2837,7 +2843,10 @@ def get_unified_feed(
                 raise HTTPException(status_code=500, detail=f"Matches query failed: {exc}")
 
         if source == "ted" or source == "all":
-            totals["ted"] = _ted_total(_ted_query(), status_filter) if include_totals else None
+            totals["ted"], ted_capped = (_ted_total(_ted_query(), status_filter) if include_totals
+                                         else (None, False))
+            if ted_capped:
+                totals_capped["ted"] = True
             if source == "ted":
                 items.extend(_serialise_ted(t) for t in _ted_page(_ted_query(), status_filter, now, offset, limit))
         if source == "ft_proposals" or source == "all":
@@ -2906,6 +2915,7 @@ def get_unified_feed(
         "page": page,
         "limit": limit,
         "totals": totals,
+        "totals_capped": totals_capped,
         "items": items,
         "client_filter_applied": bool(pursuits),
         "client_filter_slug": current_user.private_guide_slug if (client_filter and pursuits) else None,

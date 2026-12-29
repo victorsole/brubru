@@ -135,5 +135,26 @@ def test_the_closed_total_stops_at_its_limit(db, monkeypatch):
                       status="closed", submission_deadline=PAST, form_type="competition",
                       publication_date=datetime.utcnow()))
     db.commit()
-    monkeypatch.setattr(t, "_CLOSED_TOTAL_CAP", 2)
-    assert _feed(db, status_filter="closed")["totals"]["ted"] == 2
+    for cap, total, capped in ((3, 3, {"ted": True}), (4, 4, {}), (10, 4, {})):
+        monkeypatch.setattr(t, "_CLOSED_TOTAL_CAP", cap)
+        answer = _feed(db, status_filter="closed")
+        assert (answer["totals"]["ted"], answer["totals_capped"]) == (total, capped), cap
+    assert _feed(db)["totals_capped"] == {}
+
+
+def test_an_agency_copy_of_a_portal_call_is_not_listed_or_counted(db):
+    portal = "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/"
+    db.add(FtCallForTenders(tender_reference="EC-Z-1", title="the tender", status="open", deadline=SOON,
+                            source_url="https://example.org/y", is_test=False))
+    db.add(FtCallForProposals(call_id="C2", topic_id="LIFE-2026-X", title="the call", status="open",
+                              deadline=SOON, source_url="https://example.org/c", is_test=False))
+    for title, url in (("tender copy", portal + "tender-details/EC-Z-1"),
+                       ("call copy", portal + "topic-details/life-2026-x"),
+                       ("own call", "https://example.org/own")):
+        db.execute(text("INSERT INTO economy_items (body_code, item_type, title, public_url, status, deadline) "
+                        "VALUES ('cinea', 'grant', :t, :u, 'open', :d)"), {"t": title, "u": url, "d": SOON})
+    db.commit()
+    answer = _feed(db, source="agency")
+    assert [i["title"] for i in answer["items"]] == ["own call"] and answer["totals"]["agency"] == 1
+    stats = asyncio.run(t.get_dashboard_stats(current_user=types.SimpleNamespace(id=None), db=db))
+    assert stats["by_source"]["agency"] == 1
