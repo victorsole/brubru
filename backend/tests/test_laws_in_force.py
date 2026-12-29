@@ -101,6 +101,20 @@ def test_the_repair_lists_both_directions_and_writes_only_on_apply(monkeypatch, 
     assert len(written) == writes and len(list(tmp_path.iterdir())) == (1 if writes else 0)
 
 
+def test_a_law_cellar_missed_is_asked_again(monkeypatch, capsys):
+    written = _wire(monkeypatch, repair)
+    calls = []
+
+    def flaky(celexes, **k):
+        calls.append(list(celexes))
+        return {c: FACTS[c] for c in celexes if c in FACTS and not (len(calls) == 1 and c == "32026R2648")}
+
+    monkeypatch.setattr(repair, "cellar_facts", flaky)
+    assert repair.main([]) == 0 and not written
+    assert calls[1] == ["32026R2648", "32099R0001"]
+    assert "false -> true: 1 (1 by date" in capsys.readouterr().out
+
+
 def test_too_few_answers_writes_nothing(monkeypatch):
     written = _wire(monkeypatch, repair)
     monkeypatch.setattr(daily, "MIN_ANSWERED", 0.99)

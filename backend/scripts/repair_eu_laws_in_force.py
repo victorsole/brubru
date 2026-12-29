@@ -48,9 +48,14 @@ def main(argv=None) -> int:
     budget = Budget(3600, pace=daily.PACE_SECONDS, pause=daily.PAUSE_SECONDS)
     try:
         facts = cellar_facts([r[1] for r in rows], groups=("dossier",), budget=budget, log=lambda m: None)
+        again = [r[1] for r in rows if not (facts.get(r[1]) or {}).get("seen")]
+        if again:   # a batch Cellar timed out on is asked once more, so its laws are not left out of the list
+            facts.update(cellar_facts(again, groups=("dossier",), budget=budget, log=lambda m: None))
     except CellarDown as e:
         print(f"[ERROR] Cellar: {e}. Nothing written; run again. {budget.report()}", file=sys.stderr)
         return 1
+    unread = [r[1] for r in rows if not (facts.get(r[1]) or {}).get("seen")]
+    print(f"[INFO] asked twice: {len(again)}; still without an answer: {len(unread)} {unread[-10:]}")
     seen = sum(1 for r in rows if (facts.get(r[1]) or {}).get("seen"))
     print(f"[INFO] {len(rows)} laws read, Cellar returned {seen}")
     if seen < daily.MIN_ANSWERED * len(rows):
