@@ -6219,8 +6219,6 @@
     "pricing": {
       "title": "Preus",
       "body": "Per als preus, escriu a hello@beresol.eu. Dues coses que cal saber:",
-      "b1": "Cada crida a una eina costa 0,005 € (5 000 micro-euros), debitats del teu saldo.",
-      "b2": "Sense crèdit gratuït de registre; recàrrega mínima 1 €. El sandbox públic cobreix els avaluadors.",
       "b3": "Si una crida falla (error de servidor), el cost es reemborsa automàticament.",
       "b4": "El control d'àmbits segueix aplicant-se - una clau només amb read:laws no pot cridar ask_brubru (cal read:knowledge)."
     },

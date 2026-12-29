@@ -5158,8 +5158,6 @@
     "pricing": {
       "title": "Prijzen",
       "body": "Schrijf voor de prijzen naar hello@beresol.eu. Twee dingen om te weten:",
-      "b1": "Elke tool-call kost € 0,005 (5 000 micro-euro), afgeboekt van je saldo.",
-      "b2": "Geen gratis registratietegoed; minimum bijvullen € 1. Publieke sandbox dekt evaluatie.",
       "b3": "Als een call mislukt (serverfout), wordt de kost automatisch teruggestort.",
       "b4": "Scope-controle blijft van toepassing - een sleutel met alleen read:laws kan ask_brubru niet aanroepen (vereist read:knowledge)."
     },

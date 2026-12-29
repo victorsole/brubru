@@ -6219,8 +6219,6 @@
     "pricing": {
       "title": "Tarifs",
       "body": "Pour les tarifs, écrivez à hello@beresol.eu. Deux choses à savoir :",
-      "b1": "Chaque appel coûte 0,005 € (5 000 micro-euros), débités de votre solde.",
-      "b2": "Pas de crédit gratuit à l'inscription ; recharge minimum 1 €. Le sandbox public couvre l'évaluation.",
       "b3": "Si un appel échoue (erreur serveur), le coût est remboursé automatiquement.",
       "b4": "Le contrôle de périmètre s'applique toujours - une clé read:laws ne peut pas appeler ask_brubru (besoin read:knowledge)."
     },

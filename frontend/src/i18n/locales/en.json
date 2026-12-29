@@ -6219,8 +6219,6 @@
     "pricing": {
       "title": "Pricing",
       "body": "For pricing, write to hello@beresol.eu. Two things worth knowing:",
-      "b1": "Every tool call costs €0.005 (5 000 micro-euros), debited from your euro balance.",
-      "b2": "No free signup credit; minimum top-up is €1. Public sandbox covers evaluators.",
       "b3": "If a tool call crashes (server error), the cost is refunded automatically.",
       "b4": "Per-key scope check still applies - a key with only read:laws can't call ask_brubru (needs read:knowledge)."
     },

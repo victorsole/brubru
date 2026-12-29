@@ -6219,8 +6219,6 @@
     "pricing": {
       "title": "Precios",
       "body": "Para los precios, escribe a hello@beresol.eu. Dos cosas que conviene saber:",
-      "b1": "Cada llamada a una herramienta cuesta 0,005 € (5 000 micro-euros), debitados de tu saldo.",
-      "b2": "Sin crédito gratuito de registro; recarga mínima 1 €. El sandbox público cubre evaluadores.",
       "b3": "Si una llamada falla (error de servidor), el coste se reembolsa automáticamente.",
       "b4": "El control de ámbitos sigue aplicándose - una clave con sólo read:laws no puede llamar a ask_brubru (necesita read:knowledge)."
     },

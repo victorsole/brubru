@@ -6219,8 +6219,6 @@
     "pricing": {
       "title": "Prezzi",
       "body": "Per i prezzi, scrivi a hello@beresol.eu. Due cose da sapere:",
-      "b1": "Ogni chiamata costa 0,005 € (5 000 micro-euro), addebitati dal tuo saldo.",
-      "b2": "Nessun credito gratuito alla registrazione; ricarica minima 1 €. Il sandbox pubblico copre la valutazione.",
       "b3": "Se una chiamata fallisce (errore server), il costo viene rimborsato automaticamente.",
       "b4": "Il controllo degli ambiti si applica sempre - una chiave solo con read:laws non può chiamare ask_brubru (serve read:knowledge)."
     },
