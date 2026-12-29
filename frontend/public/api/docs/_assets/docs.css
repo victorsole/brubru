@@ -331,3 +331,13 @@ footer {
   .brubru-header__nav a { font-size:.86rem; }
   .brubru-header__brand img { height:28px; }
 }
+
+/* Narrow screens: one unbreakable table or identifier must not widen the whole column past the
+   phone (the pages were laid out 900px wide at 375px until 29 Dec 2026). */
+@media (max-width: 1024px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .main { min-width: 0; }
+  .main table { display: block; overflow-x: auto; }
+  .main pre { max-width: 100%; overflow-x: auto; }
+  .main :not(pre) > code { overflow-wrap: anywhere; }
+}

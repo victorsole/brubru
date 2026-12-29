@@ -50,6 +50,13 @@
   gap: 0.6rem;
   flex-wrap: wrap;
   flex-shrink: 0;
+  /* Without a limit the aside takes its widest content and runs off a phone. */
+  max-width: 100%;
+}
+
+.meub-head__aside > * {
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* Flourish hook: gradient title (e.g. Comparator) keeps its signature. */

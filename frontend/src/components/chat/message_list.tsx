@@ -44,7 +44,12 @@ const extractFollowUps = (content: string): { cleanContent: string; followUps: s
     );
     if (followUpMatch) {
       // Strip bullet prefix and leading dash
-      const cleaned = trimmed.replace(/^[-*]\s*/, '').trim();
+      // The chip is plain text: drop the markdown marks the answer carries.
+      const cleaned = trimmed
+        .replace(/^[-*]\s*/, '')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/\*\*|__|`/g, '')
+        .trim();
       followUps.unshift(cleaned);
       cutIndex = i;
     } else {
