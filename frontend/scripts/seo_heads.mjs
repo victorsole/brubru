@@ -44,7 +44,11 @@ function shorten(d, max = 160) {
   let end = Math.max(cut.lastIndexOf(', '), cut.lastIndexOf('; '));
   // Not inside brackets, nor inside a number such as "1, 2".
   while (end > 80 && cut.slice(0, end).split('(').length > cut.slice(0, end).split(')').length) end = Math.max(cut.lastIndexOf(', ', end - 1), cut.lastIndexOf('; ', end - 1));
-  return end > 80 ? `${cut.slice(0, end)}.` : d;
+  if (end > 80) return `${cut.slice(0, end)}.`;
+  // No early comma: stop at a colon when enough is said before it, else at a whole word, so the topic stays.
+  const colon = cut.lastIndexOf(': ');
+  if (colon >= 95) return `${cut.slice(0, colon).trimEnd()}.`;
+  return `${cut.slice(0, cut.lastIndexOf(' ', max - 1)).replace(/[\s,;:(]+$/, '')}…`;
 }
 
 /** Questions and answers a page shows under its FAQ heading, in either of the two forms our pages use. */

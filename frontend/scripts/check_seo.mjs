@@ -53,6 +53,7 @@ for (const file of htmlFiles()) {
   if (!/application\/ld\+json/i.test(html)) faults.push(`${path} has no structured data`);
   for (const k of ['og:image', 'og:title']) if (!meta(html, k)) faults.push(`${path} has no ${k}`);
   if (!meta(html, 'description')) warnings.push(`${path} has no description`);
+  if (meta(html, 'description').length > 160) warnings.push(`${path} has a description of ${meta(html, 'description').length} characters (160 at most)`);
   if (!/<h1[\s>]/i.test(html)) warnings.push(`${path} has no h1`);
 }
 for (const [t, ps] of titles) if (ps.length > 1) faults.push(`same title on ${ps.length} pages: "${t}" ${ps.slice(0, 3).join(' ')}`);
