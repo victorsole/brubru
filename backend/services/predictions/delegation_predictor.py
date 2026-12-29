@@ -442,13 +442,7 @@ class DelegationPredictor:
         )
 
 
-# Singleton instance
-_predictor_instance: Optional[DelegationPredictor] = None
-
-
-def get_delegation_predictor() -> DelegationPredictor:
-    """Get or create the delegation predictor instance."""
-    global _predictor_instance
-    if _predictor_instance is None:
-        _predictor_instance = DelegationPredictor()
-    return _predictor_instance
+def get_delegation_predictor(db: Optional[Session] = None) -> DelegationPredictor:
+    """A new DelegationPredictor for one caller, who closes it. A process-wide one kept its session
+    open, and in a transaction, between requests (B221)."""
+    return DelegationPredictor(db=db)

@@ -165,9 +165,12 @@ class CommitteeMinutesSyncService:
 
         self.pdfs_tried = len(pending)
         ok = 0
-        for row in pending:
+        # Plain addresses, and no transaction open while each PDF is fetched.
+        jobs = [(row, row.pdf_url) for row in pending]
+        self.db.rollback()
+        for row, pdf_url in jobs:
             try:
-                pdf_bytes = fetch_pdf(row.pdf_url)
+                pdf_bytes = fetch_pdf(pdf_url)
                 parsed = parse_minutes_pdf(pdf_bytes)
                 row.full_text = parsed['full_text']
                 row.word_count = parsed['word_count']

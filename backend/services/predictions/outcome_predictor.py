@@ -614,13 +614,7 @@ class OutcomePredictor:
         return info
 
 
-# Singleton instance
-_outcome_predictor_instance: Optional[OutcomePredictor] = None
-
-
-def get_outcome_predictor() -> OutcomePredictor:
-    """Get or create the outcome predictor instance."""
-    global _outcome_predictor_instance
-    if _outcome_predictor_instance is None:
-        _outcome_predictor_instance = OutcomePredictor()
-    return _outcome_predictor_instance
+def get_outcome_predictor(db: Optional[Session] = None) -> OutcomePredictor:
+    """A new OutcomePredictor for one caller, who closes it. A process-wide one kept its session
+    open, and in a transaction, between requests (B221)."""
+    return OutcomePredictor(db=db)

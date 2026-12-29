@@ -158,10 +158,11 @@ class FeatureExtractor:
         'RSP': 0.2,  # Resolution
     }
 
+    _committee_stats_cache: Dict[str, Dict] = {}  # shared by every instance
+
     def __init__(self, db: Optional[Session] = None):
         self._db = db
         self._owns_db = db is None
-        self._committee_stats_cache: Dict[str, Dict] = {}
 
     @property
     def db(self) -> Session:
@@ -557,13 +558,7 @@ class FeatureExtractor:
         return stats
 
 
-# Singleton instance
-_extractor_instance: Optional[FeatureExtractor] = None
-
-
-def get_feature_extractor() -> FeatureExtractor:
-    """Get or create the feature extractor instance."""
-    global _extractor_instance
-    if _extractor_instance is None:
-        _extractor_instance = FeatureExtractor()
-    return _extractor_instance
+def get_feature_extractor(db: Optional[Session] = None) -> FeatureExtractor:
+    """A new FeatureExtractor for one caller, who closes it. A process-wide one kept its session
+    open, and in a transaction, between requests (B221)."""
+    return FeatureExtractor(db=db)

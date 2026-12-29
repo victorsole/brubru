@@ -516,13 +516,7 @@ class CouncilPositionInferrer:
         )
 
 
-# Singleton instance
-_inferrer_instance: Optional[CouncilPositionInferrer] = None
-
-
-def get_council_position_inferrer() -> CouncilPositionInferrer:
-    """Get or create the council position inferrer instance."""
-    global _inferrer_instance
-    if _inferrer_instance is None:
-        _inferrer_instance = CouncilPositionInferrer()
-    return _inferrer_instance
+def get_council_position_inferrer(db: Optional[Session] = None) -> CouncilPositionInferrer:
+    """A new CouncilPositionInferrer for one caller, who closes it. A process-wide one kept its session
+    open, and in a transaction, between requests (B221)."""
+    return CouncilPositionInferrer(db=db)

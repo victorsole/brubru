@@ -137,11 +137,12 @@ async def _explain_pending(db, apply, only_dates=None):
         print("[EXPLAIN] nothing pending")
         return 0
     items = [{"key": e.entry_key, "title": e.title} for e in pending]
+    by_key = {e.entry_key: e for e in pending}
+    db.rollback()  # no transaction open during the model calls
     result = await explain_batch(items)
     if not result:
-        print(f"[EXPLAIN] 0 generated (Mistral unavailable?) — {len(pending)} still pending, no Anthropic used")
+        print(f"[EXPLAIN] 0 generated (Mistral unavailable?) — {len(items)} still pending, no Anthropic used")
         return 0
-    by_key = {e.entry_key: e for e in pending}
     n = 0
     for key, text in result.items():
         if key in by_key and text:
@@ -149,7 +150,7 @@ async def _explain_pending(db, apply, only_dates=None):
             n += 1
     if apply:
         db.commit()
-    print(f"[EXPLAIN] generated {n}/{len(pending)} explanations via the cheap provider chain (see [OJ-EXPLAIN] log)")
+    print(f"[EXPLAIN] generated {n}/{len(items)} explanations via the cheap provider chain (see [OJ-EXPLAIN] log)")
     return n
 
 

@@ -97,10 +97,11 @@ class CohesionAnalyzer:
     MODERATE_THRESHOLD = 0.60
     LOW_THRESHOLD = 0.50
 
+    _cohesion_cache: Dict[str, CohesionResult] = {}  # shared by every instance
+
     def __init__(self, db: Optional[Session] = None):
         self._db = db
         self._owns_db = db is None
-        self._cohesion_cache: Dict[str, CohesionResult] = {}
         self._cache_timestamp: Optional[datetime] = None
         self._cache_ttl = timedelta(hours=12)
 
@@ -514,13 +515,7 @@ class CohesionAnalyzer:
         )
 
 
-# Singleton instance
-_analyzer_instance: Optional[CohesionAnalyzer] = None
-
-
-def get_cohesion_analyzer() -> CohesionAnalyzer:
-    """Get or create the cohesion analyzer instance."""
-    global _analyzer_instance
-    if _analyzer_instance is None:
-        _analyzer_instance = CohesionAnalyzer()
-    return _analyzer_instance
+def get_cohesion_analyzer(db: Optional[Session] = None) -> CohesionAnalyzer:
+    """A new CohesionAnalyzer for one caller, who closes it. A process-wide one kept its session
+    open, and in a transaction, between requests (B221)."""
+    return CohesionAnalyzer(db=db)

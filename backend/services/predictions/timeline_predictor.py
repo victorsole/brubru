@@ -91,11 +91,13 @@ class TimelinePredictor:
         prediction = await predictor.predict_timeline(procedure_ref)
     """
 
+    # shared by every instance: statistics, not session state
+    _stats_cache: Dict[str, TimelineStats] = {}
+    _cache_timestamp: Optional[datetime] = None
+
     def __init__(self, db: Optional[Session] = None):
         self._db = db
         self._owns_db = db is None
-        self._stats_cache: Dict[str, TimelineStats] = {}
-        self._cache_timestamp: Optional[datetime] = None
         self._cache_ttl = timedelta(hours=6)
 
     @property
@@ -252,8 +254,8 @@ class TimelinePredictor:
                 )
 
             # Cache results
-            self._stats_cache = stats
-            self._cache_timestamp = datetime.now(timezone.utc)
+            TimelinePredictor._stats_cache = stats
+            TimelinePredictor._cache_timestamp = datetime.now(timezone.utc)
 
             return stats
 
@@ -445,13 +447,7 @@ class TimelinePredictor:
         return summary
 
 
-# Singleton instance
-_predictor_instance: Optional[TimelinePredictor] = None
-
-
-def get_timeline_predictor() -> TimelinePredictor:
-    """Get or create the timeline predictor instance."""
-    global _predictor_instance
-    if _predictor_instance is None:
-        _predictor_instance = TimelinePredictor()
-    return _predictor_instance
+def get_timeline_predictor(db: Optional[Session] = None) -> TimelinePredictor:
+    """A new TimelinePredictor for one caller, who closes it. A process-wide one kept its session
+    open, and in a transaction, between requests (B221)."""
+    return TimelinePredictor(db=db)

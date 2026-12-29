@@ -11,6 +11,7 @@ Endpoints:
 """
 
 import logging
+from contextlib import closing
 from typing import Optional, List, Dict
 from datetime import date, datetime
 
@@ -223,29 +224,29 @@ async def get_stagnation_alerts(
         from services.predictions import get_timeline_predictor
         from services.predictions.timeline_predictor import StagnationLevel
 
-        predictor = get_timeline_predictor()
+        with closing(get_timeline_predictor()) as predictor:
 
-        # Map string to enum
-        level_map = {
-            'warning': StagnationLevel.WARNING,
-            'alert': StagnationLevel.ALERT,
-            'critical': StagnationLevel.CRITICAL
-        }
-        level = level_map.get(min_level.lower(), StagnationLevel.WARNING)
+            # Map string to enum
+            level_map = {
+                'warning': StagnationLevel.WARNING,
+                'alert': StagnationLevel.ALERT,
+                'critical': StagnationLevel.CRITICAL
+            }
+            level = level_map.get(min_level.lower(), StagnationLevel.WARNING)
 
-        alerts = await predictor.get_stagnation_alerts(min_level=level, limit=limit)
+            alerts = await predictor.get_stagnation_alerts(min_level=level, limit=limit)
 
-        return [
-            StagnationAlertResponse(
-                procedure_ref=a.procedure_ref,
-                title=a.title,
-                current_status=a.current_status,
-                days_in_status=a.days_in_status,
-                stagnation_level=a.level.value,
-                last_update=a.last_update
-            )
-            for a in alerts
-        ]
+            return [
+                StagnationAlertResponse(
+                    procedure_ref=a.procedure_ref,
+                    title=a.title,
+                    current_status=a.current_status,
+                    days_in_status=a.days_in_status,
+                    stagnation_level=a.level.value,
+                    last_update=a.last_update
+                )
+                for a in alerts
+            ]
 
     except Exception as e:
         logger.error(f"Stagnation alerts error: {e}")
@@ -272,11 +273,10 @@ async def get_model_info(
     try:
         from services.predictions import get_ml_timeline_predictor, get_outcome_predictor
 
-        timeline_predictor = get_ml_timeline_predictor()
-        outcome_predictor = get_outcome_predictor()
-
-        timeline_info = await timeline_predictor.get_model_info()
-        outcome_info = await outcome_predictor.get_model_info()
+        with closing(get_ml_timeline_predictor()) as timeline_predictor, \
+                closing(get_outcome_predictor()) as outcome_predictor:
+            timeline_info = await timeline_predictor.get_model_info()
+            outcome_info = await outcome_predictor.get_model_info()
 
         return ModelInfoResponse(
             timeline_model=timeline_info,
@@ -307,13 +307,13 @@ async def train_timeline_model(
     try:
         from services.predictions import get_ml_timeline_predictor
 
-        predictor = get_ml_timeline_predictor()
-        metrics = await predictor.train_model(training_data_path)
+        with closing(get_ml_timeline_predictor()) as predictor:
+            metrics = await predictor.train_model(training_data_path)
 
-        if 'error' in metrics:
-            raise HTTPException(status_code=400, detail=metrics['error'])
+            if 'error' in metrics:
+                raise HTTPException(status_code=400, detail=metrics['error'])
 
-        return {"status": "success", "metrics": metrics}
+            return {"status": "success", "metrics": metrics}
 
     except Exception as e:
         logger.error(f"Training error: {e}")
@@ -339,13 +339,13 @@ async def train_outcome_model(
     try:
         from services.predictions import get_outcome_predictor
 
-        predictor = get_outcome_predictor()
-        metrics = await predictor.train_model(training_data_path)
+        with closing(get_outcome_predictor()) as predictor:
+            metrics = await predictor.train_model(training_data_path)
 
-        if 'error' in metrics:
-            raise HTTPException(status_code=400, detail=metrics['error'])
+            if 'error' in metrics:
+                raise HTTPException(status_code=400, detail=metrics['error'])
 
-        return {"status": "success", "metrics": metrics}
+            return {"status": "success", "metrics": metrics}
 
     except Exception as e:
         logger.error(f"Training error: {e}")
@@ -437,40 +437,40 @@ async def predict_ep_vote(
     try:
         from services.predictions.group_vote_predictor import get_group_vote_predictor
 
-        predictor = get_group_vote_predictor()
-        prediction = await predictor.predict_plenary_vote(
-            procedure_ref=procedure_ref,
-            lead_committee=lead_committee,
-            rapporteur_group=rapporteur_group
-        )
+        with closing(get_group_vote_predictor()) as predictor:
+            prediction = await predictor.predict_plenary_vote(
+                procedure_ref=procedure_ref,
+                lead_committee=lead_committee,
+                rapporteur_group=rapporteur_group
+            )
 
-        return PlenaryVoteResponse(
-            procedure_ref=prediction.procedure_ref,
-            title=prediction.title,
-            predicted_outcome=prediction.predicted_outcome,
-            confidence=prediction.confidence,
-            predicted_margin=prediction.predicted_margin,
-            basis=getattr(prediction, "basis", "voting_record"),
-            estimated_for=prediction.estimated_for,
-            estimated_against=prediction.estimated_against,
-            estimated_abstention=prediction.estimated_abstention,
-            total_meps=prediction.total_meps,
-            group_predictions=[
-                GroupPositionResponse(
-                    group_code=gp.group_code,
-                    group_name=gp.group_name,
-                    predicted_position=gp.predicted_position.value,
-                    confidence=gp.confidence,
-                    expected_cohesion=gp.expected_cohesion,
-                    prob_for=gp.prob_for,
-                    prob_against=gp.prob_against,
-                    prob_abstention=gp.prob_abstention,
-                    factors=gp.factors
-                )
-                for gp in prediction.group_predictions
-            ],
-            swing_groups=prediction.swing_groups
-        )
+            return PlenaryVoteResponse(
+                procedure_ref=prediction.procedure_ref,
+                title=prediction.title,
+                predicted_outcome=prediction.predicted_outcome,
+                confidence=prediction.confidence,
+                predicted_margin=prediction.predicted_margin,
+                basis=getattr(prediction, "basis", "voting_record"),
+                estimated_for=prediction.estimated_for,
+                estimated_against=prediction.estimated_against,
+                estimated_abstention=prediction.estimated_abstention,
+                total_meps=prediction.total_meps,
+                group_predictions=[
+                    GroupPositionResponse(
+                        group_code=gp.group_code,
+                        group_name=gp.group_name,
+                        predicted_position=gp.predicted_position.value,
+                        confidence=gp.confidence,
+                        expected_cohesion=gp.expected_cohesion,
+                        prob_for=gp.prob_for,
+                        prob_against=gp.prob_against,
+                        prob_abstention=gp.prob_abstention,
+                        factors=gp.factors
+                    )
+                    for gp in prediction.group_predictions
+                ],
+                swing_groups=prediction.swing_groups
+            )
 
     except Exception as e:
         logger.error(f"EP vote prediction error: {e}")
@@ -512,25 +512,25 @@ async def predict_group_position(
     try:
         from services.predictions.group_vote_predictor import get_group_vote_predictor
 
-        predictor = get_group_vote_predictor()
-        prediction = await predictor.predict_group_position(
-            group_code=group_code,
-            procedure_ref=procedure_ref,
-            lead_committee=lead_committee,
-            rapporteur_group=rapporteur_group
-        )
+        with closing(get_group_vote_predictor()) as predictor:
+            prediction = await predictor.predict_group_position(
+                group_code=group_code,
+                procedure_ref=procedure_ref,
+                lead_committee=lead_committee,
+                rapporteur_group=rapporteur_group
+            )
 
-        return GroupPositionResponse(
-            group_code=prediction.group_code,
-            group_name=prediction.group_name,
-            predicted_position=prediction.predicted_position.value,
-            confidence=prediction.confidence,
-            expected_cohesion=prediction.expected_cohesion,
-            prob_for=prediction.prob_for,
-            prob_against=prediction.prob_against,
-            prob_abstention=prediction.prob_abstention,
-            factors=prediction.factors
-        )
+            return GroupPositionResponse(
+                group_code=prediction.group_code,
+                group_name=prediction.group_name,
+                predicted_position=prediction.predicted_position.value,
+                confidence=prediction.confidence,
+                expected_cohesion=prediction.expected_cohesion,
+                prob_for=prediction.prob_for,
+                prob_against=prediction.prob_against,
+                prob_abstention=prediction.prob_abstention,
+                factors=prediction.factors
+            )
 
     except Exception as e:
         logger.error(f"Group position prediction error: {e}")
@@ -558,21 +558,21 @@ async def get_group_cohesion(
     try:
         from services.predictions.cohesion_analyzer import get_cohesion_analyzer
 
-        analyzer = get_cohesion_analyzer()
-        result = await analyzer.calculate_group_cohesion(group_code)
+        with closing(get_cohesion_analyzer()) as analyzer:
+            result = await analyzer.calculate_group_cohesion(group_code)
 
-        if not result:
-            raise HTTPException(status_code=404, detail="No cohesion data available")
+            if not result:
+                raise HTTPException(status_code=404, detail="No cohesion data available")
 
-        return CohesionResponse(
-            entity_type=result.entity_type,
-            entity_code=result.entity_code,
-            cohesion_score=result.cohesion_score,
-            cohesion_level=result.cohesion_level.value,
-            votes_analyzed=result.votes_analyzed,
-            majority_position=result.majority_position,
-            position_breakdown=result.position_breakdown
-        )
+            return CohesionResponse(
+                entity_type=result.entity_type,
+                entity_code=result.entity_code,
+                cohesion_score=result.cohesion_score,
+                cohesion_level=result.cohesion_level.value,
+                votes_analyzed=result.votes_analyzed,
+                majority_position=result.majority_position,
+                position_breakdown=result.position_breakdown
+            )
 
     except HTTPException:
         raise
@@ -603,28 +603,28 @@ async def predict_delegations(
     try:
         from services.predictions.delegation_predictor import get_delegation_predictor
 
-        predictor = get_delegation_predictor()
-        deviations = await predictor.predict_deviations(
-            group_code=group_code,
-            procedure_ref=procedure_ref,
-            lead_committee=lead_committee,
-            expected_position=expected_position
-        )
-
-        return [
-            DelegationDeviationResponse(
-                country_code=d.country_code,
-                country_name=d.country_name,
-                group_code=d.group_code,
-                deviation_risk=d.deviation_risk.value,
-                deviation_probability=d.deviation_probability,
-                likely_direction=d.likely_direction,
-                national_interest_factor=d.national_interest_factor,
-                governing_status=d.governing_status,
-                reasons=d.reasons
+        with closing(get_delegation_predictor()) as predictor:
+            deviations = await predictor.predict_deviations(
+                group_code=group_code,
+                procedure_ref=procedure_ref,
+                lead_committee=lead_committee,
+                expected_position=expected_position
             )
-            for d in deviations
-        ]
+
+            return [
+                DelegationDeviationResponse(
+                    country_code=d.country_code,
+                    country_name=d.country_name,
+                    group_code=d.group_code,
+                    deviation_risk=d.deviation_risk.value,
+                    deviation_probability=d.deviation_probability,
+                    likely_direction=d.likely_direction,
+                    national_interest_factor=d.national_interest_factor,
+                    governing_status=d.governing_status,
+                    reasons=d.reasons
+                )
+                for d in deviations
+            ]
 
     except Exception as e:
         logger.error(f"Delegation prediction error: {e}")
@@ -844,39 +844,39 @@ async def predict_committee_vote(
         import json
         from services.predictions.committee_predictor import get_committee_predictor
 
-        predictor = get_committee_predictor()
+        with closing(get_committee_predictor()) as predictor:
 
-        # Parse shadow positions if provided
-        shadow_pos = {}
-        if shadow_positions:
-            try:
-                shadow_pos = json.loads(shadow_positions)
-            except json.JSONDecodeError:
-                raise HTTPException(status_code=400, detail="Invalid shadow_positions JSON")
+            # Parse shadow positions if provided
+            shadow_pos = {}
+            if shadow_positions:
+                try:
+                    shadow_pos = json.loads(shadow_positions)
+                except json.JSONDecodeError:
+                    raise HTTPException(status_code=400, detail="Invalid shadow_positions JSON")
 
-        prediction = await predictor.predict_committee_vote(
-            committee_code=committee_code,
-            procedure_ref=procedure_ref,
-            rapporteur_group=rapporteur_group,
-            shadow_positions=shadow_pos,
-            policy_area=policy_area
-        )
+            prediction = await predictor.predict_committee_vote(
+                committee_code=committee_code,
+                procedure_ref=procedure_ref,
+                rapporteur_group=rapporteur_group,
+                shadow_positions=shadow_pos,
+                policy_area=policy_area
+            )
 
-        return CommitteeVoteResponse(
-            committee_code=prediction.committee_code,
-            committee_name=prediction.committee_name,
-            procedure_ref=prediction.procedure_ref,
-            predicted_outcome=prediction.predicted_outcome.value,
-            confidence=prediction.confidence,
-            expected_margin=prediction.expected_margin,
-            estimated_for=prediction.estimated_for,
-            estimated_against=prediction.estimated_against,
-            estimated_abstain=prediction.estimated_abstain,
-            rapporteur_group=prediction.rapporteur_group,
-            shadow_positions=prediction.shadow_positions,
-            amendment_risk=prediction.amendment_risk,
-            key_groups_to_watch=prediction.key_groups_to_watch
-        )
+            return CommitteeVoteResponse(
+                committee_code=prediction.committee_code,
+                committee_name=prediction.committee_name,
+                procedure_ref=prediction.procedure_ref,
+                predicted_outcome=prediction.predicted_outcome.value,
+                confidence=prediction.confidence,
+                expected_margin=prediction.expected_margin,
+                estimated_for=prediction.estimated_for,
+                estimated_against=prediction.estimated_against,
+                estimated_abstain=prediction.estimated_abstain,
+                rapporteur_group=prediction.rapporteur_group,
+                shadow_positions=prediction.shadow_positions,
+                amendment_risk=prediction.amendment_risk,
+                key_groups_to_watch=prediction.key_groups_to_watch
+            )
 
     except HTTPException:
         raise
@@ -906,13 +906,13 @@ async def get_committee_info(
     try:
         from services.predictions.committee_predictor import get_committee_predictor
 
-        predictor = get_committee_predictor()
-        info = predictor.get_committee_info(committee_code)
+        with closing(get_committee_predictor()) as predictor:
+            info = predictor.get_committee_info(committee_code)
 
-        if not info:
-            raise HTTPException(status_code=404, detail=f"Committee {committee_code} not found")
+            if not info:
+                raise HTTPException(status_code=404, detail=f"Committee {committee_code} not found")
 
-        return CommitteeInfoResponse(**info)
+            return CommitteeInfoResponse(**info)
 
     except HTTPException:
         raise
@@ -946,61 +946,61 @@ async def predict_council_vote(
     try:
         from services.predictions.council_position_inferrer import get_council_position_inferrer
 
-        inferrer = get_council_position_inferrer()
-        prediction = await inferrer.predict_council_vote(
-            procedure_ref=procedure_ref,
-            policy_area=policy_area
-        )
+        with closing(get_council_position_inferrer()) as inferrer:
+            prediction = await inferrer.predict_council_vote(
+                procedure_ref=procedure_ref,
+                policy_area=policy_area
+            )
 
-        return CouncilVoteResponse(
-            procedure_ref=prediction.procedure_ref,
-            title=prediction.title,
-            predicted_outcome=prediction.predicted_outcome.value,
-            confidence=prediction.confidence,
-            qmv_result=QMVResultResponse(
-                outcome=prediction.qmv_result.outcome.value,
-                states_for=prediction.qmv_result.states_for,
-                states_against=prediction.qmv_result.states_against,
-                states_abstain=prediction.qmv_result.states_abstain,
-                states_undecided=prediction.qmv_result.states_undecided,
-                states_for_pct=prediction.qmv_result.states_for_pct,
-                population_for_pct=prediction.qmv_result.population_for_pct,
-                meets_state_threshold=prediction.qmv_result.meets_state_threshold,
-                meets_population_threshold=prediction.qmv_result.meets_population_threshold,
-                blocking_minority_possible=prediction.qmv_result.blocking_minority_possible,
-                margin_states=prediction.qmv_result.margin_states,
-                margin_population_pct=prediction.qmv_result.margin_population_pct
-            ),
-            state_positions=[
-                MemberStatePositionResponse(
-                    country_code=sp.country_code,
-                    country_name=sp.country_name,
-                    position=sp.position.value,
-                    confidence=sp.confidence,
-                    key_concerns=sp.key_concerns,
-                    red_lines=sp.red_lines,
-                    european_family_positions=sp.european_family_positions
-                )
-                for sp in prediction.state_positions
-            ],
-            blocking_risk=BlockingCoalitionResponse(
-                has_blocking_minority=prediction.blocking_risk.has_blocking_minority,
-                risk_level=prediction.blocking_risk.risk_level.value,
-                current_blocking_states=prediction.blocking_risk.current_blocking_states,
-                current_blocking_population_pct=prediction.blocking_risk.current_blocking_population_pct,
-                potential_coalitions=[
-                    {
-                        'states': c.states,
-                        'population_pct': c.population_pct,
-                        'probability': c.probability
-                    }
-                    for c in prediction.blocking_risk.potential_coalitions[:5]
+            return CouncilVoteResponse(
+                procedure_ref=prediction.procedure_ref,
+                title=prediction.title,
+                predicted_outcome=prediction.predicted_outcome.value,
+                confidence=prediction.confidence,
+                qmv_result=QMVResultResponse(
+                    outcome=prediction.qmv_result.outcome.value,
+                    states_for=prediction.qmv_result.states_for,
+                    states_against=prediction.qmv_result.states_against,
+                    states_abstain=prediction.qmv_result.states_abstain,
+                    states_undecided=prediction.qmv_result.states_undecided,
+                    states_for_pct=prediction.qmv_result.states_for_pct,
+                    population_for_pct=prediction.qmv_result.population_for_pct,
+                    meets_state_threshold=prediction.qmv_result.meets_state_threshold,
+                    meets_population_threshold=prediction.qmv_result.meets_population_threshold,
+                    blocking_minority_possible=prediction.qmv_result.blocking_minority_possible,
+                    margin_states=prediction.qmv_result.margin_states,
+                    margin_population_pct=prediction.qmv_result.margin_population_pct
+                ),
+                state_positions=[
+                    MemberStatePositionResponse(
+                        country_code=sp.country_code,
+                        country_name=sp.country_name,
+                        position=sp.position.value,
+                        confidence=sp.confidence,
+                        key_concerns=sp.key_concerns,
+                        red_lines=sp.red_lines,
+                        european_family_positions=sp.european_family_positions
+                    )
+                    for sp in prediction.state_positions
                 ],
-                swing_states=prediction.blocking_risk.swing_states
-            ),
-            key_concerns=prediction.key_concerns,
-            compromise_areas=prediction.compromise_areas
-        )
+                blocking_risk=BlockingCoalitionResponse(
+                    has_blocking_minority=prediction.blocking_risk.has_blocking_minority,
+                    risk_level=prediction.blocking_risk.risk_level.value,
+                    current_blocking_states=prediction.blocking_risk.current_blocking_states,
+                    current_blocking_population_pct=prediction.blocking_risk.current_blocking_population_pct,
+                    potential_coalitions=[
+                        {
+                            'states': c.states,
+                            'population_pct': c.population_pct,
+                            'probability': c.probability
+                        }
+                        for c in prediction.blocking_risk.potential_coalitions[:5]
+                    ],
+                    swing_states=prediction.blocking_risk.swing_states
+                ),
+                key_concerns=prediction.key_concerns,
+                compromise_areas=prediction.compromise_areas
+            )
 
     except Exception as e:
         logger.error(f"Council vote prediction error: {e}")
@@ -1028,25 +1028,25 @@ async def get_member_state_position(
     try:
         from services.predictions.council_position_inferrer import get_council_position_inferrer
 
-        inferrer = get_council_position_inferrer()
-        position = await inferrer.infer_position(
-            country_code=country_code.upper(),
-            procedure_ref=procedure_ref,
-            policy_area=policy_area
-        )
+        with closing(get_council_position_inferrer()) as inferrer:
+            position = await inferrer.infer_position(
+                country_code=country_code.upper(),
+                procedure_ref=procedure_ref,
+                policy_area=policy_area
+            )
 
-        if not position:
-            raise HTTPException(status_code=404, detail=f"Could not infer position for {country_code}")
+            if not position:
+                raise HTTPException(status_code=404, detail=f"Could not infer position for {country_code}")
 
-        return MemberStatePositionResponse(
-            country_code=position.country_code,
-            country_name=position.country_name,
-            position=position.position.value,
-            confidence=position.confidence,
-            key_concerns=position.key_concerns,
-            red_lines=position.red_lines,
-            european_family_positions=position.european_family_positions
-        )
+            return MemberStatePositionResponse(
+                country_code=position.country_code,
+                country_name=position.country_name,
+                position=position.position.value,
+                confidence=position.confidence,
+                key_concerns=position.key_concerns,
+                red_lines=position.red_lines,
+                european_family_positions=position.european_family_positions
+            )
 
     except HTTPException:
         raise

@@ -498,13 +498,7 @@ class GroupVotePredictor:
         )
 
 
-# Singleton instance
-_predictor_instance: Optional[GroupVotePredictor] = None
-
-
-def get_group_vote_predictor() -> GroupVotePredictor:
-    """Get or create the group vote predictor instance."""
-    global _predictor_instance
-    if _predictor_instance is None:
-        _predictor_instance = GroupVotePredictor()
-    return _predictor_instance
+def get_group_vote_predictor(db: Optional[Session] = None) -> GroupVotePredictor:
+    """A new GroupVotePredictor for one caller, who closes it. A process-wide one kept its session
+    open, and in a transaction, between requests (B221)."""
+    return GroupVotePredictor(db=db)

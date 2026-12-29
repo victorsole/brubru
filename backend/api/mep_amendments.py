@@ -22,7 +22,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, s
 from sqlalchemy.orm import Session, defer
 from sqlalchemy import func, cast, String
 
-from core.database import get_db
+from core.database import SessionLocal, get_db
 from models.user import User
 from models.mep_amendment import MEPAmendment, AmendmentDocument
 from schemas.mep_amendment_schemas import (
@@ -294,10 +294,11 @@ def get_sync_status(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-async def _run_bulk_sync(db: Session, request: BulkSyncRequest):
-    """Background task for bulk sync."""
+async def _run_bulk_sync(request: BulkSyncRequest):
+    """Background task for bulk sync. Its own session: the request's is closed by then (B221)."""
     from services.scrapers.bulk_amendment_sync_service import BulkAmendmentSyncService
 
+    db = SessionLocal()
     try:
         service = BulkAmendmentSyncService(db=db)
         result = await service.sync_all(
@@ -311,6 +312,8 @@ async def _run_bulk_sync(db: Session, request: BulkSyncRequest):
         )
     except Exception as e:
         logger.exception(f"[ERROR] Bulk sync failed: {e}")
+    finally:
+        db.close()
 
 
 @router.post(
@@ -334,7 +337,7 @@ def trigger_bulk_sync(
 
         request = body or BulkSyncRequest()
 
-        background_tasks.add_task(_run_bulk_sync, db, request)
+        background_tasks.add_task(_run_bulk_sync, request)
 
         return {
             "status": "accepted",

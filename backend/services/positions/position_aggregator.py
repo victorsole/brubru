@@ -265,7 +265,7 @@ class PositionAggregator:
         group_positions: List[GroupPosition] = []
         try:
             from services.predictions.group_vote_predictor import get_group_vote_predictor
-            predictor = get_group_vote_predictor()
+            predictor = get_group_vote_predictor(self.db)
             plenary = await predictor.predict_plenary_vote(
                 procedure_ref=carriage.oeil_procedure_ref or "",
                 lead_committee=lead_committee,
@@ -324,7 +324,7 @@ class PositionAggregator:
         state_positions: List[MemberStatePosition] = []
         try:
             from services.predictions.council_position_inferrer import get_council_position_inferrer
-            inferrer = get_council_position_inferrer()
+            inferrer = get_council_position_inferrer(self.db)
             prediction = await inferrer.predict_council_vote(
                 procedure_ref=carriage.oeil_procedure_ref or "",
                 lead_committee=carriage.lead_committee,
@@ -674,13 +674,6 @@ class PositionAggregator:
         self.db.commit()
 
 
-_singleton: Optional[PositionAggregator] = None
-
-
 def get_position_aggregator(db: Optional[Session] = None) -> PositionAggregator:
-    global _singleton
-    if db is not None:
-        return PositionAggregator(db=db)
-    if _singleton is None:
-        _singleton = PositionAggregator()
-    return _singleton
+    """A new aggregator for one caller. A process-wide one kept its session open (B221)."""
+    return PositionAggregator(db=db)

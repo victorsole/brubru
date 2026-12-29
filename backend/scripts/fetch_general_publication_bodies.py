@@ -282,12 +282,13 @@ async def _run(args) -> int:
             f"  AND coalesce(length({cfg['txt']}), 0) < :min "
             f"ORDER BY " + (f"{cfg['date']} DESC NULLS LAST, id" if args.newest else "id")
             + " LIMIT :n"), {"n": limit, "min": HAVE_REAL_BODY}).fetchall()
+        db.rollback()  # no transaction open while Cellar is read
         print(f"[INFO] {len(rows):,} publication(s); average body now "
               f"{sum(r.blen for r in rows)/max(len(rows),1):,.0f} characters")
 
         ok = no_pdf = failed = 0
         reasons: dict[str, int] = {}
-        dated = 0
+        dated = lost = 0
         lengths = []
         BATCH = 30
         for start_i in range(0, len(rows), BATCH):
@@ -352,6 +353,7 @@ async def _run(args) -> int:
                 if why:
                     reasons[why] = reasons.get(why, 0) + 1
 
+            body_writes, date_writes = [], []
             for uri, r in by_uri.items():
                 body, body_html, _why = results.get(uri, (None, None, 'no manifestation'))
                 doc_date = dates.get(uri)
@@ -366,19 +368,23 @@ async def _run(args) -> int:
                                         f"'fetched:{'html' if body_html else 'pdf'}'")
                         if cfg["flag"]:
                             sets.append(f"{cfg['flag']} = true")
-                        db.execute(text(f"UPDATE {args.table} SET {', '.join(sets)} "
-                                        f"WHERE id = :id"),
-                                   {"t": body[:BODY_CAP], "h": body_html, "id": r.id})
+                        body_writes.append((text(f"UPDATE {args.table} SET {', '.join(sets)} "
+                                                 f"WHERE id = :id"),
+                                            {"t": body[:BODY_CAP], "h": body_html, "id": r.id}))
                 elif uri in jobs:
                     no_pdf += 1
                 if doc_date and args.apply:
-                    dated += db.execute(text(
+                    date_writes.append((text(
                         f"UPDATE {args.table} SET {cfg['date']} = CAST(:d AS date) "
                         f"WHERE id = :id AND ({cfg['date']} IS NULL "
                         f"     OR {cfg['date']} <> CAST(:d AS date))"),
-                        {"d": doc_date[:10], "id": r.id}).rowcount
+                        {"d": doc_date[:10], "id": r.id}))
             if args.apply:
-                db = _commit(db)
+                db, saved = _commit(db, body_writes + date_writes)
+                if saved is None:
+                    lost += len({p["id"] for _, p in body_writes + date_writes})
+                else:
+                    dated += sum(saved[len(body_writes):])
             done = min(start_i + BATCH, len(rows))
             avg_so_far = sum(lengths) / len(lengths) if lengths else 0
             top = ", ".join(f"{k} x{v}" for k, v in
@@ -387,42 +393,40 @@ async def _run(args) -> int:
                   f"avg {avg_so_far:,.0f} chars" + (f"  |  {top}" if top else ""), flush=True)
             time.sleep(args.throttle)
 
-        if args.apply:
-            db = _commit(db)
         avg = sum(lengths) / len(lengths) if lengths else 0
         print(f"\n[{'APPLIED' if args.apply else 'DRY-RUN'}] full text for {ok}, "
               f"no usable PDF for {no_pdf}, errors {failed}; average {avg:,.0f} characters"
               + (f"; {dated:,} date(s) corrected" if args.apply else ""))
         if rows and not ok:
             print(f"[SYNC_STATUS] degraded: none of {len(rows)} publication(s) gave a text", flush=True)
+        if lost:
+            print(f"[ERROR] {lost} publication(s) fetched and not saved", flush=True)
+            return 1
         return 0
     finally:
         db.close()
 
 
 
-def _commit(db):
-    """Commit, reopening the session if the server has dropped it.
-
-    These runs hold one Session across hours of network work, and Supabase closes an idle
-    connection from its side. `pool_pre_ping` cannot help: it validates on CHECKOUT, and
-    the connection is checked out for the whole run. The EESC backfill died at 652 rows
-    with "server closed the connection unexpectedly" after fetching them all.
-
-    Returns the session to keep using, which may be a new one.
-    """
-    from sqlalchemy.exc import OperationalError
-    try:
-        db.commit()
-        return db
-    except OperationalError as exc:
-        print(f"  [db] {type(exc).__name__}: reopening the session", flush=True)
+def _commit(db, writes):
+    """Run and commit `writes` [(statement, params)], replayed once on a new session if the
+    connection dropped (updates by id). Rowcounts are None when they could not be saved."""
+    from sqlalchemy.exc import InternalError, OperationalError
+    for attempt in (1, 2):
         try:
-            db.rollback()
-            db.close()
-        except Exception:  # noqa: BLE001
-            pass
-        return SessionLocal()
+            counts = [db.execute(statement, params).rowcount for statement, params in writes]
+            db.commit()
+            return db, counts
+        except (OperationalError, InternalError) as exc:
+            print(f"  [db] {type(exc).__name__}: reopening the session (attempt {attempt} of 2)", flush=True)
+            try:
+                db.rollback()
+                db.close()
+            except Exception:  # noqa: BLE001
+                pass
+            db = SessionLocal()
+    return db, None
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
