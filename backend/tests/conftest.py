@@ -351,22 +351,17 @@ def _purge_test_rows_from_mcp_requests():
     every request to mcp_requests (migration 274). The users are deleted but the log has
     no foreign key, so their rows would stay in production. After the session, delete
     every row whose user no longer exists, or that has no user (a bad-key test call).
+    Only on a database on this machine, or by opt-in: tests/db_guard.py (B202).
     Real traffic always has a user, so it is never touched. Silent when the table is
     absent or the database is unreachable (a unit-only run)."""
     yield
     try:
-        from sqlalchemy import text
+        from core.database import SessionLocal, engine
+        from tests.db_guard import OPT_IN, purge_orphan_mcp_requests
 
-        from core.database import SessionLocal
-
-        db = SessionLocal()
-        try:
-            db.execute(text(
-                "DELETE FROM mcp_requests r WHERE r.created_at >= now() - interval '1 day' AND "
-                "(r.user_id IS NULL OR NOT EXISTS (SELECT 1 FROM users u WHERE u.id = r.user_id))"))
-            db.commit()
-        finally:
-            db.close()
+        if not purge_orphan_mcp_requests(SessionLocal, engine.url):
+            print(f"\n[INFO] mcp_requests not tidied: the database is not on this machine "
+                  f"(set {OPT_IN}=1 to allow it).")
     except Exception:  # noqa: BLE001
         pass
 
