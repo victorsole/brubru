@@ -32,9 +32,10 @@ import asyncio
 import re
 from datetime import datetime, timezone
 
+from services.scrapers import eeas_ted
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
 from services.funding.agency_status import deadline_in_text, from_source
-from services.scrapers.economy_common import Item, clean, extract_html, is_outage_page
+from services.scrapers.economy_common import Item, clean, extract_html, is_outage_page, note_partial_read
 
 _BASE = "https://www.eeas.europa.eu"
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -284,8 +285,13 @@ def ingest_eeas_events(*, fetch_bodies: bool = True) -> list[Item]:
 
 def ingest_eeas_tenders(*, fetch_bodies: bool = True) -> list[Item]:
     from services.scrapers.agency_procurement import with_portal_notices
-    return with_portal_notices("eeas", lambda: _run(_scrape_listing(
+    items = with_portal_notices("eeas", lambda: _run(_scrape_listing(
         "tender", _LISTINGS["tender"], fetch_bodies=fetch_bodies, scrolls=8, body_cap=60)))
+    try:
+        return items + eeas_ted.ted_tenders(items)[0]
+    except Exception as exc:  # noqa: BLE001 -- the EEAS's own rows are still written
+        note_partial_read(f"EEAS: its TED notices could not be read ({type(exc).__name__}: {exc})"[:300])
+        return items
 
 
 def ingest_eeas_topics(*, fetch_bodies: bool = True) -> list[Item]:

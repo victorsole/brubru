@@ -89,7 +89,10 @@ _AGENCY_FT_TENDER = "substring(economy_items.public_url from '/tender-details/([
 _AGENCY_FT_TOPIC = "upper(substring(economy_items.public_url from '/topic-details/([^/?#]+)$'))"
 _AGENCY_NOT_FT_COPY = text(
     f"NOT EXISTS (SELECT 1 FROM ft_calls_for_tenders x WHERE NOT x.is_test AND x.tender_reference = {_AGENCY_FT_TENDER}) "
-    f"AND NOT EXISTS (SELECT 1 FROM ft_calls_for_proposals x WHERE NOT x.is_test AND upper(x.topic_id) = {_AGENCY_FT_TOPIC})")
+    f"AND NOT EXISTS (SELECT 1 FROM ft_calls_for_proposals x WHERE NOT x.is_test AND upper(x.topic_id) = {_AGENCY_FT_TOPIC}) "
+    # An agency list's copy of a TED notice Brubru holds (/eeas/tenders, services/scrapers/eeas_ted.py).
+    "AND NOT (coalesce(economy_items.source_kind, '') = 'eeas_ted' AND EXISTS (SELECT 1 FROM tenders x "
+    "WHERE x.publication_number = economy_items.guid))")
 
 
 # Awards, contract changes and direct-award announcements are on /tenders, but nobody can bid on them.
@@ -248,6 +251,14 @@ def _same_as(db: Session, rows, base: str, routes: dict) -> Dict[tuple, List[str
     if ted_ids:      # the TED list's own lookup (/tenders carries the same same_as)
         for tid, urls in ted.ted_same_as(db, [SimpleNamespace(id=i) for i in ted_ids], base).items():
             out[("ted", str(tid))] = urls
+    if ted_ids:      # the EEAS list's copy of its own TED notices
+        path = routes.get(("eeas", "tender"))
+        for tid, eid in db.execute(text(
+                "SELECT t.id, economy_items.id FROM tenders t JOIN economy_items ON economy_items.guid = t.publication_number "
+                "AND economy_items.body_code = 'eeas' AND economy_items.item_type = 'tender' "
+                f"AND economy_items.source_kind = 'eeas_ted'{live} WHERE t.id = ANY(CAST(:ids AS int[]))"), {"ids": ted_ids}).fetchall():
+            if path:
+                out.setdefault(("ted", str(tid)), []).append(base + path.replace("{item_id}", str(eid)))
     if ft_ids:
         for fid, tid in db.execute(text(
                 "SELECT x.id, t.id FROM ft_calls_for_tenders x JOIN tenders t ON t.publication_number = 'FT-' || x.tender_reference "

@@ -45,9 +45,10 @@ router = make_single_body_folder(
                   "delegations worldwide. `deadline` is the first deadline the page labels "
                   "(often the one to express interest); `status` follows it, and is empty "
                   "where the page labels no deadline. EEAS pages print no common reference, "
-                  "so `tender_reference` is empty. This list is the EEAS website only: the EEAS also "
-                  "publishes procedures on TED (65 competition notices in 2026, counted 28 December) "
-                  "that are not listed here.",
+                  "so `tender_reference` is empty on those. The list also carries the EEAS's own TED "
+                  "competition and prior-information notices that its website does not (`tender_reference` is "
+                  "then TED's procedure identifier): only notices where the EEAS is the sole buyer and the "
+                  "notice identifies it, one item a procedure.",
          "procurement": True},
         {"item_type": "topic", "slug": "topics", "noun": "topic pages",
          "source": "a curated set of EEAS thematic and geographic reference pages.",

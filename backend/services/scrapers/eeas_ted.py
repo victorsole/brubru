@@ -1,0 +1,161 @@
+"""The EEAS's own TED procedures, for /api/v2/eeas/tenders (Victor, 29 Dec 2026, round 3 question).
+
+The notices come from the `tenders` table (the TED ingest is its writer). A notice is the EEAS's own
+only when the EEAS is its sole buyer AND the notice identifies it: the organisation identifier "eeas",
+or the buyer's website eeas.europa.eu, asked of TED's search API, together with the name. A notice with
+the name only is left out and counted apart. Competition and prior-information notices only; one item a
+procedure; nothing the EEAS list already carries from its own site or the F&T portal.
+"""
+from __future__ import annotations
+
+import html
+import re
+import time
+from datetime import datetime, timezone
+from urllib.parse import urlsplit
+
+import requests
+from sqlalchemy import text
+
+from core.database import SessionLocal
+from services.scrapers.economy_common import Item, clean, raise_if_blocked
+
+_API = "https://api.ted.europa.eu/v3/notices/search"
+_UA = "Brubru/1.0 (+https://brubru.beresol.eu)"
+_FIELDS = ["publication-number", "notice-type", "publication-date", "buyer-name",
+           "organisation-identifier-buyer", "organisation-internet-address-buyer", "procedure-identifier",
+           "deadline-receipt-tender-date-lot", "deadline-receipt-request"]
+_NAME = "external action"
+_NOTICE_URL = "https://ted.europa.eu/en/notice/-/detail/{}"
+_ROWS = text("""SELECT publication_number, title, description, publication_date, submission_deadline,
+                       contract_folder_id
+                  FROM tenders
+                 WHERE official_name ILIKE '%External Action%' AND coalesce(source, '') <> 'ft_portal'
+                 ORDER BY publication_date, publication_number""")
+_HELD = text("""SELECT public_url, body_html, body_txt FROM economy_items
+                 WHERE body_code = 'eeas' AND item_type IN ('tender', 'framework')
+                   AND coalesce(source_kind, '') <> 'eeas_ted'""")
+
+
+def read_tables() -> tuple[list[dict], str]:
+    """(TED rows naming the EEAS, the text of every item the EEAS list holds from elsewhere). The
+    session is closed before anything is fetched (B162)."""
+    db = SessionLocal()
+    try:
+        rows = [dict(r) for r in db.execute(_ROWS).mappings()]
+        held = " ".join(f"{r[0]} {r[1] or ''} {r[2] or ''}" for r in db.execute(_HELD))
+    finally:
+        db.close()
+    return rows, held
+
+
+def fetch_notices(numbers: list[str], *, post=requests.post, sleep=time.sleep) -> dict:
+    """{publication number: notice} from TED's search API, 200 a request, one request a second."""
+    found: dict = {}
+    for start in range(0, len(numbers), 200):
+        if start:
+            sleep(1.1)
+        r = post(_API, headers={"User-Agent": _UA}, timeout=60, json={
+            "query": f"publication-number IN ({' '.join(numbers[start:start + 200])})",
+            "fields": _FIELDS, "limit": 250, "scope": "ALL"})
+        raise_if_blocked("eeas/tender (TED search)", r.status_code)
+        r.raise_for_status()
+        found.update({n["publication-number"]: n for n in r.json().get("notices", [])})
+    return found
+
+
+def _values(value) -> list:
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        return _values(value.get("eng") or next(iter(value.values()), None))
+    return value if isinstance(value, list) else [value]
+
+
+def buyer(notice: dict) -> str:
+    """"own" (name and identifier), "name_only", "joint" or "other"."""
+    names = _values(notice.get("buyer-name"))
+    if not any(_NAME in str(n).lower() for n in names):
+        return "other"
+    if len(names) > 1:
+        return "joint"
+    ids = {str(v).strip().lower() for v in _values(notice.get("organisation-identifier-buyer"))}
+    hosts = {(urlsplit(str(v)).hostname or "").removeprefix("www.")
+             for v in _values(notice.get("organisation-internet-address-buyer"))}
+    return "own" if "eeas" in ids or "eeas.europa.eu" in hosts else "name_only"
+
+
+def _day(value) -> datetime | None:
+    first = next(iter(_values(value)), value if isinstance(value, datetime) else None)
+    if isinstance(first, datetime):
+        return first if first.tzinfo else first.replace(tzinfo=timezone.utc)
+    try:
+        return datetime.fromisoformat(str(first)[:10]).replace(tzinfo=timezone.utc) if first else None
+    except ValueError:
+        return None
+
+
+def select(rows: list[dict], notices: dict, held: str) -> tuple[list[dict], dict]:
+    """The rows to serve, newest notice of each procedure, and what was left out."""
+    left: dict = {"not_competition": [], "joint": [], "name_only": [], "not_answered": [], "held": [],
+                  "earlier_notice": []}
+    by_procedure: dict = {}
+    for row in rows:
+        number = row["publication_number"]
+        notice = notices.get(number)
+        if notice is None:
+            left["not_answered"].append(number)
+            continue
+        if not str(notice.get("notice-type", "")).startswith(("cn-", "pin")):
+            left["not_competition"].append(number)
+            continue
+        who = buyer(notice)
+        if who != "own":
+            left["joint" if who == "joint" else "name_only"].append(number)
+            continue
+        procedure = str(next(iter(_values(notice.get("procedure-identifier"))), "") or row["contract_folder_id"] or "")
+        if (procedure and procedure in held) or re.search(rf"(?<![0-9]){re.escape(number)}(?![0-9])", held):
+            left["held"].append(number)
+            continue
+        key = procedure or number
+        if key in by_procedure:
+            left["earlier_notice"].append(by_procedure[key]["publication_number"])
+        by_procedure[key] = {**row, "procedure": procedure,
+                             "deadline": row["submission_deadline"] or _day(notice.get("deadline-receipt-tender-date-lot")
+                                                             or notice.get("deadline-receipt-request"))}
+    return list(by_procedure.values()), left
+
+
+def _item(row: dict, now: datetime) -> Item:
+    number, url = row["publication_number"], _NOTICE_URL.format(row["publication_number"])
+    published, deadline = _day(row["publication_date"]), _day(row["deadline"])
+    title = clean(row["title"] or f"TED notice {number}")
+    facts = [("Buyer", "European External Action Service (EEAS)"), ("TED notice", number),
+             ("Procedure identifier", row["procedure"]),
+             ("Published", published.date().isoformat() if published else ""),
+             ("Deadline", deadline.date().isoformat() if deadline else "")]
+    lines = [f"{k}: {v}" for k, v in facts if v] + [url]
+    description = clean(row["description"] or "")
+    body = "\n".join(x for x in [title, description, *lines] if x)
+    markup = (f"<h1>{html.escape(title)}</h1>" + (f"<p>{html.escape(description)}</p>" if description else "")
+              + "<ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in lines) + "</ul>")
+    return Item(body_code="eeas", item_type="tender", title=title[:300], public_url=url, body_txt=body,
+                body_html=markup, document_date=published, creation_date=now, source_kind="eeas_ted",
+                guid=number, extras={"tender_reference": row["procedure"] or None,
+                                     "status": None if deadline is None else
+                                     ("open" if deadline.date() >= now.date() else "closed"),
+                                     "deadline": deadline})
+
+
+def ted_tenders(own: list[Item]) -> tuple[list[Item], dict]:
+    """Items for the EEAS's own TED procedures that `own` (this run's items) and the list do not carry."""
+    rows, held = read_tables()
+    held += " " + " ".join(f"{i.public_url} {i.body_html or ''} {i.body_txt or ''}" for i in own)
+    notices = fetch_notices([r["publication_number"] for r in rows]) if rows else {}
+    chosen, left = select(rows, notices, held)
+    now = datetime.now(timezone.utc)
+    print("[INFO] eeas/tender from TED: " + f"{len(rows)} notices name the EEAS, {len(chosen)} added; left out: "
+          + ", ".join(f"{k} {len(v)}" for k, v in left.items()), flush=True)
+    if left["name_only"]:
+        print(f"[INFO] matched by name only, not added: {' '.join(left['name_only'])}", flush=True)
+    return [_item(r, now) for r in chosen], left
