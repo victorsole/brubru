@@ -1881,7 +1881,7 @@ def get_intl_coop_summary(
         "rather than a count (empty otherwise).\n\n"
         "**Corrected TED notices**: TED publishes a correction as a new notice. The feed lists the latest one. "
         "In `source=matches` a call appears once: a match on an earlier notice is shown under the latest one, "
-        "unless you also hold a match on the latest (then that one is listed, or nothing if you dismissed it). "
+        "unless you also hold a match on a later one (then that one is listed under the latest, or nothing if you dismissed it). "
         "Matches you saved or applied to are always kept. Blue tier only."
     ),
 )
