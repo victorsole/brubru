@@ -1180,7 +1180,7 @@
       "allowanceTip": "U kunt dit zonder account proberen: {{calls}} zoekopdrachten per dag vanaf uw verbinding, met elk maximaal {{rows}} resultaten. Met uw eigen API-sleutel vervalt die limiet en kan uw eigen software dezelfde gegevens gebruiken.",
       "freeCallTipLabel": "Over gratis zoekopdrachten",
       "bundleCardsLabel": "Kies wat u nodig hebt",
-      "browseAll": "Of blader door alle {{count}} routes",
+      "browseAll": "Of blader door de {{count}} routes die je hier kunt proberen, van de {{total}} in de API",
       "routeTipLabel": "Wat is een route?",
       "routeTip": "Een route is één soort gegevens met een eigen webadres, zoals EU-wetten of het nieuws van een agentschap. De kaarten hierboven zijn het handigste beginpunt; deze lijst bevat alle routes, per instelling gegroepeerd.",
       "bundleLabel": "Alleen tonen",

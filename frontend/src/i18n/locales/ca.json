@@ -1180,7 +1180,7 @@
       "allowanceTip": "Ho pots provar sense compte: {{calls}} cerques al dia des de la teva connexió, fins a {{rows}} resultats cadascuna. Amb la teva pròpia clau d'API no hi ha aquest límit i el teu programari pot fer servir les mateixes dades.",
       "freeCallTipLabel": "Sobre les cerques gratuïtes",
       "bundleCardsLabel": "Tria el que necessites",
-      "browseAll": "O explora les {{count}} rutes",
+      "browseAll": "O explora les {{count}} rutes que pots provar aquí, de les {{total}} de l'API",
       "routeTipLabel": "Què és una ruta?",
       "routeTip": "Una ruta és un tipus de dades amb la seva pròpia adreça web, com ara les lleis de la UE o les notícies d'una agència. Les targetes de dalt són el millor punt de partida; aquesta llista conté totes les rutes, agrupades per institució.",
       "bundleLabel": "Mostra només",

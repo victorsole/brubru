@@ -1180,7 +1180,7 @@
       "allowanceTip": "You can try this with no account: {{calls}} searches a day from your connection, up to {{rows}} results each. With your own API key there is no such limit, and your own software can use the same data.",
       "freeCallTipLabel": "About free searches",
       "bundleCardsLabel": "Choose what you need",
-      "browseAll": "Or browse all {{count}} routes",
+      "browseAll": "Or browse the {{count}} routes you can try here, of {{total}} in the API",
       "routeTipLabel": "What is a route?",
       "routeTip": "A route is one kind of data with its own web address, such as EU laws or one agency's news. The cards above are the most useful places to start; this list holds every route, grouped by institution.",
       "bundleLabel": "Show only",
