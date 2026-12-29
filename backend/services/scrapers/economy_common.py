@@ -898,8 +898,16 @@ def _parse_ecl_cards(html: str, base: str):
                 yr = db.select_one(".ecl-date-block__year")
                 mon_txt = (mon.get("title") or mon.get_text(strip=True)) if mon else ""
                 if day and mon_txt and yr:
-                    doc_dt = parse_listing_date(
-                        f"{day.get_text(strip=True)} {mon_txt} {yr.get_text(strip=True)}")
+                    day_txt, year_txt = day.get_text(strip=True), yr.get_text(strip=True)
+                    if "-" in mon_txt:
+                        # A range across two months ("30-02", "November-December") starts on the first
+                        # of each. Across the new year the one year shown may be either: left undated.
+                        first, last = [_MONTHS.get(m.strip().lower().rstrip(".")) for m in mon_txt.split("-", 1)]
+                        day_txt, mon_txt = day_txt.split("-")[0], mon_txt.split("-")[0]
+                        if not first or not last or first > last:
+                            mon_txt = ""
+                    if mon_txt:
+                        doc_dt = parse_listing_date(f"{day_txt} {mon_txt} {year_txt}")
         if doc_dt is None:
             meta = ci.select_one(".ecl-content-block__primary-meta-item time") or t
             doc_dt = parse_listing_date(meta.get_text(" ", strip=True)) if meta else None

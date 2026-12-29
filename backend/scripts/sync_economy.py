@@ -369,6 +369,7 @@ INGESTORS = {
     ("hadea", "topic"):         hadea_agency.ingest_hadea_topics,
     ("eismea", "news"):         eismea_agency.ingest_eismea_news,
     ("eismea", "event"):        eismea_agency.ingest_eismea_events,
+    ("eismea", "eic_event"):    eismea_agency.ingest_eismea_eic_events,
     ("eismea", "publication"):  eismea_agency.ingest_eismea_publications,
     ("eismea", "call"):         eismea_agency.ingest_eismea_calls,
     ("eismea", "topic"):        eismea_agency.ingest_eismea_topics,
