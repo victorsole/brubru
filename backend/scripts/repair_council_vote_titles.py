@@ -7,7 +7,6 @@ raw note (B188): title, configuration and meeting date, all read from the sheet 
     python3.12 -m scripts.repair_council_vote_titles --apply
 """
 import argparse
-import re
 import sys
 from pathlib import Path
 
@@ -41,13 +40,10 @@ _UPDATE = """
        SET title = :title, subject = :subject, vote_date = :vote_date, sitting_date = :sitting_date
      WHERE vote_key = :vote_key AND level = 'council'"""
 
-_HAS_SUBJECT = re.compile(r"\bSubject\s*:\s*\W*voting result", re.I)
-
-
 def repaired(row) -> dict:
     """The four values the row should hold. A value that cannot be read stays as it is."""
     body = row["body"] or ""
-    note = body if _HAS_SUBJECT.search(body) else (row["sheet_title"] or row["title"] or "")
+    note = titles.note_of(body, row["sheet_title"] or row["title"])
     published = row["published_date"].date() if row["published_date"] else None
     day = titles.vote_day(body, published)
     return {

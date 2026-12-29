@@ -514,6 +514,7 @@ class CouncilVotingResultModel(CouncilRegisterItemModel):
     votes_abstention: Optional[int] = None
     country_votes: Optional[dict] = Field(None, description="Country code to 'for', 'against', 'abstain' or 'not_participating'. Read by machine from the picture on the sheet; null when the reading did not match the sheet.")
     tally_confidence: Optional[str] = Field(None, description="'high': the votes by State add up to the Yes, No, Abstain and Not participating totals printed on the sheet. 'low': they did not, and no vote is given. Older readings may still say 'medium' or 'unchecked': not compared with the totals.")
+    meeting_date: Optional[date] = Field(None, description="The day of the meeting that took the vote, or the day a written procedure ended. Null when the sheet does not say.")
     superseded_by: Optional[str] = Field(None, description="Id of the later revision of this sheet. Null for the current one. The list leaves superseded sheets out unless include_removed=true.")
 
 
@@ -522,6 +523,7 @@ def _vote_item(s: "votes_reg.Sheet") -> CouncilVotingResultModel:
         id=s.id, content_type="voting_result", title=s.title, council_configuration=s.configuration,
         document_ref=s.reference, interinstitutional_ref=s.procedure, pdf_url=s.url, source_url=s.url,
         public_url=s.url, body_txt=s.body_txt, body_html=s.body_html, document_date=s.day,
+        meeting_date=s.meeting_day,
         creation_date=s.created, updated_date=s.updated, votes_for=s.votes_for,
         votes_against=s.votes_against, votes_abstention=s.votes_abstention,
         country_votes=s.country_votes, tally_confidence=s.tally_confidence,
@@ -548,7 +550,7 @@ To see which acts the Council voted on, find the vote on one procedure file, or 
 - `q`: words in the act's title, the Council reference or the sheet's text.
 - `council_configuration`: GAC, FAC, ECOFIN, JHA, EPSCO, COMPET, TTE, AGRIFISH, ENVI, EYCS.
 - `interinstitutional_ref`: a procedure file (format `YYYY/NNNN(COD)`).
-- `published_from`, `published_to`: the date of the sheet.
+- `published_from`, `published_to`: the date of the sheet, not of the meeting.
 - `updated_from`, `updated_to`: when the item last changed in Brubru, for incremental sync.
 - `limit` (default 25, max 100), `page` (1-indexed).
 - `include_removed`: also list sheets a later revision replaced; each names its replacement in `superseded_by`.
@@ -559,7 +561,9 @@ GET /api/v2/council/council-voting-results?limit=5
 ```
 
 **You get back**
-A `PaginatedResponse` of items with `id`, `title`, `document_ref`, `interinstitutional_ref`, `council_configuration`, `votes_for`, `votes_against`, `votes_abstention`, `country_votes`, `pdf_url`, `public_url`, `body_txt`, `body_html`, `document_date`, `creation_date` and `updated_date`.""",
+A `PaginatedResponse` of items with `id`, `title`, `document_ref`, `interinstitutional_ref`, `council_configuration`, `votes_for`, `votes_against`, `votes_abstention`, `country_votes`, `pdf_url`, `public_url`, `body_txt`, `body_html`, `document_date`, `meeting_date`, `creation_date` and `updated_date`.
+
+`title` is the name of the act alone: the short name Brubru's legislative tracker gives the file where it agrees with the sheet, else the name printed on the sheet (budget votes always the sheet's). `meeting_date` is the day of the Council meeting that took the vote, or the day a written procedure ended; null when the sheet does not say. `document_date` is the date of the sheet.""",
 )
 async def list_council_voting_results(
     request: Request,

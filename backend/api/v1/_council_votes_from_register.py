@@ -18,6 +18,8 @@ from typing import Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from services.scrapers import council_vote_titles as titles
+
 from . import _council_meetings_from_register as reg
 
 # Every sheet carries "Voting result" in its title and a VOTE code on its cover.
@@ -32,10 +34,11 @@ _TALLIES = """
            updated_at
       FROM ep_roll_call_votes WHERE level = 'council'"""
 
+_SHORT_TITLES = """
+    SELECT oeil_procedure_ref AS ref, title FROM legislative_carriages
+     WHERE oeil_procedure_ref = ANY(:refs) ORDER BY id"""
+
 _FILE = re.compile(r"Interinstitutional File\s*:\s*(\d{4}/\d{3,4})\s*\(\s*([A-Z]{2,4})\s*\)")
-_PREFIX = re.compile(r"^\W*voting result\W*", re.I)
-_TAIL = re.compile(r"\s*\W?\s*(?:Adoption of the legislative act|\d{4}\w{0,2}\s+meeting of the Council).*$",
-                   re.I | re.S)
 
 
 _CONFIGURATIONS = (("generalaffairs", "GAC"), ("foreignaffairs", "FAC"), ("economicandfinancial", "ECOFIN"),
@@ -70,6 +73,7 @@ class Sheet:
     procedure: Optional[str]
     configuration: Optional[str]
     day: Optional[date]
+    meeting_day: Optional[date]
     created: Optional[datetime]
     updated: Optional[datetime]
     votes_for: Optional[int] = None
@@ -92,20 +96,20 @@ def configuration_code(body: str) -> Optional[str]:
     return next((code for start, code in _CONFIGURATIONS if letters.startswith(start)), None)
 
 
-def title_of(raw: str) -> str:
-    cut = _TAIL.sub("", _PREFIX.sub("", " ".join((raw or "").split()))).strip(" -•·")
-    return cut or " ".join((raw or "").split())
-
-
-def sheet_from(row: dict, tally: Optional[dict]) -> Sheet:
+def sheet_from(row: dict, tally: Optional[dict], short_titles: Optional[dict] = None) -> Sheet:
     body = " ".join((row["body"] or "").split())
     ref = _FILE.search(body)
+    procedure = f"{ref.group(1)}({ref.group(2)})" if ref else None
+    published = row["published_date"].date() if row["published_date"] else None
+    # The same cleaner as the stored vote row (B188), so the API and the MEUB card agree.
+    title = titles.readable_title(titles.note_of(body, row["title"]), (short_titles or {}).get(procedure),
+                                  procedure) or " ".join((row["title"] or "").split())
     parts, extra = [body] if body else [row["title"]], []
     s = Sheet(id=row["id"], reference=reg.reference(row["external_id"]), url=row["url"],
-              title=title_of(row["title"]), body_txt="", body_html="",
-              procedure=f"{ref.group(1)}({ref.group(2)})" if ref else None,
+              title=title, body_txt="", body_html="",
+              procedure=procedure, meeting_day=titles.vote_day(body, published),
               configuration=configuration_code(body),
-              day=row["published_date"].date() if row["published_date"] else None,
+              day=published,
               created=row["created_at"], updated=row["updated_at"] or row["created_at"])
     breakdown = (tally or {}).get("country_breakdown") or {}
     votes = breakdown.get("votes") or {}
@@ -141,7 +145,14 @@ def load(db: Session) -> list[Sheet]:
     """Every voting-result sheet held, newest first (234 on 27 Dec 2026, about 1 KB each)."""
     tallies = {r["vote_key"]: dict(r) for r in db.execute(text(_TALLIES)).mappings()}
     rows = [dict(r) for r in db.execute(text(_SHEETS)).mappings()]
-    by_key = {r["external_id"]: sheet_from(r, tallies.get(f"council-{r['external_id']}")) for r in rows}
+    found = (_FILE.search(" ".join((r["body"] or "").split())) for r in rows)
+    refs = sorted({f"{m.group(1)}({m.group(2)})" for m in found if m})
+    short_titles: dict = {}
+    if refs:
+        for r in db.execute(text(_SHORT_TITLES), {"refs": refs}).mappings():
+            short_titles.setdefault(r["ref"], r["title"])
+    by_key = {r["external_id"]: sheet_from(r, tallies.get(f"council-{r['external_id']}"), short_titles)
+              for r in rows}
     for old, new in superseded(by_key).items():
         by_key[old].superseded_by = by_key[new].id
         # The item changed when its revision arrived.

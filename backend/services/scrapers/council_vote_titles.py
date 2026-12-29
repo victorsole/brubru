@@ -13,19 +13,20 @@ from datetime import date
 from typing import Optional
 
 _SPACE = re.compile(r"\s+")
-_BULLETS = "•■·◦"
-_LEAD = re.compile(rf"^[\s{_BULLETS}\-–—\"'>]*(?:voting result\b[\s{_BULLETS}\-–—:]*)?", re.I)
+_BULLETS = "•■·◦▪"
+_DASHES = "\\-–—‒―‐‑"            # older sheets use the figure dash
+_LEAD = re.compile(rf"^[\s{_BULLETS}{_DASHES}\"'>]*(?:voting result\b[\s{_BULLETS}{_DASHES}:]*)?", re.I)
 # Where the act's name ends: what follows is what the Council did with it, or the meeting.
 _END = re.compile(
-    rf"(?:\s*[{_BULLETS}]\s*|\s+[\-–—]\s*)(?:adoption|approval|non-approval)\b"
-    rf"|[\s{_BULLETS}\-–—]*\b\d{{3,4}}\s*(?:st|nd|rd|th)?\s+meeting of the\b"
-    rf"|[\s{_BULLETS}\-–—]*\boutcome of (?:the written procedure|voting)\b"
+    rf"(?:\s*[{_BULLETS}]\s*|\s+[{_DASHES}]\s*)(?:adoption|approval|non-approval)\b"
+    rf"|[\s{_BULLETS}{_DASHES}]*\b\d{{3,4}}\s*(?:st|nd|rd|th)?\s+meeting of the\b"
+    rf"|[\s{_BULLETS}{_DASHES}]*\boutcome of (?:the written procedure|voting)\b"
     rf"|\s*[{_BULLETS}]",
     re.I)
 _FIRST_READING = re.compile(
     r"^position of the council at first reading with a view to the adoption of (?:an? )?", re.I)
 _EP_AND_COUNCIL = re.compile(
-    r"^(regulation|directive|decision) of the european parliament and of the council\b", re.I)
+    r"^(regulation|directive|decision) of the european parliament and of the counc ?il\b", re.I)
 _COUNCIL_ACT = re.compile(r"^council (regulation|directive|decision)\b", re.I)
 _MONTHS = ("january february march april may june july august september october november december").split()
 _DATE = rf"(?:(\d{{1,2}})\s*(?:-|–|and|to)\s*)?(\d{{1,2}})\s+({'|'.join(_MONTHS)})\s+(\d{{4}})"
@@ -60,11 +61,12 @@ def note_act_title(text: str) -> Optional[str]:
         return None
     flat = _FIRST_READING.sub("", flat)
     flat = re.sub(r"(?<=\w) -(?=\w)", "-", flat)          # "heavy -duty", as the PDF splits it
-    flat = flat.strip(f" -–—{_BULLETS}.;:")
+    flat = flat.strip(f" -–—‒―‐‑{_BULLETS}.;:")
     if not flat:
         return None
     flat = _EP_AND_COUNCIL.sub(lambda m: m.group(1).capitalize(), flat)
     flat = _COUNCIL_ACT.sub(lambda m: f"Council {m.group(1).capitalize()}", flat)
+    flat = re.sub(r"^(REGULATION|DIRECTIVE|DECISION)\b", lambda m: m.group(1).capitalize(), flat)
     if flat == flat.upper():
         flat = flat.capitalize()
     return flat[0].upper() + flat[1:]
@@ -86,6 +88,15 @@ def names_the_same_act(short_title: str, note_title: str) -> bool:
     to another file (2025/0531(COD), chemicals, is held as a CO2 standards file)."""
     short = _stems(short_title)
     return bool(short) and len(short & _stems(note_title)) * 2 >= len(short)
+
+
+_HAS_SUBJECT = re.compile(r"\bSubject\s*:\s*\W*voting result", re.I)
+
+
+def note_of(body: str, heading: str) -> str:
+    """Where to read the act's name: the sheet's text when it has its subject line (it is whole),
+    else the register's heading, which is often cut short."""
+    return body if _HAS_SUBJECT.search(body or "") else (heading or "")
 
 
 def readable_title(note_text: str, carriage_title: Optional[str],

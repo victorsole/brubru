@@ -32,6 +32,7 @@ NESTED = ("4214th meeting of the Council of the European Union (Transport, Telec
     (BUDGET, "Joint text on the general budget of the European Union for 2027"),
     ("COUNCIL DIRECTIVE amending Directive 2006/112/EC ■ Adoption of the legislative act ■",
      "Council Directive amending Directive 2006/112/EC"),
+    ("Regulation on carbon removals ‒ Adoption of the legislative act ‒", "Regulation on carbon removals"),
     # The other direction: a name that is already clean stays whole, dashes and all.
     ("Regulation on the EU - Mercosur Partnership Agreement",
      "Regulation on the EU - Mercosur Partnership Agreement"),
