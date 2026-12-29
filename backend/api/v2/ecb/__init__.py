@@ -15,6 +15,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text
+from core.live_rows import live_sql
 from sqlalchemy.orm import Session
 
 from core.database import get_db
@@ -71,7 +72,7 @@ def ecb_directory(
     )).fetchall()
     counts = db.execute(text(
         "SELECT body_code, item_type, count(*) AS n FROM economy_items "
-        "WHERE body_code IN ('ecb','ecb_ssm') GROUP BY body_code, item_type"
+        "WHERE body_code IN ('ecb','ecb_ssm') " + live_sql(db) + " GROUP BY body_code, item_type"
     )).fetchall()
     by_body: dict[str, dict] = {}
     for c in counts:

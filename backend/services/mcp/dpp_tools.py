@@ -31,6 +31,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import text
 
+from core.live_rows import live_mirror_sql, live_sql, removal_cols_sql
+
 from services.mcp.tools import COST_LIGHT_MCP, McpTool, _get_db
 
 logger = logging.getLogger(__name__)
@@ -43,6 +45,15 @@ BODY = "dpp"
 # that has nothing to do with products.
 _CONSULT_TERMS = ("ecodesign", "textile", "apparel", "product passport",
                   "circular", "waste")
+
+
+def _filter(build) -> str:
+    """live_sql / live_mirror_sql on a session of its own."""
+    db = _get_db()
+    try:
+        return build(db)
+    finally:
+        db.close()
 
 
 def _rows(sql: str, params: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -62,7 +73,7 @@ def _items(item_type: str, q: Optional[str] = None, limit: int = 25,
     cols = ("id, title, summary, public_url, document_date"
             + (", body_txt" if with_body else ""))
     sql = (f"SELECT {cols} FROM economy_items "
-           "WHERE body_code = :b AND item_type = :t")
+           "WHERE body_code = :b AND item_type = :t" + _filter(live_sql))
     params: Dict[str, Any] = {"b": BODY, "t": item_type, "lim": limit}
     if q:
         sql += " AND (title ILIKE :q OR summary ILIKE :q OR body_txt ILIKE :q)"
@@ -230,7 +241,7 @@ def handle_ask_dpp(question: str) -> Dict[str, Any]:
         f"         row_number() OVER (PARTITION BY item_type ORDER BY ({score}) DESC,"
         "                            document_date DESC NULLS LAST, id) AS rn"
         "  FROM economy_items"
-        f"  WHERE body_code = :b AND ({where})"
+        f"  WHERE body_code = :b AND ({where}){_filter(live_sql)}"
         ") t WHERE rn <= 4 AND hits >= :floor ORDER BY item_type, hits DESC, rn",
         params,
     )
@@ -498,7 +509,7 @@ def handle_dpp_updates(limit: int = 15) -> Dict[str, Any]:
     events = _rows(
         "SELECT id, title, summary, public_url, document_date, "
         "(document_date::date >= current_date) AS upcoming FROM economy_items "
-        "WHERE body_code = :b AND item_type = 'event' "
+        "WHERE body_code = :b AND item_type = 'event' " + _filter(live_sql) + " "
         "ORDER BY (document_date::date >= current_date) DESC, "
         "CASE WHEN document_date::date >= current_date THEN document_date END ASC, "
         "document_date DESC NULLS LAST LIMIT :lim", {"b": BODY, "lim": limit})
@@ -523,6 +534,7 @@ def handle_dpp_consultations(query: Optional[str] = None,
     # upcoming, then closed. Sorting on end_date alone buried initiative 16116 --
     # the apparel-textiles delegated act, whose feedback window has no dates yet --
     # below a decade of closed refrigerator measures.
+    where.append(_filter(live_mirror_sql))
     sql = ("SELECT initiative_id, title, consultation_type::text AS type, "
            "status::text AS status, dg_responsible, start_date, end_date, portal_url "
            "FROM public_consultations WHERE " + " AND ".join(where) +
@@ -543,7 +555,7 @@ def handle_dpp_forum() -> Dict[str, Any]:
     sql = ("SELECT title, summary, public_url FROM economy_items "
            "WHERE item_type = 'expert_group' AND ("
            "title ILIKE '%ecodesign%' OR title ILIKE '%sustainable product%' "
-           "OR title ILIKE '%circular economy%') ORDER BY title LIMIT 15")
+           "OR title ILIKE '%circular economy%')" + _filter(live_sql) + " ORDER BY title LIMIT 15")
     rows = _rows(sql, {})
     return {
         "count": len(rows),
@@ -671,7 +683,7 @@ def handle_dpp_jrc(kind: Optional[str] = None, query: Optional[str] = None,
         "  SELECT item_type, title, summary, document_date, public_url, row_number() OVER ("
         "    PARTITION BY item_type ORDER BY CASE WHEN item_type = 'event' THEN document_date END ASC,"
         "    document_date DESC NULLS LAST) AS rn FROM economy_items "
-        f"  WHERE body_code = :b AND guid LIKE 'jrc-pb-%' AND item_type IN ({ph}){extra}"
+        f"  WHERE body_code = :b AND guid LIKE 'jrc-pb-%' AND item_type IN ({ph}){extra}{_filter(live_sql)}"
         ") t WHERE rn <= :lim "
         "ORDER BY CASE item_type WHEN 'event' THEN 0 WHEN 'jrc_report' THEN 1 ELSE 2 END, rn", params)
     grouped: Dict[str, List[Dict[str, Any]]] = {}
@@ -698,7 +710,8 @@ def handle_search(query: str) -> Dict[str, Any]:
         return {"results": []}
     rows = _rows(
         "SELECT id, item_type, title, public_url FROM economy_items "
-        "WHERE body_code = :b AND (title ILIKE :q OR summary ILIKE :q OR body_txt ILIKE :q) "
+        "WHERE body_code = :b AND (title ILIKE :q OR summary ILIKE :q OR body_txt ILIKE :q)"
+        + _filter(live_sql) + " "
         "ORDER BY document_date DESC NULLS LAST, id LIMIT 25",
         {"b": BODY, "q": f"%{q}%"},
     )
@@ -714,9 +727,10 @@ def handle_fetch(id: str) -> Dict[str, Any]:  # noqa: A002 - name fixed by the s
         raw = raw[4:]
     if not raw.isdigit():
         return {"error": f"Unknown id {id!r}. Use an id returned by search."}
+    # By id a removed or replaced item still answers, as on API v2, and says so.
     rows = _rows(
-        "SELECT id, title, body_txt, public_url, item_type, document_date "
-        "FROM economy_items WHERE body_code = :b AND id = :i",
+        "SELECT id, title, body_txt, public_url, item_type, document_date" + _filter(removal_cols_sql) +
+        " FROM economy_items WHERE body_code = :b AND id = :i",
         {"b": BODY, "i": int(raw)},
     )
     if not rows:
@@ -728,6 +742,10 @@ def handle_fetch(id: str) -> Dict[str, Any]:  # noqa: A002 - name fixed by the s
     text_out = body[:_TEXT_CAP]
     meta = {"item_type": r["item_type"],
             "document_date": str(r["document_date"] or "")}
+    if r.get("removed_at"):
+        meta["removed_date"] = str(r["removed_at"])[:10]
+    if r.get("superseded_by"):
+        meta["superseded_by"] = f"dpp:{r['superseded_by']}"
     if len(body) > _TEXT_CAP:
         meta["truncated"] = True
         meta["full_length_chars"] = len(body)

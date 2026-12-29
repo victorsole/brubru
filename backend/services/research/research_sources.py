@@ -443,6 +443,7 @@ def _fetch_economy_publications(body_code: str, limit: int = 12) -> List[dict]:
     """
     from sqlalchemy import text
     from core.database import SessionLocal
+    from core.live_rows import live_sql
     now = time.time()
     key = f"economy:{body_code}"
     hit = _feed_cache.get(key)
@@ -453,7 +454,7 @@ def _fetch_economy_publications(body_code: str, limit: int = 12) -> List[dict]:
     try:
         rows = db.execute(text(
             "SELECT title, public_url, document_date, summary FROM economy_items "
-            "WHERE body_code = :bc AND item_type = 'publication' "
+            "WHERE body_code = :bc AND item_type = 'publication' " + live_sql(db) + " "
             "ORDER BY document_date DESC NULLS LAST, id DESC LIMIT :lim"
         ), {"bc": body_code, "lim": limit * 4}).fetchall()
     except Exception as e:

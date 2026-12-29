@@ -558,6 +558,7 @@ class TenderContextProvider:
 
     def _fetch_agency_opportunities(self, db, keywords: List[str], limit: int) -> List[Dict[str, Any]]:
         """Open procurement run by decentralised EU bodies (economy_items)."""
+        from core.live_rows import live_sql
         from sqlalchemy import text as _sql
         params: Dict[str, Any] = {
             "lim": limit,
@@ -574,7 +575,7 @@ class TenderContextProvider:
             rows = db.execute(_sql(
                 "SELECT body_code, item_type, title, summary, document_date, public_url "
                 "FROM economy_items "
-                f"WHERE {' AND '.join(where)} "
+                f"WHERE {' AND '.join(where)}{live_sql(db)} "
                 "ORDER BY document_date ASC NULLS LAST LIMIT :lim"
             ), params).fetchall()
             return [

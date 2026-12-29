@@ -25,6 +25,7 @@ from fastapi import status as http_status  # not `status`: routes take a `status
 from sqlalchemy.orm import Session
 from uuid import UUID
 
+from core.live_rows import live_sql
 from core.database import get_db
 from models.user import User
 from models.tender import Tender, TenderProfile, TenderMatch, TenderFetchJob
@@ -627,6 +628,7 @@ def get_calendar_deadlines(
                 "SELECT id, title, document_date, public_url "
                 "FROM economy_items "
                 "WHERE body_code = 'ftportal' AND item_type = 'event' "
+                + live_sql(db) +
                 "  AND document_date IS NOT NULL "
                 "  AND document_date <= :horizon "
                 + ("AND document_date >= :now " if only_open else "")
@@ -701,7 +703,7 @@ def get_portal_activity(
             text(
                 "SELECT id, title, summary, document_date, public_url "
                 "FROM economy_items "
-                "WHERE body_code = 'ftportal' AND item_type = 'news' "
+                "WHERE body_code = 'ftportal' AND item_type = 'news' " + live_sql(db) + " "
                 "ORDER BY document_date DESC NULLS LAST, id DESC LIMIT :lim"
             ),
             {"lim": news_limit},
@@ -728,7 +730,7 @@ def get_portal_activity(
             text(
                 f"SELECT id, title, summary, document_date, public_url "
                 f"FROM economy_items "
-                f"WHERE {where} "
+                f"WHERE {where}{live_sql(db)} "
                 f"ORDER BY document_date ASC NULLS LAST LIMIT :lim"
             ),
             params,
@@ -1469,7 +1471,7 @@ def get_fts_recipients(
         # hides the block cleanly when items is empty.
         return {"opportunity_id": opportunity_id, "anchor": {"programme": eff_programme, "title": inferred_anchor}, "items": []}
 
-    where = ["item_type = 'funding_recipient'", "removed_at IS NULL"]
+    where = ["item_type = 'funding_recipient'"]
     params: Dict[str, Any] = {}
     if eff_programme:
         where.append("(summary ILIKE :prog OR title ILIKE :prog)")
@@ -1483,7 +1485,7 @@ def get_fts_recipients(
         rows = db.execute(
             text(
                 "SELECT id, body_code, title, summary, public_url, document_date "
-                "FROM economy_items WHERE " + " AND ".join(where) + " "
+                "FROM economy_items WHERE " + " AND ".join(where) + live_sql(db) + " "
                 "ORDER BY document_date DESC NULLS LAST, id DESC LIMIT :limit"
             ),
             params,
@@ -1537,7 +1539,6 @@ def get_intl_coop_summary(
     where = [
         "body_code = 'commission'",
         "item_type = 'funding_recipient'",
-        "removed_at IS NULL",
         "body_txt ILIKE :bc",
     ]
     params: Dict[str, Any] = {"bc": f"%Beneficiary country: %{country}%"}
@@ -1563,7 +1564,7 @@ def get_intl_coop_summary(
     cutoff = datetime.utcnow().year - years_back
     where.append("body_txt ~* :yr")
     params["yr"] = rf"Year: ({cutoff}|{'|'.join(str(y) for y in range(cutoff+1, datetime.utcnow().year + 1))})"
-    clause = " AND ".join(where)
+    clause = " AND ".join(where) + live_sql(db)
 
     rows = db.execute(
         text(
@@ -2206,7 +2207,7 @@ def get_unified_feed(
         if beneficiary_country:
             where.append("(title ILIKE :bcountry OR summary ILIKE :bcountry)")
             params["bcountry"] = f"%{beneficiary_country}%"
-        return " AND ".join(where), params
+        return " AND ".join(where) + live_sql(db), params
 
     def _agency_count() -> int:
         clause, params = _agency_where_params()
@@ -2250,7 +2251,6 @@ def get_unified_feed(
         where = [
             "body_code = 'commission'",
             "item_type = 'funding_recipient'",
-            "removed_at IS NULL",
         ]
         params: Dict[str, Any] = {}
         # Only one of the three external-action programmes per row; we always
@@ -2277,7 +2277,7 @@ def get_unified_feed(
                 kw_ors.append(f"(title ILIKE :{pn} OR body_txt ILIKE :{pn})")
                 params[pn] = f"%{kw}%"
             where.append("(" + " OR ".join(kw_ors) + ")")
-        return " AND ".join(where), params
+        return " AND ".join(where) + live_sql(db), params
 
     def _intl_coop_count() -> int:
         clause, params = _intl_coop_where_params()
@@ -2687,7 +2687,7 @@ def get_unified_feed(
                                     "  AND " + (
                                         # ILIKE q if provided, no-op otherwise
                                         "(title ILIKE :q OR summary ILIKE :q) " if q else "TRUE "
-                                    )
+                                    ) + live_sql(db)
                                 ),
                                 {"types": list(_AGENCY_ITEM_TYPES), "now": now,
                                  **({"q": f"%{q}%"} if q else {})},
@@ -3141,7 +3141,7 @@ def get_bodies(
                 "SELECT body_code, count(*) AS total, "
                 "       count(*) FILTER (WHERE document_date > :now OR document_date IS NULL) AS open_count "
                 "FROM economy_items "
-                "WHERE item_type = ANY(:types) "
+                "WHERE item_type = ANY(:types) " + live_sql(db) + " "
                 "GROUP BY body_code "
                 "ORDER BY open_count DESC NULLS LAST, total DESC"
             ),
@@ -3247,6 +3247,7 @@ async def get_dashboard_stats(
             "SELECT count(*) FROM economy_items "
             "WHERE item_type = ANY(:types) "
             "  AND (document_date > :now OR document_date IS NULL)"
+            + live_sql(db)
         ),
         {"types": list(_AGENCY_FUNDING_ITEM_TYPES), "now": now},
     ).scalar() or 0)

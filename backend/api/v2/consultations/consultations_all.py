@@ -29,6 +29,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Path as PathParam, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text
+from core.live_rows import live_mirror_sql
 from sqlalchemy.orm import Session
 
 from core.database import get_db
@@ -135,6 +136,8 @@ def _fetch(db, *, codes, institution, status, since, until, q, with_body=False, 
     specific_status = bool(status) and status != "all"
     # 1) public_consultations — the rich register (Have Your Say + agency mirror)
     where, params = ["1=1"], {}
+    if not include_removed:
+        where.append(live_mirror_sql(db))  # copies of removed or replaced agency rows
     if codes is not None:
         where.append(f"{_HYS_BODY} = ANY(:codes)")
         params["codes"] = list(codes)

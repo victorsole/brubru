@@ -47,10 +47,11 @@ def _as_date(v):
 
 
 def _rows(db):
+    from core.live_rows import live_sql
     return db.execute(text(
         "SELECT id, body_code, title, summary, public_url, document_date, body_txt "
         "FROM economy_items "
-        "WHERE item_type = 'consultation' AND title IS NOT NULL "
+        "WHERE item_type = 'consultation' AND title IS NOT NULL " + live_sql(db) + " "
         "ORDER BY document_date DESC NULLS LAST, id DESC"
     )).mappings().all()
 

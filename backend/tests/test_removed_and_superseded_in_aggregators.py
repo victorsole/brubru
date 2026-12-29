@@ -62,7 +62,7 @@ CREATE TABLE public_consultations (
     dg_responsible text, policy_areas text[], start_date date, published_date date, end_date date,
     feedback_start_date date, feedback_end_date date, first_seen timestamp, last_updated timestamp,
     portal_url text, feedback_url text, feedback_count int, source_body text, objectives text,
-    outcome_summary text);
+    outcome_summary text, initiative_id text);
 CREATE TABLE eu_calendar_events (
     id uuid, institution text, title text, description text, source_url text, agenda_url text,
     start_date date, start_time time, first_seen timestamp, last_updated timestamp, event_type text,

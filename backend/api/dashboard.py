@@ -18,6 +18,7 @@ from typing import Any, Iterable, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import text
+from core.live_rows import live_mirror_sql
 from sqlalchemy.orm import Session
 
 from core.database import get_db
@@ -876,7 +877,7 @@ def _tile_voice_opportunities(db: Session, user: User) -> VoiceOpportunitiesTile
                     end_date,
                     policy_areas
                 FROM public_consultations
-                WHERE {where}
+                WHERE {where} AND {live_mirror_sql(db)}
                 ORDER BY end_date ASC
                 LIMIT :limit
                 """
