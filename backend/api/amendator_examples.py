@@ -78,9 +78,9 @@ def my_amendable_files(
           JOIN legislative_carriages lc ON lc.id = uct.carriage_id
          WHERE uct.user_id = :uid AND uct.archived_at IS NULL
            AND (lc.text_type = 'LEGISLATIVE' OR array_length(lc.celex_numbers, 1) > 0)
-           -- Same rule as the 'Load from Tracked Files' panel: adopted, completed and withdrawn
+           -- Same rule as the 'Load from Tracked Files' panel: adopted, completed, withdrawn and rejected
            -- acts are final, so they are not offered for amendment (29 Dec 2026 Chrome audit).
-           AND lc.current_status::text NOT IN ('ADOPTED', 'COMPLETED', 'WITHDRAWN')
+           AND lc.current_status::text NOT IN ('ADOPTED', 'COMPLETED', 'WITHDRAWN', 'REJECTED')
          ORDER BY uct.tracked_since DESC
          LIMIT :lim
         """

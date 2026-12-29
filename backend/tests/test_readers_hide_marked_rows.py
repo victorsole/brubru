@@ -53,7 +53,7 @@ def _schema(eng):
             "CREATE TABLE economy_items (id bigserial PRIMARY KEY, body_code text, item_type text, title text, "
             "summary text, public_url text, body_txt text, body_html text, document_date timestamptz, "
             "creation_date timestamptz, updated_at timestamptz DEFAULT now(), detected_lang text, guid text, "
-            "status text, deadline date, removed_at timestamptz, superseded_by bigint)"))
+            "status text, deadline timestamptz, removed_at timestamptz, superseded_by bigint, source_kind text)"))
         c.execute(text("CREATE TABLE economy_bodies (code text, acronym text, name text, family text, "
                        "mandate text, website text, folder text)"))
         c.execute(text("INSERT INTO economy_bodies VALUES ('ecb','ECB','ECB','f','m','w','ecb'),"
@@ -68,8 +68,8 @@ def _schema(eng):
                          f"{words} {mark} product passport")
                 item_id = c.execute(text(
                     "INSERT INTO economy_items (body_code,item_type,title,summary,public_url,body_txt,body_html,"
-                    "document_date,creation_date,guid,removed_at,superseded_by) VALUES (:b,:k,:t,:t,:u,:x,'',:d,now(),"
-                    ":g,:r,:s) RETURNING id"),
+                    "document_date,creation_date,guid,removed_at,superseded_by,status,deadline) VALUES (:b,:k,:t,:t,:u,:x,'',:d,now(),"
+                    ":g,:r,:s,'open',:d) RETURNING id"),
                     {"b": body, "k": kind, "t": f"{words} {mark}", "u": f"https://x/{body}/{kind}/{mark}",
                      "x": text_, "d": SOON, "g": f"{guid}-{mark}", "r": removed, "s": superseded}).scalar()
                 if kind == "consultation":
@@ -281,7 +281,7 @@ def test_tenderator_bodies(db):
 def test_tenderator_dashboard_agency_count(db):
     from api.tenderator import get_dashboard_stats
 
-    served = asyncio.run(get_dashboard_stats(current_user=SimpleNamespace(id=uuid.uuid4()), db=db))
+    served = get_dashboard_stats(current_user=SimpleNamespace(id=uuid.uuid4()), db=db)  # sync since 6310f9009
     assert served["kpis"]["open_opportunities"] == 1, served
 
 

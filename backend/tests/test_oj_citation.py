@@ -223,6 +223,7 @@ def test_a_cached_xref_serves_the_laws_own_citation(monkeypatch):
         def first(self): return ("OJ L 119, 4.5.2016, p. 1",)
 
     monkeypatch.setattr("api.v2.legislative.eur_lex._law_created_at", lambda db, c: None)
+    monkeypatch.setattr("api.v2.legislative.eur_lex._held_in_force", lambda db, c: None)  # the fake DB answers one column
     monkeypatch.setattr("api.v2.legislative.eur_lex._read_law_xref",
                         lambda db, c: {"eli": "http://data.europa.eu/eli/reg/2016/679/oj", "oj_reference": "L 119/1"})
     app.dependency_overrides[api_user_with_rate_limit] = lambda: User(email="t@example.com", role="admin")
