@@ -54,12 +54,35 @@ def test_a_short_page_keeps_what_it_says_and_the_disclaimer_is_no_article():
     assert esm.clean_esm("x", gate) == (None, None)
 
 
-def test_the_footer_and_a_loose_contact_card_go_too():
-    footer = '<div class="section-footer"><h3>Further information and related content</h3><a href="/y">Another item</a></div>'
+def test_related_content_authors_and_the_publication_disclaimer_stay():
+    related = ('<div class="block-further-information-and-related-content"><h3>Further information and related '
+               'content</h3><a href="/y">Sailing through new storms.pdf 1.06 MB</a></div>')
+    authors = ('<div class="block--view-mode-editor"><h3>Authors</h3><div class="card_profile--wrapper"><div '
+               'class="card_profile card_profile--contact"><div class="card_profile--name">Alex Writer</div>'
+               '<div class="card_profile--position">Senior Economist</div></div></div></div>'
+               '<div class="block--view-mode-copyright_disclaimer">Disclaimer: the views are those of the authors.</div>')
+    footer = f'<div class="section-footer">{related}{CARD}</div>'
+    txt, html = esm.clean_esm("x", _page(footer + authors, "<p>Presentation at a fireside chat.</p>"))
+    for kept in ("Sailing through new storms.pdf", "Further information", "Alex Writer", "Senior Economist",
+                 "views are those"):
+        assert kept in txt
+    for gone in ("Alex Example", "+352", "Contact"):
+        assert gone not in txt
+
+
+@pytest.mark.parametrize("head", ["ESM/EFSF DISCLAIMER", "ESM US QIB INVESTORS DISCLAIMER Basis of access",
+                                  "EFSD INVESTORS DISCLAIMER", "DISCLAIMER Basis of access"])
+def test_no_investor_disclaimer_is_ever_an_article(head):
+    gate = _page("", f"<p>{head}</p><p>Access to these materials is being made available.</p>" + PROSE, "ESM")
+    assert esm.clean_esm("x", gate) == (None, None)
+
+
+def test_a_loose_contact_card_goes_too():
     loose = ('<div class="nrmodule"><div class="nr-contact-name">Sam Sample</div>'
              '<div>Spokesperson for markets</div></div>')
-    txt, html = esm.clean_esm("x", _page(footer + loose))
-    assert "Another item" not in txt and "Sam Sample" not in txt and "Spokesperson for markets" not in html
+    loose = loose.replace("</div></div>", '</div><div>+00 000 000 009</div></div>')
+    txt, html = esm.clean_esm("x", _page(loose + PROSE))   # not at the end: only the card rule reaches it
+    assert "Sam Sample" not in txt and "Spokesperson for markets" not in html and "lender of last" in txt
 
 
 def test_a_signature_with_no_heading_goes_and_an_address_in_the_prose_is_replaced():
@@ -82,13 +105,28 @@ def test_a_pdf_body_is_left_alone():
 def test_what_is_not_news_and_translated_copies_are_not_listed():
     day, other = "2026-05-12", "2026-05-13"
     rows = {"https://a/1": ("Ann Person interviewed by Capital (Bulgaria)", day),
+            "https://a/9": ("Ann Person in interview with Ta Nea", "2020-01-01"),
             "https://a/2": ("Ann Person interviewed by Capital (Bulgarian version)", day),
             "https://a/3": ("Ann Person interviewed by Politis (Greek version)", day),     # no English twin
             "https://a/4": ("ESM quiz", day), "https://a/5": ("Test scheduler2", day),
             "https://a/videos-and-photos/6": ("Ann Person at the Eurogroup", day),
             "https://a/7": ("Ann Person interviewed by Capital (Bulgarian version)", other),
             "https://a/8": ("Quizzing the markets: a speech", day)}
-    assert sorted(esm.news_only(rows)) == ["https://a/1", "https://a/3", "https://a/7", "https://a/8"]
+    assert sorted(esm.news_only(rows)) == ["https://a/1", "https://a/3", "https://a/8", "https://a/9"]
+
+
+@pytest.mark.parametrize("english,day,dropped", [
+    ("Ann Person in interview with Euro Finance", "2019-03-21", True),       # a day apart, same outlet
+    ("Ann Person in interview with Euro Finance", "2019-03-20", False),      # two days
+    ("Ann Person speaks at the Euro Finance conference", "2019-03-22", False),   # not an interview
+    ("Ann Person in interview with Die Zeit", "2019-03-22", False),          # another outlet
+    ("Bo Other in interview with Euro Finance", "2019-03-22", False),        # another person
+])
+def test_a_translation_is_dropped_only_for_its_own_english_twin(english, day, dropped):
+    version = "Ann Person in interview with Euro Finance magazine (German version)"
+    rows = {"u/speeches/v": (version, "2019-03-22"), "u/x/e": (english, day),
+            "u/x/n": ("Ann Person in interview with Kathimerini", "2018-01-01")}
+    assert ("u/speeches/v" not in esm.news_only(rows)) is dropped
 
 
 def test_the_walk_lists_and_stores_esm_clean(monkeypatch):

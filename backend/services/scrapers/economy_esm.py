@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import logging
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import re
 
@@ -97,13 +97,13 @@ def _event_date(row) -> datetime | None:
 
 
 # --- what an ESM page holds that is not the item ---------------------------
-# Every page carries a site banner and ends with a press-contact block (names, titles, telephone
-# numbers, e-mail addresses): personal data that says nothing about the item. Two markups: the
-# current card_profile footer, and the older "#contacts" block still on pre-2026 pages.
-_BOILERPLATE = (".region-notification-banner, .block-esm-notifications-banner, .section-footer, "
-                ".field--name-field-editor, .card_profile_group, [class*='card_profile--'], #contacts, "
-                ".block-further-information-and-related-content, .block--view-mode-social_links, "
-                ".block--view-mode-copyright_disclaimer, .block--view-mode-editor")
+# Every page carries a site banner, and most end with a press-contact block (names, titles, telephone
+# numbers, e-mail addresses): personal data that says nothing about the item. Only that goes: the
+# related content (attachments, slide file names), the authors and the publication disclaimer stay.
+_BANNER = ".region-notification-banner, .block-esm-notifications-banner, #contacts"
+_CARD_GROUP = ".field--name-field-editor, .card_profile_group--wrapper, .nrautowide"
+_CARD = ".card_profile--wrapper, .card_profile, .nrmodule"
+_CONTACT_TITLE = re.compile(r"(?:(?:press|media) )?contacts?", re.I)
 # Contacts typed into the article itself (joint releases list other institutions' people too): a
 # "Contacts" / "please contact" line, or a signature block with no heading, and after it only short
 # lines. Whatever address or number is left in the running text is replaced.
@@ -111,7 +111,7 @@ _CONTACT_HEAD = re.compile(r"(?:(?:press|media) )?contacts?[ \t]*:?|[^\n]{0,80}p
 _PERSONAL = re.compile(r"[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}|\(?\+\d{2,3}\)?[ \d]{6,}\d")
 _SENTENCE_END = (".", "?", "!", "\u201d", '"', "*", "-")
 _REMOVED = "(contact removed)"
-_DISCLAIMER = "ESM/EFSF DISCLAIMER"   # the investor gate a funding press release redirects to
+_DISCLAIMER = re.compile(r"INVESTORS DISCLAIMER|\b(?:ESM|EFS[FD])\b[^\n.]{0,60}DISCLAIMER\b|DISCLAIMER\s+Basis of access")
 
 
 def _cut_typed_contacts(soup) -> None:
@@ -139,6 +139,21 @@ def _cut_typed_contacts(soup) -> None:
         node.replace_with(_PERSONAL.sub(_REMOVED, node))
 
 
+def _cut_contact_cards(soup) -> None:
+    """The banner, every card holding a telephone number or address, and every block headed "Contact"."""
+    for node in soup.select(_BANNER):
+        node.decompose()
+    for group in soup.select(_CARD_GROUP):
+        if group.decomposed:
+            continue
+        head = group.find(["h2", "h3", "h4"])
+        if head and _CONTACT_TITLE.fullmatch(head.get_text(" ", strip=True)):
+            group.decompose()
+    for card in soup.select(_CARD):
+        if not card.decomposed and _PERSONAL.search(str(card)):
+            card.decompose()
+
+
 def clean_esm(body_txt: str | None, body_html: str | None) -> tuple[str | None, str | None]:
     """(body_txt, body_html) of an ESM page or stored row without banner and contacts.
 
@@ -146,18 +161,14 @@ def clean_esm(body_txt: str | None, body_html: str | None) -> tuple[str | None, 
     if not body_html or "<main" not in body_html and "<div" not in body_html and "<article" not in body_html:
         return body_txt, body_html
     soup = BeautifulSoup(body_html, "html.parser")
-    for node in soup.select(_BOILERPLATE):
-        node.decompose()
-    for name in soup.select("[class*='nr-contact']"):
-        if not name.decomposed:
-            (name.find_parent(class_="nrmodule") or name).decompose()
+    _cut_contact_cards(soup)
     _cut_typed_contacts(soup)
     txt, html = extract_html(str(soup))
     if not txt:   # too short for the extractor: keep what the page does say
         node = soup.find("main") or soup.find("article") or soup
         txt = clean(node.get_text("\n", strip=True)) or None
         html = str(node) if txt else None
-    if txt and _DISCLAIMER in txt[:400]:
+    if txt and _DISCLAIMER.search(txt[:600]):
         return None, None
     return txt, html
 
@@ -168,28 +179,42 @@ _VERSION = re.compile(r"\s*(?:\(|-\s*)(?:Bulgarian|Greek|French|German|Italian|S
                       r"Dutch|Portuguese) version\)?\s*$", re.I)
 
 
+_INTERVIEW = re.compile(r"interview|entrevista|intervista", re.I)
+_BEFORE_WITH = re.compile(r"^(.*?)\s+(?:interviewed by|(?:in )?(?:an )?interview with)\b", re.I)
+_NOT_AN_OUTLET = {"in", "with", "by", "the", "interview", "interviewed", "excerpts", "from", "version", "an", "a",
+                  "and", "of", "on", "for", "mit", "der", "die", "den", "im", "de", "le", "la", "il", "news",
+                  "agency", "newspaper", "magazine", "radio", "tv", "daily", "weekly"}
+
+
 def _words(title: str) -> set[str]:
-    drop = {"in", "with", "by", "the", "interview", "interviewed", "excerpts", "from", "version"}
-    return {w for w in re.findall(r"\w+", _VERSION.sub("", title).lower()) if w not in drop}
+    return {w for w in re.findall(r"\w+", _VERSION.sub("", title).lower()) if len(w) > 1}
+
+
+def _day_of(value) -> date | None:
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except ValueError:
+        return None
 
 
 def news_only(found: dict) -> dict:
     """{url: (title, date, ...)} without the pages that are not news (quiz, test pages, the videos
-    and photos section) and without a translated copy of an interview listed in English the same day.
-    A translation with no English twin is kept: it is the only copy."""
-    english: dict = {}
-    for url, row in found.items():
-        if not _VERSION.search(row[0]):
-            english.setdefault(str(row[1])[:10], []).append(_words(row[0]))
+    and photos section) and without a translated copy of an interview also listed in English: the
+    English one is itself an interview, at most a day apart and names the same outlet. A translation
+    with no such twin is kept: it is the only copy."""
+    english = [(row[0], _day_of(row[1]), _words(row[0])) for url, row in found.items()
+               if not _VERSION.search(row[0]) and (_INTERVIEW.search(row[0]) or "/interviews/" in url)]
+    # the people interviewed are whoever English titles name before "in interview with": not outlets
+    people = {w for row in found.values() if (m := _BEFORE_WITH.search(row[0])) for w in _words(m.group(1))}
     out = {}
     for url, row in found.items():
         title = row[0]
         if _NOT_NEWS.search(title) or "/videos-and-photos/" in url:
             continue
         if _VERSION.search(title):
-            mine = _words(title)
-            need = max(2, min(3, len(mine)))
-            if any(len(mine & other) >= need for other in english.get(str(row[1])[:10], [])):
+            mine, when = _words(title), _day_of(row[1])
+            if when and any(day and abs((day - when).days) <= 1 and mine & other - people - _NOT_AN_OUTLET
+                            and mine & other & people for _, day, other in english):
                 continue
         out[url] = row
     return out
