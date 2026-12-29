@@ -44,8 +44,20 @@ if settings.ENVIRONMENT == "production":
         pool_recycle=300,  # Recycle connections after 5 minutes
         pool_timeout=30,  # Timeout for getting connection from pool
     )
+elif not _os.environ.get("RAILWAY_ENVIRONMENT") and _os.environ.get("BRUBRU_LOCAL_POOL") != "1":
+    # Off Railway (local scripts, backfills, agents' read-only checks): one connection per open
+    # session, nothing held idle. The Supabase session pooler admits 15 clients in all, production
+    # included; each local script used to keep a 5+5 pool, so two or three of them filled it and
+    # every other client, production too, got EMAXCONNSESSION (29 Dec 2026, three times in a morning).
+    # A local dev backend that wants a pool sets BRUBRU_LOCAL_POOL=1.
+    engine = create_engine(
+        settings.DATABASE_URL,
+        echo=settings.DEBUG,
+        pool_pre_ping=True,
+        poolclass=NullPool,
+    )
 else:
-    # Development: Use connection pooling
+    # Railway (prod runs this branch: ENVIRONMENT is unset there) and opted-in local backends
     engine = create_engine(
         settings.DATABASE_URL,
         echo=settings.DEBUG and not _RAILWAY_PROD,  # SQL echo in LOCAL dev only; never on Railway
