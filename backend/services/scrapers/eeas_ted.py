@@ -147,6 +147,72 @@ def _item(row: dict, now: datetime) -> Item:
                                      "deadline": deadline})
 
 
+_PORTAL_CLOSED = text("""SELECT tender_reference, title, description, contract_type, published_at, deadline, source_url
+                           FROM ft_calls_for_tenders
+                          WHERE contracting_authority ILIKE '%External Action%' AND status = 'closed'
+                            AND is_test IS NOT TRUE
+                          ORDER BY published_at, tender_reference""")
+_PAGES = text("""SELECT public_url, body_html, body_txt, tender_reference, source_kind FROM economy_items
+                  WHERE body_code = 'eeas' AND item_type IN ('tender', 'framework', 'eoi_call')
+                    AND removed_at IS NULL AND coalesce(source_kind, '') <> 'eeas_ted'""")
+
+
+def portal_history(own: list[Item]) -> list[Item]:
+    """The EEAS's closed procedures the F&T portal table holds and no EEAS page names, one a procedure.
+    No TED read, and nothing is written to `tenders` or to the portal table."""
+    from services.retention import expired_item
+
+    db = SessionLocal()
+    try:
+        rows = [dict(r) for r in db.execute(_PORTAL_CLOSED).mappings()]
+        held = [tuple(r) for r in db.execute(_PAGES)]
+    finally:
+        db.close()
+    portal = {r[0]: r[3] for r in held if str(r[4] or "").endswith("_ft_notice")}
+    pages = " ".join([f"{r[0]} {r[1] or ''} {r[2] or ''}" for r in held if not str(r[4] or "").endswith("_ft_notice")]
+                     + [f"{i.public_url} {i.body_html or ''} {i.body_txt or ''}" for i in own
+                        if not str(i.source_kind).endswith("_ft_notice")])
+    seen = {_procedure(i.public_url) for i in own if str(i.source_kind).endswith("_ft_notice")}
+    now = datetime.now(timezone.utc)
+    out, named = [], 0
+    for row in rows:
+        reference, url = row["tender_reference"], row["source_url"]
+        procedure = re.sub(r"-[A-Z]+$", "", reference)
+        published, deadline = _day(row["published_at"]), _day(row["deadline"])
+        if not url or procedure in seen or expired_item("tender", published and published.date(), deadline):
+            continue
+        seen.add(procedure)
+        if procedure in pages:
+            named += 1
+            continue
+        out.append(_portal_item(row, portal.get(url) or reference, published, deadline, now))
+    print(f"[INFO] eeas/tender from the F&T portal table: {len(rows)} closed, {len(out)} listed, "
+          f"{named} already named by an EEAS page", flush=True)
+    return out
+
+
+def _procedure(url: str) -> str:
+    return re.sub(r"-[A-Z]+$", "", (url or "").rstrip("/").rsplit("/", 1)[-1])
+
+
+def _portal_item(row: dict, reference: str, published, deadline, now: datetime) -> Item:
+    url, title = row["source_url"], clean(row["title"] or f"Procedure {reference}")
+    description = clean(row["description"] or "")
+    facts = [("Buyer", "European External Action Service (EEAS)"), ("Reference", reference),
+             ("Contract type", row["contract_type"] or ""),
+             ("Published", published.date().isoformat() if published else ""),
+             ("Deadline", deadline.date().isoformat() if deadline else ""), ("Status", "closed")]
+    lines = [f"{k}: {v}" for k, v in facts if v] + [url]
+    return Item(body_code="eeas", item_type="tender", title=title[:300], public_url=url,
+                body_txt="\n".join(x for x in [title, description, *lines] if x),
+                body_html=f"<h1>{html.escape(title)}</h1>"
+                          + (f"<p>{html.escape(description)}</p>" if description else "")
+                          + "<ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in lines) + "</ul>",
+                summary=clean(f"{reference} · closed"), document_date=published, creation_date=now,
+                source_kind="eeas_ft_notice", guid=row["tender_reference"],
+                extras={"tender_reference": reference, "status": "closed", "deadline": deadline})
+
+
 def ted_tenders(own: list[Item]) -> tuple[list[Item], dict]:
     """Items for the EEAS's own TED procedures that `own` (this run's items) and the list do not carry."""
     rows, held = read_tables()

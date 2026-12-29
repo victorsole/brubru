@@ -288,6 +288,10 @@ def ingest_eeas_tenders(*, fetch_bodies: bool = True) -> list[Item]:
     items = with_portal_notices("eeas", lambda: _run(_scrape_listing(
         "tender", _LISTINGS["tender"], fetch_bodies=fetch_bodies, scrolls=8, body_cap=60)))
     try:
+        items = items + eeas_ted.portal_history(items)
+    except Exception as exc:  # noqa: BLE001 -- the EEAS's own rows are still written
+        note_partial_read(f"EEAS: its closed portal procedures could not be read ({type(exc).__name__}: {exc})"[:300])
+    try:
         return items + eeas_ted.ted_tenders(items)[0]
     except Exception as exc:  # noqa: BLE001 -- the EEAS's own rows are still written
         note_partial_read(f"EEAS: its TED notices could not be read ({type(exc).__name__}: {exc})"[:300])

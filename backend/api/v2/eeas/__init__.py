@@ -48,7 +48,9 @@ router = make_single_body_folder(
                   "so `tender_reference` is empty on those. The list also carries the EEAS's own TED "
                   "competition and prior-information notices that its website does not (`tender_reference` is "
                   "then TED's procedure identifier): only notices where the EEAS is the sole buyer and the "
-                  "notice identifies it, one item a procedure.",
+                  "notice identifies it, one item a procedure. Closed EEAS procedures that no EEAS page names "
+                  "come from the Funding & Tenders portal, with the portal page as `public_url`. A TED copy "
+                  "is not listed while another item names the same procedure.",
          "procurement": True},
         {"item_type": "topic", "slug": "topics", "noun": "topic pages",
          "source": "a curated set of EEAS thematic and geographic reference pages.",

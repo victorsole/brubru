@@ -130,3 +130,116 @@ def test_funding_opportunities_shows_the_notice_once_and_links_the_eeas_copy(mon
     out = opportunities._same_as(_DB(), [SimpleNamespace(src="ted", rid="7")], "https://x",
                                  {("eeas", "tender"): "/api/v2/eeas/tenders/{item_id}"})
     assert out == {("ted", "7"): ["https://x/api/v2/eeas/tenders/99"]} and "eeas_ted" in seen[0]
+
+
+def test_a_ted_copy_is_hidden_while_another_row_names_the_procedure_or_notice():
+    """The list's own condition, run by a database (sqlite with Postgres's two functions)."""
+    import sqlite3
+
+    from api.v2 import economy_endpoints
+
+    db = sqlite3.connect(":memory:")
+    db.create_function("strpos", 2, lambda s, x: None if s is None or x is None else s.find(x) + 1)
+    db.create_function("concat_ws", -1, lambda sep, *a: sep.join(str(x) for x in a if x is not None))
+    db.execute("CREATE TABLE economy_items (id INTEGER, body_code TEXT, item_type TEXT, source_kind TEXT, "
+               "public_url TEXT, body_html TEXT, body_txt TEXT, tender_reference TEXT, guid TEXT, removed_at TEXT)")
+    rows = [
+        (1, "eeas_ted", "ted/1", None, "uuid-a", "1-2026", None),     # the page lists it by procedure
+        (2, "html", "page/a", "see tender-details/uuid-a-CN", None, "g", None),
+        (3, "eeas_ted", "ted/3", None, "uuid-b", "3-2026", None),     # by the notice number
+        (4, "html", "page/b", "TED 3-2026", None, "g", None),
+        (5, "eeas_ted", "ted/5", None, "uuid-c", "5-2026", None),     # named only by a removed row
+        (6, "html", "page/c", "uuid-c", None, "g", "2026-01-01"),
+        (7, "eeas_ted", "ted/7", None, None, "7-2026", None),         # no procedure id, nothing else
+        (8, "eeas_ted", "ted/8", None, "uuid-d", "8-2026", None),     # named only by its own kind
+        (9, "eeas_ted", "ted/9", "uuid-d", "other", "9-2026", None),
+    ]
+    db.executemany("INSERT INTO economy_items VALUES (?, 'eeas', 'tender', ?, ?, NULL, ?, ?, ?, ?)", rows)
+    condition = economy_endpoints._NO_SECOND_EEAS_COPY.format(live=" AND o.removed_at IS NULL")
+    listed = [r[0] for r in db.execute(f"SELECT id FROM economy_items WHERE {condition} ORDER BY id")]
+    assert listed == [2, 4, 5, 6, 7, 8, 9]
+
+
+@pytest.mark.parametrize("body, item_type, applies", [
+    ("eeas", "tender", True), ("eeas", "topic", False), ("easa", "tender", False)])
+def test_the_list_and_its_count_carry_the_condition_for_eeas_tenders_only(monkeypatch, body, item_type, applies):
+    from api.v2 import _removed_column, economy_endpoints
+
+    monkeypatch.setattr(_removed_column, "has_removed_at", lambda db: True)
+    monkeypatch.setattr(_removed_column, "has_superseded_by", lambda db: False)
+    seen = []
+
+    class _DB:
+        def execute(self, statement, params=None):
+            seen.append(str(statement))
+            return SimpleNamespace(scalar=lambda: 0, fetchall=lambda: [])
+
+    economy_endpoints._list_items(_DB(), body, item_type, None, None, None, "recent", 1, 10, include_removed=True)
+    assert len(seen) == 2
+    assert [("o.removed_at IS NULL" in s and "eeas_ted" in s) for s in seen] == [applies, applies]
+
+
+def _portal(reference, **extra):
+    return {"tender_reference": reference, "title": f"Title {reference}", "description": "Guards <night>",
+            "contract_type": "Services", "published_at": datetime(2022, 3, 1, tzinfo=UTC),
+            "deadline": datetime(2022, 4, 1, tzinfo=UTC),
+            "source_url": f"https://portal/tender-details/{reference}", **extra}
+
+
+def _portal_db(monkeypatch, rows, pages, events=None):
+    class _DB:
+        def execute(self, statement):
+            sql = str(statement)
+            if "FROM ft_calls_for_tenders" in sql:
+                assert "status = 'closed'" in sql and "is_test IS NOT TRUE" in sql
+                return SimpleNamespace(mappings=lambda: rows)
+            assert "removed_at IS NULL" in sql and "<> 'eeas_ted'" in sql
+            return pages
+
+        def close(self):
+            events is None or events.append("closed")
+
+    monkeypatch.setattr(eeas_ted, "SessionLocal", _DB)
+
+
+def test_closed_portal_procedures_are_listed_once_unless_a_page_names_them(monkeypatch):
+    rows = [_portal("aaa-CN"), _portal("bbb"), _portal("ccc-CN"), _portal("ddd-CN"), _portal("ddd-PIN"),
+            _portal("eee-CN"), _portal("old-CN", published_at=datetime(2017, 1, 1, tzinfo=UTC),
+                                       deadline=datetime(2017, 2, 1, tzinfo=UTC)),
+            _portal("run-CN"), _portal("fff-CN")]
+    pages = [("https://eeas/page", '<a href="https://portal/tender-details/aaa-CN">portal</a>', None, None, "html"),
+             (rows[2]["source_url"], None, "ccc-CN", "EEAS/DEL/2022/OP/1", "eeas_ft_notice")]
+    events = []
+    _portal_db(monkeypatch, rows, pages, events)
+    own = [Item(body_code="eeas", item_type="tender", title="t", public_url="u", body_txt="procedure bbb",
+                source_kind="html"),
+           Item(body_code="eeas", item_type="tender", title="t", public_url="https://portal/tender-details/run-CN",
+                body_txt="follows procedure eee", source_kind="eeas_ft_notice")]     # a portal text names nothing
+    items = eeas_ted.portal_history(own)
+    assert [i.guid for i in items] == ["ccc-CN", "ddd-CN", "eee-CN", "fff-CN"] and events == ["closed"]
+    held, fresh = items[0], items[2]
+    assert held.extras["tender_reference"] == "EEAS/DEL/2022/OP/1"      # the reference the stored row has
+    assert fresh.extras == {"tender_reference": "eee-CN", "status": "closed",
+                            "deadline": datetime(2022, 4, 1, tzinfo=UTC)}
+    assert fresh.public_url == rows[5]["source_url"] and fresh.source_kind == "eeas_ft_notice"
+    assert "Guards <night>" in fresh.body_txt and "Guards &lt;night&gt;" in fresh.body_html
+
+
+def test_the_eeas_job_adds_the_portal_history_before_it_asks_ted(monkeypatch):
+    from services.scrapers import agency_procurement
+
+    own = Item(body_code="eeas", item_type="tender", title="page", public_url="u")
+    past = Item(body_code="eeas", item_type="tender", title="portal", public_url="v")
+    asked = []
+    monkeypatch.setattr(agency_procurement, "with_portal_notices", lambda *a, **k: [own])
+    monkeypatch.setattr(eeas_ted, "portal_history", lambda items: [past])
+    monkeypatch.setattr(eeas_ted, "ted_tenders", lambda items: (asked.append(list(items)) or [], {}))
+    take_partial_reads()
+    assert economy_eeas.ingest_eeas_tenders() == [own, past] and asked == [[own, past]]
+
+    def broken(items):
+        raise RuntimeError("no table")
+
+    monkeypatch.setattr(eeas_ted, "portal_history", broken)
+    assert economy_eeas.ingest_eeas_tenders() == [own]
+    assert "closed portal procedures could not be read" in take_partial_reads()[0]

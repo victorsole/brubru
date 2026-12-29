@@ -195,12 +195,24 @@ _DETAIL_COLS = "id, body_code, item_type, title, summary, public_url, body_txt, 
 _PROCUREMENT_COLS = ", tender_reference, status, deadline"
 
 
+# The EEAS's TED copy of a procedure is hidden while another EEAS row names that procedure or notice: the
+# site or the portal may list it after the TED step added it, and nothing removes the copy. By id it still answers.
+_NO_SECOND_EEAS_COPY = (
+    "NOT (coalesce(economy_items.source_kind, '') = 'eeas_ted' AND EXISTS (SELECT 1 FROM economy_items o "
+    "WHERE o.body_code = 'eeas' AND o.item_type = 'tender' AND coalesce(o.source_kind, '') <> 'eeas_ted'{live} AND ("
+    "strpos(concat_ws(' ', o.public_url, o.body_html, o.body_txt), "
+    "economy_items.tender_reference) > 0 "
+    "OR strpos(concat_ws(' ', o.public_url, o.body_html, o.body_txt), economy_items.guid) > 0)))")
+
+
 def _list_items(db: Session, body_code: str, item_type: str, q, since, until, order,
                 page, limit, include_body: bool = False, procurement: bool = False, window=None,
                 status=None, deadline_from=None, deadline_to=None, include_removed: bool = False):
     where = ["body_code = :bc", "item_type = :it"]
     # migrations 360 and 390: gone from the source, or replaced; both kept by id
     where += live_where(db, include_removed=include_removed)
+    if (body_code, item_type) == ("eeas", "tender"):
+        where.append(_NO_SECOND_EEAS_COPY.format(live="".join(f" AND {c}" for c in live_where(db, "o"))))
     params = {"bc": body_code, "it": item_type, "limit": limit, "offset": (page - 1) * limit}
     date_sort = _PROC_DATE_SORT if procurement else _DATE_SORT
     # The incremental-sync window and orders (23 Oct 2026): every factory list carried
