@@ -6220,7 +6220,7 @@
       "emptyFiles": "No hi ha llistes de votació sobre els expedients que segueixes."
     },
     "title": "Votacions",
-    "intro": "Com ha votat el Parlament els expedients del teu interès: comissió i ple, ordenats com el PE no ho fa.",
+    "intro": "Com han votat el Parlament i el Consell els expedients del teu interès: resultats de comissió, ple i Consell.",
     "committee": "Comissió",
     "plenary": "Ple",
     "committeeResults": "Resultats en comissió",

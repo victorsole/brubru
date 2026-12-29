@@ -697,7 +697,7 @@ export const VotesTab = () => {
       <MeubHeader
         icon={mdiGavel}
         title={t('votes.title', 'Votes')}
-        subtitle={t('votes.intro', 'How the Parliament voted on the dossiers in your interests: committee and plenary, ordered the way the EP does not.')}
+        subtitle={t('votes.intro', 'How the Parliament and the Council voted on the dossiers in your interests: committee, plenary and Council results.')}
         aside={stats && (
           <div className="votes-tab__stats">
             <span><b>{stats.committee}</b> {t('votes.committeeVotes', 'committee')}</span>
