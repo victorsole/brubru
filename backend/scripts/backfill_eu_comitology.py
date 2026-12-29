@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _specialised_helpers import ChunkedDb  # noqa: E402
-from services.retention import expired_comitology  # noqa: E402
+from services.retention import COMITOLOGY_FROM, expired_comitology  # noqa: E402
 
 BASE = "https://ec.europa.eu/transparency/comitology-register/core/api/front"
 # The Comitology Register is an Angular SPA. /screen/documents/{ref} on its own
@@ -289,8 +289,11 @@ def upsert_documents(db: ChunkedDb, throttle: float, dry_run: bool, limit: int =
             doc_ref = row.get("documentReference")
             if not doc_ref:
                 continue
-            # Never write back what services/retention.py deletes: the walk reads the whole register.
-            if expired_comitology(row.get("creationDate"), row.get("meetingStartDate"), row.get("meetingEndDate")):
+            # The walk reads the whole register; only COMITOLOGY_FROM onwards is stored or refreshed.
+            # This rule governs the SYNC only. Deletion is the purge's rule in services/retention.py,
+            # still cut at FLOOR (2019): never pass COMITOLOGY_FROM there without Victor's decision.
+            if expired_comitology(row.get("creationDate"), row.get("meetingStartDate"),
+                                  row.get("meetingEndDate"), floor=COMITOLOGY_FROM):
                 counts["expired"] += 1
                 continue
             dt = row.get("documentType") or {}
@@ -350,7 +353,7 @@ def upsert_documents(db: ChunkedDb, throttle: float, dry_run: bool, limit: int =
     if not dry_run:
         db.commit()
     print(f"[DONE documents] upserted={counts['upserted']:,} of {total:,} "
-          f"(pages {first_page}..{page - 1}), {counts['expired']:,} older than the retention floor left out")
+          f"(pages {first_page}..{page - 1}), {counts['expired']:,} dated before {COMITOLOGY_FROM} left out")
     return counts["upserted"]
 
 
