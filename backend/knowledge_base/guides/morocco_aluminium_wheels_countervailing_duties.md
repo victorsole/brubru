@@ -2,6 +2,7 @@
 
 ## QUICK FACTS
 
+- **Duty rates: DMA 31.4%, Hands 8 5.6%, ALL OTHER imports from Morocco 31.4%.** The rate for all others was corrected from 5.6% by Implementing Regulation (EU) 2025/828 of 28 April 2025 (https://eur-lex.europa.eu/eli/reg_impl/2025/828/oj).
 - **Short name:** Morocco ARW countervailing duties / Reg 2025/500
 - **Full title:** Commission Implementing Regulation (EU) 2025/500 of 13 March 2025 imposing definitive countervailing duties on imports of certain aluminium road wheels originating in Morocco
 - **CELEX:** 32025R0500
@@ -18,7 +19,7 @@
 
 **What did the EU decide?** It imposed definitive countervailing (anti-subsidy) duties on aluminium road wheels imported from Morocco, after finding that two Moroccan exporting producers received countervailable subsidies that caused material injury to the EU wheel industry.
 
-**What are the duty rates?** Dika Morocco Africa S.A. (DMA): **31.4%** (TARIC additional code C897); Hands 8 S.A.: **5.6%** (C873); all other imports from Morocco: **5.6%** (C999). These are on top of the existing anti-dumping duties of 9.0% to 17.5% (Reg (EU) 2023/99).
+**What are the duty rates?** Dika Morocco Africa S.A. (DMA): **31.4%** (TARIC additional code C897); Hands 8 S.A.: **5.6%** (C873); all other imports from Morocco: **31.4%** (C999, corrected in April 2025). These are on top of the existing anti-dumping duties of 9.0% to 17.5% (Reg (EU) 2023/99).
 
 **Why is DMA's rate so much higher?** DMA is a subsidiary of the Chinese group CITIC Dicastal. Its overall subsidy rate was 31.45%, dominated by a preferential price of inputs (15.65%, cheap aluminium from related Chinese suppliers) and de facto loans linked to capital goods (5.44%) and inputs (2.03%), plus Moroccan tax and import-duty exemptions and grants.
 

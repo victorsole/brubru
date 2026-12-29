@@ -2,6 +2,7 @@
 
 ## QUICK FACTS
 
+- **RENEWED at the same rates (10.9% to 30.7%)** by Implementing Regulation (EU) 2026/1928 of 7 August 2026 after an expiry review (https://eur-lex.europa.eu/eli/reg_impl/2026/1928/oj). Also covers goods consigned from Morocco and Türkiye, and offshore installations.
 - **Short name:** China and Egypt GFF anti-subsidy duties / EU countervailing duties on glass fibre fabrics / 2020/776 / GFF CVD
 - **Full title:** Commission Implementing Regulation (EU) 2020/776 of 12 June 2020 imposing definitive countervailing duties on imports of certain woven and/or stitched glass fibre fabrics originating in the People's Republic of China and Egypt and amending Commission Implementing Regulation (EU) 2020/492 imposing definitive anti-dumping duties on imports of certain woven and/or stitched glass fibre fabrics originating in the People's Republic of China and Egypt
 - **CELEX:** 32020R0776

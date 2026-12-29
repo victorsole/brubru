@@ -2,6 +2,7 @@
 
 ## QUICK FACTS
 
+- **Status, 29 December 2026: still in force, under review.** Expiry review opened 30 September 2026, no result yet. The General Court dismissed the action of the Indonesian producer IRNC on 9 September 2026 (T-348/22). Indonesian duty extended to goods consigned from Taiwan, Türkiye and Vietnam (Implementing Regulation (EU) 2024/1268, https://eur-lex.europa.eu/eli/reg_impl/2024/1268/oj).
 - **Short name:** India and Indonesia stainless steel anti-subsidy duties / EU countervailing duties on SSCR / 2022/433 / SSCR CVD
 - **Full title:** Commission Implementing Regulation (EU) 2022/433 of 15 March 2022 imposing definitive countervailing duties on imports of stainless steel cold-rolled flat products originating in India and Indonesia and amending Implementing Regulation (EU) 2021/2012 imposing a definitive anti-dumping duty and definitively collecting the provisional duty imposed on imports of stainless steel cold-rolled flat products originating in India and Indonesia
 - **CELEX:** 32022R0433

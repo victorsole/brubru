@@ -2,6 +2,7 @@
 
 ## QUICK FACTS
 
+- **One undertaking accepted (9 February 2026): the CUPRA Tavascan**, made by Volkswagen (Anhui) and imported by SEAT, may enter without the duty under a minimum price and an annual quota (Implementing Regulation (EU) 2026/330, https://eur-lex.europa.eu/eli/reg_impl/2026/330/oj). The duty rates did NOT change. Accelerated reviews for Xiaomi EV and Beijing Automotive Group opened on 1 December 2026, no result yet.
 - **Short name:** China BEV countervailing duties / EU anti-subsidy duties on Chinese EVs / 2024/2754 / CN BEV CVD
 - **Full title:** Commission Implementing Regulation (EU) 2024/2754 of 29 October 2024 imposing a definitive countervailing duty on imports of new battery electric vehicles designed for the transport of persons originating in the People's Republic of China
 - **CELEX:** 32024R2754
@@ -47,7 +48,7 @@ The central legal finding is **threat of material injury under Article 8(8) of t
 
 The investigation found three categories of countervailable subsidies: (a) preferential financing from policy banks and state-owned commercial banks at below-market rates; (b) direct grants and tax revenue foregone (NEV subsidies, CIT reductions for high-tech enterprises, VAT exemptions); and (c) provision of goods and services for less than adequate remuneration (LTAR) — batteries (LFP cells), land use rights, electricity, aluminium.
 
-Five undertaking offers (one collective via CCCME, individual offers from BYD, Geely, SAIC, others) were **all rejected** for five reasons including product complexity (segment heterogeneity makes a minimum-import-price unworkable), monitoring risk, and SAIC's non-cooperation.
+Five undertaking offers (one collective via CCCME, individual offers from BYD, Geely, SAIC, others) were **all rejected in the 2024 decision** (one later offer, for the CUPRA Tavascan, was accepted in February 2026) for five reasons including product complexity (segment heterogeneity makes a minimum-import-price unworkable), monitoring risk, and SAIC's non-cooperation.
 
 ## STRUCTURE
 
