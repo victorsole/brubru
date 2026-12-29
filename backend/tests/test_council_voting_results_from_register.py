@@ -47,9 +47,13 @@ class _Old:
 
 class _DB:
     old = None
+    short_titles = [{"ref": "2026/0044(COD)", "title": "Wine names"}]
 
     def execute(self, statement, *a):
-        return _Result([TALLY] if "ep_roll_call_votes" in str(statement) else SHEETS)
+        sql = str(statement)
+        if "legislative_carriages" in sql:
+            return _Result(self.short_titles)
+        return _Result([TALLY] if "ep_roll_call_votes" in sql else SHEETS)
 
     def query(self, *a):
         return self
@@ -73,7 +77,7 @@ def test_the_list_carries_the_sheet_and_the_tally():
     r = _client(_DB()).get("/api/v2/council/council-voting-results")
     assert r.status_code == 200 and r.json()["total"] == 2
     first, second = r.json()["data"]
-    assert first["title"] == "Regulation on wine names"
+    assert first["title"] == "Wine names"
     assert (first["meeting_date"], first["document_date"][:10]) == ("2026-11-30", "2026-11-30")
     assert (first["interinstitutional_ref"], first["council_configuration"], first["document_ref"]) == (
         "2026/0044(COD)", "TTE", "ST 16638 2026 INIT")
@@ -169,7 +173,7 @@ class _Rewritten(_DB):
     def execute(self, statement, *a):
         sql = str(statement)
         if "ep_roll_call_votes" not in sql:
-            return _Result(SHEETS)
+            return _Result([] if "legislative_carriages" in sql else SHEETS)
         self.asked.append(sql)
         # only the columns the query names, as the database would
         columns = [c.strip() for c in sql.split("SELECT")[1].split("FROM")[0].split(",")]
@@ -200,10 +204,21 @@ def test_the_route_names_the_act_and_gives_the_vote_day_apart_from_the_sheet_day
 
     class _Late(_DB):
         def execute(self, statement, *a):
-            return _Result([] if "ep_roll_call_votes" in str(statement) else late)
+            sql = str(statement)
+            if "legislative_carriages" in sql:
+                return _Result([{"ref": "2026/0044(COD)", "title": "CO2 standards for new cars"}])  # another file's
+            return _Result([] if "ep_roll_call_votes" in sql else late)
 
     c = _client(_Late())
     one = c.get(f"/api/v2/council/council-voting-results/{SHEETS[0]['id']}").json()
     assert (one["title"], one["meeting_date"], one["document_date"][:10]) == (
         "Regulation on wine names", "2026-11-30", "2026-12-18")
     assert c.get("/api/v2/council/council-voting-results?published_from=2026-12-18").json()["total"] == 1
+
+
+def test_the_route_and_the_stored_row_take_the_title_from_one_function():
+    from services.scrapers import council_vote_titles as titles
+    s = SHEETS[0]
+    stored = titles.sheet_title(s["body"], s["title"], "Wine names", "2026/0044(COD)")
+    served = _client(_DB()).get(f"/api/v2/council/council-voting-results/{s['id']}").json()["title"]
+    assert served == stored == "Wine names"

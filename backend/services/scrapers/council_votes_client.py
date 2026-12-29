@@ -101,7 +101,6 @@ def parse_pdf(pdf_bytes: bytes) -> Dict:
     return {
         "pages": pages,
         "procedure_ref": re.sub(r"\s+", "", proc.group(1)) if proc else None,
-        "act_title": titles.note_act_title(p1) if "voting result" in p1.lower() else None,
         "config_raw": config_raw,
         "meeting_no": meeting_no,
         "page_text": p1,

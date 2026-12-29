@@ -34,9 +34,6 @@ _TALLIES = """
            updated_at
       FROM ep_roll_call_votes WHERE level = 'council'"""
 
-_PREFIX = re.compile(r"^\W*voting result\W*", re.I)
-_TAIL = re.compile(r"\s*\W?\s*(?:Adoption of the legislative act|\d{4}\w{0,2}\s+meeting of the Council).*$",
-                   re.I | re.S)
 _FILE = re.compile(r"Interinstitutional File\s*:\s*(\d{4}/\d{3,4})\s*\(\s*([A-Z]{2,4})\s*\)")
 
 
@@ -95,19 +92,13 @@ def configuration_code(body: str) -> Optional[str]:
     return next((code for start, code in _CONFIGURATIONS if letters.startswith(start)), None)
 
 
-def title_of(raw: str) -> str:
-    """The register's heading without its prefix and tail, when the sheet's text gives no name."""
-    cut = _TAIL.sub("", _PREFIX.sub("", " ".join((raw or "").split()))).strip(" -•·")
-    return cut or " ".join((raw or "").split())
-
-
-def sheet_from(row: dict, tally: Optional[dict]) -> Sheet:
+def sheet_from(row: dict, tally: Optional[dict], short_titles: Optional[dict] = None) -> Sheet:
     body = " ".join((row["body"] or "").split())
     ref = _FILE.search(body)
     procedure = f"{ref.group(1)}({ref.group(2)})" if ref else None
     published = row["published_date"].date() if row["published_date"] else None
-    # The act's own name, read by the cleaner of the stored vote rows (B188).
-    title = titles.note_act_title(titles.note_of(body, row["title"])) or title_of(row["title"])
+    # The same function as the stored vote row (B188), so the API and the MEUB card agree.
+    title = titles.sheet_title(body, row["title"], (short_titles or {}).get(procedure), procedure)
     parts, extra = [body] if body else [row["title"]], []
     s = Sheet(id=row["id"], reference=reg.reference(row["external_id"]), url=row["url"],
               title=title, body_txt="", body_html="",
@@ -149,7 +140,10 @@ def load(db: Session) -> list[Sheet]:
     """Every voting-result sheet held, newest first (234 on 27 Dec 2026, about 1 KB each)."""
     tallies = {r["vote_key"]: dict(r) for r in db.execute(text(_TALLIES)).mappings()}
     rows = [dict(r) for r in db.execute(text(_SHEETS)).mappings()]
-    by_key = {r["external_id"]: sheet_from(r, tallies.get(f"council-{r['external_id']}")) for r in rows}
+    found = (_FILE.search(" ".join((r["body"] or "").split())) for r in rows)
+    short = titles.short_titles(db, [f"{m.group(1)}({m.group(2)})" for m in found if m])
+    by_key = {r["external_id"]: sheet_from(r, tallies.get(f"council-{r['external_id']}"), short)
+              for r in rows}
     for old, new in superseded(by_key).items():
         by_key[old].superseded_by = by_key[new].id
         # The item changed when its revision arrived.

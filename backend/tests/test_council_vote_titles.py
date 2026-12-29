@@ -101,3 +101,26 @@ def test_a_short_name_that_shares_under_half_its_words_is_not_used():
     assert titles._stems(short) & titles._stems(note)            # something is shared
     assert not titles.names_the_same_act(short, note)
     assert titles.readable_title(note, short, "2025/0900(APP)").startswith("Council Decision amending the Act")
+
+
+@pytest.mark.parametrize("split, whole", [
+    ("Regulation amending Regulation (EU) 20 17/625", "Regulation amending Regulation (EU) 2017/625"),
+    ("Regulation laying down (EU) 20 22/2056", "Regulation laying down (EU) 2022/2056"),
+    ("Regulation amending Regulation (EU) 2017/ 1132", "Regulation amending Regulation (EU) 2017/1132"),
+    ("Regulation amending Regulation (EU) 2019 /818", "Regulation amending Regulation (EU) 2019/818"),
+    ("Council Directive repealing Directives 20 09/43/EC", "Council Directive repealing Directives 2009/43/EC"),
+])
+def test_a_split_act_number_is_joined(split, whole):
+    assert titles.note_act_title(split) == whole
+
+
+@pytest.mark.parametrize("name", [
+    "Regulation (EU) 2017/625 and Regulation (EU) No 883/2004",
+    "Decision on the 2021 / 2022 marketing year",
+    "Regulation for the 20 1/2 tonne class",            # no act number introduces it
+    "Protocol No 37 1/2 on coal",                       # joined it would be no year
+    "Regulation amending Annex 20 17/3",                # not after words that introduce a number
+    "Directive 2009/43/EC 20 of the Council",
+])
+def test_no_real_space_is_taken_out(name):
+    assert titles.note_act_title(name) == name

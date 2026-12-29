@@ -12,6 +12,8 @@ import re
 from datetime import date
 from typing import Optional
 
+from sqlalchemy import text as _sql
+
 _SPACE = re.compile(r"\s+")
 _BULLETS = "•■·◦▪"
 _DASHES = "\\-–—‒―‐‑"            # older sheets use the figure dash
@@ -28,6 +30,11 @@ _FIRST_READING = re.compile(
 _EP_AND_COUNCIL = re.compile(
     r"^(regulation|directive|decision) of the european parliament and of the counc ?il\b", re.I)
 _COUNCIL_ACT = re.compile(r"^council (regulation|directive|decision)\b", re.I)
+# An act number the PDF splits: "(EU) 20 17/625", "(EU) 2017/ 1132", "(EU) 2019 /818". Only after
+# the words that introduce an act number, so no other space is ever taken out.
+_CITED = r"((?:\((?:EU|EC|EEC|Euratom)\)|\bNo|\bDirectives?|\bRegulations?|\bDecisions?)\s+)"
+_SPLIT_YEAR = re.compile(_CITED + r"(?=(?:19|20|1 9|2 0))(\d{1,3}) (\d{1,3})(?=\s?/\s?\d)")
+_SPLIT_SLASH = re.compile(_CITED + r"((?:19|20)\d\d)(?: /|/ )(?=\d)")
 _MONTHS = ("january february march april may june july august september october november december").split()
 _MONTH = "|".join(_MONTHS)
 # A day, or a range ("11-12 May", "7 and 8 December", "30 November and 1 December"): groups are the
@@ -44,6 +51,12 @@ _MEETING = re.compile(
 
 def _flat(text: str) -> str:
     return _SPACE.sub(" ", text or "").strip()
+
+
+def _join_act_numbers(title: str) -> str:
+    title = _SPLIT_YEAR.sub(lambda m: m.group(1) + m.group(2) + m.group(3)
+                            if len(m.group(2) + m.group(3)) == 4 else m.group(0), title)
+    return _SPLIT_SLASH.sub(r"\1\2/", title)
 
 
 def note_act_title(text: str) -> Optional[str]:
@@ -65,6 +78,7 @@ def note_act_title(text: str) -> Optional[str]:
         return None
     flat = _FIRST_READING.sub("", flat)
     flat = re.sub(r"(?<=\w) -(?=\w)", "-", flat)          # "heavy -duty", as the PDF splits it
+    flat = _join_act_numbers(flat)
     flat = flat.strip(f" -–—‒―‐‑{_BULLETS}.;:")
     if not flat:
         return None
@@ -117,6 +131,38 @@ def readable_title(note_text: str, carriage_title: Optional[str],
         if not note or names_the_same_act(short, note):
             return short
     return note
+
+
+# The tracker's title of each procedure file; the first by id where two rows share a file.
+_SHORT_TITLES = """
+    SELECT oeil_procedure_ref AS ref, title FROM legislative_carriages
+     WHERE oeil_procedure_ref = ANY(:refs) ORDER BY id"""
+
+
+def short_titles(db, refs) -> dict:
+    refs = sorted({r for r in refs if r})
+    found: dict = {}
+    if refs:
+        for row in db.execute(_sql(_SHORT_TITLES), {"refs": refs}).mappings():
+            found.setdefault(row["ref"], row["title"])
+    return found
+
+
+_PREFIX = re.compile(r"^\W*voting result\W*", re.I)
+_TAIL = re.compile(r"\s*\W?\s*(?:Adoption of the legislative act|\d{4}\w{0,2}\s+meeting of the Council).*$",
+                   re.I | re.S)
+
+
+def title_of(raw: str) -> str:
+    """The register's heading without its prefix and tail, when no act name can be read."""
+    cut = _TAIL.sub("", _PREFIX.sub("", _flat(raw))).strip(" -•·")
+    return cut or _flat(raw)
+
+
+def sheet_title(sheet_text: str, heading: str, short_title: Optional[str],
+                procedure_ref: Optional[str]) -> str:
+    """The one title of a voting sheet: the stored vote row (writer and repair) and the API."""
+    return readable_title(note_of(sheet_text, heading), short_title, procedure_ref) or title_of(heading)
 
 
 def meeting(text: str) -> tuple[Optional[str], Optional[str]]:

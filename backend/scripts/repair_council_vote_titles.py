@@ -25,9 +25,7 @@ from services.scrapers import council_vote_titles as titles
 
 _ROWS = """
     SELECT v.vote_key, v.title, v.subject, v.vote_date, v.sitting_date, v.procedure_ref,
-           p.title AS sheet_title, p.html_content AS body,
-           (SELECT c.title FROM legislative_carriages c
-             WHERE c.oeil_procedure_ref = v.procedure_ref ORDER BY c.id LIMIT 1) AS short_title
+           p.title AS sheet_title, p.html_content AS body
       FROM ep_roll_call_votes v
       LEFT JOIN institutional_publications p
         ON p.source_slug = 'consilium_register' AND 'council-' || p.external_id = v.vote_key
@@ -46,11 +44,11 @@ _UPDATE = """
 def repaired(row) -> dict:
     """The four values the row should hold. A value that cannot be read stays as it is."""
     body = row["body"] or ""
-    note = titles.note_of(body, row["sheet_title"] or row["title"])
     day = titles.vote_day(body)
     return {
         "vote_key": row["vote_key"],
-        "title": titles.readable_title(note, row["short_title"], row["procedure_ref"]) or row["title"],
+        "title": titles.sheet_title(body, row["sheet_title"] or row["title"], row["short_title"],
+                                    row["procedure_ref"]),
         "subject": titles.meeting(body)[1] or row["subject"],
         "vote_date": day or row["vote_date"],
         "sitting_date": day or row["sitting_date"],
@@ -64,6 +62,9 @@ def main(argv=None) -> int:
     db = SessionLocal()
     try:
         rows = [dict(r) for r in db.execute(text(_ROWS)).mappings()]
+        short = titles.short_titles(db, [r["procedure_ref"] for r in rows])
+        for row in rows:
+            row["short_title"] = short.get(row["procedure_ref"])
         changes = []
         for row in rows:
             new = repaired(row)

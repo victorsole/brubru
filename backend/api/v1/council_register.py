@@ -514,7 +514,7 @@ class CouncilVotingResultModel(CouncilRegisterItemModel):
     votes_abstention: Optional[int] = None
     country_votes: Optional[dict] = Field(None, description="Country code to 'for', 'against', 'abstain' or 'not_participating'. Read by machine from the picture on the sheet; null when the reading did not match the sheet.")
     tally_confidence: Optional[str] = Field(None, description="'high': the votes by State add up to the Yes, No, Abstain and Not participating totals printed on the sheet. 'low': they did not, and no vote is given. Older readings may still say 'medium' or 'unchecked': not compared with the totals.")
-    title: str = Field(..., description="The name of the act voted on, as the sheet prints it, without the 'Voting result' heading and without what follows the name (adoption, meeting).")
+    title: str = Field(..., description="The name of the act voted on: the short name Brubru's legislative tracker gives the file where it agrees with the sheet, else the name printed on the sheet (budget votes always the sheet's).")
     document_date: Optional[date] = Field(None, description="The day the sheet was published in the Council's register. `published_from` and `published_to` filter on it. It can be days or weeks after the vote.")
     meeting_date: Optional[date] = Field(None, description="The day of the vote: the day of the Council meeting (the first day of a two-day meeting) or the day a written procedure ended. Null when the sheet does not say.")
     superseded_by: Optional[str] = Field(None, description="Id of the later revision of this sheet. Null for the current one. The list leaves superseded sheets out unless include_removed=true.")
@@ -565,7 +565,7 @@ GET /api/v2/council/council-voting-results?limit=5
 **You get back**
 A `PaginatedResponse` of items with `id`, `title`, `document_ref`, `interinstitutional_ref`, `council_configuration`, `votes_for`, `votes_against`, `votes_abstention`, `country_votes`, `pdf_url`, `public_url`, `body_txt`, `body_html`, `document_date`, `meeting_date`, `creation_date` and `updated_date`.
 
-`title` is the name of the act as the sheet prints it, without the 'Voting result' heading or what follows the name. `meeting_date` is the day of the vote: the day of the Council meeting (the first day of a two-day meeting) or the day a written procedure ended; null when the sheet does not say. `document_date` is the day the sheet was published in the register, which can be days or weeks later.""",
+`title` is the name of the act alone: the short name Brubru's legislative tracker gives the file where it agrees with the sheet, else the name printed on the sheet (budget votes always the sheet's). Titles were improved on 29 December 2026 without moving `updated_date`: if you sync with `updated_from`, read the whole list again once. `meeting_date` is the day of the vote: the day of the Council meeting (the first day of a two-day meeting) or the day a written procedure ended; null when the sheet does not say. `document_date` is the day the sheet was published in the register, which can be days or weeks later.""",
 )
 async def list_council_voting_results(
     request: Request,

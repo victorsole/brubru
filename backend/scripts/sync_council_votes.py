@@ -74,9 +74,6 @@ _COUNT_ATTEMPT = """
      WHERE source_slug = 'consilium_register' AND external_id = :e"""
 
 
-_SHORT_TITLE = "SELECT title FROM legislative_carriages WHERE oeil_procedure_ref = :p ORDER BY id LIMIT 1"
-
-
 def work_list(db, since_days: int, today: date) -> tuple[list[dict], date | None]:
     """(sheets of the last `since_days` days with no tally yet, newest first; the newest sheet's date)."""
     newest = db.execute(text(f"SELECT max(published_date) AS newest FROM ({_SHEETS}) s")).scalar()
@@ -165,9 +162,8 @@ def main(argv=None, today: date | None = None) -> int:
                 no_image += 1
             store = stored_form(vis)
             procedure = meta.get("procedure_ref")
-            short = db.execute(text(_SHORT_TITLE), {"p": procedure}).scalar() if procedure else None
-            note = meta.get("act_title") or sheet["title"]
-            act_title = titles.readable_title(note, short, procedure) or sheet["title"]
+            act_title = titles.sheet_title(meta.get("page_text") or "", sheet["title"],
+                                           titles.short_titles(db, [procedure]).get(procedure), procedure)
             published = sheet["published_date"].date()
             met = titles.vote_day(meta.get("page_text") or "")
             config_raw = meta.get("config_raw")
