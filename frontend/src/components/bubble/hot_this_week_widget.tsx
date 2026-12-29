@@ -61,20 +61,15 @@ const cleanTitle = (raw: string): string => {
   return t.slice(0, 107).trimEnd() + '…';
 };
 
-const formatRelative = (iso: string | null): string => {
+const formatRelative = (iso: string | null, lang: string): string => {
   if (!iso) return '';
-  const d = new Date(iso);
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  if (days === 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 7) return `${days}d ago`;
-  return `${Math.floor(days / 7)}w ago`;
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24));
+  const relative = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
+  return days < 7 ? relative.format(-days, 'day') : relative.format(-Math.floor(days / 7), 'week');
 };
 
 export const HotThisWeekWidget = ({ onTrack, onView, isAuthenticated = false }: HotThisWeekWidgetProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [items, setItems] = useState<HotItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -162,7 +157,7 @@ export const HotThisWeekWidget = ({ onTrack, onView, isAuthenticated = false }: 
               </span>
               {item.last_updated && (
                 <span className="hot-this-week-widget__last-updated">
-                  {formatRelative(item.last_updated)}
+                  {formatRelative(item.last_updated, i18n.language)}
                 </span>
               )}
             </div>
