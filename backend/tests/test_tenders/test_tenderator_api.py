@@ -211,7 +211,7 @@ class TestSearchEndpoint:
             # directly skips FastAPI's resolution, so an omitted argument
             # arrives as the Query(...) object itself and blows up on the
             # first `.split(",")` or arithmetic inside the handler.
-            result = await search_tenders(
+            result = search_tenders(
                 query="IT services",
                 countries=None, cpv_codes=None, min_value=None, max_value=None,
                 procedure_type=None, status="open", sme_friendly=False,
@@ -238,7 +238,7 @@ class TestSearchEndpoint:
             mock_service = MockService.return_value
             mock_service.search_tenders.return_value = [sample_tender]
 
-            result = await search_tenders(
+            result = search_tenders(
                 query="IT",
                 countries="BE,FR",
                 cpv_codes="72",
@@ -313,7 +313,7 @@ class TestProfileEndpoints:
         mock_query.first.return_value = sample_profile
         mock_db.query.return_value = mock_query
 
-        result = await get_my_profile(
+        result = get_my_profile(
             current_user=sample_user,
             db=mock_db
         )
@@ -332,7 +332,7 @@ class TestProfileEndpoints:
         mock_db.query.return_value = mock_query
 
         with pytest.raises(HTTPException) as exc_info:
-            await get_my_profile(
+            get_my_profile(
                 current_user=sample_user,
                 db=mock_db
             )
@@ -363,7 +363,7 @@ class TestMatchEndpoints:
             mock_service.get_user_matches.return_value = [sample_match]
             mock_service.get_tender.return_value = sample_tender
 
-            result = await get_my_matches(
+            result = get_my_matches(
                 include_dismissed=False, saved_only=False, min_score=None,
                 page=1, page_size=20,
                 current_user=sample_user,
@@ -383,7 +383,7 @@ class TestMatchEndpoints:
             sample_match.is_saved = True
             mock_service.save_match.return_value = sample_match
 
-            result = await save_match(
+            result = save_match(
                 match_id=1,
                 current_user=sample_user,
                 service=mock_service
@@ -401,7 +401,7 @@ class TestMatchEndpoints:
             sample_match.is_dismissed = True
             mock_service.dismiss_match.return_value = sample_match
 
-            result = await dismiss_match(
+            result = dismiss_match(
                 match_id=1,
                 current_user=sample_user,
                 service=mock_service
@@ -484,7 +484,7 @@ class TestSMEScoreEndpoint:
                 'recommendations': ["Good fit for small companies"]
             }
 
-            result = await get_sme_score(
+            result = get_sme_score(
                 tender_id=1,
                 company_size="small",
                 service=mock_service
@@ -503,7 +503,7 @@ class TestSMEScoreEndpoint:
             mock_service.get_sme_score_for_tender.return_value = None
 
             with pytest.raises(HTTPException) as exc_info:
-                await get_sme_score(
+                get_sme_score(
                     tender_id=999,
                     company_size="small",
                     service=mock_service

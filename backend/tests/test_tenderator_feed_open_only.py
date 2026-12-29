@@ -183,3 +183,13 @@ def test_a_republished_call_is_listed_once_in_its_latest_wording(db):
     listed = {i["external_id"] for i in _feed(db, q="z ")["items"]}
     assert listed == {"902-2026", "903-2026", "904-2026"}
     assert _feed(db, q="z ")["totals"]["ted"] == 3
+
+
+@pytest.mark.parametrize("form_type, subtype", [("result", "cn-standard"), ("competition", "pin-cfc-standard")])
+def test_a_later_notice_of_another_kind_does_not_hide_the_call(db, form_type, subtype):
+    for number, form, kind, days in (("1", "competition", "cn-standard", 9), ("2", form_type, subtype, 2)):
+        db.add(Tender(publication_number=f"91{number}-2026", notice_id=number, source="ted_api", title="z oils",
+                      status="open", submission_deadline=SOON, contract_folder_id="p", notice_subtype=kind,
+                      form_type=form, publication_date=datetime.utcnow() - timedelta(days=days)))
+    db.commit()
+    assert "911-2026" in {i["external_id"] for i in _feed(db, q="z ")["items"]}
