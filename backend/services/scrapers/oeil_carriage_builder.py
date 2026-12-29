@@ -49,7 +49,8 @@ def is_placeholder_title(title: Optional[str]) -> bool:
 def carriage_from(row, now: datetime) -> LegislativeCarriage:
     events = [{"date": e.get("date"), "event_type": e.get("event"), "description": e.get("reference") or None}
               for e in (row.key_events or [])]
-    status = infer_carriage_status([e["event_type"] for e in events], row.oeil_status) or "tabled"
+    status = infer_carriage_status(
+        [e["event_type"] for e in events], row.oeil_status, procedure_ref=row.procedure_ref) or "tabled"
     if "lapsed or withdrawn" in (row.oeil_status or "").lower():
         status = "withdrawn"
     return LegislativeCarriage(

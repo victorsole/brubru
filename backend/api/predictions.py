@@ -12,13 +12,16 @@ Endpoints:
 
 import logging
 from typing import Optional, List, Dict
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
 from .auth import get_current_user
+from core.database import get_db
 from models.user import User
+from services.predictions.stage_timeline import MODEL_VERSION, OUTCOME_VERSION, forecast_for, outlook_for
 
 logger = logging.getLogger(__name__)
 
@@ -47,10 +50,13 @@ class TimelinePredictionResponse(BaseModel):
     procedure_ref: str
     current_status: str
     days_in_status: int
-    predicted_days_remaining: int
+    predicted_days_remaining: Optional[int] = None
+    expected_quarter: Optional[str] = None          # "Q3 2027"; null when there is no forecast
+    stage: Optional[str] = None                     # the furthest OEIL step, or concluded / withdrawn / unknown
+    basis: Optional[str] = None                     # what the forecast rests on, in words
     confidence: float = Field(ge=0.0, le=1.0)
 
-    # Confidence intervals (ML model only)
+    # 25th and 75th percentile, in days
     lower_bound_25: Optional[int] = None
     upper_bound_75: Optional[int] = None
 
@@ -73,14 +79,20 @@ class OutcomeProbability(BaseModel):
 
 
 class OutcomePredictionResponse(BaseModel):
-    """Outcome prediction response."""
+    """What became of comparable files of the same type that reached the same step. Counts only."""
     procedure_ref: str
     current_status: str
-    predicted_outcome: str
-    confidence: float = Field(ge=0.0, le=1.0)
-
-    # All class probabilities
-    probabilities: List[OutcomeProbability] = []
+    predicted_outcome: Optional[str] = None  # adopted, withdrawn, concluded: only for a file that has ended
+    confidence: Optional[float] = None  # always null: no percentage is given
+    probabilities: List[OutcomeProbability] = []  # always empty
+    adopted: int = 0
+    withdrawn: int = 0
+    rejected: int = 0
+    still_open: int = 0  # still at this step after longer than this file has been
+    sample_size: int = 0
+    stage: str = "unknown"
+    basis: str = ""
+    observed: bool = False  # the file has ended: a fact, not an estimate
 
     # Model info
     model_version: str = "baseline"
@@ -115,137 +127,74 @@ class ModelInfoResponse(BaseModel):
 @router.post(
     "/timeline/{procedure_ref:path}",
     response_model=TimelinePredictionResponse,
-    summary="Predict timeline for a procedure"
+    summary="When a procedure is likely to conclude"
 )
 async def predict_timeline(
     procedure_ref: str,
-    use_ml: bool = Query(True, description="Use ML model if available"),
-    current_user: User = Depends(get_current_user)
+    use_ml: bool = Query(True, description="Accepted for older clients; it changes nothing."),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     """
-    Predict the timeline (days remaining) for a legislative procedure.
+    **What it does**: forecasts the quarter a legislative file is likely to conclude in, from the
+    furthest step OEIL shows and how long finished files of the same type took from that step.
 
-    Uses XGBoost model if trained and available, otherwise falls back
-    to historical average prediction.
+    **When to use it**: to time advocacy. It is a forecast, not a date any institution has set.
 
-    **Requires:** Yellow or Blue tier subscription.
+    **Input**: the procedure reference.
+
+    **Try it**: POST /api/predictions/timeline/2025/0543(COD)
+
+    **You get back**: `expected_quarter` and `predicted_days_remaining` (both null when nothing can
+    be measured, or the file is concluded, withdrawn or rejected), `stage`, `basis` in one or two sentences,
+    the 25th to 75th percentile in days, and `confidence`. Requires Yellow or Blue tier.
     """
     require_tier(current_user, ["yellow", "blue"])
-
-    try:
-        if use_ml:
-            try:
-                from services.predictions import get_ml_timeline_predictor
-                predictor = get_ml_timeline_predictor()
-                prediction = await predictor.predict_with_ml(procedure_ref)
-
-                return TimelinePredictionResponse(
-                    procedure_ref=prediction.procedure_ref,
-                    current_status=prediction.current_status,
-                    days_in_status=prediction.days_in_status,
-                    predicted_days_remaining=prediction.predicted_days_remaining,
-                    confidence=prediction.confidence,
-                    lower_bound_25=prediction.lower_bound_25,
-                    upper_bound_75=prediction.upper_bound_75,
-                    model_version=prediction.model_version,
-                    prediction_method="ml_xgboost" if not prediction.used_fallback else prediction.fallback_reason or "fallback"
-                )
-            except Exception as ml_error:
-                logger.warning(f"ML prediction failed, falling back to baseline: {ml_error}")
-                # Fall through to baseline prediction
-                use_ml = False
-
-        if not use_ml:
-            try:
-                from services.predictions import get_timeline_predictor
-                predictor = get_timeline_predictor()
-                prediction = await predictor.predict_timeline(procedure_ref)
-
-                if prediction:
-                    return TimelinePredictionResponse(
-                        procedure_ref=prediction.procedure_ref,
-                        current_status=prediction.current_status,
-                        days_in_status=prediction.days_in_status,
-                        predicted_days_remaining=prediction.predicted_days_remaining or 0,
-                        confidence=prediction.confidence,
-                        model_version="baseline",
-                        prediction_method=prediction.based_on,
-                        similar_procedures=prediction.similar_procedures
-                    )
-            except Exception as baseline_error:
-                logger.warning(f"Baseline prediction also failed: {baseline_error}")
-
-        # Return a minimal fallback prediction
+    found = forecast_for(db, procedure_ref)
+    if found is None:
         return TimelinePredictionResponse(
-            procedure_ref=procedure_ref,
-            current_status="Unknown",
-            days_in_status=0,
-            predicted_days_remaining=180,  # Default 6 months
-            confidence=0.3,
-            model_version="fallback",
-            prediction_method="default_estimate"
-        )
-
-    except Exception as e:
-        logger.error(f"Timeline prediction error: {e}")
-        # Return minimal fallback instead of error
-        return TimelinePredictionResponse(
-            procedure_ref=procedure_ref,
-            current_status="Unknown",
-            days_in_status=0,
-            predicted_days_remaining=180,
-            confidence=0.2,
-            model_version="error_fallback",
-            prediction_method="default_estimate"
-        )
+            procedure_ref=procedure_ref, current_status="unknown", days_in_status=0, confidence=0.0,
+            stage="unknown", basis="Brubru holds no OEIL record of this procedure.",
+            model_version=MODEL_VERSION, prediction_method="stage_durations")
+    status, f = found
+    return TimelinePredictionResponse(
+        procedure_ref=procedure_ref, current_status=status,
+        days_in_status=max(0, (date.today() - f.stage_date).days) if f.stage_date else 0,
+        predicted_days_remaining=f.days_remaining, expected_quarter=f.expected_quarter, stage=f.stage,
+        basis=f.basis, confidence=f.confidence, lower_bound_25=f.lower_days, upper_bound_75=f.upper_days,
+        model_version=MODEL_VERSION, prediction_method="stage_durations")
 
 
 @router.post(
     "/outcome/{procedure_ref:path}",
     response_model=OutcomePredictionResponse,
-    summary="Predict outcome for a procedure"
+    summary="What became of files like this one, in counts"
 )
 async def predict_outcome(
     procedure_ref: str,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     """
-    Predict the final outcome of a legislative procedure.
-
-    Outcomes:
-    - **adopted**: Procedure successfully completes
-    - **blocked**: Procedure stalls without withdrawal
-    - **withdrawn**: Commission withdraws the proposal
+    Of the files of the same procedure type that reached the step this one has reached and ran longer than it
+    has since: how many were adopted, withdrawn, rejected, or are still at that step. No percentage.
+    A file that has ended is reported as it ended: adopted, concluded, withdrawn or rejected.
 
     **Requires:** Yellow or Blue tier subscription.
     """
     require_tier(current_user, ["yellow", "blue"])
 
-    try:
-        from services.predictions import get_outcome_predictor
-        predictor = get_outcome_predictor()
-        prediction = await predictor.predict_outcome(procedure_ref)
-
-        return OutcomePredictionResponse(
-            procedure_ref=prediction.procedure_ref,
-            current_status=prediction.current_status,
-            predicted_outcome=prediction.predicted_outcome,
-            confidence=prediction.confidence,
-            probabilities=[
-                OutcomeProbability(
-                    outcome=p.outcome,
-                    probability=p.probability,
-                    description=p.description
-                )
-                for p in prediction.probabilities
-            ],
-            model_version=prediction.model_version,
-            top_factors=prediction.top_factors
-        )
-
-    except Exception as e:
-        logger.error(f"Outcome prediction error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+    found = outlook_for(db, procedure_ref)
+    if found is None:
+        return OutcomePredictionResponse(procedure_ref=procedure_ref, current_status="unknown",
+                                         basis="Brubru holds no such procedure.")
+    status, o = found
+    return OutcomePredictionResponse(
+        procedure_ref=procedure_ref, current_status=status, predicted_outcome=o.outcome,
+        adopted=o.adopted, withdrawn=o.withdrawn, rejected=o.rejected, still_open=o.still_open,
+        sample_size=o.sample_size, stage=o.stage, basis=o.basis, observed=o.observed,
+        model_version=OUTCOME_VERSION,
+    )
 
 
 @router.get(

@@ -257,8 +257,10 @@ export const AmendmentsTab = () => {
       tabled: '#ff9800',
       close_to_adoption: '#4caf50',
       completed: '#4caf50',
+      adopted: '#4caf50',
       blocked: '#f44336',
       withdrawn: '#757575',
+      rejected: '#b71c1c',
     };
     return statusMap[status] || '#9e9e9e';
   };

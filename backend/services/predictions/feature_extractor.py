@@ -142,7 +142,7 @@ class FeatureExtractor:
         extractor = FeatureExtractor()
         features = extractor.extract_features(carriage)
         # or
-        all_features = extractor.extract_all_features(status_filter=['ADOPTED', 'WITHDRAWN'])
+        all_features = extractor.extract_all_features(status_filter=['ADOPTED', 'WITHDRAWN', 'REJECTED'])
     """
 
     # EP election years (for temporal features)

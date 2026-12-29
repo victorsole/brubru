@@ -114,14 +114,17 @@ class LegislativeTrainScraper(BaseScraper):
             'legislative initiative': CarriageStatus.LEGISLATIVE_INITIATIVE,
             'tabled': CarriageStatus.TABLED,
             'submitted': CarriageStatus.TABLED,
-            'close to adoption': CarriageStatus.CLOSE_TO_ADOPTION,
-            'near completion': CarriageStatus.CLOSE_TO_ADOPTION,
+            # The Train's own "close to adoption" proves neither an agreed text nor a tabled
+            # report (B224): only infer_carriage_status promotes a file, from OEIL's events.
+            'close to adoption': CarriageStatus.TABLED,
+            'near completion': CarriageStatus.TABLED,
             'completed': CarriageStatus.COMPLETED,
             'adopted': CarriageStatus.ADOPTED,
             'done': CarriageStatus.COMPLETED,
             'blocked': CarriageStatus.BLOCKED,
             'stalled': CarriageStatus.BLOCKED,
             'withdrawn': CarriageStatus.WITHDRAWN,
+            'rejected': CarriageStatus.REJECTED,
         }
 
         logger.info("Initialized Legislative Train scraper (enhanced)")

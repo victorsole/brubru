@@ -431,11 +431,12 @@ PROCEDURE_STATUSES = [
     {"slug": "announced", "name": "Announced", "description": "Procedure announced but not yet tabled"},
     {"slug": "legislative_initiative", "name": "Legislative initiative", "description": "EP own-initiative legislative request"},
     {"slug": "tabled", "name": "Tabled", "description": "Proposal formally tabled by Commission"},
-    {"slug": "close_to_adoption", "name": "Close to adoption", "description": "In late-stage trilogue or final reading"},
-    {"slug": "completed", "name": "Completed", "description": "Procedure completed (adopted or otherwise terminated)"},
-    {"slug": "adopted", "name": "Adopted", "description": "Final act adopted and published"},
+    {"slug": "close_to_adoption", "name": "Close to adoption", "description": "Legislative files: an agreed text approved in committee, or a Parliament vote not referred back. Own-initiative and resolution files: voted in committee or awaiting the plenary vote"},
+    {"slug": "completed", "name": "Completed", "description": "No final act recorded as published. Legislative files: adopted by the Council, or closed by OEIL. Own-initiative and resolution files: ended without a vote on a text"},
+    {"slug": "adopted", "name": "Adopted", "description": "Final act adopted and published. Own-initiative and resolution files: adopted by Parliament in plenary"},
     {"slug": "blocked", "name": "Blocked", "description": "9+ months without progress"},
     {"slug": "withdrawn", "name": "Withdrawn", "description": "Proposal withdrawn by the Commission"},
+    {"slug": "rejected", "name": "Rejected", "description": "Rejected: OEIL records the procedure as rejected"},
 ]
 
 
@@ -722,9 +723,9 @@ async def list_legal_bases(user: User = Depends(api_user_with_rate_limit)) -> _G
 @router.get(
     "/procedure-statuses",
     response_model=_GenericListResponse,
-    summary="Procedure status enumeration (announced → tabled → adopted | withdrawn | blocked)",
+    summary="Procedure status enumeration (announced → tabled → adopted | rejected | withdrawn | blocked)",
     description="""**What it does**
-Returns the 8 procedure-status labels Brubru uses to describe where a legislative file sits in its lifecycle: `announced`, `legislative_initiative`, `tabled`, `close_to_adoption`, `completed`, `adopted`, `blocked`, `withdrawn`. The label set is curated for the typical EP workflow — it is an interpretation of OEIL's raw stage codes, not a 1:1 mirror.
+Returns the 9 procedure-status labels Brubru uses to describe where a legislative file sits in its lifecycle: `announced`, `legislative_initiative`, `tabled`, `close_to_adoption`, `completed`, `adopted`, `blocked`, `withdrawn`, `rejected`. The label set is curated for the typical EP workflow — it is an interpretation of OEIL's raw stage codes, not a 1:1 mirror.
 
 **When to use it**
 To drive a status badge / filter in a UI, or as a discrete state variable in a forecasting model. The same slugs appear as the `status` field on `/api/v1/procedures` rows.

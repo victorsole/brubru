@@ -36,6 +36,7 @@ PAGE = (Path(__file__).resolve().parent.parent.parent
 _STATUS_COLOUR = {
     "adopted": "green", "completed": "amber", "close_to_adoption": "green",
     "tabled": "blue", "announced": "purple", "blocked": "red", "withdrawn": "red",
+    "rejected": "red",
 }
 _ADVANCED = {"adopted", "completed", "close_to_adoption"}
 

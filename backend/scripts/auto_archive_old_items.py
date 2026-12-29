@@ -36,7 +36,7 @@ from sqlalchemy import text  # noqa: E402
 from core.database import SessionLocal  # noqa: E402
 
 
-CARRIAGE_TERMINAL_STATUSES = ("ADOPTED", "COMPLETED", "WITHDRAWN")
+CARRIAGE_TERMINAL_STATUSES = ("ADOPTED", "COMPLETED", "WITHDRAWN", "REJECTED")
 
 
 def archive_carriages(db, dry_run: bool) -> int:

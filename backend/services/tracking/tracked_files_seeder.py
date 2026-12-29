@@ -3,7 +3,7 @@ Auto-populate My Tracked Files from a user's MEUB Policy Interests.
 
 v1 scope (agreed 30 May 2026):
   source  = OEIL-referenced carriages (oeil_procedure_ref not null)
-  filter  = ongoing only (exclude COMPLETED / ADOPTED / WITHDRAWN)
+  filter  = ongoing only (exclude COMPLETED / ADOPTED / WITHDRAWN / REJECTED)
   match   = lead_committee in the committees resolved from the user's PI leaves
   action  = create pre-checked UserCarriageTrack rows (idempotent; never duplicates)
 
@@ -29,7 +29,7 @@ from services.tracking.pi_committee_crosswalk import (
 logger = logging.getLogger(__name__)
 
 # Concluded statuses are NOT work-in-progress -> excluded from auto-population.
-CONCLUDED_STATUSES = {"COMPLETED", "ADOPTED", "WITHDRAWN"}
+CONCLUDED_STATUSES = {"COMPLETED", "ADOPTED", "WITHDRAWN", "REJECTED"}
 
 # Only auto-track SUBSTANTIVE procedures: new laws (COD/CNS/APP), Parliament
 # positions (INI/INL/RSP), agreements/appointments (NLE), budget (BUD/DEC).

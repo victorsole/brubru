@@ -14,7 +14,10 @@ from fastapi import APIRouter, Depends, Query
 
 from models.user import User
 from api.v1._deps import api_user_with_rate_limit
+from sqlalchemy.orm import Session
+
 from api.v1 import predictions as _v1
+from core.database import get_db
 from api.v1.predictions import TimelinePrediction, OutcomePrediction
 
 router = APIRouter(prefix="/predictions")
@@ -24,64 +27,62 @@ router = APIRouter(prefix="/predictions")
     "/{procedure_ref:path}/timeline",
     response_model=TimelinePrediction,
     tags=["v2-predictions"],
-    summary="Predicted days until a legislative procedure adopts, rejects, or withdraws",
+    summary="When a legislative procedure is likely to conclude",
     description="""**What it does**
-Predicts how many days remain until a legislative procedure closes (adopted / rejected / withdrawn), combining an XGBoost model trained on historical procedure timelines with a baseline heuristic. Returns the predicted days, a confidence in `[0.0, 1.0]`, and a 25th-75th percentile range for the uncertainty.
+Forecasts the quarter a legislative file is likely to conclude in, from the furthest step the Legislative Observatory (OEIL) shows and how long finished files of the same type took from that step.
 
 **When to use it**
-For advocacy timing — knowing whether a file is ~30 days from adoption vs ~9 months tells you whether to push amendments now or wait. Read confidence + range together: high confidence + narrow range = trustworthy; low confidence or wide range = rough estimate.
+To time advocacy: whether a file is months or years from adoption. It is a forecast from past files, not a date any institution has set.
 
 **Input**
-- `procedure_ref` (path) — procedure reference, e.g. `2025/0232(COD)` (`YYYY/NNNN(COD|CNS|APP|...)`). Get one from `/api/v2/legislative/procedures` or `/api/v2/legislative/laws`.
-- `use_ml` — boolean (default true); set false for baseline-only.
+- `procedure_ref` (path): the procedure reference, for example `2025/0543(COD)`.
+- `use_ml`: accepted for older clients; it changes nothing.
 
 **Try it**
 ```
-GET /api/v2/predictions/2025/0232(COD)/timeline
-GET /api/v2/predictions/2024/0079(COD)/timeline?use_ml=false
+GET /api/v2/predictions/2025/0543(COD)/timeline
 ```
 
 **You get back**
-A `TimelinePrediction` with `current_status`, `days_in_status`, `predicted_days_remaining`, `confidence`, `lower_bound_25`, `upper_bound_75`, `model_version`, `prediction_method`, plus the 5 datapoints (`public_url` = the OEIL procedure-file URL).
-
-**Data freshness**
-Computed on-demand from the live OEIL state at request time; the model is retrained quarterly (version in `model_version`).""",
+`expected_quarter` and `predicted_days_remaining` (both null when nothing can be measured, or the file is concluded, withdrawn or rejected), `stage`, `basis` (the reasoning in words), the 25th to 75th percentile in days, `confidence`, and `public_url` (the OEIL file). A quarter is never in the past, and never the current one unless an agreed text exists or the final vote is set within it.""",
 )
 async def predicted_timeline(
     procedure_ref: str,
     use_ml: bool = Query(True),
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> TimelinePrediction:
-    return await _v1.get_timeline(procedure_ref=procedure_ref, use_ml=use_ml, user=user)
+    return await _v1.get_timeline(procedure_ref=procedure_ref, use_ml=use_ml, user=user, db=db)
 
 
 @router.get(
     "/{procedure_ref:path}/outcome",
     response_model=OutcomePrediction,
     tags=["v2-predictions"],
-    summary="Predicted outcome probabilities — adopted, rejected, withdrawn, pending",
+    summary="What became of legislative files like this one, in counts",
     description="""**What it does**
-Predicts the probability of each possible outcome for an ongoing legislative procedure (adopted / rejected / withdrawn / pending) as a distribution that sums to 1.0, plus the highest-probability outcome as the headline.
+Takes the furthest step the European Parliament's Legislative Observatory (OEIL) shows for the file and counts what became of the files of the same procedure type that reached that step and ran longer than this one has since: adopted, withdrawn, rejected, or still at that step. Counts only, no probability.
 
 **When to use it**
-For risk assessment — a 70% rejected probability tells you to invest amendment energy elsewhere; a 90% adopted probability says focus on the final form. Combine with `/timeline` for a what + when picture.
+To see whether files that got this far usually became law, and how many are still waiting. It is a count of other files, not a judgement about this one.
 
 **Input**
-- `procedure_ref` (path) — procedure reference (same identifier as `/timeline`).
+- `procedure_ref` (path): the procedure reference, for example `2025/0543(COD)`.
 
 **Try it**
 ```
-GET /api/v2/predictions/2025/0232(COD)/outcome
+GET /api/v2/predictions/2025/0543(COD)/outcome
 ```
 
 **You get back**
-An `OutcomePrediction` with `outcome_probabilities` (outcome → probability), `predicted_outcome`, `confidence`, plus the 5 datapoints.
+`adopted`, `withdrawn`, `rejected`, `still_open`, `sample_size` (their total), `stage`, `basis` (the counts in words) and `public_url` (the OEIL file). `most_likely_outcome` is filled only for a file that has ended (`observed` true). `outcomes` is always empty and `confidence` always null, kept for older clients. Files that ran no longer than this one has are not counted, and lapsed files are not marked in our data.
 
 **Data freshness**
-Computed on-demand from the live OEIL state at request time.""",
+Computed on request from the OEIL events Brubru holds; the counts are recomputed every six hours.""",
 )
 async def predicted_outcome(
     procedure_ref: str,
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> OutcomePrediction:
-    return await _v1.get_outcome(procedure_ref=procedure_ref, user=user)
+    return await _v1.get_outcome(procedure_ref=procedure_ref, user=user, db=db)

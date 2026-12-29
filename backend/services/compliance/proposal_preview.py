@@ -125,7 +125,7 @@ def compose_future_comply_preview(
             headline="No future-comply preview available",
             summary=(
                 "This file is in a status that does not lend itself to a "
-                "future-comply preview (it may be withdrawn or blocked)."
+                "future-comply preview (it may be rejected, withdrawn or blocked)."
             ),
             matched_policy_areas=matched,
         )

@@ -141,6 +141,7 @@ async def rescrape_carriages():
                     'adopted': CarriageStatusEnum.ADOPTED,
                     'blocked': CarriageStatusEnum.BLOCKED,
                     'withdrawn': CarriageStatusEnum.WITHDRAWN,
+                    'rejected': CarriageStatusEnum.REJECTED,
                 }
                 status = status_map.get(file_data['status'], CarriageStatusEnum.ANNOUNCED)
 

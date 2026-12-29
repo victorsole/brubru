@@ -29,6 +29,7 @@ class CarriageStatusEnum(str, enum.Enum):
     ADOPTED = "adopted"
     BLOCKED = "blocked"
     WITHDRAWN = "withdrawn"
+    REJECTED = "rejected"
 
 
 class TextTypeEnum(str, enum.Enum):

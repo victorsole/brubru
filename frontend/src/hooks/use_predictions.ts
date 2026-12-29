@@ -195,16 +195,6 @@ export const usePredictions = create<PredictionsState>((set, get) => ({
         getEPVotePrediction(prediction.procedure_ref).catch(() => undefined),
       ]);
 
-      // Calculate new overall confidence
-      const confidences: number[] = [];
-      if (timeline) confidences.push(timeline.confidence);
-      if (outcome) confidences.push(outcome.confidence);
-      if (epVote) confidences.push(epVote.confidence);
-
-      const overallConfidence =
-        confidences.length > 0
-          ? confidences.reduce((a, b) => a + b, 0) / confidences.length
-          : 0.5;
 
       // Update prediction
       set((state) => ({
@@ -215,7 +205,6 @@ export const usePredictions = create<PredictionsState>((set, get) => ({
                 timeline,
                 outcome,
                 ep_vote: epVote,
-                overall_confidence: overallConfidence,
                 predicted_at: new Date().toISOString(),
               }
             : p

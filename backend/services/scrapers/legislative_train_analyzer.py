@@ -6,11 +6,13 @@ Provides insights into blocking patterns, timelines, and committee workloads.
 """
 
 import logging
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import List, Dict, Any, Optional
 from collections import defaultdict, Counter
 from sqlalchemy import func
 from sqlalchemy.orm import Session
+
+from services.predictions.stage_timeline import forecast_for
 
 from models.legislative_train import (
     LegislativeTrain,
@@ -266,130 +268,56 @@ class LegislativeTrainAnalyzer:
 
     def predict_timeline(self, carriage_id: str) -> Optional[TimelinePrediction]:
         """
-        Predict completion timeline for a file.
-
-        Uses historical data to estimate remaining time.
-
-        Args:
-            carriage_id: Carriage ID
-
-        Returns:
-            TimelinePrediction with estimated completion date
+        When the file is likely to conclude: the same measurement as /api/predictions/timeline
+        (services/predictions/stage_timeline.py). No measurement, no date (B214): until 29 December 2026
+        this added a default of 60 days per remaining status to today's date.
         """
-        logger.info(f"Predicting timeline for carriage {carriage_id}")
-
         try:
-            # Get carriage
             carriage = self.db.query(LegislativeCarriage).filter(
                 LegislativeCarriage.id == carriage_id
             ).first()
-
             if not carriage:
                 logger.warning(f"Carriage {carriage_id} not found")
                 return None
 
-            # Already completed?
-            if carriage.current_status == CarriageStatusEnum.COMPLETED:
+            found = forecast_for(self.db, carriage.oeil_procedure_ref) if carriage.oeil_procedure_ref else None
+            forecast = found[1] if found else None
+            completion, quarter, confidence = None, None, 0.0
+            basis = "No procedure reference or OEIL history is held for this file, so no date is forecast."
+            if forecast:
+                basis, confidence, quarter = forecast.basis, forecast.confidence, forecast.expected_quarter
+                if forecast.days_remaining is not None:
+                    completion = datetime.combine(date.today() + timedelta(days=forecast.days_remaining), time())
+                elif forecast.stage == "concluded" and forecast.stage_date:
+                    completion = datetime.combine(forecast.stage_date, time())
+
+            # Already over: no step remains, and the date is the one OEIL gives for the end, or none.
+            if carriage.current_status in (CarriageStatusEnum.COMPLETED, CarriageStatusEnum.ADOPTED,
+                                           CarriageStatusEnum.WITHDRAWN, CarriageStatusEnum.REJECTED):
+                ended = forecast and forecast.stage in ("concluded", "rejected") and forecast.stage_date
                 return TimelinePrediction(
                     carriage_id=str(carriage_id),
                     current_status=carriage.current_status,
-                    estimated_completion_date=carriage.last_updated,
+                    estimated_completion_date=datetime.combine(forecast.stage_date, time()) if ended else None,
+                    basis=basis if forecast else "This file is over: there is nothing left to forecast.",
                     confidence=1.0,
                     remaining_steps=[],
-                    based_on_historical_avg=False
+                    based_on_historical_avg=False,
                 )
 
-            # Calculate historical averages
-            historical_averages = self._calculate_historical_averages()
-
-            # Determine remaining steps
-            status_order = [
-                CarriageStatusEnum.ANNOUNCED,
-                CarriageStatusEnum.LEGISLATIVE_INITIATIVE,
-                CarriageStatusEnum.TABLED,
-                CarriageStatusEnum.CLOSE_TO_ADOPTION,
-                CarriageStatusEnum.COMPLETED
-            ]
-
-            current_index = status_order.index(carriage.current_status)
-            remaining_steps = status_order[current_index + 1:]
-
-            # Estimate days per remaining step
-            estimated_days = {}
-            total_estimated_days = 0
-
-            for status in remaining_steps:
-                avg_days = historical_averages.get(status, 60)  # Default 60 days
-                estimated_days[status] = avg_days
-                total_estimated_days += avg_days
-
-            # Calculate estimated completion date
-            estimated_completion = datetime.now() + timedelta(days=total_estimated_days)
-
-            # Determine confidence
-            # Lower confidence if file is blocked or has unusual history
-            confidence = 0.7  # Base confidence
-
-            if carriage.is_blocked:
-                confidence = 0.3
-            elif carriage.days_in_current_status and carriage.days_in_current_status > 180:
-                confidence = 0.5
-
-            prediction = TimelinePrediction(
+            return TimelinePrediction(
                 carriage_id=str(carriage_id),
                 current_status=carriage.current_status,
-                estimated_completion_date=estimated_completion,
+                estimated_completion_date=completion,
+                expected_quarter=quarter,
+                basis=basis,
                 confidence=confidence,
-                remaining_steps=remaining_steps,
-                estimated_days_per_step=estimated_days,
-                based_on_historical_avg=True
+                based_on_historical_avg=bool(forecast and forecast.days_remaining is not None),
             )
-
-            logger.info(
-                f"Timeline predicted for {carriage.title}: "
-                f"~{total_estimated_days} days remaining (confidence: {confidence:.0%})"
-            )
-
-            return prediction
 
         except Exception as e:
             logger.error(f"Failed to predict timeline: {str(e)}")
             return None
-
-    def _calculate_historical_averages(self) -> Dict[CarriageStatusEnum, int]:
-        """
-        Calculate average days per status from historical data.
-
-        Returns:
-            Dict mapping status to average days
-        """
-        try:
-            averages = {}
-
-            for status in CarriageStatusEnum:
-                # Get all carriages that passed through this status
-                carriages = self.db.query(LegislativeCarriage).all()
-
-                days_list = []
-                for carriage in carriages:
-                    if carriage.status_history:
-                        for status_change in carriage.status_history:
-                            if (status_change.get('status') == status
-                                    and status_change.get('duration_days')):
-                                days_list.append(status_change['duration_days'])
-
-                if days_list:
-                    avg = sum(days_list) / len(days_list)
-                    averages[status] = int(avg)
-                else:
-                    # Default estimates
-                    averages[status] = 60
-
-            return averages
-
-        except Exception as e:
-            logger.error(f"Failed to calculate averages: {str(e)}")
-            return {}
 
     def get_status_transition_matrix(self) -> Dict[str, Dict[str, int]]:
         """

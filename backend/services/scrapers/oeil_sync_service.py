@@ -405,12 +405,19 @@ class OEILSyncService:
         # COMPLETED" would have permanently promoted every file with a
         # first-reading vote (status never regresses). See infer_carriage_status.
         from services.scrapers.oeil_procedure_parser import infer_carriage_status
-        value = infer_carriage_status([e.get('event_type') for e in events if isinstance(e, dict)])
+        value = infer_carriage_status([e.get('event_type') for e in events if isinstance(e, dict)],
+                                      procedure_ref=carriage.oeil_procedure_ref)
+        # Events alone cannot tell a lost plenary vote from a won one: only the sweep that reads
+        # OEIL's Status line adopts Parliament's own texts.
+        if value == "adopted" and any(t in (carriage.oeil_procedure_ref or "") for t in ("(INI)", "(INL)", "(RSP)")):
+            return False
         inferred = CarriageStatusEnum(value) if value else None
 
         if not inferred:
             return False
 
+        if carriage.current_status and carriage.current_status not in self._STATUS_RANK:
+            return False  # blocked, withdrawn and rejected are never overwritten
         current_rank = self._STATUS_RANK.get(carriage.current_status, -1)
         inferred_rank = self._STATUS_RANK.get(inferred, -1)
 
@@ -434,7 +441,8 @@ class OEILSyncService:
         carriages = self.db.query(LegislativeCarriage).filter(
             LegislativeCarriage.oeil_key_events != None,
             LegislativeCarriage.current_status != CarriageStatusEnum.ADOPTED,
-            LegislativeCarriage.current_status != CarriageStatusEnum.WITHDRAWN
+            LegislativeCarriage.current_status != CarriageStatusEnum.WITHDRAWN,
+            LegislativeCarriage.current_status != CarriageStatusEnum.REJECTED
         ).all()
 
         result['checked'] = len(carriages)

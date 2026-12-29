@@ -337,7 +337,7 @@ async def list_procedures(
     reference: Optional[str] = Query(None, description="OEIL procedure reference (e.g. 2025/0726(COD))"),
     committee: Optional[str] = Query(None, description="Lead committee code (e.g. LIBE, ENVI)"),
     rapporteur_mep_id: Optional[str] = Query(None),
-    status: Optional[str] = Query(None, description="Where the file stands: announced | legislative_initiative | tabled | close_to_adoption | completed | adopted | blocked | withdrawn."),
+    status: Optional[str] = Query(None, description="Where the file stands: announced | legislative_initiative | tabled | close_to_adoption | completed | adopted | blocked | withdrawn | rejected."),
     updated_from: Optional[datetime] = Query(None),
     updated_to: Optional[UpperBoundDatetime] = Query(None),
     updated_end: Optional[UpperBoundDatetime] = Query(None, description="Older name of `updated_to`, kept for existing integrations."),

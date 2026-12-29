@@ -318,55 +318,89 @@ STATUS_RANK = {
     "close_to_adoption": 3,
     "completed": 4,
     "adopted": 5,
-    # blocked / withdrawn are outside the progression
+    # blocked / withdrawn / rejected are outside the progression
 }
 
 
-def infer_carriage_status(event_types, stage: Optional[str] = None) -> Optional[str]:
+# Parliament's own texts: its plenary vote is the adoption.
+_NON_LEGISLATIVE_TYPES = ("INI", "INL", "RSP")
+# Acts of Parliament and Council: a committee vote alone leaves them far from adoption.
+_LEGISLATIVE_TYPES = ("COD", "CNS", "APP", "NLE")
+_PROCEDURE_TYPE = re.compile(r"\(([A-Z]{3})\)")
+
+
+def infer_carriage_status(event_types, stage: Optional[str] = None, *,
+                          procedure_ref: Optional[str]) -> Optional[str]:
     """The most advanced carriage status the OEIL key events (and stage) prove.
 
-    Strongest signal wins. Matching is by substring on OEIL's own wording
-    ("Decision by Parliament, 1st reading", "Final act published in Official
-    Journal", ...).
+    "Procedure rejected" on the Status line is REJECTED for every type.
 
-    One rule changed on 15 Sep 2026: "Decision by Parliament" used to mean
-    COMPLETED. While the parser was reading garbage that rule rarely fired; with
-    the real event table it would have fired on every file with a first-reading
-    vote. That is wrong -- 2025/0207(COD) had its Parliament vote on 29/04/2026
-    and was referred straight back for trilogues; 2023/0156(COD) is in second
-    reading. COMPLETED is the carriage twin of OEIL's "Procedure completed", and
-    the script only ever advances a status, so a false COMPLETED would be
-    permanent. A Parliament decision now proves CLOSE_TO_ADOPTION; COMPLETED
-    needs the Council's adoption of the act or OEIL's own "Procedure completed".
+    Matching is by substring on OEIL's own wording ("Decision by Parliament, 1st
+    reading", "Final act published in Official Journal", ...). The procedure type
+    in `procedure_ref` decides what brings a file near adoption (B224, 29 Dec 2026), so
+    every caller must pass it: there is no default to fall back on by forgetting it.
+
+    INI, INL, RSP: a committee vote, a tabled report or OEIL's "Awaiting
+    Parliament's vote" is CLOSE_TO_ADOPTION; the plenary vote ("Decision by Parliament") is ADOPTED.
+
+    COD, CNS, APP, NLE: CLOSE_TO_ADOPTION only once a committee has approved the
+    agreed interinstitutional text, or Parliament has decided and did not refer
+    the file back. A committee vote alone stays TABLED. COMPLETED needs the
+    Council's adoption or OEIL's "Procedure completed" (2025/0207(COD) had its
+    Parliament vote and went straight back to trilogues).
+
+    Other types: any committee report or vote, or a Parliament decision, is
+    CLOSE_TO_ADOPTION.
     """
     ets = [(e or "").lower() for e in (event_types or [])]
     st = (stage or "").lower()
+    found = _PROCEDURE_TYPE.search(procedure_ref or "")
+    kind = found.group(1) if found else None
 
     def has(*needles: str) -> bool:
         return any(n in e for e in ets for n in needles)
 
+    committee = ("committee report", "vote in committee", "committee recommendation tabled",
+                 "approval in committee of the text agreed")
+    tabled = ("legislative proposal", "committee referral")
+
+    if "procedure rejected" in st:
+        return "rejected"
     if has("final act signed", "final act published", "entry into force"):
         return "adopted"
+    if kind in _NON_LEGISLATIVE_TYPES:
+        if has("decision by parliament"):
+            return "adopted"
+        if "procedure completed" in st:  # ended without a vote on a text
+            return "completed"
+        # voted in committee and not yet in plenary (Victor, 29 Dec 2026)
+        if has("committee report tabled", "vote in committee") or "awaiting parliament's vote" in st.replace("’", "'"):
+            return "close_to_adoption"
+        return "tabled" if has(*tabled) else None
     if has("act adopted by council") or "procedure completed" in st:
         return "completed"
-    if has("decision by parliament", "committee report", "vote in committee",
-           "committee recommendation tabled", "approval in committee of the text agreed"):
+    if kind in _LEGISLATIVE_TYPES:
+        if has("approval in committee of the text agreed") or (
+                has("decision by parliament") and not has("referred back")):
+            return "close_to_adoption"
+        return "tabled" if has("decision by parliament", *committee, *tabled) else None
+    if has("decision by parliament", *committee):
         return "close_to_adoption"
-    if has("legislative proposal", "committee referral"):
-        return "tabled"
-    return None
+    return "tabled" if has(*tabled) else None
 
 
 def advance_status(current: Optional[str], inferred: Optional[str]) -> Optional[str]:
     """`inferred` when it is strictly further along than `current`, else None.
 
-    A status outside the progression (blocked, withdrawn) is never overwritten.
+    A status outside the progression (blocked, withdrawn, rejected) is never overwritten.
     """
     if not inferred:
         return None
     cur = (current or "").lower()
     if cur and cur not in STATUS_RANK:
         return None
+    if inferred == "rejected":  # OEIL's Status line says so, from whatever step the row is on
+        return "rejected"
     if STATUS_RANK.get(inferred, -1) > STATUS_RANK.get(cur, -1):
         return inferred
     return None

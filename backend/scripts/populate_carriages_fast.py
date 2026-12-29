@@ -96,6 +96,7 @@ async def populate_fast():
             'adopted': CarriageStatusEnum.ADOPTED,
             'blocked': CarriageStatusEnum.BLOCKED,
             'withdrawn': CarriageStatusEnum.WITHDRAWN,
+            'rejected': CarriageStatusEnum.REJECTED,
         }
 
         created = 0

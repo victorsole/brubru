@@ -60,7 +60,7 @@ def _unsynced_linked_initiatives(db) -> list:
           FROM legislative_carriages c
           LEFT JOIN ep_emeeting_documents d
                  ON d.procedure_ref = c.oeil_procedure_ref AND d.doc_kind = 'commission_document'
-         WHERE c.current_status NOT IN ('ADOPTED', 'WITHDRAWN')
+         WHERE c.current_status NOT IN ('ADOPTED', 'WITHDRAWN', 'REJECTED')
            AND c.oeil_procedure_ref ~ '{LIVE_TYPES}'
          GROUP BY 1, 2""")).fetchall()
     file_keys = {}
