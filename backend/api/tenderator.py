@@ -22,7 +22,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Query, Depends, BackgroundTasks
 from fastapi import status as http_status  # not `status`: routes take a `status` query parameter
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer, load_only
 from uuid import UUID
 
 from core.database import get_db
@@ -32,6 +32,7 @@ from services.eic_call_calendar import next_batches as _eic_next_batches, confli
 from services.tenders.tender_service import TenderService
 from services.tenders.matcher import TenderMatcher
 from services.tenders.status import invites
+from services.tenders import interest_lens
 from schemas.tender_schemas import (
     TenderSummary, TenderDetail,
     TenderProfileCreate, TenderProfileUpdate, TenderProfileResponse,
@@ -50,6 +51,32 @@ logger = logging.getLogger(__name__)
 # TED notices somebody can answer: awards, contract changes and direct-award announcements are not
 # opportunities, and have no deadline to drop them by.
 _TED_OPPORTUNITY = invites(Tender.form_type)
+
+# What the feed's cards read of each F&T row (_without_source does it for TED).
+_PROPOSAL_CARD = ("topic_id", "title", "description", "status", "deadline", "indicative_budget", "budget_currency",
+                  "source_url", "framework_programme", "published_at", "detected_lang")
+_FT_TENDER_CARD = ("tender_reference", "title", "description", "status", "deadline", "estimated_value",
+                   "value_currency", "source_url", "contracting_authority", "published_at", "detected_lang")
+_PROJECT_CARD = ("project_id", "title", "objective", "status", "end_date", "eu_contribution", "total_cost",
+                 "cost_currency", "source_url", "coordinator_name", "coordinator_country", "framework_programme",
+                 "start_date", "detected_lang")
+
+
+def _card(model, names):
+    return load_only(*[getattr(model, n) for n in names])
+
+
+def _cards_by_id(db, model, names, ids) -> dict:
+    if not ids:
+        return {}
+    return {r.id: r for r in db.query(model).options(_card(model, names)).filter(model.id.in_(ids)).all()}
+
+
+
+def _without_source():
+    """A notice also carries its eForms XML and parsed JSON, which no list serves."""
+    return defer(Tender.xml_content), defer(Tender.raw_json)
+
 
 router = APIRouter(
     prefix="/api/tenders",
@@ -1675,11 +1702,12 @@ def get_unified_feed(
     status_filter: Optional[str] = Query(None, alias="status", description="open | forthcoming | closed"),
     lang: Optional[str] = Query(None, description="Render titles + descriptions in this Brubru language (en/es/ca/fr/it/nl). Items whose detected_lang is outside the 6 get served from <table>_translations when available; English-source items pass through."),
     client_filter: bool = Query(False, description="Apply the user's private_guide pursuits filter (CA / programme / country / keywords). Requires private_guide_slug + meta_json on the user."),
-    personalised: bool = Query(True, description="When true (default), narrow every source by the user's MEUB Policy Interests (keywords from policy_taxonomy + CPV prefixes for TED). Set false to see the unfiltered feed. No-op when the user has no interests set."),
+    personalised: bool = Query(True, description="When true (default), narrow every source by the MEUB Policy Interests of the user (TED notices by CPV division, the other sources by keyword). Set false to see the unfiltered feed. No-op when the user has no interests set."),
     external_action: bool = Query(False, description="When true, narrow every source to EU external-action contracts: TED notices from DG INTPA / NEAR / ECHO / FPI / EEAS or CPV 71/73/79/80; F&T calls/projects under NDICI / IPA / Humanitarian / Global Europe programmes. Combines with personalised + pursuits via AND. Off by default."),
     beneficiary_country: Optional[str] = Query(None, description="External-action only: substring match on title + description / objective to narrow to opportunities implementing in a given country (e.g. 'Ukraine', 'Morocco', 'Türkiye'). Independent of external_action; can be used alone."),
     limit: int = Query(20, ge=1, le=100),
     page: int = Query(1, ge=1),
+    include_totals: bool = Query(False, description="Also count every match per source. It reads every row and takes many seconds under a lens; without it `totals` are null. The matches source always counts."),
     current_user: User = Depends(require_blue_tier),
     db: Session = Depends(get_db),
 ):
@@ -1777,37 +1805,34 @@ def get_unified_feed(
     pi_cpv_prefixes = sorted(cpv_for_interests(interests)) if interests else []
     personalised_applied = bool(pi_keywords or pi_cpv_prefixes)
 
+    pi_regex = interest_lens.pattern(pi_keywords)
+
     def _apply_pi_filter_ted(qry):
-        if not personalised_applied:
-            return qry
-        ored = []
-        for kw in pi_keywords:
-            ored.append(Tender.title.ilike(f"%{kw}%"))
-            ored.append(Tender.description.ilike(f"%{kw}%"))
-        for pref in pi_cpv_prefixes:
-            ored.append(Tender.cpv_main.ilike(f"{pref}%"))
-        return qry.filter(or_(*ored)) if ored else qry
+        condition = interest_lens.ted_match(Tender, interests) if personalised_applied else None
+        return qry if condition is None else qry.filter(condition)
 
     def _apply_pi_filter_proposals(qry):
-        if not personalised_applied or not pi_keywords:
+        if not pi_regex:
             return qry
-        ored = [FtCallForProposals.title.ilike(f"%{kw}%") for kw in pi_keywords]
-        ored += [FtCallForProposals.description.ilike(f"%{kw}%") for kw in pi_keywords]
-        return qry.filter(or_(*ored))
+        return qry.filter(interest_lens.text_match(
+            (FtCallForProposals.title, FtCallForProposals.description), pi_regex))
 
     def _apply_pi_filter_tenders(qry):
-        if not personalised_applied or not pi_keywords:
+        if not pi_regex:
             return qry
-        ored = [FtCallForTenders.title.ilike(f"%{kw}%") for kw in pi_keywords]
-        ored += [FtCallForTenders.description.ilike(f"%{kw}%") for kw in pi_keywords]
-        return qry.filter(or_(*ored))
+        return qry.filter(interest_lens.text_match(
+            (FtCallForTenders.title, FtCallForTenders.description), pi_regex))
 
     def _apply_pi_filter_projects(qry):
-        if not personalised_applied or not pi_keywords:
+        if not pi_regex:
             return qry
-        ored = [FtFundedProject.title.ilike(f"%{kw}%") for kw in pi_keywords]
-        ored += [FtFundedProject.objective.ilike(f"%{kw}%") for kw in pi_keywords]
-        return qry.filter(or_(*ored))
+        return qry.filter(interest_lens.project_match(db, FtFundedProject, pi_keywords))
+
+    def _sql_pi_clause(columns: Tuple[str, ...], params: Dict[str, Any]) -> str:
+        """The same pattern for the hand-written queries on economy_items."""
+        params["pi_re"] = pi_regex
+        operator = "~" if db.get_bind().dialect.name == "postgresql" else "REGEXP"
+        return "(" + " OR ".join(f"lower({c}) {operator} :pi_re" for c in columns) + ")"
 
     # === External-action lens (Move 1, 15 Jun 2026) ===
     # Narrows TED + F&T to EU external-action contracts: notices from DG INTPA /
@@ -2085,9 +2110,13 @@ def get_unified_feed(
             return and_(or_(*ored), FtCallForProposals.title.ilike("%EIC%"))
         return or_(*ored)
 
-    def _ted_query():
-        qry = db.query(Tender).filter(_TED_OPPORTUNITY)
-        if status_filter == "open":
+    def _ted_query(dates: Optional[str] = None):
+        qry = db.query(Tender).options(*_without_source()).filter(_TED_OPPORTUNITY)
+        if dates == "dated":
+            qry = qry.filter(Tender.submission_deadline >= now)
+        elif dates == "undated":
+            qry = qry.filter(Tender.submission_deadline.is_(None))
+        elif status_filter == "open":
             qry = qry.filter((Tender.submission_deadline > now) | (Tender.submission_deadline.is_(None)))
         elif status_filter == "closed":
             qry = qry.filter(Tender.submission_deadline < now)
@@ -2102,8 +2131,22 @@ def get_unified_feed(
         qry = _apply_country_filter_ted(qry)
         return qry
 
+    def _ted_rows(page_offset: int, page_limit: int):
+        """Soonest deadline first, notices without one last. The two are read apart so that the deadline
+        index is walked and stops at the page, instead of matching and sorting every open notice."""
+        # stable() appends the primary key (Tender.id), so each order is total: same SQL as before.
+        by_deadline = Tender.submission_deadline.asc()
+        if status_filter == "closed":
+            return stable(_ted_query().order_by(by_deadline)).offset(page_offset).limit(page_limit).all()
+        rows = stable(_ted_query("dated").order_by(by_deadline)).offset(page_offset).limit(page_limit).all()
+        if len(rows) < page_limit:
+            before = page_offset + len(rows) if rows or not page_offset else _ted_query("dated").count()
+            rows += (stable(_ted_query("undated"))
+                     .offset(max(0, page_offset - before)).limit(page_limit - len(rows)).all())
+        return rows
+
     def _proposals_query():
-        qry = db.query(FtCallForProposals).filter(FtCallForProposals.is_test == False)  # noqa: E712
+        qry = db.query(FtCallForProposals).options(_card(FtCallForProposals, _PROPOSAL_CARD)).filter(FtCallForProposals.is_test == False)  # noqa: E712
         if status_filter == "closed":
             qry = qry.filter(FtCallForProposals.deadline < now)
         elif status_filter:
@@ -2129,7 +2172,7 @@ def get_unified_feed(
         return qry
 
     def _tenders_query():
-        qry = db.query(FtCallForTenders).filter(FtCallForTenders.is_test == False)  # noqa: E712
+        qry = db.query(FtCallForTenders).options(_card(FtCallForTenders, _FT_TENDER_CARD)).filter(FtCallForTenders.is_test == False)  # noqa: E712
         if status_filter == "closed":
             qry = qry.filter(FtCallForTenders.deadline < now)
         elif status_filter:
@@ -2147,7 +2190,7 @@ def get_unified_feed(
         return qry
 
     def _projects_query():
-        qry = db.query(FtFundedProject).filter(FtFundedProject.is_test == False)  # noqa: E712
+        qry = db.query(FtFundedProject).options(_card(FtFundedProject, _PROJECT_CARD)).filter(FtFundedProject.is_test == False)  # noqa: E712
         if q:
             qry = qry.filter(FtFundedProject.title.ilike(f"%{q}%"))
         qry = _apply_pursuits_filter_projects(qry)
@@ -2196,13 +2239,8 @@ def get_unified_feed(
                     kw_ors.append(f"(title ILIKE :{pn} OR summary ILIKE :{pn})")
                     params[pn] = f"%{kw}%"
                 where.append("(" + " OR ".join(kw_ors) + ")")
-        if personalised_applied and pi_keywords:
-            kw_ors = []
-            for i, kw in enumerate(pi_keywords):
-                pn = f"pikw_{i}"
-                kw_ors.append(f"(title ILIKE :{pn} OR summary ILIKE :{pn})")
-                params[pn] = f"%{kw}%"
-            where.append("(" + " OR ".join(kw_ors) + ")")
+        if pi_regex:
+            where.append(_sql_pi_clause(("title", "summary"), params))
         if beneficiary_country:
             where.append("(title ILIKE :bcountry OR summary ILIKE :bcountry)")
             params["bcountry"] = f"%{beneficiary_country}%"
@@ -2270,13 +2308,8 @@ def get_unified_feed(
         if beneficiary_country:
             where.append("body_txt ILIKE :bcountry_ic")
             params["bcountry_ic"] = f"%Beneficiary country: %{beneficiary_country}%"
-        if personalised_applied and pi_keywords:
-            kw_ors = []
-            for i, kw in enumerate(pi_keywords):
-                pn = f"pikw_ic_{i}"
-                kw_ors.append(f"(title ILIKE :{pn} OR body_txt ILIKE :{pn})")
-                params[pn] = f"%{kw}%"
-            where.append("(" + " OR ".join(kw_ors) + ")")
+        if pi_regex:
+            where.append(_sql_pi_clause(("title", "body_txt"), params))
         return " AND ".join(where), params
 
     def _intl_coop_count() -> int:
@@ -2553,6 +2586,7 @@ def get_unified_feed(
                 if match_source in ("all", "ted"):
                     qry_ted = (
                         db.query(TenderMatch, Tender)
+                        .options(*_without_source())
                         .join(Tender, Tender.id == TenderMatch.tender_id)
                         .filter(TenderMatch.user_id == current_user.id)
                         .filter(TenderMatch.is_dismissed == False)  # noqa: E712
@@ -2593,7 +2627,10 @@ def get_unified_feed(
                     )
                     if q:
                         qry_prop = qry_prop.filter(FtCallForProposals.title.ilike(f"%{q}%"))
-                    rows_prop = qry_prop.all() if kw_lower else []
+                    # Score every open call, then read the cards of the page only.
+                    rows_prop = qry_prop.with_entities(
+                        FtCallForProposals.id, FtCallForProposals.title, FtCallForProposals.status,
+                        FtCallForProposals.description).all() if kw_lower else []
                     scored: List[Tuple[float, Any]] = []
                     for p in rows_prop:
                         title_l = (p.title or "").lower()
@@ -2613,14 +2650,16 @@ def get_unified_feed(
                     total_proposal_matches = len(scored)
                     take_offset = offset if match_source == "ft_proposals" else 0
                     take_limit = limit if match_source == "ft_proposals" else max(1, limit // 3)
+                    page_prop = scored[take_offset : take_offset + take_limit]
+                    cards = _cards_by_id(db, FtCallForProposals, _PROPOSAL_CARD, [p.id for _, p in page_prop])
                     bucket_proposals = [
                         {
-                            **_serialise_proposal(p),
+                            **_serialise_proposal(cards[p.id]),
                             "match_score": float(score),
                             "is_saved": False,
                             "is_applied": False,
                         }
-                        for (score, p) in scored[take_offset : take_offset + take_limit]
+                        for (score, p) in page_prop
                     ]
 
                 # --- F&T tenders: on-the-fly CPV + keyword + country scoring ---
@@ -2631,7 +2670,11 @@ def get_unified_feed(
                     )
                     if q:
                         qry_tend = qry_tend.filter(FtCallForTenders.title.ilike(f"%{q}%"))
-                    rows_tend = qry_tend.all() if (kw_lower or cpv_two or countries) else []
+                    rows_tend = qry_tend.with_entities(
+                        FtCallForTenders.id, FtCallForTenders.title, FtCallForTenders.cpv_codes,
+                        FtCallForTenders.contracting_authority,
+                        FtCallForTenders.description,
+                    ).all() if (kw_lower or cpv_two or countries) else []
                     scored: List[Tuple[float, Any]] = []
                     for ftt in rows_tend:
                         title_l = (ftt.title or "").lower()
@@ -2659,14 +2702,16 @@ def get_unified_feed(
                     total_tender_matches = len(scored)
                     take_offset = offset if match_source == "ft_tenders" else 0
                     take_limit = limit if match_source == "ft_tenders" else max(1, limit // 3)
+                    page_tend = scored[take_offset : take_offset + take_limit]
+                    cards = _cards_by_id(db, FtCallForTenders, _FT_TENDER_CARD, [t.id for _, t in page_tend])
                     bucket_tenders = [
                         {
-                            **_serialise_tender_ft(t),
+                            **_serialise_tender_ft(cards[t.id]),
                             "match_score": float(score),
                             "is_saved": False,
                             "is_applied": False,
                         }
-                        for (score, t) in scored[take_offset : take_offset + take_limit]
+                        for (score, t) in page_tend
                     ]
 
                 # --- Agency: on-the-fly keyword scoring over economy_items ---
@@ -2770,31 +2815,29 @@ def get_unified_feed(
                 raise HTTPException(status_code=500, detail=f"Matches query failed: {exc}")
 
         if source == "ted" or source == "all":
-            qry = _ted_query()
-            totals["ted"] = qry.count()
+            totals["ted"] = _ted_query().count() if include_totals else None
             if source == "ted":
-                rows = stable(qry.order_by(Tender.submission_deadline.asc().nullslast())).offset(offset).limit(limit).all()
-                items.extend(_serialise_ted(t) for t in rows)
+                items.extend(_serialise_ted(t) for t in _ted_rows(offset, limit))
         if source == "ft_proposals" or source == "all":
             qry = _proposals_query()
-            totals["ft_proposals"] = qry.count()
+            totals["ft_proposals"] = qry.count() if include_totals else None
             if source == "ft_proposals":
                 rows = stable(qry.order_by(FtCallForProposals.deadline.asc().nullslast())).offset(offset).limit(limit).all()
                 items.extend(_serialise_proposal(p) for p in rows)
         if source == "ft_tenders" or source == "all":
             qry = _tenders_query()
-            totals["ft_tenders"] = qry.count()
+            totals["ft_tenders"] = qry.count() if include_totals else None
             if source == "ft_tenders":
                 rows = stable(qry.order_by(FtCallForTenders.deadline.asc().nullslast())).offset(offset).limit(limit).all()
                 items.extend(_serialise_tender_ft(t) for t in rows)
         if source == "ft_projects" or source == "all":
             qry = _projects_query()
-            totals["ft_projects"] = qry.count()
+            totals["ft_projects"] = qry.count() if include_totals else None
             if source == "ft_projects":
                 rows = stable(qry.order_by(FtFundedProject.start_date.desc().nullslast())).offset(offset).limit(limit).all()
                 items.extend(_serialise_project(p) for p in rows)
         if source == "agency" or source == "all":
-            totals["agency"] = _agency_count()
+            totals["agency"] = _agency_count() if include_totals else None
             if source == "agency":
                 rows = _agency_rows(offset, limit)
                 items.extend(_serialise_agency(r) for r in rows)
@@ -2804,7 +2847,7 @@ def get_unified_feed(
         # opportunities); the lens elevates it.
         load_intl = (source == "intl_coop") or (source == "all" and external_action)
         if load_intl:
-            totals["intl_coop"] = _intl_coop_count()
+            totals["intl_coop"] = _intl_coop_count() if include_totals else None
             if source == "intl_coop":
                 rows = _intl_coop_rows(offset, limit)
                 items.extend(_serialise_intl_coop(r) for r in rows)
@@ -2814,7 +2857,7 @@ def get_unified_feed(
         if source == "all":
             slot_count = 6 if external_action else 5
             per_source = max(1, limit // slot_count)
-            slot_ted = stable(_ted_query().order_by(Tender.submission_deadline.asc().nullslast())).offset(offset).limit(per_source).all()
+            slot_ted = _ted_rows(offset, per_source)
             slot_prop = stable(_proposals_query().order_by(FtCallForProposals.deadline.asc().nullslast())).offset(offset).limit(per_source).all()
             slot_tend = stable(_tenders_query().order_by(FtCallForTenders.deadline.asc().nullslast())).offset(offset).limit(per_source).all()
             slot_proj = stable(_projects_query().order_by(FtFundedProject.start_date.desc().nullslast())).offset(offset).limit(per_source).all()

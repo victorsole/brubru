@@ -77,7 +77,7 @@ def test_the_tenderator_ted_list_leaves_awards_out(db):
     kwargs = {}
     for key, p in inspect.signature(tenderator.get_unified_feed).parameters.items():
         kwargs[key] = getattr(p.default, "default", p.default)
-    kwargs.update(source="ted", db=db, personalised=False, client_filter=False, page=1, limit=20,
+    kwargs.update(source="ted", db=db, personalised=False, client_filter=False, page=1, limit=20, include_totals=True,
                   current_user=SimpleNamespace(id="u", private_guide_slug=None, policy_interests=None, meta_json=None))
     got = tenderator.get_unified_feed(**kwargs)
     got = asyncio.run(got) if inspect.iscoroutine(got) else got
