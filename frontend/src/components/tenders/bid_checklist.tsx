@@ -57,31 +57,10 @@ export const BidChecklist = ({ tender, onBack, onAskChatbot }: BidChecklistProps
   const [notifiedBodies, setNotifiedBodies] = useState<NotifiedBodiesData | null>(null);
   const [showNotifiedBodies, setShowNotifiedBodies] = useState(false);
 
-  // Fetch requirements from API or use defaults
+  // The requirement list is the generic ESPD one for the buyer's country: no route serves one per notice.
   useEffect(() => {
-    const fetchRequirements = async () => {
-      setIsLoading(true);
-      try {
-        const response = await fetch(`${API_URL}/api/tenders/${tender.id}/checklist`, {
-          headers: { 'Authorization': `Bearer ${token}` },
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          setRequirements(data.requirements || []);
-        } else {
-          // Use default ESPD requirements
-          setRequirements(getDefaultRequirements(tender.buyer_country));
-        }
-      } catch (err) {
-        console.error('Failed to fetch requirements:', err);
-        setRequirements(getDefaultRequirements(tender.buyer_country));
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchRequirements();
+    setRequirements(getDefaultRequirements(tender.buyer_country));
+    setIsLoading(false);
 
     // Load saved checklist state from localStorage
     const savedChecklist = localStorage.getItem(`checklist-${tender.id}`);
