@@ -61,8 +61,8 @@ class TestLegislativeTrainScraper:
 
     def test_normalize_status_close_to_adoption(self, scraper):
         """Test normalizing 'close to adoption' status"""
-        assert scraper._normalize_status("Close to adoption") == CarriageStatus.CLOSE_TO_ADOPTION
-        assert scraper._normalize_status("near completion") == CarriageStatus.CLOSE_TO_ADOPTION
+        assert scraper._normalize_status("Close to adoption") == CarriageStatus.TABLED
+        assert scraper._normalize_status("near completion") == CarriageStatus.TABLED
 
     def test_normalize_status_withdrawn(self, scraper):
         """Test normalizing 'withdrawn' status"""

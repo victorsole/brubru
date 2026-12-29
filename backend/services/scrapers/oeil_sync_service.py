@@ -405,7 +405,8 @@ class OEILSyncService:
         # COMPLETED" would have permanently promoted every file with a
         # first-reading vote (status never regresses). See infer_carriage_status.
         from services.scrapers.oeil_procedure_parser import infer_carriage_status
-        value = infer_carriage_status([e.get('event_type') for e in events if isinstance(e, dict)])
+        value = infer_carriage_status([e.get('event_type') for e in events if isinstance(e, dict)],
+                                      procedure_ref=carriage.oeil_procedure_ref)
         inferred = CarriageStatusEnum(value) if value else None
 
         if not inferred:
