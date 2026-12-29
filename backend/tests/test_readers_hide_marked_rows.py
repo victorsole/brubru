@@ -315,6 +315,20 @@ def test_v2_consultations_all(db):
                                            since=None, until=None, q=None)])
 
 
+def test_a_consultation_without_an_initiative_id_is_still_served(db):
+    """NOT IN would drop it: NULL NOT IN (a non-empty list) is not true."""
+    from core.live_rows import live_mirror_sql
+
+    db.execute(text("ALTER TABLE public_consultations ALTER COLUMN initiative_id DROP NOT NULL"))
+    db.execute(text(
+        "INSERT INTO public_consultations SELECT * FROM jsonb_populate_record(NULL::public_consultations, "
+        "(SELECT to_jsonb(p) || jsonb_build_object('id', gen_random_uuid(), 'initiative_id', NULL, "
+        "'title', 'no initiative id') FROM public_consultations p WHERE title LIKE '%Livemark' LIMIT 1))"))
+    served = db.execute(text(f"SELECT title FROM public_consultations WHERE {live_mirror_sql(db)}")).scalars().all()
+    db.rollback()
+    assert sorted(served) == ["ecodesign consultation Livemark", "no initiative id"], served
+
+
 def test_mirror_sync_copies_only_live_rows(db):
     from scripts.sync_agency_consultations import _rows
 

@@ -28,8 +28,11 @@ def live_mirror_sql(db) -> str:
     of a marked row is not served either. TRUE when there is nothing to filter on."""
     from api.v2._removed_column import live_where
 
-    live = live_where(db)
+    live = live_where(db, "m")
     if not live:
         return "TRUE"
-    return ("initiative_id NOT IN (SELECT '99' || id::text FROM economy_items "
-            f"WHERE item_type = 'consultation' AND NOT ({' AND '.join(live)}))")
+    # NOT EXISTS, not NOT IN: with NOT IN a row whose initiative_id is NULL would vanish as soon
+    # as any consultation is marked.
+    return ("NOT EXISTS (SELECT 1 FROM economy_items m WHERE m.item_type = 'consultation' "
+            "AND public_consultations.initiative_id = '99' || m.id::text "
+            f"AND NOT ({' AND '.join(live)}))")
