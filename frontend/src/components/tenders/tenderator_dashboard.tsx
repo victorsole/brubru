@@ -140,6 +140,9 @@ export const TenderatorDashboard = ({
       .includes(incomingSourceParam) ? incomingSourceParam : null;
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  // What the Matches tab holds, for the tile and the chip. kpis.your_matches counts every stored TED
+  // match, closed ones too, and none of the F&T or agency matches the tab scores on the fly.
+  const [matchesTotal, setMatchesTotal] = useState<number | null>(null);
   const [source, setSource] = useState<SourceFilter>(validInitialSource || 'all');
   const [error, setError] = useState<string | null>(null);
   const [drawerOpp, setDrawerOpp] = useState<UnifiedOpportunity | null>(null);
@@ -205,6 +208,25 @@ export const TenderatorDashboard = ({
       setError(t('tenderator.dashboard.errorLoadingMetrics'));
     }
   }, [token]);
+
+  const fetchMatchesTotal = useCallback(async () => {
+    if (!token) return;
+    try {
+      // The request the tab itself makes (default lens), one row per source: its totals are the tab.
+      const res = await fetch(`${API_URL}/api/tenders/unified-feed?source=matches&limit=1`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const totals: Record<string, number | null> = (await res.json()).totals || {};
+      setMatchesTotal(Object.values(totals).reduce<number>((sum, n) => sum + (n || 0), 0));
+    } catch (e) {
+      console.error('matches total fetch failed:', e);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    void fetchMatchesTotal();
+  }, [fetchMatchesTotal, profileUpdatedAt]);
 
   useEffect(() => {
     void fetchStats();
@@ -289,7 +311,7 @@ export const TenderatorDashboard = ({
         <div className="tenderator-dashboard__kpi">
           <span className="tenderator-dashboard__kpi-label">{t('tenderator.dashboard.kpi.yourMatches')}</span>
           <span className="tenderator-dashboard__kpi-value">
-            {kpis ? formatNumber(kpis.your_matches) : '...'}
+            {matchesTotal !== null ? formatNumber(matchesTotal) : '...'}
           </span>
           {deltas && (
             <span className={`tenderator-dashboard__delta ${renderDelta(deltas.matches_wow, t).cls}`}>
@@ -377,7 +399,7 @@ export const TenderatorDashboard = ({
             >
               <span className="mdi mdi-star-outline" aria-hidden="true" />
               {t('tenderator.dashboard.chips.yourMatches.label')}
-              {kpis && <span className="tenderator-dashboard__chip-count">{formatNumber(kpis.your_matches)}</span>}
+              {matchesTotal !== null && <span className="tenderator-dashboard__chip-count">{formatNumber(matchesTotal)}</span>}
             </button>
             <button
               type="button"
