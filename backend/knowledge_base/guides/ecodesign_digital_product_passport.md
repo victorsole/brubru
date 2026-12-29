@@ -8,7 +8,7 @@
 - ESPR creates no passport by itself: each product group needs a delegated act (Art. 4); Art. 9(2) lists what it must fix.
 - Registry: Commission Implementing Regulation (EU) 2026/1778, CELEX 32026R1778, OJ L, 2026/1778, 17.7.2026, in force. https://eur-lex.europa.eu/eli/reg_impl/2026/1778/oj/eng
 - DPP Registry: legal deadline 19 July 2026 (ESPR Art. 13(1)); live 20 July 2026. The registration identifier is NOT proof of compliance (Art. 13(5)).
-- Battery passport: 71 data points in Annex XIII of Regulation (EU) 2023/1542; 28 public, 5 for authorities and notified bodies, 21 for persons with a legitimate interest, the rest recorded over the battery's life.
+- Battery passport: 71 data points (Annex XIII, Regulation (EU) 2023/1542; counts are Brubru's row by row dataset). PUBLIC: 42 (29 of Annex XIII point 1 plus the 13 of Annex VI Part A, public through point 1(a)). Persons with a legitimate interest and the Commission, NOT the authorities: 5 (point 2). Notified bodies, market surveillance authorities and the Commission: 1 (point 3, test reports). Persons with a legitimate interest only: 21 (point 4, one individual battery). Required by Article 77(3): 2.
 - Harmonised standards: Implementing Decision (EU) 2026/1736 (CELEX 32026D1736), OJ 14 July 2026.
 - Same registry, other laws: batteries Art. 77; construction products (EU) 2024/3110 Art. 76; toys (EU) 2025/2509 Art. 19; detergents (EU) 2026/405 Art. 21.
 - Packaging: Regulation (EU) 2025/40 creates NO packaging passport of its own.
@@ -160,12 +160,12 @@ Annex XIII splits them by who may read them, and that split is the part operator
 
 | Annex XIII point | Data points | Who may read them |
 |------------------|-------------|-------------------|
-| 1 | 28 | the general public |
-| 2 | 5 | notified bodies, market surveillance authorities and the Commission |
-| 3 | 1 | persons with a legitimate interest, and the Commission |
-| 4 | 20 | persons with a legitimate interest, and the Commission (performance and durability data) |
+| 1 (with Annex VI Part A, which point 1(a) includes) | 42 (29 + 13) | the public |
+| 2 | 5 | persons with a legitimate interest, and the Commission |
+| 3 | 1 (test reports) | notified bodies, market surveillance authorities and the Commission |
+| 4 | 21 (individual battery: performance, durability, state of health) | persons with a legitimate interest only |
 
-The remaining points are dynamic values recorded over the battery's life rather than fixed at placing on the market.
+The other 2 of the 71 come from Article 77(3). The counts are of the rows in Brubru's dataset: the Annex itself does not number data points.
 
 What the 71 cover, in order: identification and manufacturer details (points 1 to 9); physical characteristics, weight, capacity, chemistry, hazardous substances and usable extinguishing agent (10 to 14); critical raw materials, carbon footprint declaration and label, responsible sourcing, and the recycled-content shares for cobalt, lithium and nickel plus renewable content (15 to 24); electrochemical performance and durability, rated capacity, voltages, power capability, expected lifetime, temperature range, warranty period and round-trip efficiency (25 to 39); marking, EU declaration of conformity, prevention and management of waste batteries, dismantling and repair information, part numbers and exploded diagrams (40 to 50); and the state-of-health series, capacity fade, power fade, internal resistance, negative events and periodically recorded information (51 to 71).
 
