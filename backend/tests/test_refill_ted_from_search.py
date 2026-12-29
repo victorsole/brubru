@@ -149,3 +149,32 @@ def test_a_count_one_above_the_pages_warns_and_a_timeout_stops(db, monkeypatch, 
     Short.extra = {"timedOut": True}
     assert job.main([]) == 1
     assert "TED timed out" in capsys.readouterr().out
+
+
+def test_a_value_we_hold_is_never_overwritten(db, monkeypatch):
+    with db.begin() as c:
+        c.execute(text(
+            "UPDATE tenders SET description = 'ours', cpv_codes = ARRAY['99999999'], estimated_value = 7, "
+            "estimated_value_currency = 'CZK', notice_subtype = 'ours', contract_nature = 'works', "
+            "submission_deadline = '2027-01-01+00', buyer_legal_type = 'cga', buyer_level = 'central' "
+            "WHERE publication_number = '1-2026'"))
+    before = _rows(db)["1-2026"]
+    monkeypatch.setattr(job.requests, "Session", _Session)
+    assert job.main(["--apply"]) == 0
+    after = _rows(db)["1-2026"]
+    for column in job.COLUMNS:
+        if column != "form_type":
+            assert getattr(after, column) == getattr(before, column), column
+    assert after.estimated_value_currency == "CZK" and after.form_type == "competition"
+
+
+def test_a_row_with_xml_or_a_type_is_no_target_and_the_update_itself_refuses_it(db, monkeypatch, capsys):
+    monkeypatch.setattr(job.requests, "Session", _Session)
+    assert job.main([]) == 0
+    assert "[INFO] 2 notices without XML or notice type" in capsys.readouterr().out
+    # a row that gained its XML or its type between the read and the write
+    found = from_search(AWARD)
+    assert job.write([("3-2026", found), ("4-2026", found)]) == 0
+    got = _rows(db)
+    assert got["3-2026"].form_type is None and got["3-2026"].description is None
+    assert got["4-2026"].form_type == "competition" and got["4-2026"].description is None
