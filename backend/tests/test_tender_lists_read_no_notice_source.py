@@ -132,3 +132,9 @@ def test_the_card_loads_every_column_a_list_answers_with(db):
     db.expunge(card)                      # a column left out can no longer be fetched
     for name in TenderSummary.model_fields:
         getattr(card, name)
+
+
+@pytest.mark.parametrize("state", ["open", "closed", "awarded", "cancelled", "forthcoming", "unknown"])
+def test_a_match_with_any_stored_status_is_answered(state):
+    """On 29 Dec 2026 45,482 notices were forthcoming or unknown, and a list holding one answered 500."""
+    assert TenderSummary(id=1, publication_number="1-2026", title="t", status=state).status.value == state

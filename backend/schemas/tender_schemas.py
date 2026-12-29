@@ -28,6 +28,8 @@ class TenderStatus(str, Enum):
     CLOSED = "closed"
     AWARDED = "awarded"
     CANCELLED = "cancelled"
+    FORTHCOMING = "forthcoming"      # a planning notice: not yet open to offers
+    UNKNOWN = "unknown"              # the notice states neither a deadline nor a result
 
 
 class ProcedureType(str, Enum):
