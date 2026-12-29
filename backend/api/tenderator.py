@@ -2134,13 +2134,14 @@ def get_unified_feed(
     def _ted_rows(page_offset: int, page_limit: int):
         """Soonest deadline first, notices without one last. The two are read apart so that the deadline
         index is walked and stops at the page, instead of matching and sorting every open notice."""
-        by_deadline = (Tender.submission_deadline.asc(), Tender.id.asc())
+        # stable() appends the primary key (Tender.id), so each order is total: same SQL as before.
+        by_deadline = Tender.submission_deadline.asc()
         if status_filter == "closed":
-            return _ted_query().order_by(*by_deadline).offset(page_offset).limit(page_limit).all()
-        rows = _ted_query("dated").order_by(*by_deadline).offset(page_offset).limit(page_limit).all()
+            return stable(_ted_query().order_by(by_deadline)).offset(page_offset).limit(page_limit).all()
+        rows = stable(_ted_query("dated").order_by(by_deadline)).offset(page_offset).limit(page_limit).all()
         if len(rows) < page_limit:
             before = page_offset + len(rows) if rows or not page_offset else _ted_query("dated").count()
-            rows += (_ted_query("undated").order_by(Tender.id.asc())
+            rows += (stable(_ted_query("undated"))
                      .offset(max(0, page_offset - before)).limit(page_limit - len(rows)).all())
         return rows
 
