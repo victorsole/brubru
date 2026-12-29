@@ -34,7 +34,7 @@ def test_an_indicative_year_is_never_a_mandatory_date():
 
 @pytest.fixture()
 def db(server, monkeypatch):  # noqa: F811
-    engine = create_engine("postgresql+psycopg2://t@/postgres", connect_args={"host": server})
+    engine = create_engine("postgresql+psycopg2://", connect_args=server)
     with engine.begin() as c:
         c.execute(text("DROP TABLE IF EXISTS economy_items, eu_laws"))
         c.execute(text("CREATE TABLE eu_laws (celex text, title text, date date, eli text)"))

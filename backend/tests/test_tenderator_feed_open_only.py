@@ -21,11 +21,11 @@ PAST = datetime.utcnow() - timedelta(days=5)
 
 @pytest.fixture()
 def db(server):  # noqa: F811
-    engine = create_engine("postgresql+psycopg2://t@/postgres", connect_args={"host": server})
+    engine = create_engine("postgresql+psycopg2://", connect_args=server)
     tables = [m.__table__ for m in (Tender, TenderProfile, TenderMatch, FtCallForProposals, FtCallForTenders, FtFundedProject)]
     with engine.begin() as c:
         c.execute(text("CREATE OR REPLACE FUNCTION brubru_fold(text) RETURNS text LANGUAGE sql IMMUTABLE AS "
-                       "$$ SELECT translate(lower($1), 'éè', 'ee') $$"))
+                       "$$ SELECT translate(lower($1), 'éèÉÈ', 'eeee') $$"))
         c.execute(text("DROP TABLE IF EXISTS tender_matches, tender_profiles, tenders, ft_calls_for_proposals, ft_calls_for_tenders, "
                        "ft_funded_projects, economy_items CASCADE"))
         c.execute(text("CREATE TABLE IF NOT EXISTS users (id uuid PRIMARY KEY)"))

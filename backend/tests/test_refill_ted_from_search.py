@@ -35,7 +35,7 @@ def test_only_the_columns_own_words_are_read():
 
 @pytest.fixture()
 def db(server, monkeypatch):  # noqa: F811
-    engine = create_engine("postgresql+psycopg2://t@/postgres", connect_args={"host": server})
+    engine = create_engine("postgresql+psycopg2://", connect_args=server)
     with engine.begin() as c:
         c.execute(text("DROP TABLE IF EXISTS tenders"))
         c.execute(text(

@@ -42,6 +42,11 @@ def db():
     return session
 
 
+def _done(result):
+    """The tenderator routes are sync since 6310f9009; the matcher still returns coroutines."""
+    return asyncio.run(result) if asyncio.iscoroutine(result) else result
+
+
 def _source_read(sent):
     """Statements that send a notice's source back. A count sends no column, whatever its subquery names."""
     return [s for s in sent if not s.startswith("SELECT count(*)") and ("tenders.xml_content" in s or "tenders.raw_json" in s)]
@@ -100,13 +105,13 @@ def test_my_matches_and_the_dashboard_read_their_cards_together(db, monkeypatch)
             "is_viewed, created_at) VALUES (?, ?, ?, 80, 0, 0, 0, 0, '2026-12-01 00:00:00.000000')",
             (i, _USER.id.hex, i))
     db.sent.clear()
-    got = asyncio.run(tenderator.get_my_matches(
+    got = _done(tenderator.get_my_matches(
         include_dismissed=False, saved_only=False, min_score=None, page=1, page_size=20, current_user=_USER,
         service=TenderService(db), db=db))
     assert len(got.matches) == 3 and not _source_read(db.sent)
     assert sum("FROM tenders" in s for s in db.sent) == 1
     db.sent.clear()
-    asyncio.run(tenderator.get_dashboard_stats(current_user=_USER, db=db))
+    _done(tenderator.get_dashboard_stats(current_user=_USER, db=db))
     assert any("JOIN tenders" in s for s in db.sent) and not _source_read(db.sent)
 
 
