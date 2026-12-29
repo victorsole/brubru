@@ -4,17 +4,25 @@
 -- the TED page walked the deadline index through every past notice. The query now asks for dated open
 -- notices first; these indexes keep that page and its count small as TED grows.
 --
--- The indexes carry the title (and CPV) so that the personalised count is answered from the index.
--- Longest values on production that day: TED title 844 bytes, project title 400; a btree row holds 2,700.
+-- No INCLUDE of the title: it is unbounded text, and a value too long for a btree entry (about 2,700
+-- bytes) would make the INSERT fail, and the TED sync batch with it.
 --
--- Sizes measured on a local PostgreSQL with rows of the production width: ix_tenders_open_deadline
--- about 10 MB at 45,000 open or forthcoming notices (30,500 on production that day);
--- ix_ftp_start_date about 11 MB at 83,531 funded projects.
+-- Run each statement ON ITS OWN, outside a transaction (no psql -1), between refill slices:
+-- CONCURRENTLY locks no writes but waits for every older transaction.
 --
--- Run each statement on its own, outside a transaction: CREATE INDEX CONCURRENTLY does not lock writes.
+-- After each CREATE, check the index is usable. A build that fails or is cancelled leaves an INVALID
+-- index, which IF NOT EXISTS then skips silently:
+--     SELECT indisvalid FROM pg_index WHERE indexrelid = 'public.ix_tenders_open_deadline'::regclass;
+--     SELECT indisvalid FROM pg_index WHERE indexrelid = 'public.ix_ftp_start_date'::regclass;
+-- If false:  DROP INDEX CONCURRENTLY public.<name>;  then run its CREATE again.
+
+-- statement 1
 CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_tenders_open_deadline ON public.tenders (submission_deadline, id)
-    INCLUDE (status, form_type, cpv_main, title)
     WHERE status IN ('open', 'forthcoming');
+
+-- statement 2
 CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_ftp_start_date ON public.ft_funded_projects (start_date DESC NULLS LAST, id)
-    INCLUDE (title)
     WHERE is_test = false;
+
+-- statement 3: the same column indexed twice; ix_tenders_submission_deadline stays.
+DROP INDEX CONCURRENTLY IF EXISTS public.idx_tenders_submission_deadline;

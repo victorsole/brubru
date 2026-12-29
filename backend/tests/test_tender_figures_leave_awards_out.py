@@ -3,11 +3,12 @@ the lists counted awards as tenders ("New this week" from about 6,000 to 21,000)
 run here on a table holding one open call and one notice of each kind nobody can answer."""
 import asyncio
 import inspect
+import re
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
@@ -29,7 +30,14 @@ def _value(column, i, form):
 def db():
     engine = create_engine("sqlite://")
     columns = [c.name for c in Tender.__table__.columns]
+
+    @event.listens_for(engine, "connect")
+    def _postgres_functions(connection, _record):
+        connection.create_function("regexp_replace", 3, lambda s, p, r: None if s is None else re.sub(p, r, s))
+
     with engine.begin() as c:
+        # The feed leaves out the Portal's own tenders, which it lists from this table.
+        c.execute(text("CREATE TABLE ft_calls_for_tenders (tender_reference, is_test)"))
         c.execute(text(f"CREATE TABLE tenders ({', '.join(columns)})"))
         for i, form in enumerate(("competition", *NOT_OPPORTUNITIES), start=1):
             c.execute(text(f"INSERT INTO tenders VALUES ({', '.join(':' + n for n in columns)})"),

@@ -98,10 +98,11 @@ _FEED_STATUSES = ("open", "forthcoming")
 
 
 def _agency_status_sql(status_filter: Optional[str]) -> Tuple[str, Dict[str, Any]]:
-    """The status condition for agency calls in economy_items (needs :now). `deadline` is the closing
+    """Which agency calls are listed for a status, on the feed, the card and /bodies alike (needs :now).
+    Portal copies of F&T calls are left out, as the F&T sources list them. `deadline` is the closing
     date and `status` the agency's state; `document_date` is when the call was PUBLISHED, and reading it
     as the deadline listed closed calls as open until 29 Dec 2026."""
-    live = "removed_at IS NULL AND superseded_by IS NULL AND "
+    live = f"removed_at IS NULL AND superseded_by IS NULL AND {_AGENCY_NOT_FT_COPY.text} AND "
     if status_filter == "closed":
         return live + "(status = 'closed' OR deadline < :now)", {}
     wanted = [status_filter.lower()] if status_filter else list(_FEED_STATUSES)
@@ -120,6 +121,21 @@ def _still_open(qry, model, deadline, status_filter: Optional[str], now):
         return qry.filter(deadline < now)
     wanted = (status_filter.lower(),) if status_filter else _FEED_STATUSES
     return qry.filter(model.status.in_(wanted), or_(deadline.is_(None), deadline >= now))
+
+
+def _ted_listed(qry, status_filter: Optional[str], now):
+    """Which TED notices are listed for a status, on the feed and the card alike: the ones somebody
+    can bid on, without the Portal's own tenders, which the F&T tenders source lists."""
+    return _still_open(qry.filter(_TED_OPPORTUNITY, _TED_NOT_FT_COPY), Tender, Tender.submission_deadline,
+                       status_filter, now)
+
+
+# Closed TED notices are some 100,000 and counting them all took over a minute (29 Dec 2026).
+_CLOSED_TOTAL_CAP = 10_000
+
+
+def _ted_total(qry, status_filter: Optional[str]) -> int:
+    return (qry.limit(_CLOSED_TOTAL_CAP) if status_filter == "closed" else qry).count()
 
 
 def _ted_page(qry, status_filter: Optional[str], now, offset: int, limit: int) -> list:
@@ -1732,7 +1748,9 @@ def get_intl_coop_summary(
         "**When to use it**: to show what can be applied to now or soon, or to browse one source.\n\n"
         "**Input**: `source` = ted, ft_proposals, ft_tenders, ft_projects, agency, intl_coop, matches "
         "or all; `status` = open, forthcoming or closed (without it: open and forthcoming, deadline not "
-        "passed); `q` searches titles; `page` and `limit`. Lenses: `personalised` (default true), "
+        "passed); `q` searches titles; `page` and `limit`. With `status=closed` the TED "
+        "total stops at 10,000 and the call can take over a minute: for closed notices use "
+        "/api/v2/funding/tenders. Lenses: `personalised` (default true), "
         "`external_action`, `framework_only`, `client_filter`.\n\n"
         "**Try it**: `/api/tenders/unified-feed?source=ted&limit=20`\n\n"
         "**You get back**: `items` (id, source, external_id, title, description, status, deadline, budget, "
@@ -2159,8 +2177,7 @@ def get_unified_feed(
         return or_(*ored)
 
     def _ted_query():
-        qry = db.query(Tender).options(*_without_source()).filter(_TED_OPPORTUNITY)
-        qry = _still_open(qry, Tender, Tender.submission_deadline, status_filter, now)
+        qry = _ted_listed(db.query(Tender).options(*_without_source()), status_filter, now)
         if q:
             qry = qry.filter(_like(Tender.title, q))
         qry = _apply_pursuits_filter_ted(qry)
@@ -2820,7 +2837,7 @@ def get_unified_feed(
                 raise HTTPException(status_code=500, detail=f"Matches query failed: {exc}")
 
         if source == "ted" or source == "all":
-            totals["ted"] = _ted_query().count() if include_totals else None
+            totals["ted"] = _ted_total(_ted_query(), status_filter) if include_totals else None
             if source == "ted":
                 items.extend(_serialise_ted(t) for t in _ted_page(_ted_query(), status_filter, now, offset, limit))
         if source == "ft_proposals" or source == "all":
@@ -3183,17 +3200,18 @@ def get_bodies(
     db: Session = Depends(get_db),
 ):
     now = datetime.utcnow()
+    open_sql, open_params = _agency_status_sql(None)
     try:
         rows = db.execute(
             text(
                 "SELECT body_code, count(*) AS total, "
-                "       count(*) FILTER (WHERE status = 'open' AND (deadline IS NULL OR deadline >= :now)) AS open_count "
+                f"       count(*) FILTER (WHERE {open_sql}) AS open_count "
                 "FROM economy_items "
                 "WHERE item_type = ANY(:types) AND removed_at IS NULL AND superseded_by IS NULL "
                 "GROUP BY body_code "
                 "ORDER BY open_count DESC NULLS LAST, total DESC"
             ),
-            {"types": list(_AGENCY_FUNDING_ITEM_TYPES), "now": now},
+            {"types": list(_AGENCY_FUNDING_ITEM_TYPES), "now": now, **open_params},
         ).fetchall()
     except Exception as exc:
         logger.warning("get_bodies failed: %s", exc)
@@ -3231,7 +3249,7 @@ async def get_dashboard_stats(
 ):
     """
     KPI strip cards consumed by tenderator_dashboard.tsx:
-      - open_opportunities: taking applications now, all sources (funded projects are not counted)
+      - open_opportunities: open and forthcoming calls, all sources (funded projects are not counted)
       - closing_7d:         count of saved or matched items whose deadline
                             falls in the next 7 days
       - your_matches:       total tender_matches for this user
@@ -3267,32 +3285,26 @@ async def get_dashboard_stats(
             db.rollback()
             return default
 
-    # --- per-source open-opportunity counts ---
-    # "Open" means taking applications now: the source says open and the deadline, if it gives one,
-    # has not passed. Until 29 Dec 2026 this counted every notice without a passed deadline, 184,000
-    # of unknown status among them.
-    def _open(model, deadline):
-        return [model.status == "open", (deadline.is_(None)) | (deadline >= now)]
-
-    ted_open = _safe(lambda: db.query(Tender).filter(
-        _TED_OPPORTUNITY, *_open(Tender, Tender.submission_deadline), _TED_NOT_FT_COPY,
-    ).count())
-    ft_proposals_open = _safe(lambda: db.query(FtCallForProposals).filter(
-        FtCallForProposals.is_test == False, *_open(FtCallForProposals, FtCallForProposals.deadline),
-    ).count())
-    ft_tenders_open = _safe(lambda: db.query(FtCallForTenders).filter(
-        FtCallForTenders.is_test == False, *_open(FtCallForTenders, FtCallForTenders.deadline),
-    ).count())
+    # --- per-source counts ---
+    # Each is the total of the feed it opens (no lens, no status): open and forthcoming calls, the
+    # same conditions, from the same helpers. Until 29 Dec 2026 the card counted every notice without
+    # a passed deadline, 184,000 of unknown status among them.
+    ted_open = _safe(lambda: _ted_listed(db.query(Tender), None, now).count())
+    ft_proposals_open = _safe(lambda: _still_open(
+        db.query(FtCallForProposals).filter(FtCallForProposals.is_test == False),
+        FtCallForProposals, FtCallForProposals.deadline, None, now).count())
+    ft_tenders_open = _safe(lambda: _still_open(
+        db.query(FtCallForTenders).filter(FtCallForTenders.is_test == False),
+        FtCallForTenders, FtCallForTenders.deadline, None, now).count())
     ft_projects_total = _safe(lambda: db.query(FtFundedProject).filter(
         FtFundedProject.is_test == False,
     ).count())
 
     # Agency procurement (economy_items), the same store the public /api/v2/funding/{agency}-*
     # endpoints serve. `framework` belongs here: the feed and /bodies count it too.
-    agency_sql, agency_params = _agency_status_sql("open")
+    agency_sql, agency_params = _agency_status_sql(None)
     agency_open = _safe(lambda: db.execute(
-        text(f"SELECT count(*) FROM economy_items WHERE item_type = ANY(:types) AND {agency_sql} "
-             f"AND {_AGENCY_NOT_FT_COPY.text}"),
+        text(f"SELECT count(*) FROM economy_items WHERE item_type = ANY(:types) AND {agency_sql}"),
         {"types": list(_AGENCY_FUNDING_ITEM_TYPES), "now": now, **agency_params},
     ).scalar() or 0)
 

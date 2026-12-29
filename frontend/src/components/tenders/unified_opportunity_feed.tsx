@@ -370,6 +370,11 @@ export const UnifiedOpportunityFeed = ({ source, matchSubSource = 'all', initial
         </div>
       )}
 
+      {/* What the list leaves out: the feed is asked without a status. */}
+      {['all', 'ted', 'ft_proposals', 'ft_tenders', 'agency'].includes(source) && (
+        <p className="tenderator-feed__scope-note">{t('tenderator.unifiedFeed.openOnlyNote')}</p>
+      )}
+
       {/* Items */}
       {!loading && !error && items.length > 0 && (
         <ul className="tenderator-feed__list">

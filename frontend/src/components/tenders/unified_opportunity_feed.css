@@ -264,6 +264,12 @@
   color: var(--color-text-secondary, #6b7280);
 }
 
+.tenderator-feed__scope-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
 .tenderator-feed__meta-item {
   display: inline-flex;
   align-items: center;

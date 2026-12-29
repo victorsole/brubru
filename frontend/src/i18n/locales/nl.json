@@ -6442,8 +6442,8 @@
       "tierProfessional": "Professional",
       "kpisLabel": "Tenderator sleutelmetrieken",
       "kpi": {
-        "openOpportunities": "Open gelegenheden",
-        "acrossAllSources": "nu open voor inschrijving, alle bronnen",
+        "openOpportunities": "Open en binnenkort",
+        "acrossAllSources": "in alle bronnen",
         "closingIn7Days": "Sluit in 7 dagen",
         "inYourPortfolio": "in uw portfolio",
         "yourMatches": "Uw overeenkomsten",
@@ -6570,7 +6570,7 @@
       },
       "askBrubruLabel": "Vraag het Brubru",
       "backToDashboard": "Terug naar dashboard",
-      "sourceCaption": "De cijfers tellen wat nu openstaat; gefinancierde projecten telt eerdere subsidies."
+      "sourceCaption": "De cijfers tellen open en aankomende oproepen; gefinancierde projecten telt eerdere subsidies."
     },
     "unifiedFeed": {
       "searchPlaceholder": "Zoeken op titel, organisatie, programma...",
@@ -6628,7 +6628,8 @@
           "hint": "Vorige EU externe-doelstellingstoezegging van het Financial Transparency System. NDICI (Buurt, Ontwikkeling en Internationale Samenwerking), IPA III (pre-toetredingsperiode) of Humanitaire hulp. Toont wie al EU-hulpgeld waar heeft gewonnen, nuttig als concurrentigegevens."
         }
       },
-      "statusForthcoming": "Binnenkort"
+      "statusForthcoming": "Binnenkort",
+      "openOnlyNote": "Getoonde oproepen zijn open of komen binnenkort; gesloten oproepen en oproepen met onbekende status worden niet getoond."
     },
     "glossary": {
       "title": "Woordenlijst",

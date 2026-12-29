@@ -4139,8 +4139,8 @@
       "tierProfessional": "Professional",
       "kpisLabel": "Métriques clés Tenderator",
       "kpi": {
-        "openOpportunities": "Opportunités ouvertes",
-        "acrossAllSources": "ouvertes aux candidatures, toutes sources",
+        "openOpportunities": "Ouvertes et à venir",
+        "acrossAllSources": "toutes sources confondues",
         "closingIn7Days": "Fermeture dans 7 jours",
         "inYourPortfolio": "dans votre portfolio",
         "yourMatches": "Vos correspondances",
@@ -4267,7 +4267,7 @@
       },
       "askBrubruLabel": "Demander à Brubru",
       "backToDashboard": "Retour au tableau de bord",
-      "sourceCaption": "Les chiffres comptent ce qui est ouvert aujourd’hui ; les projets financés comptent des subventions passées."
+      "sourceCaption": "Les chiffres comptent les appels ouverts et à venir ; les projets financés comptent des subventions passées."
     },
     "unifiedFeed": {
       "searchPlaceholder": "Rechercher par titre, organisation, programme...",
@@ -4325,7 +4325,8 @@
           "hint": "Engagement antérieur d'action externe UE du système de transparence financière. NDICI (Voisinage, développement et coopération internationale), IPA III (pré-adhésion) ou Aide humanitaire. Montre qui a déjà gagné l'aide UE où, utile comme renseignement concurrentiel."
         }
       },
-      "statusForthcoming": "À venir"
+      "statusForthcoming": "À venir",
+      "openOnlyNote": "Les appels affichés sont ouverts ou à venir ; les appels clos et ceux au statut inconnu ne sont pas affichés."
     },
     "glossary": {
       "title": "Glossaire",

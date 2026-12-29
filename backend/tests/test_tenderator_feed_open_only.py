@@ -50,7 +50,7 @@ def db(server):  # noqa: F811
 def _feed(db, **kw):
     args = dict(source="ted", match_source="all", q=None, programme=None, eic_programme=None, body=None,
                 framework_only=False, status_filter=None, lang=None, client_filter=False, personalised=False,
-                external_action=False, beneficiary_country=None, limit=20, page=1,
+                external_action=False, beneficiary_country=None, limit=20, page=1, include_totals=True,
                 current_user=types.SimpleNamespace(id=None, private_guide_slug=None), db=db)
     args.update(kw)
     return t.get_unified_feed(**args)
@@ -109,10 +109,31 @@ def test_agency_calls_are_open_by_their_status_and_deadline_not_their_publicatio
     assert {i["title"] for i in _feed(db, source="agency", status_filter="closed")["items"]} == {"shut", "late"}
 
 
-def test_the_card_counts_only_what_takes_applications_now(db):
+def test_every_chip_equals_the_total_of_the_feed_it_opens(db):
     _agency(db, "open", "open", SOON)
     _agency(db, "soon", "forthcoming", None)
+    _agency(db, "shut", "closed", None)
+    db.add(Tender(publication_number="FT-EC-X/2026/1", notice_id="copy", source="ft_portal", title="copy",
+                  status="open", submission_deadline=SOON, form_type="competition", publication_date=datetime.utcnow()))
+    db.add(FtCallForTenders(tender_reference="EC-X/2026/1", title="the portal's own", status="open",
+                            deadline=SOON, source_url="https://example.org/x", is_test=False))
+    db.add(FtCallForProposals(call_id="C", topic_id="T", title="unknown one", status="unknown",
+                              source_url="https://example.org/t", is_test=False))
+    db.commit()
     stats = asyncio.run(t.get_dashboard_stats(current_user=types.SimpleNamespace(id=None), db=db))
-    assert stats["by_source"]["ted"] == 2            # open-soon, open-later: no unknown, planned, past or award
-    assert stats["by_source"]["agency"] == 1
-    assert stats["kpis"]["open_opportunities"] == 3
+    chips = stats["by_source"]
+    assert chips == {"ted": 3, "ft_proposals": 0, "ft_tenders": 1, "ft_projects": 0, "agency": 2}
+    for source, chip in chips.items():
+        assert _feed(db, source=source)["totals"][source] == chip, source
+    assert {k: v for k, v in _feed(db, source="all")["totals"].items() if k != "intl_coop"} == chips
+    assert stats["kpis"]["open_opportunities"] == 6
+
+
+def test_the_closed_total_stops_at_its_limit(db, monkeypatch):
+    for i in range(3):
+        db.add(Tender(publication_number=f"8{i}-2026", notice_id="old", source="ted_api", title="old",
+                      status="closed", submission_deadline=PAST, form_type="competition",
+                      publication_date=datetime.utcnow()))
+    db.commit()
+    monkeypatch.setattr(t, "_CLOSED_TOTAL_CAP", 2)
+    assert _feed(db, status_filter="closed")["totals"]["ted"] == 2

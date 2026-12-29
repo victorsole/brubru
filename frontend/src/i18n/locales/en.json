@@ -4139,8 +4139,8 @@
       "tierProfessional": "Professional",
       "kpisLabel": "Tenderator key metrics",
       "kpi": {
-        "openOpportunities": "Open opportunities",
-        "acrossAllSources": "taking applications now, all sources",
+        "openOpportunities": "Open and forthcoming",
+        "acrossAllSources": "all sources",
         "closingIn7Days": "Closing in 7 days",
         "inYourPortfolio": "in your portfolio",
         "yourMatches": "Your matches",
@@ -4267,7 +4267,7 @@
       },
       "askBrubruLabel": "Ask Brubru",
       "backToDashboard": "Back to dashboard",
-      "sourceCaption": "Numbers count what is open now; funded projects counts past grants."
+      "sourceCaption": "Numbers count open and forthcoming calls; funded projects counts past grants."
     },
     "unifiedFeed": {
       "searchPlaceholder": "Search by title, organisation, programme...",
@@ -4325,7 +4325,8 @@
           "hint": "Past EU external-action commitment from the Financial Transparency System. NDICI (Neighbourhood, Development and International Cooperation), IPA III (pre-accession), or Humanitarian Aid. Shows who has already won EU aid money where, useful as competitive intelligence."
         }
       },
-      "statusForthcoming": "Forthcoming"
+      "statusForthcoming": "Forthcoming",
+      "openOnlyNote": "Calls shown are open or forthcoming; closed ones and those of unknown status are not shown."
     },
     "glossary": {
       "title": "Glossary",

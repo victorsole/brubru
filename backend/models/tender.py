@@ -444,7 +444,6 @@ class TenderatorSettings(Base):
 
 # Database indexes for performance
 Index("idx_tenders_publication_date", Tender.publication_date.desc())
-Index("idx_tenders_submission_deadline", Tender.submission_deadline)
 Index("idx_tenders_cpv_main", Tender.cpv_main)
 Index("idx_tenders_buyer_country", Tender.buyer_country)
 Index("idx_tenders_status_deadline", Tender.status, Tender.submission_deadline)

@@ -4139,8 +4139,8 @@
       "tierProfessional": "Professional",
       "kpisLabel": "Métricas clave de Tenderator",
       "kpi": {
-        "openOpportunities": "Oportunidades abiertas",
-        "acrossAllSources": "abiertas a solicitudes ahora, todas las fuentes",
+        "openOpportunities": "Abiertas y próximas",
+        "acrossAllSources": "en todas las fuentes",
         "closingIn7Days": "Cerrándose en 7 días",
         "inYourPortfolio": "en tu cartera",
         "yourMatches": "Tus coincidencias",
@@ -4267,7 +4267,7 @@
       },
       "askBrubruLabel": "Pregunta a Brubru",
       "backToDashboard": "Volver al panel",
-      "sourceCaption": "Las cifras cuentan lo abierto ahora; proyectos financiados cuenta subvenciones pasadas."
+      "sourceCaption": "Las cifras cuentan convocatorias abiertas y próximas; proyectos financiados cuenta subvenciones pasadas."
     },
     "unifiedFeed": {
       "searchPlaceholder": "Buscar por título, organización, programa...",
@@ -4325,7 +4325,8 @@
           "hint": "Compromiso pasado de acción exterior de la UE del sistema de transparencia financiera. NDICI (Vecindad, desarrollo y cooperación internacional), IPA III (preadhesión) o ayuda humanitaria. Muestra quién ya ha ganado dinero de ayuda de la UE dónde, útil como inteligencia competitiva."
         }
       },
-      "statusForthcoming": "Próximamente"
+      "statusForthcoming": "Próximamente",
+      "openOnlyNote": "Se muestran convocatorias abiertas o próximas; las cerradas y las de estado desconocido no se muestran."
     },
     "glossary": {
       "title": "Glosario",
