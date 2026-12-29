@@ -45,7 +45,7 @@
 .votes-tab__pinote { font-size: .8rem; color: #6b7280; margin: -.25rem 0 1rem; }
 
 /* grid */
-.votes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.votes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 
 /* card */
 .votes-card {
@@ -57,7 +57,10 @@
 .votes-card__top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .5rem; }
 .votes-card__tags { display: flex; gap: .35rem; flex-wrap: wrap; }
 .votes-card__date { font-size: .75rem; color: #9aa0a6; white-space: nowrap; }
-.votes-card__title { font-size: 1rem; line-height: 1.3; margin: 0 0 .25rem; color: #1a1a2e; }
+.votes-card__title {
+  font-size: 1rem; line-height: 1.3; margin: 0 0 .25rem; color: #1a1a2e; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
+}
 .votes-card__subject { font-size: .8rem; color: #8a909c; margin: 0 0 .75rem; }
 .votes-card__body { display: flex; flex-direction: column; gap: .75rem; flex: 1; }
 .votes-card__outcome { display: flex; align-items: center; gap: .85rem; }
@@ -107,7 +110,7 @@
 .votes-modal__close { position: absolute; top: 1rem; right: 1rem; background: #f3f5f9; border: none; border-radius: 8px; padding: .35rem; cursor: pointer; color: #5b6472; }
 .votes-modal__head { padding-right: 2.5rem; margin-bottom: 1rem; }
 .votes-modal__tags { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
-.votes-modal__head h2 { font-size: 1.25rem; margin: 0 0 .25rem; color: #1a1a2e; line-height: 1.3; }
+.votes-modal__head h2 { font-size: 1.25rem; margin: 0 0 .25rem; color: #1a1a2e; line-height: 1.3; overflow-wrap: anywhere; }
 .votes-modal__sub { font-size: .85rem; color: #8a909c; margin: 0; }
 .votes-leveltag { display: inline-flex; align-items: center; gap: .25rem; border-radius: 6px; padding: .15rem .5rem; font-size: .75rem; font-weight: 700; }
 .votes-leveltag.is-committee { background: #eef4ff; color: #2563c9; }
@@ -178,7 +181,7 @@
 .votes-delta__verdict { text-align: center; font-size: .85rem; color: #5b6472; margin: .65rem 0 0; }
 
 /* roll-call columns */
-.votes-rcv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.votes-rcv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .votes-rcv__col { background: #f8f9fc; border-radius: 10px; padding: .65rem; }
 .votes-rcv__colhead { display: flex; justify-content: space-between; font-weight: 700; font-size: .82rem; margin-bottom: .5rem; padding-bottom: .35rem; border-bottom: 1px solid #eceff5; }
 .votes-rcv__col ul { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; }
@@ -190,14 +193,14 @@
 
 /* ---- responsive ladder (hard rule) ---- */
 @media (max-width: 1024px) {
-  .votes-grid { grid-template-columns: repeat(2, 1fr); }
+  .votes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .votes-rcv { grid-template-columns: repeat(2, 1fr); }  /* roll-call: 3->2 cols on tablet */
 }
-@media (max-width: 900px)  { .votes-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px)  { .votes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) {
   .votes-tab { padding: 1.25rem; }
   .votes-tab__head h1 { font-size: 1.45rem; }
-  .votes-grid { grid-template-columns: 1fr; }
+  .votes-grid { grid-template-columns: minmax(0, 1fr); }
   .votes-rcv { grid-template-columns: 1fr; }
   .votes-modal__overlay { padding: .75rem; }
   .votes-modal { padding: 1.1rem; max-height: 94vh; }
