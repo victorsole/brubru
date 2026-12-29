@@ -159,8 +159,9 @@ def _ted_match_rows(db: Session, user_id, q: Optional[str], now) -> list:
     """The user's open TED matches, each call once: (match id, score, made, the notice to show).
 
     TED republishes a corrected call as a new notice. A match on the earlier wording is left out when the
-    user also has a match on a later one; otherwise it is shown under the call's latest notice, with that
-    notice's title, deadline and link. A match the user saved or applied to is never left out."""
+    user also has a match on a later one, so a call dismissed under its later wording stays dismissed;
+    otherwise it is shown under the call's latest notice, with that notice's title, deadline and link.
+    A match the user saved or applied to is never left out."""
     later, later_match, reopened = aliased(Tender), aliased(TenderMatch), aliased(Tender)
 
     def later_than_own(n):                                      # the feed's rule, see _republished()
@@ -178,8 +179,8 @@ def _ted_match_rows(db: Session, user_id, q: Optional[str], now) -> list:
                     later.id, later.publication_date, later.submission_deadline, later_match.id)
            .join(Tender, Tender.id == TenderMatch.tender_id)
            .outerjoin(later, later_than_own(later))
-           .outerjoin(later_match, and_(later_match.tender_id == later.id, later_match.user_id == user_id,
-                                        later_match.is_dismissed == False))  # noqa: E712
+           # dismissed or not: dismissing the later wording dismisses the call
+           .outerjoin(later_match, and_(later_match.tender_id == later.id, later_match.user_id == user_id))
            .filter(TenderMatch.user_id == user_id, TenderMatch.is_dismissed == False)  # noqa: E712
            # Only a match that can still be listed: its own notice is open, or a later one is. Most of a
            # user's matches have closed, and reading them all doubled the time.

@@ -55,7 +55,7 @@ def test_a_republished_call_is_one_match_shown_under_its_latest_notice(db):  # n
     profile = TenderProfile(user_id=user, keywords=["solar"])
     db.add(profile)
     db.flush()
-    # (number, call, published days ago, deadline, the match: None, "plain", "saved" or "applied")
+    # (number, call, published days ago, deadline, the match: None, "plain", "saved", "applied" or "dismissed")
     for number, folder, days, deadline, match in (
             ("1", "both", 9, LATER, "plain"), ("2", "both", 2, LATER, "plain"),
             ("3", "saved", 9, LATER, "saved"), ("4", "saved", 2, LATER, "plain"),
@@ -63,7 +63,9 @@ def test_a_republished_call_is_one_match_shown_under_its_latest_notice(db):  # n
             ("7", "moved", 9, PAST, "plain"), ("8", "moved", 2, LATER, None),
             ("9", "twice", 9, LATER, "plain"), ("10", "twice", 5, LATER, "plain"), ("11", "twice", 2, LATER, None),
             ("12", "ended", 9, LATER, "plain"), ("13", "ended", 2, PAST, None),
-            ("14", "chain", 9, LATER, "plain"), ("15", "chain", 5, LATER, None), ("16", "chain", 2, LATER, None)):
+            ("14", "chain", 9, LATER, "plain"), ("15", "chain", 5, LATER, None), ("16", "chain", 2, LATER, None),
+            ("17", "refused", 9, LATER, "plain"), ("18", "refused", 2, LATER, "dismissed"),
+            ("19", "refused-saved", 9, LATER, "saved"), ("20", "refused-saved", 2, LATER, "dismissed")):
         notice = Tender(publication_number=f"6{number}-2026", notice_id=number, source="ted_api", title="solar " + folder,
                         status="open", submission_deadline=deadline, contract_folder_id=folder,
                         notice_subtype="cn-standard", form_type="competition",
@@ -72,7 +74,8 @@ def test_a_republished_call_is_one_match_shown_under_its_latest_notice(db):  # n
         db.flush()
         if match:
             db.add(TenderMatch(tender_id=notice.id, profile_id=profile.id, user_id=user, match_score=80,
-                               created_at=NEW, is_saved=match == "saved", is_applied=match == "applied"))
+                               created_at=NEW, is_saved=match == "saved", is_applied=match == "applied",
+                               is_dismissed=match == "dismissed"))
     db.commit()
 
     answer = _feed(db, source="matches", match_source="ted",
@@ -81,7 +84,8 @@ def test_a_republished_call_is_one_match_shown_under_its_latest_notice(db):  # n
     items = {i["external_id"]: i for i in answer["items"]}
     # "both": the later match only. "saved"/"applied": the user's own match stays beside the later one.
     # "moved", "twice" and "chain": matched on an earlier wording, listed under the latest. "ended": its latest has closed.
-    assert sorted(items) == sorted(f"6{n}-2026" for n in ("2", "3", "4", "5", "6", "8", "11", "16"))
+    assert sorted(items) == sorted(f"6{n}-2026" for n in ("2", "3", "4", "5", "6", "8", "11", "16", "19"))
     assert len(answer["items"]) == len(items)
+    # "refused": dismissed under its later wording, so listed under neither notice; a saved match stays.
     assert items["68-2026"]["deadline"].startswith(LATER.date().isoformat())
-    assert answer["totals"]["ted"] == 8 and answer["new_this_week"] == 8
+    assert answer["totals"]["ted"] == 9 and answer["new_this_week"] == 9
