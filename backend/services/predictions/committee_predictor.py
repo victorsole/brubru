@@ -138,10 +138,11 @@ class CommitteePredictor:
     # Committee names
     COMMITTEE_NAMES = {code: data[0] for code, data in COMMITTEES.items()}
 
+    _composition_cache: Dict[str, CommitteeComposition] = {}  # shared by every instance
+
     def __init__(self, db: Optional[Session] = None):
         self._db = db
         self._owns_db = db is None
-        self._composition_cache: Dict[str, CommitteeComposition] = {}
 
     @property
     def db(self) -> Session:
@@ -379,13 +380,7 @@ class CommitteePredictor:
         }
 
 
-# Singleton instance
-_predictor_instance: Optional[CommitteePredictor] = None
-
-
-def get_committee_predictor() -> CommitteePredictor:
-    """Get or create the committee predictor instance."""
-    global _predictor_instance
-    if _predictor_instance is None:
-        _predictor_instance = CommitteePredictor()
-    return _predictor_instance
+def get_committee_predictor(db: Optional[Session] = None) -> CommitteePredictor:
+    """A new CommitteePredictor for one caller, who closes it. A process-wide one kept its session
+    open, and in a transaction, between requests (B221)."""
+    return CommitteePredictor(db=db)

@@ -243,42 +243,45 @@ class MultiDocumentRAG:
         """
         try:
             db = SessionLocal()
+            try:
 
-            # Search in title and policy_area with language filter
-            # Language is stored in extra_metadata JSON field
-            query_lower = query.lower()
-            results = db.query(EULaw).filter(
-                and_(
-                    EULaw.is_primary_legislation == True,
-                    or_(
-                        func.lower(EULaw.title).contains(query_lower),
-                        func.lower(EULaw.policy_area).contains(query_lower),
-                        EULaw.subject_matter.any(query_lower)
-                    ),
-                    # Filter by language in extra_metadata
-                    EULaw.extra_metadata['language'].astext == language
-                )
-            ).order_by(
-                EULaw.date.desc()
-            ).limit(limit).all()
+                # Search in title and policy_area with language filter
+                # Language is stored in extra_metadata JSON field
+                query_lower = query.lower()
+                results = db.query(EULaw).filter(
+                    and_(
+                        EULaw.is_primary_legislation == True,
+                        or_(
+                            func.lower(EULaw.title).contains(query_lower),
+                            func.lower(EULaw.policy_area).contains(query_lower),
+                            EULaw.subject_matter.any(query_lower)
+                        ),
+                        # Filter by language in extra_metadata
+                        EULaw.extra_metadata['language'].astext == language
+                    )
+                ).order_by(
+                    EULaw.date.desc()
+                ).limit(limit).all()
 
-            db.close()
+                db.close()
 
-            return [
-                {
-                    'id': law.id,
-                    'celex': law.celex,
-                    'title': law.title,
-                    'text': law.title,  # Full text would be in XML
-                    'language': language,
-                    'date': law.date.isoformat() if law.date else None,
-                    'policy_area': law.policy_area,
-                    'metadata': law.to_dict(),
-                    'collection': 'eu_laws',
-                    'score': 0.8  # Placeholder score
-                }
-                for law in results
-            ]
+                return [
+                    {
+                        'id': law.id,
+                        'celex': law.celex,
+                        'title': law.title,
+                        'text': law.title,  # Full text would be in XML
+                        'language': language,
+                        'date': law.date.isoformat() if law.date else None,
+                        'policy_area': law.policy_area,
+                        'metadata': law.to_dict(),
+                        'collection': 'eu_laws',
+                        'score': 0.8  # Placeholder score
+                    }
+                    for law in results
+                ]
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"Database search failed for language {language}: {str(e)}")
@@ -351,35 +354,38 @@ class MultiDocumentRAG:
 
         try:
             db = SessionLocal()
+            try:
 
-            for doc in documents:
-                law_id = doc.get('id')
-                if not law_id:
-                    continue
+                for doc in documents:
+                    law_id = doc.get('id')
+                    if not law_id:
+                        continue
 
-                # Find documents that cite this law
-                citing_laws = db.query(EULaw).filter(
-                    EULaw.citations.any(doc.get('celex', ''))
-                ).limit(self.max_related_docs).all()
+                    # Find documents that cite this law
+                    citing_laws = db.query(EULaw).filter(
+                        EULaw.citations.any(doc.get('celex', ''))
+                    ).limit(self.max_related_docs).all()
 
-                if citing_laws:
-                    clusters.append(DocumentCluster(
-                        primary_doc=doc,
-                        related_docs=[
-                            {
-                                'id': law.id,
-                                'celex': law.celex,
-                                'title': law.title,
-                                'text': law.title,
-                                'metadata': law.to_dict()
-                            }
-                            for law in citing_laws
-                        ],
-                        relationship_type='citation',
-                        relevance_score=doc.get('score', 0.0)
-                    ))
+                    if citing_laws:
+                        clusters.append(DocumentCluster(
+                            primary_doc=doc,
+                            related_docs=[
+                                {
+                                    'id': law.id,
+                                    'celex': law.celex,
+                                    'title': law.title,
+                                    'text': law.title,
+                                    'metadata': law.to_dict()
+                                }
+                                for law in citing_laws
+                            ],
+                            relationship_type='citation',
+                            relevance_score=doc.get('score', 0.0)
+                        ))
 
-            db.close()
+                db.close()
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"Failed to build citation clusters: {str(e)}")
@@ -395,35 +401,38 @@ class MultiDocumentRAG:
 
         try:
             db = SessionLocal()
+            try:
 
-            for doc in documents:
-                celex = doc.get('celex')
-                if not celex:
-                    continue
+                for doc in documents:
+                    celex = doc.get('celex')
+                    if not celex:
+                        continue
 
-                # Find documents based on this law
-                based_on_laws = db.query(EULaw).filter(
-                    EULaw.legal_basis.any(celex)
-                ).limit(self.max_related_docs).all()
+                    # Find documents based on this law
+                    based_on_laws = db.query(EULaw).filter(
+                        EULaw.legal_basis.any(celex)
+                    ).limit(self.max_related_docs).all()
 
-                if based_on_laws:
-                    clusters.append(DocumentCluster(
-                        primary_doc=doc,
-                        related_docs=[
-                            {
-                                'id': law.id,
-                                'celex': law.celex,
-                                'title': law.title,
-                                'text': law.title,
-                                'metadata': law.to_dict()
-                            }
-                            for law in based_on_laws
-                        ],
-                        relationship_type='legal_basis',
-                        relevance_score=doc.get('score', 0.0)
-                    ))
+                    if based_on_laws:
+                        clusters.append(DocumentCluster(
+                            primary_doc=doc,
+                            related_docs=[
+                                {
+                                    'id': law.id,
+                                    'celex': law.celex,
+                                    'title': law.title,
+                                    'text': law.title,
+                                    'metadata': law.to_dict()
+                                }
+                                for law in based_on_laws
+                            ],
+                            relationship_type='legal_basis',
+                            relevance_score=doc.get('score', 0.0)
+                        ))
 
-            db.close()
+                db.close()
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"Failed to build legal_basis clusters: {str(e)}")
@@ -465,43 +474,46 @@ class MultiDocumentRAG:
 
         try:
             db = SessionLocal()
+            try:
 
-            for doc in documents:
-                law_id = doc.get('id')
-                celex = doc.get('celex')
+                for doc in documents:
+                    law_id = doc.get('id')
+                    celex = doc.get('celex')
 
-                if not law_id and not celex:
-                    continue
+                    if not law_id and not celex:
+                        continue
 
-                # Get law from database
-                law = None
-                if law_id:
-                    law = db.query(EULaw).filter(EULaw.id == law_id).first()
-                elif celex:
-                    law = db.query(EULaw).filter(EULaw.celex == celex).first()
+                    # Get law from database
+                    law = None
+                    if law_id:
+                        law = db.query(EULaw).filter(EULaw.id == law_id).first()
+                    elif celex:
+                        law = db.query(EULaw).filter(EULaw.celex == celex).first()
 
-                if not law:
-                    continue
+                    if not law:
+                        continue
 
-                # Extract citations
-                if law.citations:
-                    for citation in law.citations:
-                        relationships.append({
-                            'source': celex or f"law_{law_id}",
-                            'target': citation,
-                            'type': 'citation'
-                        })
+                    # Extract citations
+                    if law.citations:
+                        for citation in law.citations:
+                            relationships.append({
+                                'source': celex or f"law_{law_id}",
+                                'target': citation,
+                                'type': 'citation'
+                            })
 
-                # Extract legal_basis
-                if law.legal_basis:
-                    for basis in law.legal_basis:
-                        relationships.append({
-                            'source': celex or f"law_{law_id}",
-                            'target': basis,
-                            'type': 'legal_basis'
-                        })
+                    # Extract legal_basis
+                    if law.legal_basis:
+                        for basis in law.legal_basis:
+                            relationships.append({
+                                'source': celex or f"law_{law_id}",
+                                'target': basis,
+                                'type': 'legal_basis'
+                            })
 
-            db.close()
+                db.close()
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"Failed to extract legal relationships: {str(e)}")

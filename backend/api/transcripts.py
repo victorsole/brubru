@@ -516,6 +516,11 @@ def _run_transcription(tid: str) -> None:
         def _cb(stage: str, pct: float):
             _PROGRESS[tid] = {"stage": stage, "pct": round(pct, 1)}
 
+        # The transcription runs for many minutes. End the transaction first, or the database
+        # ends it for us and the finished text cannot be saved (B221).
+        db.expire_on_commit = False
+        db.commit()
+        db.expire_on_commit = True  # later commits re-read what triggers wrote
         result = asyncio.run(svc.transcribe_meeting(
             video_url=r.video_url,
             committee_code=r.committee_code,

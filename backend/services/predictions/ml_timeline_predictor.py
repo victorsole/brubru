@@ -561,13 +561,7 @@ class MLTimelinePredictor:
         return info
 
 
-# Singleton instance
-_ml_predictor_instance: Optional[MLTimelinePredictor] = None
-
-
-def get_ml_timeline_predictor() -> MLTimelinePredictor:
-    """Get or create the ML timeline predictor instance."""
-    global _ml_predictor_instance
-    if _ml_predictor_instance is None:
-        _ml_predictor_instance = MLTimelinePredictor()
-    return _ml_predictor_instance
+def get_ml_timeline_predictor(db: Optional[Session] = None) -> MLTimelinePredictor:
+    """A new MLTimelinePredictor for one caller, who closes it. A process-wide one kept its session
+    open, and in a transaction, between requests (B221)."""
+    return MLTimelinePredictor(db=db)

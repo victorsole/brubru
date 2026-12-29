@@ -452,7 +452,6 @@ class ResolutionLegislationMatcher:
 
 
 # Singleton instance
-_matcher_instance: Optional[ResolutionLegislationMatcher] = None
 
 
 @dataclass
@@ -616,8 +615,5 @@ async def find_related_resolutions_by_similarity(
 
 
 def get_resolution_matcher() -> ResolutionLegislationMatcher:
-    """Get or create the resolution matcher instance."""
-    global _matcher_instance
-    if _matcher_instance is None:
-        _matcher_instance = ResolutionLegislationMatcher()
-    return _matcher_instance
+    """A new one for each caller: a process-wide one kept its session open (B221)."""
+    return ResolutionLegislationMatcher()

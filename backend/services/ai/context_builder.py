@@ -3015,9 +3015,10 @@ class ContextBuilder:
             import json
 
             db = SessionLocal()
+            try:
 
-            # 1. Query OEIL-cached rapporteur + shadow data from legislative_carriages
-            oeil_results = db.execute(text("""
+                # 1. Query OEIL-cached rapporteur + shadow data from legislative_carriages
+                oeil_results = db.execute(text("""
                 SELECT
                     oeil_procedure_data->'key_players'->'committee_responsible'->'rapporteur'->>'name' as rap_name,
                     oeil_procedure_data->'key_players'->'committee_responsible'->'rapporteur'->>'political_group' as rap_grp,
@@ -3028,142 +3029,144 @@ class ContextBuilder:
                 AND oeil_procedure_data->'key_players'->'committee_responsible' IS NOT NULL
             """)).fetchall()
 
-            # 2. Query committee_work rapporteurs
-            cw_results = db.execute(text("""
+                # 2. Query committee_work rapporteurs
+                cw_results = db.execute(text("""
                 SELECT rapporteur_name, committee_code, procedure_ref, title
                 FROM committee_work_items
                 WHERE rapporteur_name IS NOT NULL AND rapporteur_name != ''
             """)).fetchall()
 
-            db.close()
+                db.close()
 
-            # Count rapporteurs and shadows from OEIL
-            oeil_rap_count = sum(1 for r in oeil_results if r[0])
-            oeil_shadow_count = 0
-            for r in oeil_results:
-                if r[2]:
-                    try:
-                        shadows = json.loads(r[2]) if isinstance(r[2], str) else r[2]
-                        if isinstance(shadows, list):
-                            oeil_shadow_count += len(shadows)
-                    except (json.JSONDecodeError, TypeError):
-                        pass
+                # Count rapporteurs and shadows from OEIL
+                oeil_rap_count = sum(1 for r in oeil_results if r[0])
+                oeil_shadow_count = 0
+                for r in oeil_results:
+                    if r[2]:
+                        try:
+                            shadows = json.loads(r[2]) if isinstance(r[2], str) else r[2]
+                            if isinstance(shadows, list):
+                                oeil_shadow_count += len(shadows)
+                        except (json.JSONDecodeError, TypeError):
+                            pass
 
-            logger.info(f"[RAPPORTEUR] DB data: {oeil_rap_count} OEIL rapporteurs, "
+                logger.info(f"[RAPPORTEUR] DB data: {oeil_rap_count} OEIL rapporteurs, "
                         f"{oeil_shadow_count} OEIL shadows, {len(cw_results)} committee_work")
 
-            # 3. Get all MEPs from the target country using EP API with country code filter
-            country_code = COUNTRY_NAME_TO_CODE.get(country_name)
-            country_mep_name_parts = {}  # lowercase name -> set of name parts
-            country_mep_info = {}  # lowercase name -> {full_name, group, mep_id}
+                # 3. Get all MEPs from the target country using EP API with country code filter
+                country_code = COUNTRY_NAME_TO_CODE.get(country_name)
+                country_mep_name_parts = {}  # lowercase name -> set of name parts
+                country_mep_info = {}  # lowercase name -> {full_name, group, mep_id}
 
-            if country_code:
-                try:
-                    from services.api_clients.european_parliament_client import EuropeanParliamentClient
-                    ep_client = EuropeanParliamentClient()
-                    api_meps = await ep_client.get_mep_list(country=country_code, limit=500)
-                    await ep_client.close()
-
-                    for mep_data in api_meps:
-                        name = mep_data.get('name', '')
-                        if not name:
-                            continue
-                        name_lower = name.lower().strip()
-                        parts = set(name_lower.split())
-                        country_mep_name_parts[name_lower] = parts
-                        country_mep_info[name_lower] = {
-                            'full_name': name,
-                            'group': '',
-                            'mep_id': mep_data.get('id', ''),
-                        }
-
-                    logger.info(f"[RAPPORTEUR] EP API returned {len(api_meps)} MEPs for {country_name} ({country_code})")
-                except Exception as e:
-                    logger.warning(f"[RAPPORTEUR] Failed to fetch MEP list for {country_name}: {e}")
-            else:
-                logger.warning(f"[RAPPORTEUR] No ISO code found for country: {country_name}")
-
-            # 4. Name matching helper
-            CONNECTOR_WORDS = {'de', 'da', 'di', 'van', 'von', 'del', 'la', 'le', 'el', 'dos', 'das'}
-
-            def match_to_country_mep(rapp_name_lower: str):
-                """Match a rapporteur name against country MEPs. Requires 2+ name part overlap."""
-                rapp_parts = set(rapp_name_lower.split())
-                rapp_parts = {p for p in rapp_parts if len(p) > 1 and p not in CONNECTOR_WORDS}
-
-                for mep_name, mep_parts in country_mep_name_parts.items():
-                    clean_mep_parts = {p for p in mep_parts if len(p) > 1 and p not in CONNECTOR_WORDS}
-                    overlap = rapp_parts & clean_mep_parts
-                    if len(overlap) >= 2:
-                        return country_mep_info.get(mep_name)
-                return None
-
-            def clean_name(name: str) -> tuple:
-                """Remove group annotation, return (cleaned_name, cleaned_lower)."""
-                if '(' in name:
-                    name = name[:name.index('(')].strip()
-                return name, name.lower().strip()
-
-            def add_entry(name, group, committee, proc_ref, title, role, source):
-                """Add a rapporteur/shadow entry if not duplicate."""
-                _, name_lower = clean_name(name)
-                entry_key = (name_lower, proc_ref or '', role)
-                if entry_key in seen_entries:
-                    return False
-
-                matched_info = match_to_country_mep(name_lower)
-                if not matched_info:
-                    return False
-
-                seen_entries.add(entry_key)
-                rapporteurs.append({
-                    'name': matched_info.get('full_name', name),
-                    'political_group': group or matched_info.get('group', ''),
-                    'committee': committee or '',
-                    'procedure_ref': proc_ref or '',
-                    'file_title': (title or '')[:100],
-                    'role': role,
-                    'source': source,
-                })
-                return True
-
-            # 5. Match OEIL lead rapporteurs to country
-            for row in oeil_results:
-                rap_name = row[0] or ''
-                if rap_name:
-                    add_entry(rap_name, row[1], row[3], row[4], row[5], 'rapporteur', 'OEIL')
-
-                # 6. Match OEIL shadow rapporteurs to country
-                shadows_raw = row[2]
-                if shadows_raw:
+                if country_code:
                     try:
-                        shadows = json.loads(shadows_raw) if isinstance(shadows_raw, str) else shadows_raw
-                        if isinstance(shadows, list):
-                            for shadow in shadows:
-                                if isinstance(shadow, dict):
-                                    shadow_name = shadow.get('name', '')
-                                    shadow_group = shadow.get('political_group', '')
-                                    if shadow_name:
-                                        add_entry(
-                                            shadow_name, shadow_group,
-                                            row[3], row[4], row[5],
-                                            'shadow rapporteur', 'OEIL'
-                                        )
-                    except (json.JSONDecodeError, TypeError):
-                        pass
+                        from services.api_clients.european_parliament_client import EuropeanParliamentClient
+                        ep_client = EuropeanParliamentClient()
+                        api_meps = await ep_client.get_mep_list(country=country_code, limit=500)
+                        await ep_client.close()
 
-            # 7. Match committee_work rapporteurs to country
-            for row in cw_results:
-                rapp_name = row[0] or ''
-                if rapp_name:
-                    add_entry(rapp_name, '', row[1], row[2], row[3], 'rapporteur', 'committee_work')
+                        for mep_data in api_meps:
+                            name = mep_data.get('name', '')
+                            if not name:
+                                continue
+                            name_lower = name.lower().strip()
+                            parts = set(name_lower.split())
+                            country_mep_name_parts[name_lower] = parts
+                            country_mep_info[name_lower] = {
+                                'full_name': name,
+                                'group': '',
+                                'mep_id': mep_data.get('id', ''),
+                            }
 
-            # Count by role
-            lead_count = sum(1 for r in rapporteurs if r['role'] == 'rapporteur')
-            shadow_count = sum(1 for r in rapporteurs if r['role'] == 'shadow rapporteur')
-            logger.info(f"[RAPPORTEUR] Found {lead_count} rapporteurs + {shadow_count} shadows from {country_name} "
+                        logger.info(f"[RAPPORTEUR] EP API returned {len(api_meps)} MEPs for {country_name} ({country_code})")
+                    except Exception as e:
+                        logger.warning(f"[RAPPORTEUR] Failed to fetch MEP list for {country_name}: {e}")
+                else:
+                    logger.warning(f"[RAPPORTEUR] No ISO code found for country: {country_name}")
+
+                # 4. Name matching helper
+                CONNECTOR_WORDS = {'de', 'da', 'di', 'van', 'von', 'del', 'la', 'le', 'el', 'dos', 'das'}
+
+                def match_to_country_mep(rapp_name_lower: str):
+                    """Match a rapporteur name against country MEPs. Requires 2+ name part overlap."""
+                    rapp_parts = set(rapp_name_lower.split())
+                    rapp_parts = {p for p in rapp_parts if len(p) > 1 and p not in CONNECTOR_WORDS}
+
+                    for mep_name, mep_parts in country_mep_name_parts.items():
+                        clean_mep_parts = {p for p in mep_parts if len(p) > 1 and p not in CONNECTOR_WORDS}
+                        overlap = rapp_parts & clean_mep_parts
+                        if len(overlap) >= 2:
+                            return country_mep_info.get(mep_name)
+                    return None
+
+                def clean_name(name: str) -> tuple:
+                    """Remove group annotation, return (cleaned_name, cleaned_lower)."""
+                    if '(' in name:
+                        name = name[:name.index('(')].strip()
+                    return name, name.lower().strip()
+
+                def add_entry(name, group, committee, proc_ref, title, role, source):
+                    """Add a rapporteur/shadow entry if not duplicate."""
+                    _, name_lower = clean_name(name)
+                    entry_key = (name_lower, proc_ref or '', role)
+                    if entry_key in seen_entries:
+                        return False
+
+                    matched_info = match_to_country_mep(name_lower)
+                    if not matched_info:
+                        return False
+
+                    seen_entries.add(entry_key)
+                    rapporteurs.append({
+                        'name': matched_info.get('full_name', name),
+                        'political_group': group or matched_info.get('group', ''),
+                        'committee': committee or '',
+                        'procedure_ref': proc_ref or '',
+                        'file_title': (title or '')[:100],
+                        'role': role,
+                        'source': source,
+                    })
+                    return True
+
+                # 5. Match OEIL lead rapporteurs to country
+                for row in oeil_results:
+                    rap_name = row[0] or ''
+                    if rap_name:
+                        add_entry(rap_name, row[1], row[3], row[4], row[5], 'rapporteur', 'OEIL')
+
+                    # 6. Match OEIL shadow rapporteurs to country
+                    shadows_raw = row[2]
+                    if shadows_raw:
+                        try:
+                            shadows = json.loads(shadows_raw) if isinstance(shadows_raw, str) else shadows_raw
+                            if isinstance(shadows, list):
+                                for shadow in shadows:
+                                    if isinstance(shadow, dict):
+                                        shadow_name = shadow.get('name', '')
+                                        shadow_group = shadow.get('political_group', '')
+                                        if shadow_name:
+                                            add_entry(
+                                                shadow_name, shadow_group,
+                                                row[3], row[4], row[5],
+                                                'shadow rapporteur', 'OEIL'
+                                            )
+                        except (json.JSONDecodeError, TypeError):
+                            pass
+
+                # 7. Match committee_work rapporteurs to country
+                for row in cw_results:
+                    rapp_name = row[0] or ''
+                    if rapp_name:
+                        add_entry(rapp_name, '', row[1], row[2], row[3], 'rapporteur', 'committee_work')
+
+                # Count by role
+                lead_count = sum(1 for r in rapporteurs if r['role'] == 'rapporteur')
+                shadow_count = sum(1 for r in rapporteurs if r['role'] == 'shadow rapporteur')
+                logger.info(f"[RAPPORTEUR] Found {lead_count} rapporteurs + {shadow_count} shadows from {country_name} "
                         f"(checked {len(oeil_results)} OEIL + {len(cw_results)} committee_work "
                         f"against {len(country_mep_name_parts)} {country_name} MEPs)")
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"[RAPPORTEUR] Failed to fetch rapporteurs by country: {e}")
@@ -4247,389 +4250,392 @@ class ContextBuilder:
 
         try:
             db = SessionLocal()
-            train_files = []
-            query_lower = query.lower()
+            try:
+                train_files = []
+                query_lower = query.lower()
 
-            # Check if user is asking about recent/new legislation
-            is_recent_query = any(term in query_lower for term in [
-                'new', 'recent', 'latest', 'last week', 'today', 'yesterday',
-                'just added', 'newly', 'fresh', 'update', 'sync'
-            ])
+                # Check if user is asking about recent/new legislation
+                is_recent_query = any(term in query_lower for term in [
+                    'new', 'recent', 'latest', 'last week', 'today', 'yesterday',
+                    'just added', 'newly', 'fresh', 'update', 'sync'
+                ])
 
-            # Check if asking about specific sources
-            is_oeil_query = 'oeil' in query_lower or 'legislative observatory' in query_lower
-            is_eurlex_query = 'eur-lex' in query_lower or 'eurlex' in query_lower or 'celex' in query_lower
+                # Check if asking about specific sources
+                is_oeil_query = 'oeil' in query_lower or 'legislative observatory' in query_lower
+                is_eurlex_query = 'eur-lex' in query_lower or 'eurlex' in query_lower or 'celex' in query_lower
 
-            results = []
+                results = []
 
-            if is_recent_query:
-                # Fetch recently added files (last 7 days)
-                seven_days_ago = datetime.utcnow() - timedelta(days=7)
-                recent_query = db.query(LegislativeCarriage, LegislativeTrain).join(
-                    LegislativeTrain,
-                    LegislativeCarriage.train_id == LegislativeTrain.id,
-                    isouter=True
-                ).filter(
-                    LegislativeCarriage.first_seen >= seven_days_ago
-                ).order_by(
-                    LegislativeCarriage.first_seen.desc()
-                ).limit(10)
-                results = recent_query.all()
-
-            elif is_oeil_query:
-                # Fetch OEIL-sourced files
-                oeil_query = db.query(LegislativeCarriage, LegislativeTrain).join(
-                    LegislativeTrain,
-                    LegislativeCarriage.train_id == LegislativeTrain.id,
-                    isouter=True
-                ).filter(
-                    LegislativeCarriage.source == CarriageSourceEnum.OEIL_DIRECT
-                ).order_by(
-                    LegislativeCarriage.last_updated.desc()
-                ).limit(10)
-                results = oeil_query.all()
-
-            elif is_eurlex_query:
-                # Fetch EUR-Lex sourced files
-                eurlex_query = db.query(LegislativeCarriage, LegislativeTrain).join(
-                    LegislativeTrain,
-                    LegislativeCarriage.train_id == LegislativeTrain.id,
-                    isouter=True
-                ).filter(
-                    LegislativeCarriage.source == CarriageSourceEnum.EURLEX
-                ).order_by(
-                    LegislativeCarriage.last_updated.desc()
-                ).limit(10)
-                results = eurlex_query.all()
-
-            else:
-                from sqlalchemy import or_
-
-                match_filters = []
-
-                # 1. Check for procedure references from entity extraction
-                if entities.procedure_references:
-                    for proc_ref in entities.procedure_references:
-                        match_filters.append(
-                            LegislativeCarriage.oeil_procedure_ref.ilike(f"%{proc_ref}%")
-                        )
-
-                # 2. Check for CELEX numbers from entity extraction
-                if entities.celex_numbers:
-                    for celex in entities.celex_numbers:
-                        match_filters.append(
-                            LegislativeCarriage.celex_numbers.any(celex)
-                        )
-
-                # 3. Keyword-tokenised title + description search
-                stopwords = {
-                    'tell', 'about', 'what', 'which', 'where', 'when', 'does',
-                    'have', 'this', 'that', 'with', 'from', 'they', 'been',
-                    'were', 'will', 'would', 'could', 'should', 'there',
-                    'their', 'some', 'more', 'than', 'very', 'just', 'also',
-                    'know', 'like', 'want', 'need', 'give', 'information',
-                    'status', 'current', 'progress', 'update', 'explain',
-                    'look', 'show', 'find', 'search', 'list',
-                    'main', 'issues', 'within', 'proposal', 'regulation',
-                    'directive', 'please', 'could', 'think', 'opinion',
-                    'effects', 'impact', 'implications', 'details', 'overview',
-                    'addressing', 'regarding', 'concerning', 'related',
-                    'negative', 'positive', 'specific', 'general', 'brief',
-                    'important', 'major', 'different', 'various', 'other',
-                    'union', 'european', 'market', 'global',
-                    'over', 'under', 'after', 'before', 'into', 'onto', 'upon',
-                    'against', 'because', 'since', 'while', 'being', 'many',
-                    'much', 'most', 'such', 'only', 'even', 'here',
-                }
-                word_patterns = carriage_query_patterns(query_lower, stopwords)
-                if word_patterns:
-                    for patterns in word_patterns:
-                        for pattern in patterns:
-                            match_filters.append(LegislativeCarriage.title.op("~*")(pattern))
-                            match_filters.append(LegislativeCarriage.description.op("~*")(pattern))
-
-                if match_filters:
-                    carriages_query = db.query(LegislativeCarriage, LegislativeTrain).join(
+                if is_recent_query:
+                    # Fetch recently added files (last 7 days)
+                    seven_days_ago = datetime.utcnow() - timedelta(days=7)
+                    recent_query = db.query(LegislativeCarriage, LegislativeTrain).join(
                         LegislativeTrain,
                         LegislativeCarriage.train_id == LegislativeTrain.id,
                         isouter=True
                     ).filter(
-                        or_(*match_filters)
+                        LegislativeCarriage.first_seen >= seven_days_ago
+                    ).order_by(
+                        LegislativeCarriage.first_seen.desc()
+                    ).limit(10)
+                    results = recent_query.all()
+
+                elif is_oeil_query:
+                    # Fetch OEIL-sourced files
+                    oeil_query = db.query(LegislativeCarriage, LegislativeTrain).join(
+                        LegislativeTrain,
+                        LegislativeCarriage.train_id == LegislativeTrain.id,
+                        isouter=True
+                    ).filter(
+                        LegislativeCarriage.source == CarriageSourceEnum.OEIL_DIRECT
                     ).order_by(
                         LegislativeCarriage.last_updated.desc()
-                    ).limit(80)
-                    candidates = carriages_query.all()
+                    ).limit(10)
+                    results = oeil_query.all()
 
-                    # Rank by relevance, then recency. A procedure ref or CELEX
-                    # the user named outranks any keyword hit; otherwise the
-                    # file matching the most distinct query words wins.
-                    named_refs = [r.lower() for r in (entities.procedure_references or [])]
-                    named_celex = set(entities.celex_numbers or [])
-                    def _relevance(pair):
-                        c = pair[0]
-                        score = carriage_relevance(
-                            f"{c.title or ''} {c.description or ''}", word_patterns
-                        )
-                        ref = (c.oeil_procedure_ref or "").lower()
-                        if any(r and r in ref for r in named_refs):
-                            score += 100
-                        if named_celex & set(c.celex_numbers or []):
-                            score += 100
-                        return score
+                elif is_eurlex_query:
+                    # Fetch EUR-Lex sourced files
+                    eurlex_query = db.query(LegislativeCarriage, LegislativeTrain).join(
+                        LegislativeTrain,
+                        LegislativeCarriage.train_id == LegislativeTrain.id,
+                        isouter=True
+                    ).filter(
+                        LegislativeCarriage.source == CarriageSourceEnum.EURLEX
+                    ).order_by(
+                        LegislativeCarriage.last_updated.desc()
+                    ).limit(10)
+                    results = eurlex_query.all()
 
-                    candidates.sort(key=_relevance, reverse=True)  # stable: recency breaks ties
-                    results = candidates[:10]
                 else:
-                    results = []
+                    from sqlalchemy import or_
 
-            # Format results
-            for carriage, train in results:
-                # Determine source label
-                source_label = 'Legislative Train'
-                if carriage.source:
-                    source_map = {
-                        'legislative_train': 'Legislative Train',
-                        'oeil_direct': 'OEIL (Legislative Observatory)',
-                        'eurlex': 'EUR-Lex',
-                        'ep_opendata': 'EP Open Data'
-                    }
-                    source_label = source_map.get(carriage.source.value, carriage.source.value)
+                    match_filters = []
 
-                train_files.append({
-                    'train_name': train.name if train else source_label,
-                    'train_priority': train.priority_number if train else None,
-                    'file_title': carriage.title,
-                    'current_status': carriage.current_status.value if hasattr(carriage.current_status, 'value') else str(carriage.current_status),
-                    'days_in_current_status': carriage.days_in_current_status,
-                    'is_blocked': carriage.is_blocked,
-                    'committees': carriage.committees or [],
-                    'oeil_ref': carriage.oeil_procedure_ref,
-                    'celex_numbers': carriage.celex_numbers or [],
-                    'source': source_label,
-                    'first_seen': carriage.first_seen.isoformat() if carriage.first_seen else None,
-                    'description': carriage.description[:300] if carriage.description else None,
-                    # EP Legislative Train editorial "state of play" narrative —
-                    # high-value grounding OEIL lacks (purpose, politics, funding,
-                    # latest developments). Capped to protect the prompt budget.
-                    'legislative_train_summary': (
-                        carriage.legislative_train_summary[:1800]
-                        if getattr(carriage, 'legislative_train_summary', None) else None
-                    ),
-                })
+                    # 1. Check for procedure references from entity extraction
+                    if entities.procedure_references:
+                        for proc_ref in entities.procedure_references:
+                            match_filters.append(
+                                LegislativeCarriage.oeil_procedure_ref.ilike(f"%{proc_ref}%")
+                            )
 
-            # On-demand OEIL lookup: if entity extractor found procedure refs
-            # not matched in DB results, fetch from OEIL and persist
-            if entities.procedure_references:
-                found_refs = {f.get('oeil_ref') for f in train_files}
-                missing_refs = [
-                    ref for ref in entities.procedure_references
-                    if ref not in found_refs
-                ]
+                    # 2. Check for CELEX numbers from entity extraction
+                    if entities.celex_numbers:
+                        for celex in entities.celex_numbers:
+                            match_filters.append(
+                                LegislativeCarriage.celex_numbers.any(celex)
+                            )
 
-                if missing_refs:
-                    logger.info(
-                        f"[OEIL-ONDEMAND] {len(missing_refs)} procedure ref(s) not in DB, "
-                        f"fetching from OEIL: {missing_refs}"
-                    )
-                    try:
-                        from services.scrapers.oeil_scraper import OEILScraper
-
-                        # No kwargs: OEILScraper forwards **kwargs to
-                        # BaseScraper, which has no use_api parameter, so
-                        # OEILScraper(use_api=True) raised TypeError and the
-                        # outer handler returned an EMPTY legislative-files
-                        # block for the whole query (audit 17 Aug 2026). The
-                        # API client is enabled by default anyway.
-                        scraper = OEILScraper()
-                        for ref in missing_refs[:3]:  # Limit to 3 to avoid slow responses
-                            try:
-                                proc_data = await scraper.get_procedure(ref)
-                                if proc_data and 'error' not in proc_data:
-                                    # Persist to DB as OEIL-direct carriage
-                                    from models.legislative_train import CarriageSourceEnum, CarriageStatusEnum
-                                    from datetime import datetime
-
-                                    title = proc_data.get('title', ref)
-                                    existing = db.query(LegislativeCarriage).filter(
-                                        LegislativeCarriage.oeil_procedure_ref == ref
-                                    ).first()
-
-                                    if not existing:
-                                        new_carriage = LegislativeCarriage(
-                                            title=title[:500] if title else ref,
-                                            description=proc_data.get('subject', '')[:2000],
-                                            oeil_procedure_ref=ref,
-                                            source=CarriageSourceEnum.OEIL_DIRECT,
-                                            current_status=CarriageStatusEnum.ONGOING,
-                                            committees=proc_data.get('committees', []),
-                                            lead_committee=proc_data.get('committee_responsible'),
-                                            oeil_procedure_data=proc_data,
-                                            first_seen=datetime.utcnow(),
-                                            last_updated=datetime.utcnow(),
-                                        )
-                                        db.add(new_carriage)
-                                        db.commit()
-                                        logger.info(f"[OEIL-ONDEMAND] Persisted: {ref} - {title[:60]}")
-
-                                        train_files.append({
-                                            'train_name': 'OEIL (Legislative Observatory)',
-                                            'train_priority': None,
-                                            'file_title': title,
-                                            'current_status': 'ongoing',
-                                            'days_in_current_status': None,
-                                            'is_blocked': False,
-                                            'committees': proc_data.get('committees', []),
-                                            'oeil_ref': ref,
-                                            'celex_numbers': [],
-                                            'source': 'OEIL (on-demand)',
-                                            'first_seen': datetime.utcnow().isoformat(),
-                                            'description': proc_data.get('subject', '')[:300],
-                                        })
-                                    else:
-                                        logger.debug(f"[OEIL-ONDEMAND] Already exists: {ref}")
-
-                            except Exception as e:
-                                logger.warning(f"[OEIL-ONDEMAND] Failed to fetch {ref}: {e}")
-
-                        try:
-                            await scraper.close()
-                        except Exception:
-                            pass
-
-                    except ImportError:
-                        logger.warning("[OEIL-ONDEMAND] OEILScraper not available")
-
-            # OEIL topic search fallback: when no procedure ref was extracted
-            # and DB keyword search returned no confident results, use Tavily
-            # scoped to OEIL to find the specific procedure by topic.
-            # This catches queries like "timeline of the INI on trade and
-            # economic security" where the user describes a procedure by topic.
-            # "No confident results" means: either no results at all, OR the
-            # OR-keyword results don't contain any file whose title matches
-            # at least 2 of the query's content words (i.e., all noise).
-            has_confident_match = False
-            if train_files:
-                content_words = [
-                    w for w in query_lower.split()
-                    if len(w) > 3 and w not in {
-                        'what', 'which', 'where', 'when', 'does', 'have',
-                        'this', 'that', 'with', 'from', 'they', 'been',
+                    # 3. Keyword-tokenised title + description search
+                    stopwords = {
+                        'tell', 'about', 'what', 'which', 'where', 'when', 'does',
+                        'have', 'this', 'that', 'with', 'from', 'they', 'been',
                         'were', 'will', 'would', 'could', 'should', 'there',
-                        'their', 'some', 'more', 'than', 'very', 'just',
-                        'also', 'timeline', 'status', 'role',
+                        'their', 'some', 'more', 'than', 'very', 'just', 'also',
+                        'know', 'like', 'want', 'need', 'give', 'information',
+                        'status', 'current', 'progress', 'update', 'explain',
+                        'look', 'show', 'find', 'search', 'list',
+                        'main', 'issues', 'within', 'proposal', 'regulation',
+                        'directive', 'please', 'could', 'think', 'opinion',
+                        'effects', 'impact', 'implications', 'details', 'overview',
+                        'addressing', 'regarding', 'concerning', 'related',
+                        'negative', 'positive', 'specific', 'general', 'brief',
+                        'important', 'major', 'different', 'various', 'other',
+                        'union', 'european', 'market', 'global',
+                        'over', 'under', 'after', 'before', 'into', 'onto', 'upon',
+                        'against', 'because', 'since', 'while', 'being', 'many',
+                        'much', 'most', 'such', 'only', 'even', 'here',
                     }
-                ]
-                for f in train_files:
-                    title_lower = (f.get('file_title') or '').lower()
-                    matches = sum(1 for w in content_words if w in title_lower)
-                    if matches >= 2:
-                        has_confident_match = True
-                        break
+                    word_patterns = carriage_query_patterns(query_lower, stopwords)
+                    if word_patterns:
+                        for patterns in word_patterns:
+                            for pattern in patterns:
+                                match_filters.append(LegislativeCarriage.title.op("~*")(pattern))
+                                match_filters.append(LegislativeCarriage.description.op("~*")(pattern))
 
-            if not entities.procedure_references and not has_confident_match:
-                procedure_topic_phrases = [
-                    'timeline', 'status', 'rapporteur', 'shadow', 'deadline',
-                    'vote', 'adopted', 'tabled', 'reading', 'trilogue',
-                    'committee report', 'amendment deadline', 'ini ',
-                    ' ini', 'own-initiative', 'procedure',
-                ]
-                has_procedure_topic_intent = any(
-                    p in query_lower for p in procedure_topic_phrases
-                )
+                    if match_filters:
+                        carriages_query = db.query(LegislativeCarriage, LegislativeTrain).join(
+                            LegislativeTrain,
+                            LegislativeCarriage.train_id == LegislativeTrain.id,
+                            isouter=True
+                        ).filter(
+                            or_(*match_filters)
+                        ).order_by(
+                            LegislativeCarriage.last_updated.desc()
+                        ).limit(80)
+                        candidates = carriages_query.all()
 
-                if has_procedure_topic_intent and self.tavily_client:
-                    try:
+                        # Rank by relevance, then recency. A procedure ref or CELEX
+                        # the user named outranks any keyword hit; otherwise the
+                        # file matching the most distinct query words wins.
+                        named_refs = [r.lower() for r in (entities.procedure_references or [])]
+                        named_celex = set(entities.celex_numbers or [])
+                        def _relevance(pair):
+                            c = pair[0]
+                            score = carriage_relevance(
+                                f"{c.title or ''} {c.description or ''}", word_patterns
+                            )
+                            ref = (c.oeil_procedure_ref or "").lower()
+                            if any(r and r in ref for r in named_refs):
+                                score += 100
+                            if named_celex & set(c.celex_numbers or []):
+                                score += 100
+                            return score
+
+                        candidates.sort(key=_relevance, reverse=True)  # stable: recency breaks ties
+                        results = candidates[:10]
+                    else:
+                        results = []
+
+                # Format results
+                for carriage, train in results:
+                    # Determine source label
+                    source_label = 'Legislative Train'
+                    if carriage.source:
+                        source_map = {
+                            'legislative_train': 'Legislative Train',
+                            'oeil_direct': 'OEIL (Legislative Observatory)',
+                            'eurlex': 'EUR-Lex',
+                            'ep_opendata': 'EP Open Data'
+                        }
+                        source_label = source_map.get(carriage.source.value, carriage.source.value)
+
+                    train_files.append({
+                        'train_name': train.name if train else source_label,
+                        'train_priority': train.priority_number if train else None,
+                        'file_title': carriage.title,
+                        'current_status': carriage.current_status.value if hasattr(carriage.current_status, 'value') else str(carriage.current_status),
+                        'days_in_current_status': carriage.days_in_current_status,
+                        'is_blocked': carriage.is_blocked,
+                        'committees': carriage.committees or [],
+                        'oeil_ref': carriage.oeil_procedure_ref,
+                        'celex_numbers': carriage.celex_numbers or [],
+                        'source': source_label,
+                        'first_seen': carriage.first_seen.isoformat() if carriage.first_seen else None,
+                        'description': carriage.description[:300] if carriage.description else None,
+                        # EP Legislative Train editorial "state of play" narrative —
+                        # high-value grounding OEIL lacks (purpose, politics, funding,
+                        # latest developments). Capped to protect the prompt budget.
+                        'legislative_train_summary': (
+                            carriage.legislative_train_summary[:1800]
+                            if getattr(carriage, 'legislative_train_summary', None) else None
+                        ),
+                    })
+
+                # On-demand OEIL lookup: if entity extractor found procedure refs
+                # not matched in DB results, fetch from OEIL and persist
+                if entities.procedure_references:
+                    found_refs = {f.get('oeil_ref') for f in train_files}
+                    missing_refs = [
+                        ref for ref in entities.procedure_references
+                        if ref not in found_refs
+                    ]
+
+                    if missing_refs:
                         logger.info(
-                            f"[OEIL-TOPIC] No procedure ref and no DB matches, "
-                            f"searching OEIL by topic for: {query[:80]}"
+                            f"[OEIL-ONDEMAND] {len(missing_refs)} procedure ref(s) not in DB, "
+                        f"fetching from OEIL: {missing_refs}"
                         )
-                        oeil_response = await self.tavily_client.search(
-                            query=query,
-                            search_depth="basic",
-                            max_results=3,
-                            include_domains=[
-                                "oeil.secure.europarl.europa.eu",
-                                "europarl.europa.eu",
-                            ],
-                        )
+                        try:
+                            from services.scrapers.oeil_scraper import OEILScraper
 
-                        for result in oeil_response.results:
-                            # Extract procedure ref from OEIL URL if present
-                            import re as _re
-                            proc_match = _re.search(
-                                r'reference=(\d{4}/\d{4}\([A-Z]+\))',
-                                result.url or ''
-                            )
-                            found_ref = proc_match.group(1) if proc_match else None
-                            # Only an OEIL procedure page is a legislative file.
-                            # Generic europarl pages ("Carriages preview |
-                            # Legislative Train Schedule", press items) were being
-                            # listed as files with status "unknown" (30 Sep 2026).
-                            if not found_ref:
-                                continue
+                            # No kwargs: OEILScraper forwards **kwargs to
+                            # BaseScraper, which has no use_api parameter, so
+                            # OEILScraper(use_api=True) raised TypeError and the
+                            # outer handler returned an EMPTY legislative-files
+                            # block for the whole query (audit 17 Aug 2026). The
+                            # API client is enabled by default anyway.
+                            scraper = OEILScraper()
+                            for ref in missing_refs[:3]:  # Limit to 3 to avoid slow responses
+                                try:
+                                    proc_data = await scraper.get_procedure(ref)
+                                    if proc_data and 'error' not in proc_data:
+                                        # Persist to DB as OEIL-direct carriage
+                                        from models.legislative_train import CarriageSourceEnum, CarriageStatusEnum
+                                        from datetime import datetime
 
-                            train_files.append({
-                                'train_name': 'OEIL (topic search)',
-                                'train_priority': None,
-                                'file_title': result.title or '',
-                                'current_status': 'unknown',
-                                'days_in_current_status': None,
-                                'is_blocked': False,
-                                'committees': [],
-                                'oeil_ref': found_ref,
-                                'celex_numbers': [],
-                                'source': 'OEIL (topic search)',
-                                'first_seen': None,
-                                'description': (result.content or '')[:400],
-                                'source_url': result.url,
-                            })
+                                        title = proc_data.get('title', ref)
+                                        existing = db.query(LegislativeCarriage).filter(
+                                            LegislativeCarriage.oeil_procedure_ref == ref
+                                        ).first()
 
-                        if train_files:
-                            logger.info(
-                                f"[OEIL-TOPIC] Found {len(train_files)} results "
-                                f"via topic search"
-                            )
+                                        if not existing:
+                                            new_carriage = LegislativeCarriage(
+                                                title=title[:500] if title else ref,
+                                                description=proc_data.get('subject', '')[:2000],
+                                                oeil_procedure_ref=ref,
+                                                source=CarriageSourceEnum.OEIL_DIRECT,
+                                                current_status=CarriageStatusEnum.ONGOING,
+                                                committees=proc_data.get('committees', []),
+                                                lead_committee=proc_data.get('committee_responsible'),
+                                                oeil_procedure_data=proc_data,
+                                                first_seen=datetime.utcnow(),
+                                                last_updated=datetime.utcnow(),
+                                            )
+                                            db.add(new_carriage)
+                                            db.commit()
+                                            logger.info(f"[OEIL-ONDEMAND] Persisted: {ref} - {title[:60]}")
 
-                    except Exception as e:
-                        logger.warning(
-                            f"[OEIL-TOPIC] Topic search failed: {e}"
-                        )
+                                            train_files.append({
+                                                'train_name': 'OEIL (Legislative Observatory)',
+                                                'train_priority': None,
+                                                'file_title': title,
+                                                'current_status': 'ongoing',
+                                                'days_in_current_status': None,
+                                                'is_blocked': False,
+                                                'committees': proc_data.get('committees', []),
+                                                'oeil_ref': ref,
+                                                'celex_numbers': [],
+                                                'source': 'OEIL (on-demand)',
+                                                'first_seen': datetime.utcnow().isoformat(),
+                                                'description': proc_data.get('subject', '')[:300],
+                                            })
+                                        else:
+                                            logger.debug(f"[OEIL-ONDEMAND] Already exists: {ref}")
 
-            # Attach real EP vote tallies (committee + plenary roll-call) from
-            # ep_roll_call_votes, keyed on OEIL ref, so Chat can ground "how did
-            # X vote / did plenary follow the committee" on actual numbers — not
-            # just the date-only "vote held" markers. Authoritative doceo source.
-            try:
-                refs = {f.get('oeil_ref') for f in train_files if f.get('oeil_ref')}
-                if refs:
-                    from models.ep_vote import EpVote
-                    vmap: Dict[str, Dict[str, Any]] = {}
-                    for v in db.query(EpVote).filter(EpVote.procedure_ref.in_(refs)).all():
-                        vmap.setdefault(v.procedure_ref, {})[v.level] = v
+                                except Exception as e:
+                                    logger.warning(f"[OEIL-ONDEMAND] Failed to fetch {ref}: {e}")
+
+                            try:
+                                await scraper.close()
+                            except Exception:
+                                pass
+
+                        except ImportError:
+                            logger.warning("[OEIL-ONDEMAND] OEILScraper not available")
+
+                # OEIL topic search fallback: when no procedure ref was extracted
+                # and DB keyword search returned no confident results, use Tavily
+                # scoped to OEIL to find the specific procedure by topic.
+                # This catches queries like "timeline of the INI on trade and
+                # economic security" where the user describes a procedure by topic.
+                # "No confident results" means: either no results at all, OR the
+                # OR-keyword results don't contain any file whose title matches
+                # at least 2 of the query's content words (i.e., all noise).
+                has_confident_match = False
+                if train_files:
+                    content_words = [
+                        w for w in query_lower.split()
+                        if len(w) > 3 and w not in {
+                            'what', 'which', 'where', 'when', 'does', 'have',
+                            'this', 'that', 'with', 'from', 'they', 'been',
+                            'were', 'will', 'would', 'could', 'should', 'there',
+                            'their', 'some', 'more', 'than', 'very', 'just',
+                            'also', 'timeline', 'status', 'role',
+                        }
+                    ]
                     for f in train_files:
-                        rec = vmap.get(f.get('oeil_ref'))
-                        if not rec:
-                            continue
-                        c, p = rec.get('committee'), rec.get('plenary')
-                        parts = []
-                        if c:
-                            parts.append(
-                                f"committee {c.votes_for}/{c.votes_against}/{c.votes_abstention} {c.result}"
-                                + (f" [{c.committee_code}]" if c.committee_code else ""))
-                        if p:
-                            parts.append(f"plenary {p.votes_for}/{p.votes_against}/{p.votes_abstention} {p.result}")
-                        if c and p:
-                            parts.append("plenary confirmed committee" if c.result == p.result
-                                         else "plenary diverged from committee")
-                        if parts:
-                            f['vote_summary'] = "; ".join(parts)
-            except Exception as e:
-                logger.warning(f"[VOTES] vote-summary enrichment failed: {e}")
+                        title_lower = (f.get('file_title') or '').lower()
+                        matches = sum(1 for w in content_words if w in title_lower)
+                        if matches >= 2:
+                            has_confident_match = True
+                            break
 
-            db.close()
+                if not entities.procedure_references and not has_confident_match:
+                    procedure_topic_phrases = [
+                        'timeline', 'status', 'rapporteur', 'shadow', 'deadline',
+                        'vote', 'adopted', 'tabled', 'reading', 'trilogue',
+                        'committee report', 'amendment deadline', 'ini ',
+                        ' ini', 'own-initiative', 'procedure',
+                    ]
+                    has_procedure_topic_intent = any(
+                        p in query_lower for p in procedure_topic_phrases
+                    )
 
-            logger.debug(f"Found {len(train_files)} legislative files for query")
-            return train_files
+                    if has_procedure_topic_intent and self.tavily_client:
+                        try:
+                            logger.info(
+                                f"[OEIL-TOPIC] No procedure ref and no DB matches, "
+                            f"searching OEIL by topic for: {query[:80]}"
+                            )
+                            oeil_response = await self.tavily_client.search(
+                                query=query,
+                                search_depth="basic",
+                                max_results=3,
+                                include_domains=[
+                                    "oeil.secure.europarl.europa.eu",
+                                    "europarl.europa.eu",
+                                ],
+                            )
+
+                            for result in oeil_response.results:
+                                # Extract procedure ref from OEIL URL if present
+                                import re as _re
+                                proc_match = _re.search(
+                                    r'reference=(\d{4}/\d{4}\([A-Z]+\))',
+                                    result.url or ''
+                                )
+                                found_ref = proc_match.group(1) if proc_match else None
+                                # Only an OEIL procedure page is a legislative file.
+                                # Generic europarl pages ("Carriages preview |
+                                # Legislative Train Schedule", press items) were being
+                                # listed as files with status "unknown" (30 Sep 2026).
+                                if not found_ref:
+                                    continue
+
+                                train_files.append({
+                                    'train_name': 'OEIL (topic search)',
+                                    'train_priority': None,
+                                    'file_title': result.title or '',
+                                    'current_status': 'unknown',
+                                    'days_in_current_status': None,
+                                    'is_blocked': False,
+                                    'committees': [],
+                                    'oeil_ref': found_ref,
+                                    'celex_numbers': [],
+                                    'source': 'OEIL (topic search)',
+                                    'first_seen': None,
+                                    'description': (result.content or '')[:400],
+                                    'source_url': result.url,
+                                })
+
+                            if train_files:
+                                logger.info(
+                                    f"[OEIL-TOPIC] Found {len(train_files)} results "
+                                f"via topic search"
+                                )
+
+                        except Exception as e:
+                            logger.warning(
+                                f"[OEIL-TOPIC] Topic search failed: {e}"
+                            )
+
+                # Attach real EP vote tallies (committee + plenary roll-call) from
+                # ep_roll_call_votes, keyed on OEIL ref, so Chat can ground "how did
+                # X vote / did plenary follow the committee" on actual numbers — not
+                # just the date-only "vote held" markers. Authoritative doceo source.
+                try:
+                    refs = {f.get('oeil_ref') for f in train_files if f.get('oeil_ref')}
+                    if refs:
+                        from models.ep_vote import EpVote
+                        vmap: Dict[str, Dict[str, Any]] = {}
+                        for v in db.query(EpVote).filter(EpVote.procedure_ref.in_(refs)).all():
+                            vmap.setdefault(v.procedure_ref, {})[v.level] = v
+                        for f in train_files:
+                            rec = vmap.get(f.get('oeil_ref'))
+                            if not rec:
+                                continue
+                            c, p = rec.get('committee'), rec.get('plenary')
+                            parts = []
+                            if c:
+                                parts.append(
+                                    f"committee {c.votes_for}/{c.votes_against}/{c.votes_abstention} {c.result}"
+                                    + (f" [{c.committee_code}]" if c.committee_code else ""))
+                            if p:
+                                parts.append(f"plenary {p.votes_for}/{p.votes_against}/{p.votes_abstention} {p.result}")
+                            if c and p:
+                                parts.append("plenary confirmed committee" if c.result == p.result
+                                             else "plenary diverged from committee")
+                            if parts:
+                                f['vote_summary'] = "; ".join(parts)
+                except Exception as e:
+                    logger.warning(f"[VOTES] vote-summary enrichment failed: {e}")
+
+                db.close()
+
+                logger.debug(f"Found {len(train_files)} legislative files for query")
+                return train_files
+            finally:
+                db.close()
 
         except Exception as e:
             # Name the exception type and keep the traceback. A TypeError from
@@ -4982,109 +4988,112 @@ class ContextBuilder:
 
         try:
             db = SessionLocal()
-            work_items = []
-            query_lower = query.lower()
+            try:
+                work_items = []
+                query_lower = query.lower()
 
-            # Check for committee mentions
-            committee_mentions = []
-            for code in EP_COMMITTEE_BY_CODE.keys():
-                if code.lower() in query_lower:
-                    committee_mentions.append(code)
+                # Check for committee mentions
+                committee_mentions = []
+                for code in EP_COMMITTEE_BY_CODE.keys():
+                    if code.lower() in query_lower:
+                        committee_mentions.append(code)
 
-            # Check for procedure type mentions
-            procedure_type_mentions = []
-            type_keywords = {
-                'ordinary legislative': ProcedureTypeEnum.COD,
-                'codecision': ProcedureTypeEnum.COD,
-                'cod': ProcedureTypeEnum.COD,
-                'consultation': ProcedureTypeEnum.CNS,
-                'cns': ProcedureTypeEnum.CNS,
-                'consent': ProcedureTypeEnum.APP,
-                'app': ProcedureTypeEnum.APP,
-                'own-initiative': ProcedureTypeEnum.INI,
-                'ini': ProcedureTypeEnum.INI,
-            }
-            for keyword, proc_type in type_keywords.items():
-                if keyword in query_lower and proc_type not in procedure_type_mentions:
-                    procedure_type_mentions.append(proc_type)
+                # Check for procedure type mentions
+                procedure_type_mentions = []
+                type_keywords = {
+                    'ordinary legislative': ProcedureTypeEnum.COD,
+                    'codecision': ProcedureTypeEnum.COD,
+                    'cod': ProcedureTypeEnum.COD,
+                    'consultation': ProcedureTypeEnum.CNS,
+                    'cns': ProcedureTypeEnum.CNS,
+                    'consent': ProcedureTypeEnum.APP,
+                    'app': ProcedureTypeEnum.APP,
+                    'own-initiative': ProcedureTypeEnum.INI,
+                    'ini': ProcedureTypeEnum.INI,
+                }
+                for keyword, proc_type in type_keywords.items():
+                    if keyword in query_lower and proc_type not in procedure_type_mentions:
+                        procedure_type_mentions.append(proc_type)
 
-            # Build query
-            base_query = db.query(CommitteeWorkItem)
+                # Build query
+                base_query = db.query(CommitteeWorkItem)
 
-            # If specific committees mentioned, filter by those
-            if committee_mentions or entities.committee_codes:
-                all_committees = list(set(committee_mentions + entities.committee_codes))
-                base_query = base_query.filter(
-                    CommitteeWorkItem.committee_code.in_(all_committees)
-                )
-
-            # If procedure types mentioned, filter by those
-            if procedure_type_mentions:
-                base_query = base_query.filter(
-                    CommitteeWorkItem.procedure_type.in_(procedure_type_mentions)
-                )
-
-            # If procedure references mentioned, add those
-            if entities.procedure_references:
-                base_query = base_query.filter(
-                    or_(
-                        CommitteeWorkItem.procedure_ref.in_(entities.procedure_references),
-                        CommitteeWorkItem.committee_code.in_(committee_mentions) if committee_mentions else True
+                # If specific committees mentioned, filter by those
+                if committee_mentions or entities.committee_codes:
+                    all_committees = list(set(committee_mentions + entities.committee_codes))
+                    base_query = base_query.filter(
+                        CommitteeWorkItem.committee_code.in_(all_committees)
                     )
+
+                # If procedure types mentioned, filter by those
+                if procedure_type_mentions:
+                    base_query = base_query.filter(
+                        CommitteeWorkItem.procedure_type.in_(procedure_type_mentions)
+                    )
+
+                # If procedure references mentioned, add those
+                if entities.procedure_references:
+                    base_query = base_query.filter(
+                        or_(
+                            CommitteeWorkItem.procedure_ref.in_(entities.procedure_references),
+                            CommitteeWorkItem.committee_code.in_(committee_mentions) if committee_mentions else True
+                        )
+                    )
+
+                # If no specific filters matched, try keyword search in titles
+                if not committee_mentions and not entities.committee_codes and \
+                   not procedure_type_mentions and not entities.procedure_references:
+                    # Extract meaningful keywords (3+ chars, skip stopwords)
+                    stopwords = {'the', 'and', 'for', 'that', 'this', 'with', 'from',
+                                 'about', 'what', 'how', 'does', 'are', 'was', 'has',
+                                 'tell', 'which', 'where', 'when', 'who', 'can', 'any',
+                                 'new', 'latest', 'recent', 'current'}
+                    keywords = [w for w in query_lower.split()
+                                if len(w) >= 3 and w not in stopwords]
+                    if keywords:
+                        keyword_filters = [
+                            CommitteeWorkItem.title.ilike(f'%{kw}%')
+                            for kw in keywords[:5]  # max 5 keywords
+                        ]
+                        base_query = base_query.filter(or_(*keyword_filters))
+
+                # Order by relevance score then last updated
+                base_query = base_query.order_by(
+                    CommitteeWorkItem.relevance_score.desc(),
+                    CommitteeWorkItem.last_updated.desc()
                 )
 
-            # If no specific filters matched, try keyword search in titles
-            if not committee_mentions and not entities.committee_codes and \
-               not procedure_type_mentions and not entities.procedure_references:
-                # Extract meaningful keywords (3+ chars, skip stopwords)
-                stopwords = {'the', 'and', 'for', 'that', 'this', 'with', 'from',
-                             'about', 'what', 'how', 'does', 'are', 'was', 'has',
-                             'tell', 'which', 'where', 'when', 'who', 'can', 'any',
-                             'new', 'latest', 'recent', 'current'}
-                keywords = [w for w in query_lower.split()
-                            if len(w) >= 3 and w not in stopwords]
-                if keywords:
-                    keyword_filters = [
-                        CommitteeWorkItem.title.ilike(f'%{kw}%')
-                        for kw in keywords[:5]  # max 5 keywords
-                    ]
-                    base_query = base_query.filter(or_(*keyword_filters))
+                # Limit results
+                results = base_query.limit(10).all()
 
-            # Order by relevance score then last updated
-            base_query = base_query.order_by(
-                CommitteeWorkItem.relevance_score.desc(),
-                CommitteeWorkItem.last_updated.desc()
-            )
+                # Format results
+                for item in results:
+                    committee_info = EP_COMMITTEE_BY_CODE.get(item.committee_code)
+                    committee_name = committee_info.name if committee_info else item.committee_code
 
-            # Limit results
-            results = base_query.limit(10).all()
+                    work_items.append({
+                        'source_type': 'committee_work',
+                        'procedure_ref': item.procedure_ref,
+                        'committee_code': item.committee_code,
+                        'committee_name': committee_name,
+                        'title': item.title,
+                        'procedure_type': _enum_str(item.procedure_type, 'INI'),
+                        'committee_role': _enum_str(item.committee_role, 'lead'),
+                        'relevance_score': item.relevance_score,
+                        'rapporteur': item.rapporteur_name,
+                        'status': _enum_str(item.status, 'unknown'),
+                        'oeil_url': item.oeil_url,
+                        'ep_page_url': item.ep_page_url,
+                        'last_updated': item.last_updated.isoformat() if item.last_updated else None,
+                        'description': item.description[:300] if item.description else None
+                    })
 
-            # Format results
-            for item in results:
-                committee_info = EP_COMMITTEE_BY_CODE.get(item.committee_code)
-                committee_name = committee_info.name if committee_info else item.committee_code
+                db.close()
 
-                work_items.append({
-                    'source_type': 'committee_work',
-                    'procedure_ref': item.procedure_ref,
-                    'committee_code': item.committee_code,
-                    'committee_name': committee_name,
-                    'title': item.title,
-                    'procedure_type': _enum_str(item.procedure_type, 'INI'),
-                    'committee_role': _enum_str(item.committee_role, 'lead'),
-                    'relevance_score': item.relevance_score,
-                    'rapporteur': item.rapporteur_name,
-                    'status': _enum_str(item.status, 'unknown'),
-                    'oeil_url': item.oeil_url,
-                    'ep_page_url': item.ep_page_url,
-                    'last_updated': item.last_updated.isoformat() if item.last_updated else None,
-                    'description': item.description[:300] if item.description else None
-                })
-
-            db.close()
-
-            logger.debug(f"Found {len(work_items)} committee work items for query")
-            return work_items
+                logger.debug(f"Found {len(work_items)} committee work items for query")
+                return work_items
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"Failed to fetch committee work items: {str(e)}")
@@ -5104,70 +5113,73 @@ class ContextBuilder:
 
         try:
             db = SessionLocal()
-            minutes = []
-            query_lower = query.lower()
+            try:
+                minutes = []
+                query_lower = query.lower()
 
-            # Check for committee mentions
-            committee_mentions = []
-            for code in EP_COMMITTEE_BY_CODE.keys():
-                if code.lower() in query_lower:
-                    committee_mentions.append(code)
+                # Check for committee mentions
+                committee_mentions = []
+                for code in EP_COMMITTEE_BY_CODE.keys():
+                    if code.lower() in query_lower:
+                        committee_mentions.append(code)
 
-            all_committees = list(set(committee_mentions + (entities.committee_codes if entities.committee_codes else [])))
+                all_committees = list(set(committee_mentions + (entities.committee_codes if entities.committee_codes else [])))
 
-            # Check for minutes/meeting intent keywords
-            minutes_intent = any(kw in query_lower for kw in [
-                'minutes', 'meeting', 'discussed', 'voted', 'vote in committee',
-                'committee vote', 'committee decision', 'acta', 'proces-verbal',
-                'actes', 'minutes of', 'what did', 'what was discussed',
-            ])
+                # Check for minutes/meeting intent keywords
+                minutes_intent = any(kw in query_lower for kw in [
+                    'minutes', 'meeting', 'discussed', 'voted', 'vote in committee',
+                    'committee vote', 'committee decision', 'acta', 'proces-verbal',
+                    'actes', 'minutes of', 'what did', 'what was discussed',
+                ])
 
-            if all_committees:
-                results = (
-                    db.query(CommitteeMinutes)
-                    .filter(CommitteeMinutes.committee_code.in_(all_committees))
-                    .order_by(CommitteeMinutes.meeting_date.desc())
-                    .limit(5)
-                    .all()
-                )
-                for r in results:
-                    minutes.append({
-                        'title': r.title,
-                        'committee_code': r.committee_code,
-                        'meeting_date': r.meeting_date.strftime('%Y-%m-%d') if r.meeting_date else None,
-                        'publication_date': r.publication_date.strftime('%Y-%m-%d') if r.publication_date else None,
-                        'pdf_url': r.pdf_url,
-                        'full_text': r.full_text[:800] if r.full_text else None,
-                        'votes': r.votes or [],
-                        'agenda_items': r.agenda_items or [],
-                        'decisions': r.decisions or [],
-                        'source_type': 'committee_minutes',
-                    })
+                if all_committees:
+                    results = (
+                        db.query(CommitteeMinutes)
+                        .filter(CommitteeMinutes.committee_code.in_(all_committees))
+                        .order_by(CommitteeMinutes.meeting_date.desc())
+                        .limit(5)
+                        .all()
+                    )
+                    for r in results:
+                        minutes.append({
+                            'title': r.title,
+                            'committee_code': r.committee_code,
+                            'meeting_date': r.meeting_date.strftime('%Y-%m-%d') if r.meeting_date else None,
+                            'publication_date': r.publication_date.strftime('%Y-%m-%d') if r.publication_date else None,
+                            'pdf_url': r.pdf_url,
+                            'full_text': r.full_text[:800] if r.full_text else None,
+                            'votes': r.votes or [],
+                            'agenda_items': r.agenda_items or [],
+                            'decisions': r.decisions or [],
+                            'source_type': 'committee_minutes',
+                        })
 
-            elif minutes_intent:
-                # Generic minutes query: return most recent across all committees
-                results = (
-                    db.query(CommitteeMinutes)
-                    .order_by(CommitteeMinutes.meeting_date.desc())
-                    .limit(5)
-                    .all()
-                )
-                for r in results:
-                    minutes.append({
-                        'title': r.title,
-                        'committee_code': r.committee_code,
-                        'meeting_date': r.meeting_date.strftime('%Y-%m-%d') if r.meeting_date else None,
-                        'publication_date': r.publication_date.strftime('%Y-%m-%d') if r.publication_date else None,
-                        'pdf_url': r.pdf_url,
-                        'full_text': r.full_text[:800] if r.full_text else None,
-                        'votes': r.votes or [],
-                        'agenda_items': r.agenda_items or [],
-                        'decisions': r.decisions or [],
-                        'source_type': 'committee_minutes',
-                    })
+                elif minutes_intent:
+                    # Generic minutes query: return most recent across all committees
+                    results = (
+                        db.query(CommitteeMinutes)
+                        .order_by(CommitteeMinutes.meeting_date.desc())
+                        .limit(5)
+                        .all()
+                    )
+                    for r in results:
+                        minutes.append({
+                            'title': r.title,
+                            'committee_code': r.committee_code,
+                            'meeting_date': r.meeting_date.strftime('%Y-%m-%d') if r.meeting_date else None,
+                            'publication_date': r.publication_date.strftime('%Y-%m-%d') if r.publication_date else None,
+                            'pdf_url': r.pdf_url,
+                            'full_text': r.full_text[:800] if r.full_text else None,
+                            'votes': r.votes or [],
+                            'agenda_items': r.agenda_items or [],
+                            'decisions': r.decisions or [],
+                            'source_type': 'committee_minutes',
+                        })
 
-            db.close()
-            return minutes
+                db.close()
+                return minutes
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"Failed to fetch committee minutes: {str(e)}")
@@ -5199,119 +5211,122 @@ class ContextBuilder:
 
         try:
             db = SessionLocal()
-            consultations = []
-            query_lower = query.lower()
+            try:
+                consultations = []
+                query_lower = query.lower()
 
-            # Check for consultation-related keywords
-            consultation_keywords = [
-                'consultation', 'have your say', 'public consultation',
-                'feedback', 'participate', 'contribute', 'stakeholder',
-                'ec consultation', 'european commission consultation'
-            ]
-            is_consultation_query = any(kw in query_lower for kw in consultation_keywords)
+                # Check for consultation-related keywords
+                consultation_keywords = [
+                    'consultation', 'have your say', 'public consultation',
+                    'feedback', 'participate', 'contribute', 'stakeholder',
+                    'ec consultation', 'european commission consultation'
+                ]
+                is_consultation_query = any(kw in query_lower for kw in consultation_keywords)
 
-            # Check for DG mentions
-            dg_mentions = []
-            for dg in DGS:
-                if dg.code.lower() in query_lower or dg.name.lower() in query_lower:
-                    dg_mentions.append(dg.code)
+                # Check for DG mentions
+                dg_mentions = []
+                for dg in DGS:
+                    if dg.code.lower() in query_lower or dg.name.lower() in query_lower:
+                        dg_mentions.append(dg.code)
 
-            # Also check extracted DG codes from entities
-            if entities.dg_codes:
-                dg_mentions.extend(entities.dg_codes)
-            dg_mentions = list(set(dg_mentions))
+                # Also check extracted DG codes from entities
+                if entities.dg_codes:
+                    dg_mentions.extend(entities.dg_codes)
+                dg_mentions = list(set(dg_mentions))
 
-            # Check for policy area mentions
-            policy_area_mentions = []
-            for area in PolicyArea:
-                if area.value in query_lower or area.name.lower() in query_lower:
-                    policy_area_mentions.append(area.value)
+                # Check for policy area mentions
+                policy_area_mentions = []
+                for area in PolicyArea:
+                    if area.value in query_lower or area.name.lower() in query_lower:
+                        policy_area_mentions.append(area.value)
 
-            # Also check entities for policy areas
-            if entities.policy_areas:
-                policy_area_mentions.extend(entities.policy_areas)
-            policy_area_mentions = list(set(policy_area_mentions))
+                # Also check entities for policy areas
+                if entities.policy_areas:
+                    policy_area_mentions.extend(entities.policy_areas)
+                policy_area_mentions = list(set(policy_area_mentions))
 
-            # Build query
-            base_query = db.query(PublicConsultation)
+                # Build query
+                base_query = db.query(PublicConsultation)
 
-            # Prioritise open consultations
-            base_query = base_query.filter(
-                PublicConsultation.status == ConsultationStatusEnum.OPEN
-            )
-
-            # If DGs mentioned, filter by those
-            if dg_mentions:
+                # Prioritise open consultations
                 base_query = base_query.filter(
-                    PublicConsultation.dg_responsible.in_(dg_mentions)
+                    PublicConsultation.status == ConsultationStatusEnum.OPEN
                 )
 
-            # If policy areas mentioned, filter by those
-            if policy_area_mentions:
-                # policy_areas is a JSONB array, need to use contains
-                area_conditions = []
-                for area in policy_area_mentions:
-                    area_conditions.append(
-                        PublicConsultation.policy_areas.contains([area])
+                # If DGs mentioned, filter by those
+                if dg_mentions:
+                    base_query = base_query.filter(
+                        PublicConsultation.dg_responsible.in_(dg_mentions)
                     )
-                if area_conditions:
-                    base_query = base_query.filter(or_(*area_conditions))
 
-            # Order by deadline (soonest first) then by relevance score
-            base_query = base_query.order_by(
-                PublicConsultation.end_date.asc().nulls_last(),
-                PublicConsultation.relevance_score.desc()
-            )
+                # If policy areas mentioned, filter by those
+                if policy_area_mentions:
+                    # policy_areas is a JSONB array, need to use contains
+                    area_conditions = []
+                    for area in policy_area_mentions:
+                        area_conditions.append(
+                            PublicConsultation.policy_areas.contains([area])
+                        )
+                    if area_conditions:
+                        base_query = base_query.filter(or_(*area_conditions))
 
-            # Limit results
-            results = base_query.limit(8).all()
+                # Order by deadline (soonest first) then by relevance score
+                base_query = base_query.order_by(
+                    PublicConsultation.end_date.asc().nulls_last(),
+                    PublicConsultation.relevance_score.desc()
+                )
 
-            # If no results but it's a consultation query, try without filters
-            if not results and is_consultation_query:
-                fallback_query = db.query(PublicConsultation).filter(
-                    PublicConsultation.status == ConsultationStatusEnum.OPEN
-                ).order_by(
-                    PublicConsultation.end_date.asc().nulls_last()
-                ).limit(5)
-                results = fallback_query.all()
+                # Limit results
+                results = base_query.limit(8).all()
 
-            # Format results
-            today = date.today()
-            for item in results:
-                days_remaining = None
-                is_closing_soon = False
-                if item.end_date:
-                    end = item.end_date.date() if hasattr(item.end_date, "date") and not isinstance(item.end_date, date) else item.end_date
-                    days_remaining = (end - today).days
-                    is_closing_soon = 0 <= days_remaining <= 7
+                # If no results but it's a consultation query, try without filters
+                if not results and is_consultation_query:
+                    fallback_query = db.query(PublicConsultation).filter(
+                        PublicConsultation.status == ConsultationStatusEnum.OPEN
+                    ).order_by(
+                        PublicConsultation.end_date.asc().nulls_last()
+                    ).limit(5)
+                    results = fallback_query.all()
 
-                consultations.append({
-                    'source_type': 'public_consultation',
-                    'consultation_id': item.initiative_id,
-                    'publication_id': getattr(item, 'publication_id', None),
-                    'initiative_id': getattr(item, 'initiative_id', None),
-                    'title': item.title,
-                    'short_title': getattr(item, 'short_title', None),
-                    'description': item.description[:400] if item.description else None,
-                    'dg_responsible': item.dg_responsible,
-                    'dg_name': get_dg_full_name(item.dg_responsible) if item.dg_responsible else None,
-                    'consultation_type': item.consultation_type.value if item.consultation_type else 'public_consultation',
-                    'status': item.status.value if item.status else 'open',
-                    'policy_areas': item.policy_areas or [],
-                    'start_date': item.start_date.isoformat() if item.start_date else None,
-                    'end_date': item.end_date.isoformat() if item.end_date else None,
-                    'days_remaining': days_remaining,
-                    'is_closing_soon': is_closing_soon,
-                    'feedback_count': item.feedback_count,
-                    'portal_url': item.portal_url,
-                    'feedback_url': getattr(item, 'feedback_url', None),
-                    'relevance_score': item.relevance_score
-                })
+                # Format results
+                today = date.today()
+                for item in results:
+                    days_remaining = None
+                    is_closing_soon = False
+                    if item.end_date:
+                        end = item.end_date.date() if hasattr(item.end_date, "date") and not isinstance(item.end_date, date) else item.end_date
+                        days_remaining = (end - today).days
+                        is_closing_soon = 0 <= days_remaining <= 7
 
-            db.close()
+                    consultations.append({
+                        'source_type': 'public_consultation',
+                        'consultation_id': item.initiative_id,
+                        'publication_id': getattr(item, 'publication_id', None),
+                        'initiative_id': getattr(item, 'initiative_id', None),
+                        'title': item.title,
+                        'short_title': getattr(item, 'short_title', None),
+                        'description': item.description[:400] if item.description else None,
+                        'dg_responsible': item.dg_responsible,
+                        'dg_name': get_dg_full_name(item.dg_responsible) if item.dg_responsible else None,
+                        'consultation_type': item.consultation_type.value if item.consultation_type else 'public_consultation',
+                        'status': item.status.value if item.status else 'open',
+                        'policy_areas': item.policy_areas or [],
+                        'start_date': item.start_date.isoformat() if item.start_date else None,
+                        'end_date': item.end_date.isoformat() if item.end_date else None,
+                        'days_remaining': days_remaining,
+                        'is_closing_soon': is_closing_soon,
+                        'feedback_count': item.feedback_count,
+                        'portal_url': item.portal_url,
+                        'feedback_url': getattr(item, 'feedback_url', None),
+                        'relevance_score': item.relevance_score
+                    })
 
-            logger.debug(f"Found {len(consultations)} public consultations for query")
-            return consultations
+                db.close()
+
+                logger.debug(f"Found {len(consultations)} public consultations for query")
+                return consultations
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"Failed to fetch public consultations: {str(e)}")
@@ -5465,124 +5480,127 @@ class ContextBuilder:
 
         try:
             db = SessionLocal()
+            try:
 
-            # Tier gate: Yellow and Blue only (pre-users get Blue-tier access as a preview)
-            if user_id:
-                user = db.query(User).filter(User.id == user_id).first()
-                if not user or user.subscription_tier == 'white':
-                    db.close()
-                    return []
-            # Pre-users (user_id=None) get full access to showcase Brubru's capabilities
+                # Tier gate: Yellow and Blue only (pre-users get Blue-tier access as a preview)
+                if user_id:
+                    user = db.query(User).filter(User.id == user_id).first()
+                    if not user or user.subscription_tier == 'white':
+                        db.close()
+                        return []
+                # Pre-users (user_id=None) get full access to showcase Brubru's capabilities
 
-            documents = []
-            query_lower = query.lower()
-            filters = []
+                documents = []
+                query_lower = query.lower()
+                filters = []
 
-            # 1. Check for DG mentions
-            dg_mentions = []
-            if entities.dg_codes:
-                dg_mentions.extend(entities.dg_codes)
-            for dg in DGS:
-                if dg.code.lower() in query_lower or dg.name.lower() in query_lower:
-                    dg_mentions.append(dg.code)
-            dg_mentions = list(set(dg_mentions))
+                # 1. Check for DG mentions
+                dg_mentions = []
+                if entities.dg_codes:
+                    dg_mentions.extend(entities.dg_codes)
+                for dg in DGS:
+                    if dg.code.lower() in query_lower or dg.name.lower() in query_lower:
+                        dg_mentions.append(dg.code)
+                dg_mentions = list(set(dg_mentions))
 
-            if dg_mentions:
-                filters.append(CommissionDocument.dg_responsible.in_(dg_mentions))
+                if dg_mentions:
+                    filters.append(CommissionDocument.dg_responsible.in_(dg_mentions))
 
-            # 2. Check for procedure references
-            if entities.procedure_references:
-                proc_conditions = []
-                for proc_ref in entities.procedure_references:
-                    proc_conditions.append(
-                        CommissionDocument.procedure_ref.ilike(f"%{proc_ref}%")
-                    )
-                filters.append(or_(*proc_conditions))
-
-            # 3. Check for document reference patterns (COM(...), SWD(...), JOIN(...))
-            ref_pattern = re.search(r'(COM|SWD|JOIN|SEC)\s*\(\s*\d{4}\s*\)\s*\d+', query, re.IGNORECASE)
-            if ref_pattern:
-                ref_text = ref_pattern.group(0).replace(' ', '')
-                filters.append(CommissionDocument.reference.ilike(f"%{ref_text}%"))
-
-            # 4. Check for doc type keywords
-            doc_type_filter = None
-            if any(kw in query_lower for kw in ['proposal', 'initiative', 'com document', 'commission proposal']):
-                doc_type_filter = 'COM'
-            elif any(kw in query_lower for kw in ['staff working', 'swd', 'impact assessment']):
-                doc_type_filter = 'SWD'
-            elif any(kw in query_lower for kw in ['joint', 'join document']):
-                doc_type_filter = 'JOIN'
-            elif any(kw in query_lower for kw in ['official journal', 'adopted', 'regulation', 'directive']):
-                doc_type_filter = 'OJ'
-
-            if doc_type_filter:
-                filters.append(CommissionDocument.doc_type == doc_type_filter)
-
-            # Build query
-            base_query = db.query(CommissionDocument)
-
-            if filters:
-                base_query = base_query.filter(or_(*filters))
-            else:
-                # 5. Keyword search in titles for general queries
-                stopwords = {
-                    'tell', 'about', 'what', 'which', 'where', 'when', 'does',
-                    'have', 'this', 'that', 'with', 'from', 'they', 'been',
-                    'were', 'will', 'would', 'could', 'should', 'there',
-                    'their', 'some', 'more', 'than', 'very', 'just', 'also',
-                    'know', 'like', 'want', 'need', 'give', 'information',
-                    'main', 'issues', 'within', 'proposal', 'regulation',
-                    'directive', 'please', 'could', 'think', 'opinion',
-                    'effects', 'impact', 'implications', 'details', 'overview',
-                    'addressing', 'regarding', 'concerning', 'related',
-                    'negative', 'positive', 'specific', 'general', 'brief',
-                    'important', 'major', 'different', 'various', 'other',
-                    'union', 'european', 'market', 'global',
-                }
-                words = [w for w in query_lower.split() if len(w) > 3 and w not in stopwords]
-                if words:
-                    title_conditions = []
-                    for word in words[:8]:
-                        title_conditions.append(
-                            CommissionDocument.title.ilike(f"%{word}%")
+                # 2. Check for procedure references
+                if entities.procedure_references:
+                    proc_conditions = []
+                    for proc_ref in entities.procedure_references:
+                        proc_conditions.append(
+                            CommissionDocument.procedure_ref.ilike(f"%{proc_ref}%")
                         )
-                        title_conditions.append(
-                            CommissionDocument.common_name.ilike(f"%{word}%")
-                        )
-                    base_query = base_query.filter(or_(*title_conditions))
+                    filters.append(or_(*proc_conditions))
 
-            # Order by most recent first
-            base_query = base_query.order_by(
-                CommissionDocument.publication_date.desc().nulls_last()
-            )
+                # 3. Check for document reference patterns (COM(...), SWD(...), JOIN(...))
+                ref_pattern = re.search(r'(COM|SWD|JOIN|SEC)\s*\(\s*\d{4}\s*\)\s*\d+', query, re.IGNORECASE)
+                if ref_pattern:
+                    ref_text = ref_pattern.group(0).replace(' ', '')
+                    filters.append(CommissionDocument.reference.ilike(f"%{ref_text}%"))
 
-            results = base_query.limit(10).all()
+                # 4. Check for doc type keywords
+                doc_type_filter = None
+                if any(kw in query_lower for kw in ['proposal', 'initiative', 'com document', 'commission proposal']):
+                    doc_type_filter = 'COM'
+                elif any(kw in query_lower for kw in ['staff working', 'swd', 'impact assessment']):
+                    doc_type_filter = 'SWD'
+                elif any(kw in query_lower for kw in ['joint', 'join document']):
+                    doc_type_filter = 'JOIN'
+                elif any(kw in query_lower for kw in ['official journal', 'adopted', 'regulation', 'directive']):
+                    doc_type_filter = 'OJ'
 
-            # Fallback: if no specific matches, return most recent documents
-            if not results:
-                results = db.query(CommissionDocument).order_by(
+                if doc_type_filter:
+                    filters.append(CommissionDocument.doc_type == doc_type_filter)
+
+                # Build query
+                base_query = db.query(CommissionDocument)
+
+                if filters:
+                    base_query = base_query.filter(or_(*filters))
+                else:
+                    # 5. Keyword search in titles for general queries
+                    stopwords = {
+                        'tell', 'about', 'what', 'which', 'where', 'when', 'does',
+                        'have', 'this', 'that', 'with', 'from', 'they', 'been',
+                        'were', 'will', 'would', 'could', 'should', 'there',
+                        'their', 'some', 'more', 'than', 'very', 'just', 'also',
+                        'know', 'like', 'want', 'need', 'give', 'information',
+                        'main', 'issues', 'within', 'proposal', 'regulation',
+                        'directive', 'please', 'could', 'think', 'opinion',
+                        'effects', 'impact', 'implications', 'details', 'overview',
+                        'addressing', 'regarding', 'concerning', 'related',
+                        'negative', 'positive', 'specific', 'general', 'brief',
+                        'important', 'major', 'different', 'various', 'other',
+                        'union', 'european', 'market', 'global',
+                    }
+                    words = [w for w in query_lower.split() if len(w) > 3 and w not in stopwords]
+                    if words:
+                        title_conditions = []
+                        for word in words[:8]:
+                            title_conditions.append(
+                                CommissionDocument.title.ilike(f"%{word}%")
+                            )
+                            title_conditions.append(
+                                CommissionDocument.common_name.ilike(f"%{word}%")
+                            )
+                        base_query = base_query.filter(or_(*title_conditions))
+
+                # Order by most recent first
+                base_query = base_query.order_by(
                     CommissionDocument.publication_date.desc().nulls_last()
-                ).limit(5).all()
+                )
 
-            # Format results
-            for item in results:
-                documents.append({
-                    'source_type': 'commission_document',
-                    'reference': item.reference,
-                    'title': item.title,
-                    'common_name': item.common_name,
-                    'doc_type': item.doc_type,
-                    'dg_responsible': item.dg_responsible,
-                    'publication_date': item.publication_date.isoformat() if item.publication_date else None,
-                    'procedure_ref': item.procedure_ref,
-                    'portal_url': item.portal_url,
-                })
+                results = base_query.limit(10).all()
 
-            db.close()
+                # Fallback: if no specific matches, return most recent documents
+                if not results:
+                    results = db.query(CommissionDocument).order_by(
+                        CommissionDocument.publication_date.desc().nulls_last()
+                    ).limit(5).all()
 
-            logger.debug(f"Found {len(documents)} commission documents for query")
-            return documents
+                # Format results
+                for item in results:
+                    documents.append({
+                        'source_type': 'commission_document',
+                        'reference': item.reference,
+                        'title': item.title,
+                        'common_name': item.common_name,
+                        'doc_type': item.doc_type,
+                        'dg_responsible': item.dg_responsible,
+                        'publication_date': item.publication_date.isoformat() if item.publication_date else None,
+                        'procedure_ref': item.procedure_ref,
+                        'portal_url': item.portal_url,
+                    })
+
+                db.close()
+
+                logger.debug(f"Found {len(documents)} commission documents for query")
+                return documents
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"Failed to fetch commission documents: {str(e)}")
@@ -5631,39 +5649,42 @@ class ContextBuilder:
 
         try:
             db = SessionLocal()
-            today = date.today()
-            # Broad window that mirrors /api/v1/calendar/events default surface
-            date_start = today - timedelta(days=3)
-            date_end = today + timedelta(days=21)
+            try:
+                today = date.today()
+                # Broad window that mirrors /api/v1/calendar/events default surface
+                date_start = today - timedelta(days=3)
+                date_end = today + timedelta(days=21)
 
-            # Explicit date detection already handled upstream; keep filters minimal
-            q = db.query(EUCalendarEvent).filter(and_(
-                EUCalendarEvent.start_date >= date_start,
-                EUCalendarEvent.start_date <= date_end,
-                EUCalendarEvent.event_type != EventTypeEnum.RECESS.value,
-                EUCalendarEvent.status != "cancelled",  # kept for audit, never presented
-            )).order_by(EUCalendarEvent.start_date.asc()).limit(8)
+                # Explicit date detection already handled upstream; keep filters minimal
+                q = db.query(EUCalendarEvent).filter(and_(
+                    EUCalendarEvent.start_date >= date_start,
+                    EUCalendarEvent.start_date <= date_end,
+                    EUCalendarEvent.event_type != EventTypeEnum.RECESS.value,
+                    EUCalendarEvent.status != "cancelled",  # kept for audit, never presented
+                )).order_by(EUCalendarEvent.start_date.asc()).limit(8)
 
-            rows = q.all()
-            events: List[Dict[str, Any]] = []
-            for event in rows:
-                events.append({
-                    'source_type': 'eu_calendar_api_fallback',
-                    'institution': event.institution if isinstance(event.institution, str) else event.institution.value,
-                    'title': event.title,
-                    'description': event.description,
-                    'start_date': event.start_date.isoformat() if event.start_date else None,
-                    'end_date': event.end_date.isoformat() if event.end_date else None,
-                    'event_type': event.event_type if isinstance(event.event_type, str) else event.event_type.value,
-                    'source_url': event.source_url,
-                    'agenda_url': event.agenda_url,
-                    'procedure_refs': event.procedure_refs or [],
-                    'ep_committee_code': event.ep_committee_code,
-                    'council_configuration': event.council_configuration,
-                    'policy_areas': list(event.policy_areas or []),
-                })
-            db.close()
-            return events
+                rows = q.all()
+                events: List[Dict[str, Any]] = []
+                for event in rows:
+                    events.append({
+                        'source_type': 'eu_calendar_api_fallback',
+                        'institution': event.institution if isinstance(event.institution, str) else event.institution.value,
+                        'title': event.title,
+                        'description': event.description,
+                        'start_date': event.start_date.isoformat() if event.start_date else None,
+                        'end_date': event.end_date.isoformat() if event.end_date else None,
+                        'event_type': event.event_type if isinstance(event.event_type, str) else event.event_type.value,
+                        'source_url': event.source_url,
+                        'agenda_url': event.agenda_url,
+                        'procedure_refs': event.procedure_refs or [],
+                        'ep_committee_code': event.ep_committee_code,
+                        'council_configuration': event.council_configuration,
+                        'policy_areas': list(event.policy_areas or []),
+                    })
+                db.close()
+                return events
+            finally:
+                db.close()
         except Exception as exc:
             logger.warning("[tier3] Calendar fallback DB query failed: %s", exc)
             return []
@@ -5717,291 +5738,294 @@ class ContextBuilder:
 
         try:
             db = SessionLocal()
-            today = date.today()
-            query_lower = query.lower()
+            try:
+                today = date.today()
+                query_lower = query.lower()
 
-            # Detect temporal direction
-            # Both lists are multilingual (audit 8 Sep 2026). They were
-            # English-only, and they decide the DIRECTION of the date window.
-            # "Quan es reuneix el Consell?" is plainly a question about the next
-            # meeting, but with no English keyword it fell to the default
-            # window of past-14/future-14 and returned the General Affairs
-            # Council of 3 SEPTEMBER -- a meeting that had already happened --
-            # ahead of the one on 22 September the user was asking about.
-            # Answering "when is the next X" with a past date is worse than
-            # answering nothing.
-            past_keywords = [
-                'last meeting', 'last session', 'previous', 'recent',
-                'what happened', 'what did', 'discussed', 'talked about',
-                'took place', 'was held', 'outcome', 'results of',
-                'latest meeting', 'most recent',
-                'darrera reunio', 'darrera reunió', 'ultima reunio',
-                'última reunió', 'que va passar', 'què va passar', 'anterior',
-                'ultima reunion', 'última reunión', 'que paso', 'qué pasó',
-                'derniere reunion', 'dernière réunion', 'que s est il passe',
-                'ultima riunione', 'cosa e successo', 'laatste vergadering',
-                'wat is er gebeurd', 'va tenir lloc', 'tuvo lugar',
-            ]
-            future_keywords = [
-                'next', 'upcoming', 'when is', 'when will', 'when does',
-                'scheduled', 'planned', 'agenda for', 'what is on',
-                'calendar', 'coming up',
-                # Catalan
-                'quan', 'proxima', 'pròxima', 'proper', 'propera', 'seguent',
-                'següent', 'es reuneix', 'es reuneixen', 'quan sera', 'quan serà',
-                # Spanish
-                'cuando', 'cuándo', 'proxima reunion', 'próxima reunión',
-                'se reune', 'se reúne', 'siguiente',
-                # French
-                'quand', 'prochaine', 'prochain', 'se reunit', 'se réunit',
-                # Italian
-                'quando', 'prossima', 'prossimo', 'si riunisce',
-                # Dutch
-                'wanneer', 'volgende', 'komt bijeen', 'vergadert',
-            ]
-
-            look_past = any(kw in query_lower for kw in past_keywords)
-            look_future = any(kw in query_lower for kw in future_keywords)
-
-            if look_past and not look_future:
-                date_start = today - timedelta(days=30)
-                date_end = today
-                order_desc = True
-            elif look_future and not look_past:
-                date_start = today
-                date_end = today + timedelta(days=30)
-                order_desc = False
-            else:
-                # Default: window around today
-                date_start = today - timedelta(days=14)
-                date_end = today + timedelta(days=14)
-                order_desc = False
-
-            # Base filters: date range + exclude recess
-            filters = [
-                EUCalendarEvent.start_date >= date_start,
-                EUCalendarEvent.start_date <= date_end,
-                EUCalendarEvent.event_type != EventTypeEnum.RECESS.value,
-            ]
-
-            # Institution filter
-            # Institution names in all six languages Brubru answers in (audit
-            # 8 Sep 2026). This map was English-only, and it is one of the two
-            # gates that decide whether ANY calendar event is returned. So
-            # "Quan es reuneix el Consell d'Afers Generals?" matched nothing,
-            # scored no topical hook, and got ZERO events -- while the identical
-            # English question got the General Affairs Council of 22 September
-            # sitting in the table. A Catalan speaker asking about a Council
-            # meeting was structurally unable to be told when it was, which is
-            # exactly the ground on which the model then invents a date.
-            institution_map = {
-                'parliament': InstitutionEnum.EP.value,
-                'plenary': InstitutionEnum.EP.value,
-                'plenaries': InstitutionEnum.EP.value,
-                'mep': InstitutionEnum.EP.value,
-                'committee': InstitutionEnum.EP.value,
-                'parlament': InstitutionEnum.EP.value,
-                'parlamento': InstitutionEnum.EP.value,
-                'parlement': InstitutionEnum.EP.value,
-                'plenari': InstitutionEnum.EP.value,
-                'plenaria': InstitutionEnum.EP.value,
-                'pleni': InstitutionEnum.EP.value,
-                'eurodiputat': InstitutionEnum.EP.value,
-                'eurodiputado': InstitutionEnum.EP.value,
-                'eurodeputato': InstitutionEnum.EP.value,
-                'comissio': InstitutionEnum.COMMISSION.value,
-                'comissió': InstitutionEnum.COMMISSION.value,
-                'council': InstitutionEnum.COUNCIL.value,
-                'councils': InstitutionEnum.COUNCIL.value,
-                'consell': InstitutionEnum.COUNCIL.value,
-                'consejo': InstitutionEnum.COUNCIL.value,
-                'conseil': InstitutionEnum.COUNCIL.value,
-                'consiglio': InstitutionEnum.COUNCIL.value,
-                'raad': InstitutionEnum.COUNCIL.value,
-                'coreper': InstitutionEnum.COUNCIL.value,
-                'european council': InstitutionEnum.EUROPEAN_COUNCIL.value,
-                'summit': InstitutionEnum.EUROPEAN_COUNCIL.value,
-                'cimera': InstitutionEnum.EUROPEAN_COUNCIL.value,
-                'cumbre': InstitutionEnum.EUROPEAN_COUNCIL.value,
-                'sommet': InstitutionEnum.EUROPEAN_COUNCIL.value,
-                'vertice': InstitutionEnum.EUROPEAN_COUNCIL.value,
-                'top van': InstitutionEnum.EUROPEAN_COUNCIL.value,
-                'commission': InstitutionEnum.COMMISSION.value,
-                'commissioner': InstitutionEnum.COMMISSION.value,
-                'college': InstitutionEnum.COMMISSION.value,
-                'comision': InstitutionEnum.COMMISSION.value,
-                'comisión': InstitutionEnum.COMMISSION.value,
-                'commissione': InstitutionEnum.COMMISSION.value,
-                'commissie': InstitutionEnum.COMMISSION.value,
-                'ecb': InstitutionEnum.ECB.value,
-                'central bank': InstitutionEnum.ECB.value,
-                'banc central': InstitutionEnum.ECB.value,
-                'banco central': InstitutionEnum.ECB.value,
-                'banque centrale': InstitutionEnum.ECB.value,
-                'banca centrale': InstitutionEnum.ECB.value,
-                'centrale bank': InstitutionEnum.ECB.value,
-            }
-            # Collect ALL institution matches. If the query mentions multiple
-            # institutions (e.g. "meetings, plenaries, councils"), drop the filter
-            # entirely so results span every relevant institution — otherwise a
-            # greedy first-match would narrow the answer to only one source.
-            matched_institutions = set()
-            for keyword, inst_value in institution_map.items():
-                if keyword in query_lower:
-                    matched_institutions.add(inst_value)
-
-            if len(matched_institutions) == 1:
-                filters.append(EUCalendarEvent.institution == next(iter(matched_institutions)))
-            # else: 0 or 2+ matches -> no institution filter (broad retrieval)
-            multi_institution_query = len(matched_institutions) != 1
-
-            # Policy-area filter: detect common policy topics in the query and
-            # match against event.policy_areas ARRAY. Increases precision for
-            # queries like "energy events next week", "climate meetings".
-            policy_keyword_map = {
-                'energy': ['energy', 'climate'],
-                'climate': ['climate', 'energy'],
-                'environment': ['environment', 'climate'],
-                'digital': ['digital'],
-                'ai ': ['digital'],
-                'artificial intelligence': ['digital'],
-                'defence': ['defence', 'foreign_affairs'],
-                'defense': ['defence', 'foreign_affairs'],
-                'trade': ['trade', 'foreign_affairs'],
-                'foreign': ['foreign_affairs'],
-                'health': ['health'],
-                'agriculture': ['agriculture'],
-                'farming': ['agriculture'],
-                'fisheries': ['fisheries'],
-                'transport': ['transport'],
-                'employment': ['employment'],
-                'budget': ['budget', 'economy'],
-                'economy': ['economy', 'budget'],
-                'migration': ['migration', 'justice'],
-                'justice': ['justice'],
-                'security': ['security', 'defence'],
-                'cohesion': ['cohesion', 'regional'],
-                'regional': ['regional', 'cohesion'],
-                'research': ['research'],
-            }
-            matched_areas: List[str] = []
-            for keyword, areas in policy_keyword_map.items():
-                if keyword in query_lower:
-                    matched_areas.extend(areas)
-            matched_areas = list(dict.fromkeys(matched_areas))  # dedupe, preserve order
-            if matched_areas:
-                area_conditions = [
-                    EUCalendarEvent.policy_areas.any(area) for area in matched_areas
+                # Detect temporal direction
+                # Both lists are multilingual (audit 8 Sep 2026). They were
+                # English-only, and they decide the DIRECTION of the date window.
+                # "Quan es reuneix el Consell?" is plainly a question about the next
+                # meeting, but with no English keyword it fell to the default
+                # window of past-14/future-14 and returned the General Affairs
+                # Council of 3 SEPTEMBER -- a meeting that had already happened --
+                # ahead of the one on 22 September the user was asking about.
+                # Answering "when is the next X" with a past date is worse than
+                # answering nothing.
+                past_keywords = [
+                    'last meeting', 'last session', 'previous', 'recent',
+                    'what happened', 'what did', 'discussed', 'talked about',
+                    'took place', 'was held', 'outcome', 'results of',
+                    'latest meeting', 'most recent',
+                    'darrera reunio', 'darrera reunió', 'ultima reunio',
+                    'última reunió', 'que va passar', 'què va passar', 'anterior',
+                    'ultima reunion', 'última reunión', 'que paso', 'qué pasó',
+                    'derniere reunion', 'dernière réunion', 'que s est il passe',
+                    'ultima riunione', 'cosa e successo', 'laatste vergadering',
+                    'wat is er gebeurd', 'va tenir lloc', 'tuvo lugar',
                 ]
-                filters.append(or_(*area_conditions))
-
-            # Committee code filter. Skip when the query explicitly spans
-            # multiple institutions (Council, Commission events don't carry an
-            # ep_committee_code, so a hard filter would wrongly exclude them).
-            # Also keep Council/Commission events even when a committee code
-            # was inferred from a policy topic (e.g. "energy" -> ITRE).
-            if entities.committee_codes and not multi_institution_query:
-                committee_conditions = [
-                    EUCalendarEvent.ep_committee_code == code
-                    for code in entities.committee_codes
+                future_keywords = [
+                    'next', 'upcoming', 'when is', 'when will', 'when does',
+                    'scheduled', 'planned', 'agenda for', 'what is on',
+                    'calendar', 'coming up',
+                    # Catalan
+                    'quan', 'proxima', 'pròxima', 'proper', 'propera', 'seguent',
+                    'següent', 'es reuneix', 'es reuneixen', 'quan sera', 'quan serà',
+                    # Spanish
+                    'cuando', 'cuándo', 'proxima reunion', 'próxima reunión',
+                    'se reune', 'se reúne', 'siguiente',
+                    # French
+                    'quand', 'prochaine', 'prochain', 'se reunit', 'se réunit',
+                    # Italian
+                    'quando', 'prossima', 'prossimo', 'si riunisce',
+                    # Dutch
+                    'wanneer', 'volgende', 'komt bijeen', 'vergadert',
                 ]
-                # Always allow non-EP events through so institutional coverage
-                # stays broad when the user asks "what's happening".
-                committee_conditions.append(EUCalendarEvent.institution != InstitutionEnum.EP.value)
-                filters.append(or_(*committee_conditions))
 
-            # Procedure reference filter
-            if entities.procedure_references:
-                proc_conditions = []
-                for proc_ref in entities.procedure_references:
-                    proc_conditions.append(
-                        EUCalendarEvent.procedure_refs.any(proc_ref)
-                    )
-                filters.append(or_(*proc_conditions))
+                look_past = any(kw in query_lower for kw in past_keywords)
+                look_future = any(kw in query_lower for kw in future_keywords)
 
-            # ----------------------------------------------------------
-            # Relevance gate (audit defect D5, 25 Aug 2026).
-            #
-            # Every filter above is optional. When none of them matches, what
-            # survives is "any event in the date window that is not a recess"
-            # -- and the .limit(8) below then returns eight arbitrary events,
-            # which are injected into the context and emitted as citations.
-            #
-            # On 24 Aug every payments answer carried the same eight, of which
-            # seven had nothing to do with the question: an International
-            # Youth Day beach cleanup at Pedrogao, a von der Leyen freestyle
-            # award, a CHMP plenary. Across all answers since 1 July this block
-            # produced 906 citations, the second-largest source in the system.
-            #
-            # So: return events when the query has a topical hook (institution,
-            # policy area, committee, procedure) OR when it actually asks about
-            # the calendar. Otherwise return nothing, which is the honest
-            # answer -- "what is the verification of payee obligation" has no
-            # calendar dimension, and a beach cleanup is not a weak match to
-            # it, it is a non-match.
-            #
-            # Deliberately NOT gated on look_past/look_future: those fire on
-            # bare words like "when does", so "when does the GDPR apply" would
-            # still pull eight unrelated events. That is a question about a
-            # law's application date, answered from the law.
-            # ----------------------------------------------------------
-            committee_filter_applied = bool(
-                entities.committee_codes and not multi_institution_query
-            )
-            has_topical_hook = bool(
-                matched_institutions
-                or matched_areas
-                or committee_filter_applied
-                or entities.procedure_references
-            )
-            asks_about_calendar = any(
-                kw in query_lower for kw in self._CALENDAR_INTENT_KEYWORDS
-            )
-            if not (has_topical_hook or asks_about_calendar):
-                logger.debug(
-                    "[CALENDAR] no topical hook and no calendar intent in %r -- "
-                    "returning no events rather than 8 arbitrary ones", query[:60]
+                if look_past and not look_future:
+                    date_start = today - timedelta(days=30)
+                    date_end = today
+                    order_desc = True
+                elif look_future and not look_past:
+                    date_start = today
+                    date_end = today + timedelta(days=30)
+                    order_desc = False
+                else:
+                    # Default: window around today
+                    date_start = today - timedelta(days=14)
+                    date_end = today + timedelta(days=14)
+                    order_desc = False
+
+                # Base filters: date range + exclude recess
+                filters = [
+                    EUCalendarEvent.start_date >= date_start,
+                    EUCalendarEvent.start_date <= date_end,
+                    EUCalendarEvent.event_type != EventTypeEnum.RECESS.value,
+                ]
+
+                # Institution filter
+                # Institution names in all six languages Brubru answers in (audit
+                # 8 Sep 2026). This map was English-only, and it is one of the two
+                # gates that decide whether ANY calendar event is returned. So
+                # "Quan es reuneix el Consell d'Afers Generals?" matched nothing,
+                # scored no topical hook, and got ZERO events -- while the identical
+                # English question got the General Affairs Council of 22 September
+                # sitting in the table. A Catalan speaker asking about a Council
+                # meeting was structurally unable to be told when it was, which is
+                # exactly the ground on which the model then invents a date.
+                institution_map = {
+                    'parliament': InstitutionEnum.EP.value,
+                    'plenary': InstitutionEnum.EP.value,
+                    'plenaries': InstitutionEnum.EP.value,
+                    'mep': InstitutionEnum.EP.value,
+                    'committee': InstitutionEnum.EP.value,
+                    'parlament': InstitutionEnum.EP.value,
+                    'parlamento': InstitutionEnum.EP.value,
+                    'parlement': InstitutionEnum.EP.value,
+                    'plenari': InstitutionEnum.EP.value,
+                    'plenaria': InstitutionEnum.EP.value,
+                    'pleni': InstitutionEnum.EP.value,
+                    'eurodiputat': InstitutionEnum.EP.value,
+                    'eurodiputado': InstitutionEnum.EP.value,
+                    'eurodeputato': InstitutionEnum.EP.value,
+                    'comissio': InstitutionEnum.COMMISSION.value,
+                    'comissió': InstitutionEnum.COMMISSION.value,
+                    'council': InstitutionEnum.COUNCIL.value,
+                    'councils': InstitutionEnum.COUNCIL.value,
+                    'consell': InstitutionEnum.COUNCIL.value,
+                    'consejo': InstitutionEnum.COUNCIL.value,
+                    'conseil': InstitutionEnum.COUNCIL.value,
+                    'consiglio': InstitutionEnum.COUNCIL.value,
+                    'raad': InstitutionEnum.COUNCIL.value,
+                    'coreper': InstitutionEnum.COUNCIL.value,
+                    'european council': InstitutionEnum.EUROPEAN_COUNCIL.value,
+                    'summit': InstitutionEnum.EUROPEAN_COUNCIL.value,
+                    'cimera': InstitutionEnum.EUROPEAN_COUNCIL.value,
+                    'cumbre': InstitutionEnum.EUROPEAN_COUNCIL.value,
+                    'sommet': InstitutionEnum.EUROPEAN_COUNCIL.value,
+                    'vertice': InstitutionEnum.EUROPEAN_COUNCIL.value,
+                    'top van': InstitutionEnum.EUROPEAN_COUNCIL.value,
+                    'commission': InstitutionEnum.COMMISSION.value,
+                    'commissioner': InstitutionEnum.COMMISSION.value,
+                    'college': InstitutionEnum.COMMISSION.value,
+                    'comision': InstitutionEnum.COMMISSION.value,
+                    'comisión': InstitutionEnum.COMMISSION.value,
+                    'commissione': InstitutionEnum.COMMISSION.value,
+                    'commissie': InstitutionEnum.COMMISSION.value,
+                    'ecb': InstitutionEnum.ECB.value,
+                    'central bank': InstitutionEnum.ECB.value,
+                    'banc central': InstitutionEnum.ECB.value,
+                    'banco central': InstitutionEnum.ECB.value,
+                    'banque centrale': InstitutionEnum.ECB.value,
+                    'banca centrale': InstitutionEnum.ECB.value,
+                    'centrale bank': InstitutionEnum.ECB.value,
+                }
+                # Collect ALL institution matches. If the query mentions multiple
+                # institutions (e.g. "meetings, plenaries, councils"), drop the filter
+                # entirely so results span every relevant institution — otherwise a
+                # greedy first-match would narrow the answer to only one source.
+                matched_institutions = set()
+                for keyword, inst_value in institution_map.items():
+                    if keyword in query_lower:
+                        matched_institutions.add(inst_value)
+
+                if len(matched_institutions) == 1:
+                    filters.append(EUCalendarEvent.institution == next(iter(matched_institutions)))
+                # else: 0 or 2+ matches -> no institution filter (broad retrieval)
+                multi_institution_query = len(matched_institutions) != 1
+
+                # Policy-area filter: detect common policy topics in the query and
+                # match against event.policy_areas ARRAY. Increases precision for
+                # queries like "energy events next week", "climate meetings".
+                policy_keyword_map = {
+                    'energy': ['energy', 'climate'],
+                    'climate': ['climate', 'energy'],
+                    'environment': ['environment', 'climate'],
+                    'digital': ['digital'],
+                    'ai ': ['digital'],
+                    'artificial intelligence': ['digital'],
+                    'defence': ['defence', 'foreign_affairs'],
+                    'defense': ['defence', 'foreign_affairs'],
+                    'trade': ['trade', 'foreign_affairs'],
+                    'foreign': ['foreign_affairs'],
+                    'health': ['health'],
+                    'agriculture': ['agriculture'],
+                    'farming': ['agriculture'],
+                    'fisheries': ['fisheries'],
+                    'transport': ['transport'],
+                    'employment': ['employment'],
+                    'budget': ['budget', 'economy'],
+                    'economy': ['economy', 'budget'],
+                    'migration': ['migration', 'justice'],
+                    'justice': ['justice'],
+                    'security': ['security', 'defence'],
+                    'cohesion': ['cohesion', 'regional'],
+                    'regional': ['regional', 'cohesion'],
+                    'research': ['research'],
+                }
+                matched_areas: List[str] = []
+                for keyword, areas in policy_keyword_map.items():
+                    if keyword in query_lower:
+                        matched_areas.extend(areas)
+                matched_areas = list(dict.fromkeys(matched_areas))  # dedupe, preserve order
+                if matched_areas:
+                    area_conditions = [
+                        EUCalendarEvent.policy_areas.any(area) for area in matched_areas
+                    ]
+                    filters.append(or_(*area_conditions))
+
+                # Committee code filter. Skip when the query explicitly spans
+                # multiple institutions (Council, Commission events don't carry an
+                # ep_committee_code, so a hard filter would wrongly exclude them).
+                # Also keep Council/Commission events even when a committee code
+                # was inferred from a policy topic (e.g. "energy" -> ITRE).
+                if entities.committee_codes and not multi_institution_query:
+                    committee_conditions = [
+                        EUCalendarEvent.ep_committee_code == code
+                        for code in entities.committee_codes
+                    ]
+                    # Always allow non-EP events through so institutional coverage
+                    # stays broad when the user asks "what's happening".
+                    committee_conditions.append(EUCalendarEvent.institution != InstitutionEnum.EP.value)
+                    filters.append(or_(*committee_conditions))
+
+                # Procedure reference filter
+                if entities.procedure_references:
+                    proc_conditions = []
+                    for proc_ref in entities.procedure_references:
+                        proc_conditions.append(
+                            EUCalendarEvent.procedure_refs.any(proc_ref)
+                        )
+                    filters.append(or_(*proc_conditions))
+
+                # ----------------------------------------------------------
+                # Relevance gate (audit defect D5, 25 Aug 2026).
+                #
+                # Every filter above is optional. When none of them matches, what
+                # survives is "any event in the date window that is not a recess"
+                # -- and the .limit(8) below then returns eight arbitrary events,
+                # which are injected into the context and emitted as citations.
+                #
+                # On 24 Aug every payments answer carried the same eight, of which
+                # seven had nothing to do with the question: an International
+                # Youth Day beach cleanup at Pedrogao, a von der Leyen freestyle
+                # award, a CHMP plenary. Across all answers since 1 July this block
+                # produced 906 citations, the second-largest source in the system.
+                #
+                # So: return events when the query has a topical hook (institution,
+                # policy area, committee, procedure) OR when it actually asks about
+                # the calendar. Otherwise return nothing, which is the honest
+                # answer -- "what is the verification of payee obligation" has no
+                # calendar dimension, and a beach cleanup is not a weak match to
+                # it, it is a non-match.
+                #
+                # Deliberately NOT gated on look_past/look_future: those fire on
+                # bare words like "when does", so "when does the GDPR apply" would
+                # still pull eight unrelated events. That is a question about a
+                # law's application date, answered from the law.
+                # ----------------------------------------------------------
+                committee_filter_applied = bool(
+                    entities.committee_codes and not multi_institution_query
                 )
+                has_topical_hook = bool(
+                    matched_institutions
+                    or matched_areas
+                    or committee_filter_applied
+                    or entities.procedure_references
+                )
+                asks_about_calendar = any(
+                    kw in query_lower for kw in self._CALENDAR_INTENT_KEYWORDS
+                )
+                if not (has_topical_hook or asks_about_calendar):
+                    logger.debug(
+                        "[CALENDAR] no topical hook and no calendar intent in %r -- "
+                    "returning no events rather than 8 arbitrary ones", query[:60]
+                    )
+                    db.close()
+                    return []
+
+                # Build query
+                # A cancelled event is kept for the audit trail, never presented as
+                # happening (23 Sep 2026: phantom College Wednesdays in Strasbourg weeks).
+                base_query = (db.query(EUCalendarEvent).filter(and_(*filters))
+                              .filter(EUCalendarEvent.status != "cancelled"))
+
+                if order_desc:
+                    base_query = base_query.order_by(EUCalendarEvent.start_date.desc())
+                else:
+                    base_query = base_query.order_by(EUCalendarEvent.start_date.asc())
+
+                results = base_query.limit(8).all()
+
+                # Format results
+                events = []
+                for event in results:
+                    events.append({
+                        'source_type': 'eu_calendar',
+                        'institution': event.institution if isinstance(event.institution, str) else event.institution.value,
+                        'title': event.title,
+                        'description': event.description,
+                        'start_date': event.start_date.isoformat() if event.start_date else None,
+                        'end_date': event.end_date.isoformat() if event.end_date else None,
+                        'start_time': event.start_time.isoformat() if event.start_time else None,
+                        'all_day': event.all_day,
+                        'event_type': event.event_type if isinstance(event.event_type, str) else event.event_type.value,
+                        'source_url': event.source_url,
+                        'agenda_url': event.agenda_url,
+                        'procedure_refs': event.procedure_refs or [],
+                        'ep_committee_code': event.ep_committee_code,
+                        'council_configuration': event.council_configuration,
+                    })
+
                 db.close()
-                return []
 
-            # Build query
-            # A cancelled event is kept for the audit trail, never presented as
-            # happening (23 Sep 2026: phantom College Wednesdays in Strasbourg weeks).
-            base_query = (db.query(EUCalendarEvent).filter(and_(*filters))
-                          .filter(EUCalendarEvent.status != "cancelled"))
-
-            if order_desc:
-                base_query = base_query.order_by(EUCalendarEvent.start_date.desc())
-            else:
-                base_query = base_query.order_by(EUCalendarEvent.start_date.asc())
-
-            results = base_query.limit(8).all()
-
-            # Format results
-            events = []
-            for event in results:
-                events.append({
-                    'source_type': 'eu_calendar',
-                    'institution': event.institution if isinstance(event.institution, str) else event.institution.value,
-                    'title': event.title,
-                    'description': event.description,
-                    'start_date': event.start_date.isoformat() if event.start_date else None,
-                    'end_date': event.end_date.isoformat() if event.end_date else None,
-                    'start_time': event.start_time.isoformat() if event.start_time else None,
-                    'all_day': event.all_day,
-                    'event_type': event.event_type if isinstance(event.event_type, str) else event.event_type.value,
-                    'source_url': event.source_url,
-                    'agenda_url': event.agenda_url,
-                    'procedure_refs': event.procedure_refs or [],
-                    'ep_committee_code': event.ep_committee_code,
-                    'council_configuration': event.council_configuration,
-                })
-
-            db.close()
-
-            logger.debug(f"Found {len(events)} EU Calendar events for query")
-            return events
+                logger.debug(f"Found {len(events)} EU Calendar events for query")
+                return events
+            finally:
+                db.close()
 
         except Exception as e:
             logger.error(f"Failed to fetch EU Calendar events: {str(e)}")
@@ -9332,54 +9356,57 @@ class ContextBuilder:
             from models.user_document import UserDocument
 
             db = SessionLocal()
-            docs = db.query(UserDocument).filter(
-                UserDocument.user_id == user_id,
-                UserDocument.include_in_ai_context == True,
-                UserDocument.content != None,
-            ).order_by(UserDocument.updated_at.desc()).limit(15).all()
+            try:
+                docs = db.query(UserDocument).filter(
+                    UserDocument.user_id == user_id,
+                    UserDocument.include_in_ai_context == True,
+                    UserDocument.content != None,
+                ).order_by(UserDocument.updated_at.desc()).limit(15).all()
 
-            if not docs:
+                if not docs:
+                    db.close()
+                    return []
+
+                results = []
+                query_lower = query.lower()
+                query_words = set(w for w in query_lower.split() if len(w) > 2)
+
+                for doc in docs:
+                    content_lower = (doc.content or '')[:5000].lower()
+                    title_lower = (doc.title or '').lower()
+                    score = sum(1 for w in query_words if w in content_lower or w in title_lower)
+
+                    # Label the source so the system prompt can reason about it.
+                    if doc.document_type == 'uploaded':
+                        src = 'user_uploaded'
+                    else:
+                        src = f"user_document_{doc.document_type}"
+
+                    results.append({
+                        'id': str(doc.id),
+                        'title': doc.title,
+                        'document_type': doc.document_type,
+                        'tags': list(doc.tags or []),
+                        'original_filename': doc.original_filename,
+                        'celex_number': doc.celex_number,
+                        'procedure_reference': doc.procedure_reference,
+                        'content_excerpt': (doc.content or '')[:2000],
+                        'relevance_score': score,
+                        'source_type': src,
+                    })
+
+                results.sort(key=lambda x: x['relevance_score'], reverse=True)
                 db.close()
-                return []
 
-            results = []
-            query_lower = query.lower()
-            query_words = set(w for w in query_lower.split() if len(w) > 2)
-
-            for doc in docs:
-                content_lower = (doc.content or '')[:5000].lower()
-                title_lower = (doc.title or '').lower()
-                score = sum(1 for w in query_words if w in content_lower or w in title_lower)
-
-                # Label the source so the system prompt can reason about it.
-                if doc.document_type == 'uploaded':
-                    src = 'user_uploaded'
-                else:
-                    src = f"user_document_{doc.document_type}"
-
-                results.append({
-                    'id': str(doc.id),
-                    'title': doc.title,
-                    'document_type': doc.document_type,
-                    'tags': list(doc.tags or []),
-                    'original_filename': doc.original_filename,
-                    'celex_number': doc.celex_number,
-                    'procedure_reference': doc.procedure_reference,
-                    'content_excerpt': (doc.content or '')[:2000],
-                    'relevance_score': score,
-                    'source_type': src,
-                })
-
-            results.sort(key=lambda x: x['relevance_score'], reverse=True)
-            db.close()
-
-            selected = results[:max_docs]
-            if selected:
-                logger.info(
-                    f"Found {len(selected)} relevant user documents for context "
+                selected = results[:max_docs]
+                if selected:
+                    logger.info(
+                        f"Found {len(selected)} relevant user documents for context "
                     f"(types: {sorted({r['document_type'] for r in selected})})"
-                )
-            return selected
+                    )
+                return selected
+            finally:
+                db.close()
 
         except Exception as e:
             logger.warning(f"Failed to fetch user uploaded documents: {e}")

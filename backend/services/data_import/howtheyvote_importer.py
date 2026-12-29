@@ -726,12 +726,8 @@ class HowTheyVoteImporter:
 
 
 # Singleton instance
-_importer_instance: Optional[HowTheyVoteImporter] = None
 
 
 def get_howtheyvote_importer() -> HowTheyVoteImporter:
-    """Get or create the HowTheyVote importer instance."""
-    global _importer_instance
-    if _importer_instance is None:
-        _importer_instance = HowTheyVoteImporter()
-    return _importer_instance
+    """A new one for each caller: a process-wide one kept its session open (B221)."""
+    return HowTheyVoteImporter()

@@ -319,12 +319,15 @@ def _feature_line(is_welcome: bool) -> str:
     try:
         from core.database import SessionLocal
         db = SessionLocal()
-        from sqlalchemy import text
-        result = db.execute(text("SELECT COUNT(*) FROM legislative_carriages"))
-        file_count = result.scalar() or 0
-        db.close()
-        # Round down to nearest hundred for cleaner display
-        file_label = f"{(file_count // 100) * 100}+" if file_count >= 100 else str(file_count)
+        try:
+            from sqlalchemy import text
+            result = db.execute(text("SELECT COUNT(*) FROM legislative_carriages"))
+            file_count = result.scalar() or 0
+            db.close()
+            # Round down to nearest hundred for cleaner display
+            file_label = f"{(file_count // 100) * 100}+" if file_count >= 100 else str(file_count)
+        finally:
+            db.close()
     except Exception:
         file_label = "1,200+"
 

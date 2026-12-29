@@ -187,7 +187,13 @@ class GapAnalyzer:
         if not analysis:
             logger.error(f"Analysis {analysis_id} not found")
             return
-        
+
+        # End the transaction before minutes of documents and model calls: the database now
+        # ends one left idle for five (B221). The loaded rows keep their values.
+        self.db.expire_on_commit = False
+        self.db.commit()
+        self.db.expire_on_commit = True  # later commits re-read what triggers wrote
+
         try:
             # Process all documents
             all_chunks = []

@@ -217,14 +217,17 @@ def get_title_from_tracked_files(celex: str) -> Optional[str]:
     """
     try:
         db = SessionLocal()
-        carriage = db.query(LegislativeCarriage).filter(
-            LegislativeCarriage.celex_numbers.contains([celex])
-        ).first()
-        db.close()
+        try:
+            carriage = db.query(LegislativeCarriage).filter(
+                LegislativeCarriage.celex_numbers.contains([celex])
+            ).first()
+            db.close()
 
-        if carriage:
-            return carriage.title
-        return None
+            if carriage:
+                return carriage.title
+            return None
+        finally:
+            db.close()
     except Exception as e:
         logger.debug(f"Could not look up title for {celex}: {str(e)}")
         return None
@@ -405,27 +408,30 @@ async def upload_document(
                 from models.user_document import UserDocument
 
                 db = SessionLocal()
-                extracted_text = ""
-                if processed_content:
-                    extracted_text = processed_content.get('text', '') or ''
+                try:
+                    extracted_text = ""
+                    if processed_content:
+                        extracted_text = processed_content.get('text', '') or ''
 
-                user_doc = UserDocument(
-                    user_id=current_user.id,
-                    document_type='uploaded',
-                    title=file.filename,
-                    content=extracted_text[:100000] if extracted_text else None,
-                    storage_document_id=document_id,
-                    original_filename=file.filename,
-                    file_content_type=file.content_type,
-                    file_size_bytes=len(file_content),
-                    include_in_ai_context=True,
-                )
-                db.add(user_doc)
-                db.commit()
-                db.refresh(user_doc)
-                user_document_id = str(user_doc.id)
-                logger.info(f"Created user_document {user_document_id} for upload {document_id}")
-                db.close()
+                    user_doc = UserDocument(
+                        user_id=current_user.id,
+                        document_type='uploaded',
+                        title=file.filename,
+                        content=extracted_text[:100000] if extracted_text else None,
+                        storage_document_id=document_id,
+                        original_filename=file.filename,
+                        file_content_type=file.content_type,
+                        file_size_bytes=len(file_content),
+                        include_in_ai_context=True,
+                    )
+                    db.add(user_doc)
+                    db.commit()
+                    db.refresh(user_doc)
+                    user_document_id = str(user_doc.id)
+                    logger.info(f"Created user_document {user_document_id} for upload {document_id}")
+                    db.close()
+                finally:
+                    db.close()
             except Exception as e:
                 logger.warning(f"Failed to create user_document for upload {document_id}: {e}")
 

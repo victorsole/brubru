@@ -208,22 +208,10 @@ class TenderContextProvider:
         Initialize tender context provider.
 
         Args:
-            db: Database session (optional, will create if needed)
+            db: Database session to use (optional). Without one, each call opens
+                its own and closes it: this provider is process-wide (B221).
         """
         self._db = db
-        self._own_db = False
-
-    def _get_db(self) -> Session:
-        """Get database session"""
-        if self._db is None:
-            self._db = SessionLocal()
-            self._own_db = True
-        return self._db
-
-    def close(self):
-        """Close database session if owned"""
-        if self._own_db and self._db:
-            self._db.close()
 
     def detect_tender_intent(self, query: str) -> TenderIntent:
         """
@@ -397,7 +385,15 @@ class TenderContextProvider:
         Returns:
             TenderContextData with relevant tender information
         """
-        db = self._get_db()
+        db = self._db or SessionLocal()
+        try:
+            return await self._fetch_with(db, intent, user_id, limit)
+        finally:
+            if db is not self._db:
+                db.close()
+
+    async def _fetch_with(self, db: Session, intent: TenderIntent, user_id: Optional[str],
+                          limit: int) -> TenderContextData:
         service = TenderService(db)
 
         tenders = []

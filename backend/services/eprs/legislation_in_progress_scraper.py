@@ -231,7 +231,7 @@ class LegislationInProgressScraper:
                 - errors: List[str]
         """
         from sqlalchemy.orm import Session
-        from core.database import get_db
+        from core.database import SessionLocal
         from models.legislative_train import LegislativeCarriage, CarriageSourceEnum, CarriageStatusEnum
         from services.scrapers.oeil_scraper import OEILScraper
 
@@ -250,7 +250,7 @@ class LegislationInProgressScraper:
         oeil_scraper = OEILScraper()
 
         # Get database session
-        db: Session = next(get_db())
+        db: Session = SessionLocal()  # not next(get_db()): that closed at once, then reopened
 
         try:
             for entry in entries:

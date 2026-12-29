@@ -27,6 +27,8 @@ from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Session
 from sqlalchemy import select, and_, or_
 
+from core.database import SessionLocal
+
 from models.rss_feed import RSSFeed
 from models.rss_entry import RSSEntry
 from .rss_aggregator import RSSAggregator, AggregatedFeedEntry
@@ -34,6 +36,12 @@ from services.ai.content_analyzer import ContentAnalyzer
 from services.notification_service import NotificationService
 
 logger = logging.getLogger(__name__)
+
+
+async def _notify_in_own_session(entry_id: str) -> None:
+    """The notification task outlives the request, so it opens and closes its own session (B221)."""
+    with SessionLocal() as db:
+        await NotificationService(db).generate_rss_entry_notifications(entry_id)
 
 
 class RSSProcessor:
@@ -321,7 +329,7 @@ class RSSProcessor:
                     if loop.is_running():
                         # Schedule as a task if event loop is already running
                         asyncio.create_task(
-                            notification_service.generate_rss_entry_notifications(entry_id)
+                            _notify_in_own_session(entry_id)
                         )
                     else:
                         # Run synchronously if no event loop

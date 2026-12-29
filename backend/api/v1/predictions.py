@@ -6,6 +6,7 @@ combines XGBoost ML models with baseline heuristics over OEIL data.
 """
 
 import logging
+from contextlib import closing
 from datetime import date, datetime
 from typing import Optional
 
@@ -143,8 +144,8 @@ async def get_timeline(
             # downgrade would be worse than the 502.
             try:
                 from services.predictions import get_ml_timeline_predictor
-                predictor = get_ml_timeline_predictor()
-                pred = await predictor.predict_with_ml(procedure_ref)
+                with closing(get_ml_timeline_predictor()) as predictor:
+                    pred = await predictor.predict_with_ml(procedure_ref)
             except Exception as ml_exc:  # noqa: BLE001
                 logger.warning(
                     "timeline ML path unavailable for %s (%s: %s) -- falling back to baseline",
@@ -170,22 +171,22 @@ async def get_timeline(
                            model_ver=pred.model_version, method="ml"),
             )
         from services.predictions import get_timeline_predictor
-        predictor = get_timeline_predictor()
-        pred = await predictor.predict_timeline(procedure_ref)
-        if not pred:
-            raise HTTPException(status_code=404, detail={"error": "Procedure not found or no data", "reason_code": "not_found", "resource": "procedure", "id": procedure_ref})
-        return TimelinePrediction(
-            procedure_ref=pred.procedure_ref,
-            current_status=pred.current_status,
-            days_in_status=pred.days_in_status,
-            predicted_days_remaining=pred.predicted_days_remaining or 0,
-            confidence=pred.confidence,
-            model_version="baseline",
-            prediction_method=(f"{pred.based_on} ({ml_unavailable_reason})"
-                               if ml_unavailable_reason else pred.based_on),
-            **_compose(pred, days_remaining=pred.predicted_days_remaining or 0,
-                       model_ver="baseline", method=pred.based_on),
-        )
+        with closing(get_timeline_predictor()) as predictor:
+            pred = await predictor.predict_timeline(procedure_ref)
+            if not pred:
+                raise HTTPException(status_code=404, detail={"error": "Procedure not found or no data", "reason_code": "not_found", "resource": "procedure", "id": procedure_ref})
+            return TimelinePrediction(
+                procedure_ref=pred.procedure_ref,
+                current_status=pred.current_status,
+                days_in_status=pred.days_in_status,
+                predicted_days_remaining=pred.predicted_days_remaining or 0,
+                confidence=pred.confidence,
+                model_version="baseline",
+                prediction_method=(f"{pred.based_on} ({ml_unavailable_reason})"
+                                   if ml_unavailable_reason else pred.based_on),
+                **_compose(pred, days_remaining=pred.predicted_days_remaining or 0,
+                           model_ver="baseline", method=pred.based_on),
+            )
     except HTTPException:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -231,55 +232,55 @@ async def get_outcome(
 ) -> OutcomePrediction:
     try:
         from services.predictions import get_outcome_predictor
-        predictor = get_outcome_predictor()
-        pred = await predictor.predict_outcome(procedure_ref)
-        if not pred:
-            raise HTTPException(status_code=404, detail={"error": "Procedure not found", "reason_code": "not_found", "resource": "procedure", "id": procedure_ref})
-        # The OutcomePredictor return type uses `probabilities` / `predicted_outcome`,
-        # not `outcomes` / `most_likely_outcome`. Tolerate either spelling so an
-        # ML upgrade that renames fields back doesn't break the v1 surface.
-        outcomes_src = getattr(pred, "outcomes", None) or getattr(pred, "probabilities", None) or []
-        most_likely = getattr(pred, "most_likely_outcome", None) or getattr(pred, "predicted_outcome", None)
-        probs = [OutcomeProbability(outcome=o.outcome, probability=o.probability) for o in outcomes_src]
-        # Compose a human body summarising the prediction
-        lines_txt = [f"Outcome prediction for {pred.procedure_ref}"]
-        if pred.current_status:
-            lines_txt.append(f"Current status: {pred.current_status}")
-        if most_likely:
-            lines_txt.append(f"Most likely outcome: {most_likely}")
-        if pred.confidence is not None:
-            lines_txt.append(f"Confidence: {pred.confidence:.2%}")
-        if probs:
-            lines_txt.append("Probabilities:")
-            for op in probs:
-                lines_txt.append(f"  - {op.outcome}: {op.probability:.2%}")
-        body_txt = "\n".join(lines_txt)
-        body_html = (
-            "<article>"
-            f"<h2>Outcome prediction for {pred.procedure_ref}</h2>"
-            + (f"<p><strong>Current status:</strong> {pred.current_status}</p>" if pred.current_status else "")
-            + (f"<p><strong>Most likely outcome:</strong> {most_likely}</p>" if most_likely else "")
-            + (f"<p><strong>Confidence:</strong> {pred.confidence:.2%}</p>" if pred.confidence is not None else "")
-            + ("<h3>Probabilities</h3><ul>"
-                + "".join(f"<li><strong>{op.outcome}:</strong> {op.probability:.2%}</li>" for op in probs)
-                + "</ul>" if probs else "")
-            + "</article>"
-        )
-        # OEIL procedure-file URL as the canonical citizen URL
-        oeil_url = f"https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference={pred.procedure_ref}"
-        return OutcomePrediction(
-            procedure_ref=pred.procedure_ref,
-            current_status=pred.current_status,
-            outcomes=probs,
-            most_likely_outcome=most_likely,
-            confidence=pred.confidence,
-            model_version=getattr(pred, "model_version", "baseline"),
-            # 5 mandatory datapoints
-            public_url=oeil_url,
-            body_txt=body_txt,
-            body_html=body_html,
-            creation_date=datetime.utcnow(),
-        )
+        with closing(get_outcome_predictor()) as predictor:
+            pred = await predictor.predict_outcome(procedure_ref)
+            if not pred:
+                raise HTTPException(status_code=404, detail={"error": "Procedure not found", "reason_code": "not_found", "resource": "procedure", "id": procedure_ref})
+            # The OutcomePredictor return type uses `probabilities` / `predicted_outcome`,
+            # not `outcomes` / `most_likely_outcome`. Tolerate either spelling so an
+            # ML upgrade that renames fields back doesn't break the v1 surface.
+            outcomes_src = getattr(pred, "outcomes", None) or getattr(pred, "probabilities", None) or []
+            most_likely = getattr(pred, "most_likely_outcome", None) or getattr(pred, "predicted_outcome", None)
+            probs = [OutcomeProbability(outcome=o.outcome, probability=o.probability) for o in outcomes_src]
+            # Compose a human body summarising the prediction
+            lines_txt = [f"Outcome prediction for {pred.procedure_ref}"]
+            if pred.current_status:
+                lines_txt.append(f"Current status: {pred.current_status}")
+            if most_likely:
+                lines_txt.append(f"Most likely outcome: {most_likely}")
+            if pred.confidence is not None:
+                lines_txt.append(f"Confidence: {pred.confidence:.2%}")
+            if probs:
+                lines_txt.append("Probabilities:")
+                for op in probs:
+                    lines_txt.append(f"  - {op.outcome}: {op.probability:.2%}")
+            body_txt = "\n".join(lines_txt)
+            body_html = (
+                "<article>"
+                f"<h2>Outcome prediction for {pred.procedure_ref}</h2>"
+                + (f"<p><strong>Current status:</strong> {pred.current_status}</p>" if pred.current_status else "")
+                + (f"<p><strong>Most likely outcome:</strong> {most_likely}</p>" if most_likely else "")
+                + (f"<p><strong>Confidence:</strong> {pred.confidence:.2%}</p>" if pred.confidence is not None else "")
+                + ("<h3>Probabilities</h3><ul>"
+                    + "".join(f"<li><strong>{op.outcome}:</strong> {op.probability:.2%}</li>" for op in probs)
+                    + "</ul>" if probs else "")
+                + "</article>"
+            )
+            # OEIL procedure-file URL as the canonical citizen URL
+            oeil_url = f"https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference={pred.procedure_ref}"
+            return OutcomePrediction(
+                procedure_ref=pred.procedure_ref,
+                current_status=pred.current_status,
+                outcomes=probs,
+                most_likely_outcome=most_likely,
+                confidence=pred.confidence,
+                model_version=getattr(pred, "model_version", "baseline"),
+                # 5 mandatory datapoints
+                public_url=oeil_url,
+                body_txt=body_txt,
+                body_html=body_html,
+                creation_date=datetime.utcnow(),
+            )
     except HTTPException:
         raise
     except Exception as exc:  # noqa: BLE001
