@@ -216,6 +216,20 @@ async def test_xml_429_is_retried_not_stored_as_missing():
     assert client.get_notice_xml.await_args.kwargs["raise_on_rate_limit"] is True
 
 
+@pytest.mark.asyncio
+async def test_xml_wall_stops_every_later_xml_request():
+    """B168 / D12: the first wall ends the run's XML reads; nothing is stored as ''."""
+    from services.tenders.ted_client import TEDXmlWall
+    f = _fetcher(xml_rate=0)
+    f.xml_concurrency = 1
+    client = Mock()
+    client.get_notice_xml = AsyncMock(side_effect=[TEDXmlWall("HTTP 202, 0 bytes"), "<xml/>", "<xml/>"])
+    out = await f._fetch_xml_batch(["1-2026", "2-2026", "3-2026"], client)
+    assert out == {"1-2026": None, "2-2026": None, "3-2026": None}
+    assert client.get_notice_xml.await_count == 1
+    assert f.stats.get("xml_walled") == 1
+
+
 def test_date_range_is_inclusive():
     assert ft._date_range("2026-09-08", "2026-09-10") == [date(2026, 9, 8), date(2026, 9, 9), date(2026, 9, 10)]
     assert ft._date_range(None, None) is None

@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sqlalchemy.orm import defer  # noqa: E402
 from core.database import SessionLocal  # noqa: E402
 from models.tender import Tender, TenderFetchJob  # noqa: E402
-from services.tenders.ted_client import TEDClient, ProcedureType  # noqa: E402
+from services.tenders.ted_client import TEDClient, ProcedureType, TEDXmlWall  # noqa: E402
 from services.tenders.eforms_parser import EFormsParser  # noqa: E402
 from services.tenders.sme_scorer import SMEScorer  # noqa: E402
 from services.tenders.country_codes import normalise_country  # noqa: E402
@@ -355,13 +355,24 @@ class TenderFetcher:
             if wait > 0:
                 await asyncio.sleep(wait)
 
+        walled = [False]
+
         async def one(pub: str):
             async with sem:
                 for attempt in range(5):
+                    if walled[0]:
+                        break
                     await paced()
                     try:
                         out[pub] = await client.get_notice_xml(pub, raise_on_rate_limit=True)
                         return
+                    except TEDXmlWall as e:
+                        # D12: the first wall stops every XML request of this run (B168).
+                        if not walled[0]:
+                            logger.error(f"[ERROR] TED XML walled at {pub} ({e}); no more XML this run")
+                        walled[0] = True
+                        self.stats["xml_walled"] = self.stats.get("xml_walled", 0) + 1
+                        break
                     except httpx.HTTPStatusError as e:
                         retry_after = e.response.headers.get("Retry-After")
                         try:
@@ -536,7 +547,7 @@ class TenderFetcher:
             lot_count=parsed_data.get("lot_count"),
             lots=parsed_data.get("lots"),
             ted_url=f"https://ted.europa.eu/en/notice/{publication_number}/html",
-            xml_content=xml_content,
+            xml_content=xml_content or None,  # never '' (B168): NULL is asked for again
             status="unknown",  # set from the notice type and deadline when the chunk is written
             source="ted_api",
             created_at=datetime.now(timezone.utc),
@@ -718,6 +729,8 @@ class TenderFetcher:
         logger.info(f"Errors:         {self.stats['errors']}")
         logger.info(f"XML 429 retries:{self.stats.get('xml_rate_limited', 0)}")
         logger.info(f"XML failed:     {self.stats.get('xml_failed', 0)}")
+        if self.stats.get("xml_walled"):
+            logger.info(f"XML walled:     {self.stats['xml_walled']} (ted.europa.eu answered with no XML)")
 
         if self.stats["error_details"]:
             logger.info("Error details:")
@@ -855,6 +868,10 @@ async def main():
     # Non-zero on ANY failure: a crashed job, per-notice errors, or a day that
     # was not fetched in full. Until 15 Sep 2026 a failed TED search set
     # job.status="failed" and still exited 0, so the cron reported success.
+    if stats.get("xml_walled"):
+        # Notices are kept without XML (NULL, so the next run asks again); read by api/cron.py.
+        print(f"[SYNC_STATUS] degraded: ted.europa.eu walled the notice XML "
+              f"({stats['xml_walled']} notice(s) stored without it, asked again next run)")
     if stats.get("failed") or stats["errors"] > 0 or stats.get("incomplete_days"):
         if stats.get("incomplete_days"):
             logger.error(f"[ERROR] Incomplete TED days: {', '.join(stats['incomplete_days'])}")

@@ -318,6 +318,7 @@ class TestNoticeRetrieval:
         """
         mock_response = Mock(spec=httpx.Response)
         mock_response.text = "<ContractNotice>...</ContractNotice>"
+        mock_response.status_code = 200
         mock_response.raise_for_status = Mock(return_value=None)
 
         with patch.object(ted_client.client, 'get', new_callable=AsyncMock) as mock_get:
@@ -330,6 +331,24 @@ class TestNoticeRetrieval:
             )
 
             assert result == "<ContractNotice>...</ContractNotice>"
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("status,body", [(202, ""), (200, ""), (200, "  "), (200, "<!-- --> no")])
+    async def test_get_notice_xml_wall_is_never_returned_as_xml(self, ted_client, status, body):
+        """B168: TED answered 202 with an empty body; the '' was stored as XML."""
+        from services.tenders.ted_client import TEDXmlWall
+        resp = Mock(spec=httpx.Response)
+        resp.status_code = status
+        resp.text = body
+        resp.raise_for_status = Mock(return_value=None)
+        with patch.object(ted_client.client, 'get', new_callable=AsyncMock) as mock_get:
+            mock_get.return_value = resp
+            if body.lstrip().startswith("<") and status == 200:
+                assert await ted_client.get_notice_xml("1-2026") == body
+                return
+            assert await ted_client.get_notice_xml("1-2026") is None
+            with pytest.raises(TEDXmlWall):
+                await ted_client.get_notice_xml("1-2026", raise_on_rate_limit=True)
 
 
 # ============================================================================

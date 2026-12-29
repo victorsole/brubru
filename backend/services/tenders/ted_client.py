@@ -24,6 +24,16 @@ from services.api_clients.base_api_client import BaseAPIClient, AuthType, Respon
 logger = logging.getLogger(__name__)
 
 
+class TEDXmlWall(Exception):
+    """ted.europa.eu answered a notice's XML with something that is not XML.
+
+    29 Dec 2026 (B168): after a bulk read it answered HTTP 202 with an empty
+    body, a bot check. raise_for_status() lets a 202 through, and the empty
+    text was stored as the notice's XML for 194,517 notices. Per D12 a wall
+    stops the source for the run; it is never passed and never stored.
+    """
+
+
 class NoticeType(Enum):
     """TED Notice Types"""
     COMPETITION = "cn-standard"  # Contract Notice
@@ -472,7 +482,17 @@ class TEDClient(BaseAPIClient):
                 follow_redirects=True
             )
             response.raise_for_status()
-            return response.text
+            body = response.text or ""
+            if response.status_code != 200 or not body.lstrip().startswith("<"):
+                # A 202 or an empty/non-XML 200 is a wall, not a notice (B168).
+                logger.warning(f"XML for notice {publication_number}: HTTP {response.status_code}, "
+                               f"{len(body)} bytes, not XML (a wall)")
+                if raise_on_rate_limit:
+                    raise TEDXmlWall(f"HTTP {response.status_code}, {len(body)} bytes")
+                return None
+            return body
+        except TEDXmlWall:
+            raise
         except httpx.HTTPStatusError as e:
             if e.response.status_code == 404:
                 logger.warning(f"XML for notice {publication_number} not found")

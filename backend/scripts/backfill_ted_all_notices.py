@@ -86,6 +86,11 @@ async def run(args) -> int:
         return 1
     for day in todo:
         stats = await TenderFetcher(all_notices=True, only_new=True).fetch_tenders(dates=[day])
+        if stats.get("xml_walled"):
+            # D12 (B168): ted.europa.eu stopped serving XML; stop the source for the run.
+            print(f"[ERROR] Stopped at {day}: ted.europa.eu walled the notice XML "
+                  f"({stats['xml_walled']} notice(s)); nothing more this run")
+            return 1
         if stats.get("failed") or stats["errors"] or stats.get("incomplete_days"):
             print(f"[ERROR] Stopped at {day}: {stats['errors']} error(s); run again to resume")
             return 1
