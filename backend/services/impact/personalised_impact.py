@@ -44,6 +44,7 @@ _STATUS_NEXT_STEP = {
     "adopted": "the start of the compliance / transposition window",
     "blocked": "any sign of movement; the file has not progressed in 9+ months",
     "withdrawn": "no further parliamentary action; the file was withdrawn",
+    "rejected": "no further step: the procedure ended in rejection",
 }
 
 
@@ -264,7 +265,7 @@ def _suggest_actions(
                 ActionLink(label="Run a position analysis", path="/my-eu-bubble?tab=position_analysis",
                            rationale=_NOT_BINDING)
             )
-        elif status_raw != "completed":
+        elif status_raw not in {"completed", "rejected", "withdrawn"}:
             actions.append(
                 ActionLink(label="Follow the plenary vote", path="/my-eu-bubble?tab=eu_calendar",
                            rationale="The plenary vote adopts Parliament's position.")

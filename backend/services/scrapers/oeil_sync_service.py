@@ -416,6 +416,8 @@ class OEILSyncService:
         if not inferred:
             return False
 
+        if carriage.current_status and carriage.current_status not in self._STATUS_RANK:
+            return False  # blocked, withdrawn and rejected are never overwritten
         current_rank = self._STATUS_RANK.get(carriage.current_status, -1)
         inferred_rank = self._STATUS_RANK.get(inferred, -1)
 
@@ -439,7 +441,8 @@ class OEILSyncService:
         carriages = self.db.query(LegislativeCarriage).filter(
             LegislativeCarriage.oeil_key_events != None,
             LegislativeCarriage.current_status != CarriageStatusEnum.ADOPTED,
-            LegislativeCarriage.current_status != CarriageStatusEnum.WITHDRAWN
+            LegislativeCarriage.current_status != CarriageStatusEnum.WITHDRAWN,
+            LegislativeCarriage.current_status != CarriageStatusEnum.REJECTED
         ).all()
 
         result['checked'] = len(carriages)

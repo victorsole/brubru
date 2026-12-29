@@ -109,6 +109,7 @@ class OutcomePredictor:
         'adopted': 'Procedure successfully completes legislative process',
         'blocked': 'Procedure stalls without formal withdrawal',
         'withdrawn': 'Commission formally withdraws the proposal',
+        'rejected': 'The procedure was rejected',
     }
 
     def __init__(
@@ -270,6 +271,8 @@ class OutcomePredictor:
         # stale or wrong status rather than claiming 1.0 from a database field.
         if current_status == 'adopted':
             probs = {'adopted': 0.98, 'blocked': 0.01, 'withdrawn': 0.01}
+        elif current_status == 'rejected':
+            probs = {'adopted': 0.01, 'rejected': 0.98, 'withdrawn': 0.01}
         elif current_status == 'withdrawn':
             probs = {'adopted': 0.01, 'blocked': 0.01, 'withdrawn': 0.98}
         elif current_status in ('close_to_adoption', 'completed'):
@@ -283,7 +286,7 @@ class OutcomePredictor:
         # Adjust for stagnation. Skipped for terminal statuses: a file adopted
         # three years ago has by definition been "in status" a long time, and
         # penalising it would re-create the inversion this block just fixed.
-        if current_status in ('adopted', 'withdrawn'):
+        if current_status in ('adopted', 'withdrawn', 'rejected'):
             days_in_status = 0
         if days_in_status > 365:
             probs['blocked'] += 0.15
@@ -495,7 +498,8 @@ class OutcomePredictor:
             features = self.extractor.extract_features(carriage)
 
             # If no model, use baseline
-            if self._model is None:
+            # A rejection has happened; the model never saw the status.
+            if self._model is None or features.current_status.lower() == 'rejected':
                 return self._get_baseline_prediction(features)
 
             # Prepare feature array

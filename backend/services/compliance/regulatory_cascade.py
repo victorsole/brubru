@@ -317,7 +317,7 @@ def compose_regulatory_cascade(
         1
         for r in related
         if (r.current_status or "").lower()
-        not in {"adopted", "completed", "withdrawn"}
+        not in {"adopted", "completed", "withdrawn", "rejected"}
     )
 
     return RegulatoryCascade(

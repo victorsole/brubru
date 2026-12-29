@@ -132,6 +132,7 @@ async def update_statuses():
             LegislativeCarriage.oeil_procedure_ref != None,
             LegislativeCarriage.oeil_procedure_ref != '',
             LegislativeCarriage.current_status != CarriageStatusEnum.WITHDRAWN,
+            LegislativeCarriage.current_status != CarriageStatusEnum.REJECTED,
             _or(LegislativeCarriage.current_status != CarriageStatusEnum.ADOPTED,
                 LegislativeCarriage.oeil_body_fetched_at.is_(None),
                 LegislativeCarriage.oeil_body_fetched_at < _month_ago,
@@ -170,7 +171,7 @@ async def update_statuses():
             # Say which refs matched nothing. Silently checking 12 of 14 and
             # reporting success is the shape of defect this repo keeps finding.
             if missing:
-                log(f"   NOT FOUND as carriages (no row, or already ADOPTED/WITHDRAWN): {', '.join(missing)}")
+                log(f"   NOT FOUND as carriages (no row, or already ADOPTED/WITHDRAWN/REJECTED): {', '.join(missing)}")
         else:
             log(f"\n1. Found {len(carriages)} carriages to check")
 
@@ -421,7 +422,7 @@ async def update_statuses():
             stale = db.execute(text(
                 "SELECT count(*) FROM legislative_carriages "
                 "WHERE oeil_procedure_ref IS NOT NULL AND oeil_procedure_ref <> '' "
-                "AND current_status NOT IN ('ADOPTED', 'WITHDRAWN') "
+                "AND current_status NOT IN ('ADOPTED', 'WITHDRAWN', 'REJECTED') "
                 "AND (oeil_body_fetched_at IS NULL OR oeil_body_fetched_at < now() - interval '7 days')"
             )).scalar() or 0
             log(f"  Live files with an OEIL page older than 7 days: {stale}")

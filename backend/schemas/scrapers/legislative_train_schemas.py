@@ -27,6 +27,7 @@ class CarriageStatus(str, Enum):
     ADOPTED = "adopted"  # Alias for completed
     BLOCKED = "blocked"
     WITHDRAWN = "withdrawn"
+    REJECTED = "rejected"
 
 
 class TextType(str, Enum):

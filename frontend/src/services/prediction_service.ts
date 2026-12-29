@@ -15,7 +15,7 @@ const API_BASE = `${import.meta.env.VITE_API_URL || ''}/api/predictions`;
 // Types
 // ============================================================================
 
-export type OutcomeType = 'adopted' | 'blocked' | 'withdrawn' | 'uncertain';
+export type OutcomeType = 'adopted' | 'blocked' | 'withdrawn' | 'rejected' | 'uncertain';
 export type StagnationLevel = 'normal' | 'warning' | 'alert' | 'critical';
 export type GroupPosition = 'FOR' | 'AGAINST' | 'ABSTENTION' | 'SPLIT';
 export type CouncilRiskLevel = 'low' | 'medium' | 'high' | 'critical';
@@ -687,6 +687,7 @@ export function getOutcomeLabel(outcome: OutcomeType): string {
     adopted: 'Adopted',
     blocked: 'Blocked',
     withdrawn: 'Withdrawn',
+    rejected: 'Rejected',
     uncertain: 'Uncertain',
   };
   return labels[outcome] || outcome;

@@ -5,7 +5,8 @@ One-off (B224, 29 Dec 2026): recompute every stored carriage status with the cur
 The scheduled writers only ever advance a status, so files the old rule put at CLOSE_TO_ADOPTION
 on a committee vote alone never come back by themselves. This moves a row when the rule proves a
 later status, or when a CLOSE_TO_ADOPTION is no longer proved. Nothing else is lowered: the other
-statuses' rule did not change, and stored events may be incomplete. Blocked and withdrawn are left.
+statuses' rule did not change, and stored events may be incomplete. Blocked, withdrawn and rejected are
+left; a Status line that says rejected moves a row there (migration 404 first).
 
 "set by train": the row came from the Legislative Train scraper, which writes a status only when it
 inserts a row and now maps its "close to adoption" to tabled. "rule": every other row.
@@ -65,7 +66,7 @@ def plan(rows) -> tuple[list, collections.Counter]:
         events = own + _types(r["procedure_events"], "event")
         stage = r["oeil_status"]
         if stored not in STATUS_RANK:
-            left["blocked or withdrawn"] += 1
+            left["blocked, withdrawn or rejected"] += 1
             continue
         if not r["ref"] or not events:
             left["no reference or no events: " + stored] += 1
@@ -80,17 +81,18 @@ def plan(rows) -> tuple[list, collections.Counter]:
             left["already right"] += 1
             continue
         if new is None:
-            left["rule proves nothing (includes rejected): " + stored] += 1
+            left["rule proves nothing: " + stored] += 1
             continue
         up = STATUS_RANK.get(new, -1) > STATUS_RANK[stored]
-        if not up and stored != "close_to_adoption":
+        outside = new in ("withdrawn", "rejected")
+        if not up and not outside and stored != "close_to_adoption":
             left["stored further along, not lowered: " + stored] += 1
             continue
         origin = "train" if (r["source"] or "").upper() == "LEGISLATIVE_TRAIN" else "rule"
         kind = re.search(r"\(([A-Z]{3})\)", r["ref"])
         changes.append({"id": r["id"], "ref": r["ref"], "type": kind.group(1) if kind else "-",
                         "old": stored, "new": new, "origin": origin, "tracks": r["tracks"],
-                        "direction": "withdrawn" if new == "withdrawn" else ("up" if up else "down")})
+                        "direction": new if outside else ("up" if up else "down")})
     return changes, left
 
 
@@ -103,7 +105,7 @@ def report(changes, left) -> None:
     for key, n in sorted(table.items()):
         print(f"{key[0]:5} {key[1]:22} {key[2]:18} {key[3]:6} {n:5} {tracks[key]:6}")
     by = collections.Counter(c["direction"] for c in changes)
-    print(f"[INFO] changes={len(changes)} up={by['up']} down={by['down']} withdrawn={by['withdrawn']} "
+    print(f"[INFO] changes={len(changes)} up={by['up']} down={by['down']} withdrawn={by['withdrawn']} rejected={by['rejected']} "
           f"to adopted={sum(c['new'] == 'adopted' for c in changes)}")
     for reason, n in sorted(left.items()):
         print(f"[INFO] left: {reason}: {n}")

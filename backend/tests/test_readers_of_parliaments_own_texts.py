@@ -15,7 +15,7 @@ def impact(ref, status):
 
 
 @pytest.mark.parametrize("kind", ["INI", "INL", "RSP"])
-@pytest.mark.parametrize("status", ["tabled", "close_to_adoption", "completed", "adopted"])
+@pytest.mark.parametrize("status", ["tabled", "close_to_adoption", "completed", "adopted", "rejected"])
 def test_parliaments_own_text_has_no_compliance_or_council_step(kind, status):
     block = impact(f"2026/0001({kind})", status)
     words = " ".join([block.what_to_watch, block.what_it_is]
@@ -47,4 +47,13 @@ def test_an_adopted_parliament_text_is_not_an_adopted_law_in_the_training_data()
     assert not _is_outcome_of(SimpleNamespace(procedure_ref="2026/0001(INL)", current_status="ADOPTED"), None)
     assert _is_outcome_of(one("2026/0001(INI)", "adopted"), "INI")
     assert _is_outcome_of(one("2026/0001(INI)", "withdrawn"), None)
+    assert not _is_outcome_of(one("2026/0001(INI)", "rejected"), None)
+    assert _is_outcome_of(one("2026/0001(COD)", "rejected"), None)
     assert _is_outcome_of(one("2026/0001(COD)", "adopted"), None)
+
+
+@pytest.mark.parametrize("ref", ["2026/0001(COD)", "2026/0001(INI)"])
+def test_a_rejected_file_has_nothing_to_follow_or_comply_with(ref):
+    block = impact(ref, "rejected")
+    assert "rejection" in block.what_to_watch
+    assert not {"/eulawcomply", "/my-eu-bubble?tab=eu_calendar"} & {a.path for a in block.actions_you_can_take}

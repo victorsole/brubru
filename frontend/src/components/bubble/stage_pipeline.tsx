@@ -63,8 +63,8 @@ const getStageFromStatus = (status: string): number => {
     return 1; // Usually blocked at committee stage
   }
 
-  if (statusLower.includes('withdrawn')) {
-    return -1; // Special case - withdrawn
+  if (statusLower.includes('withdrawn') || statusLower.includes('rejected')) {
+    return -1; // Special case - ended without adoption
   }
 
   return 0; // Default to first stage
@@ -88,11 +88,13 @@ export const StagePipeline = ({ currentStatus, procedureRef, compact = false }: 
   const isWithdrawn = currentStatus.toLowerCase().includes('withdrawn');
   const isBlocked = currentStatus.toLowerCase().includes('blocked');
 
-  if (isWithdrawn) {
+  const isRejected = currentStatus.toLowerCase().includes('rejected');
+
+  if (isWithdrawn || isRejected) {
     return (
       <div className={`stage-pipeline ${compact ? 'stage-pipeline--compact' : ''}`}>
         <div className="stage-pipeline__withdrawn">
-          <span className="stage-pipeline__withdrawn-label">{t('amendmentsTab.statusWithdrawn')}</span>
+          <span className="stage-pipeline__withdrawn-label">{t(isRejected ? 'amendmentsTab.statusRejected' : 'amendmentsTab.statusWithdrawn')}</span>
         </div>
       </div>
     );

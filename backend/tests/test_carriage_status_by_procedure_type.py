@@ -33,7 +33,7 @@ def test_parliaments_own_texts(kind):
     assert status(ref, REFERRAL, REPORT, PLENARY) == "adopted"
     assert status(ref, PLENARY, stage="Procedure completed") == "adopted"
     assert status(ref, "Debate in Parliament", stage="Procedure completed") == "completed"
-    assert status(ref, REPORT, PLENARY, stage="Procedure rejected") is None
+    assert status(ref, REPORT, PLENARY, stage="Procedure rejected") == "rejected"
     assert status(ref, "Results of vote in Parliament", REPORT) == "close_to_adoption"
 
 
@@ -62,6 +62,8 @@ def test_other_types_and_unknown_references_keep_the_previous_rule():
     ("2026/0001(INI)", [REFERRAL, VOTE], None, "close_to_adoption"),
     ("2026/0001(RSP)", [REFERRAL, REPORT, PLENARY], "Procedure completed", "adopted"),
     ("2026/0001(COD)", [VOTE], "Procedure lapsed or withdrawn", "withdrawn"),
+    ("2026/0001(INI)", [REPORT, PLENARY], "Procedure rejected", "rejected"),
+    ("2026/0001(COD)", [VOTE], "Procedure rejected", "rejected"),
 ])
 def test_a_row_built_from_an_oeil_page_follows_the_rule_of_its_type(ref, events, stage, expected):
     """Both the track route and the stand-in job build their rows here."""
@@ -166,3 +168,21 @@ def test_events_alone_never_adopt_parliaments_own_text():
                                oeil_key_events=[{"event_type": PLENARY}], last_updated=None)
     assert OEILSyncService.__new__(OEILSyncService)._refresh_status_from_events(carriage) is False
     assert carriage.current_status == CarriageStatusEnum.TABLED
+
+
+def test_a_rejection_moves_a_row_from_any_step_and_nothing_overwrites_it():
+    from types import SimpleNamespace
+    from services.scrapers.oeil_sync_service import OEILSyncService
+
+    changes, left = recompute.plan([
+        row(1, "2026/0001(RPS)", "close_to_adoption", [VOTE], stage="Procedure rejected"),
+        row(2, "2026/0002(INI)", "completed", [REPORT, PLENARY], stage="Procedure rejected"),
+        row(3, "2026/0003(COD)", "rejected", [VOTE]),
+    ])
+    assert [(c["new"], c["direction"]) for c in changes] == [("rejected", "rejected")] * 2
+    assert left["blocked, withdrawn or rejected"] == 1
+    for stored in (CarriageStatusEnum.REJECTED, CarriageStatusEnum.WITHDRAWN, CarriageStatusEnum.BLOCKED):
+        carriage = SimpleNamespace(oeil_procedure_ref="2026/0001(COD)", current_status=stored,
+                                   oeil_key_events=[{"event_type": AGREED}], last_updated=None)
+        assert OEILSyncService.__new__(OEILSyncService)._refresh_status_from_events(carriage) is False
+        assert carriage.current_status == stored

@@ -288,8 +288,9 @@ class LegislativeTrainAnalyzer:
                 logger.warning(f"Carriage {carriage_id} not found")
                 return None
 
-            # Already completed?
-            if carriage.current_status == CarriageStatusEnum.COMPLETED:
+            # Already over?
+            if carriage.current_status in (CarriageStatusEnum.COMPLETED, CarriageStatusEnum.ADOPTED,
+                                           CarriageStatusEnum.WITHDRAWN, CarriageStatusEnum.REJECTED):
                 return TimelinePrediction(
                     carriage_id=str(carriage_id),
                     current_status=carriage.current_status,

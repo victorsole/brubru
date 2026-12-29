@@ -149,7 +149,7 @@ class TimelinePredictor:
             # Query carriages with high days_in_current_status
             carriages = self.db.query(LegislativeCarriage).filter(
                 LegislativeCarriage.days_in_current_status >= min_days,
-                LegislativeCarriage.current_status.notin_(["ADOPTED", "WITHDRAWN", "BLOCKED"])
+                LegislativeCarriage.current_status.notin_(["ADOPTED", "WITHDRAWN", "REJECTED", "BLOCKED"])
             ).order_by(
                 LegislativeCarriage.days_in_current_status.desc()
             ).limit(limit).all()
@@ -292,7 +292,7 @@ class TimelinePredictor:
 
             # Find completed procedures of same type
             query = self.db.query(LegislativeCarriage).filter(
-                LegislativeCarriage.current_status.in_(["ADOPTED", "WITHDRAWN"]),
+                LegislativeCarriage.current_status.in_(["ADOPTED", "WITHDRAWN", "REJECTED"]),
                 LegislativeCarriage.id != target.id
             )
 

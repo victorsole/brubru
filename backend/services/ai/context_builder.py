@@ -7122,7 +7122,7 @@ class ContextBuilder:
                     SELECT oeil_procedure_ref, current_status, title, {active} AS last_updated
                     FROM legislative_carriages
                     WHERE {active} >= :cutoff
-                      AND current_status NOT IN ('ADOPTED', 'WITHDRAWN')
+                      AND current_status NOT IN ('ADOPTED', 'WITHDRAWN', 'REJECTED')
                     ORDER BY {active} DESC
                     LIMIT 15
                     """

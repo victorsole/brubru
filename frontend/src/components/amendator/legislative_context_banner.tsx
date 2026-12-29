@@ -95,6 +95,7 @@ export const LegislativeContextBanner = ({
       case 'close_to_adoption':
         return 'status--tabled';
       case 'blocked':
+      case 'rejected':
         return 'status--blocked';
       case 'withdrawn':
         return 'status--withdrawn';

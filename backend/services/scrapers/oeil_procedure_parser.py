@@ -318,7 +318,7 @@ STATUS_RANK = {
     "close_to_adoption": 3,
     "completed": 4,
     "adopted": 5,
-    # blocked / withdrawn are outside the progression
+    # blocked / withdrawn / rejected are outside the progression
 }
 
 
@@ -333,13 +333,15 @@ def infer_carriage_status(event_types, stage: Optional[str] = None, *,
                           procedure_ref: Optional[str]) -> Optional[str]:
     """The most advanced carriage status the OEIL key events (and stage) prove.
 
+    "Procedure rejected" on the Status line is REJECTED for every type.
+
     Matching is by substring on OEIL's own wording ("Decision by Parliament, 1st
     reading", "Final act published in Official Journal", ...). The procedure type
     in `procedure_ref` decides what brings a file near adoption (B224, 29 Dec 2026), so
     every caller must pass it: there is no default to fall back on by forgetting it.
 
     INI, INL, RSP: a committee vote, a tabled report or OEIL's "Awaiting
-    Parliament's vote" is CLOSE_TO_ADOPTION; the plenary vote ("Decision by Parliament") is ADOPTED, unless OEIL says rejected.
+    Parliament's vote" is CLOSE_TO_ADOPTION; the plenary vote ("Decision by Parliament") is ADOPTED.
 
     COD, CNS, APP, NLE: CLOSE_TO_ADOPTION only once a committee has approved the
     agreed interinstitutional text, or Parliament has decided and did not refer
@@ -362,11 +364,11 @@ def infer_carriage_status(event_types, stage: Optional[str] = None, *,
                  "approval in committee of the text agreed")
     tabled = ("legislative proposal", "committee referral")
 
+    if "procedure rejected" in st:
+        return "rejected"
     if has("final act signed", "final act published", "entry into force"):
         return "adopted"
     if kind in _NON_LEGISLATIVE_TYPES:
-        if "rejected" in st:
-            return None
         if has("decision by parliament"):
             return "adopted"
         if "procedure completed" in st:  # ended without a vote on a text
@@ -390,13 +392,15 @@ def infer_carriage_status(event_types, stage: Optional[str] = None, *,
 def advance_status(current: Optional[str], inferred: Optional[str]) -> Optional[str]:
     """`inferred` when it is strictly further along than `current`, else None.
 
-    A status outside the progression (blocked, withdrawn) is never overwritten.
+    A status outside the progression (blocked, withdrawn, rejected) is never overwritten.
     """
     if not inferred:
         return None
     cur = (current or "").lower()
     if cur and cur not in STATUS_RANK:
         return None
+    if inferred == "rejected":  # OEIL's Status line says so, from whatever step the row is on
+        return "rejected"
     if STATUS_RANK.get(inferred, -1) > STATUS_RANK.get(cur, -1):
         return inferred
     return None

@@ -1,0 +1,143 @@
+"""A carriage status is copied in many places; none may lack a value (B225 added REJECTED)."""
+import json
+import re
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from sqlalchemy import text
+
+from models.legislative_train import CarriageStatusEnum
+from schemas.scrapers.legislative_train_schemas import CarriageStatus
+from tests.pg_cluster import cluster, needs_postgres
+
+BACKEND = Path(__file__).resolve().parents[1]
+FRONTEND = BACKEND.parent / "frontend" / "src"
+VALUES = {s.value for s in CarriageStatusEnum}
+LANGUAGES = ("en", "ca", "es", "fr", "it", "nl")
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def test_models_schema_and_api_list_agree():
+    from api.v1.metadata import PROCEDURE_STATUSES
+
+    assert "rejected" in VALUES
+    assert {s.value for s in CarriageStatus} == VALUES
+    assert {s["slug"] for s in PROCEDURE_STATUSES} == VALUES
+    assert f"the {len(VALUES)} procedure-status labels" in read(BACKEND / "api/v1/metadata.py")
+
+
+@pytest.mark.parametrize("path", ["api/v1/procedures.py", "api/v2/legislative/oeil.py"])
+def test_the_filter_descriptions_name_every_value(path):
+    described = re.search(r'Where the file stands: ([a-z_ |]+)\.', read(BACKEND / path)).group(1)
+    assert set(described.split(" | ")) == VALUES
+
+
+def test_a_migration_adds_the_new_label_to_the_database_type():
+    added = [label for path in BACKEND.glob("migrations/*.sql") for label in re.findall(
+        r"ALTER TYPE carriagestatusenum ADD VALUE(?: IF NOT EXISTS)? '(\w+)'", read(path))]
+    assert "REJECTED" in added
+
+
+@needs_postgres
+def test_the_migration_adds_the_label_and_can_run_twice():
+    migration = read(BACKEND / "migrations/404_carriage_status_rejected.sql")
+    with cluster() as engine:
+        with engine.begin() as c:
+            c.execute(text("CREATE TYPE carriagestatusenum AS ENUM ('TABLED', 'WITHDRAWN')"))
+        for _ in range(2):
+            with engine.begin() as c:
+                c.exec_driver_sql(migration)
+        with engine.connect() as c:
+            assert c.execute(text("SELECT 'REJECTED'::carriagestatusenum::text")).scalar() == "REJECTED"
+
+
+@pytest.mark.parametrize("component", ["legislative_trains", "legislative_file_detail",
+                                       "amendments_tab", "my_tracked_files_tab"])
+def test_every_colour_map_has_every_value(component):
+    source = read(FRONTEND / f"components/bubble/{component}.tsx")
+    block = source[source.index("const getStatusColor"):]
+    block = block[:block.index("};")]
+    assert set(re.findall(r"^\s*'?(\w+)'?: '#", block, re.MULTILINE)) == VALUES
+
+
+@pytest.mark.parametrize("component", ["tracked_files_loader", "legislative_context_banner"])
+def test_the_class_switches_know_the_closed_statuses(component):
+    source = read(FRONTEND / f"components/amendator/{component}.tsx")
+    for value in ("adopted", "completed", "withdrawn", "rejected", "blocked"):
+        assert f"case '{value}':" in source, value
+
+
+def test_the_pipeline_and_the_prediction_type_know_rejected():
+    pipeline = read(FRONTEND / "components/bubble/stage_pipeline.tsx")
+    assert "includes('rejected')" in pipeline and "amendmentsTab.statusRejected" in pipeline
+    service = read(FRONTEND / "services/prediction_service.ts")
+    assert "'rejected'" in re.search(r"export type OutcomeType = ([^;]+);", service).group(1)
+    assert "rejected: 'Rejected'" in service
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_every_language_has_the_status_text(language):
+    words = json.loads(read(FRONTEND / f"i18n/locales/{language}.json"))
+    options = words["api"]["console"]["options"]
+    assert not (VALUES - {"announced", "legislative_initiative"}) - set(options)
+    assert options["rejected"] == words["amendmentsTab"]["statusRejected"] == {
+        "en": "Rejected", "ca": "Rebutjat", "es": "Rechazado", "fr": "Rejeté", "it": "Respinto",
+        "nl": "Verworpen"}[language]
+
+
+def test_the_message_translations_have_rejected_in_every_language():
+    for path in ("api/personalization.py", "services/proactive/trigger_engine.py"):
+        source = read(BACKEND / path)
+        assert source.count('"close to adoption":') == source.count('"rejected":') == 5, path
+
+
+def test_the_notifier_and_the_impact_block_name_every_closed_status():
+    from services.impact import personalised_impact as impact
+    from services.notifications import carriage_status_notifier as notifier
+
+    assert "REJECTED" in notifier._STATUS_PROSE and "REJECTED" in notifier._HIGH_PRIORITY_STATUSES
+    assert set(impact._STATUS_NEXT_STEP) == VALUES
+
+
+def test_the_predictor_the_seeder_the_cascade_and_the_analyzer_treat_rejected_as_over():
+    from services.predictions.outcome_predictor import OutcomePredictor
+    from services.tracking.tracked_files_seeder import CONCLUDED_STATUSES
+
+    features = SimpleNamespace(current_status="rejected", days_in_current_status=900, procedure_ref="2026/0001(COD)",
+                               carriage_id="x")
+    predictor = OutcomePredictor.__new__(OutcomePredictor)
+    predictor._model_version = "test"
+    predicted = predictor._get_baseline_prediction(features)
+    assert predicted.predicted_outcome == "rejected" and predicted.confidence > 0.95
+    assert "REJECTED" in CONCLUDED_STATUSES
+    for path, needle in (("services/compliance/regulatory_cascade.py", '"withdrawn", "rejected"}'),
+                         ("services/scrapers/legislative_train_analyzer.py", "CarriageStatusEnum.REJECTED"),
+                         ("services/predictions/timeline_predictor.py", '"REJECTED", "BLOCKED"'),
+                         ("scripts/rescrape_carriages.py", "'rejected': CarriageStatusEnum.REJECTED"),
+                         ("scripts/populate_carriages_fast.py", "'rejected': CarriageStatusEnum.REJECTED")):
+        assert needle in read(BACKEND / path), path
+
+
+def test_the_sweep_writes_a_rejection_from_any_step_and_then_leaves_the_row():
+    from services.scrapers.oeil_procedure_parser import advance_status
+
+    for current in ("tabled", "close_to_adoption", "completed", "adopted"):
+        assert advance_status(current, "rejected") == "rejected"
+    for current in ("rejected", "withdrawn", "blocked"):
+        assert advance_status(current, "rejected") is None
+        assert advance_status(current, "adopted") is None
+
+
+def test_the_remaining_writers_and_readers_name_rejected():
+    from services.scrapers.legislative_train_scraper import LegislativeTrainScraper
+
+    assert LegislativeTrainScraper().status_mapping["rejected"].value == "rejected"
+    sweep = read(BACKEND / "scripts/update_carriage_statuses_from_oeil.py")
+    assert "current_status != CarriageStatusEnum.REJECTED" in sweep and "'WITHDRAWN', 'REJECTED')" in sweep
+    assert "NOT IN ('ADOPTED', 'WITHDRAWN', 'REJECTED')" in read(BACKEND / "services/ai/context_builder.py")
+    assert "may be rejected, withdrawn or blocked" in read(BACKEND / "services/compliance/proposal_preview.py")
+    assert "'WITHDRAWN', 'REJECTED'])" in read(BACKEND / "services/predictions/feature_extractor.py")

@@ -124,6 +124,7 @@ class LegislativeTrainScraper(BaseScraper):
             'blocked': CarriageStatus.BLOCKED,
             'stalled': CarriageStatus.BLOCKED,
             'withdrawn': CarriageStatus.WITHDRAWN,
+            'rejected': CarriageStatus.REJECTED,
         }
 
         logger.info("Initialized Legislative Train scraper (enhanced)")
