@@ -3,7 +3,7 @@
  "$source": "https://commission.europa.eu/funding-and-tenders/find-funding/eu-funding-programmes_en",
  "$generated": "2026-06-15b",
  "$created": "2026-06-15",
- "$updated": "2026-10-23",
+ "$updated": "2026-12-29",
  "$note": "EC 2021-2027 MFF funding programmes by the Commission's own 6-heading classification, with Brubru coverage. coverage: covered | gap | skipped. via: endpoint (dedicated Brubru endpoint) | ft_calls (reachable via /api/v2/funding/ft-calls-for-proposals).",
  "programmes": [
   {
@@ -27,7 +27,10 @@
     "celex": "32021R0695",
     "published": "2021-05-12",
     "title": "Regulation (EU) 2021/695 of the European Parliament and of the Council of 28 April 2021 establishing Horizon Europe – the Framework Programme for Research and Innovation, laying down its rules for participation and dissemination, and repealing Regulations (EU) No 1290/2013 and (EU) No 1291/2013 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Art. 12(1) of Regulation (EU) 2021/695, as amended by Regulation (EU) 2024/795, states EUR 86.123 billion (specific programme and EIT) and EUR 9.453 billion (defence research) in current prices; further resources are given separately."
   },
   {
    "programme": "Euratom Research and Training Programme",
@@ -44,13 +47,16 @@
    "dg": "DG RTD",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 1.38,
+   "budget_eur_bn": 1.382,
    "apply_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/programmes/euratom2027",
    "founding_act": {
     "celex": "32021R0765",
     "published": "2021-05-12",
     "title": "Council Regulation (Euratom) 2021/765 of 10 May 2021 establishing the Research and Training Programme of the European Atomic Energy Community for the period 2021-2025 complementing Horizon Europe – the Framework Programme for Research and Innovation and repealing Regulation (Euratom) 2018/1563"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (Euratom) 2021/765, Art. 4(1)",
+   "budget_note": "The act covers 2021 to 2025 only."
   },
   {
    "programme": "ITER",
@@ -67,13 +73,16 @@
    "dg": "DG ENER",
    "programme_type": "procurement",
    "period": "2021-2027",
-   "budget_eur_bn": 5.61,
+   "budget_eur_bn": 5.614,
    "apply_url": "https://fusionforenergy.europa.eu/get-involved/",
    "founding_act": {
     "celex": "32007D0198",
     "published": "2007-03-30",
     "title": "2007/198/Euratom: Council Decision of 27 March 2007 establishing the European Joint Undertaking for ITER and the Development of Fusion Energy and conferring advantages upon it"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Decision 2007/198/Euratom, Art. 4(3), as amended by Decision (Euratom) 2021/281",
+   "budget_note": "The indicative Euratom contribution to the joint undertaking."
   },
   {
    "programme": "InvestEU",
@@ -90,13 +99,16 @@
    "dg": "DG ECFIN",
    "programme_type": "financial-instrument",
    "period": "2021-2027",
-   "budget_eur_bn": 26.2,
+   "budget_eur_bn": 29.052,
    "apply_url": "https://investeu.europa.eu/index_en",
    "founding_act": {
     "celex": "32021R0523",
     "published": "2021-03-26",
     "title": "Regulation (EU) 2021/523 of the European Parliament and of the Council of 24 March 2021 establishing the InvestEU Programme and amending Regulation (EU) 2015/1017"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/523, Art. 4(1), as amended by Regulation (EU) 2025/2005",
+   "budget_note": "The EU guarantee for the EU compartment, not spending appropriations."
   },
   {
    "programme": "Connecting Europe Facility",
@@ -119,7 +131,9 @@
     "celex": "32021R1153",
     "published": "2021-07-14",
     "title": "Regulation (EU) 2021/1153 of the European Parliament and of the Council of 7 July 2021 establishing the Connecting Europe Facility and repealing Regulations (EU) No 1316/2013 and (EU) No 283/2014 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/1153, Art. 4(1)"
   },
   {
    "programme": "Digital Europe Programme",
@@ -136,13 +150,15 @@
    "dg": "DG CNECT",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 7.59,
+   "budget_eur_bn": 8.168,
    "apply_url": "https://digital-strategy.ec.europa.eu/en/activities/digital-programme",
    "founding_act": {
     "celex": "32021R0694",
     "published": "2021-05-11",
     "title": "Regulation (EU) 2021/694 of the European Parliament and of the Council of 29 April 2021 establishing the Digital Europe Programme and repealing Decision (EU) 2015/2240 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/694, Art. 9(1), as amended by Regulation (EU) 2023/1781 (Chips Act)"
   },
   {
    "programme": "Single Market Programme",
@@ -159,13 +175,15 @@
    "dg": "DG GROW",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 4.21,
+   "budget_eur_bn": 4.208,
    "apply_url": "https://eismea.ec.europa.eu/programmes/single-market-programme_en",
    "founding_act": {
     "celex": "32021R0690",
     "published": "2021-05-03",
     "title": "Regulation (EU) 2021/690 of the European Parliament and of the Council of 28 April 2021 establishing a programme for the internal market, competitiveness of enterprises, including small and medium-sized enterprises, the area of plants, animals, food and feed, and European statistics (Single Market Programme) and repealing Regulations (EU) No 99/2013, (EU) No 1287/2013, (EU) No 254/2014 and (EU) No 652/2014 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/690, Art. 4(1)"
   },
   {
    "programme": "EU Anti-Fraud Programme",
@@ -188,7 +206,9 @@
     "celex": "32021R0785",
     "published": "2021-05-17",
     "title": "Regulation (EU) 2021/785 of the European Parliament and of the Council of 29 April 2021 establishing the Union Anti-Fraud Programme and repealing Regulation (EU) No 250/2014"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/785, Art. 3(1)"
   },
   {
    "programme": "Cooperation in the field of taxation (Fiscalis)",
@@ -211,7 +231,9 @@
     "celex": "32021R0847",
     "published": "2021-05-28",
     "title": "Regulation (EU) 2021/847 of the European Parliament and of the Council of 20 May 2021 establishing the ‘Fiscalis’ programme for cooperation in the field of taxation and repealing Regulation (EU) No 1286/2013"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/847, Art. 4(1)"
   },
   {
    "programme": "Cooperation in the field of customs (Customs)",
@@ -234,7 +256,9 @@
     "celex": "32021R0444",
     "published": "2021-03-15",
     "title": "Regulation (EU) 2021/444 of the European Parliament and of the Council of 11 March 2021 establishing the Customs programme for cooperation in the field of customs and repealing Regulation (EU) No 1294/2013"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/444, Art. 4(1)"
   },
   {
    "programme": "European Space Programme",
@@ -257,7 +281,9 @@
     "celex": "32021R0696",
     "published": "2021-05-12",
     "title": "Regulation (EU) 2021/696 of the European Parliament and of the Council of 28 April 2021 establishing the Union Space Programme and the European Union Agency for the Space Programme and repealing Regulations (EU) No 912/2010, (EU) No 1285/2013 and (EU) No 377/2014 and Decision No 541/2014/EU"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/696, Art. 11(1)"
   },
   {
    "programme": "European Regional Development Fund",
@@ -280,7 +306,10 @@
     "celex": "32021R1058",
     "published": "2021-06-30",
     "title": "Regulation (EU) 2021/1058 of the European Parliament and of the Council of 24 June 2021 on the European Regional Development Fund and on the Cohesion Fund"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. The act does not state one total for the fund."
   },
   {
    "programme": "Cohesion Fund",
@@ -297,13 +326,16 @@
    "dg": "DG REGIO",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 48.03,
+   "budget_eur_bn": 42.556,
    "apply_url": "https://ec.europa.eu/regional_policy/funding/cohesion-fund_en",
    "founding_act": {
     "celex": "32021R1058",
     "published": "2021-06-30",
     "title": "Regulation (EU) 2021/1058 of the European Parliament and of the Council of 24 June 2021 on the European Regional Development Fund and on the Cohesion Fund"
-   }
+   },
+   "budget_price_basis": "2018 prices",
+   "budget_source": "Regulation (EU) 2021/1060, Art. 110(1)(d)",
+   "budget_note": "Includes EUR 10 billion (2018 prices) that Art. 110(3) transfers to the Connecting Europe Facility."
   },
   {
    "programme": "Interreg (European Territorial Cooperation)",
@@ -326,7 +358,10 @@
     "celex": "32021R1059",
     "published": "2021-06-30",
     "title": "Regulation (EU) 2021/1059 of the European Parliament and of the Council of 24 June 2021 on specific provisions for the European territorial cooperation goal (Interreg) supported by the European Regional Development Fund and external financing instruments"
-   }
+   },
+   "budget_price_basis": "2018 prices",
+   "budget_source": "Regulation (EU) 2021/1059, Art. 9(1)",
+   "budget_note": "The ERDF resources for Interreg programmes."
   },
   {
    "programme": "REACT-EU",
@@ -395,7 +430,10 @@
     "celex": "32021R0241",
     "published": "2021-02-18",
     "title": "Regulation (EU) 2021/241 of the European Parliament and of the Council of 12 February 2021 establishing the Recovery and Resilience Facility"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Regulation (EU) 2021/241 states grants and loans separately, in 2018 prices."
   },
   {
    "programme": "Technical Support Instrument",
@@ -418,7 +456,9 @@
     "celex": "32021R0240",
     "published": "2021-02-18",
     "title": "Regulation (EU) 2021/240 of the European Parliament and of the Council of 10 February 2021 establishing a Technical Support Instrument"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/240, Art. 6(1)"
   },
   {
    "programme": "Protection of the Euro Against Counterfeiting (Pericles)",
@@ -435,13 +475,15 @@
    "dg": "DG ECFIN",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 0.007,
+   "budget_eur_bn": 0.006,
    "apply_url": "https://economy-finance.ec.europa.eu/euro/protection-euro-against-counterfeiting_en",
    "founding_act": {
     "celex": "32021R0840",
     "published": "2021-05-27",
     "title": "Regulation (EU) 2021/840 of the European Parliament and of the Council of 20 May 2021 establishing an exchange, assistance and training programme for the protection of the euro against counterfeiting for the period 2021-2027 (the ‘Pericles IV’ programme), and repealing Regulation (EU) No 331/2014"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/840, Art. 3(1)"
   },
   {
    "programme": "Union Civil Protection Mechanism (rescEU)",
@@ -487,7 +529,10 @@
     "celex": "32021R0522",
     "published": "2021-03-26",
     "title": "Regulation (EU) 2021/522 of the European Parliament and of the Council of 24 March 2021 establishing a Programme for the Union’s action in the field of health (‘EU4Health Programme’) for the period 2021-2027, and repealing Regulation (EU) No 282/2014 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Art. 5 of Regulation (EU) 2021/522 states EUR 2.446 billion in current prices, plus EUR 2.9 billion in 2018 prices."
   },
   {
    "programme": "EU Solidarity Fund",
@@ -527,13 +572,15 @@
    "dg": "DG EMPL",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 99.3,
+   "budget_eur_bn": 87.995,
    "apply_url": "https://ec.europa.eu/european-social-fund-plus/en",
    "founding_act": {
     "celex": "32021R1057",
     "published": "2021-06-30",
     "title": "Regulation (EU) 2021/1057 of the European Parliament and of the Council of 24 June 2021 establishing the European Social Fund Plus (ESF+) and repealing Regulation (EU) No 1296/2013"
-   }
+   },
+   "budget_price_basis": "2018 prices",
+   "budget_source": "Regulation (EU) 2021/1057, Art. 5(1)"
   },
   {
    "programme": "Erasmus+",
@@ -556,7 +603,10 @@
     "celex": "32021R0817",
     "published": "2021-05-28",
     "title": "Regulation (EU) 2021/817 of the European Parliament and of the Council of 20 May 2021 establishing Erasmus+: the Union Programme for education and training, youth and sport and repealing Regulation (EU) No 1288/2013 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Art. 17 of Regulation (EU) 2021/817 states EUR 24.574 billion in current prices, plus EUR 1.7 billion in 2018 prices."
   },
   {
    "programme": "European Solidarity Corps",
@@ -573,13 +623,15 @@
    "dg": "DG EAC",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 1.01,
+   "budget_eur_bn": 1.009,
    "apply_url": "https://youth.europa.eu/solidarity_en",
    "founding_act": {
     "celex": "32021R0888",
     "published": "2021-06-08",
     "title": "Regulation (EU) 2021/888 of the European Parliament and of the Council of 20 May 2021 establishing the European Solidarity Corps Programme and repealing Regulations (EU) 2018/1475 and (EU) No 375/2014 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/888, Art. 11(1)"
   },
   {
    "programme": "Justice Programme",
@@ -602,7 +654,9 @@
     "celex": "32021R0693",
     "published": "2021-05-05",
     "title": "Regulation (EU) 2021/693 of the European Parliament and of the Council of 28 April 2021 establishing the Justice Programme and repealing Regulation (EU) No 1382/2013"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/693, Art. 5(1)"
   },
   {
    "programme": "Citizens, Equality, Rights and Values Programme",
@@ -625,7 +679,10 @@
     "celex": "32021R0692",
     "published": "2021-05-05",
     "title": "Regulation (EU) 2021/692 of the European Parliament and of the Council of 28 April 2021 establishing the Citizens, Equality, Rights and Values Programme and repealing Regulation (EU) No 1381/2013 of the European Parliament and of the Council and Council Regulation (EU) No 390/2014"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Art. 7 of Regulation (EU) 2021/692 states EUR 641.705 million in current prices, plus an additional allocation in 2018 prices."
   },
   {
    "programme": "Creative Europe",
@@ -648,7 +705,10 @@
     "celex": "32021R0818",
     "published": "2021-05-28",
     "title": "Regulation (EU) 2021/818 of the European Parliament and of the Council of 20 May 2021 establishing the Creative Europe Programme (2021 to 2027) and repealing Regulation (EU) No 1295/2013 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Art. 8(1) of Regulation (EU) 2021/818 states EUR 1.842 billion in current prices, plus an additional allocation in 2018 prices."
   },
   {
    "programme": "European Agricultural Guarantee Fund",
@@ -671,7 +731,10 @@
     "celex": "32021R2116",
     "published": "2021-12-06",
     "title": "Regulation (EU) 2021/2116 of the European Parliament and of the Council of 2 December 2021 on the financing, management and monitoring of the common agricultural policy and repealing Regulation (EU) No 1306/2013"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Set by the multiannual financial framework, not by Regulation (EU) 2021/2116."
   },
   {
    "programme": "European Agricultural Fund for Rural Development",
@@ -694,7 +757,10 @@
     "celex": "32021R2116",
     "published": "2021-12-06",
     "title": "Regulation (EU) 2021/2116 of the European Parliament and of the Council of 2 December 2021 on the financing, management and monitoring of the common agricultural policy and repealing Regulation (EU) No 1306/2013"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Set by the multiannual financial framework, not by Regulation (EU) 2021/2116."
   },
   {
    "programme": "European Maritime, Fisheries and Aquaculture Fund",
@@ -717,7 +783,9 @@
     "celex": "32021R1139",
     "published": "2021-07-13",
     "title": "Regulation (EU) 2021/1139 of the European Parliament and of the Council of 7 July 2021 establishing the European Maritime, Fisheries and Aquaculture Fund and amending Regulation (EU) 2017/1004"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/1139, Art. 4(1)"
   },
   {
    "programme": "Programme for the Environment and Climate Action (LIFE)",
@@ -734,13 +802,15 @@
    "dg": "DG ENV / DG CLIMA",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 5.43,
+   "budget_eur_bn": 5.432,
    "apply_url": "https://cinea.ec.europa.eu/programmes/life_en",
    "founding_act": {
     "celex": "32021R0783",
     "published": "2021-05-17",
     "title": "Regulation (EU) 2021/783 of the European Parliament and of the Council of 29 April 2021 establishing a Programme for the Environment and Climate Action (LIFE), and repealing Regulation (EU) No 1293/2013 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/783, Art. 5(1)"
   },
   {
    "programme": "Just Transition Fund",
@@ -763,7 +833,10 @@
     "celex": "32021R1056",
     "published": "2021-06-30",
     "title": "Regulation (EU) 2021/1056 of the European Parliament and of the Council of 24 June 2021 establishing the Just Transition Fund"
-   }
+   },
+   "budget_price_basis": "2018 prices",
+   "budget_source": "Regulation (EU) 2021/1060, Art. 109(1), and Regulation (EU) 2021/1056, Art. 4(1)",
+   "budget_note": "EUR 7.5 billion under the multiannual framework and EUR 10 billion from the recovery instrument."
   },
   {
    "programme": "Innovation Fund",
@@ -786,7 +859,10 @@
     "celex": "32018L0410",
     "published": "2018-03-19",
     "title": "Directive (EU) 2018/410 of the European Parliament and of the Council of 14 March 2018 amending Directive 2003/87/EC to enhance cost-effective emission reductions and low-carbon investments, and Decision (EU) 2015/1814 (Text with EEA relevance. )"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Funded by emission allowances: the amount depends on the carbon price."
   },
   {
    "programme": "Modernisation Fund",
@@ -826,13 +902,15 @@
    "dg": "DG HOME",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 9.88,
+   "budget_eur_bn": 9.882,
    "apply_url": "https://home-affairs.ec.europa.eu/funding/asylum-migration-and-integration-funds_en",
    "founding_act": {
     "celex": "32021R1147",
     "published": "2021-07-15",
     "title": "Regulation (EU) 2021/1147 of the European Parliament and of the Council of 7 July 2021 establishing the Asylum, Migration and Integration Fund"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/1147, Art. 10(1)"
   },
   {
    "programme": "Integrated Border Management Fund",
@@ -872,13 +950,15 @@
    "dg": "DG HOME",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 1.93,
+   "budget_eur_bn": 1.931,
    "apply_url": "https://home-affairs.ec.europa.eu/funding/internal-security-funds_en",
    "founding_act": {
     "celex": "32021R1149",
     "published": "2021-07-15",
     "title": "Regulation (EU) 2021/1149 of the European Parliament and of the Council of 7 July 2021 establishing the Internal Security Fund"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/1149, Art. 7(1)"
   },
   {
    "programme": "Nuclear Decommissioning (Lithuania)",
@@ -941,13 +1021,15 @@
    "dg": "DG DEFIS",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 7.95,
+   "budget_eur_bn": 9.453,
    "apply_url": "https://defence-industry-space.ec.europa.eu/eu-defence-industry/european-defence-fund-edf_en",
    "founding_act": {
     "celex": "32021R0697",
     "published": "2021-05-12",
     "title": "Regulation (EU) 2021/697 of the European Parliament and of the Council of 29 April 2021 establishing the European Defence Fund and repealing Regulation (EU) 2018/1092 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/697, Art. 4(1), as amended by Regulation (EU) 2024/795 (STEP)"
   },
   {
    "programme": "Global Europe: Neighbourhood, Development and International Cooperation Instrument",
@@ -964,13 +1046,15 @@
    "dg": "DG INTPA",
    "programme_type": "blended",
    "period": "2021-2027",
-   "budget_eur_bn": 79.46,
+   "budget_eur_bn": 79.462,
    "apply_url": "https://international-partnerships.ec.europa.eu/funding-and-technical-assistance_en",
    "founding_act": {
     "celex": "32021R0947",
     "published": "2021-06-14",
     "title": "Regulation (EU) 2021/947 of the European Parliament and of the Council of 9 June 2021 establishing the Neighbourhood, Development and International Cooperation Instrument – Global Europe, amending and repealing Decision No 466/2014/EU of the European Parliament and of the Council and repealing Regulation (EU) 2017/1601 of the European Parliament and of the Council and Council Regulation (EC, Euratom) No 480/2009 (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/947, Art. 6(1)"
   },
   {
    "programme": "Humanitarian Aid",
@@ -993,7 +1077,10 @@
     "celex": "31996R1257",
     "published": "1996-07-02",
     "title": "Council Regulation (EC) No 1257/96 of 20 June 1996 concerning humanitarian aid"
-   }
+   },
+   "budget_price_basis": null,
+   "budget_source": null,
+   "budget_note": "Indicative figure, not one stated by the founding act. Regulation (EC) No 1257/96 sets no amount for the period."
   },
   {
    "programme": "Common Foreign and Security Policy",
@@ -1053,13 +1140,15 @@
    "dg": "DG NEAR",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 14.16,
+   "budget_eur_bn": 14.162,
    "apply_url": "https://enlargement.ec.europa.eu/funding-technical-assistance/grants-and-tenders_en",
    "founding_act": {
     "celex": "32021R1529",
     "published": "2021-09-20",
     "title": "Regulation (EU) 2021/1529 of the European Parliament and of the Council of 15 September 2021 establishing the Instrument for Pre-Accession assistance (IPA III)"
-   }
+   },
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/1529, Art. 4(1)"
   },
   {
    "programme": "Clean Hydrogen JU",
@@ -1082,7 +1171,10 @@
     "celex": "32021R2085",
     "published": "2021-11-30",
     "title": "Council Regulation (EU) 2021/2085 of 19 November 2021 establishing the Joint Undertakings under Horizon Europe and repealing Regulations (EC) No 219/2007, (EU) No 557/2014, (EU) No 558/2014, (EU) No 559/2014, (EU) No 560/2014, (EU) No 561/2014 and (EU) No 642/2014"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/2085, Art. 76",
+   "budget_note": "The maximum Union contribution to the joint undertaking."
   },
   {
    "programme": "Chips JU",
@@ -1099,13 +1191,16 @@
    "dg": "DG RTD",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 4.18,
+   "budget_eur_bn": 4.175,
    "apply_url": "https://www.chips-ju.europa.eu/",
    "founding_act": {
     "celex": "32023R1781",
     "published": "2023-09-18",
     "title": "Regulation (EU) 2023/1781 of the European Parliament and of the Council of 13 September 2023 establishing a framework of measures for strengthening Europe’s semiconductor ecosystem and amending Regulation (EU) 2021/694 (Chips Act) (Text with EEA relevance)"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/2085, Art. 128, as replaced by Regulation (EU) 2023/1782",
+   "budget_note": "The maximum Union contribution to the Chips Joint Undertaking."
   },
   {
    "programme": "Smart Networks and Services JU",
@@ -1128,7 +1223,10 @@
     "celex": "32021R2085",
     "published": "2021-11-30",
     "title": "Council Regulation (EU) 2021/2085 of 19 November 2021 establishing the Joint Undertakings under Horizon Europe and repealing Regulations (EC) No 219/2007, (EU) No 557/2014, (EU) No 558/2014, (EU) No 559/2014, (EU) No 560/2014, (EU) No 561/2014 and (EU) No 642/2014"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/2085, Art. 162",
+   "budget_note": "The maximum Union contribution to the joint undertaking."
   },
   {
    "programme": "Clean Aviation JU",
@@ -1151,7 +1249,10 @@
     "celex": "32021R2085",
     "published": "2021-11-30",
     "title": "Council Regulation (EU) 2021/2085 of 19 November 2021 establishing the Joint Undertakings under Horizon Europe and repealing Regulations (EC) No 219/2007, (EU) No 557/2014, (EU) No 558/2014, (EU) No 559/2014, (EU) No 560/2014, (EU) No 561/2014 and (EU) No 642/2014"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/2085, Art. 60",
+   "budget_note": "The maximum Union contribution to the joint undertaking."
   },
   {
    "programme": "SESAR 3 JU",
@@ -1174,7 +1275,10 @@
     "celex": "32021R2085",
     "published": "2021-11-30",
     "title": "Council Regulation (EU) 2021/2085 of 19 November 2021 establishing the Joint Undertakings under Horizon Europe and repealing Regulations (EC) No 219/2007, (EU) No 557/2014, (EU) No 558/2014, (EU) No 559/2014, (EU) No 560/2014, (EU) No 561/2014 and (EU) No 642/2014"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/2085, Art. 145",
+   "budget_note": "The maximum Union contribution to the joint undertaking."
   },
   {
    "programme": "Circular Bio-based Europe JU",
@@ -1197,7 +1301,10 @@
     "celex": "32021R2085",
     "published": "2021-11-30",
     "title": "Council Regulation (EU) 2021/2085 of 19 November 2021 establishing the Joint Undertakings under Horizon Europe and repealing Regulations (EC) No 219/2007, (EU) No 557/2014, (EU) No 558/2014, (EU) No 559/2014, (EU) No 560/2014, (EU) No 561/2014 and (EU) No 642/2014"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/2085, Art. 49",
+   "budget_note": "The maximum Union contribution to the joint undertaking."
   },
   {
    "programme": "Innovative Health Initiative JU",
@@ -1220,7 +1327,10 @@
     "celex": "32021R2085",
     "published": "2021-11-30",
     "title": "Council Regulation (EU) 2021/2085 of 19 November 2021 establishing the Joint Undertakings under Horizon Europe and repealing Regulations (EC) No 219/2007, (EU) No 557/2014, (EU) No 558/2014, (EU) No 559/2014, (EU) No 560/2014, (EU) No 561/2014 and (EU) No 642/2014"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/2085, Art. 118",
+   "budget_note": "The maximum Union contribution to the joint undertaking."
   },
   {
    "programme": "Global Health EDCTP3 JU",
@@ -1243,7 +1353,10 @@
     "celex": "32021R2085",
     "published": "2021-11-30",
     "title": "Council Regulation (EU) 2021/2085 of 19 November 2021 establishing the Joint Undertakings under Horizon Europe and repealing Regulations (EC) No 219/2007, (EU) No 557/2014, (EU) No 558/2014, (EU) No 559/2014, (EU) No 560/2014, (EU) No 561/2014 and (EU) No 642/2014"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/2085, Art. 102",
+   "budget_note": "The maximum Union contribution to the joint undertaking."
   },
   {
    "programme": "EuroHPC JU",
@@ -1260,13 +1373,16 @@
    "dg": "DG RTD",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 7.0,
+   "budget_eur_bn": 4.122,
    "apply_url": "https://www.eurohpc-ju.europa.eu/participate/calls_en",
    "founding_act": {
     "celex": "32021R1173",
     "published": "2021-07-19",
     "title": "Council Regulation (EU) 2021/1173 of 13 July 2021 on establishing the European High Performance Computing Joint Undertaking and repealing Regulation (EU) 2018/1488"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/1173, Art. 5(1), as amended by Regulation (EU) 2026/150",
+   "budget_note": "The maximum Union contribution only; participating states add their own."
   },
   {
    "programme": "Europe's Rail JU",
@@ -1289,8 +1405,11 @@
     "celex": "32021R2085",
     "published": "2021-11-30",
     "title": "Council Regulation (EU) 2021/2085 of 19 November 2021 establishing the Joint Undertakings under Horizon Europe and repealing Regulations (EC) No 219/2007, (EU) No 557/2014, (EU) No 558/2014, (EU) No 559/2014, (EU) No 560/2014, (EU) No 561/2014 and (EU) No 642/2014"
-   }
+   },
+   "budget_price_basis": "not stated by the act",
+   "budget_source": "Regulation (EU) 2021/2085, Art. 88",
+   "budget_note": "The maximum Union contribution to the joint undertaking."
   }
  ],
- "_enriched": "2026-06-26 — added institution/managing_body/body_code/dg/programme_type/period/budget_eur_bn/apply_url + 10 Joint Undertakings. Budgets are indicative 2021-2027 MFF headline allocations (current prices); verify against the EC source for legal precision."
+ "_enriched": "2026-06-26 — added institution/managing_body/body_code/dg/programme_type/period/budget_eur_bn/apply_url + 10 Joint Undertakings. Budgets: where budget_source is given, the figure is the founding act's as amended, at budget_price_basis; where it is null the figure is indicative and budget_note says why (29 Dec 2026)."
 }

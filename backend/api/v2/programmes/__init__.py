@@ -46,7 +46,10 @@ class Programme(BaseModel):
     cluster: Optional[str] = None
     programme_type: Optional[str] = Field(None, description="grants | financial-instrument | blended | procurement | prize.")
     period: Optional[str] = None
-    budget_eur_bn: Optional[float] = Field(None, description="Indicative 2021-2027 headline allocation in EUR billion (current prices).")
+    budget_eur_bn: Optional[float] = Field(None, description="The programme's amount in EUR billion: the founding act's as amended where budget_source is given, otherwise an indicative headline figure.")
+    budget_price_basis: Optional[str] = Field(None, description="'current prices', '2018 prices' or 'not stated by the act'; null on an indicative figure. Figures of different bases do not compare directly.")
+    budget_source: Optional[str] = Field(None, description="The article of the act, and the amending act, the figure is read from; null on an indicative figure.")
+    budget_note: Optional[str] = Field(None, description="What the figure covers (guarantee, Union contribution only), or why it is indicative and what the act states.")
     coverage: Optional[str] = Field(None, description="Brubru coverage: covered | gap | skipped.")
     endpoint: Optional[str] = Field(None, description="Brubru data endpoint for this programme's calls/projects, where covered.")
     apply_url: Optional[str] = Field(None, description="The live portal where applicants find and apply to calls.")
@@ -60,6 +63,8 @@ def _to_item(p: dict) -> Programme:
         managing_body=p.get("managing_body"), body_code=p.get("body_code"), dg=p.get("dg"),
         heading=p["heading"], cluster=p.get("cluster"), programme_type=p.get("programme_type"),
         period=p.get("period"), budget_eur_bn=p.get("budget_eur_bn"), coverage=p.get("coverage"),
+        budget_price_basis=p.get("budget_price_basis"), budget_source=p.get("budget_source"),
+        budget_note=p.get("budget_note"),
         endpoint=p.get("endpoint"), apply_url=p.get("apply_url"), source=p.get("source"),
         public_url=p.get("apply_url") or _EC_URL,
     )
@@ -104,7 +109,8 @@ class ProgrammesDirectory(BaseModel):
                 "**What it does**\nOne-call overview of every EU funding programme: totals and budget by "
                 "managing institution, MFF heading, programme type and Brubru coverage.\n\n**When to use "
                 "it**\nBefore picking a scope.\n\n**Input**\nNo parameters.\n\n**Try it**\n```\nGET "
-                "/api/v2/programmes\n```\n\n**You get back**\nA summary. Then `/api/v2/programmes/all` to "
+                "/api/v2/programmes\n```\n\n**You get back**\nA summary. The budget total adds figures in current "
+                "prices, 2018 prices and Union contributions: an order of magnitude only. Then `/api/v2/programmes/all` to "
                 "list/filter, `/api/v2/programmes/institutions` for the pick-list, `/api/v2/programmes/"
                 "{acronym}` for one programme.\n\n**Data freshness**\nFrom the curated EU funding "
                 "programmes catalogue."))
@@ -139,9 +145,10 @@ async def directory(request: Request, user: User = Depends(api_user_with_rate_li
                 "heading), `page`, `limit`.\n\n**Try it**\n```\nGET /api/v2/programmes/all?institution=Joint Undertaking\n"
                 "GET /api/v2/programmes/all?body=cinea\nGET /api/v2/programmes/all?heading=Cohesion&type=grants\n```\n\n"
                 "**You get back**\nA paginated envelope of programmes, each with institution, managing "
-                "body, DG, type, period, indicative budget, the apply portal and Brubru's data endpoint "
-                "where covered.\n\n**Data freshness**\nCurated catalogue; budgets are indicative 2021-2027 "
-                "headline allocations."))
+                "body, DG, type, period, `budget_eur_bn` with `budget_price_basis`, `budget_source` and "
+                "`budget_note`, the apply portal and Brubru's data endpoint where covered.\n\n**Data "
+                "freshness**\nCurated catalogue. A budget with a `budget_source` is read from the founding "
+                "act as amended; one without is indicative and its note says why."))
 async def list_programmes(
     request: Request,
     user: User = Depends(api_user_with_rate_limit),
@@ -179,7 +186,8 @@ async def list_programmes(
                 "every managing institution, body and DG that runs a programme, with counts and total "
                 "budget.\n\n**When to use it**\nTo build an institution/body picker, or to see who runs "
                 "what.\n\n**Input**\nNo parameters.\n\n**Try it**\n```\nGET /api/v2/programmes/institutions\n```\n\n"
-                "**You get back**\n`{institutions: [...], bodies: [...], dgs: [...]}`.\n\n**Data freshness**\n"
+                "**You get back**\n`{institutions: [...], bodies: [...], dgs: [...]}`; budget sums mix price "
+                "bases (see `/api/v2/programmes/{acronym}`).\n\n**Data freshness**\n"
                 "Curated catalogue."))
 async def institutions_facet(request: Request, user: User = Depends(api_user_with_rate_limit)):
     progs = _load()
@@ -210,7 +218,7 @@ async def institutions_facet(request: Request, user: User = Depends(api_user_wit
             summary="One funding programme (full record)",
             description=(
                 "**What it does**\nReturns one programme in full: managing institution/body, DG, type, "
-                "period, indicative budget, the apply portal and Brubru's data endpoint.\n\n**When to use "
+                "period, budget with its price basis and source, the apply portal and Brubru's data endpoint.\n\n**When to use "
                 "it**\nAfter finding an acronym on `/api/v2/programmes/all`.\n\n**Input**\n`acronym` — the "
                 "programme acronym (e.g. `Horizon Europe`, `LIFE`, `Clean Hydrogen`).\n\n**Try it**\n```\n"
                 "GET /api/v2/programmes/LIFE\n```\n\n**You get back**\nA single programme record.\n\n"
