@@ -42,6 +42,7 @@ from sqlalchemy.orm import Session
 
 from core.database import get_db
 from models.catalan_translation import CatalanTranslation
+from services.catalan_renumbered import current_number, renumbered
 
 from ._body import body_from_html, body_threshold_param
 from ._envelope import PaginatedResponse, build_envelope
@@ -267,6 +268,10 @@ class CatalanTranslationDetail(CatalanTranslationItem):
         False,
         description="True if a Catalan-rendered body is available for this act (html_size_bytes >= body_threshold).",
     )
+    renumbered_from: Optional[str] = Field(
+        None,
+        description="Filled only when you asked for a number we used by mistake until 29 December 2026: `celex` holds the act's right number, this field the one you asked for. Please save the new number.",
+    )
     body_html: Optional[str] = Field(
         None,
         description="Rendered Catalan HTML body. Populated only when `?body=html` is requested. May be null if the upstream file is unreachable — fall back to ca_url.",
@@ -426,7 +431,7 @@ async def list_catalan_translations(
             )
         )
     if celex:
-        qry = qry.filter(CatalanTranslation.celex == celex)
+        qry = qry.filter(CatalanTranslation.celex == current_number(celex))
     if doc_type:
         # Accept R/L/D shorthand alongside long form (regulation/directive/decision)
         qry = qry.filter(CatalanTranslation.doc_type == _normalise_doc_type(doc_type))
@@ -611,14 +616,26 @@ async def get_catalan_translation(
             detail=f"CELEX {celex} is outside the binding-law corpus (sector 3, forms R/L/D).",
         )
 
-    row = (
-        db.query(CatalanTranslation)
-        .filter(
-            CatalanTranslation.celex == celex,
-            CatalanTranslation.file_type == "main",
+    def find(number: str):
+        return (
+            db.query(CatalanTranslation)
+            .filter(CatalanTranslation.celex == number, CatalanTranslation.file_type == "main")
+            .first()
         )
-        .first()
-    )
+
+    asked = celex
+    row = find(celex)
+    moved = None if row else renumbered(celex)
+    if moved and not moved[1]:
+        # Served here, not redirected: each call is charged, so a redirect would charge the client twice.
+        celex = moved[0]
+        row = find(celex) if re.match(BINDING_CELEX_SQL, celex) else None
+    if moved and not row:
+        raise HTTPException(
+            status_code=404,
+            detail=(f"No Catalan translation for CELEX {asked}. Until 29 December 2026 another act was published "
+                    f"here under that number by mistake; its right number is {moved[0]}."),
+        )
     if not row:
         raise HTTPException(status_code=404, detail=f"No Catalan translation for CELEX {celex}.")
 
@@ -631,6 +648,7 @@ async def get_catalan_translation(
     detail = CatalanTranslationDetail(
         **base,
         has_body=has_body,
+        renumbered_from=asked if asked != celex else None,
         body_html=None,
         body_txt=None,
     )
