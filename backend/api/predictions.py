@@ -216,6 +216,7 @@ async def predict_outcome(
     - **adopted**: Procedure successfully completes
     - **blocked**: Procedure stalls without withdrawal
     - **withdrawn**: Commission withdraws the proposal
+    - **rejected**: the procedure was rejected
 
     **Requires:** Yellow or Blue tier subscription.
     """

@@ -1,4 +1,5 @@
 """A carriage status is copied in many places; none may lack a value (B225 added REJECTED)."""
+import ast
 import json
 import re
 from pathlib import Path
@@ -141,3 +142,38 @@ def test_the_remaining_writers_and_readers_name_rejected():
     assert "NOT IN ('ADOPTED', 'WITHDRAWN', 'REJECTED')" in read(BACKEND / "services/ai/context_builder.py")
     assert "may be rejected, withdrawn or blocked" in read(BACKEND / "services/compliance/proposal_preview.py")
     assert "'WITHDRAWN', 'REJECTED'])" in read(BACKEND / "services/predictions/feature_extractor.py")
+
+
+def _status_lists(source):
+    """Every list of status names in a module: Python literals and SQL IN (...) lists."""
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, (ast.Set, ast.Tuple, ast.List)):
+            names = [e.value if isinstance(e, ast.Constant) else getattr(e, "attr", None) for e in node.elts]
+            yield node.lineno, {n.lower() for n in names if isinstance(n, str)}
+    for found in re.finditer(r"\bIN\s*\(((?:\s*'\w+'\s*,?)+)\)", source):
+        yield source.count("\n", 0, found.start()) + 1, {n.lower() for n in re.findall(r"'(\w+)'", found.group(1))}
+
+
+def test_no_list_of_finished_statuses_leaves_rejected_out():
+    """The cron scripts that archive and link files were missed by a hand-made list of mirrors."""
+    seen, missing = 0, []
+    for path in BACKEND.rglob("*.py"):
+        if {"tests", "venv", ".venv", "node_modules"} & set(path.relative_to(BACKEND).parts):
+            continue
+        source = path.read_text(encoding="utf-8", errors="ignore")
+        if not re.search(r"legislative_carriages|LegislativeCarriage|CarriageStatusEnum", source):
+            continue
+        for line, names in _status_lists(source):
+            # "blocked" beside them and nothing else finished: the model's outcome classes
+            if {"adopted", "withdrawn"} <= names and names != {"adopted", "blocked", "withdrawn"}:
+                seen += 1
+                if "rejected" not in names:
+                    missing.append(f"{path.relative_to(BACKEND)}:{line}")
+    assert seen >= 6 and not missing, (seen, missing)
+
+
+def test_the_cron_scripts_and_the_small_mirrors_name_rejected():
+    assert "'ADOPTED', 'WITHDRAWN', 'REJECTED')" in read(BACKEND / "scripts/link_consultations_to_files.py")
+    assert '"WITHDRAWN", "REJECTED")' in read(BACKEND / "scripts/auto_archive_old_items.py")
+    assert '"rejected": "red"' in read(BACKEND / "scripts/build_carriage_inventory_html.py")
+    assert "- **rejected**:" in read(BACKEND / "api/predictions.py")
