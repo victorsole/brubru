@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from .auth import get_current_user
 from core.database import get_db
 from models.user import User
-from services.predictions.stage_timeline import MODEL_VERSION, forecast_for
+from services.predictions.stage_timeline import MODEL_VERSION, OUTCOME_VERSION, forecast_for, outlook_for
 
 logger = logging.getLogger(__name__)
 
@@ -79,14 +79,16 @@ class OutcomeProbability(BaseModel):
 
 
 class OutcomePredictionResponse(BaseModel):
-    """Outcome prediction response."""
+    """What became of finished files of the same type that reached the same step."""
     procedure_ref: str
     current_status: str
-    predicted_outcome: str
-    confidence: float = Field(ge=0.0, le=1.0)
-
-    # All class probabilities
+    predicted_outcome: Optional[str] = None  # adopted, withdrawn, concluded; None when nothing can be said
+    confidence: Optional[float] = Field(None, ge=0.0, le=1.0)  # measured share; None under 20 finished files
     probabilities: List[OutcomeProbability] = []
+    sample_size: int = 0
+    stage: str = "unknown"
+    basis: str = ""
+    observed: bool = False  # the file has ended: a fact, not an estimate
 
     # Model info
     model_version: str = "baseline"
@@ -162,49 +164,36 @@ async def predict_timeline(
 @router.post(
     "/outcome/{procedure_ref:path}",
     response_model=OutcomePredictionResponse,
-    summary="Predict outcome for a procedure"
+    summary="What became of files like this one"
 )
 async def predict_outcome(
     procedure_ref: str,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     """
-    Predict the final outcome of a legislative procedure.
-
-    Outcomes:
-    - **adopted**: Procedure successfully completes
-    - **blocked**: Procedure stalls without withdrawal
-    - **withdrawn**: Commission withdraws the proposal
+    Among finished files of the same procedure type that reached the step this one has reached, the share
+    adopted and withdrawn, with the count. Under 20 such files the class is given without a percentage.
 
     **Requires:** Yellow or Blue tier subscription.
     """
     require_tier(current_user, ["yellow", "blue"])
 
-    try:
-        from services.predictions import get_outcome_predictor
-        predictor = get_outcome_predictor()
-        prediction = await predictor.predict_outcome(procedure_ref)
-
-        return OutcomePredictionResponse(
-            procedure_ref=prediction.procedure_ref,
-            current_status=prediction.current_status,
-            predicted_outcome=prediction.predicted_outcome,
-            confidence=prediction.confidence,
-            probabilities=[
-                OutcomeProbability(
-                    outcome=p.outcome,
-                    probability=p.probability,
-                    description=p.description
-                )
-                for p in prediction.probabilities
-            ],
-            model_version=prediction.model_version,
-            top_factors=prediction.top_factors
-        )
-
-    except Exception as e:
-        logger.error(f"Outcome prediction error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+    found = outlook_for(db, procedure_ref)
+    if found is None:
+        return OutcomePredictionResponse(procedure_ref=procedure_ref, current_status="unknown",
+                                         basis="Brubru holds no such procedure.")
+    status, o = found
+    probabilities = [] if o.share is None else [
+        OutcomeProbability(outcome=name, probability=round(n / o.sample_size, 4),
+                           description=f"{n} of {o.sample_size} finished files")
+        for name, n in (("adopted", o.adopted), ("withdrawn", o.withdrawn))]
+    return OutcomePredictionResponse(
+        procedure_ref=procedure_ref, current_status=status, predicted_outcome=o.outcome,
+        confidence=None if o.share is None else round(o.share, 4), probabilities=probabilities,
+        sample_size=o.sample_size, stage=o.stage, basis=o.basis, observed=o.observed,
+        model_version=OUTCOME_VERSION,
+    )
 
 
 @router.get(

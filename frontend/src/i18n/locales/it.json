@@ -4627,9 +4627,7 @@
     "oj": "GU",
     "done": "Fatto",
     "councilRiskAssessment": "Valutazione del rischio al Consiglio",
-    "qmvSufficient": "Sostegno sufficiente",
-    "qmvAtRisk": "A rischio",
-    "qmvNote": "L'analisi dettagliata della maggioranza qualificata richiede dati di posizione del Consiglio. Il livello di rischio si basa sull'area politica e sul tipo di procedura.",
+    "qmvNote": "Una regola empirica basata sull’esito di fascicoli simili, non sui voti del Consiglio.",
     "resolutionLeading": "Indicatori anticipatori (risoluzioni)",
     "loadingResolutionData": "Caricamento dati di risoluzione...",
     "strongSupport": "Forte sostegno",
@@ -4663,7 +4661,7 @@
     "generating": "Calcolo...",
     "unlimited": "Professional: previsioni illimitate",
     "headerTitle": "Previsioni",
-    "headerSubtitle": "Previsioni con IA per i dossier che segui: esito probabile, tempistiche, il voto del Parlamento e il rischio in Consiglio, ciascuno con un livello di confidenza. Previsioni, non fatti.",
+    "headerSubtitle": "Previsioni IA per i fascicoli che segue: esito probabile, tempi, voto del Parlamento e un rischio indicativo al Consiglio. Previsioni, non fatti.",
     "nextUp": "Prossimo",
     "later": "Più avanti",
     "modelConfidence": "Affidabilità del modello",
@@ -4682,7 +4680,17 @@
       "agreement": "accordo approvato in commissione",
       "parliament_vote": "il Parlamento ha votato",
       "council_adoption": "adottato dal Consiglio"
-    }
+    },
+    "outcomeClass": {
+      "adopted": "Adottato",
+      "withdrawn": "Ritirato",
+      "concluded": "Concluso",
+      "blocked": "Bloccato",
+      "uncertain": "Incerto"
+    },
+    "outcomeShare": "{{percent}}% di {{count}} fascicoli conclusi",
+    "outcomeFew": "{{count}} fascicoli conclusi: troppo pochi per una percentuale",
+    "indicative": "Indicativo"
   },
   "committeeDocs": {
     "title": "Documenti di commissione",

@@ -3571,9 +3571,7 @@
     "oj": "PB",
     "done": "Klaar",
     "councilRiskAssessment": "Risicobeoordeling Raad",
-    "qmvSufficient": "Voldoende steun",
-    "qmvAtRisk": "Risico",
-    "qmvNote": "Gedetailleerde QMV-analyse vereist positiegegevens van de Raad. Risiconiveau gebaseerd op beleidsgebied en proceduretype.",
+    "qmvNote": "Een vuistregel op basis van hoe het vergelijkbare dossiers is vergaan, niet op basis van stemmingen in de Raad.",
     "resolutionLeading": "Vooruitlopende indicatoren (resoluties)",
     "loadingResolutionData": "Resolutiedata laden...",
     "strongSupport": "Sterke steun",
@@ -3607,7 +3605,7 @@
     "generating": "Voorspellen...",
     "unlimited": "Professional: onbeperkte voorspellingen",
     "headerTitle": "Voorspellingen",
-    "headerSubtitle": "AI-voorspellingen voor de dossiers die je volgt: waarschijnlijke uitkomst, timing, de stemming in het Parlement en het risico in de Raad, elk met een betrouwbaarheidsniveau. Voorspellingen, geen feiten.",
+    "headerSubtitle": "AI-prognoses voor de dossiers die u volgt: waarschijnlijke uitkomst, timing, de stemming in het Parlement en een indicatief Raadsrisico. Prognoses, geen feiten.",
     "nextUp": "Volgende",
     "later": "Later",
     "modelConfidence": "Modelbetrouwbaarheid",
@@ -3626,7 +3624,17 @@
       "agreement": "akkoord in de commissie goedgekeurd",
       "parliament_vote": "Parlement heeft gestemd",
       "council_adoption": "door de Raad aangenomen"
-    }
+    },
+    "outcomeClass": {
+      "adopted": "Aangenomen",
+      "withdrawn": "Ingetrokken",
+      "concluded": "Afgerond",
+      "blocked": "Geblokkeerd",
+      "uncertain": "Onzeker"
+    },
+    "outcomeShare": "{{percent}}% van {{count}} afgeronde dossiers",
+    "outcomeFew": "{{count}} afgeronde dossiers: te weinig voor een percentage",
+    "indicative": "Indicatief"
   },
   "committeeDocs": {
     "title": "Commissiedocumenten",

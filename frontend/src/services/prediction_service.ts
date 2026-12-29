@@ -15,7 +15,7 @@ const API_BASE = `${import.meta.env.VITE_API_URL || ''}/api/predictions`;
 // Types
 // ============================================================================
 
-export type OutcomeType = 'adopted' | 'blocked' | 'withdrawn' | 'uncertain';
+export type OutcomeType = 'adopted' | 'blocked' | 'withdrawn' | 'concluded' | 'uncertain';
 export type StagnationLevel = 'normal' | 'warning' | 'alert' | 'critical';
 export type GroupPosition = 'FOR' | 'AGAINST' | 'ABSTENTION' | 'SPLIT';
 export type CouncilRiskLevel = 'low' | 'medium' | 'high' | 'critical';
@@ -49,9 +49,12 @@ export interface TimelinePrediction {
 export interface OutcomePrediction {
   procedure_ref: string;
   current_status: string;
-  predicted_outcome: OutcomeType;
-  confidence: number;
+  predicted_outcome: OutcomeType | null;  // null when nothing can be said
+  confidence: number | null;              // share of finished files; null under 20 of them
   probabilities: OutcomeProbability[];
+  sample_size?: number;
+  basis?: string;
+  observed?: boolean;                     // the file has ended
   model_version: string;
   top_factors: Array<{
     factor: string;
@@ -275,7 +278,7 @@ export interface PredictionSummary {
   id: string;
   procedure_ref: string;
   title: string;
-  overall_confidence: number;
+  overall_confidence: number | null;  // null when no forecast carries one
   timeline?: TimelinePrediction;
   outcome?: OutcomePrediction;
   ep_vote?: PlenaryVotePrediction;
@@ -604,13 +607,13 @@ export function averageConfidence(
   timeline?: TimelinePrediction,
   outcome?: OutcomePrediction,
   epVote?: { confidence: number }
-): number {
+): number | null {
   const known = [
     timeline && timeline.confidence > 0 ? timeline.confidence : undefined,
     outcome?.confidence,
     epVote?.confidence,
   ].filter((c): c is number => typeof c === 'number');
-  return known.length > 0 ? known.reduce((a, b) => a + b, 0) / known.length : 0.5;
+  return known.length > 0 ? known.reduce((a, b) => a + b, 0) / known.length : null;
 }
 
 // ============================================================================
@@ -638,10 +641,10 @@ export async function getFullPrediction(
   // Calculate overall confidence as weighted average
   const overallConfidence = averageConfidence(timeline, outcome, epVote);
 
-  // Estimate council risk (simplified)
-  let councilRisk: CouncilRiskLevel = 'medium';
-  if (outcome?.confidence && outcome.confidence > 0.75) {
-    councilRisk = outcome.predicted_outcome === 'adopted' ? 'low' : 'high';
+  // A rule of thumb from the record of similar files, not from Council votes; shown as "indicative".
+  let councilRisk: CouncilRiskLevel | undefined;
+  if (outcome && !outcome.observed && typeof outcome.confidence === 'number') {
+    councilRisk = outcome.confidence <= 0.75 ? 'medium' : outcome.predicted_outcome === 'adopted' ? 'low' : 'high';
   }
 
   return {
@@ -680,19 +683,6 @@ export function getConfidenceLevel(
   return 'low';
 }
 
-
-/**
- * Get outcome label for display
- */
-export function getOutcomeLabel(outcome: OutcomeType): string {
-  const labels: Record<OutcomeType, string> = {
-    adopted: 'Adopted',
-    blocked: 'Blocked',
-    withdrawn: 'Withdrawn',
-    uncertain: 'Uncertain',
-  };
-  return labels[outcome] || outcome;
-}
 
 /**
  * Get council risk label for display

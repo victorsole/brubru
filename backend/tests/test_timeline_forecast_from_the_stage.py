@@ -90,3 +90,52 @@ def test_the_route_answers_with_the_quarter_and_never_a_default(monkeypatch):
     monkeypatch.setattr(app_api, "forecast_for", lambda db, ref: None)
     unknown = asyncio.run(app_api.predict_timeline("1999/9999(COD)", use_ml=True, current_user=user, db=None))
     assert (unknown.predicted_days_remaining, unknown.expected_quarter, unknown.confidence) == (None, None, 0.0)
+
+
+def _files(adopted, withdrawn):
+    from services.predictions.stage_timeline import build_outcomes
+    done = _events((TRILOGUE, "2024-01-01"), ("Final act signed", "2024-06-01"))
+    gone = _events((TRILOGUE, "2024-01-01"), ("Proposal withdrawn by Commission", "2024-06-01"))
+    open_file = _events((TRILOGUE, "2024-01-01"))
+    return build_outcomes([(f"2020/{i:04d}(COD)", "tabled", done) for i in range(adopted)]
+                          + [(f"2021/{i:04d}(COD)", "tabled", gone) for i in range(withdrawn)]
+                          + [("2022/0001(COD)", "tabled", open_file)])     # still open: counted nowhere
+
+
+def test_a_share_is_counted_from_finished_files_and_needs_twenty_of_them():
+    from services.predictions.stage_timeline import outlook
+    now = _events((TRILOGUE, TODAY - timedelta(days=30)))
+    measured = outlook("2025/0001(COD)", "tabled", now, _files(18, 2))
+    assert (measured.outcome, measured.share, measured.sample_size) == ("adopted", 0.9, 20)
+    assert "18 were adopted and 2 withdrawn" in measured.basis
+    few = outlook("2025/0001(COD)", "tabled", now, _files(17, 2))
+    assert (few.outcome, few.share, few.sample_size) == ("adopted", None, 19)
+    none = outlook("2025/0001(APP)", "tabled", now, _files(18, 2))
+    assert (none.outcome, none.share) == (None, None)
+
+
+def test_an_ended_file_is_reported_not_estimated():
+    from services.predictions.stage_timeline import outlook
+    signed = outlook("2025/0001(COD)", "tabled", _events(("Final act signed", "2026-03-01")), {})
+    assert (signed.outcome, signed.observed, signed.share) == ("adopted", True, None)
+    assert outlook("2025/0001(COD)", "withdrawn", [], {}).outcome == "withdrawn"
+
+
+def test_the_outcome_routes_give_no_percentage_under_twenty(monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+    from api import predictions as app_api
+    from api.v1 import predictions as v1
+    from services.predictions.stage_timeline import outlook
+
+    now = _events((TRILOGUE, TODAY - timedelta(days=30)))
+    user = SimpleNamespace(subscription_tier="blue", role="user")
+    for ends, shares, confidence in ((_files(18, 2), [0.9, 0.1], 0.9), (_files(5, 0), [], None)):
+        found = outlook("2025/0001(COD)", "tabled", now, ends)
+        monkeypatch.setattr(app_api, "outlook_for", lambda db, ref: ("tabled", found))
+        monkeypatch.setattr(v1, "outlook_for", lambda db, ref: ("tabled", found))
+        for got in (asyncio.run(app_api.predict_outcome("2025/0001(COD)", current_user=user, db=None)),
+                    asyncio.run(v1.get_outcome("2025/0001(COD)", user=user, db=None))):
+            rows = getattr(got, "probabilities", None)
+            rows = got.outcomes if rows is None else rows
+            assert [r.probability for r in rows] == shares and got.confidence == confidence

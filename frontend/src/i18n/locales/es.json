@@ -4627,9 +4627,7 @@
     "oj": "DO",
     "done": "Hecho",
     "councilRiskAssessment": "Evaluación de riesgo en el Consejo",
-    "qmvSufficient": "Apoyo suficiente",
-    "qmvAtRisk": "En riesgo",
-    "qmvNote": "El análisis detallado de la mayoría cualificada requiere datos de posición del Consejo. Nivel de riesgo basado en área política y tipo de procedimiento.",
+    "qmvNote": "Una regla aproximada a partir de lo que pasó con expedientes similares, no de votos del Consejo.",
     "resolutionLeading": "Indicadores adelantados (resoluciones)",
     "loadingResolutionData": "Cargando datos de resolución...",
     "strongSupport": "Fuerte apoyo",
@@ -4663,7 +4661,7 @@
     "generating": "Calculando...",
     "unlimited": "Professional: previsiones ilimitadas",
     "headerTitle": "Predicciones",
-    "headerSubtitle": "Pronósticos con IA para los expedientes que sigues: resultado probable, plazos, la votación del Parlamento y el riesgo en el Consejo, cada uno con un nivel de confianza. Pronósticos, no hechos.",
+    "headerSubtitle": "Previsiones de IA para los expedientes que sigue: resultado probable, calendario, voto del Parlamento y un riesgo orientativo en el Consejo. Son previsiones, no hechos.",
     "nextUp": "Siguiente",
     "later": "Más adelante",
     "modelConfidence": "Confianza del modelo",
@@ -4682,7 +4680,17 @@
       "agreement": "acuerdo aprobado en comisión",
       "parliament_vote": "el Parlamento votó",
       "council_adoption": "adoptado por el Consejo"
-    }
+    },
+    "outcomeClass": {
+      "adopted": "Adoptado",
+      "withdrawn": "Retirado",
+      "concluded": "Concluido",
+      "blocked": "Bloqueado",
+      "uncertain": "Incierto"
+    },
+    "outcomeShare": "{{percent}}% de {{count}} expedientes terminados",
+    "outcomeFew": "{{count}} expedientes terminados: muy pocos para un porcentaje",
+    "indicative": "Orientativo"
   },
   "committeeDocs": {
     "title": "Documentos de comisión",

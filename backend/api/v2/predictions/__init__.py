@@ -59,29 +59,30 @@ async def predicted_timeline(
     "/{procedure_ref:path}/outcome",
     response_model=OutcomePrediction,
     tags=["v2-predictions"],
-    summary="Predicted outcome probabilities — adopted, rejected, withdrawn, pending",
+    summary="What became of legislative files like this one",
     description="""**What it does**
-Predicts the probability of each possible outcome for an ongoing legislative procedure (adopted / rejected / withdrawn / pending) as a distribution that sums to 1.0, plus the highest-probability outcome as the headline.
+Takes the furthest step the European Parliament's Legislative Observatory (OEIL) shows for the file and counts what became of finished files of the same procedure type that reached that step: adopted or withdrawn. A file that has already ended is reported as such.
 
 **When to use it**
-For risk assessment — a 70% rejected probability tells you to invest amendment energy elsewhere; a 90% adopted probability says focus on the final form. Combine with `/timeline` for a what + when picture.
+To weigh the risk that a proposal never becomes law. It is a count of past files, not a judgement about this one.
 
 **Input**
-- `procedure_ref` (path) — procedure reference (same identifier as `/timeline`).
+- `procedure_ref` (path): the procedure reference, for example `2025/0543(COD)`.
 
 **Try it**
 ```
-GET /api/v2/predictions/2025/0232(COD)/outcome
+GET /api/v2/predictions/2025/0543(COD)/outcome
 ```
 
 **You get back**
-An `OutcomePrediction` with `outcome_probabilities` (outcome → probability), `predicted_outcome`, `confidence`, plus the 5 datapoints.
+`most_likely_outcome` (`adopted`, `withdrawn`, `concluded`, or null), `outcomes` with their shares and `confidence` (the share of the named outcome). Under 20 finished files `outcomes` is empty and `confidence` null: the class is given without a percentage. `sample_size`, `stage`, `basis` (what was counted, in words), `observed` (true when the file has ended) and `public_url` (the OEIL file). Files still open are not counted, and lapsed files are not marked in our data, so they are not counted separately.
 
 **Data freshness**
-Computed on-demand from the live OEIL state at request time.""",
+Computed on request from the OEIL events Brubru holds; the counts are recomputed every six hours.""",
 )
 async def predicted_outcome(
     procedure_ref: str,
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> OutcomePrediction:
-    return await _v1.get_outcome(procedure_ref=procedure_ref, user=user)
+    return await _v1.get_outcome(procedure_ref=procedure_ref, user=user, db=db)

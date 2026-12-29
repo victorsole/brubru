@@ -4627,9 +4627,7 @@
     "oj": "DO",
     "done": "Fet",
     "councilRiskAssessment": "Avaluació del risc al Consell",
-    "qmvSufficient": "Suport suficient",
-    "qmvAtRisk": "En risc",
-    "qmvNote": "L'anàlisi detallada de la majoria qualificada requereix dades de posició del Consell. Nivell de risc basat en l'àrea política i el tipus de procediment.",
+    "qmvNote": "Una regla aproximada a partir del que va passar amb expedients similars, no de vots del Consell.",
     "resolutionLeading": "Indicadors avançats (resolucions)",
     "loadingResolutionData": "Carregant dades de resolució...",
     "strongSupport": "Suport fort",
@@ -4663,7 +4661,7 @@
     "generating": "Calculant...",
     "unlimited": "Professional: previsions il·limitades",
     "headerTitle": "Prediccions",
-    "headerSubtitle": "Pronòstics amb IA per als expedients que segueixes: resultat probable, terminis, la votació del Parlament i el risc al Consell, cadascun amb un nivell de confiança. Pronòstics, no fets.",
+    "headerSubtitle": "Previsions d’IA per als expedients que seguiu: resultat probable, calendari, vot del Parlament i un risc orientatiu al Consell. Són previsions, no fets.",
     "nextUp": "Següent",
     "later": "Més endavant",
     "modelConfidence": "Confiança del model",
@@ -4682,7 +4680,17 @@
       "agreement": "acord aprovat en comissió",
       "parliament_vote": "el Parlament va votar",
       "council_adoption": "adoptat pel Consell"
-    }
+    },
+    "outcomeClass": {
+      "adopted": "Adoptat",
+      "withdrawn": "Retirat",
+      "concluded": "Conclòs",
+      "blocked": "Bloquejat",
+      "uncertain": "Incert"
+    },
+    "outcomeShare": "{{percent}}% de {{count}} expedients acabats",
+    "outcomeFew": "{{count}} expedients acabats: massa pocs per a un percentatge",
+    "indicative": "Orientatiu"
   },
   "committeeDocs": {
     "title": "Documents de comissió",

@@ -60,7 +60,6 @@ import {
 import {
   formatConfidence,
   getConfidenceLevel,
-  getOutcomeLabel,
   getCouncilRiskLabel,
   calculateGaugeOffset,
   getResolutionLeadingIndicators,
@@ -347,7 +346,14 @@ const PredictionCard: React.FC<{
   // Cross-link to the file's state-of-play (Position Analysis).
   const seeStateOfPlay = () => setSearchParams({ tab: 'position_analysis', ref: prediction.procedure_ref });
 
-  const predictedOutcome = prediction.outcome ? getOutcomeLabel(prediction.outcome.predicted_outcome) : null;
+  const predictedOutcome = prediction.outcome?.predicted_outcome
+    ? t(`predictionsTab.outcomeClass.${prediction.outcome.predicted_outcome}`) : null;
+  // A percentage only where at least 20 finished files stand behind it.
+  const share = prediction.outcome?.confidence;
+  const counted = prediction.outcome?.observed ? 0 : prediction.outcome?.sample_size ?? 0;
+  const outcomeNote = typeof share === 'number'
+    ? t('predictionsTab.outcomeShare', { percent: Math.round(share * 100), count: counted })
+    : counted > 0 ? t('predictionsTab.outcomeFew', { count: counted }) : null;
 
   // Fetch resolution data when expanded
   useEffect(() => {
@@ -415,23 +421,27 @@ const PredictionCard: React.FC<{
   return (
     <div className="prediction-card">
       <div className="prediction-card__header">
-        <div className="prediction-card__gauge-block" title={t('predictionsTab.modelConfidenceTip') as string}>
-          <ConfidenceGauge confidence={prediction.overall_confidence} />
-          <span className="prediction-card__gauge-label">{t('predictionsTab.modelConfidence')}</span>
-        </div>
+        {prediction.overall_confidence !== null && (
+          <div className="prediction-card__gauge-block" title={t('predictionsTab.modelConfidenceTip') as string}>
+            <ConfidenceGauge confidence={prediction.overall_confidence} />
+            <span className="prediction-card__gauge-label">{t('predictionsTab.modelConfidence')}</span>
+          </div>
+        )}
         <div className="prediction-card__info">
           <h3 className="prediction-card__title">{prediction.title}</h3>
           <span className="prediction-card__ref">{prediction.procedure_ref}</span>
-          <div className="prediction-card__progress">
-            <div className="prediction-card__progress-bar">
-              <div
-                className="prediction-card__progress-fill"
-                style={{
-                  '--target-width': `${Math.round(prediction.overall_confidence * 100)}%`,
-                } as React.CSSProperties}
-              />
+          {prediction.overall_confidence !== null && (
+            <div className="prediction-card__progress">
+              <div className="prediction-card__progress-bar">
+                <div
+                  className="prediction-card__progress-fill"
+                  style={{
+                    '--target-width': `${Math.round(prediction.overall_confidence * 100)}%`,
+                  } as React.CSSProperties}
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -457,12 +467,10 @@ const PredictionCard: React.FC<{
             className="prediction-card__metric-icon"
           />
           <div className="prediction-card__metric-label">{t('predictionsTab.outcome')}</div>
-          <div className="prediction-card__metric-value">
-            {prediction.outcome
-              ? getOutcomeLabel(prediction.outcome.predicted_outcome)
-              : t('predictionsTab.unknown')}
+          <div className="prediction-card__metric-value" title={prediction.outcome?.basis}>
+            {predictedOutcome ?? t('predictionsTab.unknown')}
           </div>
-          <ConfidenceDots confidence={prediction.outcome?.confidence || 0.5} />
+          {outcomeNote && <div className="prediction-card__basis-note" title={prediction.outcome?.basis}>{outcomeNote}</div>}
         </div>
 
         <div className="prediction-card__metric">
@@ -504,9 +512,11 @@ const PredictionCard: React.FC<{
               ? getCouncilRiskLabel(prediction.council_risk)
               : t('predictionsTab.unknown')}
           </div>
-          <ConfidenceDots
-            confidence={prediction.council_risk === 'low' ? 0.9 : 0.6}
-          />
+          {prediction.council_risk && (
+            <div className="prediction-card__basis-note" title={t('predictionsTab.qmvNote') as string}>
+              {t('predictionsTab.indicative')}
+            </div>
+          )}
         </div>
       </div>
 
@@ -616,25 +626,22 @@ const PredictionCard: React.FC<{
             {t('predictionsTab.councilRiskAssessment')}
           </h4>
           <div className="prediction-card__council-risk">
-            <div className="prediction-card__council-status">
-              <span
-                title={glossaryFor('QMV') || undefined}
-                className={`prediction-card__council-badge ${
-                  prediction.council_risk === 'high' ||
-                  prediction.council_risk === 'critical'
-                    ? 'prediction-card__council-badge--danger'
-                    : prediction.council_risk === 'medium'
-                    ? 'prediction-card__council-badge--warning'
-                    : ''
-                }`}
-              >
-                <Icon path={mdiCheckCircle} size={0.75} />
-                QMV:{' '}
-                {prediction.council_risk === 'low'
-                  ? t('predictionsTab.qmvSufficient')
-                  : t('predictionsTab.qmvAtRisk')}
-              </span>
-            </div>
+            {prediction.council_risk && (
+              <div className="prediction-card__council-status">
+                <span
+                  className={`prediction-card__council-badge ${
+                    prediction.council_risk === 'high' || prediction.council_risk === 'critical'
+                      ? 'prediction-card__council-badge--danger'
+                      : prediction.council_risk === 'medium'
+                      ? 'prediction-card__council-badge--warning'
+                      : ''
+                  }`}
+                >
+                  <Icon path={mdiInformationOutline} size={0.75} />
+                  {t('predictionsTab.indicative')}: {getCouncilRiskLabel(prediction.council_risk)}
+                </span>
+              </div>
+            )}
             <p className="prediction-card__council-note">
               {t('predictionsTab.qmvNote')}
             </p>
@@ -944,7 +951,7 @@ export const PredictionsTab: React.FC<PredictionsTabProps> = ({ className }) => 
       <MeubHeader
         icon={mdiCrystalBall}
         title={t('predictionsTab.headerTitle', 'Predictions')}
-        subtitle={t('predictionsTab.headerSubtitle', 'AI forecasts for the dossiers you track: likely outcome, timing, the Parliament vote and Council risk, each with a confidence level. Forecasts, not facts.')}
+        subtitle={t('predictionsTab.headerSubtitle', 'AI forecasts for the dossiers you track: likely outcome, timing, the Parliament vote and an indicative Council risk. Forecasts, not facts.')}
       />
 
       <div className="predictions-tab__toolbar">

@@ -181,14 +181,81 @@ def forecast(ref: str, status: str, events: Optional[Iterable[dict]], forecasts:
                     confidence=round(min(0.7, 0.3 + len(longer) / 400), 2))
 
 
-_cache: Tuple[Optional[datetime], Reference] = (None, {})
+# What became of finished files: (procedure type, stage) -> (adopted, withdrawn) among those that reached it.
+Ends = Dict[Tuple[str, int], Tuple[int, int]]
+MIN_OUTCOME = 20        # fewer finished files than this: the class is shown, never a percentage
+OUTCOME_VERSION = "finished-files-1"
+_NOT_COUNTED = ("Files still open are not counted, and Brubru holds no marker for lapsed files, so lapsed "
+                "is not counted separately.")
+
+
+def build_outcomes(files: Iterable[Tuple[str, str, Optional[Iterable[dict]]]]) -> Ends:
+    """Counted over (reference, carriage status, events), one entry a procedure."""
+    ends: Ends = {}
+    for ref, status, events in files:
+        found = history(ref, events)
+        withdrawn = found.withdrawn or (status or "").lower() == "withdrawn"
+        if not withdrawn and found.concluded is None:
+            continue
+        for stage in found.stages:
+            adopted, gone = ends.get((procedure_type(ref), stage), (0, 0))
+            ends[(procedure_type(ref), stage)] = (adopted + (not withdrawn), gone + withdrawn)
+    return ends
+
+
+@dataclass
+class Outlook:
+    outcome: Optional[str]              # adopted, withdrawn or concluded; None when nothing can be said
+    stage: str                          # as Forecast.stage
+    basis: str
+    adopted: int = 0                    # the finished files the shares are counted from
+    withdrawn: int = 0
+    share: Optional[float] = None       # of the named outcome; only from MIN_OUTCOME files up
+    observed: bool = False              # the file has ended: a fact, not an estimate
+
+    @property
+    def sample_size(self) -> int:
+        return self.adopted + self.withdrawn
+
+
+def outlook(ref: str, status: str, events: Optional[Iterable[dict]], ends: Ends) -> Outlook:
+    found = history(ref, events)
+    status = (status or "").lower()
+    if found.withdrawn or status == "withdrawn":
+        return Outlook("withdrawn", "withdrawn", "The proposal was withdrawn.", observed=True)
+    if found.concluded is not None or status == "adopted":
+        when = f" on {found.concluded.isoformat()}" if found.concluded else ""
+        return Outlook("adopted", "concluded", f"Already adopted{when}.", observed=True)
+    if status == "completed":
+        return Outlook("concluded", "concluded", "The file is marked completed.", observed=True)
+    if not found.stages:
+        return Outlook(None, "unknown", "OEIL shows no dated step yet, so there is nothing to count from.")
+
+    stage = max(found.stages)
+    kind = procedure_type(ref)
+    adopted, withdrawn = ends.get((kind, stage), (0, 0))
+    total = adopted + withdrawn
+    said = f"On {found.stages[stage].isoformat()} {_STAGE_WORDS[stage]}"
+    if not total:
+        return Outlook(None, STAGE_KEYS[stage], f"{said}. Brubru holds no finished {kind or 'such'} file that "
+                       "reached this step.")
+    name, count = ("adopted", adopted) if adopted >= withdrawn else ("withdrawn", withdrawn)
+    counted = (f"{said}. Of {total} finished {kind} files Brubru holds that reached this step, {adopted} "
+               f"were adopted and {withdrawn} withdrawn.")
+    if total < MIN_OUTCOME:
+        return Outlook(name, STAGE_KEYS[stage], f"{counted} Too few for a percentage. {_NOT_COUNTED}",
+                       adopted, withdrawn)
+    return Outlook(name, STAGE_KEYS[stage], f"{counted} {_NOT_COUNTED}", adopted, withdrawn, count / total)
+
+
+_cache: Tuple[Optional[datetime], Reference, Ends] = (None, {}, {})
 
 
 MODEL_VERSION = "stage-durations-1"
 
 
-def forecast_for(db, procedure_ref: str, today: Optional[date] = None) -> Optional[Tuple[str, Forecast]]:
-    """(the carriage's status, its forecast), or None when Brubru holds no such procedure. The reference is
+def _held(db, procedure_ref: str):
+    """(carriage, durations, ends), or None when Brubru holds no such procedure. Both references are
     measured from every carriage with OEIL key events and kept for six hours."""
     global _cache
     from models.legislative_train import LegislativeCarriage as C
@@ -197,11 +264,33 @@ def forecast_for(db, procedure_ref: str, today: Optional[date] = None) -> Option
         C.oeil_procedure_ref == procedure_ref).order_by(C.oeil_key_events.is_(None)).first()
     if carriage is None:
         return None
-    built, reference = _cache
+    built, reference, ends = _cache
     if built is None or datetime.utcnow() - built > timedelta(hours=6):
-        rows = db.query(C.oeil_procedure_ref, C.oeil_key_events).filter(C.oeil_key_events.isnot(None)).all()
-        reference = build_reference({ref: events for ref, events in rows if ref}.items())   # one entry a procedure
-        _cache = (datetime.utcnow(), reference)
-    status = getattr(carriage.current_status, "value", carriage.current_status)
-    return str(status), forecast(procedure_ref, str(status), carriage.oeil_key_events, carriage.oeil_forecasts,
-                                 reference, today or date.today())
+        rows = db.query(C.oeil_procedure_ref, C.current_status, C.oeil_key_events).filter(
+            C.oeil_key_events.isnot(None)).all()
+        files = {ref: (str(getattr(status, "value", status)), events) for ref, status, events in rows if ref}
+        reference = build_reference((ref, events) for ref, (_, events) in files.items())   # one entry a procedure
+        ends = build_outcomes((ref, status, events) for ref, (status, events) in files.items())
+        _cache = (datetime.utcnow(), reference, ends)
+    return carriage, reference, ends
+
+
+def forecast_for(db, procedure_ref: str, today: Optional[date] = None) -> Optional[Tuple[str, Forecast]]:
+    """(the carriage's status, its forecast), or None when Brubru holds no such procedure."""
+    held = _held(db, procedure_ref)
+    if held is None:
+        return None
+    carriage, reference, _ = held
+    status = str(getattr(carriage.current_status, "value", carriage.current_status))
+    return status, forecast(procedure_ref, status, carriage.oeil_key_events, carriage.oeil_forecasts,
+                            reference, today or date.today())
+
+
+def outlook_for(db, procedure_ref: str) -> Optional[Tuple[str, Outlook]]:
+    """(the carriage's status, what became of files like it), or None when Brubru holds no such procedure."""
+    held = _held(db, procedure_ref)
+    if held is None:
+        return None
+    carriage, _, ends = held
+    status = str(getattr(carriage.current_status, "value", carriage.current_status))
+    return status, outlook(procedure_ref, status, carriage.oeil_key_events, ends)

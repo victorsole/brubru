@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from core.database import get_db
 from models.user import User
-from services.predictions.stage_timeline import MODEL_VERSION, forecast_for
+from services.predictions.stage_timeline import MODEL_VERSION, OUTCOME_VERSION, forecast_for, outlook_for
 from ._deps import api_user_with_rate_limit
 
 logger = logging.getLogger(__name__)
@@ -59,6 +59,10 @@ class OutcomePrediction(BaseModel):
     most_likely_outcome: Optional[str] = None
     confidence: Optional[float] = None
     model_version: Optional[str] = None
+    sample_size: int = Field(0, description="Finished files of the same type that reached this step.")
+    stage: Optional[str] = None
+    basis: Optional[str] = Field(None, description="What was counted, in words.")
+    observed: bool = Field(False, description="True when the file has ended: a fact, not an estimate.")
     # The 5 mandatory Brubru v1 datapoints. A prediction is derived analytical
     # content — public_url is the OEIL procedure-file page (where partners
     # can see the underlying data the prediction reads); body_txt and
@@ -129,90 +133,48 @@ async def get_timeline(
 @router.get(
     "/{procedure_ref:path}/outcome",
     response_model=OutcomePrediction,
-    summary="Predicted outcome probabilities — adopted, rejected, withdrawn, pending",
+    summary="What became of legislative files like this one",
     description="""**What it does**
-Predicts the probability of each possible outcome for an ongoing legislative procedure: adopted, rejected, withdrawn, pending. Returns a probability distribution that sums to 1.0, plus the highest-probability outcome as the headline prediction.
+Takes the furthest step the European Parliament's Legislative Observatory (OEIL) shows for the file and counts what became of finished files of the same procedure type that reached that step: adopted or withdrawn. A file that has already ended is reported as such.
 
 **When to use it**
-For risk assessment — a 70% rejected probability tells you to invest amendment energy elsewhere; a 90% adopted probability tells you it's time to focus on the final form. Combined with `/timeline`, gives you a what + when picture.
+To weigh the risk that a proposal never becomes law. It is a count of past files, not a judgement about this one.
 
 **Input**
-- `procedure_ref` (path) — procedure reference (same identifier as `/timeline`).
+- `procedure_ref` (path): the procedure reference, for example `2025/0543(COD)`.
 
 **Try it**
 ```
-GET /api/v1/predictions/2025/0232(COD)/outcome
-GET /api/v1/predictions/2024/0079(COD)/outcome
+GET /api/v1/predictions/2025/0543(COD)/outcome
 ```
 
 **You get back**
-An `OutcomePrediction` with `procedure_ref`, `outcome_probabilities` (dict mapping each outcome to its probability), `predicted_outcome` (highest-probability label), `confidence`, plus the 5 envelope-level datapoints.
-
-**Service status (2 May 2026):** ML layer is currently degraded on Railway — may return 502. Workaround: use `/api/v1/procedures/{ref}` for the live OEIL state without predicted probabilities.
+`most_likely_outcome` (`adopted`, `withdrawn`, `concluded`, or null), `outcomes` with their shares and `confidence` (the share of the named outcome). Under 20 finished files `outcomes` is empty and `confidence` null: the class is given without a percentage. `sample_size`, `stage`, `basis` (what was counted, in words), `observed` (true when the file has ended) and `public_url` (the OEIL file). Files still open are not counted, and lapsed files are not marked in our data, so they are not counted separately.
 
 **Data freshness**
-Computed on-demand from the live OEIL state at request time.""",
+Computed on request from the OEIL events Brubru holds; the counts are recomputed every six hours.""",
 )
 async def get_outcome(
     procedure_ref: str,
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> OutcomePrediction:
-    try:
-        from services.predictions import get_outcome_predictor
-        predictor = get_outcome_predictor()
-        pred = await predictor.predict_outcome(procedure_ref)
-        if not pred:
-            raise HTTPException(status_code=404, detail={"error": "Procedure not found", "reason_code": "not_found", "resource": "procedure", "id": procedure_ref})
-        # The OutcomePredictor return type uses `probabilities` / `predicted_outcome`,
-        # not `outcomes` / `most_likely_outcome`. Tolerate either spelling so an
-        # ML upgrade that renames fields back doesn't break the v1 surface.
-        outcomes_src = getattr(pred, "outcomes", None) or getattr(pred, "probabilities", None) or []
-        most_likely = getattr(pred, "most_likely_outcome", None) or getattr(pred, "predicted_outcome", None)
-        probs = [OutcomeProbability(outcome=o.outcome, probability=o.probability) for o in outcomes_src]
-        # Compose a human body summarising the prediction
-        lines_txt = [f"Outcome prediction for {pred.procedure_ref}"]
-        if pred.current_status:
-            lines_txt.append(f"Current status: {pred.current_status}")
-        if most_likely:
-            lines_txt.append(f"Most likely outcome: {most_likely}")
-        if pred.confidence is not None:
-            lines_txt.append(f"Confidence: {pred.confidence:.2%}")
-        if probs:
-            lines_txt.append("Probabilities:")
-            for op in probs:
-                lines_txt.append(f"  - {op.outcome}: {op.probability:.2%}")
-        body_txt = "\n".join(lines_txt)
-        body_html = (
-            "<article>"
-            f"<h2>Outcome prediction for {pred.procedure_ref}</h2>"
-            + (f"<p><strong>Current status:</strong> {pred.current_status}</p>" if pred.current_status else "")
-            + (f"<p><strong>Most likely outcome:</strong> {most_likely}</p>" if most_likely else "")
-            + (f"<p><strong>Confidence:</strong> {pred.confidence:.2%}</p>" if pred.confidence is not None else "")
-            + ("<h3>Probabilities</h3><ul>"
-                + "".join(f"<li><strong>{op.outcome}:</strong> {op.probability:.2%}</li>" for op in probs)
-                + "</ul>" if probs else "")
-            + "</article>"
-        )
-        # OEIL procedure-file URL as the canonical citizen URL
-        oeil_url = f"https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference={pred.procedure_ref}"
-        return OutcomePrediction(
-            procedure_ref=pred.procedure_ref,
-            current_status=pred.current_status,
-            outcomes=probs,
-            most_likely_outcome=most_likely,
-            confidence=pred.confidence,
-            model_version=getattr(pred, "model_version", "baseline"),
-            # 5 mandatory datapoints
-            public_url=oeil_url,
-            body_txt=body_txt,
-            body_html=body_html,
-            creation_date=datetime.utcnow(),
-        )
-    except HTTPException:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        logger.exception(f"outcome prediction failed for {procedure_ref}: {exc}")
-        raise HTTPException(
-            status_code=502,
-            detail={"error": "Prediction service error", "reason_code": "upstream_error", "source": "brubru-predictions"},
-        )
+    found = outlook_for(db, procedure_ref)
+    if found is None:
+        raise HTTPException(status_code=404, detail={"error": "Procedure not found", "reason_code": "not_found", "resource": "procedure", "id": procedure_ref})
+    status, o = found
+    probs = [] if o.share is None else [
+        OutcomeProbability(outcome=name, probability=round(n / o.sample_size, 4))
+        for name, n in (("adopted", o.adopted), ("withdrawn", o.withdrawn))]
+    lines = [f"Outcome for {procedure_ref}", f"Outcome: {o.outcome or 'no estimate'}", o.basis]
+    lines += [f"{p.outcome}: {p.probability:.0%}" for p in probs]
+    return OutcomePrediction(
+        procedure_ref=procedure_ref, current_status=status, outcomes=probs, most_likely_outcome=o.outcome,
+        confidence=None if o.share is None else round(o.share, 4), model_version=OUTCOME_VERSION,
+        sample_size=o.sample_size, stage=o.stage, basis=o.basis, observed=o.observed,
+        public_url=f"https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference={procedure_ref}",
+        body_txt="\n".join(lines),
+        body_html="<article><h2>Outcome for " + html.escape(procedure_ref) + "</h2>"
+                  + "".join(f"<p>{html.escape(line)}</p>" for line in lines[1:]) + "</article>",
+        creation_date=datetime.utcnow(),
+    )

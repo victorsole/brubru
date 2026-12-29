@@ -4627,9 +4627,7 @@
     "oj": "OJ",
     "done": "Done",
     "councilRiskAssessment": "Council Risk Assessment",
-    "qmvSufficient": "Sufficient support",
-    "qmvAtRisk": "At risk",
-    "qmvNote": "Detailed QMV analysis requires Council position data. Risk level based on policy area and procedure type.",
+    "qmvNote": "A rule of thumb from what became of similar files, not from Council votes.",
     "resolutionLeading": "Resolution Leading Indicators",
     "loadingResolutionData": "Loading resolution data...",
     "strongSupport": "Strong Support",
@@ -4663,7 +4661,7 @@
     "generating": "Forecasting...",
     "unlimited": "Professional: Unlimited predictions",
     "headerTitle": "Predictions",
-    "headerSubtitle": "AI forecasts for the dossiers you track: likely outcome, timing, the Parliament vote and Council risk, each with a confidence level. Forecasts, not facts.",
+    "headerSubtitle": "AI forecasts for the dossiers you track: likely outcome, timing, the Parliament vote and an indicative Council risk. Forecasts, not facts.",
     "nextUp": "Next up",
     "later": "Later",
     "modelConfidence": "Model confidence",
@@ -4682,7 +4680,17 @@
       "agreement": "agreement approved in committee",
       "parliament_vote": "Parliament voted",
       "council_adoption": "Council adopted"
-    }
+    },
+    "outcomeClass": {
+      "adopted": "Adopted",
+      "withdrawn": "Withdrawn",
+      "concluded": "Concluded",
+      "blocked": "Blocked",
+      "uncertain": "Uncertain"
+    },
+    "outcomeShare": "{{percent}}% of {{count}} finished files",
+    "outcomeFew": "{{count}} finished files: too few for a percentage",
+    "indicative": "Indicative"
   },
   "committeeDocs": {
     "title": "Committee documents",

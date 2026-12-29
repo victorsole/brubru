@@ -4627,9 +4627,7 @@
     "oj": "JO",
     "done": "Terminé",
     "councilRiskAssessment": "Évaluation du risque au Conseil",
-    "qmvSufficient": "Soutien suffisant",
-    "qmvAtRisk": "À risque",
-    "qmvNote": "L'analyse détaillée de la majorité qualifiée nécessite des données de position du Conseil. Le niveau de risque est basé sur le domaine politique et le type de procédure.",
+    "qmvNote": "Une règle approximative tirée du sort de dossiers similaires, et non des votes du Conseil.",
     "resolutionLeading": "Indicateurs avancés (résolutions)",
     "loadingResolutionData": "Chargement des données de résolution...",
     "strongSupport": "Fort soutien",
@@ -4663,7 +4661,7 @@
     "generating": "Calcul...",
     "unlimited": "Professional : prévisions illimitées",
     "headerTitle": "Prévisions",
-    "headerSubtitle": "Prévisions par IA pour les dossiers que vous suivez : résultat probable, calendrier, le vote du Parlement et le risque au Conseil, chacun avec un niveau de confiance. Des prévisions, pas des faits.",
+    "headerSubtitle": "Prévisions par IA pour les dossiers que vous suivez : issue probable, calendrier, vote du Parlement et un risque indicatif au Conseil. Des prévisions, pas des faits.",
     "nextUp": "À venir",
     "later": "Plus tard",
     "modelConfidence": "Confiance du modèle",
@@ -4682,7 +4680,17 @@
       "agreement": "accord approuvé en commission",
       "parliament_vote": "vote du Parlement",
       "council_adoption": "adoption par le Conseil"
-    }
+    },
+    "outcomeClass": {
+      "adopted": "Adopté",
+      "withdrawn": "Retiré",
+      "concluded": "Terminé",
+      "blocked": "Bloqué",
+      "uncertain": "Incertain"
+    },
+    "outcomeShare": "{{percent}} % de {{count}} dossiers terminés",
+    "outcomeFew": "{{count}} dossiers terminés : trop peu pour un pourcentage",
+    "indicative": "Indicatif"
   },
   "committeeDocs": {
     "title": "Documents de commission",
