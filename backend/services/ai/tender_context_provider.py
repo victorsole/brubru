@@ -421,8 +421,9 @@ class TenderContextProvider:
                     include_dismissed=False,
                     limit=limit
                 )
+                cards = service.get_tender_cards([m.tender_id for m in matches])
                 for match in matches:
-                    tender = service.get_tender(match.tender_id)
+                    tender = cards.get(match.tender_id)
                     if tender:
                         user_matches.append({
                             'match_score': match.match_score,

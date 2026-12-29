@@ -23,7 +23,7 @@ from datetime import datetime, date, timedelta
 from pathlib import Path
 import uuid as uuid_lib
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer, load_only
 from sqlalchemy import and_, or_, desc
 
 from .ted_client import TEDClient, NoticeType, ProcedureType
@@ -52,6 +52,23 @@ _XML_SAFE_FIELDS = {
     "notice_subtype", "notice_id", "submission_deadline", "buyer_country",
     "buyer_legal_type", "buyer_level", "contract_folder_id",
 }
+
+
+def tender_card():
+    """The columns a list of notices shows. A notice also carries its whole eForms XML and parsed JSON (tens of
+    kilobytes each), which no list serves: selecting them read 48 MB for one calendar view (B209, 29 Dec 2026).
+    A column used and not named here still loads, one query a row."""
+    return load_only(
+        Tender.publication_number, Tender.title, Tender.description, Tender.official_name, Tender.buyer_country,
+        Tender.cpv_main, Tender.estimated_value, Tender.estimated_value_currency, Tender.submission_deadline,
+        Tender.publication_date, Tender.status, Tender.sme_suitability_score, Tender.procedure_type,
+        Tender.contract_nature, Tender.ted_url, Tender.detected_lang,
+    )
+
+
+def _without_notice_source():
+    """For scorers, which read many fields of a notice but never its source."""
+    return defer(Tender.xml_content), defer(Tender.raw_json)
 
 
 class TenderService:
@@ -407,7 +424,7 @@ class TenderService:
         ).all()
 
         # Get open tenders with deadline in the future
-        open_tenders = self.db.query(Tender).filter(
+        open_tenders = self.db.query(Tender).options(*_without_notice_source()).filter(
             and_(
                 Tender.status == "open",
                 or_(
@@ -598,7 +615,7 @@ class TenderService:
         Returns:
             List of matching Tender objects
         """
-        db_query = self.db.query(Tender).filter(invites(Tender.form_type))
+        db_query = self.db.query(Tender).options(tender_card()).filter(invites(Tender.form_type))
 
         if status:
             db_query = db_query.filter(Tender.status == status)
@@ -632,6 +649,13 @@ class TenderService:
     def get_tender(self, tender_id: int) -> Optional[Tender]:
         """Get a single tender by ID"""
         return self.db.query(Tender).filter(Tender.id == tender_id).first()
+
+    def get_tender_cards(self, tender_ids: List[int]) -> Dict[int, Tender]:
+        """The listed columns of several notices, by id, in one query."""
+        if not tender_ids:
+            return {}
+        rows = self.db.query(Tender).options(tender_card()).filter(Tender.id.in_(tender_ids)).all()
+        return {t.id: t for t in rows}
 
     def get_tender_by_publication(self, publication_number: str) -> Optional[Tender]:
         """Get a tender by publication number"""
@@ -844,7 +868,7 @@ class TenderService:
         else:
             query = self.db.query(Tender).filter(Tender.sme_suitability_score == None)
 
-        tenders = query.all()
+        tenders = query.options(*_without_notice_source()).all()
         scored_count = 0
 
         for tender in tenders:
