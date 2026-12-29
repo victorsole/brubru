@@ -2658,11 +2658,18 @@ def get_unified_feed(
                         .filter(TenderMatch.user_id == current_user.id)
                         .filter(TenderMatch.is_dismissed == False)  # noqa: E712
                         .filter(or_(Tender.submission_deadline >= now, Tender.submission_deadline.is_(None)))
+                        # Each call once, in its latest wording, as the feed lists it. A match the user
+                        # saved or applied to stays even when TED has republished its notice.
+                        .filter(or_(~_republished(), TenderMatch.is_saved == True,  # noqa: E712
+                                    TenderMatch.is_applied == True))  # noqa: E712
                     )
                     if q:
                         qry_ted = qry_ted.filter(Tender.title.ilike(f"%{q}%"))
-                    total_ted_matches = qry_ted.count()
-                    new_this_week += qry_ted.filter(TenderMatch.created_at >= week_ago).count()
+                    # Read once: the republication check is the dear part, so the total, the week's
+                    # count and the page all come from this one pass.
+                    held = qry_ted.with_entities(TenderMatch.id, TenderMatch.created_at).all()
+                    total_ted_matches = len(held)
+                    new_this_week += sum(_recent(made) for _, made in held)
                     if match_source == "ted":
                         ted_limit = limit
                         ted_offset = offset
@@ -2670,7 +2677,11 @@ def get_unified_feed(
                         ted_limit = max(1, limit // 3)
                         ted_offset = 0
                     rows_ted = (
-                        stable(qry_ted.order_by(TenderMatch.match_score.desc()))
+                        stable(db.query(TenderMatch, Tender)
+                               .options(*_without_source())
+                               .join(Tender, Tender.id == TenderMatch.tender_id)
+                               .filter(TenderMatch.id.in_([match_id for match_id, _ in held]))
+                               .order_by(TenderMatch.match_score.desc()))
                         .offset(ted_offset)
                         .limit(ted_limit)
                         .all()
