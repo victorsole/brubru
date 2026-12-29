@@ -22,11 +22,14 @@ OPEN = ["9999-12-31"]
     (False, "32021R1413", ["2021-09-19"], ["2026-10-10"], False),   # repealed or expired
     (False, "32021R1414", ["2021-09-19"], ["2026-12-29"], True),    # last day of validity
     (False, "32021R1415", ["2021-09-19"], ["2027-06-30"], True),    # temporary act still running
-    (False, "32021R1416", ["2021-09-19"], ["2026-01-01", "2027-01-01"], False),  # one end already passed: the flag
+    (False, "32008R1272", ["2009-01-20"], ["2015-05-31", "9999-12-31"], True),  # CLP: the latest end counts
+    (True, "32008R1273", ["2009-01-20"], ["2015-05-31", "2026-01-01"], False),  # every end passed
+    (True, "32010D0372", ["2010-07-05"], ["2026-01-12"], False),    # repealed, the stale flag does not win
+    (True, "32010D0373", [], ["2026-01-12"], False),                # the same with no entry-into-force date
     (False, "32026R0009", ["2026-11-01"], ["2026-10-01"], False),   # repealed before it ever applied
     (False, "32026R0010", ["2026-11-01"], [], False),               # no end of validity stated: never assumed
     (None, "32026R0011R(01)", ["2026-11-01"], OPEN, None),          # a corrigendum
-    (True, "32016R0679", ["2016-05-24"], ["2018-01-01"], True),     # the flag is followed otherwise
+    (True, "32016R0679", ["2016-05-24"], [], True),                 # the flag is followed otherwise
     (True, "32026R2301", ["2027-01-01"], OPEN, True),
     (False, "32026R0012", ["2027-06-24", "2026-12-23"], OPEN, True),  # staged: the earliest date
 ])
@@ -45,6 +48,7 @@ def test_the_dossier_read_keeps_the_end_of_validity(monkeypatch):
 
 ROWS = [(1, "32026R2648", False, [date(2026, 1, 2)]), (2, "32021R1413", True, [date(2021, 9, 19)]),
         (3, "32026R2849", None, [date(2026, 1, 2)]), (4, "32026R2301", True, [date(2026, 1, 2)]),
+        (6, "32010D0372", True, [date(2010, 7, 5)]),
         (5, "32099R0001", False, [date(2026, 1, 2)])]
 
 
@@ -53,7 +57,8 @@ def _facts(flag, end):
 
 
 FACTS = {"32026R2648": _facts(False, "9999-12-31"), "32021R1413": _facts(False, "2026-01-01"),
-         "32026R2849": _facts(None, "9999-12-31"), "32026R2301": _facts(False, "9999-12-31")}
+         "32026R2849": _facts(None, "9999-12-31"),
+         "32010D0372": _facts(True, "2026-01-12"), "32026R2301": _facts(False, "9999-12-31")}
 
 
 class _Result:
@@ -86,8 +91,8 @@ def test_the_daily_job_applies_the_rule_and_cannot_undo_it(monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["x", "--apply"])
     assert daily.main() == 0
     # 4 is already true and the date keeps it so although the flag says no; 5 got no answer and is not touched
-    assert written == [([(1, True), (2, False)], False), ([(3, True)], True)]
-    assert "3 in force by date although the flag does not say so" in capsys.readouterr().out
+    assert written == [([(1, True), (2, False), (6, False)], False), ([(3, True)], True)]
+    assert "4 decided by the dates against the flag" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("args,writes", [([], 0), (["--apply"], 2)])
@@ -96,23 +101,26 @@ def test_the_repair_lists_both_directions_and_writes_only_on_apply(monkeypatch, 
     monkeypatch.setattr(repair, "BACKUPS", tmp_path)
     assert repair.main(args) == 0
     out = capsys.readouterr().out
-    assert "false -> true: 1 (1 by date" in out and "true -> false: 1 (0 by date" in out
+    assert "false -> true: 1 (1 by the dates" in out and "true -> false: 2 (1 by the dates" in out
     assert "SAMPLE false -> true 32026R2648" in out and "empty -> set: 1 (true 1)" in out
     assert len(written) == writes and len(list(tmp_path.iterdir())) == (1 if writes else 0)
 
 
-def test_a_law_cellar_missed_is_asked_again(monkeypatch, capsys):
+def test_an_unanswered_law_is_asked_until_it_answers(monkeypatch, capsys):
     written = _wire(monkeypatch, repair)
     calls = []
 
     def flaky(celexes, **k):
         calls.append(list(celexes))
-        return {c: FACTS[c] for c in celexes if c in FACTS and not (len(calls) == 1 and c == "32026R2648")}
+        return {c: FACTS.get(c, {"in_force": None, "end_validity": None, "seen": False}) for c in celexes
+                if not (len(calls) < 3 and c == "32026R2648")}
 
     monkeypatch.setattr(repair, "cellar_facts", flaky)
     assert repair.main([]) == 0 and not written
-    assert calls[1] == ["32026R2648", "32099R0001"]
-    assert "false -> true: 1 (1 by date" in capsys.readouterr().out
+    assert calls[1:] == [["32026R2648"], ["32026R2648"]]
+    out = capsys.readouterr().out
+    assert "still unanswered: 0" in out and "no such CELEX at Cellar: 1 ['32099R0001']" in out
+    assert "false -> true: 1 (1 by the dates" in out
 
 
 def test_too_few_answers_writes_nothing(monkeypatch):

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3.12
 """Keep eu_laws.in_force true to the law, daily; the column's only writer once it is set.
 
-The value is services/laws_in_force.in_force: the Publications Office's flag, except that an act whose entry into
-force has passed and whose stated end of validity has not is in force although the flag still says no (B194,
+The value is services/laws_in_force.in_force: the Publications Office's flag, except that the dates decide where
+they can: not in force once the latest stated end of validity has passed, in force from the entry into force while it
+has not, although the flag lags (B194,
 29 Dec 2026). The rule is applied on every run, so a later run does not undo it.
 
 Audit of 16 Oct 2026: in_force was a snapshot of the LEG_2026-10 export (11 Oct) that nothing refreshed; 10 laws it
@@ -123,7 +124,7 @@ def main() -> int:
         verb = "written" if a.apply else "to write (dry run)"
         print(f"[INFO] Cellar returned {seen} of {len(rows)} laws ({seen / max(len(rows), 1):.1%}) | in_force {verb}: "
               f"{changed} changed (now in force {to_true}, no longer or not yet in force {changed - to_true}; updated_at "
-              f"moved), {filled} filled (updated_at kept); {by_date} in force by date although the flag does not say so")
+              f"moved), {filled} filled (updated_at kept); {by_date} decided by the dates against the flag")
         if budget.report():
             print(f"[INFO] {budget.report()}")
         if stopped and budget.unreachable:   # Cellar down, walled or asking to slow down, not the time budget

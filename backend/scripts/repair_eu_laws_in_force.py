@@ -29,6 +29,7 @@ from scripts import refresh_eu_laws_in_force as daily  # noqa: E402
 from scripts.leg_export_metadata import Budget, CellarDown, cellar_facts  # noqa: E402
 
 SessionLocal = daily.SessionLocal   # one connection per transaction, none while Cellar is read
+ROUNDS = 6
 BACKUPS = Path.home() / ".brubru_tools" / "backups"
 
 
@@ -48,14 +49,20 @@ def main(argv=None) -> int:
     budget = Budget(3600, pace=daily.PACE_SECONDS, pause=daily.PAUSE_SECONDS)
     try:
         facts = cellar_facts([r[1] for r in rows], groups=("dossier",), budget=budget, log=lambda m: None)
-        again = [r[1] for r in rows if not (facts.get(r[1]) or {}).get("seen")]
-        if again:   # a batch Cellar timed out on is asked once more, so its laws are not left out of the list
+        retried = 0
+        for _ in range(ROUNDS):   # a batch Cellar timed out on is asked again until none is left unanswered
+            again = [r[1] for r in rows if r[1] not in facts]
+            if not again:
+                break
+            retried += len(again)
             facts.update(cellar_facts(again, groups=("dossier",), budget=budget, log=lambda m: None))
     except CellarDown as e:
         print(f"[ERROR] Cellar: {e}. Nothing written; run again. {budget.report()}", file=sys.stderr)
         return 1
-    unread = [r[1] for r in rows if not (facts.get(r[1]) or {}).get("seen")]
-    print(f"[INFO] asked twice: {len(again)}; still without an answer: {len(unread)} {unread[-10:]}")
+    unread = [r[1] for r in rows if r[1] not in facts]
+    unknown = [r[1] for r in rows if r[1] in facts and not facts[r[1]].get("seen")]
+    print(f"[INFO] asked again: {retried}; still unanswered: {len(unread)} {unread[:10]}; "
+          f"no such CELEX at Cellar: {len(unknown)} {unknown[:10]}")
     seen = sum(1 for r in rows if (facts.get(r[1]) or {}).get("seen"))
     print(f"[INFO] {len(rows)} laws read, Cellar returned {seen}")
     if seen < daily.MIN_ANSWERED * len(rows):
@@ -68,16 +75,13 @@ def main(argv=None) -> int:
     for label, want in (("false -> true", True), ("true -> false", False)):
         flips = [n for n in changes if n[3] is want]
         by_date = sum(1 for n in flips if n[3] != n[4])
-        print(f"[INFO] {label}: {len(flips)} ({by_date} by date against the Publications Office flag, "
+        print(f"[INFO] {label}: {len(flips)} ({by_date} by the dates against the Publications Office flag, "
               f"{len(flips) - by_date} as the flag says)")
         for _, celex, *_ in flips[:10]:
             f = facts[celex]
             print(f"SAMPLE {label} {celex} entry_into_force={[str(d) for d in entry[celex] or []]} "
                   f"end_of_validity={f.get('end_validity')} flag={f.get('in_force')}")
-    ended = [n for n in news if n[3] is True and (facts[n[1]].get("end_validity") or ["9999"])[-1] < f"{datetime.now():%Y-%m-%d}"]
     print(f"[INFO] empty -> set: {len(fills)} (true {sum(1 for n in fills if n[3])})")
-    print(f"[INFO] flagged in force although every stated end of validity has passed (left as flagged): {len(ended)} "
-          f"{[n[1] for n in ended[:10]]}")
     if not a.apply:
         print("[DONE] dry run: nothing written")
         return 0
