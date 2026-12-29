@@ -3,7 +3,9 @@
 The notices come from the `tenders` table (the TED ingest is its writer). A notice is listed when the EEAS
 is its sole buyer AND the notice identifies it (the organisation identifier "eeas", or the buyer's website
 eeas.europa.eu, asked of TED's search API, together with the name), or when the EEAS is one of several buyers:
-the item then says with whom. A sole-buyer notice with the name only is left out and counted apart.
+the item then says with whom. Two weaker matches are listed and say so in their text (Victor, 29 Dec 2026):
+a sole-buyer notice of 2019 to 2023 with the name only (the old forms carry no identifier), and a closed
+F&T portal procedure with no TED notice under its identifier, which rests on the portal's authority field.
 Competition and prior-information notices only; one item a procedure; nothing the EEAS list already carries from its own site or the F&T portal.
 """
 from __future__ import annotations
@@ -12,6 +14,7 @@ import html
 import re
 import time
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import requests
@@ -28,27 +31,35 @@ _FIELDS = ["publication-number", "notice-type", "publication-date", "buyer-name"
            "organisation-identifier-buyer", "organisation-internet-address-buyer", "procedure-identifier",
            "deadline-receipt-tender-date-lot", "deadline-receipt-request"]
 _NAME = "external action"
+# Name-only notices are accepted up to the end of 2023; a later form carries an identifier.
+NAME_ONLY_UNTIL = 2024
+_BY_NAME = ("Matched by: the buyer's name on the TED notice only; the notice carries no buyer identifier")
+_BY_PORTAL = ("Matched by: the contracting authority the Funding & Tenders portal names; TED has no notice under "
+              "this procedure identifier, so a joint purchase cannot be ruled out")
+_BY_PORTAL_NAME = ("Matched by: the contracting authority the Funding & Tenders portal names; TED's notices give "
+                   "the EEAS's name only, with no buyer identifier")
 _NOTICE_URL = "https://ted.europa.eu/en/notice/-/detail/{}"
 _ROWS = text("""SELECT publication_number, title, description, publication_date, submission_deadline,
                        contract_folder_id
                   FROM tenders
                  WHERE official_name ILIKE '%External Action%' AND coalesce(source, '') <> 'ft_portal'
                  ORDER BY publication_date, publication_number""")
-_HELD = text("""SELECT public_url, body_html, body_txt FROM economy_items
+_HELD = text("""SELECT public_url, body_html, body_txt, title, document_date FROM economy_items
                  WHERE body_code = 'eeas' AND item_type IN ('tender', 'framework')
                    AND coalesce(source_kind, '') <> 'eeas_ted'""")
 
 
-def read_tables() -> tuple[list[dict], str]:
-    """(TED rows naming the EEAS, the text of every item the EEAS list holds from elsewhere). The
+def read_tables() -> tuple[list[dict], str, list]:
+    """(TED rows naming the EEAS, the text of every item the EEAS list holds from elsewhere, those items). The
     session is closed before anything is fetched (B162)."""
     db = SessionLocal()
     try:
         rows = [dict(r) for r in db.execute(_ROWS).mappings()]
-        held = " ".join(f"{r[0]} {r[1] or ''} {r[2] or ''}" for r in db.execute(_HELD))
+        stored = [tuple(r) for r in db.execute(_HELD)]
     finally:
         db.close()
-    return rows, held
+    held = " ".join(f"{r[0]} {r[1] or ''} {r[2] or ''}" for r in stored)
+    return rows, held, [SimpleNamespace(title=r[3], document_date=r[4]) for r in stored]
 
 
 def fetch_notices(numbers: list[str], *, post=requests.post, sleep=time.sleep) -> dict:
@@ -87,7 +98,7 @@ def buyer(notice: dict) -> str:
 
 
 def _day(value) -> datetime | None:
-    first = next(iter(_values(value)), value if isinstance(value, datetime) else None)
+    first = value if isinstance(value, datetime) else next(iter(_values(value)), None)
     if isinstance(first, datetime):
         return first if first.tzinfo else first.replace(tzinfo=timezone.utc)
     try:
@@ -96,10 +107,17 @@ def _day(value) -> datetime | None:
         return None
 
 
-def select(rows: list[dict], notices: dict, held: str) -> tuple[list[dict], dict]:
+def _same_title(title: str | None) -> str:
+    return " ".join(re.findall(r"\w+", (title or "").lower()))
+
+
+def select(rows: list[dict], notices: dict, held: str, listed: list[Item] = ()) -> tuple[list[dict], dict]:
     """The rows to serve, newest notice of each procedure, and what was left out."""
     left: dict = {"not_competition": [], "name_only": [], "not_answered": [], "held": [],
-                  "earlier_notice": []}
+                  "same_title": [], "earlier_notice": []}
+    titles: dict = {}
+    for item in listed:
+        titles.setdefault(_same_title(item.title), []).append(_day(item.document_date))
     by_procedure: dict = {}
     for row in rows:
         number = row["publication_number"]
@@ -111,17 +129,25 @@ def select(rows: list[dict], notices: dict, held: str) -> tuple[list[dict], dict
             left["not_competition"].append(number)
             continue
         who = buyer(notice)
-        if who not in ("own", "joint"):
+        published = _day(row["publication_date"])
+        by_name = who == "name_only" and published is not None and published.year < NAME_ONLY_UNTIL
+        if who not in ("own", "joint") and not by_name:
             left["name_only"].append(number)      # the rows name the EEAS, so "other" is a name TED spells otherwise
             continue
         procedure = str(next(iter(_values(notice.get("procedure-identifier"))), "") or row["contract_folder_id"] or "")
         if (procedure and procedure in held) or re.search(rf"(?<![0-9]){re.escape(number)}(?![0-9])", held):
             left["held"].append(number)
             continue
+        # A name-only notice has no identifier a portal procedure could be matched by: the same title
+        # within a year of an item already listed is the same purchase.
+        if by_name and any(d and abs((published - d).days) <= 365
+                           for d in titles.get(_same_title(row["title"]), [])):
+            left["same_title"].append(number)
+            continue
         key = procedure or number
         if key in by_procedure:
             left["earlier_notice"].append(by_procedure[key]["publication_number"])
-        by_procedure[key] = {**row, "procedure": procedure, "notice": notice,
+        by_procedure[key] = {**row, "procedure": procedure, "notice": notice, "by_name": by_name,
                              "deadline": row["submission_deadline"] or _day(notice.get("deadline-receipt-tender-date-lot")
                                                              or notice.get("deadline-receipt-request"))}
     return list(by_procedure.values()), left
@@ -135,7 +161,8 @@ def _item(row: dict, now: datetime, others: list[str]) -> Item:
              ("Procedure identifier", row["procedure"]),
              ("Published", published.date().isoformat() if published else ""),
              ("Deadline", deadline.date().isoformat() if deadline else "")]
-    lines = [f"{k}: {v}" for k, v in facts if v] + ([_joint_line(others)] if others else []) + [url]
+    how = [_BY_NAME] if row.get("by_name") and not others else []
+    lines = [f"{k}: {v}" for k, v in facts if v] + ([_joint_line(others)] if others else []) + how + [url]
     description = clean(row["description"] or "")
     body = "\n".join(x for x in [title, description, *lines] if x)
     markup = (f"<h1>{html.escape(title)}</h1>" + (f"<p>{html.escape(description)}</p>" if description else "")
@@ -228,8 +255,8 @@ def label_open_notices(items: list[Item], *, ask=None) -> int:
 def portal_history(own: list[Item]) -> list[Item]:
     """The EEAS's closed procedures the F&T portal table holds and no EEAS page names, one a procedure.
     The portal table names the EEAS alone even for a joint purchase, so each procedure is asked of TED by its
-    identifier and listed only when TED shows the EEAS as a buyer: alone with its identifier, or with others,
-    whom the item then names. Nothing is written to `tenders` or to the portal table. A TED refusal raises: that run lists no history (D12)."""
+    identifier. It is listed when TED shows the EEAS as a buyer (alone, or with others, whom the item then
+    names) or has no notice under that identifier; a notice that does not name the EEAS keeps it out. Nothing is written to `tenders` or to the portal table. A TED refusal raises: that run lists no history (D12)."""
     from services.retention import expired_item
 
     db = SessionLocal()
@@ -257,18 +284,25 @@ def portal_history(own: list[Item]) -> list[Item]:
             continue
         candidates.append((procedure, row, portal.get(url) or reference, published, deadline))
     notices = fetch_procedures([c[0] for c in candidates]) if candidates else {}
-    out, joint, left = [], 0, {"no_notice": 0, "name_only": 0, "other": 0}
+    # An empty answer for this many procedures is a fault at TED, not 10 procedures with no notice.
+    if len(candidates) >= 10 and not notices:
+        raise RuntimeError(f"TED answered no notice for any of {len(candidates)} procedures")
+    out, joint, left, matched = [], 0, {"other": 0}, {"no_notice": 0, "name_only": 0}
     for procedure, row, reference, published, deadline in candidates:
         who = procedure_buyer(notices.get(procedure, []))
-        if who in ("own", "joint"):
-            others = partners(notices.get(procedure, []))
-            joint += bool(others)
-            out.append(_portal_item(row, reference, published, deadline, now, others))
-        else:
+        if who == "other":
             left[who] += 1
+            continue
+        others = partners(notices.get(procedure, []))
+        joint += bool(others)
+        how = {"no_notice": _BY_PORTAL, "name_only": _BY_PORTAL_NAME}.get(who)
+        if how:
+            matched[who] += 1
+        out.append(_portal_item(row, reference, published, deadline, now, others, how))
     print(f"[INFO] eeas/tender from the F&T portal table: {len(rows)} closed, {len(out)} listed "
           f"({joint} joint), "
-          f"{named} already named by an EEAS page; left out: "
+          f"{named} already named by an EEAS page; matched by the portal's authority field: "
+          f"{matched['no_notice']} with no TED notice, {matched['name_only']} with the name only on TED; left out: "
           + ", ".join(f"{k} {v}" for k, v in left.items()), flush=True)
     return out
 
@@ -277,14 +311,16 @@ def _procedure(url: str) -> str:
     return re.sub(r"-[A-Z]+$", "", (url or "").rstrip("/").rsplit("/", 1)[-1])
 
 
-def _portal_item(row: dict, reference: str, published, deadline, now: datetime, others: list[str]) -> Item:
+def _portal_item(row: dict, reference: str, published, deadline, now: datetime, others: list[str],
+                 how: str | None = None) -> Item:
     url, title = row["source_url"], clean(row["title"] or f"Procedure {reference}")
     description = clean(row["description"] or "")
     facts = [("Buyer", "European External Action Service (EEAS)"), ("Reference", reference),
              ("Contract type", row["contract_type"] or ""),
              ("Published", published.date().isoformat() if published else ""),
              ("Deadline", deadline.date().isoformat() if deadline else ""), ("Status", "closed")]
-    lines = [f"{k}: {v}" for k, v in facts if v] + ([_joint_line(others)] if others else []) + [url]
+    lines = ([f"{k}: {v}" for k, v in facts if v] + ([_joint_line(others)] if others else [])
+             + ([how] if how else []) + [url])
     return Item(body_code="eeas", item_type="tender", title=title[:300], public_url=url,
                 body_txt="\n".join(x for x in [title, description, *lines] if x),
                 body_html=f"<h1>{html.escape(title)}</h1>"
@@ -297,10 +333,10 @@ def _portal_item(row: dict, reference: str, published, deadline, now: datetime, 
 
 def ted_tenders(own: list[Item]) -> tuple[list[Item], dict]:
     """Items for the EEAS's own TED procedures that `own` (this run's items) and the list do not carry."""
-    rows, held = read_tables()
+    rows, held, stored = read_tables()
     held += " " + " ".join(f"{i.public_url} {i.body_html or ''} {i.body_txt or ''}" for i in own)
     notices = fetch_notices([r["publication_number"] for r in rows]) if rows else {}
-    chosen, left = select(rows, notices, held)
+    chosen, left = select(rows, notices, held, [*own, *stored])
     # The same rule as the history: a later notice of the procedure (an award) may be the one naming partners.
     ids = [r["procedure"] for r in chosen if r["procedure"]]
     try:
@@ -315,8 +351,10 @@ def ted_tenders(own: list[Item]) -> tuple[list[Item], dict]:
     others = [partners(all_notices.get(r["procedure"], []) + [r["notice"]]) for r in chosen]
     now = datetime.now(timezone.utc)
     print("[INFO] eeas/tender from TED: " + f"{len(rows)} notices name the EEAS, {len(chosen)} added "
-          f"({sum(map(bool, others))} joint); left out: "
+          f"({sum(map(bool, others))} joint, {sum(r['by_name'] for r in chosen)} on the name only); left out: "
           + ", ".join(f"{k} {len(v)}" for k, v in left.items()), flush=True)
     if left["name_only"]:
         print(f"[INFO] matched by name only, not added: {' '.join(left['name_only'])}", flush=True)
+    if left["same_title"]:      # to be opened on TED before a load: the title is all that matched them
+        print(f"[INFO] same title as a listed item, not added: {' '.join(left['same_title'])}", flush=True)
     return [_item(r, now, o) for r, o in zip(chosen, others)], left

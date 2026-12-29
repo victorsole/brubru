@@ -58,7 +58,8 @@ def test_a_placeholder_date_counts_as_undated():
 
 def test_every_rule_is_bounded_by_the_floor_and_touches_one_table():
     for r in RULES:
-        assert "2019-01-01" in r.where and ";" not in r.where and r.pk == "id"
+        floor = "2024-01-01" if r.table == "eu_comitology_documents" else "2019-01-01"
+        assert floor in r.where and ";" not in r.where and r.pk == "id"
 
 
 def test_a_run_without_an_export_deletes_small_numbers_only():

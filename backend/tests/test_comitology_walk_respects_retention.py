@@ -51,11 +51,21 @@ def test_the_rule_matches_the_purge(args, expired):
     assert expired_comitology(*args) is expired
 
 
-def test_the_purge_still_cuts_at_2019_so_held_rows_of_2019_to_2023_stay():
-    assert COMITOLOGY_FROM == "2024-01-01" and not expired_comitology("2019-01-01")
+def test_the_cut_off_is_2024():
+    assert COMITOLOGY_FROM == "2024-01-01" and not expired_comitology("2024-01-01", floor=COMITOLOGY_FROM)
     assert expired_comitology("2023-12-31", floor=COMITOLOGY_FROM)
 
 
-def test_the_purge_rule_for_comitology_is_not_the_syncs_start_date():
-    where = next(r.where for r in RULES if r.table == "eu_comitology_documents")
-    assert "2019-01-01" in where and COMITOLOGY_FROM not in where
+@pytest.mark.parametrize("created, start, end, goes", [
+    ("2015-01-01", None, None, True), ("2019-01-01", None, None, True), ("2023-12-31", None, None, True),
+    ("2018-12-01", "2020-01-01", None, True), ("2023-12-01", "2024-01-15", None, False),
+    ("2023-12-01", "2023-12-30", "2024-01-02", False), ("2024-01-01", None, None, False),
+    (None, None, None, False)])
+def test_the_purge_rule_run_by_a_database(created, start, end, goes):
+    import sqlite3
+
+    where = next(r.where for r in RULES if r.table == "eu_comitology_documents").replace("DATE '", "'")
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE d (creation_date, meeting_start_date, meeting_end_date)")
+    db.execute("INSERT INTO d VALUES (?, ?, ?)", (created, start, end))
+    assert db.execute(f"SELECT count(*) FROM d WHERE {where}").fetchone()[0] == int(goes)

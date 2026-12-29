@@ -285,6 +285,12 @@ Every change to <code>/api/v2/*</code>: endpoint additions, response shape tweak
 <li><strong>Not covered:</strong> sheets whose reading did not check out keep no vote until a reading does; pages behind a human check (some Cedefop pages, Parliament's think-tank studies, committee web pages) are not read, and the run says so.</li>
 </ul>
 
+<h3>29 December 2026: committee papers from 2024, more EEAS tenders</h3>
+<ul>
+<li><strong>Removed:</strong> comitology papers of meetings before 2024. <code>/api/v1/specialised/comitology</code> covers 1 January 2024 onwards.</li>
+<li><strong>Added:</strong> <code>/api/v2/eeas/tenders</code> lists the EEAS's TED notices of 2019 to 2023 that carry its name but no buyer identifier, and its closed Funding and Tenders portal procedures that TED holds under no procedure identifier. Each item's text says which of the two it rests on.</li>
+</ul>
+
 <h3>27 December 2026: Brubru's API reads the EU's own open data (round 1)</h3>
 <p>Thirty endpoints were moved from copied web pages to the source's own data: the Publications Office's Cellar, Parliament's Open Data service and DG Competition's case files.</p>
 <ul>

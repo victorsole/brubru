@@ -4,8 +4,8 @@
 Source API discovered via Playwright network capture:
   https://ec.europa.eu/transparency/comitology-register/core/api/front/
 
-Backed by eu_comitology_documents. ~112,832 documents from
-~300 committees overseeing the Commission's implementing acts.
+Backed by eu_comitology_documents: papers of the committees overseeing the Commission's
+implementing acts, from 1 January 2024 (services/retention.py).
 """
 
 from __future__ import annotations
@@ -111,7 +111,7 @@ GET /api/v1/specialised/comitology/documents?document_type_letter=V&limit=20
 A paginated envelope of `ComitologyDocItem` rows.
 
 **Data freshness**
-Documents and meetings from 1 January 2024 are read from the register; those of 2019 to 2023 already held are still served but no longer refreshed. Synced once per day at 04:00 UTC from Comitology Register (ec.europa.eu/transparency/comitology-register). Committee meetings scheduled in advance; documents posted within days.
+Documents and meetings from 1 January 2024 are covered; older committee papers are not held. Synced once per day at 04:00 UTC from Comitology Register (ec.europa.eu/transparency/comitology-register). Committee meetings scheduled in advance; documents posted within days.
 """,
 )
 async def list_documents(
@@ -205,7 +205,7 @@ GET /api/v1/specialised/comitology/committees?dg_code=SANTE
 A paginated envelope of `CommitteeItem` rows.
 
 **Data freshness**
-Documents and meetings from 1 January 2024 are read from the register; those of 2019 to 2023 already held are still served but no longer refreshed. Synced once per day at 04:00 UTC from Comitology Register (ec.europa.eu/transparency/comitology-register). Committee meetings scheduled in advance; documents posted within days.
+Documents and meetings from 1 January 2024 are covered; older committee papers are not held. Synced once per day at 04:00 UTC from Comitology Register (ec.europa.eu/transparency/comitology-register). Committee meetings scheduled in advance; documents posted within days.
 """,
 )
 async def list_committees(
