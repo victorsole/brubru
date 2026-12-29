@@ -34,7 +34,7 @@ from datetime import datetime, timezone
 
 from services.scrapers import eeas_ted
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
-from services.funding.agency_status import deadline_in_text, from_source
+from services.funding.agency_status import _first_date, from_source
 from services.scrapers.economy_common import (Item, SourceBlocked, clean, extract_html, is_outage_page,
                                              note_partial_read)
 
@@ -172,6 +172,60 @@ def tender_page_date(body_txt: str | None, deadline, today) -> datetime | None:
     return day
 
 
+# A delegation words its deadline its own way, in its own language: "Date limite pour la manifestation
+# d'interet : 15/10/2026", "express their interest no later than 27 November 2026", "by 7 August 2026". Only a date
+# after words that ask to send something counts: a page also prints launch, award and building-delivery dates.
+_LABEL = re.compile(r"\b(?:deadline|closing date|time[- ]limit|date limite|d[ée]lai d.envoi|fecha l[ií]mite|data limite|"
+                    r"plazo de presentaci[oó]n|plazo para presentar)\b", re.I)
+_BY = re.compile(r"\b(?:no later than|not later than|on or before|before|by)\b", re.I)
+_ASKS = re.compile(r"\b(?:interest|submi\w+|send|sent|receiv\w+|applications?|e-?mail)\b", re.I)
+_OTHER_DATE = re.compile(r"\b(?:occupation|available for|completion|completed|launch|indicative|indicativa|lancement)\b", re.I)
+_CONDITION = re.compile(r"\b(?:once|after|when|if)\s+(?:the\s+)?$", re.I)
+_CLOSED_WORDS = re.compile(r"\b(?:is|are|has been|now)\s+closed\b|\bhas (?:passed|expired)\b", re.I)
+_ARCHIVED = "THIS CONTENT HAS BEEN ARCHIVED"
+_FOREIGN_MONTHS = {
+    name: english for english, names in zip(_MONTHS, zip(
+        "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(),
+        "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()))
+    for name in names}
+
+
+def _plain_dates(s: str) -> str:
+    """French and Spanish months and two-digit years, rewritten as the date reader knows them."""
+    s = re.sub(r"\b(\d{1,2})(?:er)?(?:\s+de)?\s+(" + "|".join(_FOREIGN_MONTHS) + r")(?:\s+de)?\s+(\d{4})\b",
+               lambda m: f"{m.group(1)} {_FOREIGN_MONTHS[m.group(2).lower()]} {m.group(3)}", s, flags=re.I)
+    return re.sub(r"\b(\d{1,2}/\d{1,2}/)(\d{2})\b", r"\g<1>20\2", s)
+
+
+def eeas_deadline(body_txt: str | None, published: datetime | None = None) -> tuple[datetime | None, bool]:
+    """(the deadline a tender page states, whether it says it is closed). None when it states none; a date
+    before the page's own publication, or more than 400 days after it, is a slip on the page, not a deadline."""
+    s = _plain_dates(re.sub(r"\s+", " ", body_txt or ""))
+    closed = s[:200].upper().find(_ARCHIVED) >= 0
+    found = []      # (where, deadline)
+    for m in _LABEL.finditer(s):
+        if _CONDITION.search(s[max(0, m.start() - 30):m.start()]):
+            continue
+        window = s[m.end():m.end() + 150]
+        if _CLOSED_WORDS.search(window[:80]):
+            closed = True
+            continue
+        hit = _first_date(window)
+        if hit and not _OTHER_DATE.search(window[:hit[0]]):
+            found.append((m.start(), hit[1]))
+    for m in _BY.finditer(s):
+        if not _ASKS.search(s[max(0, m.start() - 200):m.start()]) or \
+                _OTHER_DATE.search(s[max(0, m.start() - 100):m.start()]):
+            continue
+        hit = _first_date(s[m.end():m.end() + 60])
+        if hit and hit[0] < 45:
+            found.append((m.start(), hit[1]))
+    for _, day in sorted(found):
+        if published is None or 0 <= (day.date() - published.date()).days <= 400:
+            return day, closed
+    return None, closed
+
+
 async def _render(page, url: str, *, scrolls: int = 0, settle_ms: int = 2500) -> str | None:
     try:
         await goto_or_stop(page, url, wait_until="networkidle", timeout=55000)
@@ -223,7 +277,8 @@ async def _scrape_listing(item_type: str, path: str, *, fetch_bodies: bool,
                     if item_type == "tender":
                         # The page's own labelled deadline ("Deadline for submission of tenders:
                         # 27/11/2026"); until 26 Oct 2026 no EEAS tender had a deadline or status.
-                        deadline, says_closed = deadline_in_text(it.body_txt)
+                        published = tender_page_date(it.body_txt, None, now.date())
+                        deadline, says_closed = eeas_deadline(it.body_txt, published)
                         it.document_date = tender_page_date(it.body_txt, deadline, now.date())
                         it.extras = {"tender_reference": None, "deadline": deadline,
                                      "status": from_source("closed" if says_closed else None,
