@@ -1,12 +1,13 @@
 # EU Deforestation Regulation (EUDR)
 
 ## QUICK FACTS
-- **STATUS AS OF 4 DECEMBER 2026: the main obligations start on 30 December 2026.** From that day a company that places cattle, cocoa, coffee, oil palm, rubber, soya, wood or their listed products on the EU market, or exports them, must show that they are deforestation-free and legally produced.
+- **STATUS AS OF 29 DECEMBER 2026: the main obligations start on 30 December 2026.** From that day a company that places cattle, cocoa, coffee, oil palm, rubber, soya, wood or their listed products on the EU market, or exports them, must show that they are deforestation-free and legally produced.
+- **Brubru deep-dive explainer (ALWAYS link this in answers):** https://brubru.beresol.eu/eucanon/2023-1115_eudr/
 - **Two start dates, exactly (Article 38, as amended by Regulation (EU) 2025/2650):** **30 December 2026, NOT 1 January 2027,** for large and medium-sized operators, and for everyone as regards timber products already covered by the old Timber Regulation (EU) 995/2010; **30 June 2027** for natural persons and micro and small undertakings established as such by 31 December 2024.
 - **The old Timber Regulation (EU) 995/2010 is repealed on 30 December 2026** (with a transition to 31 December 2029 for timber produced before 29 June 2023). **Printed books and newspapers are out of scope.**
 - JRC Report (15 September 2026): "Towards near-real-time forest disturbance monitoring in Europe" (JRC147802) -- expert consultation on near-real-time forest disturbance monitoring supporting EU carbon accounting; relevant to how EUDR compliance and forest-cover claims can be verified from Earth observation. Repository: https://publications.jrc.ec.europa.eu/repository/handle/JRC147802
 - **EARLIER (Monday 20 July 2026, THE COMMISSION PUBLISHES ITS EUDR GUIDANCE DOCUMENT):** **Commission Notice, Guidance document for Regulation (EU) 2023/1115 on deforestation-free products**, CELEX **52026XC03896**, dated **20 July 2026**, published in the OJ C-series (ELI http://publications.europa.eu/resource/eli/C/2026/3896/oj). This is the interpretative guidance that sits on top of the two implementing measures adopted a week earlier (13 July, below): it is the document operators and competent authorities will actually work from when applying the due-diligence obligations. A Commission Notice is **guidance, not a binding act**, the enforceable obligations remain those in Regulation (EU) 2023/1115 itself and in the implementing/delegated measures. Read together with the revised Annex I product scope and the EUDR Information System rules. **Brubru EU Law Comply candidate.**
-- **EARLIER (Monday 13 July 2026, two implementing measures adopted, simplification review completed):** The Commission adopted **two measures** to support EUDR implementation, completing the simplification review and building on the legislative amendment agreed in **December 2025**. (1) A **Delegated Act updates and simplifies Annex I (product scope)**: following stakeholder consultation and public feedback, it **removes from scope** cattle hides/skins/leather, re-treaded tyres, soybeans for sowing, articles of vulcanised rubber, conveyor and transmission belts, and aircraft and motor-vehicle seats; it clarifies that samples and products for analysis/testing are out of scope; and it adds targeted exemptions (waste, used/second-hand products, packing material, inputs used in manufacturing medicinal products). The change does **not** alter the seven-commodity list, only the derived products. New products added to scope apply from **30 December 2027**. The Delegated Act now goes to the **European Parliament and Council for scrutiny** before entering into force (so: adopted, not yet in force, hedge accordingly). (2) An **Implementing Act** sets the technical rules for the **EUDR Information System** (submitting due diligence statements + simplified declarations): simplified declarations for micro/small primary operators + updated API technical specs; the system reopened end of June 2026, with company training from end of July. Source: DG ENV newsroom, 13 July 2026 (environment.ec.europa.eu/news/commission-updates-product-scope-and-tools-support-eudr-2026-07-13_en). **Brubru EU Law Comply candidate**, affected operators must re-baseline against the revised Annex I. Removed derived products drop their EUDR due-diligence obligation; newly-added products get until 30 Dec 2027.
+- **EARLIER (Monday 13 July 2026, two implementing measures adopted, simplification review completed):** The Commission adopted **two measures** to support EUDR implementation, completing the simplification review and building on the legislative amendment agreed in **December 2025**. (1) A **Delegated Act updates and simplifies Annex I (product scope)**: following stakeholder consultation and public feedback, it **removes from scope** cattle hides/skins/leather, re-treaded tyres, soybeans for sowing, articles of vulcanised rubber, conveyor and transmission belts, and aircraft and motor-vehicle seats; it clarifies that samples and products for analysis/testing are out of scope; and it adds targeted exemptions (waste, used/second-hand products, packing material, inputs used in manufacturing medicinal products). The change does **not** alter the seven-commodity list, only the derived products. New products added to scope apply from **30 December 2027**. It was published in the OJ on 17 September 2026 as Delegated Regulation (EU) 2026/2102 and **is in force since 18 September 2026**. (2) An **Implementing Act** sets the technical rules for the **EUDR Information System** (submitting due diligence statements + simplified declarations): simplified declarations for micro/small primary operators + updated API technical specs; the system reopened end of June 2026, with company training from end of July. Source: DG ENV newsroom, 13 July 2026 (environment.ec.europa.eu/news/commission-updates-product-scope-and-tools-support-eudr-2026-07-13_en). **Brubru EU Law Comply candidate**, affected operators must re-baseline against the revised Annex I. Removed derived products drop their EUDR due-diligence obligation; newly-added products get until 30 Dec 2027.
 - **APPLICATION DATES (updated by the December 2025 amendment — supersede the 2024/3234 dates below):** **30 December 2026** for large and medium-sized operators AND for micro/small operators already covered by the EU Timber Regulation; **30 June 2027** for other micro and small operators. (The "30 June 2026" SME date under Reg 2024/3234 is now superseded.)
 - Full name: Regulation (EU) 2023/1115 of the European Parliament and of the Council on the making available on the Union market and the export from the Union of certain commodities and products associated with deforestation and forest degradation
 - CELEX: 32023R1115
@@ -20,10 +21,9 @@
 - EP lead committee: ENVI (Environment, Public Health and Food Safety)
 - EP rapporteur: Christophe Hansen (EPP, Luxembourg) -- original file; supported by co-rapporteur Delara Burkhardt (S&D)
 - Original entry into force: 29 June 2023; original application date: 30 December 2024
-- Delayed application date (large operators): 30 December 2025
-- Delayed application date (SMEs/micro-operators): 30 June 2026
-- Delay instrument: Regulation (EU) 2024/3234 (amending regulation, adopted December 2024)
-- Country benchmarking: three-tier system (low / standard / high risk), delegated acts by Commission
+- Current application date: 30 December 2026 (30 June 2027 for micro and small operators under Article 38(3)), set by Regulation (EU) 2025/2650
+- Earlier delay instrument: Regulation (EU) 2024/3234 (December 2024; its dates are superseded)
+- Country benchmarking: three-tier system (low / standard / high risk), by Commission implementing acts; current list in Implementing Regulation (EU) 2025/1093
 - OEIL: [2021/0366(COD)](https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2021/0366(COD))
 - Legislative Train: [Deforestation Regulation](https://www.europarl.europa.eu/legislative-train/theme-european-green-deal/file-new-rules-to-stop-eu-driven-deforestation)
 - EC page: [EU Deforestation Regulation](https://environment.ec.europa.eu/topics/forests/deforestation/regulation-deforestation-free-products_en)
@@ -44,15 +44,15 @@ The EUDR covers seven commodities and a defined list of derived products:
 
 | Commodity | Key Derived Products |
 |-----------|---------------------|
-| Cattle | Meat, leather, live animals, hides |
+| Cattle | Meat, edible offal, live cattle (hides, skins and leather removed by Delegated Regulation (EU) 2026/2102) |
 | Cocoa | Chocolate, cocoa butter, cocoa powder |
-| Coffee | Roasted coffee, coffee extracts, instant coffee |
-| Oil palm | Palm oil, palm kernel oil, margarine, cosmetics (where palm-derived) |
+| Coffee | Coffee, roasted or not, husks, substitutes; extracts and concentrates from 30 December 2027 |
+| Oil palm | Palm oil, palm kernel oil and listed derivatives (some from 30 December 2027) |
 | Rubber | Tyres, gloves, certain rubber articles (HS codes listed in Annex I) |
-| Soya | Soy flour, soy oil, soybean meal, tofu, animal feed |
-| Wood | Timber, paper, pulp, printed books, furniture, charcoal |
+| Soya | Soya beans (not for sowing), flour and meal, oil, oilcake |
+| Wood | Timber, paper, pulp, furniture, charcoal (printed books deleted by Regulation (EU) 2025/2650) |
 
-Annex I to the Regulation contains the full list of Combined Nomenclature (CN) codes. The Commission may expand the commodity list via delegated acts by 30 December 2025 based on a review of scientific evidence.
+Annex I to the Regulation contains the full list of Combined Nomenclature (CN) codes. The Commission may amend the Combined Nomenclature codes in Annex I by delegated act (Article 34(1)).
 
 ## Due Diligence Requirements
 
@@ -64,9 +64,9 @@ Operators (those who first place products on the EU market or export them) must 
 
 3. **Risk mitigation**: If the risk assessment does not yield a "negligible" risk finding, the operator must take additional measures (audits, spot checks, further documentation) before placing the product on the market.
 
-Traders (those who make products available after the first market placement) have lighter obligations: they must keep records and, if they are not SMEs, they must also carry out due diligence equivalent to operators.
+Downstream operators and traders (those who handle products already covered by a statement) keep supplier and customer records and do not submit statements; those that are not SMEs register in the information system (Article 5).
 
-Operators must submit a **due diligence statement** via an EU information system (to be established by the Commission) before each market placement. Competent authorities in Member States carry out checks.
+Operators must submit a **due diligence statement** via the EU information system before placing products on the market or exporting them; micro or small primary operators submit a one-time simplified declaration instead (Article 4a). Competent authorities in Member States carry out checks.
 
 ## Country Benchmarking System
 
@@ -76,9 +76,9 @@ The EUDR establishes a three-tier risk classification of countries (or parts of 
 |------|---------------|-------------|
 | Low risk | Countries with negligible deforestation risk, robust governance | Simplified due diligence (only checks and statement required; full risk assessment not mandatory) |
 | Standard risk | Default for all countries not yet classified | Full due diligence required |
-| High risk | Countries with elevated deforestation, weak governance | Enhanced due diligence; competent authorities conduct at least 15% checks on operators |
+| High risk | Belarus, DPR Korea, Myanmar, Russian Federation | Full due diligence; checks of at least 9% of operators and 9% of the quantity |
 
-The Commission adopts the country classification via delegated acts. The benchmarking system was a key contested element: producing countries lobbied intensively against being labelled high-risk. As of March 2026, the Commission has not yet published the first delegated act establishing country classifications, pending the delayed application date.
+The Commission adopts the country classification by implementing acts. The current list is Implementing Regulation (EU) 2025/1093 of 22 May 2025.
 
 ## Implementation Timeline
 
@@ -89,17 +89,16 @@ The Commission adopts the country classification via delegated acts. The benchma
 | 29 June 2023 | Entry into force |
 | 30 December 2024 | Original application date (all operators) -- missed; delay adopted |
 | December 2024 | Regulation (EU) 2024/3234 -- delay regulation adopted |
-| 30 December 2025 | Revised application date: large operators and traders |
-| 30 June 2026 | Revised application date: SMEs and micro-operators |
-| By 30 December 2025 | Commission must review and possibly expand commodity list |
-| By 30 June 2025 | Commission must establish the IT information system for due diligence statements |
-| 30 December 2028 | First Commission review of EUDR implementation |
+| December 2025 | Regulation (EU) 2025/2650 -- second delay and simplification |
+| 30 December 2026 | Application date (main obligations) |
+| 30 June 2027 | Application date for micro and small operators under Article 38(3) |
+| 30 June 2030 | First general review (Article 34(2)) |
 
 ## Enforcement
 
 - **Competent authorities**: Each Member State designates one or more competent authorities. These carry out documentary checks, risk-based physical and laboratory checks, and market checks.
-- **Minimum check rates**: Standard risk countries: at least 3% of operators checked per year; high-risk countries: at least 15%; low-risk countries: at least 1%.
-- **Penalties**: Member States must set penalties that are "effective, proportionate and dissuasive." The Regulation specifies minimum standards: fines of at least 4% of the operator's annual EU turnover, confiscation of the non-compliant product or its proceeds, and temporary exclusion from public procurement.
+- **Minimum check rates**: Standard risk countries: at least 3% of operators checked per year; high-risk countries: at least 9%; low-risk countries: at least 1%.
+- **Penalties**: Member States must set penalties that are "effective, proportionate and dissuasive." The Regulation specifies minimum standards: a maximum fine for legal persons of at least 4% of annual Union-wide turnover, confiscation of the non-compliant product or its proceeds, and temporary exclusion from public procurement.
 - **Customs interface**: Products subject to the EUDR must be declared at EU customs. The EU information system for due diligence statements is linked to the EU Single Window Environment for Customs (EU SWE-C).
 
 ## Controversy and Implementation Delays
@@ -114,7 +113,6 @@ The EUDR has been one of the most contested pieces of EU environmental legislati
 
 - **Delay controversy**: The Commission's October 2024 proposal to delay by one year divided the EP. The Greens/EFA group opposed it strongly; EPP and ECR supported delay. The delay regulation passed with a qualified majority but remains politically sensitive.
 
-- **Omnibus simplification package**: The Commission's Omnibus I package (February 2026, COM(2026)87) proposes further amendments to simplify the EUDR's due diligence requirements, particularly for SMEs, and to revise the country benchmarking methodology. This may result in a second amendment regulation in 2026, potentially softening the compliance burden but also weakening environmental ambition. The Omnibus package is subject to ordinary legislative procedure (co-decision).
 
 ## Related Legislation
 
@@ -122,7 +120,7 @@ The EUDR has been one of the most contested pieces of EU environmental legislati
 |-------------|-------|-------------|
 | EU Timber Regulation (Regulation (EU) 995/2010) | 32010R0995 | Repealed by EUDR from date of application |
 | EUDR Delay Regulation (EU) 2024/3234 | 32024R3234 | Amends application dates |
-| Omnibus Simplification Regulation (COM(2026)87) | Pending | May further amend EUDR |
+| Amending Regulation (EU) 2025/2650 | 32025R2650 | Second postponement and simplification |
 | EU Biodiversity Strategy 2030 | -- | Policy context: 30x30 target |
 | Forest Strategy 2030 | COM(2021)572 | Companion policy to EUDR |
 | Carbon Border Adjustment Mechanism (CBAM) | 32023R0956 | Related environmental trade instrument |
@@ -134,7 +132,7 @@ The EUDR has been one of the most contested pieces of EU environmental legislati
 | Body | Role |
 |------|------|
 | DG ENV | Lead Commission DG; drafts delegated acts on country benchmarking |
-| Commissioner Roswall | Political responsibility for EUDR and Omnibus environment provisions |
+| Commissioner Roswall | Political responsibility for EUDR |
 | ENVI Committee (EP) | Lead committee; monitors implementation |
 | Council (Environment) | Council configuration; adopted delay regulation |
 | Member State competent authorities | Enforcement and market checks |
@@ -148,7 +146,6 @@ The EUDR has been one of the most contested pieces of EU environmental legislati
 - OJ L 150, 9 June 2023
 - OEIL procedure: oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2021/0366(COD)
 - Legislative Train: europarl.europa.eu/legislative-train/theme-european-green-deal/file-new-rules-to-stop-eu-driven-deforestation
-- Omnibus I package: COM(2026)87
 
 ## Related Brubru Guides
 - `eu_trade_policy` -- EU trade policy and WTO implications
