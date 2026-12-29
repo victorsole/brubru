@@ -514,7 +514,7 @@ const VoteCard = ({ vote, onOpen }: { vote: Vote; onOpen: (v: Vote) => void }) =
         <span className="votes-card__date">{vote.vote_date}</span>
       </div>
 
-      <h3 className="votes-card__title">{vote.title}</h3>
+      <h3 className="votes-card__title" title={vote.title || undefined}>{vote.title}</h3>
       {vote.subject && <p className="votes-card__subject">{vote.subject}</p>}
 
       {isCouncil && !hasBreakdown ? (

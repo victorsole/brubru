@@ -18,6 +18,8 @@ from typing import Optional, Dict, Any, List, Tuple
 from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
+from sqlalchemy import text
+from services.tracking.file_dates import started_on_sql
 
 from core.database import SessionLocal
 from models.ep_resolutions import (
@@ -217,9 +219,10 @@ class ResolutionLegislationMatcher:
                 start_date = resolution.adoption_date
                 end_date = resolution.adoption_date + timedelta(days=365 * 3)
 
+                # The file's own start date: our rows' creation says nothing (B210).
                 carriages = self.db.query(LegislativeCarriage).filter(
-                    LegislativeCarriage.created_at >= start_date,
-                    LegislativeCarriage.created_at <= end_date
+                    text(f"{started_on_sql()} BETWEEN :resolved AND :window_end").bindparams(
+                        resolved=start_date, window_end=end_date)
                 ).limit(500).all()
 
                 for carriage in carriages:

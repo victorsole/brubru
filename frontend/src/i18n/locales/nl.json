@@ -5624,6 +5624,7 @@
   "cockpit": {
     "tile": {
       "new_this_week": "Nieuw deze week voor jou",
+      "recently_started": "Onlangs gestart",
       "tracked_files_moving": "Je gevolgde dossiers in beweging",
       "positions_under_stress": "Standpunten onder druk",
       "next_seven_days": "Komende 7 dagen",

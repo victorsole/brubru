@@ -14,6 +14,7 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from sqlalchemy import text
 
+from services.tracking.file_dates import active_on_sql
 from core.database import SessionLocal
 
 
@@ -102,8 +103,7 @@ def topic_spikes(days: int = Query(7, ge=1, le=30), top: int = Query(5, ge=1, le
 
         # 3. legislative_carriages with recent activity
         for row in db.execute(text(
-            "SELECT title FROM legislative_carriages "
-            "WHERE last_updated >= :cutoff OR is_recently_updated = TRUE"
+            f"SELECT title FROM legislative_carriages WHERE {active_on_sql()} >= :cutoff"
         ), {"cutoff": cutoff}).fetchall():
             t = _classify(row[0])
             if t:

@@ -6683,6 +6683,7 @@
   "cockpit": {
     "tile": {
       "new_this_week": "Novedades de esta semana para ti",
+      "recently_started": "Iniciados recientemente",
       "tracked_files_moving": "Tus expedientes en movimiento",
       "positions_under_stress": "Posiciones bajo presión",
       "next_seven_days": "Próximos 7 días",

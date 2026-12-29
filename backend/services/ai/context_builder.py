@@ -4261,18 +4261,25 @@ class ContextBuilder:
             is_eurlex_query = 'eur-lex' in query_lower or 'eurlex' in query_lower or 'celex' in query_lower
 
             results = []
+            from sqlalchemy import text as activity_text
+            from services.tracking.file_dates import active_on_sql
+            latest_activity_first = activity_text(f"{active_on_sql()} DESC NULLS LAST")
 
             if is_recent_query:
-                # Fetch recently added files (last 7 days)
+                # Files that began in the last 7 days, not rows made in them (B210)
+                from sqlalchemy import text as sql_text
+                from services.tracking.file_dates import procedure_sql, started_on_sql
+                started = started_on_sql()
                 seven_days_ago = datetime.utcnow() - timedelta(days=7)
                 recent_query = db.query(LegislativeCarriage, LegislativeTrain).join(
                     LegislativeTrain,
                     LegislativeCarriage.train_id == LegislativeTrain.id,
                     isouter=True
                 ).filter(
-                    LegislativeCarriage.first_seen >= seven_days_ago
+                    sql_text(f"{started} >= :started_since").bindparams(started_since=seven_days_ago.date()),
+                    sql_text(procedure_sql())
                 ).order_by(
-                    LegislativeCarriage.first_seen.desc()
+                    sql_text(f"{started} DESC"), LegislativeCarriage.first_seen.desc()
                 ).limit(10)
                 results = recent_query.all()
 
@@ -4285,7 +4292,7 @@ class ContextBuilder:
                 ).filter(
                     LegislativeCarriage.source == CarriageSourceEnum.OEIL_DIRECT
                 ).order_by(
-                    LegislativeCarriage.last_updated.desc()
+                    latest_activity_first
                 ).limit(10)
                 results = oeil_query.all()
 
@@ -4298,7 +4305,7 @@ class ContextBuilder:
                 ).filter(
                     LegislativeCarriage.source == CarriageSourceEnum.EURLEX
                 ).order_by(
-                    LegislativeCarriage.last_updated.desc()
+                    latest_activity_first
                 ).limit(10)
                 results = eurlex_query.all()
 
@@ -4348,6 +4355,9 @@ class ContextBuilder:
                             match_filters.append(LegislativeCarriage.title.op("~*")(pattern))
                             match_filters.append(LegislativeCarriage.description.op("~*")(pattern))
 
+                from sqlalchemy import text as sql_text
+                from services.tracking.file_dates import active_on_sql
+
                 if match_filters:
                     carriages_query = db.query(LegislativeCarriage, LegislativeTrain).join(
                         LegislativeTrain,
@@ -4356,7 +4366,8 @@ class ContextBuilder:
                     ).filter(
                         or_(*match_filters)
                     ).order_by(
-                        LegislativeCarriage.last_updated.desc()
+                        # the file's own latest activity, not our last write (B210)
+                        sql_text(f"{active_on_sql()} DESC NULLS LAST")
                     ).limit(80)
                     candidates = carriages_query.all()
 
@@ -7102,15 +7113,17 @@ class ContextBuilder:
         # Section C: active OEIL procedures with a key event in the last 7 days
         try:
             from sqlalchemy import text as _sql_text
+            from services.tracking.file_dates import active_on_sql
+            active = active_on_sql()  # the file's own events, not our row's last write (B210)
             db = SessionLocal()
             try:
                 rows = db.execute(_sql_text(
-                    """
-                    SELECT oeil_procedure_ref, current_status, title, last_updated
+                    f"""
+                    SELECT oeil_procedure_ref, current_status, title, {active} AS last_updated
                     FROM legislative_carriages
-                    WHERE last_updated >= :cutoff
-                      AND current_status NOT IN ('ADOPTED', 'WITHDRAWN', 'REJECTED')
-                    ORDER BY last_updated DESC
+                    WHERE {active} >= :cutoff
+                      AND current_status NOT IN ('ADOPTED', 'WITHDRAWN')
+                    ORDER BY {active} DESC
                     LIMIT 15
                     """
                 ), {"cutoff": today - timedelta(days=7)}).fetchall()

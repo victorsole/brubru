@@ -16,9 +16,7 @@ from __future__ import annotations
 
 import argparse
 import logging
-import re
 import sys
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -26,13 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sqlalchemy import JSON, Boolean, Integer, String, column, select, table
 
-from models.legislative_train import (
-    CarriageSourceEnum, CarriageStatusEnum, LegislativeCarriage,
-)
+from models.legislative_train import LegislativeCarriage
+from services.scrapers.oeil_carriage_builder import carriage_from, file_id_for  # noqa: F401
 from services.scrapers.oeil_probe import fetch_epod_union
-from services.scrapers.oeil_procedure_parser import infer_carriage_status
-from services.scrapers.oeil_sync_service import PROCEDURE_TYPE_TO_TEXT_TYPE
-from services.tracking.policy_area_classifier import classify
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("sync_oeil_carriages_from_procedures")
@@ -46,27 +40,6 @@ _PROC = table(
     column("public_url", String), column("served", Boolean),
     column("body_txt", String), column("body_html", String),
 )
-
-
-def file_id_for(reference: str) -> str:
-    return re.sub(r"-+", "-", re.sub(r"[/()]", "-", reference.lower())).strip("-")
-
-
-def carriage_from(row, now: datetime) -> LegislativeCarriage:
-    events = [{"date": e.get("date"), "event_type": e.get("event"), "description": e.get("reference") or None}
-              for e in (row.key_events or [])]
-    status = infer_carriage_status([e["event_type"] for e in events], row.oeil_status) or "tabled"
-    if "lapsed or withdrawn" in (row.oeil_status or "").lower():
-        status = "withdrawn"
-    return LegislativeCarriage(
-        id=uuid.uuid4(), file_id=file_id_for(row.procedure_ref), title=row.title,
-        current_status=CarriageStatusEnum(status), text_type=PROCEDURE_TYPE_TO_TEXT_TYPE[row.procedure_type],
-        oeil_procedure_ref=row.procedure_ref, source=CarriageSourceEnum.OEIL_DIRECT,
-        url=row.public_url, oeil_text_body=row.body_txt, oeil_html_body=row.body_html,
-        oeil_key_events=events, oeil_body_fetched_at=now.replace(tzinfo=None),
-        scraped_at=now, first_seen=now, last_updated=now,
-        policy_areas=classify(row.title or "", "", committee=None),
-    )
 
 
 def missing_rows(session, types, first_year: int) -> list:

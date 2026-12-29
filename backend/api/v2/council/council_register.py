@@ -94,7 +94,7 @@ To see which acts the Council voted on, find the vote on one procedure file, or 
 - `q`: words in the act's title, the Council reference or the sheet's text.
 - `council_configuration`: GAC, FAC, ECOFIN, JHA, EPSCO, COMPET, TTE, AGRIFISH, ENVI, EYCS.
 - `interinstitutional_ref`: a procedure file (format `YYYY/NNNN(COD)`).
-- `published_from`, `published_to`: the date of the sheet.
+- `published_from`, `published_to`: the date of the sheet, not of the meeting.
 - `updated_from`, `updated_to`: when the item last changed in Brubru, for incremental sync.
 - `limit` (default 25, max 100), `page` (1-indexed).
 - `include_removed`: also list sheets a later revision replaced; each names its replacement in `superseded_by`.
@@ -105,7 +105,9 @@ GET /api/v2/council/council-voting-results?limit=5
 ```
 
 **You get back**
-A `PaginatedResponse` of items with `id`, `title`, `document_ref`, `interinstitutional_ref`, `council_configuration`, `votes_for`, `votes_against`, `votes_abstention`, `country_votes`, `pdf_url`, `public_url`, `body_txt`, `body_html`, `document_date`, `creation_date` and `updated_date`.""",
+A `PaginatedResponse` of items with `id`, `title`, `document_ref`, `interinstitutional_ref`, `council_configuration`, `votes_for`, `votes_against`, `votes_abstention`, `country_votes`, `pdf_url`, `public_url`, `body_txt`, `body_html`, `document_date`, `meeting_date`, `creation_date` and `updated_date`.
+
+`title` is the name of the act alone: the short name Brubru's legislative tracker gives the file where it agrees with the sheet, else the name printed on the sheet (budget votes always the sheet's). Titles were improved on 29 December 2026 without moving `updated_date`: if you sync with `updated_from`, read the whole list again once. `meeting_date` is the day of the vote: the day of the Council meeting (the first day of a two-day meeting) or the day a written procedure ended; null when the sheet does not say. `document_date` is the day the sheet was published in the register, which can be days or weeks later.""",
 )
 async def list_council_voting_results(
     request: Request,

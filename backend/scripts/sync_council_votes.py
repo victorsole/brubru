@@ -36,6 +36,7 @@ from sqlalchemy import text
 from core.database import SessionLocal
 from api.v1._council_votes_from_register import _SHEETS, superseded
 from models.ep_vote import EpVote, EpVoteRecord
+from services.scrapers import council_vote_titles as titles
 from services.scrapers.council_votes_client import (
     fetch_pdf, parse_pdf, set_deadline, vision_extract, stored_form, EU27,
 )
@@ -160,7 +161,11 @@ def main(argv=None, today: date | None = None) -> int:
             else:
                 no_image += 1
             store = stored_form(vis)
-            act_title = meta.get("act_title") or sheet["title"]
+            procedure = meta.get("procedure_ref")
+            act_title = titles.sheet_title(meta.get("page_text") or "", sheet["title"],
+                                           titles.short_titles(db, [procedure]).get(procedure), procedure)
+            published = sheet["published_date"].date()
+            met = titles.vote_day(meta.get("page_text") or "")
             config_raw = meta.get("config_raw")
             config = _config_code(config_raw)
             conf = store["breakdown"]["confidence"]
@@ -170,9 +175,9 @@ def main(argv=None, today: date | None = None) -> int:
                   f"abs={store['votes_abstention']} {tag} model={store['breakdown']['vision_model']} :: {(act_title or '')[:46]}")
             vote = EpVote(
                 id=uuid.uuid4(), vote_key=f"council-{sheet['external_id']}", level="council",
-                procedure_ref=meta.get("procedure_ref"),
+                procedure_ref=procedure,
                 title=act_title, subject=config_raw,
-                committee_code=config, vote_date=sheet["published_date"].date(),
+                committee_code=config, vote_date=met or published, sitting_date=met,
                 result="adopted", votes_for=store["votes_for"], votes_against=store["votes_against"],
                 votes_abstention=store["votes_abstention"], vote_type="qmv",
                 country_breakdown={**store["breakdown"], "meeting_no": meta.get("meeting_no"),

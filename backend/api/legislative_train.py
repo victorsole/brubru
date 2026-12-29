@@ -5,7 +5,9 @@ FastAPI endpoints for Legislative Train Schedule data.
 Provides access to trains, carriages, analytics, and user tracking.
 """
 
+import asyncio
 import re
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -37,6 +39,12 @@ from services.scrapers.legislative_train_scraper import LegislativeTrainScraper
 from services.scrapers.legislative_train_enricher import LegislativeTrainEnricher
 from services.scrapers.legislative_train_analyzer import LegislativeTrainAnalyzer
 from services.scrapers.oeil_scraper import OEILScraper
+from services.scrapers.oeil_carriage_builder import (
+    NotOnOeil, PageUnread, carriage_from, fetch_row, stored_row,
+)
+from services.scrapers.oeil_probe import parse_ref
+from services.scrapers.oeil_sync_service import PROCEDURE_TYPE_TO_TEXT_TYPE
+from services.tracking.file_dates import active_on_sql
 from services.tracking.tracked_files_seeder import sync_tracked_files_from_interests, _interest_list
 from services.tracking.pi_committee_crosswalk import keywords_for_interests
 from services.api_clients.eurlex_client import EURLexClient
@@ -622,11 +630,8 @@ def get_tracked_carriages(
             ).first()
 
             if carriage:
-                # Use days_in_current_status from model, or calculate from last_updated
+                # Unknown stays null: our last write is not when the status began (B210).
                 days_in_status = carriage.days_in_current_status
-                if days_in_status is None and carriage.last_updated:
-                    delta = datetime.now(timezone.utc) - carriage.last_updated.replace(tzinfo=timezone.utc)
-                    days_in_status = delta.days
 
                 tracked_files.append({
                     "id": str(track.id),
@@ -660,38 +665,28 @@ def get_hot_this_week_carriages(
     db: Session = Depends(get_db),
     limit: int = 10
 ):
-    """Return up to N carriages with recent activity, ranked by recency.
+    """Return up to N carriages with recent activity, most recent first.
 
     Public endpoint (no auth required) so the suggestion widget renders for
-    anonymous visitors. Filters:
-      - recent activity: is_recently_updated TRUE, or last_updated within 14d,
-        or days_in_current_status < 14
-      - title quality: ignore items whose title is just a CELEX/document
-        identifier (e.g. "CELEX:32016L2370R(01)") or empty. Users can't tell
-        what those are without clicking.
-      - over-fetch then re-rank, so quality filtering doesn't starve the list.
+    anonymous visitors. Activity is the file's own (events, votes, documents in
+    the last 14 days), never the day our row was written (B210). CELEX-only and
+    placeholder titles are skipped; over-fetch so that filter cannot starve the list.
     """
     try:
         from datetime import datetime, timedelta, timezone
         import re
-        from sqlalchemy import or_
+        from sqlalchemy import literal_column
 
-        cutoff = datetime.now(timezone.utc) - timedelta(days=14)
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).date()
+        active = literal_column(active_on_sql())
 
-        # Over-fetch — we filter out low-quality titles client-side
-        carriages = (
-            db.query(LegislativeCarriage)
-              .filter(
-                  or_(
-                      LegislativeCarriage.is_recently_updated.is_(True),
-                      LegislativeCarriage.last_updated >= cutoff,
-                      LegislativeCarriage.days_in_current_status < 14,
-                  )
-              )
-              .order_by(LegislativeCarriage.last_updated.desc().nullslast())
-              .limit(500)  # cover the whole recent window; a batch of placeholder-titled
-              .all()       # OEIL backfills sit at the top of last_updated and would
-        )                  # otherwise crowd out the real-titled hot files.
+        rows = (
+            db.query(LegislativeCarriage, active.label("active_on"))
+              .filter(active >= cutoff)
+              .order_by(active.desc(), LegislativeCarriage.oeil_procedure_ref.desc())
+              .limit(500)
+              .all()
+        )
 
         # CELEX-only titles look like: CELEX:32016L2370R(01), 32016L2370,
         # CELEX:32026D02446 — uninformative, skip.
@@ -736,7 +731,7 @@ def get_hot_this_week_carriages(
             return True
 
         items = []
-        for c in carriages:
+        for c, active_on in rows:
             if not is_meaningful(c.title, c.oeil_procedure_ref):
                 continue
             items.append({
@@ -748,7 +743,9 @@ def get_hot_this_week_carriages(
                 "oeil_procedure_ref": c.oeil_procedure_ref,
                 "celex_numbers": c.celex_numbers or [],
                 "lead_committee": c.lead_committee or (c.committees or [None])[0],
-                "last_updated": c.last_updated.isoformat() if c.last_updated else None,
+                # "last_updated" is what the deployed widget shows: the file's date too.
+                "last_updated": active_on.isoformat(),
+                "last_activity": active_on.isoformat(),
                 "days_in_current_status": c.days_in_current_status,
                 "is_recently_updated": bool(c.is_recently_updated),
             })
@@ -1576,90 +1573,42 @@ async def track_oeil_procedure(
                 "title": existing.title
             }
 
-        # Fetch full OEIL procedure data
-        oeil_scraper = OEILScraper()
+        parsed = parse_ref(procedure_ref)
+        if not parsed or parsed[2] not in PROCEDURE_TYPE_TO_TEXT_TYPE:
+            raise HTTPException(status_code=422, detail=f"Not an OEIL procedure reference: {procedure_ref}")
 
-        try:
-            procedure = await oeil_scraper.get_procedure(procedure_ref)
+        row = stored_row(db, procedure_ref)
+        if row is None:
+            db.commit()  # hand the connection back while OEIL answers
+            try:
+                row = await asyncio.to_thread(fetch_row, procedure_ref)
+            except NotOnOeil:
+                raise HTTPException(status_code=404, detail=f"Procedure not found in OEIL: {procedure_ref}")
+            except PageUnread as e:
+                logger.warning(f"[WARN] track/oeil: {e}")
+                raise HTTPException(status_code=503, detail="OEIL did not give the page; try again later")
 
-            if not procedure or isinstance(procedure, dict) and procedure.get("error"):
-                raise HTTPException(
-                    status_code=404,
-                    detail=f"Procedure not found in OEIL: {procedure_ref}"
-                )
+        carriage = carriage_from(row, datetime.now(timezone.utc))
+        db.add(carriage)
+        db.flush()  # Get the ID
+        db.add(UserCarriageTrack(user_id=current_user.id, carriage_id=carriage.id))
+        db.commit()
 
-            # Extract basic info from OEIL data
-            basic_info = procedure.get("basic_info", {})
-            key_players = procedure.get("key_players", {})
-
-            title = basic_info.get("title") or f"Procedure {procedure_ref}"
-            status = basic_info.get("status", "")
-
-            # Map OEIL status to our status enum
-            status_mapping = {
-                "awaiting": CarriageStatusEnum.TABLED,
-                "committee": CarriageStatusEnum.TABLED,
-                "plenary": CarriageStatusEnum.CLOSE_TO_ADOPTION,
-                "completed": CarriageStatusEnum.COMPLETED,
-                "adopted": CarriageStatusEnum.ADOPTED,
-                "rejected": CarriageStatusEnum.WITHDRAWN,
-                "withdrawn": CarriageStatusEnum.WITHDRAWN,
-            }
-
-            carriage_status = CarriageStatusEnum.ANNOUNCED  # default
-            status_lower = status.lower()
-            for key, enum_val in status_mapping.items():
-                if key in status_lower:
-                    carriage_status = enum_val
-                    break
-
-            # Extract committee info
-            committee_responsible = key_players.get("committee_responsible", {})
-            lead_committee = committee_responsible.get("code") if isinstance(committee_responsible, dict) else None
-
-            # Create new carriage
-            file_id = f"oeil-{procedure_ref.replace('/', '-').replace('(', '-').replace(')', '')}"
-
-            carriage = LegislativeCarriage(
-                file_id=file_id,
-                title=title,
-                description=basic_info.get("title"),  # OEIL often has extended title in description
-                current_status=carriage_status,
-                source=CarriageSourceEnum.OEIL_DIRECT,
-                oeil_procedure_ref=procedure_ref,
-                oeil_procedure_data=procedure,
-                lead_committee=lead_committee,
-            )
-
-            db.add(carriage)
-            db.flush()  # Get the ID
-
-            # Create tracking entry
-            track = UserCarriageTrack(
-                user_id=current_user.id,
-                carriage_id=carriage.id
-            )
-            db.add(track)
-            db.commit()
-
-            return {
-                "message": "Created and tracking new OEIL procedure",
-                "carriage_id": str(carriage.id),
-                "procedure_ref": procedure_ref,
-                "title": title,
-                "status": carriage_status.value,
-                "source": "oeil_direct"
-            }
-
-        finally:
-            await oeil_scraper.close()
+        return {
+            "message": "Created and tracking new OEIL procedure",
+            "carriage_id": str(carriage.id),
+            "procedure_ref": procedure_ref,
+            "title": carriage.title,
+            "status": carriage.current_status.value,
+            "source": "oeil_direct"
+        }
 
     except HTTPException:
         raise
     except Exception as e:
         logger.exception(f"Failed to track OEIL procedure: {str(e)}")
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to track procedure: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to track procedure")
 
 
 # ===== Amendment Cross-Reference Endpoints (Priority #4) =====

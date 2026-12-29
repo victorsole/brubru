@@ -33,6 +33,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from models.user import User
+from services.tracking.file_dates import procedure_sql, started_on_sql
 from services.personalization.greeting_service import resolve_greeting_language
 
 
@@ -834,13 +835,15 @@ def _briefing_new_file_match(
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=NEW_FILE_WINDOW_DAYS)
     try:
+        started = started_on_sql()
         rows = db.execute(
             text(
-                """
+                f"""
                 SELECT id, title, short_title, oeil_procedure_ref, policy_areas,
                        COUNT(*) OVER () AS total_count
                 FROM legislative_carriages
-                WHERE first_seen >= :cutoff
+                WHERE {started} >= :cutoff
+                  AND {procedure_sql()}
                   AND EXISTS (
                       SELECT 1 FROM unnest(policy_areas) AS area_v
                       WHERE EXISTS (
@@ -850,11 +853,11 @@ def _briefing_new_file_match(
                              OR LOWER(interest_v) LIKE '%' || LOWER(area_v) || '%'
                       )
                   )
-                ORDER BY first_seen DESC
+                ORDER BY {started} DESC, first_seen DESC
                 LIMIT 3
                 """
             ),
-            {"cutoff": cutoff, "interests": interests},
+            {"cutoff": cutoff.date(), "interests": interests},
         ).mappings().all()
     except Exception as exc:
         logger.warning("new_file_match query failed: %s", exc)
@@ -1285,11 +1288,13 @@ def _briefing_weekly_digest(
 
     if interests:
         try:
+            started = started_on_sql()
             rows = db.execute(
                 text(
-                    """
+                    f"""
                     SELECT title FROM legislative_carriages
-                    WHERE first_seen > :since
+                    WHERE {started} > :since
+                      AND {procedure_sql()}
                       AND EXISTS (
                           SELECT 1 FROM unnest(policy_areas) AS area_v
                           WHERE EXISTS (
@@ -1299,11 +1304,11 @@ def _briefing_weekly_digest(
                                  OR LOWER(interest_v) LIKE '%' || LOWER(area_v) || '%'
                           )
                       )
-                    ORDER BY first_seen DESC
+                    ORDER BY {started} DESC, first_seen DESC
                     LIMIT 10
                     """
                 ),
-                {"since": since, "interests": interests},
+                {"since": since.date(), "interests": interests},
             ).mappings().all()
             new_matches = len(rows)
             new_match_titles = [r["title"] for r in rows[:3]]

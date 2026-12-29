@@ -11,7 +11,9 @@ same `policy_areas` join key. Two signals:
 
 Combination (precision first, honest blank last):
   body ∩ text  -> that intersection      (both agree: most precise)
-  text only    -> the text leaves        (text-driven)
+  text only    -> the text leaves        (text-driven), plus the lead committee's
+                  leaf when that committee has exactly one (TRAN is Transport
+                  whatever words the title uses; not JURI, which is horizontal)
   one body leaf-> that leaf               (unambiguous body, e.g. DG AGRI)
   many body    -> all body leaves         (broad body remit, e.g. committee ENVI)
   nothing      -> []                      (leave blank, never force)
@@ -57,8 +59,19 @@ def _leaf_patterns() -> List[tuple]:
     return out
 
 
+# "environment" in the sense of a system or setting, not of nature: the European
+# maritime single window environment is an IT interface, not an environmental file.
+_NOT_NATURE = re.compile(
+    r"\b(single[ -]window|online|digital|business|working|work|trading|investment|regulatory|security) environment\b")
+
+
+# JURI takes files for their legal form (patents, company law, copyright), so its single
+# leaf does not say what such a file is about.
+_HORIZONTAL = {"JURI"}
+
+
 def _text_leaves(text: str) -> set:
-    t = (text or "").lower()
+    t = _NOT_NATURE.sub(r"\1", (text or "").lower())
     res = set()
     for name, pats in _leaf_patterns():
         for kind, p in pats:
@@ -157,7 +170,8 @@ def classify(
     if inter:
         return sorted(inter)
     if text_leaves:
-        return sorted(text_leaves)
+        lead = leaves_for_committee(committee) if committee and committee not in _HORIZONTAL else []
+        return sorted(text_leaves | set(lead) if len(lead) == 1 else text_leaves)
     if len(body) == 1:
         return list(body)
     if body:

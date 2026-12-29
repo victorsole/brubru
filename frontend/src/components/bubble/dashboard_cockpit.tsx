@@ -184,6 +184,7 @@ interface TileShellProps {
   emptyState: TileEmptyState | null;
   drillPath: string;
   chatPrompt: string | null;
+  titleOverride?: string;
   children: React.ReactNode;
   folded: boolean;
   onToggleFold: () => void;
@@ -201,6 +202,7 @@ const TileShell = ({
   emptyState,
   drillPath,
   chatPrompt,
+  titleOverride,
   children,
   folded,
   onToggleFold,
@@ -258,7 +260,7 @@ const TileShell = ({
           <Icon path={TILE_ICONS[tileKey]} size={1} color="#0693E3" />
         </span>
         <h3 className="dashboard-cockpit__tile-title">
-          {t('cockpit.tile.' + tileKey, TILE_LABELS[tileKey])}
+          {titleOverride ?? t('cockpit.tile.' + tileKey, TILE_LABELS[tileKey])}
         </h3>
         {!emptyState && total > 0 && (
           <span className="dashboard-cockpit__tile-count">{total}</span>
@@ -729,6 +731,11 @@ export const DashboardCockpit = () => {
             <TileShell
               key={key}
               tileKey={key}
+              titleOverride={
+                key === 'new_this_week' && t.new_this_week.is_fallback
+                  ? i18nT('cockpit.tile.recently_started', 'Recently started')
+                  : undefined
+              }
               total={tile.total}
               emptyState={tile.empty_state}
               drillPath={tile.drill_down_path}

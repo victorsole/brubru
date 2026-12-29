@@ -29,6 +29,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from models.legislative_train import LegislativeCarriage
+from services.tracking.file_dates import started_on_sql
 
 
 logger = logging.getLogger(__name__)
@@ -234,9 +235,10 @@ def _fetch_related_files(
     if not pa_list:
         return []
     try:
+        started = started_on_sql()
         rows = db.execute(
             text(
-                """
+                f"""
                 SELECT
                     id::text                AS carriage_id,
                     title,
@@ -244,12 +246,13 @@ def _fetch_related_files(
                     current_status,
                     lead_committee,
                     policy_areas,
-                    first_seen
+                    first_seen,
+                    {started} AS started
                 FROM legislative_carriages
                 WHERE id::text != :exclude_id
-                  AND first_seen >= CURRENT_DATE - (INTERVAL '1 day' * :lookback)
+                  AND {started} >= CURRENT_DATE - (INTERVAL '1 day' * :lookback)
                   AND policy_areas::text[] && CAST(:policy_areas AS text[])
-                ORDER BY first_seen DESC
+                ORDER BY started DESC, first_seen DESC
                 LIMIT :limit
                 """
             ),

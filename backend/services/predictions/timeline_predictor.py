@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from sqlalchemy.orm import Session
+from sqlalchemy import text
+from services.tracking.file_dates import active_on_sql
 from sqlalchemy import func, and_, or_
 
 from core.database import SessionLocal
@@ -301,7 +303,7 @@ class TimelinePredictor:
 
             # Get candidates
             candidates = query.order_by(
-                LegislativeCarriage.last_updated.desc()
+                text(f"{active_on_sql()} DESC NULLS LAST")
             ).limit(100).all()
 
             # Score by title similarity

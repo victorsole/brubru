@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from core.database import get_db
 from models.user import User
+from services.tracking.file_dates import procedure_sql, started_on_sql
 from schemas.dashboard_schemas import (
     CalendarEventItem,
     ComplianceSignalItem,
@@ -164,6 +165,7 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
 
     rows: Iterable[Any]
     overlap = _policy_overlap_sql("policy_areas")
+    started = started_on_sql()
     try:
         rows = db.execute(
             text(
@@ -174,16 +176,17 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
                     oeil_procedure_ref AS procedure_ref,
                     current_status,
                     policy_areas,
-                    first_seen
+                    CAST({started} AS timestamp) AS started
                 FROM legislative_carriages
-                WHERE first_seen >= :cutoff
+                WHERE {started} >= :cutoff
+                  AND {procedure_sql()}
                   AND {overlap}
-                ORDER BY first_seen DESC
+                ORDER BY started DESC, first_seen DESC
                 LIMIT :limit
                 """
             ),
             {
-                "cutoff": cutoff,
+                "cutoff": cutoff.date(),
                 "policy_interests": interests,
                 "limit": TILE_ITEM_LIMIT,
             },
@@ -207,12 +210,13 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
             matched_interests=[
                 a for a in (row.get("policy_areas") or []) if a in interests
             ],
-            created_at=row.get("first_seen"),
+            created_at=row.get("started"),
         )
         for row in rows
     ]
 
-    if not items:
+    fallback = not items
+    if fallback:
         # Nothing brand-new this week: fall back to a live preview of the most
         # recent files matching the user's interests, so the tile mirrors the
         # legislative tracker rather than going blank.
@@ -222,10 +226,11 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
                     f"""
                     SELECT id::text AS carriage_id, title,
                            oeil_procedure_ref AS procedure_ref, current_status,
-                           policy_areas, first_seen
+                           policy_areas, CAST({started} AS timestamp) AS started
                     FROM legislative_carriages
                     WHERE {overlap}
-                    ORDER BY first_seen DESC NULLS LAST
+                      AND {procedure_sql()} AND {started} IS NOT NULL
+                    ORDER BY started DESC NULLS LAST, first_seen DESC
                     LIMIT :limit
                     """
                 ),
@@ -242,12 +247,13 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
             try:
                 fb = db.execute(
                     text(
-                        """
+                        f"""
                         SELECT id::text AS carriage_id, title,
                                oeil_procedure_ref AS procedure_ref, current_status,
-                               policy_areas, first_seen
+                               policy_areas, CAST({started} AS timestamp) AS started
                         FROM legislative_carriages
-                        ORDER BY first_seen DESC NULLS LAST
+                        WHERE {procedure_sql()} AND {started} IS NOT NULL
+                        ORDER BY started DESC NULLS LAST, first_seen DESC
                         LIMIT :limit
                         """
                     ),
@@ -269,7 +275,7 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
                 ),
                 policy_areas=list(row.get("policy_areas") or []),
                 matched_interests=[a for a in (row.get("policy_areas") or []) if a in interests],
-                created_at=row.get("first_seen"),
+                created_at=row.get("started"),
             )
             for row in fb
         ]
@@ -292,7 +298,11 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
         items=items,
         total=len(items),
         drill_down_path=drill,
-        chat_handoff_prompt=handoff,
+        # Older files are never shown as "new": the tile says "Recently started".
+        is_fallback=fallback,
+        chat_handoff_prompt=(
+            "Brief me on the most recently started EU legislative files." if fallback else handoff
+        ),
     )
 
 

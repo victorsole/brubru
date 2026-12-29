@@ -339,14 +339,16 @@ export const LegislativeFileDetail = () => {
             </div>
 
             {/* EP Legislative Train — editorial "state of play" narrative */}
-            {selectedFile.legislative_train_summary && (
+            {(selectedFile.legislative_train_summary || selectedFile.legislative_train_url) && (
               <div className="legislative-file-detail__section legislative-file-detail__train">
                 <h3>{t('fileDetail.legislativeTrain')}</h3>
-                <div className="legislative-file-detail__train-body">
-                  {selectedFile.legislative_train_summary.split('\n\n').map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </div>
+                {selectedFile.legislative_train_summary && (
+                  <div className="legislative-file-detail__train-body">
+                    {selectedFile.legislative_train_summary.split('\n\n').map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                  </div>
+                )}
                 {selectedFile.legislative_train_url && (
                   <a
                     className="legislative-file-detail__train-source"
