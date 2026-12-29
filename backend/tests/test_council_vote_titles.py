@@ -1,0 +1,87 @@
+"""B188: a Council vote row holds the act's name, not the note's heading."""
+from datetime import date
+from types import SimpleNamespace
+
+import pytest
+
+from scripts import repair_council_vote_titles as repair
+from services.scrapers import council_vote_titles as titles
+
+BULLET = ("• Voting result - DIRECTIVE OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL amending "
+          "Directives 2014/65/EU and (EU) 2022/2557 as regards small and medium -sized enterprises "
+          "to small mid -cap enterprises • Adoption of the legislative act • 4221st meeting of the "
+          "COUNCIL OF THE EUROPEAN UNION (Environment), 11 December 2026, Brussels The outcome of "
+          "voting on the abovementioned legislative act is attached to this note.")
+WRITTEN = ("Council of the European Union Brussels, 2 July 2026 (OR. en) 11513 /26 Interinstitutional "
+           "File: 2025/0429 (COD) NOTE From: General Secretariat of the Council To: Delegations "
+           "Subject: Voting result Position of the Council at first reading with a view to the adoption "
+           "of a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on a temporary derogation from "
+           "Directive 2002/58/EC - Adoption of the Council's position at first reading - Outcome of the "
+           "written procedure completed on 2 July 2026")
+BUDGET = ("Voting result - Joint text on the general budget of the European Union for 2027 - Approval "
+          "- 4213th meeting of the COUNCIL OF THE EUROPEAN UNION (Agriculture and Fisheries) "
+          "23 November 2026, Brussels")
+NESTED = ("4214th meeting of the Council of the European Union (Transport, Telecommunications and "
+          "Energy Council (Transport)), 30 November 2026, Brussels")
+
+
+@pytest.mark.parametrize("note, name", [
+    (BULLET, "Directive amending Directives 2014/65/EU and (EU) 2022/2557 as regards small and "
+             "medium-sized enterprises to small mid-cap enterprises"),
+    (WRITTEN, "Regulation on a temporary derogation from Directive 2002/58/EC"),
+    (BUDGET, "Joint text on the general budget of the European Union for 2027"),
+    ("COUNCIL DIRECTIVE amending Directive 2006/112/EC ■ Adoption of the legislative act ■",
+     "Council Directive amending Directive 2006/112/EC"),
+    # The other direction: a name that is already clean stays whole, dashes and all.
+    ("Regulation on the EU - Mercosur Partnership Agreement",
+     "Regulation on the EU - Mercosur Partnership Agreement"),
+    ("Directive on the adoption of children and the approval of vehicles",
+     "Directive on the adoption of children and the approval of vehicles"),
+    ("Regulation on the outcome of public meetings",
+     "Regulation on the outcome of public meetings"),
+])
+def test_note_title_is_the_act_name_only(note, name):
+    assert titles.note_act_title(note) == name
+
+
+@pytest.mark.parametrize("junk", [
+    '"> Interinstitutional file: 2025/0429(COD) Subject matters: INF, VOTE <li class="',
+    "Council of the European Union Brussels, 2 July 2026 (OR. en) NOTE To: Delegations",
+    "Voting result", "", "\"><li class=\"ecl-item\">",
+])
+def test_a_page_with_no_heading_gives_no_title(junk):
+    assert titles.note_act_title(junk) is None
+
+
+def test_the_tracker_short_name_is_used_only_when_it_names_the_same_act():
+    chemicals = "REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on chemical products"
+    wrong = "CO2 emission performance standards for new light duty vehicles"
+    assert titles.readable_title(chemicals, wrong, "2025/0531(COD)") == "Regulation on chemical products"
+    assert titles.readable_title(chemicals, "Simplification of chemical products", "2025/0531(COD)") \
+        == "Simplification of chemical products"
+    assert titles.readable_title(BUDGET, "General budget 2027", "2026/0196(BUD)") \
+        == "Joint text on the general budget of the European Union for 2027"
+    assert titles.readable_title("", "Proposal establishing an EU talent pool", None) \
+        == "Establishing an EU talent pool"
+
+
+def test_meeting_configuration_and_day():
+    assert titles.meeting(NESTED) == ("4214", "Transport, Telecommunications and Energy Council (Transport)")
+    assert titles.vote_day(NESTED) == date(2026, 11, 30)
+    assert titles.vote_day(WRITTEN) == date(2026, 7, 2)
+    two_days = "meeting of the COUNCIL OF THE EUROPEAN UNION (Education) 11-12 May 2026"
+    assert titles.vote_day(two_days, published=date(2026, 5, 20)) == date(2026, 5, 12)
+    assert titles.vote_day(two_days, published=date(2026, 5, 11)) == date(2026, 5, 11)
+    assert titles.vote_day("no meeting here, 3 May 2026") is None
+
+
+def test_the_repair_fills_the_fragment_row_and_touches_no_count():
+    row = {"vote_key": "council-ST-11513-2026-INIT", "title": '"> Interinstitutional file: 2025/0429',
+           "subject": None, "vote_date": None, "sitting_date": None, "procedure_ref": "2025/0429(COD)",
+           "sheet_title": "Voting result", "body": WRITTEN,
+           "published_date": SimpleNamespace(date=lambda: date(2026, 7, 2)),
+           "short_title": "Temporary derogation from the ePrivacy Directive 2002/58/EC"}
+    new = repair.repaired(row)
+    assert new["title"] == "Temporary derogation from the ePrivacy Directive 2002/58/EC"
+    assert new["vote_date"] == new["sitting_date"] == date(2026, 7, 2)
+    assert "votes_" not in repair._UPDATE and "country_breakdown" not in repair._UPDATE

@@ -25,6 +25,8 @@ import time
 from datetime import date
 from typing import Dict, List, Optional, Tuple
 
+from services.scrapers import council_vote_titles as titles
+
 logger = logging.getLogger(__name__)
 
 _TAG = re.compile(r"<[^>]+>")
@@ -61,16 +63,6 @@ def fetch_pdf(pdf_url: str) -> Optional[bytes]:
 
 
 _PROC = re.compile(r"Interinstitutional File:\s*(\d{4}/\d{3,4}\s*\([A-Z]{2,4}\))")
-# page-1 act title: "Subject: Voting result - <TITLE> - Adoption ... | NNNNth meeting ..."
-_TITLE = re.compile(
-    r"Subject:\s*Voting result\s*[-–]?\s*(.*?)\s*"
-    r"(?:-\s*Adoption of the legislative act|\d{3,4}\w{0,2}\s+meeting of the COUNCIL)",
-    re.I)
-# meeting line: "NNNNth meeting of the COUNCIL OF THE EUROPEAN UNION (CONFIG) DATE, PLACE"
-_MEET = re.compile(
-    r"(\d{3,4})\w{0,2}\s+meeting of the COUNCIL OF THE EUROPEAN UNION\s*\(([^)]+)\)", re.I)
-
-
 def prepare_image(image) -> bytes:
     """PNG of the sheet cut to its content, longest side IMAGE_SIDE.
 
@@ -96,8 +88,7 @@ def parse_pdf(pdf_bytes: bytes) -> Dict:
     pages = len(r.pages)
     p1 = re.sub(r"\s+", " ", (r.pages[0].extract_text() or "")) if pages else ""
     proc = _PROC.search(p1)
-    title_m = _TITLE.search(p1)
-    meet_m = _MEET.search(p1)
+    meeting_no, config_raw = titles.meeting(p1)
     img = None
     if pages >= 2:
         try:
@@ -110,9 +101,10 @@ def parse_pdf(pdf_bytes: bytes) -> Dict:
     return {
         "pages": pages,
         "procedure_ref": re.sub(r"\s+", "", proc.group(1)) if proc else None,
-        "act_title": _clean(title_m.group(1)) if title_m else None,
-        "config_raw": _clean(meet_m.group(2)) if meet_m else None,
-        "meeting_no": meet_m.group(1) if meet_m else None,
+        "act_title": titles.note_act_title(p1) if "voting result" in p1.lower() else None,
+        "config_raw": config_raw,
+        "meeting_no": meeting_no,
+        "page_text": p1,
         "has_vote_image": img is not None,
         "vote_image": img,
     }
