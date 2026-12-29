@@ -40,6 +40,10 @@ def test_the_funding_directory_serves_the_same_read_figure_and_no_indicative_one
     emfaf = _to_item(by["EMFAF"], with_body=False)
     assert (emfaf.amount_eur, emfaf.budget_price_basis) == (6_108_000_000, "current prices")
     assert emfaf.budget_source == "Regulation (EU) 2021/1139, Art. 4(1)"
-    health = _to_item(by["EU4Health"], with_body=False)
-    assert health.amount_eur is None and health.budget_source is None
-    assert "2024/765" in by["EU4Health"]["budget_note"] and "2.055" in by["EU4Health"]["budget_note"]
+    for acronym, amount, top_up in (("EU4Health", 2.446e9, "2.055"), ("Erasmus+", 24.574e9, "1.7"),
+                                    ("Creative Europe", 1.842e9, "0.6"), ("CERV", 641_705_000, "0.8"),
+                                    ("Horizon Europe", 86.123e9, "3")):
+        item = _to_item(by[acronym], with_body=False)      # the article's current-prices figure, one price basis
+        assert (item.amount_eur, item.budget_price_basis) == (round(amount, 2), "current prices"), acronym
+        assert "Art." in item.budget_source
+        assert f"EUR {top_up} billion in 2018 prices, not included here" in by[acronym]["budget_note"], acronym

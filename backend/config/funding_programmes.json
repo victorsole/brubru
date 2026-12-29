@@ -21,16 +21,16 @@
    "dg": "DG RTD",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 95.5,
+   "budget_eur_bn": 86.123,
    "apply_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/programmes/horizon",
    "founding_act": {
     "celex": "32021R0695",
     "published": "2021-05-12",
     "title": "Regulation (EU) 2021/695 of the European Parliament and of the Council of 28 April 2021 establishing Horizon Europe – the Framework Programme for Research and Innovation, laying down its rules for participation and dissemination, and repealing Regulations (EU) No 1290/2013 and (EU) No 1291/2013 (Text with EEA relevance)"
    },
-   "budget_price_basis": null,
-   "budget_source": null,
-   "budget_note": "Indicative figure, not one stated by the founding act. Art. 12(1) of Regulation (EU) 2021/695, as amended by Regulation (EU) 2024/795, states EUR 86.123 billion (specific programme and EIT) and EUR 9.453 billion (defence research) in current prices; further resources are given separately."
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/695, Art. 12(1), as amended by Regulation (EU) 2024/795",
+   "budget_note": "The specific programme and the EIT; the same article gives a further EUR 9.453 billion for defence research. Annex II of the MFF Regulation, as replaced by Regulation (EU, Euratom) 2024/765, adds an allocation of EUR 3 billion in 2018 prices, not included here."
   },
   {
    "programme": "Euratom Research and Training Programme",
@@ -523,16 +523,16 @@
    "dg": "DG SANTE",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 5.3,
+   "budget_eur_bn": 2.446,
    "apply_url": "https://hadea.ec.europa.eu/programmes/eu4health_en",
    "founding_act": {
     "celex": "32021R0522",
     "published": "2021-03-26",
     "title": "Regulation (EU) 2021/522 of the European Parliament and of the Council of 24 March 2021 establishing a Programme for the Union’s action in the field of health (‘EU4Health Programme’) for the period 2021-2027, and repealing Regulation (EU) No 282/2014 (Text with EEA relevance)"
    },
-   "budget_price_basis": null,
-   "budget_source": null,
-   "budget_note": "Indicative figure, not one stated by the founding act. Art. 5 of Regulation (EU) 2021/522 states EUR 2.446 billion in current prices. Its additional allocation, in Annex II of the MFF Regulation as replaced by Regulation (EU, Euratom) 2024/765, is EUR 2.055 billion in 2018 prices (EUR 2.9 billion before that). The indicative headline figure predates that cut."
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/522, Art. 5(1)",
+   "budget_note": "Annex II of the MFF Regulation, as replaced by Regulation (EU, Euratom) 2024/765, adds an allocation of EUR 2.055 billion in 2018 prices, not included here."
   },
   {
    "programme": "EU Solidarity Fund",
@@ -597,16 +597,16 @@
    "dg": "DG EAC",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 26.2,
+   "budget_eur_bn": 24.574,
    "apply_url": "https://erasmus-plus.ec.europa.eu/opportunities",
    "founding_act": {
     "celex": "32021R0817",
     "published": "2021-05-28",
     "title": "Regulation (EU) 2021/817 of the European Parliament and of the Council of 20 May 2021 establishing Erasmus+: the Union Programme for education and training, youth and sport and repealing Regulation (EU) No 1288/2013 (Text with EEA relevance)"
    },
-   "budget_price_basis": null,
-   "budget_source": null,
-   "budget_note": "Indicative figure, not one stated by the founding act. Art. 17 of Regulation (EU) 2021/817 states EUR 24.574 billion in current prices, plus EUR 1.7 billion in 2018 prices."
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/817, Art. 17(1)",
+   "budget_note": "Annex II of the MFF Regulation, as replaced by Regulation (EU, Euratom) 2024/765, adds an allocation of EUR 1.7 billion in 2018 prices, not included here."
   },
   {
    "programme": "European Solidarity Corps",
@@ -673,16 +673,16 @@
    "dg": "DG JUST",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 1.55,
+   "budget_eur_bn": 0.641705,
    "apply_url": "https://commission.europa.eu/about/departments-and-executive-agencies/justice-and-consumers/justice-and-consumers-funding-tenders_en",
    "founding_act": {
     "celex": "32021R0692",
     "published": "2021-05-05",
     "title": "Regulation (EU) 2021/692 of the European Parliament and of the Council of 28 April 2021 establishing the Citizens, Equality, Rights and Values Programme and repealing Regulation (EU) No 1381/2013 of the European Parliament and of the Council and Council Regulation (EU) No 390/2014"
    },
-   "budget_price_basis": null,
-   "budget_source": null,
-   "budget_note": "Indicative figure, not one stated by the founding act. Art. 7 of Regulation (EU) 2021/692 states EUR 641.705 million in current prices, plus an additional allocation in 2018 prices."
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/692, Art. 7(1)",
+   "budget_note": "Annex II of the MFF Regulation, as replaced by Regulation (EU, Euratom) 2024/765, adds an allocation of EUR 0.8 billion in 2018 prices, not included here."
   },
   {
    "programme": "Creative Europe",
@@ -699,16 +699,16 @@
    "dg": "DG EAC / DG CNECT",
    "programme_type": "grants",
    "period": "2021-2027",
-   "budget_eur_bn": 2.44,
+   "budget_eur_bn": 1.842,
    "apply_url": "https://culture.ec.europa.eu/creative-europe",
    "founding_act": {
     "celex": "32021R0818",
     "published": "2021-05-28",
     "title": "Regulation (EU) 2021/818 of the European Parliament and of the Council of 20 May 2021 establishing the Creative Europe Programme (2021 to 2027) and repealing Regulation (EU) No 1295/2013 (Text with EEA relevance)"
    },
-   "budget_price_basis": null,
-   "budget_source": null,
-   "budget_note": "Indicative figure, not one stated by the founding act. Art. 8(1) of Regulation (EU) 2021/818 states EUR 1.842 billion in current prices, plus an additional allocation in 2018 prices."
+   "budget_price_basis": "current prices",
+   "budget_source": "Regulation (EU) 2021/818, Art. 8(1)",
+   "budget_note": "Annex II of the MFF Regulation, as replaced by Regulation (EU, Euratom) 2024/765, adds an allocation of EUR 0.6 billion in 2018 prices, not included here."
   },
   {
    "programme": "European Agricultural Guarantee Fund",
