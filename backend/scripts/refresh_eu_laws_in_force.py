@@ -35,9 +35,11 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(BACKEND.parent / ".env")
 
 from psycopg2.extras import execute_values  # noqa: E402
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import create_engine, text  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
+from sqlalchemy.pool import NullPool  # noqa: E402
 
-from core.database import SessionLocal  # noqa: E402
+from core.database import engine  # noqa: E402
 from services.laws_in_force import in_force  # noqa: E402
 from scripts.leg_export_metadata import Budget, CellarDown, cellar_facts  # noqa: E402
 from services.sync.freshness import last_success_at, unreachable_exit  # noqa: E402
@@ -49,6 +51,12 @@ PAUSE_SECONDS = 60     # 'slow down' answers for about a minute (leg_export_meta
 MIN_ANSWERED = 0.90
 UPDATE = ("UPDATE eu_laws e SET in_force = v.f FROM (VALUES %s) AS v (id, f) "
           "WHERE e.id = v.id AND e.in_force IS DISTINCT FROM v.f RETURNING e.id")
+
+
+def SessionLocal() -> Session:
+    """A session that holds no connection between transactions: the pooler has 15 sessions shared with production,
+    and this job reads Cellar for a quarter of an hour (a pooled session kept one all that time, 29 Dec 2026)."""
+    return Session(bind=create_engine(engine.url, poolclass=NullPool))
 
 
 def write(db, pairs: list, keep_signal: bool) -> int:

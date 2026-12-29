@@ -25,10 +25,10 @@ load_dotenv(BACKEND.parent / ".env")
 
 from sqlalchemy import text  # noqa: E402
 
-from core.database import SessionLocal  # noqa: E402
 from scripts import refresh_eu_laws_in_force as daily  # noqa: E402
 from scripts.leg_export_metadata import Budget, CellarDown, cellar_facts  # noqa: E402
 
+SessionLocal = daily.SessionLocal   # one connection per transaction, none while Cellar is read
 BACKUPS = Path.home() / ".brubru_tools" / "backups"
 
 

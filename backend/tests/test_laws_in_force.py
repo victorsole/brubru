@@ -198,3 +198,11 @@ def test_xref_answers_in_force_from_our_column(monkeypatch, held, want):
         kwargs["refresh"] = False
     asyncio.run(fn(**kwargs))
     assert captured["in_force"] is want
+
+
+def test_no_connection_is_kept_between_transactions():
+    from sqlalchemy.pool import NullPool
+    for factory in (daily.SessionLocal, repair.SessionLocal):
+        db = factory()
+        assert isinstance(db.get_bind().pool, NullPool)
+        db.close()
