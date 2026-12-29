@@ -20,12 +20,14 @@ from __future__ import annotations
 
 import logging
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+
+import re
 
 from bs4 import BeautifulSoup
 
 from services.scrapers.economy_common import (
-    Item, clean, norm_url, http_get, fetch_detail,
+    Item, clean, norm_url, http_get, fetch_detail, extract_html,
 )
 
 logger = logging.getLogger(__name__)
@@ -92,6 +94,130 @@ def _event_date(row) -> datetime | None:
         if cand.date() >= now.date():
             return cand
     return cand
+
+
+# --- what an ESM page holds that is not the item ---------------------------
+# Every page carries a site banner, and most end with a press-contact block (names, titles, telephone
+# numbers, e-mail addresses): personal data that says nothing about the item. Only that goes: the
+# related content (attachments, slide file names), the authors and the publication disclaimer stay.
+_BANNER = ".region-notification-banner, .block-esm-notifications-banner, #contacts"
+_CARD_GROUP = ".field--name-field-editor, .card_profile_group--wrapper, .nrautowide"
+_CARD = ".card_profile--wrapper, .card_profile, .nrmodule"
+_CONTACT_TITLE = re.compile(r"(?:(?:press|media) )?contacts?", re.I)
+# Contacts typed into the article itself (joint releases list other institutions' people too): a
+# "Contacts" / "please contact" line, or a signature block with no heading, and after it only short
+# lines. Whatever address or number is left in the running text is replaced.
+_CONTACT_HEAD = re.compile(r"(?:(?:press|media) )?contacts?[ \t]*:?|[^\n]{0,80}please contact[^\n]{0,40}", re.I)
+_PERSONAL = re.compile(r"[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}|\(?\+\d{2,3}\)?[ \d]{6,}\d")
+_SENTENCE_END = (".", "?", "!", "\u201d", '"', "*", "-")
+_REMOVED = "(contact removed)"
+_DISCLAIMER = re.compile(r"INVESTORS DISCLAIMER|\b(?:ESM|EFS[FD])\b[^\n.]{0,60}DISCLAIMER\b|DISCLAIMER\s+Basis of access")
+
+
+def _cut_typed_contacts(soup) -> None:
+    """Remove typed contacts from the HTML: the block at the end, then any address still in the text."""
+    for link in soup.select("a[href^='mailto:']"):
+        if link.get_text(strip=True):
+            link.unwrap()
+        else:
+            link.decompose()
+    nodes = [n for n in soup.find_all(string=True) if n.strip()]
+    lines = [n.strip() for n in nodes]
+    start = next((i for i, line in enumerate(lines) if _CONTACT_HEAD.fullmatch(line)
+                  and _PERSONAL.search("\n".join(lines[i:i + 40]))), None)
+    if start is None or any(len(line) > 200 for line in lines[start:]):
+        start = next((i for i, line in enumerate(lines) if _PERSONAL.search(line)), None)
+        if start is not None and all(len(line) <= 200 for line in lines[start:]):
+            while start and len(lines[start - 1]) <= 90 and not lines[start - 1].endswith(_SENTENCE_END):
+                start -= 1
+        else:
+            start = None
+    if start is not None:
+        for node in nodes[start:]:
+            node.extract()
+    for node in soup.find_all(string=_PERSONAL):
+        node.replace_with(_PERSONAL.sub(_REMOVED, node))
+
+
+def _cut_contact_cards(soup) -> None:
+    """The banner, every card holding a telephone number or address, and every block headed "Contact"."""
+    for node in soup.select(_BANNER):
+        node.decompose()
+    for group in soup.select(_CARD_GROUP):
+        if group.decomposed:
+            continue
+        head = group.find(["h2", "h3", "h4"])
+        if head and _CONTACT_TITLE.fullmatch(head.get_text(" ", strip=True)):
+            group.decompose()
+    for card in soup.select(_CARD):
+        if not card.decomposed and _PERSONAL.search(str(card)):
+            card.decompose()
+
+
+def clean_esm(body_txt: str | None, body_html: str | None) -> tuple[str | None, str | None]:
+    """(body_txt, body_html) of an ESM page or stored row without banner and contacts.
+
+    The investor disclaimer is not an article: (None, None)."""
+    if not body_html or "<main" not in body_html and "<div" not in body_html and "<article" not in body_html:
+        return body_txt, body_html
+    soup = BeautifulSoup(body_html, "html.parser")
+    _cut_contact_cards(soup)
+    _cut_typed_contacts(soup)
+    txt, html = extract_html(str(soup))
+    if not txt:   # too short for the extractor: keep what the page does say
+        node = soup.find("main") or soup.find("article") or soup
+        txt = clean(node.get_text("\n", strip=True)) or None
+        html = str(node) if txt else None
+    if txt and _DISCLAIMER.search(txt[:600]):
+        return None, None
+    return txt, html
+
+
+# --- what the newsroom lists that is not news -------------------------------
+_NOT_NEWS = re.compile(r"\bquiz\b|^test scheduler|^happy new year|^esm timeline$|join the webinar", re.I)
+_VERSION = re.compile(r"\s*(?:\(|-\s*)(?:Bulgarian|Greek|French|German|Italian|Spanish|Croatian|Slovenian|"
+                      r"Dutch|Portuguese) version\)?\s*$", re.I)
+
+
+_INTERVIEW = re.compile(r"interview|entrevista|intervista", re.I)
+_BEFORE_WITH = re.compile(r"^(.*?)\s+(?:interviewed by|(?:in )?(?:an )?interview with)\b", re.I)
+_NOT_AN_OUTLET = {"in", "with", "by", "the", "interview", "interviewed", "excerpts", "from", "version", "an", "a",
+                  "and", "of", "on", "for", "mit", "der", "die", "den", "im", "de", "le", "la", "il", "news",
+                  "agency", "newspaper", "magazine", "radio", "tv", "daily", "weekly"}
+
+
+def _words(title: str) -> set[str]:
+    return {w for w in re.findall(r"\w+", _VERSION.sub("", title).lower()) if len(w) > 1}
+
+
+def _day_of(value) -> date | None:
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except ValueError:
+        return None
+
+
+def news_only(found: dict) -> dict:
+    """{url: (title, date, ...)} without the pages that are not news (quiz, test pages, the videos
+    and photos section) and without a translated copy of an interview also listed in English: the
+    English one is itself an interview, at most a day apart and names the same outlet. A translation
+    with no such twin is kept: it is the only copy."""
+    english = [(row[0], _day_of(row[1]), _words(row[0])) for url, row in found.items()
+               if not _VERSION.search(row[0]) and (_INTERVIEW.search(row[0]) or "/interviews/" in url)]
+    # the people interviewed are whoever English titles name before "in interview with": not outlets
+    people = {w for row in found.values() if (m := _BEFORE_WITH.search(row[0])) for w in _words(m.group(1))}
+    out = {}
+    for url, row in found.items():
+        title = row[0]
+        if _NOT_NEWS.search(title) or "/videos-and-photos/" in url:
+            continue
+        if _VERSION.search(title):
+            mine, when = _words(title), _day_of(row[1])
+            if when and any(day and abs((day - when).days) <= 1 and mine & other - people - _NOT_AN_OUTLET
+                            and mine & other & people for _, day, other in english):
+                continue
+        out[url] = row
+    return out
 
 
 def parse_news_cards(html: str) -> list[tuple]:
@@ -172,16 +298,25 @@ def _scrape(item_type: str, path: str, *, date_mode: str,
         if new == 0:
             break
     if fetch_bodies:
-        for it in items:
-            body_txt, body_html, kind = fetch_detail(it.public_url)
-            it.body_txt, it.body_html = body_txt, body_html
-            if kind == "pdf":
-                it.source_kind = "pdf"
+        _read_bodies(items)
     return items
 
 
+def _read_bodies(items: list[Item]) -> None:
+    for it in items:
+        body_txt, body_html, kind = fetch_detail(it.public_url)
+        it.body_txt, it.body_html = clean_esm(body_txt, body_html)
+        if kind == "pdf":
+            it.source_kind = "pdf"
+
+
 def ingest_esm_news(*, fetch_bodies: bool = True, max_pages: int = 8) -> list[Item]:
-    return _scrape("news", "/newsroom", date_mode="time", fetch_bodies=fetch_bodies, max_pages=max_pages)
+    items = _scrape("news", "/newsroom", date_mode="time", fetch_bodies=False, max_pages=max_pages)
+    kept = news_only({i.public_url: (i.title, i.document_date) for i in items})
+    items = [i for i in items if i.public_url in kept]
+    if fetch_bodies:
+        _read_bodies(items)
+    return items
 
 
 # ESM splits its written output across several Drupal listings, all sharing the
@@ -216,7 +351,6 @@ _ESM_PROGRAMMES = ["greece", "ireland", "portugal", "spain", "cyprus"]
 
 
 def ingest_esm_programmes(*, fetch_bodies: bool = True, **_) -> list[Item]:
-    from services.scrapers.economy_common import extract_html
     now = datetime.now(timezone.utc)
     items: list[Item] = []
     for country in _ESM_PROGRAMMES:
@@ -224,7 +358,7 @@ def ingest_esm_programmes(*, fetch_bodies: bool = True, **_) -> list[Item]:
         r = http_get(url)
         if r is None:
             continue
-        body_txt, body_html = extract_html(r.text)
+        body_txt, body_html = clean_esm(*extract_html(r.text))
         title = f"{country.capitalize()} — ESM/EFSF financial-assistance programme"
         summary = clean((body_txt or "")[:300]) if body_txt else None
         items.append(Item(

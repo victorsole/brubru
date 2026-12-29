@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from services.scrapers.agency_consultations import _HUMAN_CHECK, _degraded
+from services.scrapers.agency_consultations import CHECK_ADDRESS, _HUMAN_CHECK, _degraded
 from services.scrapers.economy_common import SourceBlocked
 
 CHALLENGE_SCRIPTS = re.compile(
@@ -25,7 +25,7 @@ def _wall(resp, url: str, html: str) -> str | None:
             return f"HTTP {resp.status}"
         if resp.headers.get("x-amzn-waf-action"):
             return "AWS WAF challenge"
-    if "/challenge" in url.split("?")[0]:
+    if CHECK_ADDRESS.search(url.split("?")[0]):
         return "sent to a challenge page"
     if _HUMAN_CHECK.search(html[:20000]):
         return "a human or proof-of-work check"

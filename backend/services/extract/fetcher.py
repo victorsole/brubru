@@ -12,9 +12,11 @@ from urllib.parse import urlparse
 
 import requests
 
+from services.scrapers.agency_consultations import CHECK_ADDRESS
+
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
-_CHALLENGE = ("/challenge", "/cdn-cgi", "just a moment", "/sorry", "enable javascript",
+_CHALLENGE = ("/cdn-cgi", "just a moment", "/sorry", "enable javascript",
               "anubis", "making sure you're not a bot", "making sure you’re not a bot",
               "proof of work", "proof-of-work")
 # anti_bot values that always require a real browser
@@ -56,7 +58,7 @@ def _is_safe_url(url: str) -> bool:
 
 def _is_challenge(url: str, text: str) -> bool:
     low = (url + " " + text[:2000]).lower()
-    return any(c in low for c in _CHALLENGE)
+    return bool(CHECK_ADDRESS.search(low)) or any(c in low for c in _CHALLENGE)
 
 
 def _needs_browser(anti_bot) -> bool:

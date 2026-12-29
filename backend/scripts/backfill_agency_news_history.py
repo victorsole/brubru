@@ -32,6 +32,7 @@ import requests  # noqa: E402
 
 from services.retention import FLOOR  # noqa: E402
 from services.scrapers import economy_common as ec  # noqa: E402
+from services.scrapers.agency_consultations import CHECK_ADDRESS  # noqa: E402
 
 PACE_SECONDS = 1.0
 MAX_PAGES = 250
@@ -55,7 +56,7 @@ def paced_get(url: str, *, session=requests, sleep=time.sleep):
     finally:
         _last[host] = time.monotonic()
     if (r.status_code in _WALL_STATUS or r.headers.get("x-amzn-waf-action")
-            or "/challenge" in urlsplit(r.url).path):
+            or CHECK_ADDRESS.search(urlsplit(r.url).path)):
         raise ec.SourceBlocked(f"{url}: HTTP {r.status_code}")
     return r if r.status_code == 200 else None
 
@@ -92,6 +93,15 @@ def _day(value) -> date | None:
         return None
     value = ec.brussels_day(value)
     return value.date()
+
+
+def read_item(body: str, url: str):
+    """fetch_detail through the body's own cleaning (ESM: no banner, no press contacts)."""
+    text, html, kind = ec.fetch_detail(url)
+    if body == "esm":
+        from services.scrapers.economy_esm import clean_esm
+        text, html = clean_esm(text, html)
+    return text, html, kind
 
 
 def listed(body: str, *, get=paced_get) -> tuple[dict, list[str]]:
@@ -137,6 +147,9 @@ def listed(body: str, *, get=paced_get) -> tuple[dict, list[str]]:
                 break
         else:
             unread.append(f"{body}: stopped at {MAX_PAGES} pages")
+    if body == "esm":   # quiz, test pages, galleries and translated copies are not news
+        from services.scrapers.economy_esm import news_only
+        found = news_only(found)
     return found, unread
 
 
@@ -246,23 +259,24 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
                   + (f" e.g. {[(_day(found[u][1]).isoformat(), u) for u in missing[:2]]}" if missing else ""),
                   flush=True)
             if args.sizes and not args.apply:
-                pages = unread_pages = with_text = txt = htm = 0
+                pages = unread_pages = with_text = short = txt = htm = 0
                 try:
                     for url in missing:
                         if out_of_time():
                             debts.append(f"{body}: {len(missing) - pages} page(s) not measured")
                             break
-                        body_txt, body_html, kind = ec.fetch_detail(url)
+                        body_txt, body_html, kind = read_item(body, url)
                         pages += 1
                         unread_pages += kind == "unreachable"
                         with_text += bool(body_txt)
+                        short += bool(body_txt) and len(body_txt) < 500
                         txt += len((body_txt or "").encode())
                         htm += len((body_html or "").encode())
                         if pages % 50 == 0:
                             print(f"[INFO] {body}: {pages} page(s) so far, text_bytes={txt} html_bytes={htm}", flush=True)
                 except ec.SourceBlocked as exc:
                     debts.append(f"{body}: blocked by the site after {pages} page(s) ({exc})")
-                print(f"[INFO] {body}: pages read={pages} not_read={unread_pages} with_text={with_text} "
+                print(f"[INFO] {body}: pages read={pages} not_read={unread_pages} with_text={with_text} under_500_chars={short} "
                       f"text_bytes={txt} html_bytes={htm}", flush=True)
             if not args.apply:
                 continue
@@ -277,7 +291,7 @@ def main(argv=None, *, conn=None, get=paced_get) -> int:
                         debts.append(f"{body}: {len(missing) - n - unfetched} item(s) left for the next run")
                         break
                     title, when, summary = found[url]
-                    body_txt, body_html, kind = ec.fetch_detail(url)
+                    body_txt, body_html, kind = read_item(body, url)
                     if kind == "unreachable":   # written now it would stay without text: a later run retries
                         unfetched += 1
                         continue
