@@ -130,7 +130,9 @@ def _texts_adopted_query() -> CorpusQuery:
 
 
 def _legislative_carriages_query() -> CorpusQuery:
-    sql = """
+    from services.tracking.file_dates import active_on_sql, started_on_sql
+
+    sql = f"""
     SELECT id, oeil_procedure_ref, lead_committee, current_status, title, text_type,
            last_updated, scraped_at, first_seen
     FROM legislative_carriages
@@ -139,7 +141,10 @@ def _legislative_carriages_query() -> CorpusQuery:
         OR description ILIKE %(like_pattern)s
         OR coalesce(oeil_text_body,'') ILIKE %(like_pattern)s
     )
-      AND (first_seen > %(since)s OR last_updated > %(since)s)
+      -- A new row is news only when the file itself began since then (B210);
+      -- a row already held is news when something happened in the file.
+      AND ((first_seen > %(since)s AND {started_on_sql()} >= CAST(%(since)s AS date))
+           OR (first_seen <= %(since)s AND {active_on_sql()} >= CAST(%(since)s AS date)))
     ORDER BY first_seen DESC NULLS LAST, last_updated DESC NULLS LAST
     LIMIT %(limit)s
     """

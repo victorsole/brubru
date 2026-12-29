@@ -37,6 +37,7 @@ from services.scrapers.legislative_train_scraper import LegislativeTrainScraper
 from services.scrapers.legislative_train_enricher import LegislativeTrainEnricher
 from services.scrapers.legislative_train_analyzer import LegislativeTrainAnalyzer
 from services.scrapers.oeil_scraper import OEILScraper
+from services.tracking.file_dates import active_on_sql
 from services.tracking.tracked_files_seeder import sync_tracked_files_from_interests, _interest_list
 from services.tracking.pi_committee_crosswalk import keywords_for_interests
 from services.api_clients.eurlex_client import EURLexClient
@@ -660,38 +661,28 @@ def get_hot_this_week_carriages(
     db: Session = Depends(get_db),
     limit: int = 10
 ):
-    """Return up to N carriages with recent activity, ranked by recency.
+    """Return up to N carriages with recent activity, most recent first.
 
     Public endpoint (no auth required) so the suggestion widget renders for
-    anonymous visitors. Filters:
-      - recent activity: is_recently_updated TRUE, or last_updated within 14d,
-        or days_in_current_status < 14
-      - title quality: ignore items whose title is just a CELEX/document
-        identifier (e.g. "CELEX:32016L2370R(01)") or empty. Users can't tell
-        what those are without clicking.
-      - over-fetch then re-rank, so quality filtering doesn't starve the list.
+    anonymous visitors. Activity is the file's own (events, votes, documents in
+    the last 14 days), never the day our row was written (B210). CELEX-only and
+    placeholder titles are skipped; over-fetch so that filter cannot starve the list.
     """
     try:
         from datetime import datetime, timedelta, timezone
         import re
-        from sqlalchemy import or_
+        from sqlalchemy import literal_column
 
-        cutoff = datetime.now(timezone.utc) - timedelta(days=14)
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).date()
+        active = literal_column(active_on_sql())
 
-        # Over-fetch — we filter out low-quality titles client-side
-        carriages = (
-            db.query(LegislativeCarriage)
-              .filter(
-                  or_(
-                      LegislativeCarriage.is_recently_updated.is_(True),
-                      LegislativeCarriage.last_updated >= cutoff,
-                      LegislativeCarriage.days_in_current_status < 14,
-                  )
-              )
-              .order_by(LegislativeCarriage.last_updated.desc().nullslast())
-              .limit(500)  # cover the whole recent window; a batch of placeholder-titled
-              .all()       # OEIL backfills sit at the top of last_updated and would
-        )                  # otherwise crowd out the real-titled hot files.
+        rows = (
+            db.query(LegislativeCarriage, active.label("active_on"))
+              .filter(active >= cutoff)
+              .order_by(active.desc(), LegislativeCarriage.oeil_procedure_ref.desc())
+              .limit(500)
+              .all()
+        )
 
         # CELEX-only titles look like: CELEX:32016L2370R(01), 32016L2370,
         # CELEX:32026D02446 — uninformative, skip.
@@ -736,7 +727,7 @@ def get_hot_this_week_carriages(
             return True
 
         items = []
-        for c in carriages:
+        for c, active_on in rows:
             if not is_meaningful(c.title, c.oeil_procedure_ref):
                 continue
             items.append({
@@ -748,7 +739,9 @@ def get_hot_this_week_carriages(
                 "oeil_procedure_ref": c.oeil_procedure_ref,
                 "celex_numbers": c.celex_numbers or [],
                 "lead_committee": c.lead_committee or (c.committees or [None])[0],
-                "last_updated": c.last_updated.isoformat() if c.last_updated else None,
+                # "last_updated" is what the deployed widget shows: the file's date too.
+                "last_updated": active_on.isoformat(),
+                "last_activity": active_on.isoformat(),
                 "days_in_current_status": c.days_in_current_status,
                 "is_recently_updated": bool(c.is_recently_updated),
             })
