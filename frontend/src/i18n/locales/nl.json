@@ -3609,7 +3609,24 @@
     "headerTitle": "Voorspellingen",
     "headerSubtitle": "AI-voorspellingen voor de dossiers die je volgt: waarschijnlijke uitkomst, timing, de stemming in het Parlement en het risico in de Raad, elk met een betrouwbaarheidsniveau. Voorspellingen, geen feiten.",
     "nextUp": "Volgende",
-    "later": "Later"
+    "later": "Later",
+    "modelConfidence": "Modelbetrouwbaarheid",
+    "modelConfidenceTip": "Hoe zeker de modellen gemiddeld zijn van deze voorspellingen. Geen kans op aanneming.",
+    "noForecast": "Geen voorspelling",
+    "concluded": "Afgerond",
+    "withdrawn": "Ingetrokken",
+    "alreadyVoted": "Gestemd",
+    "timelineBasis": "laatste OEIL-stap: {{step}}, {{days}} dagen geleden; doorlooptijd gemeten op afgeronde dossiers",
+    "noStage": "geen gedateerde OEIL-stap",
+    "stage": {
+      "proposal": "voorstel gepubliceerd",
+      "referral": "naar de commissie verwezen",
+      "committee_report": "verslag in de commissie aangenomen",
+      "negotiations": "onderhandelingen geopend",
+      "agreement": "akkoord in de commissie goedgekeurd",
+      "parliament_vote": "Parlement heeft gestemd",
+      "council_adoption": "door de Raad aangenomen"
+    }
   },
   "committeeDocs": {
     "title": "Commissiedocumenten",

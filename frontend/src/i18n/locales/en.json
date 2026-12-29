@@ -4665,7 +4665,24 @@
     "headerTitle": "Predictions",
     "headerSubtitle": "AI forecasts for the dossiers you track: likely outcome, timing, the Parliament vote and Council risk, each with a confidence level. Forecasts, not facts.",
     "nextUp": "Next up",
-    "later": "Later"
+    "later": "Later",
+    "modelConfidence": "Model confidence",
+    "modelConfidenceTip": "How sure the models are of these forecasts, on average. Not a probability of adoption.",
+    "noForecast": "No forecast",
+    "concluded": "Concluded",
+    "withdrawn": "Withdrawn",
+    "alreadyVoted": "Voted",
+    "timelineBasis": "furthest OEIL step: {{step}}, {{days}} days ago; duration measured on finished files",
+    "noStage": "no dated OEIL step",
+    "stage": {
+      "proposal": "proposal published",
+      "referral": "referred to committee",
+      "committee_report": "committee report adopted",
+      "negotiations": "negotiations opened",
+      "agreement": "agreement approved in committee",
+      "parliament_vote": "Parliament voted",
+      "council_adoption": "Council adopted"
+    }
   },
   "committeeDocs": {
     "title": "Committee documents",

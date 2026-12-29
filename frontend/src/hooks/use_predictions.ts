@@ -11,6 +11,7 @@ import { create } from 'zustand';
 import i18n from '../i18n/config';
 import {
   getFullPrediction,
+  averageConfidence,
   getTimelinePrediction,
   getOutcomePrediction,
   getEPVotePrediction,
@@ -195,16 +196,7 @@ export const usePredictions = create<PredictionsState>((set, get) => ({
         getEPVotePrediction(prediction.procedure_ref).catch(() => undefined),
       ]);
 
-      // Calculate new overall confidence
-      const confidences: number[] = [];
-      if (timeline) confidences.push(timeline.confidence);
-      if (outcome) confidences.push(outcome.confidence);
-      if (epVote) confidences.push(epVote.confidence);
-
-      const overallConfidence =
-        confidences.length > 0
-          ? confidences.reduce((a, b) => a + b, 0) / confidences.length
-          : 0.5;
+      const overallConfidence = averageConfidence(timeline, outcome, epVote);
 
       // Update prediction
       set((state) => ({

@@ -4665,7 +4665,24 @@
     "headerTitle": "Previsioni",
     "headerSubtitle": "Previsioni con IA per i dossier che segui: esito probabile, tempistiche, il voto del Parlamento e il rischio in Consiglio, ciascuno con un livello di confidenza. Previsioni, non fatti.",
     "nextUp": "Prossimo",
-    "later": "Più avanti"
+    "later": "Più avanti",
+    "modelConfidence": "Affidabilità del modello",
+    "modelConfidenceTip": "Quanto i modelli sono in media sicuri di queste previsioni. Non è una probabilità di adozione.",
+    "noForecast": "Nessuna previsione",
+    "concluded": "Concluso",
+    "withdrawn": "Ritirato",
+    "alreadyVoted": "Votato",
+    "timelineBasis": "ultima fase OEIL: {{step}}, {{days}} giorni fa; durata misurata sui fascicoli conclusi",
+    "noStage": "nessuna fase datata in OEIL",
+    "stage": {
+      "proposal": "proposta pubblicata",
+      "referral": "deferita in commissione",
+      "committee_report": "relazione approvata in commissione",
+      "negotiations": "negoziati avviati",
+      "agreement": "accordo approvato in commissione",
+      "parliament_vote": "il Parlamento ha votato",
+      "council_adoption": "adottato dal Consiglio"
+    }
   },
   "committeeDocs": {
     "title": "Documenti di commissione",

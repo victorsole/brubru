@@ -4665,7 +4665,24 @@
     "headerTitle": "Predicciones",
     "headerSubtitle": "Pronósticos con IA para los expedientes que sigues: resultado probable, plazos, la votación del Parlamento y el riesgo en el Consejo, cada uno con un nivel de confianza. Pronósticos, no hechos.",
     "nextUp": "Siguiente",
-    "later": "Más adelante"
+    "later": "Más adelante",
+    "modelConfidence": "Confianza del modelo",
+    "modelConfidenceTip": "Cuán seguros están de media los modelos de estas previsiones. No es una probabilidad de adopción.",
+    "noForecast": "Sin previsión",
+    "concluded": "Concluido",
+    "withdrawn": "Retirado",
+    "alreadyVoted": "Votado",
+    "timelineBasis": "último paso en OEIL: {{step}}, hace {{days}} días; duración medida en expedientes terminados",
+    "noStage": "sin ningún paso fechado en OEIL",
+    "stage": {
+      "proposal": "propuesta publicada",
+      "referral": "remitida a comisión",
+      "committee_report": "informe aprobado en comisión",
+      "negotiations": "negociaciones abiertas",
+      "agreement": "acuerdo aprobado en comisión",
+      "parliament_vote": "el Parlamento votó",
+      "council_adoption": "adoptado por el Consejo"
+    }
   },
   "committeeDocs": {
     "title": "Documentos de comisión",

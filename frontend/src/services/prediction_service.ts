@@ -30,7 +30,10 @@ export interface TimelinePrediction {
   procedure_ref: string;
   current_status: string;
   days_in_status: number;
-  predicted_days_remaining: number;
+  predicted_days_remaining: number | null;
+  expected_quarter?: string | null;   // "Q3 2027"; null when there is no forecast
+  stage?: string;                     // furthest OEIL step, or concluded / withdrawn / unknown
+  basis?: string;
   confidence: number;
   lower_bound_25?: number;
   upper_bound_75?: number;
@@ -593,6 +596,23 @@ export async function getResolutionLeadingIndicators(
   return response.data;
 }
 
+/**
+ * The gauge: how sure the models are of their forecasts, on average. NOT a probability of adoption.
+ * A timeline with nothing to forecast is left out of the average.
+ */
+export function averageConfidence(
+  timeline?: TimelinePrediction,
+  outcome?: OutcomePrediction,
+  epVote?: { confidence: number }
+): number {
+  const known = [
+    timeline && timeline.confidence > 0 ? timeline.confidence : undefined,
+    outcome?.confidence,
+    epVote?.confidence,
+  ].filter((c): c is number => typeof c === 'number');
+  return known.length > 0 ? known.reduce((a, b) => a + b, 0) / known.length : 0.5;
+}
+
 // ============================================================================
 // Composite Functions (fetch all predictions for a procedure)
 // ============================================================================
@@ -616,15 +636,7 @@ export async function getFullPrediction(
   ]);
 
   // Calculate overall confidence as weighted average
-  const confidences: number[] = [];
-  if (timeline) confidences.push(timeline.confidence);
-  if (outcome) confidences.push(outcome.confidence);
-  if (epVote) confidences.push(epVote.confidence);
-
-  const overallConfidence =
-    confidences.length > 0
-      ? confidences.reduce((a, b) => a + b, 0) / confidences.length
-      : 0.5;
+  const overallConfidence = averageConfidence(timeline, outcome, epVote);
 
   // Estimate council risk (simplified)
   let councilRisk: CouncilRiskLevel = 'medium';
@@ -668,16 +680,6 @@ export function getConfidenceLevel(
   return 'low';
 }
 
-/**
- * Format predicted date from days remaining
- */
-export function formatPredictedDate(daysRemaining: number): string {
-  const targetDate = new Date();
-  targetDate.setDate(targetDate.getDate() + daysRemaining);
-
-  const quarter = Math.ceil((targetDate.getMonth() + 1) / 3);
-  return `Q${quarter} ${targetDate.getFullYear()}`;
-}
 
 /**
  * Get outcome label for display

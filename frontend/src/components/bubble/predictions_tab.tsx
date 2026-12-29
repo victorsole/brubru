@@ -60,7 +60,6 @@ import {
 import {
   formatConfidence,
   getConfidenceLevel,
-  formatPredictedDate,
   getOutcomeLabel,
   getCouncilRiskLabel,
   calculateGaugeOffset,
@@ -132,6 +131,9 @@ const ConfidenceDots: React.FC<{ confidence: number }> = ({ confidence }) => {
 /**
  * Circular confidence gauge
  */
+// The server's stages, in order (services/predictions/stage_timeline.py).
+const STAGE_ORDER = ['proposal', 'referral', 'committee_report', 'negotiations', 'agreement', 'parliament_vote', 'council_adoption'];
+
 const ConfidenceGauge: React.FC<{ confidence: number }> = ({ confidence }) => {
   const offset = calculateGaugeOffset(confidence);
 
@@ -345,10 +347,6 @@ const PredictionCard: React.FC<{
   // Cross-link to the file's state-of-play (Position Analysis).
   const seeStateOfPlay = () => setSearchParams({ tab: 'position_analysis', ref: prediction.procedure_ref });
 
-  // Forecast provenance (what the prediction is based on).
-  const provenance = prediction.outcome?.model_version
-    || prediction.timeline?.model_version
-    || 'baseline model';
   const predictedOutcome = prediction.outcome ? getOutcomeLabel(prediction.outcome.predicted_outcome) : null;
 
   // Fetch resolution data when expanded
@@ -391,15 +389,36 @@ const PredictionCard: React.FC<{
     { day: 'numeric', month: 'short', year: 'numeric' }
   );
 
-  // Get timeline if available
-  const timelineDate = prediction.timeline
-    ? formatPredictedDate(prediction.timeline.predicted_days_remaining)
-    : 'TBD';
+  // The timeline is the server's: a quarter, or why there is none.
+  const stage = prediction.timeline?.stage;
+  const timelineDate = prediction.timeline?.expected_quarter
+    || (stage === 'concluded' ? t('predictionsTab.concluded')
+      : stage === 'withdrawn' ? t('predictionsTab.withdrawn')
+      : t('predictionsTab.noForecast'));
+  const step = stage ? STAGE_ORDER.indexOf(stage) : -1;
+  const concluded = stage === 'concluded';
+  // Parliament has voted: a forecast of that vote would be stale.
+  const alreadyVoted = concluded || step >= STAGE_ORDER.indexOf('parliament_vote');
+  const isCod = prediction.procedure_ref.includes('(COD)');
+  const projection = [
+    { key: 'committee', label: t('predictionsTab.committee'), icon: mdiCheck, done: concluded || step >= 2 },
+    ...(isCod ? [{ key: 'trilogue', label: t('predictionsTab.trilogue'), icon: mdiHandshake, done: concluded || step >= 4 }] : []),
+    { key: 'plenary', label: t('predictionsTab.plenary'), icon: mdiAccountVoice, done: alreadyVoted },
+    ...(isCod ? [{ key: 'council', label: t('predictionsTab.councilStage'), icon: mdiGavel, done: concluded || step >= 6 }] : []),
+    { key: 'oj', label: t('predictionsTab.oj'), icon: mdiBookOpenPageVariant, done: concluded },
+  ];
+  const nextUp = projection.findIndex((node) => !node.done);
+  const provenance = step >= 0
+    ? t('predictionsTab.timelineBasis', { step: t(`predictionsTab.stage.${stage}`), days: prediction.timeline?.days_in_status ?? 0 })
+    : t('predictionsTab.noStage');
 
   return (
     <div className="prediction-card">
       <div className="prediction-card__header">
-        <ConfidenceGauge confidence={prediction.overall_confidence} />
+        <div className="prediction-card__gauge-block" title={t('predictionsTab.modelConfidenceTip') as string}>
+          <ConfidenceGauge confidence={prediction.overall_confidence} />
+          <span className="prediction-card__gauge-label">{t('predictionsTab.modelConfidence')}</span>
+        </div>
         <div className="prediction-card__info">
           <h3 className="prediction-card__title">{prediction.title}</h3>
           <span className="prediction-card__ref">{prediction.procedure_ref}</span>
@@ -454,7 +473,7 @@ const PredictionCard: React.FC<{
           />
           <div className="prediction-card__metric-label">{t('predictionsTab.timeline')}</div>
           <div className="prediction-card__metric-value">{timelineDate}</div>
-          <ConfidenceDots confidence={prediction.timeline?.confidence || 0.5} />
+          {prediction.timeline?.expected_quarter && <ConfidenceDots confidence={prediction.timeline.confidence} />}
         </div>
 
         <div className="prediction-card__metric">
@@ -464,9 +483,9 @@ const PredictionCard: React.FC<{
             className="prediction-card__metric-icon"
           />
           <div className="prediction-card__metric-label">{t('predictionsTab.epVote')}</div>
-          <div className="prediction-card__metric-value">{epVoteMargin}</div>
-          <ConfidenceDots confidence={prediction.ep_vote?.confidence || 0.5} />
-          {epVoteBaselineOnly && (
+          <div className="prediction-card__metric-value">{alreadyVoted ? t('predictionsTab.alreadyVoted') : epVoteMargin}</div>
+          {!alreadyVoted && <ConfidenceDots confidence={prediction.ep_vote?.confidence || 0.5} />}
+          {!alreadyVoted && epVoteBaselineOnly && (
             <div className="prediction-card__basis-note" title={t('predictionsTab.epVoteBasisBaseline') as string}>
               {t('predictionsTab.epVoteNoRecord')}
             </div>
@@ -496,7 +515,7 @@ const PredictionCard: React.FC<{
         <Icon path={mdiInformationOutline} size={0.6} />
         <span>{t('predictionsTab.forecastBasis', 'Forecast basis')}: {provenance}</span>
       </div>
-      {epVoteBaselineOnly && (
+      {!alreadyVoted && epVoteBaselineOnly && (
         <div className="prediction-card__provenance prediction-card__provenance--vote">
           <Icon path={mdiInformationOutline} size={0.6} />
           <span>{t('predictionsTab.epVoteBasisBaseline')}</span>
@@ -556,7 +575,7 @@ const PredictionCard: React.FC<{
         )}
 
         {/* Timeline Projection */}
-        {prediction.timeline && (
+        {(step >= 0 || concluded) && (
           <div className="prediction-card__detail-section">
             <h4 className="prediction-card__detail-title">
               <Icon
@@ -567,40 +586,21 @@ const PredictionCard: React.FC<{
               {t('predictionsTab.timelineProjection')}
             </h4>
             <div className="prediction-card__timeline">
-              <TimelineStage
-                label={t('predictionsTab.committee')}
-                date={t('predictionsTab.done')}
-                icon={mdiCheck}
-                status="completed"
-              />
-              <div className="prediction-card__timeline-connector prediction-card__timeline-connector--active" />
-              <TimelineStage
-                label={t('predictionsTab.plenary')}
-                date={t('predictionsTab.nextUp', 'Next up')}
-                icon={mdiAccountVoice}
-                status="current"
-              />
-              <div className="prediction-card__timeline-connector" />
-              <TimelineStage
-                label={t('predictionsTab.trilogue')}
-                date={t('predictionsTab.later', 'Later')}
-                icon={mdiHandshake}
-                status="pending"
-              />
-              <div className="prediction-card__timeline-connector" />
-              <TimelineStage
-                label={t('predictionsTab.councilStage')}
-                date={t('predictionsTab.later', 'Later')}
-                icon={mdiGavel}
-                status="pending"
-              />
-              <div className="prediction-card__timeline-connector" />
-              <TimelineStage
-                label={t('predictionsTab.oj')}
-                date={timelineDate}
-                icon={mdiBookOpenPageVariant}
-                status="pending"
-              />
+              {projection.map((node, i) => (
+                <React.Fragment key={node.key}>
+                  {i > 0 && (
+                    <div className={`prediction-card__timeline-connector ${i <= nextUp || nextUp < 0 ? 'prediction-card__timeline-connector--active' : ''}`} />
+                  )}
+                  <TimelineStage
+                    label={node.label}
+                    date={node.done ? t('predictionsTab.done')
+                      : node.key === 'oj' ? timelineDate
+                      : i === nextUp ? t('predictionsTab.nextUp', 'Next up') : t('predictionsTab.later', 'Later')}
+                    icon={node.icon}
+                    status={node.done ? 'completed' : i === nextUp ? 'current' : 'pending'}
+                  />
+                </React.Fragment>
+              ))}
             </div>
           </div>
         )}

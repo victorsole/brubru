@@ -14,7 +14,10 @@ from fastapi import APIRouter, Depends, Query
 
 from models.user import User
 from api.v1._deps import api_user_with_rate_limit
+from sqlalchemy.orm import Session
+
 from api.v1 import predictions as _v1
+from core.database import get_db
 from api.v1.predictions import TimelinePrediction, OutcomePrediction
 
 router = APIRouter(prefix="/predictions")
@@ -24,35 +27,32 @@ router = APIRouter(prefix="/predictions")
     "/{procedure_ref:path}/timeline",
     response_model=TimelinePrediction,
     tags=["v2-predictions"],
-    summary="Predicted days until a legislative procedure adopts, rejects, or withdraws",
+    summary="When a legislative procedure is likely to conclude",
     description="""**What it does**
-Predicts how many days remain until a legislative procedure closes (adopted / rejected / withdrawn), combining an XGBoost model trained on historical procedure timelines with a baseline heuristic. Returns the predicted days, a confidence in `[0.0, 1.0]`, and a 25th-75th percentile range for the uncertainty.
+Forecasts the quarter a legislative file is likely to conclude in, from the furthest step the Legislative Observatory (OEIL) shows and how long finished files of the same type took from that step.
 
 **When to use it**
-For advocacy timing — knowing whether a file is ~30 days from adoption vs ~9 months tells you whether to push amendments now or wait. Read confidence + range together: high confidence + narrow range = trustworthy; low confidence or wide range = rough estimate.
+To time advocacy: whether a file is months or years from adoption. It is a forecast from past files, not a date any institution has set.
 
 **Input**
-- `procedure_ref` (path) — procedure reference, e.g. `2025/0232(COD)` (`YYYY/NNNN(COD|CNS|APP|...)`). Get one from `/api/v2/legislative/procedures` or `/api/v2/legislative/laws`.
-- `use_ml` — boolean (default true); set false for baseline-only.
+- `procedure_ref` (path): the procedure reference, for example `2025/0543(COD)`.
+- `use_ml`: accepted for older clients; it changes nothing.
 
 **Try it**
 ```
-GET /api/v2/predictions/2025/0232(COD)/timeline
-GET /api/v2/predictions/2024/0079(COD)/timeline?use_ml=false
+GET /api/v2/predictions/2025/0543(COD)/timeline
 ```
 
 **You get back**
-A `TimelinePrediction` with `current_status`, `days_in_status`, `predicted_days_remaining`, `confidence`, `lower_bound_25`, `upper_bound_75`, `model_version`, `prediction_method`, plus the 5 datapoints (`public_url` = the OEIL procedure-file URL).
-
-**Data freshness**
-Computed on-demand from the live OEIL state at request time; the model is retrained quarterly (version in `model_version`).""",
+`expected_quarter` and `predicted_days_remaining` (both null when nothing can be measured, or the file is concluded or withdrawn), `stage`, `basis` (the reasoning in words), the 25th to 75th percentile in days, `confidence`, and `public_url` (the OEIL file). A quarter is never in the past, and never the current one unless an agreed text exists or the final vote is set within it.""",
 )
 async def predicted_timeline(
     procedure_ref: str,
     use_ml: bool = Query(True),
     user: User = Depends(api_user_with_rate_limit),
+    db: Session = Depends(get_db),
 ) -> TimelinePrediction:
-    return await _v1.get_timeline(procedure_ref=procedure_ref, use_ml=use_ml, user=user)
+    return await _v1.get_timeline(procedure_ref=procedure_ref, use_ml=use_ml, user=user, db=db)
 
 
 @router.get(

@@ -12,13 +12,16 @@ Endpoints:
 
 import logging
 from typing import Optional, List, Dict
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
 from .auth import get_current_user
+from core.database import get_db
 from models.user import User
+from services.predictions.stage_timeline import MODEL_VERSION, forecast_for
 
 logger = logging.getLogger(__name__)
 
@@ -47,10 +50,13 @@ class TimelinePredictionResponse(BaseModel):
     procedure_ref: str
     current_status: str
     days_in_status: int
-    predicted_days_remaining: int
+    predicted_days_remaining: Optional[int] = None
+    expected_quarter: Optional[str] = None          # "Q3 2027"; null when there is no forecast
+    stage: Optional[str] = None                     # the furthest OEIL step, or concluded / withdrawn / unknown
+    basis: Optional[str] = None                     # what the forecast rests on, in words
     confidence: float = Field(ge=0.0, le=1.0)
 
-    # Confidence intervals (ML model only)
+    # 25th and 75th percentile, in days
     lower_bound_25: Optional[int] = None
     upper_bound_75: Optional[int] = None
 
@@ -115,89 +121,42 @@ class ModelInfoResponse(BaseModel):
 @router.post(
     "/timeline/{procedure_ref:path}",
     response_model=TimelinePredictionResponse,
-    summary="Predict timeline for a procedure"
+    summary="When a procedure is likely to conclude"
 )
 async def predict_timeline(
     procedure_ref: str,
-    use_ml: bool = Query(True, description="Use ML model if available"),
-    current_user: User = Depends(get_current_user)
+    use_ml: bool = Query(True, description="Accepted for older clients; it changes nothing."),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     """
-    Predict the timeline (days remaining) for a legislative procedure.
+    **What it does**: forecasts the quarter a legislative file is likely to conclude in, from the
+    furthest step OEIL shows and how long finished files of the same type took from that step.
 
-    Uses XGBoost model if trained and available, otherwise falls back
-    to historical average prediction.
+    **When to use it**: to time advocacy. It is a forecast, not a date any institution has set.
 
-    **Requires:** Yellow or Blue tier subscription.
+    **Input**: the procedure reference.
+
+    **Try it**: POST /api/predictions/timeline/2025/0543(COD)
+
+    **You get back**: `expected_quarter` and `predicted_days_remaining` (both null when nothing can
+    be measured, or the file is concluded or withdrawn), `stage`, `basis` in one or two sentences,
+    the 25th to 75th percentile in days, and `confidence`. Requires Yellow or Blue tier.
     """
     require_tier(current_user, ["yellow", "blue"])
-
-    try:
-        if use_ml:
-            try:
-                from services.predictions import get_ml_timeline_predictor
-                predictor = get_ml_timeline_predictor()
-                prediction = await predictor.predict_with_ml(procedure_ref)
-
-                return TimelinePredictionResponse(
-                    procedure_ref=prediction.procedure_ref,
-                    current_status=prediction.current_status,
-                    days_in_status=prediction.days_in_status,
-                    predicted_days_remaining=prediction.predicted_days_remaining,
-                    confidence=prediction.confidence,
-                    lower_bound_25=prediction.lower_bound_25,
-                    upper_bound_75=prediction.upper_bound_75,
-                    model_version=prediction.model_version,
-                    prediction_method="ml_xgboost" if not prediction.used_fallback else prediction.fallback_reason or "fallback"
-                )
-            except Exception as ml_error:
-                logger.warning(f"ML prediction failed, falling back to baseline: {ml_error}")
-                # Fall through to baseline prediction
-                use_ml = False
-
-        if not use_ml:
-            try:
-                from services.predictions import get_timeline_predictor
-                predictor = get_timeline_predictor()
-                prediction = await predictor.predict_timeline(procedure_ref)
-
-                if prediction:
-                    return TimelinePredictionResponse(
-                        procedure_ref=prediction.procedure_ref,
-                        current_status=prediction.current_status,
-                        days_in_status=prediction.days_in_status,
-                        predicted_days_remaining=prediction.predicted_days_remaining or 0,
-                        confidence=prediction.confidence,
-                        model_version="baseline",
-                        prediction_method=prediction.based_on,
-                        similar_procedures=prediction.similar_procedures
-                    )
-            except Exception as baseline_error:
-                logger.warning(f"Baseline prediction also failed: {baseline_error}")
-
-        # Return a minimal fallback prediction
+    found = forecast_for(db, procedure_ref)
+    if found is None:
         return TimelinePredictionResponse(
-            procedure_ref=procedure_ref,
-            current_status="Unknown",
-            days_in_status=0,
-            predicted_days_remaining=180,  # Default 6 months
-            confidence=0.3,
-            model_version="fallback",
-            prediction_method="default_estimate"
-        )
-
-    except Exception as e:
-        logger.error(f"Timeline prediction error: {e}")
-        # Return minimal fallback instead of error
-        return TimelinePredictionResponse(
-            procedure_ref=procedure_ref,
-            current_status="Unknown",
-            days_in_status=0,
-            predicted_days_remaining=180,
-            confidence=0.2,
-            model_version="error_fallback",
-            prediction_method="default_estimate"
-        )
+            procedure_ref=procedure_ref, current_status="unknown", days_in_status=0, confidence=0.0,
+            stage="unknown", basis="Brubru holds no OEIL record of this procedure.",
+            model_version=MODEL_VERSION, prediction_method="stage_durations")
+    status, f = found
+    return TimelinePredictionResponse(
+        procedure_ref=procedure_ref, current_status=status,
+        days_in_status=max(0, (date.today() - f.stage_date).days) if f.stage_date else 0,
+        predicted_days_remaining=f.days_remaining, expected_quarter=f.expected_quarter, stage=f.stage,
+        basis=f.basis, confidence=f.confidence, lower_bound_25=f.lower_days, upper_bound_75=f.upper_days,
+        model_version=MODEL_VERSION, prediction_method="stage_durations")
 
 
 @router.post(

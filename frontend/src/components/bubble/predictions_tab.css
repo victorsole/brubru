@@ -1608,3 +1608,17 @@
   text-align: center;
 }
 .prediction-card__provenance--vote { color: #64748b; cursor: default; align-items: flex-start; }
+
+.prediction-card__gauge-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.prediction-card__gauge-label {
+  font-size: 0.7rem;
+  text-align: center;
+  max-width: 90px;
+  color: var(--color-text-secondary, #6b7280);
+}

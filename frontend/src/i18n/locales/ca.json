@@ -4665,7 +4665,24 @@
     "headerTitle": "Prediccions",
     "headerSubtitle": "Pronòstics amb IA per als expedients que segueixes: resultat probable, terminis, la votació del Parlament i el risc al Consell, cadascun amb un nivell de confiança. Pronòstics, no fets.",
     "nextUp": "Següent",
-    "later": "Més endavant"
+    "later": "Més endavant",
+    "modelConfidence": "Confiança del model",
+    "modelConfidenceTip": "Com de segurs estan de mitjana els models d’aquestes previsions. No és una probabilitat d’adopció.",
+    "noForecast": "Sense previsió",
+    "concluded": "Conclòs",
+    "withdrawn": "Retirat",
+    "alreadyVoted": "Votat",
+    "timelineBasis": "darrer pas a l’OEIL: {{step}}, fa {{days}} dies; durada mesurada en expedients acabats",
+    "noStage": "cap pas amb data a l’OEIL",
+    "stage": {
+      "proposal": "proposta publicada",
+      "referral": "remesa a comissió",
+      "committee_report": "informe aprovat en comissió",
+      "negotiations": "negociacions obertes",
+      "agreement": "acord aprovat en comissió",
+      "parliament_vote": "el Parlament va votar",
+      "council_adoption": "adoptat pel Consell"
+    }
   },
   "committeeDocs": {
     "title": "Documents de comissió",
