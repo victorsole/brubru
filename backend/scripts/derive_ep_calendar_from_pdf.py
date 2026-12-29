@@ -82,6 +82,8 @@ CALENDAR_PDF_URLS = {
     2027: "https://www.europarl.europa.eu/sedcms/documents/PRIORITY_INFO/1631/Calendar%202027_EN.pdf",
 }
 
+USER_AGENT = "Brubru/1.0 (+https://brubru.beresol.eu)"
+
 # Exact legend swatch colours, sampled from the PDF's own legend block.
 LEGEND = {
     (255, 0, 0): "plenary_session",
@@ -203,44 +205,20 @@ def fetch_pdf(year: int, workdir: str, pdf_path: Optional[str]) -> str:
         )
     dest = os.path.join(workdir, f"ep_calendar_{year}.pdf")
     print(f"[INFO] Downloading {url}")
-    _run(["curl", "-sL", "-A", "Mozilla/5.0", "-o", dest, url])
-    # europarl.europa.eu answers a plain fetch with a 202 and 0 bytes (WAF).
-    # Scrape.do on any wall (hard rule, 25 Sep 2026).
-    if not os.path.exists(dest) or os.path.getsize(dest) < 10_000:
-        import urllib.parse
-        key = os.environ.get("SCRAPEDO_API_KEY", "")
-        if not key:
-            for env in (os.path.join(os.path.dirname(__file__), "..", ".env"),
-                        os.path.join(os.path.dirname(__file__), "..", "..", ".env")):
-                if os.path.exists(env):
-                    for line in open(env, encoding="utf-8"):
-                        if line.startswith("SCRAPEDO_API_KEY="):
-                            key = line.split("=", 1)[1].strip()
-        if key:
-            print("[INFO] WAF on the direct fetch; retrying through Scrape.do")
-            proxied = ("https://api.scrape.do/?token=" + key + "&url="
-                       + urllib.parse.quote(url, safe=""))
-            _run(["curl", "-s", "-m", "120", "-o", dest, proxied])
-    # Scrape.do's plan is 1,000 requests a month and can be spent (28 Sep 2026): a
-    # headless browser clears the same WAF for free from here.
-    if not os.path.exists(dest) or os.path.getsize(dest) < 10_000:
-        print("[INFO] Still walled; retrying through a headless browser")
-        try:
-            import sys as _sys
-            _backend = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            if _backend not in _sys.path:
-                _sys.path.insert(0, _backend)
-            from services.scrapers.waf_browser_fetcher import fetch_bytes_isolated
-            status, body, err = fetch_bytes_isolated([url], timeout_s=240)[url]
-            if body[:4] == b"%PDF":
-                with open(dest, "wb") as handle:
-                    handle.write(body)
-            else:
-                print(f"[WARN] browser fallback got HTTP {status}, {len(body)} bytes {err or ''}")
-        except Exception as exc:  # noqa: BLE001
-            print(f"[WARN] browser fallback unavailable: {type(exc).__name__}: {exc}")
-    if not os.path.exists(dest) or os.path.getsize(dest) < 10_000:
-        raise RuntimeError("Downloaded calendar PDF looks empty or truncated")
+    result = subprocess.run(
+        ["curl", "-sL", "-m", "120", "-A", USER_AGENT, "-o", dest, "-w", "%{http_code}", url],
+        capture_output=True, text=True)
+    status = (result.stdout or "").strip()
+    head = b""
+    if os.path.exists(dest):
+        with open(dest, "rb") as handle:
+            head = handle.read(4)
+    # One honest request. A wall (403, 429, a 202 with no body, a challenge page) ends the run:
+    # no proxy and no browser. A copy saved by a person is read with --pdf.
+    if result.returncode != 0 or status != "200" or head != b"%PDF":
+        raise RuntimeError(
+            f"The calendar PDF was not served (HTTP {status or 'none'}, curl exit {result.returncode}). "
+            f"Stopping; save it by hand from {url} and pass --pdf.")
     return dest
 
 

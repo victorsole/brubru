@@ -7,6 +7,8 @@ import datetime as dt
 import json
 import shutil
 
+import pytest
+
 from scripts.check_next_year_calendars import CALENDAR_DIR, problems
 from services.scrapers import eu_calendar_sync_service as sync
 from services.scrapers.council_calendar_loader import load_council_meetings, load_ecb_meetings
@@ -74,16 +76,19 @@ def test_the_check_passes_for_2027_now_and_names_what_is_missing(tmp_path):
 
 
 def test_a_meeting_the_live_calendar_holds_is_not_loaded_a_second_time():
-    from models.eu_calendar import InstitutionEnum
+    from models.eu_calendar import EventTypeEnum, InstitutionEnum
 
-    class Row:
-        def __init__(self, day, institution, configuration):
-            self.start_date, self.institution, self.council_configuration = day, institution, configuration
+    def row(day, institution, configuration, event_type=EventTypeEnum.COUNCIL_MEETING, title="Council"):
+        return type("R", (), {"start_date": day, "institution": institution, "event_type": event_type,
+                              "council_configuration": configuration, "title": title})()
 
     class Query:
         def filter(self, *a):
-            return [Row(D(2027, 5, 10), InstitutionEnum.COUNCIL, "EYCS"),
-                    Row(D(2027, 3, 18), InstitutionEnum.EUROPEAN_COUNCIL, None)]
+            return [row(D(2027, 5, 10), InstitutionEnum.COUNCIL, "EYCS"),
+                    row(D(2027, 3, 18), InstitutionEnum.EUROPEAN_COUNCIL, None,
+                        EventTypeEnum.EUROPEAN_COUNCIL_SUMMIT, "European Council"),
+                    # an informal ministerial on the day of a formal Council must not hide it
+                    row(D(2027, 1, 19), InstitutionEnum.COUNCIL, "ECOFIN", title="Informal meeting of finance ministers")]
 
     class Db:
         def query(self, *a):
@@ -91,5 +96,97 @@ def test_a_meeting_the_live_calendar_holds_is_not_loaded_a_second_time():
 
     events = load_council_meetings(2027)
     missing, held = sync.EUCalendarSyncService()._without_meetings_already_held_live(Db(), 2027, events)
-    assert held == 2 and len(missing) == len(events) - 2
-    assert not [e for e in missing if e["start_date"] in (D(2027, 5, 10), D(2027, 3, 18))]
+    assert sorted(e["start_date"] for e in held) == [D(2027, 3, 18), D(2027, 5, 10)]
+    assert len(missing) == len(events) - 2
+
+
+def test_the_other_days_of_a_sitting_week_are_written_as_their_own_type():
+    by_day = {}
+    for e in load_ep_calendar(2027):
+        by_day.setdefault(e["start_date"], set()).add(e["event_type"])
+    for day in (D(2027, 1, 25), D(2027, 1, 26), D(2027, 4, 26), D(2027, 4, 27), D(2027, 11, 8)):
+        assert by_day[day] == {"committee_week"}, day
+    assert by_day[D(2027, 1, 27)] == {"plenary_session"}
+    ids = [e["external_id"] for e in load_ep_calendar(2027)]
+    assert len(ids) == len(set(ids))
+
+
+class _Row:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+class _Upsert:
+    def __init__(self, existing):
+        self.existing = existing
+
+    def query(self, *a):
+        return self
+
+    def filter(self, *a):
+        return self
+
+    def first(self):
+        return self.existing
+
+
+def test_a_tentative_date_the_source_now_confirms_is_confirmed():
+    from models.eu_calendar import EventStatusEnum
+
+    event = next(e for e in load_council_meetings(2027) if e["status"] == "tentative")
+    existing = _Row(title=event["title"], start_date=event["start_date"], end_date=event["end_date"],
+                    description=event["description"], source_url=event["source_url"], agenda_url=None,
+                    policy_areas=None, organiser=None, venue=event["venue"], status=EventStatusEnum.TENTATIVE)
+    existing.policy_areas = sync.get_policy_areas_for_event(
+        ep_committee_code=None, council_configuration=event["council_configuration"], explicit_areas=None)
+    result = {"added": 0, "updated": 0, "skipped": 0, "errors": 0}
+    confirmed = {**event, "status": "confirmed", "description": None}
+    sync.EUCalendarSyncService()._upsert_event(_Upsert(existing), confirmed, result)
+    assert existing.status == EventStatusEnum.CONFIRMED and existing.description is None
+    assert result["updated"] == 1
+
+
+class _FileRows:
+    def __init__(self):
+        self.deleted = None
+
+    def execute(self, statement, params):
+        if str(statement).startswith("DELETE"):
+            self.deleted = params["pks"]
+            return None
+        rows = [_Row(_mapping={"id": "0001", "external_id": params["ids"][0], "title": "x"})]
+        return _Row(fetchall=lambda: rows)
+
+
+def test_a_file_row_is_deleted_only_after_its_backup_is_written(monkeypatch):
+    service = sync.EUCalendarSyncService()
+    held = [{"external_id": "council_x", "start_date": D.today() + dt.timedelta(days=30)}]
+    past = [{"external_id": "council_y", "start_date": D.today() - dt.timedelta(days=30)}]
+
+    def cannot_write(rows):
+        raise OSError("disk full")
+
+    db = _FileRows()
+    monkeypatch.setattr(sync, "_back_up_calendar_rows", cannot_write)
+    assert service._remove_file_rows_the_live_calendar_replaces(db, held) == 0 and db.deleted is None
+
+    written = []
+    monkeypatch.setattr(sync, "_back_up_calendar_rows", lambda rows: written.extend(rows))
+    assert service._remove_file_rows_the_live_calendar_replaces(db, held) == 1
+    assert written[0]["title"] == "x" and db.deleted == ["0001"]
+    assert service._remove_file_rows_the_live_calendar_replaces(_FileRows(), past) == 0
+
+
+def test_a_walled_calendar_pdf_stops_the_derivation(monkeypatch, tmp_path):
+    from scripts import derive_ep_calendar_from_pdf as derive
+
+    calls = []
+
+    def walled(cmd, **kw):
+        calls.append(cmd)
+        return _Row(returncode=0, stdout="403", stderr="")
+
+    monkeypatch.setattr(derive.subprocess, "run", walled)
+    with pytest.raises(RuntimeError, match="HTTP 403"):
+        derive.fetch_pdf(2027, str(tmp_path), None)
+    assert len(calls) == 1

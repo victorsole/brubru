@@ -6,7 +6,7 @@
     "pdf": "https://www.europarl.europa.eu/sedcms/documents/PRIORITY_INFO/1631/Calendar%202027_EN.pdf",
     "derived_by": "backend/scripts/derive_ep_calendar_from_pdf.py",
     "method": "Cell fill colours sampled from a 300 dpi render of the EP's official calendar PDF. Week type is encoded only as colour and is not recoverable from pdftotext output.",
-    "verified_against": "Not cross-checked: no separately published list of session dates for this year is configured in this script.",
+    "verified_against": "The Coordinator of the 29 December 2026 build read EP press release 20251016IPR30948 and reported that all 15 sessions match; the derivation script itself holds no published list for 2027.",
     "copy_used": "Copy saved on 6 February 2026 (md5 9b5f1ebe3d84ed79ea3838670299ec8a, PDF created 3 November 2025). www.europarl.europa.eu answered 403 on 29 December 2026, so later amendments to the calendar have not been checked.",
     "generated": "2026-12-29"
   },

@@ -12,6 +12,9 @@ Sources:
 Created: February 2026
 """
 
+import json
+import os
+import tempfile
 import logging
 import re
 import time
@@ -42,11 +45,25 @@ def ep_calendar_years(today: Optional[date] = None) -> List[int]:
     return [y - 1, y, y + 1]
 
 
-def _meeting_key(start: date, institution: Any, configuration: Optional[str]) -> tuple:
-    """One Council meeting across sources: its first day, institution and configuration (the file's
-    EDUC is the live calendar's EYCS; a European Council has no configuration)."""
+def _meeting_key(start: date, institution: Any, configuration: Optional[str],
+                 event_type: Any = None, title: Optional[str] = None) -> tuple:
+    """One Council meeting across sources: its first day, institution, configuration (the file's EDUC
+    is the live calendar's EYCS; a European Council has none) and whether it is informal, so that an
+    informal ministerial does not hide a formal Council of the same day."""
+    informal = getattr(event_type, "value", event_type) == "informal_meeting" or "informal" in (title or "").lower()
     return (start, getattr(institution, "value", institution),
-            {"EDUC": "EYCS"}.get(configuration, configuration) or None)
+            {"EDUC": "EYCS"}.get(configuration, configuration) or None, informal)
+
+
+def _back_up_calendar_rows(rows: List[Dict[str, Any]]) -> str:
+    """The rows about to be deleted, whole, to a file and to the log (the log outlives a
+    container's disk). Raises if the file cannot be written."""
+    lines = json.dumps(rows, default=str, ensure_ascii=False)
+    fd, path = tempfile.mkstemp(prefix="removed_council_calendar_rows_", suffix=".json")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(lines)
+    logger.warning(f"[INFO] backup of {len(rows)} calendar rows to be deleted ({path}): {lines}")
+    return path
 
 
 class EUCalendarSyncService:
@@ -77,21 +94,18 @@ class EUCalendarSyncService:
         result = self.sync_ec_college(months_ahead=6)
         results.append(result)
 
-        # Council meetings.
-        # Static JSON (European Council summit dates) — cheap, kept for coverage.
-        # Every year a file may exist for (B213: this was a fixed 2026, so no 2027 date could load).
-        for year in ep_calendar_years():
-            results.append(self.sync_council_json(year))
-        # LIVE Council + European Council scrape from consilium. The static JSON
-        # above froze at Feb 2026 and silently no-ops (load_council_meetings
-        # returns nothing for the current year), which left Council stale for
-        # months even though sync_all runs twice daily via brubru-cron-sync.
-        # sync_council_meetings is synchronous (headless-Chromium WAF fetcher),
-        # so call it directly — no asyncio, no event loop.
+        # LIVE Council + European Council scrape from consilium, first: the file below skips
+        # the meetings it holds. sync_council_meetings is synchronous (headless-Chromium WAF
+        # fetcher), so call it directly: no asyncio, no event loop.
         try:
             results.append(self.sync_council_meetings(months_ahead=6))
         except Exception as e:
             logger.warning(f"[WARN] Council live sync skipped in sync_all: {e}")
+
+        # Council dates from the files (the Council register), for what the live calendar does
+        # not hold. Every year a file may exist for (B213: this was a fixed 2026).
+        for year in ep_calendar_years():
+            results.append(self.sync_council_json(year))
 
         # ECB Governing Council meetings
         for year in ep_calendar_years():
@@ -321,8 +335,9 @@ class EUCalendarSyncService:
 
             db = self._get_db()
             try:
-                events_data, covered = self._without_meetings_already_held_live(db, year, events_data)
-                result["skipped"] += covered
+                events_data, held = self._without_meetings_already_held_live(db, year, events_data)
+                result["skipped"] += len(held)
+                result["removed"] = self._remove_file_rows_the_live_calendar_replaces(db, held)
                 for event_data in events_data:
                     try:
                         self._upsert_event(db, event_data, result)
@@ -348,22 +363,51 @@ class EUCalendarSyncService:
 
     def _without_meetings_already_held_live(
         self, db: Session, year: int, events_data: List[Dict[str, Any]]
-    ) -> Tuple[List[Dict[str, Any]], int]:
-        """The file's meetings the live Council calendar (source council_calendar) does not hold, and
-        how many it does (B213: it already held most of the first half of 2027, under its own ids,
-        so loading the file would have shown each of those meetings twice)."""
+    ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """(the file's meetings the live Council calendar does not hold, those it does). B213: the
+        live calendar (source council_calendar) already held most of the first half of 2027 under
+        its own ids, so loading the file would have shown each of those meetings twice."""
         live = {
-            _meeting_key(r.start_date, r.institution, r.council_configuration)
+            _meeting_key(r.start_date, r.institution, r.council_configuration, r.event_type, r.title)
             for r in db.query(EUCalendarEvent.start_date, EUCalendarEvent.institution,
-                              EUCalendarEvent.council_configuration)
+                              EUCalendarEvent.council_configuration, EUCalendarEvent.event_type,
+                              EUCalendarEvent.title)
             .filter(EUCalendarEvent.source == "council_calendar",
                     EUCalendarEvent.status != EventStatusEnum.CANCELLED,
                     EUCalendarEvent.start_date >= date(year, 1, 1),
                     EUCalendarEvent.start_date <= date(year, 12, 31))
         }
-        missing = [e for e in events_data
-                   if _meeting_key(e["start_date"], e["institution"], e.get("council_configuration")) not in live]
-        return missing, len(events_data) - len(missing)
+        missing, held = [], []
+        for e in events_data:
+            key = _meeting_key(e["start_date"], e["institution"], e.get("council_configuration"),
+                               e.get("event_type"), e.get("title"))
+            (held if key in live else missing).append(e)
+        return missing, held
+
+    def _remove_file_rows_the_live_calendar_replaces(self, db: Session, held: List[Dict[str, Any]]) -> int:
+        """Delete the file's own earlier rows for meetings the live calendar now holds, today's and
+        later ones only. Each row is written out whole first; if that fails, nothing is deleted. A row
+        a user subscribed to or archived stays."""
+        ids = sorted(e["external_id"] for e in held if e["start_date"] >= date.today())
+        if not ids:
+            return 0
+        where = (
+            "e.source = 'council_calendar_json' AND e.external_id = ANY(:ids) "
+            "AND NOT EXISTS (SELECT 1 FROM user_calendar_subscriptions s WHERE s.event_id = e.id) "
+            "AND NOT EXISTS (SELECT 1 FROM user_calendar_event_archives a WHERE a.event_id = e.id)"
+        )
+        rows = [dict(r._mapping) for r in db.execute(
+            text(f"SELECT e.* FROM eu_calendar_events e WHERE {where}"), {"ids": ids}).fetchall()]
+        if not rows:
+            return 0
+        try:
+            _back_up_calendar_rows(rows)
+        except Exception as e:  # noqa: BLE001
+            logger.error(f"[ERROR] Council file rows not removed: their backup was not written ({e})")
+            return 0
+        db.execute(text("DELETE FROM eu_calendar_events WHERE id = ANY(CAST(:pks AS uuid[]))"),
+                   {"pks": [str(r["id"]) for r in rows]})
+        return len(rows)
 
     def sync_ecb_meetings(self, year: int) -> Dict[str, Any]:
         """Sync ECB Governing Council meetings from static JSON."""
@@ -1027,6 +1071,13 @@ class EUCalendarSyncService:
                 and existing.start_date >= date.today()
             ):
                 existing.status = EventStatusEnum(event_data.get("status", "scheduled"))
+                changed = True
+
+            # A date the source marked as possible and now states without the mark is confirmed,
+            # and the note saying it was only possible goes with it (B213).
+            if existing_status == "tentative" and event_data.get("status") == "confirmed":
+                existing.status = EventStatusEnum.CONFIRMED
+                existing.description = event_data.get("description")
                 changed = True
 
             if changed:
