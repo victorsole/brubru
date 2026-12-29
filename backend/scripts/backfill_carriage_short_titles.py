@@ -106,6 +106,7 @@ async def main() -> int:
             logger.info("[INFO] nothing to do")
             return 0
 
+        db.rollback()  # no transaction open during the model calls
         counts = {"curated": 0, "ai": 0, "none": 0}
         for row in rows:
             short, source = await _resolve(row["title"], row["oeil_procedure_ref"])

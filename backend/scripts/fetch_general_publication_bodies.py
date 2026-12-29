@@ -282,6 +282,7 @@ async def _run(args) -> int:
             f"  AND coalesce(length({cfg['txt']}), 0) < :min "
             f"ORDER BY " + (f"{cfg['date']} DESC NULLS LAST, id" if args.newest else "id")
             + " LIMIT :n"), {"n": limit, "min": HAVE_REAL_BODY}).fetchall()
+        db.rollback()  # no transaction open while Cellar is read
         print(f"[INFO] {len(rows):,} publication(s); average body now "
               f"{sum(r.blen for r in rows)/max(len(rows),1):,.0f} characters")
 
@@ -411,11 +412,11 @@ def _commit(db):
 
     Returns the session to keep using, which may be a new one.
     """
-    from sqlalchemy.exc import OperationalError
+    from sqlalchemy.exc import InternalError, OperationalError
     try:
         db.commit()
         return db
-    except OperationalError as exc:
+    except (OperationalError, InternalError) as exc:
         print(f"  [db] {type(exc).__name__}: reopening the session", flush=True)
         try:
             db.rollback()

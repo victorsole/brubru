@@ -265,6 +265,7 @@ def run(committees, since, ta, limit, apply, max_sittings, deadline_seconds=None
 
     try:
         targets = _select_targets(db, committees, since, ta, limit)
+        db.rollback()  # no transaction open while the pages are fetched
         print(f"[INFO] {len(targets)} adopted-text targets selected")
 
         # Group by sitting date so we fetch each RCV page once.

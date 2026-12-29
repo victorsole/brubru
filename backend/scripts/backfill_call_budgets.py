@@ -158,6 +158,7 @@ def main() -> int:
             f"ORDER BY deadline DESC NULLS LAST LIMIT :lim"), params).fetchall()
         print(f"=== {len(rows)} call(s) with no budget matching {args.pattern!r} ===")
 
+        db.rollback()  # no transaction open while the portal is read
         found, missing, shared_envelopes = [], [], []
         for r in rows:
             total, why, shared = fetch_budget(r.topic_id)
@@ -181,8 +182,7 @@ def main() -> int:
                         "UPDATE ft_calls_for_proposals SET indicative_budget = :b, "
                         "budget_currency = 'EUR', last_updated = now() "
                         "WHERE topic_id = :t"), {"b": total, "t": r.topic_id})
-            if args.apply and len(found) % 50 == 0:
-                db.commit()
+                    db.commit()
             time.sleep(0.4)
 
         print(f"\n  resolved {len(found)}, unresolved {len(missing)}, "

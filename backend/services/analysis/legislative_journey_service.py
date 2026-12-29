@@ -26,9 +26,11 @@ import json
 import logging
 import re
 import time
+from types import SimpleNamespace
 from typing import List, Optional
 
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from services.analysis.pdf_text_extractor import extract_many, get_pdf_text
@@ -269,6 +271,8 @@ async def generate_journey(db: Session, carriage) -> Optional[dict]:
     procedure_ref = getattr(carriage, "oeil_procedure_ref", None)
     if not procedure_ref:
         return None
+    # A plain value: the rollback below expires the ORM row.
+    carriage = SimpleNamespace(id=getattr(carriage, "id", None))
 
     docs = resolve_doc_set(db, procedure_ref)
     if not docs:
@@ -299,6 +303,8 @@ async def generate_journey(db: Session, carriage) -> Optional[dict]:
     if not docs:
         return None
 
+    # No transaction open during the model call: it can outlast the idle-in-transaction cap.
+    db.rollback()
     parsed, engine, model, err = await _call_llm(procedure_ref, is_legislative, docs)
     if parsed is None:
         logger.warning("[WARN] journey regen failed for %s: %s: %s",
@@ -328,8 +334,19 @@ async def generate_journey(db: Session, carriage) -> Optional[dict]:
     }
     summary = _clean(parsed.get("summary"))
 
-    return _upsert(db, procedure_ref, carriage, is_legislative, doc_hash,
-                   layers_payload, comparison, summary, engine, model, len(docs))
+    for attempt in (1, 2):
+        try:
+            return _upsert(db, procedure_ref, carriage, is_legislative, doc_hash,
+                           layers_payload, comparison, summary, engine, model, len(docs))
+        except DBAPIError as exc:
+            db.rollback()
+            logger.warning("[journey] write %d of 2 failed for %s: %s", attempt, procedure_ref, type(exc).__name__)
+            if attempt == 2:
+                raise JourneyNotSaved(procedure_ref) from exc
+
+
+class JourneyNotSaved(RuntimeError):
+    """An analysis was produced and could not be stored."""
 
 
 def _upsert(db, procedure_ref, carriage, is_legislative, doc_hash, layers,
@@ -444,7 +461,7 @@ async def precompute_tracked(db: Session, limit: int = 5) -> dict:
         """
     )).mappings().all()
 
-    done, skipped, failed = 0, 0, 0
+    done, skipped, failed, lost = 0, 0, 0, 0
     for r in rows:
         if done >= limit:
             break
@@ -464,10 +481,14 @@ async def precompute_tracked(db: Session, limit: int = 5) -> dict:
             else:
                 failed += 1
             await asyncio.sleep(2)  # be gentle on the shared HF tier
+        except JourneyNotSaved as exc:
+            logger.error("[journey] analysis produced but not saved for %s", exc)
+            lost += 1
         except Exception as exc:  # one bad dossier must not stop the batch
             logger.warning("[journey] precompute failed for %s: %s", ref, exc)
             db.rollback()
             failed += 1
 
     return {"generated": done, "skipped_fresh": skipped, "failed": failed,
+            "lost": lost,
             "candidates": len(rows), "limit": limit}

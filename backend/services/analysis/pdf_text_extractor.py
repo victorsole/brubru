@@ -165,6 +165,7 @@ def get_pdf_text(db: Session, pdf_url: str, *, fetch: bool = True) -> Optional[d
     if not fetch:
         return None
 
+    db.rollback()  # no transaction open during the download
     # Fetch + extract.
     raw = _fetch_pdf_bytes(pdf_url)
     if raw is None:
@@ -223,6 +224,7 @@ def extract_many(db: Session, pdf_urls: list[str]) -> dict[str, str]:
         except Exception:
             db.rollback()
     todo = [u for u in pdf_urls if u and u not in held]
+    db.rollback()  # no transaction open during the downloads
     out.update({u: "cached" for u in held})
     for u, (raw, why) in fetch_pdf_bytes_many(todo).items():
         if raw is None:

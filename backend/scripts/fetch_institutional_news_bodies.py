@@ -1005,11 +1005,11 @@ def _reconnect_on_drop(db):
     A cheap round trip is the only way to find out: Supabase closes an idle connection
     from its side, and the failure surfaces on the next statement, whichever that is.
     """
-    from sqlalchemy.exc import OperationalError
+    from sqlalchemy.exc import InternalError, OperationalError
     try:
         db.execute(text("SELECT 1"))
         return db
-    except OperationalError:
+    except (OperationalError, InternalError):
         print("  [db] connection dropped: reopening the session", flush=True)
         try:
             db.rollback()
@@ -1029,11 +1029,11 @@ def _commit(db):
 
     Returns the session to keep using, which may be a new one.
     """
-    from sqlalchemy.exc import OperationalError
+    from sqlalchemy.exc import InternalError, OperationalError
     try:
         db.commit()
         return db
-    except OperationalError as exc:
+    except (OperationalError, InternalError) as exc:
         print(f"  [db] {type(exc).__name__}: reopening the session", flush=True)
         try:
             db.rollback()
@@ -1133,6 +1133,7 @@ def main() -> int:
                 "ORDER BY news_date DESC NULLS LAST, id LIMIT :n"),
                 {"inst": None if args.all_institutions else args.institution, "n": args.limit}).fetchall()
             label = "all institutions" if args.all_institutions else args.institution
+        db.rollback()  # no transaction open while the pages are fetched
         targets = [r for r in rows if is_institutional(r.source_url)]
         skipped = len(rows) - len(targets)
         print(f"[INFO] {len(rows)} {label} row(s); {len(targets)} on institutional "

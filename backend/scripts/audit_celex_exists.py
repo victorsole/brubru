@@ -70,6 +70,7 @@ def main() -> int:
             "SELECT celex FROM eu_laws WHERE celex IS NOT NULL "
             "ORDER BY created_at DESC NULLS LAST, id DESC LIMIT :n"), {"n": args.sample}).fetchall()]
         celexes = sorted(set(celexes))
+        db.rollback()  # no transaction open while Cellar is read
         print(f"[INFO] checking {len(celexes):,} CELEX (newest first)")
         try:
             found = asyncio.run(_exists(celexes))

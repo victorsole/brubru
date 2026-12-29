@@ -33,6 +33,7 @@ if _BACKEND_DIR not in sys.path:
     sys.path.insert(0, _BACKEND_DIR)
 
 from dotenv import load_dotenv
+from sqlalchemy.exc import DBAPIError
 _PROJECT_ROOT = os.path.dirname(_BACKEND_DIR)
 load_dotenv(os.path.join(_PROJECT_ROOT, ".env"))
 
@@ -232,6 +233,20 @@ def _fetch_pending(session, committees=None, limit_per_committee=None):
     return rows
 
 
+def _save(session, row, fields: dict) -> bool:
+    """Write `fields` to `row`, once more on a fresh connection if the first write fails."""
+    for attempt in (1, 2):
+        try:
+            for key, value in fields.items():
+                setattr(row, key, value)
+            session.commit()
+            return True
+        except DBAPIError as exc:
+            session.rollback()
+            logger.warning("[batch] write %d of 2 failed: %s", attempt, type(exc).__name__)
+    return False
+
+
 async def transcribe_batch(
     committees=None,
     limit_per_committee=None,
@@ -274,6 +289,7 @@ async def transcribe_batch(
         total_cost = 0.0
         completed = 0
         failed = 0
+        unsaved = 0
 
         for i, row in enumerate(rows, 1):
             # Re-read status — a concurrent batch may have already processed this row.
@@ -290,55 +306,65 @@ async def transcribe_batch(
                 "[batch] [%d/%d] Transcribing %s %s ...",
                 i, len(rows), row.committee_code, row.meeting_date.strftime("%Y-%m-%d"),
             )
+            # Plain values, read before the commit: reading `row` afterwards opens a
+            # transaction, which the idle-in-transaction cap ends during the transcription.
+            meeting = dict(
+                video_url=row.video_url,
+                committee_code=row.committee_code,
+                meeting_date=row.meeting_date.date(),
+                title=row.title or "",
+                agenda_items=row.agenda_items or [],
+            )
             row.status = TranscriptStatusEnum.TRANSCRIBING
             session.commit()
 
             try:
-                result = await svc.transcribe_meeting(
-                    video_url=row.video_url,
-                    committee_code=row.committee_code,
-                    meeting_date=row.meeting_date.date(),
-                    title=row.title or "",
-                    agenda_items=row.agenda_items or [],
-                    language=language,
-                    engine=engine,
-                )
-                for k, v in result.items():
-                    if hasattr(row, k):
-                        setattr(row, k, v)
-                if result.get("status") == "completed":
-                    row.status = TranscriptStatusEnum.COMPLETED
-                    row.transcribed_at = datetime.utcnow()
-                    cost = result.get("transcription_cost") or 0.0
-                    total_cost += cost
-                    completed += 1
-                    logger.info(
-                        "[batch] [%d/%d] DONE: %s words, %d sec, $%.4f (running total $%.4f)",
-                        i, len(rows),
-                        result.get("word_count", 0),
-                        result.get("duration_seconds", 0),
-                        cost, total_cost,
-                    )
-                else:
-                    row.status = TranscriptStatusEnum.FAILED
-                    failed += 1
-                    logger.warning(
-                        "[batch] [%d/%d] FAILED: %s", i, len(rows), result.get("error_message", "?")
-                    )
-                session.commit()
-
+                result = await svc.transcribe_meeting(**meeting, language=language, engine=engine)
             except Exception as exc:
                 session.rollback()
-                row.status = TranscriptStatusEnum.FAILED
-                row.error_message = str(exc)[:500]
-                session.commit()
                 failed += 1
                 logger.error("[batch] [%d/%d] Exception: %s", i, len(rows), exc)
+                if not _save(session, row, {"status": TranscriptStatusEnum.FAILED,
+                                            "error_message": str(exc)[:500]}):
+                    unsaved += 1
+                continue
+
+            fields = {k: v for k, v in result.items() if hasattr(type(row), k)}
+            done = result.get("status") == "completed"
+            if done:
+                fields["status"] = TranscriptStatusEnum.COMPLETED
+                fields["transcribed_at"] = datetime.utcnow()
+            else:
+                fields["status"] = TranscriptStatusEnum.FAILED
+
+            if not _save(session, row, fields):
+                unsaved += 1
+                failed += 1
+                logger.error("[batch] [%d/%d] the result could not be saved", i, len(rows))
+                _save(session, row, {"status": TranscriptStatusEnum.FAILED,
+                                     "error_message": "the transcription result could not be saved"})
+            elif done:
+                cost = result.get("transcription_cost") or 0.0
+                total_cost += cost
+                completed += 1
+                logger.info(
+                    "[batch] [%d/%d] DONE: %s words, %d sec, $%.4f (running total $%.4f)",
+                    i, len(rows),
+                    result.get("word_count", 0),
+                    result.get("duration_seconds", 0),
+                    cost, total_cost,
+                )
+            else:
+                failed += 1
+                logger.warning(
+                    "[batch] [%d/%d] FAILED: %s", i, len(rows), result.get("error_message", "?")
+                )
 
         logger.info(
             "[batch] FINISHED: %d completed, %d failed, total cost $%.4f",
             completed, failed, total_cost,
         )
+        return unsaved
 
     finally:
         session.close()
@@ -391,7 +417,7 @@ def main():
 
     committees = None if args.all else (args.committee or PRIORITY_COMMITTEES)
 
-    asyncio.run(transcribe_batch(
+    unsaved = asyncio.run(transcribe_batch(
         committees=committees,
         limit_per_committee=args.limit_per_committee,
         engine=args.engine,
@@ -401,7 +427,11 @@ def main():
         reset_stuck=args.reset_stuck,
         resolve_links=args.resolve_links,
     ))
+    if unsaved:
+        print(f"[ERROR] {unsaved} transcription result(s) could not be saved", flush=True)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

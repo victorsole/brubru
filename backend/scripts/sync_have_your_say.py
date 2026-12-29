@@ -406,6 +406,7 @@ def main() -> int:
             by_status[r["status"]] = by_status.get(r["status"], 0) + 1
         print(f"  status split: {by_status}")
 
+        db.rollback()  # no transaction open while the records are read
         rows, expired, unread = drop_expired(rows, existing)
         print(f"  [INFO] not inserted: {expired} new initiative(s) closed before {FLOOR_DATE.year} (the retention "
               f"rule deletes them); {unread} undated one(s) older than the walk or without a date")
@@ -449,6 +450,7 @@ def main() -> int:
                 "SELECT initiative_id FROM public_consultations "
                 "WHERE source = 'commission' AND status IN ('open', 'upcoming') "
                 "AND initiative_id <> ALL(:ids)"), {"ids": ids}).fetchall()]
+            db.rollback()
         print(f"\n=== {len(stale)} live row(s) the portal no longer lists; re-reading each ===")
         refreshed = failed = 0
         reread = []
@@ -464,6 +466,7 @@ def main() -> int:
                 failed += 1
                 continue
             db.execute(_UPSERT, {**m, "now": datetime.now(timezone.utc)})
+            db.commit()
             reread.append(iid)
             refreshed += 1
             time.sleep(0.3)

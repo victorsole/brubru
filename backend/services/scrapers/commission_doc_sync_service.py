@@ -317,14 +317,16 @@ class CommissionDocSyncService:
 
             logger.info(f"[INFO] Found {len(docs_to_enrich)} documents to enrich")
 
-            for doc in docs_to_enrich:
+            # Plain references: the rollback before each fetch expires the rows.
+            for doc, reference in [(d, d.reference) for d in docs_to_enrich]:
                 try:
                     # Convert DB reference to API format
-                    api_ref = self._to_api_reference(doc.reference)
+                    api_ref = self._to_api_reference(reference)
                     if not api_ref:
                         result['skipped'] += 1
                         continue
 
+                    self.db.rollback()  # no transaction open during the fetch
                     enriched = await self.client.fetch_document_by_reference(api_ref)
 
                     if not enriched:
@@ -366,7 +368,7 @@ class CommissionDocSyncService:
                         result['skipped'] += 1
 
                 except Exception as e:
-                    logger.error(f"[ERROR] Failed to enrich {doc.reference}: {e}")
+                    logger.error(f"[ERROR] Failed to enrich {reference}: {e}")
                     self.db.rollback()
                     result['errors'] += 1
 

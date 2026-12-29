@@ -41,6 +41,7 @@ class _DB:
         self.sql.append(str(statement))
         return _Result([])
     def commit(self): pass
+    def rollback(self): pass
     def close(self): pass
 
 

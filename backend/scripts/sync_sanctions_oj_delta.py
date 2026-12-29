@@ -74,6 +74,7 @@ def main() -> int:
         if not cutoff:
             print("[ERROR] eu_sanctions is empty: no Commission cutoff to measure the gap from")
             return 1
+        db.rollback()  # no transaction open while Cellar is read
         rows = asyncio.run(_acts_since(cutoff))
         untitled = [r for r in rows if _REG.match(r.get("celex") or "") and not r.get("title")]
         acts = [r for r in rows if _REG.match(r.get("celex") or "")

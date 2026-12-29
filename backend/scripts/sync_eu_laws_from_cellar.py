@@ -642,6 +642,7 @@ def main() -> int:
                     text("SELECT celex FROM eu_laws WHERE celex = ANY(:c)"), {"c": chunk}
                 )
             }
+        db.rollback()  # no transaction open while the resolver and Cellar are read
         missing, refused, unasked = confirm_oj_only([r for r in found if r["celex"] not in existing])
         if refused:
             log.info(f"listed by oj_entries under a CELEX the Publications Office does not know, not loaded: "

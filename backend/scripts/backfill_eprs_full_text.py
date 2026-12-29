@@ -134,6 +134,7 @@ def main() -> int:
         "  AND (html_url IS NOT NULL OR pdf_url IS NOT NULL) "
         "ORDER BY publication_date DESC NULLS LAST, id "
         "LIMIT :n"), {"whole": WHOLE, "n": args.limit}).fetchall()
+    db.rollback()  # no transaction open while the pages are fetched
 
     targets = [r for r in rows if is_institutional(r.html_url or r.pdf_url or "")]
     skipped = len(rows) - len(targets)
