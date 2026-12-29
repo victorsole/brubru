@@ -4140,7 +4140,7 @@
       "kpisLabel": "Mètriques clau de Tenderator",
       "kpi": {
         "openOpportunities": "Oportunitats obertes",
-        "acrossAllSources": "en totes les fonts",
+        "acrossAllSources": "obertes a sol·licituds ara, totes les fonts",
         "closingIn7Days": "Tancant en 7 dies",
         "inYourPortfolio": "en la teva cartillera",
         "yourMatches": "Les teves coincidències",
@@ -4266,7 +4266,8 @@
         "agencyProcurement": "Contractació de l'agència"
       },
       "askBrubruLabel": "Pregunta al Brubru",
-      "backToDashboard": "Torna al tauler"
+      "backToDashboard": "Torna al tauler",
+      "sourceCaption": "Les xifres compten el que és obert ara; projectes finançats compta subvencions passades."
     },
     "unifiedFeed": {
       "searchPlaceholder": "Cercar per títol, organització, programa...",
@@ -4323,7 +4324,8 @@
           "label": "Adjudicació d'ajuda exterior de la UE",
           "hint": "Compromís anterior d'acció externa de la UE del Sistema de Transparència Financera. NDICI (Neighbourhood, Development and International Cooperation), IPA III (pre-adhesió) o Ajuda Humanitària. Mostra qui ja ha guanyat diners d'ajuda exterior de la UE on, útil com a intel·ligència competitiva."
         }
-      }
+      },
+      "statusForthcoming": "Pròximament"
     },
     "glossary": {
       "title": "Glossari",

@@ -262,6 +262,12 @@
   border-top: 1px dashed rgba(0, 0, 0, 0.07);
   padding-top: 0.55rem;
 }
+.tenderator-dashboard__chip-caption {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
 .tenderator-dashboard__chip-group-label {
   font-size: 0.72rem;
   font-weight: 700;

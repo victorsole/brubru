@@ -4140,7 +4140,7 @@
       "kpisLabel": "Tenderator key metrics",
       "kpi": {
         "openOpportunities": "Open opportunities",
-        "acrossAllSources": "across all sources",
+        "acrossAllSources": "taking applications now, all sources",
         "closingIn7Days": "Closing in 7 days",
         "inYourPortfolio": "in your portfolio",
         "yourMatches": "Your matches",
@@ -4266,7 +4266,8 @@
         "agencyProcurement": "Agency procurement"
       },
       "askBrubruLabel": "Ask Brubru",
-      "backToDashboard": "Back to dashboard"
+      "backToDashboard": "Back to dashboard",
+      "sourceCaption": "Numbers count what is open now; funded projects counts past grants."
     },
     "unifiedFeed": {
       "searchPlaceholder": "Search by title, organisation, programme...",
@@ -4323,7 +4324,8 @@
           "label": "EU aid award",
           "hint": "Past EU external-action commitment from the Financial Transparency System. NDICI (Neighbourhood, Development and International Cooperation), IPA III (pre-accession), or Humanitarian Aid. Shows who has already won EU aid money where, useful as competitive intelligence."
         }
-      }
+      },
+      "statusForthcoming": "Forthcoming"
     },
     "glossary": {
       "title": "Glossary",

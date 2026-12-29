@@ -1,5 +1,6 @@
 """B186 (29 Dec 2026): the Tenderator feed answers from what can still be applied to, soonest first,
 and pages notices without a deadline after the dated ones."""
+import asyncio
 import types
 from datetime import datetime, timedelta
 
@@ -9,7 +10,7 @@ from sqlalchemy.orm import sessionmaker
 
 from api import tenderator as t
 from models.funding_tenders import FtCallForProposals, FtCallForTenders, FtFundedProject
-from models.tender import Tender
+from models.tender import Tender, TenderMatch, TenderProfile
 from tests.test_sync_reference_catalogues import server  # noqa: F401
 
 SOON = datetime.utcnow() + timedelta(days=5)
@@ -20,12 +21,13 @@ PAST = datetime.utcnow() - timedelta(days=5)
 @pytest.fixture()
 def db(server):  # noqa: F811
     engine = create_engine("postgresql+psycopg2://t@/postgres", connect_args={"host": server})
-    tables = [m.__table__ for m in (Tender, FtCallForProposals, FtCallForTenders, FtFundedProject)]
+    tables = [m.__table__ for m in (Tender, TenderProfile, TenderMatch, FtCallForProposals, FtCallForTenders, FtFundedProject)]
     with engine.begin() as c:
         c.execute(text("CREATE OR REPLACE FUNCTION brubru_fold(text) RETURNS text LANGUAGE sql IMMUTABLE AS "
                        "$$ SELECT translate(lower($1), 'éè', 'ee') $$"))
-        c.execute(text("DROP TABLE IF EXISTS tenders, ft_calls_for_proposals, ft_calls_for_tenders, "
+        c.execute(text("DROP TABLE IF EXISTS tender_matches, tender_profiles, tenders, ft_calls_for_proposals, ft_calls_for_tenders, "
                        "ft_funded_projects, economy_items CASCADE"))
+        c.execute(text("CREATE TABLE IF NOT EXISTS users (id uuid PRIMARY KEY)"))
         Tender.metadata.create_all(c, tables=tables)
         c.execute(text("CREATE TABLE economy_items (id serial PRIMARY KEY, body_code text, item_type text, title text, "
                        "summary text, public_url text, document_date timestamptz, creation_date timestamptz, "
@@ -86,3 +88,31 @@ def test_the_personalised_lens_matches_title_or_cpv(db):
     answer = _feed(db, personalised=True, current_user=user)
     assert answer["personalised_applied"] is True
     assert [i["title"] for i in answer["items"]] == ["Plain works"]      # CPV 09; the French titles match no keyword
+
+
+def _agency(db, title, status, deadline, published=PAST, removed=None):
+    db.execute(text("INSERT INTO economy_items (body_code, item_type, title, public_url, document_date, status, "
+                    "deadline, removed_at) VALUES ('efsa', 'tender', :t, :u, :p, :s, :d, :r)"),
+               {"t": title, "u": "https://example.org/" + title, "p": published, "s": status, "d": deadline, "r": removed})
+    db.commit()
+
+
+def test_agency_calls_are_open_by_their_status_and_deadline_not_their_publication_date(db):
+    _agency(db, "open", "open", SOON)                     # published in the past, still open
+    _agency(db, "shut", "closed", None, published=LATER)
+    _agency(db, "late", "open", PAST)
+    _agency(db, "gone", "open", SOON, removed=PAST)
+    _agency(db, "soon", "forthcoming", None)
+    answer = _feed(db, source="agency")
+    assert [(i["title"], i["status"]) for i in answer["items"]] == [("open", "open"), ("soon", "forthcoming")]
+    assert answer["items"][0]["deadline"].startswith(SOON.date().isoformat())
+    assert {i["title"] for i in _feed(db, source="agency", status_filter="closed")["items"]} == {"shut", "late"}
+
+
+def test_the_card_counts_only_what_takes_applications_now(db):
+    _agency(db, "open", "open", SOON)
+    _agency(db, "soon", "forthcoming", None)
+    stats = asyncio.run(t.get_dashboard_stats(current_user=types.SimpleNamespace(id=None), db=db))
+    assert stats["by_source"]["ted"] == 2            # open-soon, open-later: no unknown, planned, past or award
+    assert stats["by_source"]["agency"] == 1
+    assert stats["kpis"]["open_opportunities"] == 3

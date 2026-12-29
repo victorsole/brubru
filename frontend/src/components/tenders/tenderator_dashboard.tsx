@@ -446,6 +446,7 @@ export const TenderatorDashboard = ({
                 {t('tenderator.dashboard.chips.agencyProcurement.label')}
                 {bySource && <span className="tenderator-dashboard__chip-count">{formatNumber(bySource.agency)}</span>}
               </button>
+              <span className="tenderator-dashboard__chip-caption">{t('tenderator.dashboard.sourceCaption')}</span>
             </div>
           </section>
         )}

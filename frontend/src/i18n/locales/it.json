@@ -1468,7 +1468,7 @@
       "kpisLabel": "Metriche chiave Tenderator",
       "kpi": {
         "openOpportunities": "Opportunità aperte",
-        "acrossAllSources": "su tutte le fonti",
+        "acrossAllSources": "aperte alle candidature ora, tutte le fonti",
         "closingIn7Days": "In scadenza in 7 giorni",
         "inYourPortfolio": "nella tua pipeline",
         "yourMatches": "I tuoi abbinamenti",
@@ -1594,7 +1594,8 @@
         "agencyProcurement": "Appalti agenzia"
       },
       "askBrubruLabel": "Chiedi a Brubru",
-      "backToDashboard": "Torna alla dashboard"
+      "backToDashboard": "Torna alla dashboard",
+      "sourceCaption": "I numeri contano ciò che è aperto ora; i progetti finanziati contano sovvenzioni passate."
     },
     "unifiedFeed": {
       "searchPlaceholder": "Cerca per titolo, organizzazione, programma...",
@@ -1651,7 +1652,8 @@
           "label": "Contributo UE per sviluppo",
           "hint": "Impegno passato di azione esterna dell'UE dal Sistema di Trasparenza Finanziaria. NDICI (Vicinato, Sviluppo e Cooperazione Internazionale), IPA III (pre-adesione), o Aiuto Umanitario. Mostra chi ha già vinto finanziamenti UE dove, utile come intelligence competitiva."
         }
-      }
+      },
+      "statusForthcoming": "In arrivo"
     },
     "glossary": {
       "title": "Glossario",

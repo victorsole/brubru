@@ -436,6 +436,12 @@ export const UnifiedOpportunityFeed = ({ source, matchSubSource = 'all', initial
                         {formatValue(item.budget, item.currency)}
                       </span>
                     )}
+                    {item.status === 'forthcoming' && (
+                      <span className="tenderator-feed__meta-item">
+                        <span className="mdi mdi-calendar-arrow-right" aria-hidden="true" />
+                        {t('tenderator.unifiedFeed.statusForthcoming')}
+                      </span>
+                    )}
                     {item.deadline && (
                       <span className={`tenderator-feed__meta-item tenderator-feed__deadline ${urgencyCls}`}>
                         <span className="mdi mdi-clock-outline" aria-hidden="true" />

@@ -6442,8 +6442,8 @@
       "tierProfessional": "Professional",
       "kpisLabel": "Tenderator sleutelmetrieken",
       "kpi": {
-        "openOpportunities": "Open gelegenhedenheden",
-        "acrossAllSources": "in alle bronnen",
+        "openOpportunities": "Open gelegenheden",
+        "acrossAllSources": "nu open voor inschrijving, alle bronnen",
         "closingIn7Days": "Sluit in 7 dagen",
         "inYourPortfolio": "in uw portfolio",
         "yourMatches": "Uw overeenkomsten",
@@ -6474,7 +6474,7 @@
         },
         "myPipeline": {
           "label": "Mijn pijplijn",
-          "tooltip": "Volg uw biedingen fase per fase: lead, opstellen, ingediend, toegewezen, uitvoering, betaald. Vervangt het werkblad dat een projectmanager bijhoudt; gegevens blijven gekoppeld aan live Brubru-gelegenhedenheden."
+          "tooltip": "Volg uw biedingen fase per fase: lead, opstellen, ingediend, toegewezen, uitvoering, betaald. Vervangt het werkblad dat een projectmanager bijhoudt; gegevens blijven gekoppeld aan live Brubru-gelegenheden."
         },
         "tedTenders": {
           "label": "TED-aanbestedingen",
@@ -6521,7 +6521,7 @@
       "eicPrizes": "prijzen (iCapital, Women Innovators)",
       "eicSubchipsLabel": "EIC-programma",
       "eicAllLabel": "Alle EIC",
-      "eicAllTitle": "Alle open EIC-financieringsgelegenhedenheden in alle strands.",
+      "eicAllTitle": "Alle open EIC-financieringsgelegenheden in alle strands.",
       "eicAcceleratorLabel": "Accelerator",
       "eicAcceleratorTitle": "Afzonderlijke startups / kmo's die deep tech opschalen (TRL 6-8). Subsidie onder €2,5 miljoen + €1-10 miljoen eigen vermogen. Korte aanvragen elke maand beoordeeld; 6 beoordelingsrondes voor volledige aanvragen in 2026.",
       "eicPathfinderLabel": "Pathfinder",
@@ -6536,8 +6536,8 @@
       "countryPlaceholder": "Oekraïne, Marokko, Turkije, Egypte...",
       "clearCountry": "Land wissen",
       "askBrubru": {
-        "specific": "Meest recente EU-externe-doelstellingsgelegenhedenheden in {{country}}",
-        "general": "Meest recente EU-externe-doelstellingsgelegenhedenheden onder NDICI, IPA III en Humanitaire hulp"
+        "specific": "Meest recente EU-externe-doelstellingsgelegenheden in {{country}}",
+        "general": "Meest recente EU-externe-doelstellingsgelegenheden onder NDICI, IPA III en Humanitaire hulp"
       },
       "askBrubruAboutMarket": "Vraag Brubru naar deze markt",
       "retry": "Opnieuw proberen",
@@ -6569,7 +6569,8 @@
         "agencyProcurement": "Agentschapsopdracht"
       },
       "askBrubruLabel": "Vraag het Brubru",
-      "backToDashboard": "Terug naar dashboard"
+      "backToDashboard": "Terug naar dashboard",
+      "sourceCaption": "De cijfers tellen wat nu openstaat; gefinancierde projecten telt eerdere subsidies."
     },
     "unifiedFeed": {
       "searchPlaceholder": "Zoeken op titel, organisatie, programma...",
@@ -6583,7 +6584,7 @@
       "deadlineOneDay": "sluit in 1 dag",
       "deadlineDays": "sluit in {{days}} dagen",
       "errorFeedQuery": "Feedquery mislukt.",
-      "errorLoadFailed": "Kon gelegenhedenheden niet laden.",
+      "errorLoadFailed": "Kon gelegenheden niet laden.",
       "interests": "Interesses",
       "interestCount": "{{count}} interesse",
       "interestCount_plural": "{{count}} interesses",
@@ -6594,7 +6595,7 @@
       "noPursuitFilter": "Geen vervolgingsfilter geconfigureerd. Alle weergeven.",
       "loadingOpportunities": "Gelegenhedenheden worden geladen...",
       "retry": "Opnieuw proberen",
-      "noOpportunitiesFound": "Geen gelegenhedenheden gevonden voor deze bron en zoekopdracht.",
+      "noOpportunitiesFound": "Geen gelegenheden gevonden voor deze bron en zoekopdracht.",
       "matchScore": "Overeenkomstscore",
       "translatedFromLang": "Originele taal: {{lang}}",
       "translatedFromShort": "vertaald uit {{lang}}",
@@ -6626,7 +6627,8 @@
           "label": "EU-hulptoewijzing",
           "hint": "Vorige EU externe-doelstellingstoezegging van het Financial Transparency System. NDICI (Buurt, Ontwikkeling en Internationale Samenwerking), IPA III (pre-toetredingsperiode) of Humanitaire hulp. Toont wie al EU-hulpgeld waar heeft gewonnen, nuttig als concurrentigegevens."
         }
-      }
+      },
+      "statusForthcoming": "Binnenkort"
     },
     "glossary": {
       "title": "Woordenlijst",

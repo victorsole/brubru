@@ -97,6 +97,17 @@ _AGENCY_FUNDING_ITEM_TYPES = ("tender", "grant", "eoi_call", "startup_funding", 
 _FEED_STATUSES = ("open", "forthcoming")
 
 
+def _agency_status_sql(status_filter: Optional[str]) -> Tuple[str, Dict[str, Any]]:
+    """The status condition for agency calls in economy_items (needs :now). `deadline` is the closing
+    date and `status` the agency's state; `document_date` is when the call was PUBLISHED, and reading it
+    as the deadline listed closed calls as open until 29 Dec 2026."""
+    live = "removed_at IS NULL AND superseded_by IS NULL AND "
+    if status_filter == "closed":
+        return live + "(status = 'closed' OR deadline < :now)", {}
+    wanted = [status_filter.lower()] if status_filter else list(_FEED_STATUSES)
+    return live + "status = ANY(:wanted) AND (deadline IS NULL OR deadline >= :now)", {"wanted": wanted}
+
+
 def _like(col, word: str):
     """Case- and accent-insensitive substring through brubru_fold(), which carries the trigram indexes
     of the TED text columns (migration 320). ILIKE on the raw column read 317k rows (B186)."""
@@ -887,6 +898,7 @@ from sqlalchemy import text
 
 from pydantic import BaseModel as _PydanticBaseModel
 from api.v1._pagination import stable
+from api.v2.funding.opportunities import _AGENCY_NOT_FT_COPY, _TED_NOT_FT_COPY
 
 
 class BriefRequest(_PydanticBaseModel):
@@ -2210,15 +2222,9 @@ def get_unified_feed(
         else:
             where = ["item_type = ANY(:agency_types)"]
             params: Dict[str, Any] = {"agency_types": list(_AGENCY_ITEM_TYPES)}
-        if status_filter == "closed":
-            where.append("document_date < :now")
-            params["now"] = now
-        elif status_filter == "open":
-            where.append("(document_date > :now OR document_date IS NULL)")
-            params["now"] = now
-        else:
-            where.append("(document_date >= :now OR document_date IS NULL)")
-            params["now"] = now
+        clause, status_params = _agency_status_sql(status_filter)
+        where.append(clause)
+        params.update(status_params, now=now)
         if q:
             where.append("(title ILIKE :q OR summary ILIKE :q)")
             params["q"] = f"%{q}%"
@@ -2264,9 +2270,9 @@ def get_unified_feed(
             return db.execute(
                 _sql_text(
                     f"SELECT id, body_code, item_type, title, summary, public_url, "
-                    f"       document_date, creation_date, detected_lang "
+                    f"       status, deadline, document_date, creation_date, detected_lang "
                     f"FROM economy_items WHERE {clause} "
-                    f"ORDER BY document_date ASC NULLS LAST, id DESC "
+                    f"ORDER BY deadline ASC NULLS LAST, id DESC "
                     f"LIMIT :limit OFFSET :offset"
                 ),
                 params,
@@ -2532,8 +2538,8 @@ def get_unified_feed(
             "external_id": r.body_code,
             "title": r.title,
             "description": (r.summary or "")[:600] if r.summary else None,
-            "status": None,
-            "deadline": r.document_date.isoformat() if r.document_date else None,
+            "status": r.status,
+            "deadline": r.deadline.isoformat() if r.deadline else None,
             "budget": None,
             "currency": "EUR",
             "source_url": r.public_url,
@@ -2720,19 +2726,20 @@ def get_unified_feed(
                     agency_rows = []
                     if kw_lower:
                         try:
+                            open_sql, open_params = _agency_status_sql(None)
                             agency_rows = db.execute(
                                 _sql_text(
                                     "SELECT id, body_code, item_type, title, summary, "
-                                    "       public_url, document_date, creation_date, detected_lang "
+                                    "       public_url, status, deadline, document_date, creation_date, detected_lang "
                                     "FROM economy_items "
                                     "WHERE item_type = ANY(:types) "
-                                    "  AND (document_date >= :now OR document_date IS NULL) "
+                                    f"  AND {open_sql} "
                                     "  AND " + (
                                         # ILIKE q if provided, no-op otherwise
                                         "(title ILIKE :q OR summary ILIKE :q) " if q else "TRUE "
                                     )
                                 ),
-                                {"types": list(_AGENCY_ITEM_TYPES), "now": now,
+                                {"types": list(_AGENCY_ITEM_TYPES), "now": now, **open_params,
                                  **({"q": f"%{q}%"} if q else {})},
                             ).fetchall()
                         except Exception as exc:
@@ -2752,8 +2759,8 @@ def get_unified_feed(
                         # Open status is implied (deadline filter already
                         # excluded passed deadlines), so add a small bonus
                         # only when the deadline is comfortably in the future.
-                        if ar.document_date:
-                            days_left = (ar.document_date.replace(tzinfo=None) - now).days
+                        if ar.deadline:
+                            days_left = (ar.deadline.replace(tzinfo=None) - now).days
                             if days_left >= 14:
                                 score += 5
                         if score >= 20:
@@ -3180,9 +3187,9 @@ def get_bodies(
         rows = db.execute(
             text(
                 "SELECT body_code, count(*) AS total, "
-                "       count(*) FILTER (WHERE document_date > :now OR document_date IS NULL) AS open_count "
+                "       count(*) FILTER (WHERE status = 'open' AND (deadline IS NULL OR deadline >= :now)) AS open_count "
                 "FROM economy_items "
-                "WHERE item_type = ANY(:types) "
+                "WHERE item_type = ANY(:types) AND removed_at IS NULL AND superseded_by IS NULL "
                 "GROUP BY body_code "
                 "ORDER BY open_count DESC NULLS LAST, total DESC"
             ),
@@ -3224,7 +3231,7 @@ async def get_dashboard_stats(
 ):
     """
     KPI strip cards consumed by tenderator_dashboard.tsx:
-      - open_opportunities: open tenders across all sources
+      - open_opportunities: taking applications now, all sources (funded projects are not counted)
       - closing_7d:         count of saved or matched items whose deadline
                             falls in the next 7 days
       - your_matches:       total tender_matches for this user
@@ -3261,35 +3268,32 @@ async def get_dashboard_stats(
             return default
 
     # --- per-source open-opportunity counts ---
+    # "Open" means taking applications now: the source says open and the deadline, if it gives one,
+    # has not passed. Until 29 Dec 2026 this counted every notice without a passed deadline, 184,000
+    # of unknown status among them.
+    def _open(model, deadline):
+        return [model.status == "open", (deadline.is_(None)) | (deadline >= now)]
+
     ted_open = _safe(lambda: db.query(Tender).filter(
-        _TED_OPPORTUNITY, (Tender.submission_deadline > now) | (Tender.submission_deadline.is_(None))
+        _TED_OPPORTUNITY, *_open(Tender, Tender.submission_deadline), _TED_NOT_FT_COPY,
     ).count())
     ft_proposals_open = _safe(lambda: db.query(FtCallForProposals).filter(
-        FtCallForProposals.is_test == False,
-        (FtCallForProposals.deadline > now) | (FtCallForProposals.deadline.is_(None)),
+        FtCallForProposals.is_test == False, *_open(FtCallForProposals, FtCallForProposals.deadline),
     ).count())
     ft_tenders_open = _safe(lambda: db.query(FtCallForTenders).filter(
-        FtCallForTenders.is_test == False,
-        (FtCallForTenders.deadline > now) | (FtCallForTenders.deadline.is_(None)),
+        FtCallForTenders.is_test == False, *_open(FtCallForTenders, FtCallForTenders.deadline),
     ).count())
     ft_projects_total = _safe(lambda: db.query(FtFundedProject).filter(
         FtFundedProject.is_test == False,
     ).count())
 
-    # Agency procurement (economy_items) — same store the public
-    # /api/v2/funding/{agency}-* endpoints serve. Open = deadline in the future
-    # or unknown.
-    # `framework` belongs here. The unified feed's _AGENCY_ITEM_TYPES and the
-    # /bodies catalogue both count it, so leaving it out made the headline
-    # disagree with the list underneath: the Framework-contracts lens surfaced
-    # 11 open FWCs that the "open opportunities" KPI said did not exist.
+    # Agency procurement (economy_items), the same store the public /api/v2/funding/{agency}-*
+    # endpoints serve. `framework` belongs here: the feed and /bodies count it too.
+    agency_sql, agency_params = _agency_status_sql("open")
     agency_open = _safe(lambda: db.execute(
-        text(
-            "SELECT count(*) FROM economy_items "
-            "WHERE item_type = ANY(:types) "
-            "  AND (document_date > :now OR document_date IS NULL)"
-        ),
-        {"types": list(_AGENCY_FUNDING_ITEM_TYPES), "now": now},
+        text(f"SELECT count(*) FROM economy_items WHERE item_type = ANY(:types) AND {agency_sql} "
+             f"AND {_AGENCY_NOT_FT_COPY.text}"),
+        {"types": list(_AGENCY_FUNDING_ITEM_TYPES), "now": now, **agency_params},
     ).scalar() or 0)
 
     open_opportunities = ted_open + ft_proposals_open + ft_tenders_open + agency_open
