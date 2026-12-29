@@ -1,8 +1,9 @@
-"""O319: the comitology walk wrote back the pre-2019 papers the retention purge had deleted."""
+"""O319: the comitology walk wrote back the pre-2019 papers the retention purge had deleted.
+B169 (29 Dec 2026): the walk stores from 2024 only; the purge still cuts at the 2019 floor."""
 import pytest
 
 from scripts import backfill_eu_comitology as job
-from services.retention import expired_comitology
+from services.retention import COMITOLOGY_FROM, RULES, expired_comitology
 
 
 def _doc(ref, created, start=None, end=None):
@@ -12,6 +13,8 @@ def _doc(ref, created, start=None, end=None):
 ROWS = [_doc("old", "2015-03-01T10:00:00+01:00"),
         _doc("old-meeting-late", "2018-12-20T10:00:00Z", "2019-02-01", None),
         _doc("new", "2024-01-01T00:00:00Z"),
+        _doc("2023", "2023-12-31T10:00:00Z"),
+        _doc("2023-for-a-2024-meeting", "2023-12-20T10:00:00Z", "2024-01-15", None),
         _doc("undated", None)]
 
 
@@ -37,8 +40,8 @@ def test_main_writes_no_document_the_purge_deletes(monkeypatch, capsys):
     monkeypatch.setattr(job, "post_json", lambda url, body: {"totalElements": 4, "content": ROWS, "last": True})
     monkeypatch.setattr("sys.argv", ["x", "--apply", "--skip-committees", "--limit", "100", "--max-seconds", "720"])
     job.main()
-    assert db.written == ["old-meeting-late", "new", "undated"]
-    assert "1 older than the retention floor left out" in capsys.readouterr().out
+    assert db.written == ["new", "2023-for-a-2024-meeting", "undated"]
+    assert "3 dated before 2024-01-01 left out" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("args,expired", [
@@ -46,3 +49,13 @@ def test_main_writes_no_document_the_purge_deletes(monkeypatch, capsys):
     (("2018-01-01", "2019-05-05", None), False), ((None, "2015-01-01", None), False)])
 def test_the_rule_matches_the_purge(args, expired):
     assert expired_comitology(*args) is expired
+
+
+def test_the_purge_still_cuts_at_2019_so_held_rows_of_2019_to_2023_stay():
+    assert COMITOLOGY_FROM == "2024-01-01" and not expired_comitology("2019-01-01")
+    assert expired_comitology("2023-12-31", floor=COMITOLOGY_FROM)
+
+
+def test_the_purge_rule_for_comitology_is_not_the_syncs_start_date():
+    where = next(r.where for r in RULES if r.table == "eu_comitology_documents")
+    assert "2019-01-01" in where and COMITOLOGY_FROM not in where

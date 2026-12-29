@@ -58,14 +58,21 @@ def expired_project(end_date) -> bool:
     return day is not None and day < date.fromisoformat(FLOOR)
 
 
-def expired_comitology(created, meeting_start=None, meeting_end=None) -> bool:
-    """A committee document the rule on eu_comitology_documents would delete (O319)."""
+# Two rules govern eu_comitology_documents, on purpose (B169, 29 Dec 2026). What the SYNC stores starts
+# at COMITOLOGY_FROM (scripts/backfill_eu_comitology.py). What the PURGE deletes is still cut at FLOOR
+# (the Rule below), so the 2019 to 2023 rows already held stay until Victor decides on them.
+COMITOLOGY_FROM = "2024-01-01"
+
+
+def expired_comitology(created, meeting_start=None, meeting_end=None, floor: str = FLOOR) -> bool:
+    """A committee document whose own date and meeting are both before `floor`. With FLOOR, what the
+    rule on eu_comitology_documents would delete (O319); with COMITOLOGY_FROM, what is not stored."""
     def day(d):
         if isinstance(d, datetime):
             return d.date()
         return date.fromisoformat(d[:10]) if isinstance(d, str) and d else d or None
     created, last = day(created), day(meeting_end) or day(meeting_start) or day(created)
-    floor = date.fromisoformat(FLOOR)
+    floor = date.fromisoformat(floor)
     return created is not None and created < floor and last < floor
 
 
@@ -100,6 +107,7 @@ RULES: tuple[Rule, ...] = (
          f"project_uuid IN (SELECT id FROM ft_funded_projects WHERE {_OLD_PROJECTS})",
          "translations of projects that ended before 2019"),
     Rule("ft_funded_projects", "id", _OLD_PROJECTS, "projects that ended before 2019"),
+    # The purge cuts at FLOOR, not at COMITOLOGY_FROM (the sync's start): see the note above.
     Rule("eu_comitology_documents", "id",
          f"creation_date < DATE '{FLOOR}' AND coalesce(meeting_end_date, meeting_start_date, creation_date) < DATE '{FLOOR}'",
          "committee documents of meetings before 2019"),
