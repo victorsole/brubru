@@ -1066,6 +1066,11 @@ _WEEK_BANNER_EVENT_TYPES = (
     "group_week",
     "recess",
     "external_activities",
+    # A TRIS standstill is the date a MEMBER STATE's draft rule may be
+    # adopted. It is filed under COMMISSION, and the morning brief turned it
+    # into "The European Commission has on its agenda today: TRIS standstill
+    # ends: Poland" (29 Dec 2026). It is a deadline, not anyone's agenda.
+    "tris_standstill",
 )
 
 # Single source of truth for the exclusion, substituted into the calendar
