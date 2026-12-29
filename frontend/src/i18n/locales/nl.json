@@ -1006,7 +1006,8 @@
         "cta": "Maak je eerste API-sleutel"
       },
       "cap": {
-        "reached": "Je hebt het maximum van 3 actieve API-sleutels bereikt. Trek een ongebruikte sleutel in om een nieuwe te maken."
+        "reached": "U hebt het maximum van {{max}} actieve API-sleutels bereikt. Trek een ongebruikte sleutel in om een nieuwe aan te maken.",
+        "over": "U hebt {{active}} actieve sleutels en de limiet is {{max}}. Trek er minstens {{toRevoke}} in om een nieuwe aan te maken."
       },
       "signedOut": {
         "title": "Vraag uw eigen sleutel aan",
@@ -1028,7 +1029,8 @@
           "active": "Actief",
           "revoked": "Ingetrokken",
           "expired": "Verlopen"
-        }
+        },
+        "noExpiry": "Verloopt niet"
       },
       "create": {
         "title": "API-sleutel aanmaken",
@@ -1079,7 +1081,12 @@
         "confirm": "Intrekken",
         "working": "Bezig met intrekken…"
       },
-      "manageCredits": "Beheer credits"
+      "manageCredits": "Beheer credits",
+      "activeOverLimit": "{{active}} actief, limiet {{max}}",
+      "noneActive": "Geen actieve sleutels.",
+      "showRevoked_one": "{{count}} ingetrokken sleutel tonen",
+      "showRevoked_other": "{{count}} ingetrokken sleutels tonen",
+      "hideRevoked": "Ingetrokken sleutels verbergen"
     },
     "billing": {
       "titlePre": "API-",

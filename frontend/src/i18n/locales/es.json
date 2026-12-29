@@ -1006,7 +1006,8 @@
         "cta": "Crea tu primera clave API"
       },
       "cap": {
-        "reached": "Has alcanzado el máximo de 3 claves API activas. Revoca una sin usar para crear otra."
+        "reached": "Has alcanzado el máximo de {{max}} claves API activas. Revoca una clave que no uses para crear una nueva.",
+        "over": "Tienes {{active}} claves activas y el límite es {{max}}. Revoca al menos {{toRevoke}} para crear una nueva."
       },
       "signedOut": {
         "title": "Consigue tu propia clave",
@@ -1028,7 +1029,8 @@
           "active": "Activa",
           "revoked": "Revocada",
           "expired": "Caducada"
-        }
+        },
+        "noExpiry": "Sin caducidad"
       },
       "create": {
         "title": "Crear clave API",
@@ -1079,7 +1081,12 @@
         "confirm": "Revocar",
         "working": "Revocando…"
       },
-      "manageCredits": "Gestionar créditos"
+      "manageCredits": "Gestionar créditos",
+      "activeOverLimit": "{{active}} activas, límite {{max}}",
+      "noneActive": "No hay claves activas.",
+      "showRevoked_one": "Mostrar {{count}} clave revocada",
+      "showRevoked_other": "Mostrar {{count}} claves revocadas",
+      "hideRevoked": "Ocultar las claves revocadas"
     },
     "billing": {
       "titlePre": "Facturación",

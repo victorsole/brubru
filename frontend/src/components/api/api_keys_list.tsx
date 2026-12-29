@@ -3,6 +3,7 @@
 // Renders the caller's API keys both as a desktop table (≥768px) and a stack
 // of cards (<768px). CSS handles the switch via display: none / flex.
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ApiKeySummary } from '../../services/api_keys';
 import './api_keys.css';
@@ -46,10 +47,28 @@ function ScopeChip({ scope }: { scope: string }) {
   );
 }
 
-function ScopeChips({ scopes }: { scopes: string[] }) {
+// A key with every read scope would make a row taller than the screen: show a few, count the rest.
+const MAX_SCOPE_CHIPS = 6;
+
+function ScopeChips({ scopes, className }: { scopes: string[]; className: string }) {
+  const all = shownScopes(scopes);
+  const [open, setOpen] = useState(false);
+  const shown = open ? all : all.slice(0, MAX_SCOPE_CHIPS);
+  const hidden = all.length - MAX_SCOPE_CHIPS;
   return (
-    <div className="api-keys-table__scopes">
-      {shownScopes(scopes).map((s) => <ScopeChip key={s} scope={s} />)}
+    <div className={className}>
+      {shown.map((s) => <ScopeChip key={s} scope={s} />)}
+      {hidden > 0 && (
+        <button
+          type="button"
+          className="api-keys-scope-chip api-keys-scope-chip--more"
+          aria-expanded={open}
+          title={all.slice(MAX_SCOPE_CHIPS).join(', ')}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? '−' : `+${hidden}`}
+        </button>
+      )}
     </div>
   );
 }
@@ -57,6 +76,7 @@ function ScopeChips({ scopes }: { scopes: string[] }) {
 export const ApiKeysList = ({ keys, onRevoke }: Props) => {
   const { t } = useTranslation();
   const never = t('api.keys.list.never') as string;
+  const noExpiry = t('api.keys.list.noExpiry') as string;
 
   return (
     <div className="api-keys-list">
@@ -83,7 +103,7 @@ export const ApiKeysList = ({ keys, onRevoke }: Props) => {
                   <span className="api-keys-table__prefix">brubru_live_…{k.key_prefix}</span>
                 </td>
                 <td className="api-keys-table__col-scopes">
-                  <ScopeChips scopes={k.scopes} />
+                  <ScopeChips scopes={k.scopes} className="api-keys-table__scopes" />
                 </td>
                 <td>
                   <span className={`api-keys-table__${k.last_used_at ? 'date' : 'never'}`}>
@@ -92,7 +112,7 @@ export const ApiKeysList = ({ keys, onRevoke }: Props) => {
                 </td>
                 <td>
                   <span className={`api-keys-table__${k.expires_at ? 'date' : 'never'}`}>
-                    {formatDate(k.expires_at, never)}
+                    {formatDate(k.expires_at, noExpiry)}
                   </span>
                 </td>
                 <td>
@@ -139,9 +159,7 @@ export const ApiKeysList = ({ keys, onRevoke }: Props) => {
 
               <div className="api-keys-card__row">
                 <span className="api-keys-card__label">{t('api.keys.list.scopes')}</span>
-                <div className="api-keys-card__scopes">
-                  {shownScopes(k.scopes).map((s) => <ScopeChip key={s} scope={s} />)}
-                </div>
+                <ScopeChips scopes={k.scopes} className="api-keys-card__scopes" />
               </div>
 
               <div className="api-keys-card__row">
@@ -151,7 +169,7 @@ export const ApiKeysList = ({ keys, onRevoke }: Props) => {
 
               <div className="api-keys-card__row">
                 <span className="api-keys-card__label">{t('api.keys.list.expires')}</span>
-                <span className="api-keys-card__value">{formatDate(k.expires_at, never)}</span>
+                <span className="api-keys-card__value">{formatDate(k.expires_at, noExpiry)}</span>
               </div>
 
               {status === 'active' && (
