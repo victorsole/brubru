@@ -102,6 +102,7 @@ class TestTenderSearch:
         """Test basic tender search"""
         # Setup mock
         mock_query = Mock()
+        mock_query.options.return_value = mock_query
         mock_query.filter.return_value = mock_query
         mock_query.order_by.return_value = mock_query
         mock_query.limit.return_value = mock_query
@@ -119,6 +120,7 @@ class TestTenderSearch:
     def test_search_tenders_with_country_filter(self, tender_service, mock_db, sample_tender):
         """Test tender search with country filter"""
         mock_query = Mock()
+        mock_query.options.return_value = mock_query
         mock_query.filter.return_value = mock_query
         mock_query.order_by.return_value = mock_query
         mock_query.limit.return_value = mock_query
@@ -136,6 +138,7 @@ class TestTenderSearch:
     def test_search_tenders_with_cpv_filter(self, tender_service, mock_db, sample_tender):
         """Test tender search with CPV filter"""
         mock_query = Mock()
+        mock_query.options.return_value = mock_query
         mock_query.filter.return_value = mock_query
         mock_query.order_by.return_value = mock_query
         mock_query.limit.return_value = mock_query
@@ -152,6 +155,7 @@ class TestTenderSearch:
     def test_search_tenders_with_value_range(self, tender_service, mock_db, sample_tender):
         """Test tender search with value range"""
         mock_query = Mock()
+        mock_query.options.return_value = mock_query
         mock_query.filter.return_value = mock_query
         mock_query.order_by.return_value = mock_query
         mock_query.limit.return_value = mock_query
@@ -169,6 +173,7 @@ class TestTenderSearch:
     def test_search_tenders_empty_results(self, tender_service, mock_db):
         """Test tender search with no results"""
         mock_query = Mock()
+        mock_query.options.return_value = mock_query
         mock_query.filter.return_value = mock_query
         mock_query.order_by.return_value = mock_query
         mock_query.limit.return_value = mock_query

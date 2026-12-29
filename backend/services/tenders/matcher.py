@@ -319,7 +319,7 @@ class TenderMatcher:
             logger.warning(f"Profile {profile_id} not found")
             return []
 
-        tenders = self.db.query(Tender).filter(
+        tenders = self.db.query(Tender).options(defer(Tender.xml_content), defer(Tender.raw_json)).filter(
             and_(
                 Tender.status == "open",
                 or_(

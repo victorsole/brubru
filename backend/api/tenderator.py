@@ -31,7 +31,7 @@ from core.database import get_db
 from models.user import User
 from models.tender import Tender, TenderProfile, TenderMatch, TenderFetchJob
 from services.eic_call_calendar import next_batches as _eic_next_batches, conflict_note as _eic_conflict_note
-from services.tenders.tender_service import TenderService
+from services.tenders.tender_service import TenderService, tender_card
 from services.tenders.matcher import TenderMatcher
 from services.tenders.status import invites
 from services.tenders import interest_lens
@@ -675,7 +675,10 @@ def get_calendar_deadlines(
 
     # --- TED ---
     try:
-        qry = db.query(Tender).filter(_TED_OPPORTUNITY, Tender.submission_deadline != None)  # noqa: E711
+        qry = db.query(Tender).options(load_only(
+            Tender.publication_number, Tender.title, Tender.submission_deadline, Tender.estimated_value,
+            Tender.estimated_value_currency, Tender.buyer_country, Tender.ted_url,
+        )).filter(_TED_OPPORTUNITY, Tender.submission_deadline != None)  # noqa: E711
         if only_open:
             qry = qry.filter(Tender.submission_deadline >= now)
         qry = qry.filter(Tender.submission_deadline <= horizon)
@@ -698,7 +701,15 @@ def get_calendar_deadlines(
 
     # --- F&T proposals ---
     try:
-        qry = db.query(FtCallForProposals).filter(
+        qry = db.query(FtCallForProposals).options(load_only(
+            FtCallForProposals.topic_id,
+            FtCallForProposals.title,
+            FtCallForProposals.deadline,
+            FtCallForProposals.indicative_budget,
+            FtCallForProposals.budget_currency,
+            FtCallForProposals.framework_programme,
+            FtCallForProposals.source_url,
+        )).filter(
             FtCallForProposals.is_test == False,  # noqa: E712
             FtCallForProposals.deadline != None,  # noqa: E711
         )
@@ -724,7 +735,14 @@ def get_calendar_deadlines(
 
     # --- F&T tenders ---
     try:
-        qry = db.query(FtCallForTenders).filter(
+        qry = db.query(FtCallForTenders).options(load_only(
+            FtCallForTenders.tender_reference,
+            FtCallForTenders.title,
+            FtCallForTenders.deadline,
+            FtCallForTenders.estimated_value,
+            FtCallForTenders.value_currency,
+            FtCallForTenders.source_url,
+        )).filter(
             FtCallForTenders.is_test == False,  # noqa: E712
             FtCallForTenders.deadline != None,  # noqa: E711
         )
@@ -3409,6 +3427,7 @@ def get_dashboard_stats(
     try:
         rows = (
             db.query(TenderMatch, Tender)
+            .options(tender_card())
             .join(Tender, Tender.id == TenderMatch.tender_id)
             .filter(TenderMatch.user_id == user_id)
             .filter(Tender.submission_deadline != None)
@@ -3519,8 +3538,9 @@ def get_my_matches(
 
         # Build response with tender details
         match_responses = []
+        cards = service.get_tender_cards([m.tender_id for m in matches])
         for match in matches:
-            tender = service.get_tender(match.tender_id)
+            tender = cards.get(match.tender_id)
             if tender:
                 match_resp = TenderMatchWithTender(
                     id=match.id,

@@ -361,7 +361,7 @@ class TestMatchEndpoints:
         with patch('api.tenderator.TenderService') as MockService:
             mock_service = MockService.return_value
             mock_service.get_user_matches.return_value = [sample_match]
-            mock_service.get_tender.return_value = sample_tender
+            mock_service.get_tender_cards.return_value = {sample_match.tender_id: sample_tender}
 
             result = get_my_matches(
                 include_dismissed=False, saved_only=False, min_score=None,
