@@ -28,7 +28,7 @@ REF = {"memberState": {"Belgium": "BE"}, "dg": {"Environment": "ENV"}, "decision
 @pytest.fixture()
 def table(server, monkeypatch):  # noqa: F811
     from scripts import _specialised_helpers
-    dsn = {"host": server, "user": "t", "dbname": "postgres"}
+    dsn = dict(server)  # the shared fixture yields psycopg2 keywords since 4dfd7730d
     admin = psycopg2.connect(**dsn)
     admin.autocommit = True
     cur = admin.cursor()

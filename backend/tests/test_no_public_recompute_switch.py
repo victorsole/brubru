@@ -86,6 +86,7 @@ def test_a_standard_key_asking_to_refresh_xref_reads_the_stored_row(monkeypatch)
     from api.v2.legislative import eur_lex
 
     monkeypatch.setattr(eur_lex, "_law_created_at", lambda db, celex: None)
+    monkeypatch.setattr(eur_lex, "_held_in_force", lambda db, celex: None)  # the fake DB answers one column
     monkeypatch.setattr(eur_lex, "_read_law_xref", lambda db, celex: {"relation_total": 7, "relation_counts": {}, "eurovoc": [], "legal_basis": [], "authors": []})
 
     class _Query:

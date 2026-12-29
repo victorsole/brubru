@@ -490,6 +490,7 @@ class TenderContextProvider:
             checklist_info=checklist_info,
             funding_calls=funding_calls,
             agency_opportunities=agency_opportunities,
+            db=db,
         )
 
         return TenderContextData(
@@ -763,6 +764,7 @@ class TenderContextProvider:
         checklist_info: Optional[Dict[str, Any]],
         funding_calls: Optional[List[Dict[str, Any]]] = None,
         agency_opportunities: Optional[List[Dict[str, Any]]] = None,
+        db: Optional[Session] = None,
     ) -> str:
         """Format tender context for AI consumption"""
         sections = []
@@ -897,7 +899,7 @@ class TenderContextProvider:
                 sections.append(f"- {tip}")
 
         # DG GROW sector intelligence
-        dg_grow_context = self._get_dg_grow_context(intent, tenders, user_profile)
+        dg_grow_context = self._get_dg_grow_context(intent, tenders, user_profile, db=db)
         if dg_grow_context:
             sections.append(dg_grow_context)
 
@@ -914,13 +916,17 @@ class TenderContextProvider:
         intent: TenderIntent,
         tenders: List[Dict[str, Any]],
         user_profile: Optional[Dict[str, Any]],
+        db: Optional[Session] = None,
     ) -> str:
         """
         Get DG GROW sector intelligence for AI context.
         Adds notified bodies, regulatory risks, and ecosystem data.
         """
+        given = db
         try:
-            db = self._get_db()
+            # B221: _get_db() went with the long-lived session. Read on the fetch's session; a caller
+            # without one gets its own, closed below.
+            db = given or self._db or SessionLocal()
             enrichment = DGGrowEnrichment(db)
 
             # Determine CPV codes to look up
@@ -941,8 +947,11 @@ class TenderContextProvider:
             return enrichment.format_sector_context_for_ai(primary_cpv)
 
         except Exception as e:
-            logger.debug(f"DG GROW context enrichment failed: {e}")
+            logger.warning(f"DG GROW context enrichment failed: {e}")
             return ""
+        finally:
+            if db is not None and db is not given and db is not self._db:
+                db.close()
 
 
 # Global singleton

@@ -246,7 +246,7 @@ class TestContextFetching:
         )
 
         # Mock the database and service
-        with patch.object(tender_context_provider, '_get_db') as mock_get_db:
+        with patch('services.ai.tender_context_provider.SessionLocal') as mock_get_db:
             mock_db = Mock()
             mock_get_db.return_value = mock_db
 
@@ -269,7 +269,7 @@ class TestContextFetching:
             confidence=0.85
         )
 
-        with patch.object(tender_context_provider, '_get_db') as mock_get_db:
+        with patch('services.ai.tender_context_provider.SessionLocal') as mock_get_db:
             mock_db = Mock()
             mock_get_db.return_value = mock_db
 
@@ -289,7 +289,7 @@ class TestContextFetching:
             confidence=0.7
         )
 
-        with patch.object(tender_context_provider, '_get_db') as mock_get_db:
+        with patch('services.ai.tender_context_provider.SessionLocal') as mock_get_db:
             mock_db = Mock()
             mock_query = Mock()
             mock_query.count.return_value = 100
@@ -384,3 +384,18 @@ class TestIntegration:
         assert intent.is_tender_query is True
         assert intent.intent_type == 'explain'
         assert intent.publication_number == "1776-2025"
+
+
+def test_dg_grow_context_opens_and_closes_its_own_session():
+    """B221 removed _get_db(); the DG GROW read was left calling it and its except hid the AttributeError,
+    so the sector context dropped out of every tender answer. It must open a session and close it."""
+    from services.ai.tender_context_provider import TenderContextProvider
+    provider = TenderContextProvider()
+    provider._db = None
+    intent = TenderIntent(is_tender_query=True, intent_type='search', confidence=0.9, cpv_sectors=["72"])
+    with patch('services.ai.tender_context_provider.SessionLocal') as session_local, \
+         patch('services.ai.tender_context_provider.DGGrowEnrichment') as enrichment:
+        enrichment.return_value.format_sector_context_for_ai.return_value = "SECTOR 72"
+        assert provider._get_dg_grow_context(intent, [], None) == "SECTOR 72"
+        enrichment.assert_called_once_with(session_local.return_value)
+        session_local.return_value.close.assert_called_once()

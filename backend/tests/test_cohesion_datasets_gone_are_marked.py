@@ -44,7 +44,7 @@ def _catalogue(n, **change):
 
 @pytest.fixture()
 def world(server, monkeypatch):  # noqa: F811
-    dsn = {"host": server, "user": "t", "dbname": "postgres"}
+    dsn = dict(server)  # the shared fixture yields psycopg2 keywords since 4dfd7730d
     admin = psycopg2.connect(**dsn)
     admin.autocommit = True
     cur = admin.cursor()
@@ -63,7 +63,7 @@ def world(server, monkeypatch):  # noqa: F811
         cur.execute(sql)
         return cur.fetchall()
 
-    yield SimpleNamespace(run=run, q=q, url=f"postgresql+psycopg2://t@/postgres?host={server}")
+    yield SimpleNamespace(run=run, q=q, url=f"postgresql+psycopg2://{dsn['user']}@/{dsn['dbname']}?host={dsn['host']}&port={dsn.get('port', 5432)}")
     admin.close()
 
 
