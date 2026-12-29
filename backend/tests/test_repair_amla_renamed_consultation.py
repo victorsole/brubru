@@ -31,25 +31,30 @@ class _Conn:
         pass
 
 
-ROWS = [(job.OLD_ID, "https://www.amla.europa.eu/old_en"), (job.NEW_ID, NEW)]
+ROWS = [(i, f"https://www.amla.europa.eu/{i}_en") for old, new, _ in job.PAIRS for i in (old, new)]
+URL = dict(ROWS)
+TARGET = {URL[old]: URL[new] for old, new, _ in job.PAIRS}
 
 
-def _head(status, location):
-    return lambda *a, **k: SimpleNamespace(status_code=status, headers={"location": location})
+def _head(status=301, where=lambda url: TARGET[url].replace("https://www.amla.europa.eu", "")):
+    """AMLA answers with a path, not an absolute address."""
+    return lambda url, **k: SimpleNamespace(status_code=status,
+                                            headers={"location": where(url)} if status == 301 else {})
 
 
-@pytest.mark.parametrize("rows,status,location,args,code,writes", [
-    (ROWS, 301, NEW, ["--apply"], 0, True),
-    (ROWS, 301, NEW, [], 0, False),
-    (ROWS, 200, None, ["--apply"], 1, False),
-    (ROWS, 301, "https://www.amla.europa.eu/other_en", ["--apply"], 1, False),
-    (ROWS[:1], 301, NEW, ["--apply"], 1, False),
+@pytest.mark.parametrize("rows,head,args,code,writes", [
+    (ROWS, _head(), ["--apply"], 0, True),
+    (ROWS, _head(), [], 0, False),
+    (ROWS, _head(200), ["--apply"], 1, False),
+    (ROWS, _head(where=lambda url: "/other_en"), ["--apply"], 1, False),
+    (ROWS[:1], _head(), ["--apply"], 1, False),
 ])
-def test_it_writes_only_on_a_proven_rename(rows, status, location, args, code, writes):
+def test_it_writes_only_on_proven_renames(rows, head, args, code, writes):
     conn = _Conn(rows)
-    assert job.main(args, conn=conn, head=_head(status, location)) == code
-    assert conn.committed is writes and any("UPDATE" in s for s in conn.sql) is writes
+    assert job.main(args, conn=conn, head=head) == code
+    assert conn.committed is writes
+    assert sum("UPDATE" in s for s in conn.sql) == (len(job.PAIRS) if writes else 0)
     if writes:
-        assert any("updated_at = NOW()" in s for s in conn.sql)
+        assert all("updated_at = NOW()" in s for s in conn.sql if "UPDATE" in s)
     if not args:
         assert conn.sql[0] == "SET TRANSACTION READ ONLY"
