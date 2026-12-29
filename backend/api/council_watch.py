@@ -18,7 +18,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import or_, func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from core.database import get_db
 from models.user import User
@@ -52,6 +52,12 @@ def _pi(user: User):
 
 # The lists show the newest rows only, so each tile counts its list's own query, never the rows fetched.
 _REGISTER_CANDIDATES = 2000
+# The interest lens reads a short document whole and only the head of a long one; no other view reads the text.
+# Selecting all of it sent about 61 MB from the database on every load (B199, 29 Dec 2026).
+_LENS_WHOLE_BELOW, _LENS_HEAD = 15000, 3000
+_LENS_TEXT = (f"CASE WHEN length(html_content) < {_LENS_WHOLE_BELOW} THEN html_content "
+              f"ELSE left(html_content, {_LENS_HEAD}) END AS html_content, "
+              f"length(html_content) < {_LENS_WHOLE_BELOW} AS short")
 
 
 def _meeting_query(db, user, my_interests, search):
@@ -85,7 +91,8 @@ def _meeting_items(db, user, my_interests, search) -> List[dict]:
 
 
 def _outcome_query(db, user, my_interests, search):
-    q = db.query(EuNewsItem).filter(EuNewsItem.institution == "COUNCIL")
+    q = db.query(EuNewsItem).options(defer(EuNewsItem.body_txt), defer(EuNewsItem.body_html)).filter(
+        EuNewsItem.institution == "COUNCIL")
     if my_interests:
         _configs, kws = _pi(user)
         if kws:
@@ -194,7 +201,8 @@ def _register_items(db, user, my_interests, search, seen: Optional[dict] = None)
         params["s"] = f"%{search}%"
     rows = db.execute(_text(f"""
         SELECT external_id, title, url, published_date, extra_metadata->>'meeting_date' AS meeting_date,
-               left(coalesce(summary, ''), 600) AS summary, html_content
+               left(coalesce(summary, ''), 600) AS summary
+               {', ' + _LENS_TEXT if my_interests else ''}
           FROM institutional_publications
          WHERE {' AND '.join(where)}
          ORDER BY coalesce((extra_metadata->>'meeting_date')::date, published_date) DESC NULLS LAST, external_id
@@ -223,7 +231,7 @@ def _register_items(db, user, my_interests, search, seen: Optional[dict] = None)
             # is an agenda item. A long report mentions everything: a 72,000-character
             # macro-financial assistance paper reached a copper refiner on "energy",
             # "emission" and "nature". Long documents must match on their title.
-            return len(body) < 15000 and sum(1 for rx in rxs if rx.search(body)) >= 3
+            return bool(r["short"]) and sum(1 for rx in rxs if rx.search(body)) >= 3
 
         rows = [r for r in rows if relevant(r)]
     out = []

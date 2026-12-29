@@ -74,7 +74,7 @@ def test_with_the_lens_the_register_says_when_only_the_newest_were_searched(monk
 @pytest.mark.parametrize("found, capped", [(cw._REGISTER_CANDIDATES, True), (cw._REGISTER_CANDIDATES - 1, False)])
 def test_the_search_is_capped_only_when_the_candidates_fill_it(monkeypatch, found, capped):
     row = {"external_id": "ST 1", "title": "t", "url": None, "published_date": None, "meeting_date": None,
-           "summary": "", "html_content": ""}
+           "summary": "", "html_content": "", "short": True}
     monkeypatch.setattr(cw, "_pi", lambda user: (set(), {"nothing"}))
 
     class _DB:

@@ -18,7 +18,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import or_
 from sqlalchemy import text
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from core.database import get_db
 from models.user import User
@@ -69,7 +69,9 @@ def list_meps(
 ):
     """MEPs ranked by how many questions they tabled on the user's interests."""
     _require_yellow(user)
-    q = db.query(ParliamentaryQuestion)
+    # The ranking counts names and subjects: the question and answer texts are not read (B199).
+    q = db.query(ParliamentaryQuestion).options(
+        defer(ParliamentaryQuestion.text_question), defer(ParliamentaryQuestion.text_answer))
     pi_active = False
     if my_interests:
         q, pi_active = _pi_filter(q, user)

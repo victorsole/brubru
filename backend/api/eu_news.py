@@ -17,7 +17,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import Date, func, or_, text
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from core.database import get_db
 from models.user import User
@@ -123,7 +123,8 @@ def list_news(
         tracked = tracked_anchors(db, str(current_user.id)) if current_user else {}
         tracked_pa = tracked.get("policy_areas", set())
 
-        q = db.query(EuNewsItem)
+        # A list never shows the body and must not read it (B199, 29 Dec 2026: database egress).
+        q = db.query(EuNewsItem).options(defer(EuNewsItem.body_txt), defer(EuNewsItem.body_html))
 
         # Soft register: Policy Interests, via the shared builder (policy_areas primary).
         if my_interests and interests:
