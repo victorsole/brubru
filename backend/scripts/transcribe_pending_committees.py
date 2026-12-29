@@ -96,6 +96,7 @@ def _priority_committees(session) -> list:
         for r in rows:
             _add(r[0])
     except Exception as e:
+        session.rollback()  # or the next query fails on the aborted transaction
         logger.warning("[priority] tracked-committee lookup failed: %s", e)
 
     # (2) committees mapped from every user's Policy Interests.
@@ -116,6 +117,7 @@ def _priority_committees(session) -> list:
         for code in committees_for_interests(interests):
             _add(code)
     except Exception as e:
+        session.rollback()
         logger.warning("[priority] PI-committee lookup failed: %s", e)
 
     # (3) static fallback tail
@@ -153,9 +155,12 @@ def _resolve_video_urls(session, limit: int = 40, dry_run: bool = False) -> int:
         .limit(limit)
         .all()
     )
-    found = 0
-    for row in rows:
-        m = _MEETING_KEY.search(row.multimedia_url or "")
+    verified = []
+    # Plain values, then no transaction open while the video server is asked.
+    pages = [(row, row.multimedia_url) for row in rows]
+    session.commit()
+    for row, multimedia_url in pages:
+        m = _MEETING_KEY.search(multimedia_url or "")
         if not m:
             continue
         ymd, hhmm, rest = m.groups()
@@ -168,10 +173,12 @@ def _resolve_video_urls(session, limit: int = 40, dry_run: bool = False) -> int:
             continue
         if "EXT-X-MEDIA:TYPE=AUDIO" not in master:
             continue
-        found += 1
-        if not dry_run:
-            row.video_url = url
+        verified.append((row, url))
+    found = len(verified)
     if not dry_run:
+        # Assigned after the loop: setting an expired row reads it first.
+        for row, url in verified:
+            row.video_url = url
         session.commit()
     logger.info("[links] %d of %d past PENDING rows given a verified video_url", found, len(rows))
     return found

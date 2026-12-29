@@ -29,7 +29,7 @@ from sqlalchemy import text  # noqa: E402
 from core.database import SessionLocal  # noqa: E402
 from models.legislative_train import LegislativeCarriage  # noqa: E402
 from services.analysis.legislative_journey_service import (  # noqa: E402
-    generate_journey, get_journey, current_doc_set_hash,
+    JourneyNotSaved, generate_journey, get_journey, current_doc_set_hash,
 )
 
 _SUBSTANTIVE = ("draft_report", "amendment", "compromise_amendments",
@@ -86,6 +86,9 @@ async def _one(carriage_id: str, sem: asyncio.Semaphore, counters: dict) -> None
             else:
                 counters["failed"] += 1
                 print(f"[ERR] {ref:18s} no result", flush=True)
+        except JourneyNotSaved as e:
+            counters["lost"] += 1
+            print(f"[ERR] analysis produced but not saved for {e}", flush=True)
         except Exception as e:
             counters["failed"] += 1
             print(f"[ERR] {carriage_id}: {e}", flush=True)
@@ -94,7 +97,7 @@ async def _one(carriage_id: str, sem: asyncio.Semaphore, counters: dict) -> None
             db.close()
 
 
-async def main() -> None:
+async def main() -> int:
     ap = argparse.ArgumentParser()
     # Default 1: the HF (featherless) shared tier 429s under parallel load, so
     # sequential generation keeps most files on the cheap HF engine. Raise it to
@@ -107,7 +110,7 @@ async def main() -> None:
     ids = _candidate_ids(args.tracked_only)
     if args.limit:
         ids = ids[:args.limit]
-    counters = {"total": len(ids), "done": 0, "fresh": 0, "skipped": 0, "failed": 0}
+    counters = {"total": len(ids), "done": 0, "fresh": 0, "skipped": 0, "failed": 0, "lost": 0}
     print(f"[BACKFILL] {len(ids)} candidate dossiers, concurrency={args.concurrency}", flush=True)
 
     sem = asyncio.Semaphore(args.concurrency)
@@ -117,8 +120,9 @@ async def main() -> None:
     mins = (time.time() - t0) / 60
     print(f"[BACKFILL] done in {mins:.1f} min — generated={counters['done']} "
           f"fresh-skipped={counters['fresh']} no-procedure={counters['skipped']} "
-          f"failed={counters['failed']}", flush=True)
+          f"failed={counters['failed']} not-saved={counters['lost']}", flush=True)
+    return 1 if counters["lost"] else 0
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    sys.exit(asyncio.run(main()))

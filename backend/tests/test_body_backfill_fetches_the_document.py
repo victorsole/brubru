@@ -113,7 +113,7 @@ def test_progress_is_committed_per_batch():
                if l.strip() and (len(l) - len(l.lstrip())) > indent]
     # Either form: a plain commit, or the reconnecting _commit() that replaced it after
     # Supabase dropped a session held across hours of fetching.
-    assert any("db.commit()" in l or "_commit(db)" in l for l in in_loop), (
+    assert any("db.commit()" in l or "_commit(db" in l for l in in_loop), (
         "the batch loop does not commit as it goes")
 
 

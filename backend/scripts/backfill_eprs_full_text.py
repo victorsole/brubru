@@ -141,7 +141,7 @@ def main() -> int:
     print(f"[INFO] {len(rows)} row(s) below {WHOLE} chars; {len(targets)} on institutional "
           f"hosts, {skipped} skipped as third-party", flush=True)
 
-    applied = failed = 0
+    applied = failed = lost = 0
     reasons: dict[str, int] = {}
     gained: list[int] = []
 
@@ -150,6 +150,7 @@ def main() -> int:
         with cf.ThreadPoolExecutor(max_workers=args.workers) as ex:
             done = list(ex.map(lambda r: (r, *best_body(r, args.render)), chunk))
 
+        writes = []
         for row, body_txt, err in done:
             body_txt = clean(body_txt)
             if err or not body_txt:
@@ -166,13 +167,15 @@ def main() -> int:
             applied += 1
             gained.append(len(body_txt))
             if args.apply:
-                db.execute(text(
+                writes.append((text(
                     "UPDATE eprs_publications SET full_text = :t, word_count = :w, "
                     "  has_full_text = TRUE, extraction_quality = 'fetched', "
                     "  last_updated = now() WHERE id = :id"),
-                    {"t": body_txt, "w": len(body_txt.split()), "id": row.id})
+                    {"t": body_txt, "w": len(body_txt.split()), "id": row.id}))
         if args.apply:
-            db = _commit(db)
+            db, saved = _commit(db, writes)
+            if saved is None:
+                lost += len(writes)
         avg = sum(gained) // len(gained) if gained else 0
         tally = ", ".join(f"{k} x{v}" for k, v in sorted(reasons.items(), key=lambda kv: -kv[1])[:5])
         print(f"  [{min(start + 20, len(targets)):5}/{len(targets)}] ok {applied}, failed {failed}, "
@@ -184,6 +187,9 @@ def main() -> int:
     print(f"[{label}] full text for {applied}, failed {failed}; average {avg:,} characters",
           flush=True)
     db.close()
+    if lost:
+        print(f"[ERROR] {lost} fetched text(s) could not be saved", flush=True)
+        return 1
     return 0
 
 

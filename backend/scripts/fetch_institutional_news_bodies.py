@@ -999,48 +999,25 @@ def fetch(url: str, timeout: int = 40, render: bool = False) -> tuple[str | None
 
 
 
-def _reconnect_on_drop(db):
-    """Return a session that can execute, reopening it if the server dropped the old one.
-
-    A cheap round trip is the only way to find out: Supabase closes an idle connection
-    from its side, and the failure surfaces on the next statement, whichever that is.
-    """
+def _commit(db, writes):
+    """Run and commit `writes` [(statement, params)], replayed once on a new session if the
+    connection dropped (updates by id). Rowcounts are None when they could not be saved."""
     from sqlalchemy.exc import InternalError, OperationalError
-    try:
-        db.execute(text("SELECT 1"))
-        return db
-    except (OperationalError, InternalError):
-        print("  [db] connection dropped: reopening the session", flush=True)
+    for attempt in (1, 2):
         try:
-            db.rollback()
-            db.close()
-        except Exception:  # noqa: BLE001
-            pass
-        return SessionLocal()
+            counts = [db.execute(statement, params).rowcount for statement, params in writes]
+            db.commit()
+            return db, counts
+        except (OperationalError, InternalError) as exc:
+            print(f"  [db] {type(exc).__name__}: reopening the session (attempt {attempt} of 2)", flush=True)
+            try:
+                db.rollback()
+                db.close()
+            except Exception:  # noqa: BLE001
+                pass
+            db = SessionLocal()
+    return db, None
 
-
-def _commit(db):
-    """Commit, reopening the session if the server has dropped it.
-
-    These runs hold one Session across hours of network work, and Supabase closes an idle
-    connection from its side. `pool_pre_ping` cannot help: it validates on CHECKOUT, and
-    the connection is checked out for the whole run. The EESC backfill died at 652 rows
-    with "server closed the connection unexpectedly" after fetching them all.
-
-    Returns the session to keep using, which may be a new one.
-    """
-    from sqlalchemy.exc import InternalError, OperationalError
-    try:
-        db.commit()
-        return db
-    except (OperationalError, InternalError) as exc:
-        print(f"  [db] {type(exc).__name__}: reopening the session", flush=True)
-        try:
-            db.rollback()
-            db.close()
-        except Exception:  # noqa: BLE001
-            pass
-        return SessionLocal()
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -1144,7 +1121,7 @@ def main() -> int:
         before = sum(r.blen for r in targets) / len(targets)
         print(f"[INFO] average body now: {before:,.0f} characters")
 
-        ok = failed = 0
+        ok = failed = lost = 0
         gained = []
         reasons: dict[str, int] = {}
         # Fetched in parallel and committed per batch: 7,050 institutional news rows one at
@@ -1159,13 +1136,7 @@ def main() -> int:
             chunk = targets[start:start + BATCH]
             with cf.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
                 fetched = list(ex.map(lambda row: (row, *fetch(row.source_url, render=args.render)), chunk))
-            # The batch's fetches took minutes, and Supabase closes an idle connection
-            # from its side. The write itself meets that, not only the commit: the
-            # Council run died inside an UPDATE with "SSL connection has been closed
-            # unexpectedly" although _commit already knew how to reopen. Checked once
-            # per batch, not per row.
-            if args.apply:
-                db = _reconnect_on_drop(db)
+            writes = []
             for r, body_txt, body_html, err in fetched:
                 i += 1
                 # extract_html() returns (None, None) for a page with no <main>/<article>
@@ -1252,7 +1223,7 @@ def main() -> int:
                 gained.append(len(body_txt))
                 if args.apply:
                     if args.body_code:
-                        db.execute(text(
+                        writes.append((text(
                             # fetched_at: economy_items has no updated_at either. Both
                             # tables were guessed and both failed the whole batch; the
                             # column list is one query away and worth the query.
@@ -1265,18 +1236,20 @@ def main() -> int:
                             # backfilling.
                             "  body_html = COALESCE(CAST(:h AS text), body_html), "
                             "  fetched_at = now() WHERE id = :id"),
-                            {"t": body_txt, "h": body_html, "id": r.id})
+                            {"t": body_txt, "h": body_html, "id": r.id}))
                     else:
-                        db.execute(text(
+                        writes.append((text(
                             "UPDATE eu_news_items SET body_txt = :t, "
                             "  body_html = COALESCE(CAST(:h AS text), body_html), "
                             # fetched_at, not last_updated: eu_news_items has no such
                             # column and the whole batch failed on it the first time.
                             "  body_source = 'fetched:article', fetched_at = now() "
                             "WHERE id = :id"),
-                            {"t": body_txt, "h": body_html, "id": r.id})
+                            {"t": body_txt, "h": body_html, "id": r.id}))
             if args.apply:
-                db = _commit(db)
+                db, saved = _commit(db, writes)
+                if saved is None:
+                    lost += len(writes)
             avg_so_far = sum(gained) / len(gained) if gained else 0
             top = ", ".join(f"{k} x{v}" for k, v in
                             sorted(reasons.items(), key=lambda kv: -kv[1])[:3])
@@ -1285,8 +1258,6 @@ def main() -> int:
                   + (f"  |  {top}" if top else ""), flush=True)
             time.sleep(args.throttle)
 
-        if args.apply:
-            db = _commit(db)
         avg = sum(gained) / len(gained) if gained else 0
         print(f"\n[{'APPLIED' if args.apply else 'DRY-RUN'}] fetched {ok}, failed {failed}; "
               f"average body {avg:,.0f} characters (was {before:,.0f})")
@@ -1319,6 +1290,9 @@ def main() -> int:
                     {"inst": args.institution}).fetchone()
             print(f"[VERIFY] {label}: {n} row(s), average {int(avg_now):,} chars, "
                   f"{full} of document length")
+        if lost:
+            print(f"[ERROR] {lost} fetched body(ies) could not be saved", flush=True)
+            return 1
         return 0
     finally:
         db.close()

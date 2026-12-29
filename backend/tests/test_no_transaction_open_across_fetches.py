@@ -49,21 +49,21 @@ def test_psycopg2_names_the_cap_an_internal_error():
 
 @pytest.mark.parametrize("module", ["scripts.fetch_institutional_news_bodies", "scripts.fetch_general_publication_bodies"])
 @pytest.mark.parametrize("error", [OperationalError, InternalError])
-def test_the_commit_helpers_reopen_on_either_class(monkeypatch, module, error):
+def test_a_dropped_write_is_replayed_on_a_new_session(monkeypatch, module, error):
     import importlib
     mod = importlib.import_module(module)
 
     class Dropped:
-        def commit(self): raise error("x", {}, Exception("gone"))
         def execute(self, *a, **k): raise error("x", {}, Exception("gone"))
         def rollback(self): pass
         def close(self): pass
 
-    fresh = object()
+    fresh = FakeDB()
     monkeypatch.setattr(mod, "SessionLocal", lambda: fresh)
-    assert mod._commit(Dropped()) is fresh
-    if hasattr(mod, "_reconnect_on_drop"):
-        assert mod._reconnect_on_drop(Dropped()) is fresh
+    session, saved = mod._commit(Dropped(), [("UPDATE a", {}), ("UPDATE b", {})])
+    assert session is fresh and saved == [0, 0]
+    monkeypatch.setattr(mod, "SessionLocal", Dropped)
+    assert mod._commit(Dropped(), [("UPDATE a", {})])[1] is None
 
 
 # ------------------------------------------------------------- helpers
@@ -480,3 +480,127 @@ def test_minutes_pdfs_are_fetched_with_no_transaction_open(monkeypatch):
         CommitteeMinutesSyncService(db)._extract_pending_pdfs()
         db.close()
     assert seen == [False, False]
+
+
+# ------------------------------------------------------------- writes that stay dropped
+class RefusesWrites(FakeDB):
+    """Reads work; every UPDATE meets a dropped connection, on every new session too."""
+
+    def execute(self, sql, params=None):
+        if str(sql).lstrip().upper().startswith("UPDATE"):
+            raise OperationalError("UPDATE", {}, Exception("server closed"))
+        return super().execute(sql, params)
+
+
+BODY = "A long enough body. " * 200
+
+
+def test_news_bodies_that_cannot_be_saved_fail_the_run(monkeypatch, capsys):
+    from scripts import fetch_institutional_news_bodies as job
+    db = RefusesWrites([("FROM eu_news_items", [row(id=1, source_url="u", blen=0, src="", title="A long enough body")]),
+                        ("SELECT count(*)", [(0, 0, 0)])])
+    monkeypatch.setattr(job, "SessionLocal", lambda: db)
+    monkeypatch.setattr(job, "is_institutional", lambda u: True)
+    monkeypatch.setattr(job, "fetch", lambda url, **k: (BODY, None, None))
+    monkeypatch.setattr(job.time, "sleep", lambda s: None)
+    assert run_main(monkeypatch, job, ["--all-institutions", "--apply", "--workers", "1"]) == 1
+    assert "1 fetched body(ies) could not be saved" in capsys.readouterr().out
+
+
+def test_eprs_texts_that_cannot_be_saved_fail_the_run(monkeypatch):
+    from scripts import backfill_eprs_full_text as job
+    db = RefusesWrites([("FROM eprs_publications", [row(id=1, html_url="u", pdf_url=None, have=0, title="t")])])
+    monkeypatch.setattr(job, "SessionLocal", lambda: db)
+    monkeypatch.setitem(job._commit.__globals__, "SessionLocal", lambda: db)
+    monkeypatch.setattr(job, "is_institutional", lambda u: True)
+    monkeypatch.setattr(job, "best_body", lambda r, render: (BODY, None))
+    monkeypatch.setattr(job.time, "sleep", lambda s: None)
+    assert run_main(monkeypatch, job, ["--apply", "--workers", "1"]) == 1
+
+
+@pytest.mark.parametrize("refuse, code", [(True, 1), (False, 0)])
+def test_publication_bodies_that_cannot_be_saved_fail_the_run(monkeypatch, refuse, code):
+    from scripts import fetch_general_publication_bodies as job
+    db = (RefusesWrites if refuse else FakeDB)(
+        [("FROM eu_general_publications", [row(id=1, cellar_uri="w1", blen=0, title="t")])])
+
+    class Cellar:
+        async def select(self, q):
+            return [{"w": {"value": "w1"}, "doc_date": {"value": "2026-01-01"}}]
+
+    monkeypatch.setattr(job, "SessionLocal", lambda: db)
+    monkeypatch.setattr(job, "CellarSPARQLClient", Cellar)
+    monkeypatch.setattr(job, "pick", lambda m: ("manif", "pdf"))
+    monkeypatch.setattr(job, "fetch_one", lambda m, t: (BODY, "<p>x</p>", None))
+    monkeypatch.setattr(job.time, "sleep", lambda s: None)
+    got = asyncio.run(job._run(row(table="eu_general_publications", all=False, limit=5, newest=True,
+                                   apply=True, workers=1, throttle=0)))
+    assert got == code
+
+
+# ------------------------------------------------------------- committee priority, video links
+@pg_cluster.needs_postgres
+def test_a_failed_priority_lookup_does_not_poison_the_session(caplog):
+    from scripts import transcribe_pending_committees as job
+
+    with pg_cluster.cluster() as engine:
+        with engine.begin() as con:
+            con.execute(text("CREATE TABLE users (policy_interests text)"))   # the carriages table is missing
+        with Session(engine) as db:
+            assert job._priority_committees(db)
+            assert "PI-committee lookup failed" not in caplog.text             # the second lookup still ran
+        with engine.begin() as con:
+            con.execute(text("DROP TABLE users"))                              # now the second lookup fails
+        with Session(engine) as db:
+            assert job._priority_committees(db)
+            assert db.execute(text("SELECT 1")).scalar() == 1
+
+
+@pg_cluster.needs_postgres
+def test_video_links_are_checked_with_no_transaction_open(monkeypatch):
+    import urllib.request
+    from scripts import transcribe_pending_committees as job
+    from models.committee_meeting_transcript import CommitteeMeetingTranscript as T, TranscriptStatusEnum
+
+    with tables(T) as factory:
+        db = factory()
+        for n in (1, 2):
+            db.add(T(event_id=f"ev{n}", committee_code="ENVI", meeting_date=datetime(2026, 9, n), title="m",
+                     multimedia_url=f"https://m/x_2026090{n}-1000-COMMITTEE-ENVI_vd",
+                     status=TranscriptStatusEnum.PENDING))
+        db.commit()
+        seen = []
+
+        def urlopen(url, timeout=0):
+            seen.append(db.in_transaction())
+            return SimpleNamespace(read=lambda n: b"EXT-X-MEDIA:TYPE=AUDIO")
+
+        monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+        assert job._resolve_video_urls(db) == 2
+        db.close()
+        with factory() as check:
+            assert all(r.video_url for r in check.query(T))
+    assert seen == [False, False]
+
+
+# ------------------------------------------------------------- manual journey backfill
+def test_the_journey_backfill_exits_1_on_a_lost_analysis(monkeypatch):
+    from scripts import backfill_journeys as job
+    carriage = row(id="c1", oeil_procedure_ref="2026/0001(COD)")
+    db = FakeDB()
+    db.query = lambda *a: SimpleNamespace(filter=lambda *f: SimpleNamespace(first=lambda: carriage))
+
+    async def lose(d, c):
+        raise job.JourneyNotSaved("2026/0001(COD)")
+
+    monkeypatch.setattr(job, "SessionLocal", lambda: db)
+    monkeypatch.setattr(job, "_candidate_ids", lambda tracked: ["c1"])
+    monkeypatch.setattr(job, "get_journey", lambda d, ref: None)
+    monkeypatch.setattr(job, "generate_journey", lose)
+    assert run_main(monkeypatch, job, []) == 1
+
+    async def fine(d, c):
+        return {"status": "ready"}
+
+    monkeypatch.setattr(job, "generate_journey", fine)
+    assert run_main(monkeypatch, job, []) == 0
