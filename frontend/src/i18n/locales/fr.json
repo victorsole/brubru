@@ -3141,6 +3141,8 @@
       "errorFetchContent": "Impossible de récupérer le contenu du document"
     },
     "tracked": {
+      "hiddenNotShown_one": "{{count}} dossier suivi n'est pas affiché : seuls les dossiers législatifs encore ouverts aux amendements apparaissent ici. Les dossiers adoptés, retirés ou rejetés, les résolutions, les actes délégués et les communications sont exclus.",
+      "hiddenNotShown_other": "{{count}} dossiers suivis ne sont pas affichés : seuls les dossiers législatifs encore ouverts aux amendements apparaissent ici. Les dossiers adoptés, retirés ou rejetés, les résolutions, les actes délégués et les communications sont exclus.",
       "title": "Charger depuis les dossiers suivis",
       "hint": "Sélectionnez un dossier dans votre législation suivie pour commencer à rédiger des amendements",
       "searchPlaceholder": "Rechercher des dossiers suivis...",

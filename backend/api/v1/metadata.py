@@ -739,7 +739,7 @@ GET /api/v1/procedure-statuses
 ```
 
 **You get back**
-A `_GenericListResponse` with `total: 8` and `data` — each item has `slug`, `name`, `description`. The 5 envelope-level datapoints are null because this is a reference enumeration.
+A `_GenericListResponse` with `total: 9` and `data` — each item has `slug`, `name`, `description`. The 5 envelope-level datapoints are null because this is a reference enumeration.
 
 **Data freshness**
 Static reference data hardcoded in `backend/api/v1/metadata.py`. Refreshed on Brubru deploy if a new stage label is added (e.g. when we differentiate first-reading vs second-reading adoption more finely).""",

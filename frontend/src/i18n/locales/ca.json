@@ -3141,6 +3141,8 @@
       "errorFetchContent": "No s'ha pogut obtenir el contingut del document"
     },
     "tracked": {
+      "hiddenNotShown_one": "No es mostra {{count}} expedient seguit: aquí només apareixen expedients legislatius encara oberts a esmenes. Se n'exclouen els expedients adoptats, retirats o rebutjats, les resolucions, els actes delegats i les comunicacions.",
+      "hiddenNotShown_other": "No es mostren {{count}} expedients seguits: aquí només apareixen expedients legislatius encara oberts a esmenes. Se n'exclouen els expedients adoptats, retirats o rebutjats, les resolucions, els actes delegats i les comunicacions.",
       "title": "Carrega des d'expedients seguits",
       "hint": "Selecciona un expedient de la teva legislació seguida per començar a redactar esmenes",
       "searchPlaceholder": "Cerca expedients seguits...",

@@ -3141,6 +3141,8 @@
       "errorFetchContent": "Kon de inhoud van het document niet ophalen"
     },
     "tracked": {
+      "hiddenNotShown_one": "{{count}} gevolgd dossier wordt niet getoond: hier staan alleen wetgevingsdossiers die nog openstaan voor amendementen. Aangenomen, ingetrokken of verworpen dossiers, resoluties, gedelegeerde handelingen en mededelingen blijven buiten beschouwing.",
+      "hiddenNotShown_other": "{{count}} gevolgde dossiers worden niet getoond: hier staan alleen wetgevingsdossiers die nog openstaan voor amendementen. Aangenomen, ingetrokken of verworpen dossiers, resoluties, gedelegeerde handelingen en mededelingen blijven buiten beschouwing.",
       "title": "Laden vanuit gevolgde dossiers",
       "hint": "Selecteer een dossier uit uw gevolgde wetgeving om amendementen op te stellen",
       "searchPlaceholder": "Zoek gevolgde dossiers...",

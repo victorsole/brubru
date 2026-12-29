@@ -4202,6 +4202,8 @@
       "errorFetchContent": "Impossibile recuperare il contenuto del documento"
     },
     "tracked": {
+      "hiddenNotShown_one": "{{count}} fascicolo seguito non è mostrato: qui compaiono solo i fascicoli legislativi ancora aperti agli emendamenti. Sono esclusi i fascicoli adottati, ritirati o respinti, le risoluzioni, gli atti delegati e le comunicazioni.",
+      "hiddenNotShown_other": "{{count}} fascicoli seguiti non sono mostrati: qui compaiono solo i fascicoli legislativi ancora aperti agli emendamenti. Sono esclusi i fascicoli adottati, ritirati o respinti, le risoluzioni, gli atti delegati e le comunicazioni.",
       "title": "Carica da fascicoli seguiti",
       "hint": "Seleziona un fascicolo dalla tua legislazione seguita per iniziare a redigere emendamenti",
       "searchPlaceholder": "Cerca fascicoli seguiti...",

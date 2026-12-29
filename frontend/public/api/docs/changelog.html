@@ -262,6 +262,13 @@ Every change to <code>/api/v2/*</code>: endpoint additions, response shape tweak
 
 <h2>2026</h2>
 
+<h3>29 December 2026: procedure status <code>rejected</code>, and statuses of Parliament's own texts corrected</h3>
+<ul>
+<li><strong>New enum value:</strong> <code>current_status</code> on <code>/api/v2/legislative/oeil/procedures</code> and <code>/api/v1/procedures</code> can now be <code>rejected</code>: OEIL records the procedure as rejected. It is also a value of the <code>status</code> filter and of <code>/api/v1/procedure-statuses</code>.</li>
+<li><strong>Behaviour fix:</strong> own-initiative files and resolutions (INI, INL, RSP) are <code>close_to_adoption</code> once voted in committee or awaiting the plenary vote, and <code>adopted</code> once Parliament has voted on them in plenary. A legislative file (COD, CNS, APP, NLE) is <code>close_to_adoption</code> only once an agreed text is approved in committee or Parliament has voted without referring it back. 429 files changed status on 29 December, 10 of them to <code>rejected</code>; <code>updated_from</code> finds them.</li>
+<li><strong>Changed:</strong> <code>/predictions/{procedure_ref}/outcome</code> and <code>/timeline</code> (v1 and v2) give counts and measured durations, with no probability. A rejected file is reported as rejected, and the counts have a <code>rejected</code> field.</li>
+</ul>
+
 <h3>28 December 2026: removed items flagged, withdrawn names masked, Council votes checked against each sheet</h3>
 <p>Round 2 of the reform onto the EU's own open data. Each change below was backed up before it ran and read back on the live API after.</p>
 <ul>

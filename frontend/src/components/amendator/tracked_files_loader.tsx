@@ -140,7 +140,7 @@ export const TrackedFilesLoader = ({ onDocumentFetched }: TrackedFilesLoaderProp
         <p className="tracked-files-loader__hint">{t('amendator.tracked.hint')}</p>
         {hiddenCount > 0 && (
           <p className="tracked-files-loader__hint" style={{ fontSize: '0.8rem', opacity: 0.8, marginTop: '0.35rem' }}>
-            {hiddenCount} tracked {hiddenCount === 1 ? 'file is' : 'files are'} not shown: only legislative files still open for amendment appear here. Already-adopted or completed acts, resolutions, delegated acts and communications are excluded.
+            {t('amendator.tracked.hiddenNotShown', { count: hiddenCount })}
           </p>
         )}
       </div>

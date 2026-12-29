@@ -44,7 +44,7 @@ The companion to `/api/v2/legislative/eur-lex/laws` (adopted legislation). Use t
 - `reference` — exact OEIL procedure reference (e.g. `2025/0726(COD)`).
 - `committee` — lead committee code (e.g. `LIBE`, `ENVI`).
 - `rapporteur_mep_id` — filter to a specific MEP's files.
-- `status` — procedure status enum.
+- `status` — `announced`, `legislative_initiative`, `tabled`, `close_to_adoption`, `completed`, `adopted`, `blocked`, `withdrawn` or `rejected` (OEIL records the procedure as rejected).
 - `updated_from`, `updated_to` (+ `updated_end` alias) — incremental sync.
 - `include_other_sources` — default false: only OEIL procedure files. True adds the EUR-Lex acts and Legislative Train files the mirror also holds (not procedures; adopted acts are `/api/v2/legislative/eur-lex/laws`).
 - `limit`, `page`.

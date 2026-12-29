@@ -3141,6 +3141,8 @@
       "errorFetchContent": "No se pudo obtener el contenido del documento"
     },
     "tracked": {
+      "hiddenNotShown_one": "No se muestra {{count}} expediente seguido: aquí solo aparecen expedientes legislativos todavía abiertos a enmiendas. Se excluyen los expedientes adoptados, retirados o rechazados, las resoluciones, los actos delegados y las comunicaciones.",
+      "hiddenNotShown_other": "No se muestran {{count}} expedientes seguidos: aquí solo aparecen expedientes legislativos todavía abiertos a enmiendas. Se excluyen los expedientes adoptados, retirados o rechazados, las resoluciones, los actos delegados y las comunicaciones.",
       "title": "Cargar desde expedientes seguidos",
       "hint": "Selecciona un expediente de tu legislación seguida para empezar a redactar enmiendas",
       "searchPlaceholder": "Buscar expedientes seguidos...",

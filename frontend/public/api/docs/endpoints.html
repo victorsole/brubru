@@ -291,7 +291,7 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/legislative/implementing-acts/{reference}</code></td><td>Look up one implementing act by its Commission reference (e.g. C(2026)0234)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/legislative/legislative-train/carriages</code></td><td>Legislative Train carriages: files by von der Leyen II priority / committee / status</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/legislative/legislative-train/carriages/{carriage_id}</code></td><td>One Legislative Train carriage + its monthly status timeline</td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/legislative/oeil/procedures</code></td><td>Search EU legislative procedures in negotiation: proposed but not yet adopted</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/legislative/oeil/procedures</code></td><td>Search EU legislative procedures by committee, rapporteur or status (announced, legislative_initiative, tabled, close_to_adoption, completed, adopted, blocked, withdrawn, rejected)</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/legislative/oeil/procedures/latest</code></td><td>Most recently updated legislative procedures</td></tr>
 <tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/legislative/oeil/procedures/{reference}</code></td><td>Look up one legislative procedure by its reference: full timeline + rapporteurs + briefings</td></tr>
 </tbody>
@@ -1083,8 +1083,8 @@ The complete Brubru EU Data API surface, organised one folder per EU institution
 <table class="endpoint-table">
 <thead><tr><th>Method</th><th>Endpoint</th><th>What it returns</th></tr></thead>
 <tbody>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/predictions/{procedure_ref}/outcome</code></td><td>Predicted outcome probabilities: adopted, rejected, withdrawn, pending</td></tr>
-<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/predictions/{procedure_ref}/timeline</code></td><td>Predicted days until a legislative procedure adopts, rejects, or withdraws</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/predictions/{procedure_ref}/outcome</code></td><td>Counts of what became of comparable files at the same step: adopted, withdrawn, rejected, still open. No probability</td></tr>
+<tr><td><span class="badge badge--get">GET</span></td><td><code>/api/v2/predictions/{procedure_ref}/timeline</code></td><td>Forecast quarter and days to conclusion from OEIL steps; none for a file that is concluded, withdrawn or rejected</td></tr>
 </tbody>
 </table>
 

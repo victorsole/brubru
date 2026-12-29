@@ -3141,6 +3141,8 @@
       "errorFetchContent": "Failed to fetch document content"
     },
     "tracked": {
+      "hiddenNotShown_one": "{{count}} tracked file is not shown: only legislative files still open for amendment appear here. Adopted, withdrawn or rejected files, resolutions, delegated acts and communications are excluded.",
+      "hiddenNotShown_other": "{{count}} tracked files are not shown: only legislative files still open for amendment appear here. Adopted, withdrawn or rejected files, resolutions, delegated acts and communications are excluded.",
       "title": "Load from Tracked Files",
       "hint": "Select a file from your tracked legislation to start drafting amendments",
       "searchPlaceholder": "Search tracked files...",
