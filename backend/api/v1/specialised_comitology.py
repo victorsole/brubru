@@ -111,7 +111,7 @@ GET /api/v1/specialised/comitology/documents?document_type_letter=V&limit=20
 A paginated envelope of `ComitologyDocItem` rows.
 
 **Data freshness**
-Documents and meetings from 1 January 2024 are read from the register; those of 2019 to 2023 already held are still served but no longer refreshed. Synced once per day at 04:00 UTC from Comitology Register (ec.europa.eu/transparency/comitology-register) — Angular SPA. Committee meetings scheduled in advance; documents posted within days.
+Documents and meetings from 1 January 2024 are read from the register; those of 2019 to 2023 already held are still served but no longer refreshed. Synced once per day at 04:00 UTC from Comitology Register (ec.europa.eu/transparency/comitology-register). Committee meetings scheduled in advance; documents posted within days.
 """,
 )
 async def list_documents(
@@ -205,7 +205,7 @@ GET /api/v1/specialised/comitology/committees?dg_code=SANTE
 A paginated envelope of `CommitteeItem` rows.
 
 **Data freshness**
-Documents and meetings from 1 January 2024 are read from the register; those of 2019 to 2023 already held are still served but no longer refreshed. Synced once per day at 04:00 UTC from Comitology Register (ec.europa.eu/transparency/comitology-register) — Angular SPA. Committee meetings scheduled in advance; documents posted within days.
+Documents and meetings from 1 January 2024 are read from the register; those of 2019 to 2023 already held are still served but no longer refreshed. Synced once per day at 04:00 UTC from Comitology Register (ec.europa.eu/transparency/comitology-register). Committee meetings scheduled in advance; documents posted within days.
 """,
 )
 async def list_committees(
