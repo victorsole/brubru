@@ -18,7 +18,6 @@ const API_BASE = `${import.meta.env.VITE_API_URL || ''}/api/predictions`;
 export type OutcomeType = 'adopted' | 'blocked' | 'withdrawn' | 'concluded' | 'uncertain';
 export type StagnationLevel = 'normal' | 'warning' | 'alert' | 'critical';
 export type GroupPosition = 'FOR' | 'AGAINST' | 'ABSTENTION' | 'SPLIT';
-export type CouncilRiskLevel = 'low' | 'medium' | 'high' | 'critical';
 
 export interface OutcomeProbability {
   outcome: string;
@@ -49,10 +48,13 @@ export interface TimelinePrediction {
 export interface OutcomePrediction {
   procedure_ref: string;
   current_status: string;
-  predicted_outcome: OutcomeType | null;  // null when nothing can be said
-  confidence: number | null;              // share of finished files; null under 20 of them
+  predicted_outcome: OutcomeType | null;  // only for a file that has ended
+  confidence: number | null;              // always null: counts, no percentage
   probabilities: OutcomeProbability[];
   sample_size?: number;
+  adopted?: number;
+  withdrawn?: number;
+  still_open?: number;                    // open after waiting longer than this file
   basis?: string;
   observed?: boolean;                     // the file has ended
   model_version: string;
@@ -282,7 +284,6 @@ export interface PredictionSummary {
   timeline?: TimelinePrediction;
   outcome?: OutcomePrediction;
   ep_vote?: PlenaryVotePrediction;
-  council_risk?: CouncilRiskLevel;
   predicted_at: string;
   // UI state
   is_expanded?: boolean;
@@ -641,12 +642,6 @@ export async function getFullPrediction(
   // Calculate overall confidence as weighted average
   const overallConfidence = averageConfidence(timeline, outcome, epVote);
 
-  // A rule of thumb from the record of similar files, not from Council votes; shown as "indicative".
-  let councilRisk: CouncilRiskLevel | undefined;
-  if (outcome && !outcome.observed && typeof outcome.confidence === 'number') {
-    councilRisk = outcome.confidence <= 0.75 ? 'medium' : outcome.predicted_outcome === 'adopted' ? 'low' : 'high';
-  }
-
   return {
     id: `pred-${procedureRef}-${Date.now()}`,
     procedure_ref: procedureRef,
@@ -655,7 +650,6 @@ export async function getFullPrediction(
     timeline,
     outcome,
     ep_vote: epVote,
-    council_risk: councilRisk,
     predicted_at: new Date().toISOString(),
     is_expanded: false,
   };
@@ -683,19 +677,6 @@ export function getConfidenceLevel(
   return 'low';
 }
 
-
-/**
- * Get council risk label for display
- */
-export function getCouncilRiskLabel(risk: CouncilRiskLevel): string {
-  const labels: Record<CouncilRiskLevel, string> = {
-    low: 'Low Risk',
-    medium: 'Medium',
-    high: 'High Risk',
-    critical: 'Critical',
-  };
-  return labels[risk] || risk;
-}
 
 /**
  * Calculate stroke offset for circular gauge (283 = full circumference)

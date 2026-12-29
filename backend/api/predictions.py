@@ -79,12 +79,15 @@ class OutcomeProbability(BaseModel):
 
 
 class OutcomePredictionResponse(BaseModel):
-    """What became of finished files of the same type that reached the same step."""
+    """What became of comparable files of the same type that reached the same step. Counts only."""
     procedure_ref: str
     current_status: str
-    predicted_outcome: Optional[str] = None  # adopted, withdrawn, concluded; None when nothing can be said
-    confidence: Optional[float] = Field(None, ge=0.0, le=1.0)  # measured share; None under 20 finished files
-    probabilities: List[OutcomeProbability] = []
+    predicted_outcome: Optional[str] = None  # adopted, withdrawn, concluded: only for a file that has ended
+    confidence: Optional[float] = None  # always null: no percentage is given
+    probabilities: List[OutcomeProbability] = []  # always empty
+    adopted: int = 0
+    withdrawn: int = 0
+    still_open: int = 0  # open after waiting longer than this file has
     sample_size: int = 0
     stage: str = "unknown"
     basis: str = ""
@@ -164,7 +167,7 @@ async def predict_timeline(
 @router.post(
     "/outcome/{procedure_ref:path}",
     response_model=OutcomePredictionResponse,
-    summary="What became of files like this one"
+    summary="What became of files like this one, in counts"
 )
 async def predict_outcome(
     procedure_ref: str,
@@ -172,8 +175,8 @@ async def predict_outcome(
     db: Session = Depends(get_db),
 ):
     """
-    Among finished files of the same procedure type that reached the step this one has reached, the share
-    adopted and withdrawn, with the count. Under 20 such files the class is given without a percentage.
+    Of the comparable files of the same procedure type that reached the step this one has reached: how many
+    were adopted, withdrawn, or are still open after waiting longer than this one. No percentage.
 
     **Requires:** Yellow or Blue tier subscription.
     """
@@ -184,13 +187,9 @@ async def predict_outcome(
         return OutcomePredictionResponse(procedure_ref=procedure_ref, current_status="unknown",
                                          basis="Brubru holds no such procedure.")
     status, o = found
-    probabilities = [] if o.share is None else [
-        OutcomeProbability(outcome=name, probability=round(n / o.sample_size, 4),
-                           description=f"{n} of {o.sample_size} finished files")
-        for name, n in (("adopted", o.adopted), ("withdrawn", o.withdrawn))]
     return OutcomePredictionResponse(
         procedure_ref=procedure_ref, current_status=status, predicted_outcome=o.outcome,
-        confidence=None if o.share is None else round(o.share, 4), probabilities=probabilities,
+        adopted=o.adopted, withdrawn=o.withdrawn, still_open=o.still_open,
         sample_size=o.sample_size, stage=o.stage, basis=o.basis, observed=o.observed,
         model_version=OUTCOME_VERSION,
     )

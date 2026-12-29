@@ -4580,7 +4580,6 @@
   },
   "predictionsTab": {
     "actualOutcome": "Résultat réel",
-    "weForecast": "prévision",
     "forecastBasis": "Base de la prévision",
     "provenanceTip": "Une prévision, pas un fait. Voici ce sur quoi le modèle se fonde.",
     "seeStateOfPlay": "Voir l'état des lieux",
@@ -4593,7 +4592,6 @@
     "epVote": "Vote du PE",
     "epVoteNoRecord": "Estimation, sans historique de votes",
     "epVoteBasisBaseline": "Vote du PE : estimé à partir des sièges de chaque groupe et de ses positions habituelles, et non des votes de ses membres.",
-    "council": "Conseil",
     "committee": "Commission",
     "plenary": "Plénière",
     "trilogue": "Trilogue",
@@ -4626,8 +4624,6 @@
     "councilStage": "Conseil",
     "oj": "JO",
     "done": "Terminé",
-    "councilRiskAssessment": "Évaluation du risque au Conseil",
-    "qmvNote": "Une règle approximative tirée du sort de dossiers similaires, et non des votes du Conseil.",
     "resolutionLeading": "Indicateurs avancés (résolutions)",
     "loadingResolutionData": "Chargement des données de résolution...",
     "strongSupport": "Fort soutien",
@@ -4661,7 +4657,7 @@
     "generating": "Calcul...",
     "unlimited": "Professional : prévisions illimitées",
     "headerTitle": "Prévisions",
-    "headerSubtitle": "Prévisions par IA pour les dossiers que vous suivez : issue probable, calendrier, vote du Parlement et un risque indicatif au Conseil. Des prévisions, pas des faits.",
+    "headerSubtitle": "Pour les dossiers que vous suivez : le sort de dossiers similaires, le calendrier et le vote du Parlement. Des prévisions, pas des faits.",
     "nextUp": "À venir",
     "later": "Plus tard",
     "modelConfidence": "Confiance du modèle",
@@ -4688,9 +4684,9 @@
       "blocked": "Bloqué",
       "uncertain": "Incertain"
     },
-    "outcomeShare": "{{percent}} % de {{count}} dossiers terminés",
-    "outcomeFew": "{{count}} dossiers terminés : trop peu pour un pourcentage",
-    "indicative": "Indicatif"
+    "outcomeOpen": "En cours",
+    "outcomeCounts": "Sur {{total}} dossiers {{type}} comparables parvenus à cette étape : {{adopted}} adoptés, {{withdrawn}} retirés et {{open}} encore en cours après une attente plus longue que celui-ci.",
+    "council": "Conseil"
   },
   "committeeDocs": {
     "title": "Documents de commission",

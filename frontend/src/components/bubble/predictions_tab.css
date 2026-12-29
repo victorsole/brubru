@@ -297,7 +297,7 @@
 /* Mini Metrics */
 .prediction-card__metrics {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
   margin-top: 1.25rem;
 }
@@ -574,41 +574,6 @@
 }
 
 /* Council Risk */
-.prediction-card__council-risk {
-  background: var(--color-gray-50);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
-}
-
-.prediction-card__council-status {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.prediction-card__council-badge {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: rgba(5, 150, 105, 0.1);
-  color: var(--color-accent-green);
-  border-radius: var(--radius-full);
-  font-weight: 600;
-  font-size: 0.8125rem;
-}
-
-.prediction-card__council-badge--warning {
-  background: rgba(217, 119, 6, 0.1);
-  color: var(--color-accent-gold);
-}
-
-.prediction-card__council-badge--danger {
-  background: rgba(220, 38, 38, 0.1);
-  color: var(--color-accent-red);
-}
-
 .prediction-card__council-bars {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1012,13 +977,13 @@
    ======================================== */
 @media (max-width: 1024px) {
   .prediction-card__metrics {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
 @media (max-width: 768px) {
   .prediction-card__metrics {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
   }
 
   .prediction-card__ep-group {
@@ -1268,14 +1233,6 @@
   padding: 0.125rem 0.5rem;
   background: var(--color-gray-200);
   border-radius: var(--radius-sm);
-}
-
-.prediction-card__council-note {
-  font-size: 0.8125rem;
-  color: #6b7280;
-  font-style: italic;
-  margin-top: 0.75rem;
-  line-height: 1.5;
 }
 
 /* ========================================

@@ -4580,7 +4580,6 @@
   },
   "predictionsTab": {
     "actualOutcome": "Resultado real",
-    "weForecast": "previsión",
     "forecastBasis": "Base de la previsión",
     "provenanceTip": "Una previsión, no un hecho. Esto es en lo que se basa el modelo.",
     "seeStateOfPlay": "Ver estado de la cuestión",
@@ -4593,7 +4592,6 @@
     "epVote": "Voto del PE",
     "epVoteNoRecord": "Estimación, sin historial de votos",
     "epVoteBasisBaseline": "Voto del PE: estimado a partir de los escaños de cada grupo y de sus posiciones habituales, no de cómo han votado sus miembros.",
-    "council": "Consejo",
     "committee": "Comisión",
     "plenary": "Pleno",
     "trilogue": "Triálogo",
@@ -4626,8 +4624,6 @@
     "councilStage": "Consejo",
     "oj": "DO",
     "done": "Hecho",
-    "councilRiskAssessment": "Evaluación de riesgo en el Consejo",
-    "qmvNote": "Una regla aproximada a partir de lo que pasó con expedientes similares, no de votos del Consejo.",
     "resolutionLeading": "Indicadores adelantados (resoluciones)",
     "loadingResolutionData": "Cargando datos de resolución...",
     "strongSupport": "Fuerte apoyo",
@@ -4661,7 +4657,7 @@
     "generating": "Calculando...",
     "unlimited": "Professional: previsiones ilimitadas",
     "headerTitle": "Predicciones",
-    "headerSubtitle": "Previsiones de IA para los expedientes que sigue: resultado probable, calendario, voto del Parlamento y un riesgo orientativo en el Consejo. Son previsiones, no hechos.",
+    "headerSubtitle": "Para los expedientes que sigue: qué pasó con expedientes similares, calendario y voto del Parlamento. Son previsiones, no hechos.",
     "nextUp": "Siguiente",
     "later": "Más adelante",
     "modelConfidence": "Confianza del modelo",
@@ -4688,9 +4684,9 @@
       "blocked": "Bloqueado",
       "uncertain": "Incierto"
     },
-    "outcomeShare": "{{percent}}% de {{count}} expedientes terminados",
-    "outcomeFew": "{{count}} expedientes terminados: muy pocos para un porcentaje",
-    "indicative": "Orientativo"
+    "outcomeOpen": "Abierto",
+    "outcomeCounts": "De {{total}} expedientes {{type}} comparables que llegaron a esta fase: {{adopted}} adoptados, {{withdrawn}} retirados y {{open}} aún abiertos tras esperar más que este.",
+    "council": "Consejo"
   },
   "committeeDocs": {
     "title": "Documentos de comisión",

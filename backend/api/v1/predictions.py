@@ -59,7 +59,10 @@ class OutcomePrediction(BaseModel):
     most_likely_outcome: Optional[str] = None
     confidence: Optional[float] = None
     model_version: Optional[str] = None
-    sample_size: int = Field(0, description="Finished files of the same type that reached this step.")
+    sample_size: int = Field(0, description="Comparable files: adopted + withdrawn + still open.")
+    adopted: int = 0
+    withdrawn: int = 0
+    still_open: int = Field(0, description="Open after waiting longer than this file has.")
     stage: Optional[str] = None
     basis: Optional[str] = Field(None, description="What was counted, in words.")
     observed: bool = Field(False, description="True when the file has ended: a fact, not an estimate.")
@@ -133,12 +136,12 @@ async def get_timeline(
 @router.get(
     "/{procedure_ref:path}/outcome",
     response_model=OutcomePrediction,
-    summary="What became of legislative files like this one",
+    summary="What became of legislative files like this one, in counts",
     description="""**What it does**
-Takes the furthest step the European Parliament's Legislative Observatory (OEIL) shows for the file and counts what became of finished files of the same procedure type that reached that step: adopted or withdrawn. A file that has already ended is reported as such.
+Takes the furthest step the European Parliament's Legislative Observatory (OEIL) shows for the file and counts what became of comparable files of the same procedure type that reached that step: adopted, withdrawn, or still open after waiting longer than this one. Counts only, no probability.
 
 **When to use it**
-To weigh the risk that a proposal never becomes law. It is a count of past files, not a judgement about this one.
+To see whether files that got this far usually became law, and how many are still waiting. It is a count of other files, not a judgement about this one.
 
 **Input**
 - `procedure_ref` (path): the procedure reference, for example `2025/0543(COD)`.
@@ -149,7 +152,7 @@ GET /api/v1/predictions/2025/0543(COD)/outcome
 ```
 
 **You get back**
-`most_likely_outcome` (`adopted`, `withdrawn`, `concluded`, or null), `outcomes` with their shares and `confidence` (the share of the named outcome). Under 20 finished files `outcomes` is empty and `confidence` null: the class is given without a percentage. `sample_size`, `stage`, `basis` (what was counted, in words), `observed` (true when the file has ended) and `public_url` (the OEIL file). Files still open are not counted, and lapsed files are not marked in our data, so they are not counted separately.
+`adopted`, `withdrawn`, `still_open`, `sample_size` (their total), `stage`, `basis` (the counts in words) and `public_url` (the OEIL file). `most_likely_outcome` is filled only for a file that has ended (`observed` true). `outcomes` is always empty and `confidence` always null, kept for older clients. Files still open that have waited less are not counted, and lapsed files are not marked in our data.
 
 **Data freshness**
 Computed on request from the OEIL events Brubru holds; the counts are recomputed every six hours.""",
@@ -163,14 +166,10 @@ async def get_outcome(
     if found is None:
         raise HTTPException(status_code=404, detail={"error": "Procedure not found", "reason_code": "not_found", "resource": "procedure", "id": procedure_ref})
     status, o = found
-    probs = [] if o.share is None else [
-        OutcomeProbability(outcome=name, probability=round(n / o.sample_size, 4))
-        for name, n in (("adopted", o.adopted), ("withdrawn", o.withdrawn))]
-    lines = [f"Outcome for {procedure_ref}", f"Outcome: {o.outcome or 'no estimate'}", o.basis]
-    lines += [f"{p.outcome}: {p.probability:.0%}" for p in probs]
+    lines = [f"Outcome for {procedure_ref}", *([f"Outcome: {o.outcome}"] if o.outcome else []), o.basis]
     return OutcomePrediction(
-        procedure_ref=procedure_ref, current_status=status, outcomes=probs, most_likely_outcome=o.outcome,
-        confidence=None if o.share is None else round(o.share, 4), model_version=OUTCOME_VERSION,
+        procedure_ref=procedure_ref, current_status=status, most_likely_outcome=o.outcome, model_version=OUTCOME_VERSION,
+        adopted=o.adopted, withdrawn=o.withdrawn, still_open=o.still_open,
         sample_size=o.sample_size, stage=o.stage, basis=o.basis, observed=o.observed,
         public_url=f"https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference={procedure_ref}",
         body_txt="\n".join(lines),

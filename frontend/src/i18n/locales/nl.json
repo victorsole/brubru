@@ -3524,7 +3524,6 @@
   },
   "predictionsTab": {
     "actualOutcome": "Werkelijke uitkomst",
-    "weForecast": "voorspelling",
     "forecastBasis": "Basis van de voorspelling",
     "provenanceTip": "Een voorspelling, geen feit. Dit is waarop het model is gebaseerd.",
     "seeStateOfPlay": "Bekijk stand van zaken",
@@ -3537,7 +3536,6 @@
     "epVote": "EP-stemming",
     "epVoteNoRecord": "Schatting, geen stemgedrag",
     "epVoteBasisBaseline": "EP-stemming: geschat op basis van de zetels van elke fractie en haar gebruikelijke standpunten, niet op hoe haar leden hebben gestemd.",
-    "council": "Raad",
     "committee": "Commissie",
     "plenary": "Plenaire",
     "trilogue": "Triloog",
@@ -3570,8 +3568,6 @@
     "councilStage": "Raad",
     "oj": "PB",
     "done": "Klaar",
-    "councilRiskAssessment": "Risicobeoordeling Raad",
-    "qmvNote": "Een vuistregel op basis van hoe het vergelijkbare dossiers is vergaan, niet op basis van stemmingen in de Raad.",
     "resolutionLeading": "Vooruitlopende indicatoren (resoluties)",
     "loadingResolutionData": "Resolutiedata laden...",
     "strongSupport": "Sterke steun",
@@ -3605,7 +3601,7 @@
     "generating": "Voorspellen...",
     "unlimited": "Professional: onbeperkte voorspellingen",
     "headerTitle": "Voorspellingen",
-    "headerSubtitle": "AI-prognoses voor de dossiers die u volgt: waarschijnlijke uitkomst, timing, de stemming in het Parlement en een indicatief Raadsrisico. Prognoses, geen feiten.",
+    "headerSubtitle": "Voor de dossiers die u volgt: hoe vergelijkbare dossiers verliepen, de timing en de stemming in het Parlement. Prognoses, geen feiten.",
     "nextUp": "Volgende",
     "later": "Later",
     "modelConfidence": "Modelbetrouwbaarheid",
@@ -3632,9 +3628,9 @@
       "blocked": "Geblokkeerd",
       "uncertain": "Onzeker"
     },
-    "outcomeShare": "{{percent}}% van {{count}} afgeronde dossiers",
-    "outcomeFew": "{{count}} afgeronde dossiers: te weinig voor een percentage",
-    "indicative": "Indicatief"
+    "outcomeOpen": "Nog open",
+    "outcomeCounts": "Van {{total}} vergelijkbare {{type}}-dossiers die deze stap bereikten: {{adopted}} aangenomen, {{withdrawn}} ingetrokken en {{open}} nog open na langer wachten dan dit dossier.",
+    "council": "Raad"
   },
   "committeeDocs": {
     "title": "Commissiedocumenten",

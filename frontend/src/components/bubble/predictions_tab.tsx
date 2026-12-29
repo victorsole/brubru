@@ -25,11 +25,9 @@ import {
   mdiCheckCircle,
   mdiCalendarClock,
   mdiVote,
-  mdiShieldCheck,
   mdiChevronDown,
   mdiAccountGroup,
   mdiTimeline,
-  mdiShieldAccount,
   mdiLightbulbOn,
   mdiCheck,
   mdiAccountVoice,
@@ -60,7 +58,6 @@ import {
 import {
   formatConfidence,
   getConfidenceLevel,
-  getCouncilRiskLabel,
   calculateGaugeOffset,
   getResolutionLeadingIndicators,
   getCalibration,
@@ -348,12 +345,17 @@ const PredictionCard: React.FC<{
 
   const predictedOutcome = prediction.outcome?.predicted_outcome
     ? t(`predictionsTab.outcomeClass.${prediction.outcome.predicted_outcome}`) : null;
-  // A percentage only where at least 20 finished files stand behind it.
-  const share = prediction.outcome?.confidence;
-  const counted = prediction.outcome?.observed ? 0 : prediction.outcome?.sample_size ?? 0;
-  const outcomeNote = typeof share === 'number'
-    ? t('predictionsTab.outcomeShare', { percent: Math.round(share * 100), count: counted })
-    : counted > 0 ? t('predictionsTab.outcomeFew', { count: counted }) : null;
+  // Counts, never a percentage: what became of comparable files that reached the same step.
+  const compared = prediction.outcome?.observed ? 0 : prediction.outcome?.sample_size ?? 0;
+  const outcomeNote = compared > 0
+    ? t('predictionsTab.outcomeCounts', {
+        total: compared,
+        type: prediction.procedure_ref.match(/\((\w{3})\)/)?.[1] ?? '',
+        adopted: prediction.outcome?.adopted ?? 0,
+        withdrawn: prediction.outcome?.withdrawn ?? 0,
+        open: prediction.outcome?.still_open ?? 0,
+      })
+    : null;
 
   // Fetch resolution data when expanded
   useEffect(() => {
@@ -453,7 +455,6 @@ const PredictionCard: React.FC<{
             {t('predictionsTab.actualOutcome', 'Actual outcome')}: <strong>{(calibration.level || '').toUpperCase()} {calibration.result}</strong>
             {' '}{calibration.votes_for}-{calibration.votes_against}-{calibration.votes_abstention}
             {calibration.vote_date ? ` (${new Date(calibration.vote_date).toLocaleDateString()})` : ''}
-            {predictedOutcome ? ` · ${t('predictionsTab.weForecast', 'forecast')}: ${predictedOutcome}` : ''}
           </span>
           {calibration.source_url && <a href={calibration.source_url} target="_blank" rel="noopener noreferrer"><Icon path={mdiOpenInNew} size={0.6} /></a>}
         </div>
@@ -468,7 +469,7 @@ const PredictionCard: React.FC<{
           />
           <div className="prediction-card__metric-label">{t('predictionsTab.outcome')}</div>
           <div className="prediction-card__metric-value" title={prediction.outcome?.basis}>
-            {predictedOutcome ?? t('predictionsTab.unknown')}
+            {predictedOutcome ?? (compared > 0 ? t('predictionsTab.outcomeOpen') : t('predictionsTab.unknown'))}
           </div>
           {outcomeNote && <div className="prediction-card__basis-note" title={prediction.outcome?.basis}>{outcomeNote}</div>}
         </div>
@@ -496,25 +497,6 @@ const PredictionCard: React.FC<{
           {!alreadyVoted && epVoteBaselineOnly && (
             <div className="prediction-card__basis-note" title={t('predictionsTab.epVoteBasisBaseline') as string}>
               {t('predictionsTab.epVoteNoRecord')}
-            </div>
-          )}
-        </div>
-
-        <div className="prediction-card__metric">
-          <Icon
-            path={mdiShieldCheck}
-            size={1.5}
-            className="prediction-card__metric-icon"
-          />
-          <div className="prediction-card__metric-label">{t('predictionsTab.council')}</div>
-          <div className="prediction-card__metric-value">
-            {prediction.council_risk
-              ? getCouncilRiskLabel(prediction.council_risk)
-              : t('predictionsTab.unknown')}
-          </div>
-          {prediction.council_risk && (
-            <div className="prediction-card__basis-note" title={t('predictionsTab.qmvNote') as string}>
-              {t('predictionsTab.indicative')}
             </div>
           )}
         </div>
@@ -614,39 +596,6 @@ const PredictionCard: React.FC<{
             </div>
           </div>
         )}
-
-        {/* Council Risk Assessment */}
-        <div className="prediction-card__detail-section">
-          <h4 className="prediction-card__detail-title">
-            <Icon
-              path={mdiShieldAccount}
-              size={1}
-              className="prediction-card__detail-title-icon"
-            />
-            {t('predictionsTab.councilRiskAssessment')}
-          </h4>
-          <div className="prediction-card__council-risk">
-            {prediction.council_risk && (
-              <div className="prediction-card__council-status">
-                <span
-                  className={`prediction-card__council-badge ${
-                    prediction.council_risk === 'high' || prediction.council_risk === 'critical'
-                      ? 'prediction-card__council-badge--danger'
-                      : prediction.council_risk === 'medium'
-                      ? 'prediction-card__council-badge--warning'
-                      : ''
-                  }`}
-                >
-                  <Icon path={mdiInformationOutline} size={0.75} />
-                  {t('predictionsTab.indicative')}: {getCouncilRiskLabel(prediction.council_risk)}
-                </span>
-              </div>
-            )}
-            <p className="prediction-card__council-note">
-              {t('predictionsTab.qmvNote')}
-            </p>
-          </div>
-        </div>
 
         {/* Resolution Leading Indicator */}
         <div className="prediction-card__detail-section">
@@ -951,7 +900,7 @@ export const PredictionsTab: React.FC<PredictionsTabProps> = ({ className }) => 
       <MeubHeader
         icon={mdiCrystalBall}
         title={t('predictionsTab.headerTitle', 'Predictions')}
-        subtitle={t('predictionsTab.headerSubtitle', 'AI forecasts for the dossiers you track: likely outcome, timing, the Parliament vote and an indicative Council risk. Forecasts, not facts.')}
+        subtitle={t('predictionsTab.headerSubtitle', 'AI forecasts for the dossiers you track: what became of similar files, timing and the Parliament vote. Forecasts, not facts.')}
       />
 
       <div className="predictions-tab__toolbar">

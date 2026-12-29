@@ -4580,7 +4580,6 @@
   },
   "predictionsTab": {
     "actualOutcome": "Actual outcome",
-    "weForecast": "forecast",
     "forecastBasis": "Forecast basis",
     "provenanceTip": "A forecast, not a fact. This is what the model is based on.",
     "seeStateOfPlay": "See state of play",
@@ -4593,7 +4592,6 @@
     "epVote": "EP Vote",
     "epVoteNoRecord": "Estimate, no voting record",
     "epVoteBasisBaseline": "EP vote: estimated from each group's seats and usual policy positions, not from how its members have voted.",
-    "council": "Council",
     "committee": "Committee",
     "plenary": "Plenary",
     "trilogue": "Trilogue",
@@ -4626,8 +4624,6 @@
     "councilStage": "Council",
     "oj": "OJ",
     "done": "Done",
-    "councilRiskAssessment": "Council Risk Assessment",
-    "qmvNote": "A rule of thumb from what became of similar files, not from Council votes.",
     "resolutionLeading": "Resolution Leading Indicators",
     "loadingResolutionData": "Loading resolution data...",
     "strongSupport": "Strong Support",
@@ -4661,7 +4657,7 @@
     "generating": "Forecasting...",
     "unlimited": "Professional: Unlimited predictions",
     "headerTitle": "Predictions",
-    "headerSubtitle": "AI forecasts for the dossiers you track: likely outcome, timing, the Parliament vote and an indicative Council risk. Forecasts, not facts.",
+    "headerSubtitle": "AI forecasts for the dossiers you track: what became of similar files, timing and the Parliament vote. Forecasts, not facts.",
     "nextUp": "Next up",
     "later": "Later",
     "modelConfidence": "Model confidence",
@@ -4688,9 +4684,9 @@
       "blocked": "Blocked",
       "uncertain": "Uncertain"
     },
-    "outcomeShare": "{{percent}}% of {{count}} finished files",
-    "outcomeFew": "{{count}} finished files: too few for a percentage",
-    "indicative": "Indicative"
+    "outcomeOpen": "Still open",
+    "outcomeCounts": "Of {{total}} comparable {{type}} files that reached this step: {{adopted}} adopted, {{withdrawn}} withdrawn, {{open}} still open after waiting longer than this one.",
+    "council": "Council"
   },
   "committeeDocs": {
     "title": "Committee documents",

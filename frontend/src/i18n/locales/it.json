@@ -4580,7 +4580,6 @@
   },
   "predictionsTab": {
     "actualOutcome": "Esito reale",
-    "weForecast": "previsione",
     "forecastBasis": "Base della previsione",
     "provenanceTip": "Una previsione, non un fatto. Questo è ciò su cui si basa il modello.",
     "seeStateOfPlay": "Vedi stato dell'arte",
@@ -4593,7 +4592,6 @@
     "epVote": "Voto del PE",
     "epVoteNoRecord": "Stima, senza storico dei voti",
     "epVoteBasisBaseline": "Voto del PE: stimato in base ai seggi di ciascun gruppo e alle sue posizioni abituali, non a come hanno votato i suoi membri.",
-    "council": "Consiglio",
     "committee": "Commissione",
     "plenary": "Plenaria",
     "trilogue": "Trilogo",
@@ -4626,8 +4624,6 @@
     "councilStage": "Consiglio",
     "oj": "GU",
     "done": "Fatto",
-    "councilRiskAssessment": "Valutazione del rischio al Consiglio",
-    "qmvNote": "Una regola empirica basata sull’esito di fascicoli simili, non sui voti del Consiglio.",
     "resolutionLeading": "Indicatori anticipatori (risoluzioni)",
     "loadingResolutionData": "Caricamento dati di risoluzione...",
     "strongSupport": "Forte sostegno",
@@ -4661,7 +4657,7 @@
     "generating": "Calcolo...",
     "unlimited": "Professional: previsioni illimitate",
     "headerTitle": "Previsioni",
-    "headerSubtitle": "Previsioni IA per i fascicoli che segue: esito probabile, tempi, voto del Parlamento e un rischio indicativo al Consiglio. Previsioni, non fatti.",
+    "headerSubtitle": "Per i fascicoli che segue: l’esito di fascicoli simili, i tempi e il voto del Parlamento. Previsioni, non fatti.",
     "nextUp": "Prossimo",
     "later": "Più avanti",
     "modelConfidence": "Affidabilità del modello",
@@ -4688,9 +4684,9 @@
       "blocked": "Bloccato",
       "uncertain": "Incerto"
     },
-    "outcomeShare": "{{percent}}% di {{count}} fascicoli conclusi",
-    "outcomeFew": "{{count}} fascicoli conclusi: troppo pochi per una percentuale",
-    "indicative": "Indicativo"
+    "outcomeOpen": "Aperto",
+    "outcomeCounts": "Su {{total}} fascicoli {{type}} comparabili giunti a questa fase: {{adopted}} adottati, {{withdrawn}} ritirati e {{open}} ancora aperti dopo un’attesa più lunga di questo.",
+    "council": "Consiglio"
   },
   "committeeDocs": {
     "title": "Documenti di commissione",

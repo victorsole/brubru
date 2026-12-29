@@ -59,12 +59,12 @@ async def predicted_timeline(
     "/{procedure_ref:path}/outcome",
     response_model=OutcomePrediction,
     tags=["v2-predictions"],
-    summary="What became of legislative files like this one",
+    summary="What became of legislative files like this one, in counts",
     description="""**What it does**
-Takes the furthest step the European Parliament's Legislative Observatory (OEIL) shows for the file and counts what became of finished files of the same procedure type that reached that step: adopted or withdrawn. A file that has already ended is reported as such.
+Takes the furthest step the European Parliament's Legislative Observatory (OEIL) shows for the file and counts what became of comparable files of the same procedure type that reached that step: adopted, withdrawn, or still open after waiting longer than this one. Counts only, no probability.
 
 **When to use it**
-To weigh the risk that a proposal never becomes law. It is a count of past files, not a judgement about this one.
+To see whether files that got this far usually became law, and how many are still waiting. It is a count of other files, not a judgement about this one.
 
 **Input**
 - `procedure_ref` (path): the procedure reference, for example `2025/0543(COD)`.
@@ -75,7 +75,7 @@ GET /api/v2/predictions/2025/0543(COD)/outcome
 ```
 
 **You get back**
-`most_likely_outcome` (`adopted`, `withdrawn`, `concluded`, or null), `outcomes` with their shares and `confidence` (the share of the named outcome). Under 20 finished files `outcomes` is empty and `confidence` null: the class is given without a percentage. `sample_size`, `stage`, `basis` (what was counted, in words), `observed` (true when the file has ended) and `public_url` (the OEIL file). Files still open are not counted, and lapsed files are not marked in our data, so they are not counted separately.
+`adopted`, `withdrawn`, `still_open`, `sample_size` (their total), `stage`, `basis` (the counts in words) and `public_url` (the OEIL file). `most_likely_outcome` is filled only for a file that has ended (`observed` true). `outcomes` is always empty and `confidence` always null, kept for older clients. Files still open that have waited less are not counted, and lapsed files are not marked in our data.
 
 **Data freshness**
 Computed on request from the OEIL events Brubru holds; the counts are recomputed every six hours.""",
