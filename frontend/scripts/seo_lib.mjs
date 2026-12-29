@@ -36,6 +36,8 @@ export const isUnlisted = (path) => SHELLS.has(path) || UNLISTED.test(path);
 export const read = (f) => readFileSync(f, 'utf8');
 export const headOf = (html) => html.slice(0, Math.max(0, html.search(/<\/head>/i)));
 export const decode = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&([a-z])(acute|grave|circ|uml|tilde|cedil);/gi, (_, l, m) => (l + { acute: '\u0301', grave: '\u0300', circ: '\u0302', uml: '\u0308', tilde: '\u0303', cedil: '\u0327' }[m.toLowerCase()]).normalize('NFC'))
+  .replace(/&(rsquo|lsquo|rdquo|ldquo|hellip|mdash|rarr);/g, (_, n) => ({ rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', hellip: '\u2026', mdash: '\u2014', rarr: '\u2192' })[n])
   .replace(/&(quot|apos|lt|gt|nbsp|middot|ndash|eacute|amp);/g, (_, n) => ({ quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', middot: '·', ndash: '–', eacute: 'é', amp: '&' })[n]);
 export const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const tidy = (s) => decode(s).replace(/\s+/g, ' ').trim();

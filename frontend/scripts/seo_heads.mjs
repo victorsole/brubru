@@ -124,17 +124,19 @@ function complete(file) {
   const og = { 'og:title': t, 'og:description': d, 'og:url': url, 'og:type': 'article', 'og:site_name': 'Brubru', 'og:image': OG_IMAGE };
   for (const [k, v] of Object.entries(og)) if (v && !meta(html, k)) add.push(`<meta property="${k}" content="${escapeAttr(v)}">`);
   if (!meta(html, 'twitter:card')) add.push('<meta name="twitter:card" content="summary_large_image">');
-  if (!/application\/ld\+json/i.test(html)) {
+  // A law page describes the law (its publisher is the EU), so it also needs to say who wrote the page itself.
+  const data = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
+  if (!data || (path.startsWith('/eucanon/') && !/beresol\.eu\/#organization|"(Article|WebPage)"/.test(data))) {
     const org = { '@type': 'Organization', '@id': 'https://beresol.eu/#organization', name: 'Beresol BV', url: 'https://beresol.eu' };
-    const reviewed = meta(html, 'brubru:last-reviewed');
-    const parent = path.startsWith('/api/') ? ['Brubru API', '/api/'] : isExplainer(path) ? ['Explainers', '/explainers/'] : null;
+    const reviewed = meta(html, 'brubru:last-reviewed') || (data.match(/"dateModified"\s*:\s*"(\d{4}-\d\d-\d\d)/) || [])[1];
+    const parent = path.startsWith('/api/') ? ['Brubru API', '/api/'] : /^\/eucanon\/./.test(path) ? ['EU Canon', '/eucanon/'] : isExplainer(path) ? ['Explainers', '/explainers/'] : null;
     const crumbs = [['Brubru', '/'], parent, [t.replace(/ [|·] Brubru.*$/, ''), path]].filter(Boolean);
-    const data = { '@context': 'https://schema.org', '@graph': [
+    const graph = { '@context': 'https://schema.org', '@graph': [
       { '@type': 'Article', headline: t.replace(/ [|·] Brubru.*$/, ''), ...(d && { description: d }), inLanguage: lang(html), url, mainEntityOfPage: url,
         image: meta(html, 'og:image') || OG_IMAGE, ...(reviewed && { dateModified: reviewed }), isAccessibleForFree: true, author: org, publisher: org },
       { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
     ] };
-    add.push(`<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
+    add.push(`<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>`);
   }
   if (add.length) html = html.replace(/<\/head>/i, () => `  ${add.join('\n  ')}\n</head>`);
   if (html !== before) writeFileSync(file, html);
