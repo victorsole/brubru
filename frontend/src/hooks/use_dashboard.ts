@@ -88,7 +88,7 @@ export interface VoiceOpportunityItem {
 }
 
 export interface DashboardTiles {
-  new_this_week: TileBase & { items: NewThisWeekItem[] };
+  new_this_week: TileBase & { items: NewThisWeekItem[]; is_fallback?: boolean };
   tracked_files_moving: TileBase & { items: TrackedFileMovingItem[] };
   positions_under_stress: TileBase & { items: PositionStressItem[] };
   next_seven_days: TileBase & { items: CalendarEventItem[] };

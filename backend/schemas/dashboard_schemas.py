@@ -148,6 +148,7 @@ class TileBase(BaseModel):
 
 class NewThisWeekTile(TileBase):
     items: List[NewThisWeekItem] = Field(default_factory=list)
+    is_fallback: bool = Field(False, description="True when nothing started this week and older files are shown")
 
 
 class TrackedFilesMovingTile(TileBase):

@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from core.database import get_db
 from models.user import User
-from services.tracking.file_dates import started_on_sql
+from services.tracking.file_dates import procedure_sql, started_on_sql
 from schemas.dashboard_schemas import (
     CalendarEventItem,
     ComplianceSignalItem,
@@ -179,6 +179,7 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
                     CAST({started} AS timestamp) AS started
                 FROM legislative_carriages
                 WHERE {started} >= :cutoff
+                  AND {procedure_sql()}
                   AND {overlap}
                 ORDER BY started DESC, first_seen DESC
                 LIMIT :limit
@@ -214,7 +215,8 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
         for row in rows
     ]
 
-    if not items:
+    fallback = not items
+    if fallback:
         # Nothing brand-new this week: fall back to a live preview of the most
         # recent files matching the user's interests, so the tile mirrors the
         # legislative tracker rather than going blank.
@@ -227,6 +229,7 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
                            policy_areas, CAST({started} AS timestamp) AS started
                     FROM legislative_carriages
                     WHERE {overlap}
+                      AND {procedure_sql()} AND {started} IS NOT NULL
                     ORDER BY started DESC NULLS LAST, first_seen DESC
                     LIMIT :limit
                     """
@@ -249,6 +252,7 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
                                oeil_procedure_ref AS procedure_ref, current_status,
                                policy_areas, CAST({started} AS timestamp) AS started
                         FROM legislative_carriages
+                        WHERE {procedure_sql()} AND {started} IS NOT NULL
                         ORDER BY started DESC NULLS LAST, first_seen DESC
                         LIMIT :limit
                         """
@@ -294,7 +298,11 @@ def _tile_new_this_week(db: Session, user: User) -> NewThisWeekTile:
         items=items,
         total=len(items),
         drill_down_path=drill,
-        chat_handoff_prompt=handoff,
+        # Older files are never shown as "new": the tile says "Recently started".
+        is_fallback=fallback,
+        chat_handoff_prompt=(
+            "Brief me on the most recently started EU legislative files." if fallback else handoff
+        ),
     )
 
 

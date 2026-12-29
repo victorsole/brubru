@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from api import dashboard
 from services.alerts import saved_search_runner
 from services.proactive import trigger_engine
-from services.tracking.file_dates import active_on_sql, started_on_sql
+from services.tracking.file_dates import active_on_sql, procedure_sql, started_on_sql
 
 
 class _Db:
@@ -104,3 +104,26 @@ def test_activity_never_reads_our_own_row_timestamps():
     for column in ("last_updated", "first_seen", "scraped_at", "updated_at"):
         assert column not in sql
     assert "active_on_sql" in inspect.getsource(saved_search_runner._legislative_carriages_query)
+
+
+def test_new_legislative_files_are_procedures_only():
+    for call in (lambda db: trigger_engine._briefing_new_file_match(db, USER),
+                 lambda db: dashboard._tile_new_this_week(db, USER)):
+        db = _Db()
+        call(db)
+        assert all(procedure_sql() in q for q, _ in db.seen)
+
+
+def test_the_tile_says_so_when_it_shows_older_files():
+    row = {"carriage_id": "1", "title": "An older file", "procedure_ref": "2024/0001(COD)",
+           "current_status": "TABLED", "policy_areas": ["Environment"], "started": None}
+
+    class Db(_Db):
+        def execute(self, statement, params=None):
+            super().execute(statement, params)
+            rows = [] if "cutoff" in (params or {}) else [row]
+            return SimpleNamespace(mappings=lambda: SimpleNamespace(all=lambda: rows))
+
+    tile = dashboard._tile_new_this_week(Db(), USER)
+    assert tile.is_fallback is True
+    assert "last week" not in tile.chat_handoff_prompt

@@ -23,6 +23,12 @@ def started_on_sql(alias: str = "legislative_carriages") -> str:
         (SELECT MIN(l.date) FROM eu_laws l WHERE l.celex = ANY({alias}.celex_numbers)))"""
 
 
+def procedure_sql(alias: str = "legislative_carriages") -> str:
+    """SQL true for a legislative procedure (2026/0138(COD)), not a Commission document
+    (C, SWD, COM) or a row with no reference: what "new legislative files" counts."""
+    return f"{alias}.oeil_procedure_ref ~ '^[0-9]{{4}}/'"
+
+
 def active_on_sql(alias: str = "legislative_carriages") -> str:
     """SQL for the last day something happened in the file (a date, or NULL).
 

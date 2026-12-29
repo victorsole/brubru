@@ -33,7 +33,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from models.user import User
-from services.tracking.file_dates import started_on_sql
+from services.tracking.file_dates import procedure_sql, started_on_sql
 from services.personalization.greeting_service import resolve_greeting_language
 
 
@@ -843,6 +843,7 @@ def _briefing_new_file_match(
                        COUNT(*) OVER () AS total_count
                 FROM legislative_carriages
                 WHERE {started} >= :cutoff
+                  AND {procedure_sql()}
                   AND EXISTS (
                       SELECT 1 FROM unnest(policy_areas) AS area_v
                       WHERE EXISTS (
@@ -1293,6 +1294,7 @@ def _briefing_weekly_digest(
                     f"""
                     SELECT title FROM legislative_carriages
                     WHERE {started} > :since
+                      AND {procedure_sql()}
                       AND EXISTS (
                           SELECT 1 FROM unnest(policy_areas) AS area_v
                           WHERE EXISTS (

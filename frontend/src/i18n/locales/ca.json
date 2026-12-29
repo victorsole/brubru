@@ -6680,6 +6680,7 @@
   "cockpit": {
     "tile": {
       "new_this_week": "Novetats d'aquesta setmana per a tu",
+      "recently_started": "Iniciats recentment",
       "tracked_files_moving": "Els teus expedients en moviment",
       "positions_under_stress": "Posicions sota pressió",
       "next_seven_days": "Pròxims 7 dies",

@@ -6680,6 +6680,7 @@
   "cockpit": {
     "tile": {
       "new_this_week": "Nouveautés de la semaine pour vous",
+      "recently_started": "Lancés récemment",
       "tracked_files_moving": "Vos dossiers suivis qui avancent",
       "positions_under_stress": "Positions sous tension",
       "next_seven_days": "7 prochains jours",
