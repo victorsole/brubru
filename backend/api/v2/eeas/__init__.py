@@ -49,7 +49,8 @@ router = make_single_body_folder(
                   "competition and prior-information notices that its website does not (`tender_reference` is "
                   "then TED's procedure identifier): only notices where the EEAS is the sole buyer and the "
                   "notice identifies it, one item a procedure. Closed EEAS procedures that no EEAS page names "
-                  "come from the Funding & Tenders portal, with the portal page as `public_url`. A TED copy "
+                  "come from the Funding & Tenders portal, with the portal page as `public_url`, when TED shows the "
+                  "EEAS as their sole buyer. A procedure the website shows on two pages is listed once. A TED copy "
                   "is not listed while another item names the same procedure.",
          "procurement": True},
         {"item_type": "topic", "slug": "topics", "noun": "topic pages",

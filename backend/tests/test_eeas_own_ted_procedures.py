@@ -153,11 +153,12 @@ def test_a_ted_copy_is_hidden_while_another_row_names_the_procedure_or_notice():
         (7, "eeas_ted", "ted/7", None, None, "7-2026", None),         # no procedure id, nothing else
         (8, "eeas_ted", "ted/8", None, "uuid-d", "8-2026", None),     # named only by its own kind
         (9, "eeas_ted", "ted/9", "uuid-d", "other", "9-2026", None),
+        (10, "eeas_ted", "ted/10", None, "", "10-2026", None),         # an empty reference names nothing
     ]
     db.executemany("INSERT INTO economy_items VALUES (?, 'eeas', 'tender', ?, ?, NULL, ?, ?, ?, ?)", rows)
     condition = economy_endpoints._NO_SECOND_EEAS_COPY.format(live=" AND o.removed_at IS NULL")
     listed = [r[0] for r in db.execute(f"SELECT id FROM economy_items WHERE {condition} ORDER BY id")]
-    assert listed == [2, 4, 5, 6, 7, 8, 9]
+    assert listed == [2, 4, 5, 6, 7, 8, 9, 10]
 
 
 @pytest.mark.parametrize("body, item_type, applies", [
@@ -200,6 +201,8 @@ def _portal_db(monkeypatch, rows, pages, events=None):
             events is None or events.append("closed")
 
     monkeypatch.setattr(eeas_ted, "SessionLocal", _DB)
+    # TED shows every one of them as the EEAS's own, unless a test says otherwise
+    monkeypatch.setattr(eeas_ted, "fetch_procedures", lambda ids: {i: [_notice("1-2026")] for i in ids})
 
 
 def test_closed_portal_procedures_are_listed_once_unless_a_page_names_them(monkeypatch):
@@ -337,3 +340,58 @@ def test_the_eeas_tender_list_and_count_keep_one_item_a_procedure(monkeypatch, b
     economy_endpoints._list_items(_DB(), body, "tender", None, None, None, "recent", 1, 10)
     assert ["ORDER BY o.creation_date, o.id" in s and "<> 'eeas_ted' AND o.removed_at IS NULL) d" in s
             for s in seen] == [applies, applies]
+
+
+def test_a_joint_or_unconfirmed_procedure_is_not_listed_from_the_portal(monkeypatch):
+    events = []
+    _portal_db(monkeypatch, [_portal(r) for r in ("own-CN", "joint-CN", "later-CN", "noid", "mute-CN")], [], events)
+    said = {"own": [_notice("1-2026"), _notice("2-2026", names=("Embassy",), ids=())],
+            "joint": [_notice("3-2026", names=(NAME, "DG ECHO"))],
+            "later": [_notice("4-2026"), _notice("5-2026", kind="can-standard", names=(NAME, "DG ECHO"))],
+            "mute": [_notice("6-2026", ids=())]}
+
+    def ask(ids):
+        assert events == ["closed"] and ids == ["own", "joint", "later", "noid", "mute"]
+        return said
+
+    monkeypatch.setattr(eeas_ted, "fetch_procedures", ask)
+    assert [i.guid for i in eeas_ted.portal_history([])] == ["own-CN"]
+
+
+def _answer(notices, total=None, status=200):
+    return SimpleNamespace(status_code=status, raise_for_status=lambda: None,
+                           json=lambda: {"notices": notices,
+                                         "totalNoticeCount": len(notices) if total is None else total})
+
+
+def test_procedures_are_asked_of_ted_in_batches_and_pages_paced():
+    asked, slept = [], []
+    a, b, c = (_notice(f"{i}-2026", procedure=p) for i, p in ((1, "p0"), (2, "p0"), (3, "p40")))
+    answers = [_answer([a], total=2), _answer([b], total=2), _answer([c])]
+
+    def post(url, headers, timeout, json):
+        asked.append((len(json["query"].split("(")[1].split()), json["page"]))
+        return answers[len(asked) - 1]
+
+    found = eeas_ted.fetch_procedures([f"p{i}" for i in range(41)], post=post, sleep=slept.append)
+    assert found == {"p0": [a, b], "p40": [c]} and asked == [(40, 1), (40, 2), (1, 1)] and slept == [1.1, 1.1]
+    with pytest.raises(SourceBlocked):
+        eeas_ted.fetch_procedures(["p"], post=lambda *a, **k: _answer([], status=429))
+    with pytest.raises(RuntimeError):
+        eeas_ted.fetch_procedures(["p"], post=lambda *a, **k: _answer([], total=3))
+
+
+def test_a_ted_refusal_on_the_history_stops_ted_for_the_run(monkeypatch):
+    from services.scrapers import agency_procurement
+
+    own = Item(body_code="eeas", item_type="tender", title="page", public_url="u")
+    monkeypatch.setattr(agency_procurement, "with_portal_notices", lambda *a, **k: [own])
+
+    def refused(items):
+        raise SourceBlocked("429")
+
+    monkeypatch.setattr(eeas_ted, "portal_history", refused)
+    monkeypatch.setattr(eeas_ted, "ted_tenders", lambda items: pytest.fail("TED asked again after its refusal"))
+    take_partial_reads()
+    assert economy_eeas.ingest_eeas_tenders() == [own]
+    assert "TED refused" in take_partial_reads()[0]

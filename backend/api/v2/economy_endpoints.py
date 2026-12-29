@@ -201,7 +201,7 @@ _NO_SECOND_EEAS_COPY = (
     "NOT (coalesce(economy_items.source_kind, '') = 'eeas_ted' AND EXISTS (SELECT 1 FROM economy_items o "
     "WHERE o.body_code = 'eeas' AND o.item_type = 'tender' AND coalesce(o.source_kind, '') <> 'eeas_ted'{live} AND ("
     "strpos(concat_ws(' ', o.public_url, o.body_html, o.body_txt), "
-    "economy_items.tender_reference) > 0 "
+    "NULLIF(economy_items.tender_reference, '')) > 0 "
     "OR strpos(concat_ws(' ', o.public_url, o.body_html, o.body_txt), economy_items.guid) > 0)))")
 
 

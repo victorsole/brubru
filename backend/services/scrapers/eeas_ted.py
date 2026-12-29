@@ -157,9 +157,45 @@ _PAGES = text("""SELECT public_url, body_html, body_txt, tender_reference, sourc
                     AND removed_at IS NULL AND coalesce(source_kind, '') <> 'eeas_ted'""")
 
 
+def fetch_procedures(ids: list[str], *, post=requests.post, sleep=time.sleep) -> dict:
+    """{procedure identifier: its notices} from TED, 40 procedures a query, one request a second."""
+    found: dict = {}
+    for start in range(0, len(ids), 40):
+        query = f"procedure-identifier IN ({' '.join(ids[start:start + 40])})"
+        page, got = 1, 0
+        while True:
+            if start or page > 1:
+                sleep(1.1)
+            r = post(_API, headers={"User-Agent": _UA}, timeout=60, json={
+                "query": query, "fields": _FIELDS, "limit": 250, "page": page, "scope": "ALL"})
+            raise_if_blocked("eeas/tender (TED search)", r.status_code)
+            r.raise_for_status()
+            answer = r.json()
+            notices = answer.get("notices", [])
+            for n in notices:
+                for key in _values(n.get("procedure-identifier")):
+                    found.setdefault(str(key), []).append(n)
+            got += len(notices)
+            if got >= answer.get("totalNoticeCount", 0):
+                break
+            if not notices:    # a list cut short could hide the notice that shows a joint purchase
+                raise RuntimeError(f"TED answered {got} of {answer['totalNoticeCount']} notices")
+            page += 1
+    return found
+
+
+def procedure_buyer(notices: list[dict]) -> str:
+    """"joint" when any notice of the procedure has other buyers beside the EEAS, else "own" when one
+    identifies the EEAS, else "name_only", "other" or "no_notice"."""
+    said = {buyer(n) for n in notices}
+    return next((who for who in ("joint", "own", "name_only", "other") if who in said), "no_notice")
+
+
 def portal_history(own: list[Item]) -> list[Item]:
     """The EEAS's closed procedures the F&T portal table holds and no EEAS page names, one a procedure.
-    No TED read, and nothing is written to `tenders` or to the portal table."""
+    The portal table names the EEAS alone even for a joint purchase, so each procedure is asked of TED by its
+    identifier and listed only when TED shows the EEAS as sole buyer and its identifier. Nothing is written to
+    `tenders` or to the portal table. A TED refusal raises: that run lists no history (D12)."""
     from services.retention import expired_item
 
     db = SessionLocal()
@@ -174,7 +210,7 @@ def portal_history(own: list[Item]) -> list[Item]:
                         if not str(i.source_kind).endswith("_ft_notice")])
     seen = {_procedure(i.public_url) for i in own if str(i.source_kind).endswith("_ft_notice")}
     now = datetime.now(timezone.utc)
-    out, named = [], 0
+    candidates, named = [], 0
     for row in rows:
         reference, url = row["tender_reference"], row["source_url"]
         procedure = re.sub(r"-[A-Z]+$", "", reference)
@@ -185,9 +221,18 @@ def portal_history(own: list[Item]) -> list[Item]:
         if procedure in pages:
             named += 1
             continue
-        out.append(_portal_item(row, portal.get(url) or reference, published, deadline, now))
+        candidates.append((procedure, row, portal.get(url) or reference, published, deadline))
+    notices = fetch_procedures([c[0] for c in candidates]) if candidates else {}
+    out, left = [], {"joint": 0, "no_notice": 0, "name_only": 0, "other": 0}
+    for procedure, row, reference, published, deadline in candidates:
+        who = procedure_buyer(notices.get(procedure, []))
+        if who == "own":
+            out.append(_portal_item(row, reference, published, deadline, now))
+        else:
+            left[who] += 1
     print(f"[INFO] eeas/tender from the F&T portal table: {len(rows)} closed, {len(out)} listed, "
-          f"{named} already named by an EEAS page", flush=True)
+          f"{named} already named by an EEAS page; left out: "
+          + ", ".join(f"{k} {v}" for k, v in left.items()), flush=True)
     return out
 
 
