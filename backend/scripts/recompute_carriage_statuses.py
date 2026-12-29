@@ -70,7 +70,7 @@ def plan(rows) -> tuple[list, collections.Counter]:
         if not r["ref"] or not events:
             left["no reference or no events: " + stored] += 1
             continue
-        new = infer_carriage_status(events, stage, r["ref"])
+        new = infer_carriage_status(events, stage, procedure_ref=r["ref"])
         if "lapsed or withdrawn" in (stage or "").lower():
             new = "withdrawn"
         if new == "adopted" and not stage:

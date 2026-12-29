@@ -123,17 +123,17 @@ def test_every_key_event_row_is_kept_even_on_the_same_day(scraper):
 
 def test_parliament_vote_referred_back_is_not_completed(scraper):
     p = scraper.parse_procedure_html(_page("2025_0207_cod"), "2025/0207(COD)", "u")
-    inferred = infer_carriage_status([e.event_type for e in p.key_events.events], p.basic_info.status)
+    inferred = infer_carriage_status([e.event_type for e in p.key_events.events], p.basic_info.status, procedure_ref=None)
     assert inferred == "close_to_adoption"
 
 
 def test_status_rules():
-    assert infer_carriage_status(["Legislative proposal published"]) == "tabled"
-    assert infer_carriage_status(["Vote in committee, 1st reading"]) == "close_to_adoption"
-    assert infer_carriage_status(["Act adopted by Council after Parliament's 1st reading"]) == "completed"
-    assert infer_carriage_status(["Decision by Parliament, 1st reading"], "Procedure completed") == "completed"
-    assert infer_carriage_status(["Final act published in Official Journal"]) == "adopted"
-    assert infer_carriage_status(["Resumption of business"]) is None
+    assert infer_carriage_status(["Legislative proposal published"], procedure_ref=None) == "tabled"
+    assert infer_carriage_status(["Vote in committee, 1st reading"], procedure_ref=None) == "close_to_adoption"
+    assert infer_carriage_status(["Act adopted by Council after Parliament's 1st reading"], procedure_ref=None) == "completed"
+    assert infer_carriage_status(["Decision by Parliament, 1st reading"], "Procedure completed", procedure_ref=None) == "completed"
+    assert infer_carriage_status(["Final act published in Official Journal"], procedure_ref=None) == "adopted"
+    assert infer_carriage_status(["Resumption of business"], procedure_ref=None) is None
 
 
 def test_status_only_advances():

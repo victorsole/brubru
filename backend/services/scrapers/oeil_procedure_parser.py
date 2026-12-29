@@ -329,13 +329,14 @@ _LEGISLATIVE_TYPES = ("COD", "CNS", "APP", "NLE")
 _PROCEDURE_TYPE = re.compile(r"\(([A-Z]{3})\)")
 
 
-def infer_carriage_status(event_types, stage: Optional[str] = None,
-                          procedure_ref: Optional[str] = None) -> Optional[str]:
+def infer_carriage_status(event_types, stage: Optional[str] = None, *,
+                          procedure_ref: Optional[str]) -> Optional[str]:
     """The most advanced carriage status the OEIL key events (and stage) prove.
 
     Matching is by substring on OEIL's own wording ("Decision by Parliament, 1st
     reading", "Final act published in Official Journal", ...). The procedure type
-    in `procedure_ref` decides what brings a file near adoption (B224, 29 Dec 2026):
+    in `procedure_ref` decides what brings a file near adoption (B224, 29 Dec 2026), so
+    every caller must pass it: there is no default to fall back on by forgetting it.
 
     INI, INL, RSP: a committee vote, a tabled report or OEIL's "Awaiting
     Parliament's vote" is CLOSE_TO_ADOPTION; the plenary vote ("Decision by Parliament") is ADOPTED, unless OEIL says rejected.

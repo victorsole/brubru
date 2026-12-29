@@ -101,9 +101,9 @@ def final_act_celex(html: str | None) -> list[str]:
     return sorted(set(_FINAL_ACT_CELEX.findall(tail[:6000])))
 
 
-def infer_status_from_events(events, stage=None, procedure_ref=None) -> CarriageStatusEnum | None:
+def infer_status_from_events(events, stage=None, *, procedure_ref) -> CarriageStatusEnum | None:
     """Infer the most advanced status from OEIL key events (+ OEIL stage)."""
-    value = infer_carriage_status([e.event_type for e in events], stage, procedure_ref)
+    value = infer_carriage_status([e.event_type for e in events], stage, procedure_ref=procedure_ref)
     return CarriageStatusEnum(value) if value else None
 
 
@@ -300,7 +300,7 @@ async def update_statuses():
                 # Infer status from events (+ OEIL's own stage line)
                 inferred_value = infer_carriage_status(
                     [e.event_type for e in data.key_events.events], data.basic_info.status,
-                    carriage.oeil_procedure_ref)
+                    procedure_ref=carriage.oeil_procedure_ref)
                 current_value = carriage.current_status.value if carriage.current_status else None
                 new_value = advance_status(current_value, inferred_value)
                 # OEIL's "Procedure lapsed or withdrawn" is terminal and outside the

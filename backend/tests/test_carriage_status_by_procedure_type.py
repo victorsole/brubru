@@ -18,7 +18,7 @@ BACK = "Matter referred back to the committee responsible for interinstitutional
 
 
 def status(ref, *events, stage=None):
-    return infer_carriage_status(list(events), stage, ref)
+    return infer_carriage_status(list(events), stage, procedure_ref=ref)
 
 
 @pytest.mark.parametrize("kind", ["INI", "INL", "RSP"])
@@ -57,17 +57,52 @@ def test_other_types_and_unknown_references_keep_the_previous_rule():
         assert status(ref, "Legislative proposal published") == "tabled", ref
 
 
-def test_a_tracked_procedure_and_the_train_scraper_follow_the_same_rule():
-    from api.legislative_train import _status_of_tracked_procedure as tracked
+@pytest.mark.parametrize("ref, events, stage, expected", [
+    ("2026/0001(COD)", [REFERRAL, VOTE], "Awaiting committee decision", "tabled"),
+    ("2026/0001(INI)", [REFERRAL, VOTE], None, "close_to_adoption"),
+    ("2026/0001(RSP)", [REFERRAL, REPORT, PLENARY], "Procedure completed", "adopted"),
+    ("2026/0001(COD)", [VOTE], "Procedure lapsed or withdrawn", "withdrawn"),
+])
+def test_a_row_built_from_an_oeil_page_follows_the_rule_of_its_type(ref, events, stage, expected):
+    """Both the track route and the stand-in job build their rows here."""
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from services.scrapers.oeil_carriage_builder import carriage_from
+
+    page = SimpleNamespace(procedure_ref=ref, procedure_type=ref[-4:-1], title="A file", oeil_status=stage,
+                           key_events=[{"date": None, "event": e} for e in events], public_url=None,
+                           body_txt=None, body_html=None)
+    assert carriage_from(page, datetime.now(timezone.utc)).current_status.value == expected
+
+
+def test_no_caller_leaves_out_the_procedure_reference():
+    """A5 and B224 met here: a second copy of the builder called the rule without the reference."""
+    import ast
+    from pathlib import Path
+
+    backend = Path(__file__).resolve().parents[1]
+    calls, without = 0, []
+    for path in backend.rglob("*.py"):
+        if {"tests", "node_modules", "venv", ".venv"} & set(path.relative_to(backend).parts):
+            continue
+        source = path.read_text(encoding="utf-8", errors="ignore")
+        if "infer_carriage_status(" not in source:
+            continue
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", "")) == "infer_carriage_status":
+                calls += 1
+                given = {k.arg: k.value for k in node.keywords}
+                value = given.get("procedure_ref")
+                if value is None or (isinstance(value, ast.Constant) and value.value is None):
+                    without.append(f"{path.relative_to(backend)}:{node.lineno}")
+    assert calls >= 6 and not without, (calls, without)
+    with pytest.raises(TypeError):
+        infer_carriage_status([VOTE])
+
+
+def test_the_train_scraper_does_not_claim_a_file_is_close_to_adoption():
     from services.scrapers.legislative_train_scraper import LegislativeTrainScraper
 
-    page = lambda stage, *events: {"basic_info": {"status": stage},
-                                   "key_events": {"events": [{"event_type": e} for e in events]}}
-    assert tracked(page("Awaiting Parliament's position in plenary", VOTE, REFERRAL), "2026/0001(COD)") \
-        == CarriageStatusEnum.TABLED
-    assert tracked(page("Procedure completed", REPORT, PLENARY), "2026/0001(INI)") == CarriageStatusEnum.ADOPTED
-    assert tracked(page("Procedure rejected", PLENARY), "2026/0001(INI)") == CarriageStatusEnum.WITHDRAWN
-    assert tracked(page(""), "2026/0001(COD)") == CarriageStatusEnum.ANNOUNCED
     mapping = LegislativeTrainScraper().status_mapping
     assert {mapping["close to adoption"].value, mapping["near completion"].value} == {"tabled"}
 

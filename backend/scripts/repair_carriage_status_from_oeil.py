@@ -194,7 +194,7 @@ def main() -> int:
             continue
         oeil_status = _status_line(page) or "(no Status line found)"
         events = _event_types(page)
-        inferred = (infer_carriage_status(events, oeil_status, ref) or "").upper() or None
+        inferred = (infer_carriage_status(events, oeil_status, procedure_ref=ref) or "").upper() or None
         finished = any(f in oeil_status.lower() for f in _FINISHED)
 
         print(f"  {ref:<18} stored={stored:<10} forecast={forecast}")
