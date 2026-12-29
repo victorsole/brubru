@@ -16,7 +16,7 @@ import logging
 import re
 import time
 from datetime import datetime, date, timedelta
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -40,6 +40,13 @@ def ep_calendar_years(today: Optional[date] = None) -> List[int]:
     """The EP calendar years a sync covers: last year, this year and next."""
     y = (today or date.today()).year
     return [y - 1, y, y + 1]
+
+
+def _meeting_key(start: date, institution: Any, configuration: Optional[str]) -> tuple:
+    """One Council meeting across sources: its first day, institution and configuration (the file's
+    EDUC is the live calendar's EYCS; a European Council has no configuration)."""
+    return (start, getattr(institution, "value", institution),
+            {"EDUC": "EYCS"}.get(configuration, configuration) or None)
 
 
 class EUCalendarSyncService:
@@ -72,8 +79,9 @@ class EUCalendarSyncService:
 
         # Council meetings.
         # Static JSON (European Council summit dates) — cheap, kept for coverage.
-        result = self.sync_council_json(2026)
-        results.append(result)
+        # Every year a file may exist for (B213: this was a fixed 2026, so no 2027 date could load).
+        for year in ep_calendar_years():
+            results.append(self.sync_council_json(year))
         # LIVE Council + European Council scrape from consilium. The static JSON
         # above froze at Feb 2026 and silently no-ops (load_council_meetings
         # returns nothing for the current year), which left Council stale for
@@ -86,8 +94,8 @@ class EUCalendarSyncService:
             logger.warning(f"[WARN] Council live sync skipped in sync_all: {e}")
 
         # ECB Governing Council meetings
-        result = self.sync_ecb_meetings(2026)
-        results.append(result)
+        for year in ep_calendar_years():
+            results.append(self.sync_ecb_meetings(year))
 
         # TRIS standstill deadlines (24 Sep 2026)
         try:
@@ -313,6 +321,8 @@ class EUCalendarSyncService:
 
             db = self._get_db()
             try:
+                events_data, covered = self._without_meetings_already_held_live(db, year, events_data)
+                result["skipped"] += covered
                 for event_data in events_data:
                     try:
                         self._upsert_event(db, event_data, result)
@@ -335,6 +345,25 @@ class EUCalendarSyncService:
             f"{result['updated']} updated, {result['skipped']} skipped"
         )
         return result
+
+    def _without_meetings_already_held_live(
+        self, db: Session, year: int, events_data: List[Dict[str, Any]]
+    ) -> Tuple[List[Dict[str, Any]], int]:
+        """The file's meetings the live Council calendar (source council_calendar) does not hold, and
+        how many it does (B213: it already held most of the first half of 2027, under its own ids,
+        so loading the file would have shown each of those meetings twice)."""
+        live = {
+            _meeting_key(r.start_date, r.institution, r.council_configuration)
+            for r in db.query(EUCalendarEvent.start_date, EUCalendarEvent.institution,
+                              EUCalendarEvent.council_configuration)
+            .filter(EUCalendarEvent.source == "council_calendar",
+                    EUCalendarEvent.status != EventStatusEnum.CANCELLED,
+                    EUCalendarEvent.start_date >= date(year, 1, 1),
+                    EUCalendarEvent.start_date <= date(year, 12, 31))
+        }
+        missing = [e for e in events_data
+                   if _meeting_key(e["start_date"], e["institution"], e.get("council_configuration")) not in live]
+        return missing, len(events_data) - len(missing)
 
     def sync_ecb_meetings(self, year: int) -> Dict[str, Any]:
         """Sync ECB Governing Council meetings from static JSON."""

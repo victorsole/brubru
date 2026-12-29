@@ -79,6 +79,7 @@ CALENDAR_PDF_URLS = {
     # Moved by the EP by 25 Sep 2026: the cmsdata/298340 address now answers 404.
     # The current link is the one on https://www.europarl.europa.eu/plenary/en/calendar.html
     2026: "https://www.europarl.europa.eu/sedcms/documents/AGENDA_OUTLINES/1600/calendar-2026_EN.pdf",
+    2027: "https://www.europarl.europa.eu/sedcms/documents/PRIORITY_INFO/1631/Calendar%202027_EN.pdf",
 }
 
 # Exact legend swatch colours, sampled from the PDF's own legend block.
@@ -106,6 +107,13 @@ MAX_COLOUR_DISTANCE = 45
 # 1 Oct 2026 read as a group day while six committees met.
 SPLIT_DAY = "committee_and_group"
 SPLIT_MIN_SHARE = 0.25
+
+# A sitting can take only part of a day: the EP colours a Brussels short session
+# from Wednesday afternoon to Thursday morning, half a cell each. Any red that
+# covers this share of a cell makes it a sitting day, whatever colour the rest is
+# (2027's 28 April is half political group, half session, and the majority rule
+# lost it). Red holiday TEXT stays far below this once the glyph is excluded.
+SESSION_MIN_SHARE = 0.20
 
 
 def _legend_activity(pixel):
@@ -159,6 +167,7 @@ OFFICIAL_SESSIONS = {
 
 SPECIAL_DATES = {
     2026: {"europe_day": {"date": "2026-05-09", "description": "Europe Day"}},
+    2027: {"europe_day": {"date": "2027-05-09", "description": "Europe Day"}},
 }
 
 MONTH_NAMES = [
@@ -334,9 +343,12 @@ def classify_days(image: "Image.Image", bbox_xml: str,
                 for y in range(max(0, y0), min(height, y1))
             ]
             hits = [a for a in (_legend_activity(p) for p in pixels) if a]
+            session_share = hits.count("plenary_session") / max(1, len(pixels))
             # Measured on the glyph-free samples (25 Sep 2026): a fill covers 0.46-1.0
             # (top-row cells are shallow, hence the low end), holiday text 0.0.
-            if hits and len(hits) / max(1, len(pixels)) > 0.30:
+            if session_share >= SESSION_MIN_SHARE:
+                activity = "plenary_session"
+            elif hits and len(hits) / max(1, len(pixels)) > 0.30:
                 counts = Counter(hits)
                 share = {k: v / len(hits) for k, v in counts.items()}
                 if (share.get("committee_week", 0) >= SPLIT_MIN_SHARE
@@ -441,7 +453,17 @@ def week_label(weekday_activities: List[str]) -> str:
     return min(counts, key=lambda k: (-counts[k], PRECEDENCE.index(k)))
 
 
-def build_calendar(day_activity: Dict[dt.date, str], year: int) -> dict:
+def verification_note(year: int) -> str:
+    """What the output was checked against; never claims a check that did not run."""
+    if OFFICIAL_SESSIONS.get(year):
+        return ("EP published session dates (press release 20250310IPR27231): "
+                "all official sessions located, no session days outside the list.")
+    return ("Not cross-checked: no separately published list of session dates for "
+            "this year is configured in this script.")
+
+
+def build_calendar(day_activity: Dict[dt.date, str], year: int,
+                   source_note: Optional[str] = None) -> dict:
     """Assemble the calendar JSON, keyed by month then week."""
     first = dt.date(year, 1, 1)
     monday = first - dt.timedelta(days=first.weekday())
@@ -507,10 +529,8 @@ def build_calendar(day_activity: Dict[dt.date, str], year: int) -> dict:
                 "official calendar PDF. Week type is encoded only as colour and "
                 "is not recoverable from pdftotext output."
             ),
-            "verified_against": (
-                "EP published session dates (press release 20250310IPR27231): "
-                "all official sessions located, no session days outside the list."
-            ),
+            "verified_against": verification_note(year),
+            **({"copy_used": source_note} if source_note else {}),
             "generated": dt.date.today().isoformat(),
         },
         "special_dates": SPECIAL_DATES.get(year, {}),
@@ -556,6 +576,7 @@ def main() -> int:
     parser.add_argument("--year", type=int, default=2026)
     parser.add_argument("--pdf", help="Path to a local calendar PDF")
     parser.add_argument("--out", help="Output JSON path")
+    parser.add_argument("--source-note", help="Which copy of the PDF was read, recorded in the output")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print the diff without writing")
     args = parser.parse_args()
@@ -575,7 +596,7 @@ def main() -> int:
         verify(day_activity, args.year)
         apply_official_sessions(day_activity, args.year)
 
-    payload = build_calendar(day_activity, args.year)
+    payload = build_calendar(day_activity, args.year, args.source_note)
 
     # Report the delta against whatever is on disk today.
     if os.path.exists(out_path):

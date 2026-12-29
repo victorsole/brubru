@@ -57,8 +57,9 @@ class ReferenceDataService:
 
         sessions = []
 
-        # Check both 2025 and 2026 calendars
-        for year in [2025, 2026]:
+        # Every calendar file on disk (B213: a fixed 2025 and 2026 hid 2027's sessions)
+        years = sorted(int(k.rsplit("_", 1)[1]) for k in self.loader.calendars if k.startswith("ep_calendar_"))
+        for year in years:
             calendar_key = f"ep_calendar_{year}"
             if calendar_key not in self.loader.calendars:
                 continue

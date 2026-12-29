@@ -1,0 +1,598 @@
+{
+  "year": 2027,
+  "institution": "European Parliament",
+  "calendar_type": "Parliamentary Activities Calendar",
+  "source": {
+    "pdf": "https://www.europarl.europa.eu/sedcms/documents/PRIORITY_INFO/1631/Calendar%202027_EN.pdf",
+    "derived_by": "backend/scripts/derive_ep_calendar_from_pdf.py",
+    "method": "Cell fill colours sampled from a 300 dpi render of the EP's official calendar PDF. Week type is encoded only as colour and is not recoverable from pdftotext output.",
+    "verified_against": "Not cross-checked: no separately published list of session dates for this year is configured in this script.",
+    "copy_used": "Copy saved on 6 February 2026 (md5 9b5f1ebe3d84ed79ea3838670299ec8a, PDF created 3 November 2025). www.europarl.europa.eu answered 403 on 29 December 2026, so later amendments to the calendar have not been checked.",
+    "generated": "2026-12-29"
+  },
+  "special_dates": {
+    "europe_day": {
+      "date": "2027-05-09",
+      "description": "Europe Day"
+    }
+  },
+  "activity_types": {
+    "plenary_session": "Plenary sessions (Article 229 TFEU)",
+    "committee_week": "Committee meetings",
+    "group_week": "Political group meetings",
+    "external_activities": "External parliamentary activities (constituency weeks)",
+    "recess": "Recess"
+  },
+  "months": {
+    "january": {
+      "month_number": 1,
+      "weeks": [
+        {
+          "week_number": 53,
+          "dates": "2026-12-28 to 2027-01-03",
+          "activity_type": "recess"
+        },
+        {
+          "week_number": 1,
+          "dates": "2027-01-04 to 2027-01-10",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 2,
+          "dates": "2027-01-11 to 2027-01-17",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "committee_and_group"
+          }
+        },
+        {
+          "week_number": 3,
+          "dates": "2027-01-18 to 2027-01-24",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 4,
+          "dates": "2027-01-25 to 2027-01-31",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Wednesday"
+          ],
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "committee_week",
+            "Wednesday": "plenary_session",
+            "Thursday": "committee_week"
+          }
+        },
+        {
+          "week_number": 52,
+          "dates": "2027-12-27 to 2028-01-02",
+          "activity_type": "recess"
+        }
+      ]
+    },
+    "february": {
+      "month_number": 2,
+      "weeks": [
+        {
+          "week_number": 5,
+          "dates": "2027-02-01 to 2027-02-07",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 6,
+          "dates": "2027-02-08 to 2027-02-14",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "committee_and_group"
+          }
+        },
+        {
+          "week_number": 7,
+          "dates": "2027-02-15 to 2027-02-21",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 8,
+          "dates": "2027-02-22 to 2027-02-28",
+          "activity_type": "external_activities"
+        }
+      ]
+    },
+    "march": {
+      "month_number": 3,
+      "weeks": [
+        {
+          "week_number": 9,
+          "dates": "2027-03-01 to 2027-03-07",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "committee_and_group"
+          }
+        },
+        {
+          "week_number": 10,
+          "dates": "2027-03-08 to 2027-03-14",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 11,
+          "dates": "2027-03-15 to 2027-03-21",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 12,
+          "dates": "2027-03-22 to 2027-03-28",
+          "activity_type": "external_activities"
+        },
+        {
+          "week_number": 13,
+          "dates": "2027-03-29 to 2027-04-04",
+          "activity_type": "committee_week"
+        }
+      ]
+    },
+    "april": {
+      "month_number": 4,
+      "weeks": [
+        {
+          "week_number": 13,
+          "dates": "2027-03-29 to 2027-04-04",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 14,
+          "dates": "2027-04-05 to 2027-04-11",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "group_week"
+          }
+        },
+        {
+          "week_number": 15,
+          "dates": "2027-04-12 to 2027-04-18",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 16,
+          "dates": "2027-04-19 to 2027-04-25",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 17,
+          "dates": "2027-04-26 to 2027-05-02",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Wednesday",
+            "Thursday"
+          ],
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "committee_week",
+            "Wednesday": "plenary_session",
+            "Thursday": "plenary_session"
+          }
+        }
+      ]
+    },
+    "may": {
+      "month_number": 5,
+      "weeks": [
+        {
+          "week_number": 17,
+          "dates": "2027-04-26 to 2027-05-02",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Wednesday",
+            "Thursday"
+          ],
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "committee_week",
+            "Wednesday": "plenary_session",
+            "Thursday": "plenary_session"
+          }
+        },
+        {
+          "week_number": 18,
+          "dates": "2027-05-03 to 2027-05-09",
+          "activity_type": "external_activities"
+        },
+        {
+          "week_number": 19,
+          "dates": "2027-05-10 to 2027-05-16",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 20,
+          "dates": "2027-05-17 to 2027-05-23",
+          "activity_type": "group_week"
+        },
+        {
+          "week_number": 21,
+          "dates": "2027-05-24 to 2027-05-30",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 22,
+          "dates": "2027-05-31 to 2027-06-06",
+          "activity_type": "committee_week"
+        }
+      ]
+    },
+    "june": {
+      "month_number": 6,
+      "weeks": [
+        {
+          "week_number": 22,
+          "dates": "2027-05-31 to 2027-06-06",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 23,
+          "dates": "2027-06-07 to 2027-06-13",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "group_week"
+          }
+        },
+        {
+          "week_number": 24,
+          "dates": "2027-06-14 to 2027-06-20",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 25,
+          "dates": "2027-06-21 to 2027-06-27",
+          "activity_type": "external_activities"
+        },
+        {
+          "week_number": 26,
+          "dates": "2027-06-28 to 2027-07-04",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "committee_and_group"
+          }
+        }
+      ]
+    },
+    "july": {
+      "month_number": 7,
+      "weeks": [
+        {
+          "week_number": 26,
+          "dates": "2027-06-28 to 2027-07-04",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "committee_and_group"
+          }
+        },
+        {
+          "week_number": 27,
+          "dates": "2027-07-05 to 2027-07-11",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 28,
+          "dates": "2027-07-12 to 2027-07-18",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 29,
+          "dates": "2027-07-19 to 2027-07-25",
+          "activity_type": "external_activities"
+        },
+        {
+          "week_number": 30,
+          "dates": "2027-07-26 to 2027-08-01",
+          "activity_type": "recess"
+        }
+      ]
+    },
+    "august": {
+      "month_number": 8,
+      "weeks": [
+        {
+          "week_number": 30,
+          "dates": "2027-07-26 to 2027-08-01",
+          "activity_type": "recess"
+        },
+        {
+          "week_number": 31,
+          "dates": "2027-08-02 to 2027-08-08",
+          "activity_type": "recess"
+        },
+        {
+          "week_number": 32,
+          "dates": "2027-08-09 to 2027-08-15",
+          "activity_type": "recess"
+        },
+        {
+          "week_number": 33,
+          "dates": "2027-08-16 to 2027-08-22",
+          "activity_type": "recess"
+        },
+        {
+          "week_number": 34,
+          "dates": "2027-08-23 to 2027-08-29",
+          "activity_type": "external_activities"
+        },
+        {
+          "week_number": 35,
+          "dates": "2027-08-30 to 2027-09-05",
+          "activity_type": "committee_week"
+        }
+      ]
+    },
+    "september": {
+      "month_number": 9,
+      "weeks": [
+        {
+          "week_number": 35,
+          "dates": "2027-08-30 to 2027-09-05",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 36,
+          "dates": "2027-09-06 to 2027-09-12",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "group_week"
+          }
+        },
+        {
+          "week_number": 37,
+          "dates": "2027-09-13 to 2027-09-19",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 38,
+          "dates": "2027-09-20 to 2027-09-26",
+          "activity_type": "external_activities"
+        },
+        {
+          "week_number": 39,
+          "dates": "2027-09-27 to 2027-10-03",
+          "activity_type": "committee_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "committee_week"
+          }
+        }
+      ]
+    },
+    "october": {
+      "month_number": 10,
+      "weeks": [
+        {
+          "week_number": 39,
+          "dates": "2027-09-27 to 2027-10-03",
+          "activity_type": "committee_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "committee_week"
+          }
+        },
+        {
+          "week_number": 40,
+          "dates": "2027-10-04 to 2027-10-10",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 41,
+          "dates": "2027-10-11 to 2027-10-17",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "group_week"
+          }
+        },
+        {
+          "week_number": 42,
+          "dates": "2027-10-18 to 2027-10-24",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 43,
+          "dates": "2027-10-25 to 2027-10-31",
+          "activity_type": "committee_week"
+        }
+      ]
+    },
+    "november": {
+      "month_number": 11,
+      "weeks": [
+        {
+          "week_number": 44,
+          "dates": "2027-11-01 to 2027-11-07",
+          "activity_type": "external_activities"
+        },
+        {
+          "week_number": 45,
+          "dates": "2027-11-08 to 2027-11-14",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Wednesday",
+            "Thursday"
+          ],
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "committee_week",
+            "Wednesday": "plenary_session",
+            "Thursday": "plenary_session"
+          }
+        },
+        {
+          "week_number": 46,
+          "dates": "2027-11-15 to 2027-11-21",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "committee_and_group"
+          }
+        },
+        {
+          "week_number": 47,
+          "dates": "2027-11-22 to 2027-11-28",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 48,
+          "dates": "2027-11-29 to 2027-12-05",
+          "activity_type": "committee_week"
+        }
+      ]
+    },
+    "december": {
+      "month_number": 12,
+      "weeks": [
+        {
+          "week_number": 53,
+          "dates": "2026-12-28 to 2027-01-03",
+          "activity_type": "recess"
+        },
+        {
+          "week_number": 48,
+          "dates": "2027-11-29 to 2027-12-05",
+          "activity_type": "committee_week"
+        },
+        {
+          "week_number": 49,
+          "dates": "2027-12-06 to 2027-12-12",
+          "activity_type": "group_week",
+          "daily": {
+            "Monday": "committee_week",
+            "Tuesday": "group_week",
+            "Wednesday": "group_week",
+            "Thursday": "committee_and_group"
+          }
+        },
+        {
+          "week_number": 50,
+          "dates": "2027-12-13 to 2027-12-19",
+          "activity_type": "plenary_session",
+          "session_days": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ]
+        },
+        {
+          "week_number": 51,
+          "dates": "2027-12-20 to 2027-12-26",
+          "activity_type": "external_activities"
+        },
+        {
+          "week_number": 52,
+          "dates": "2027-12-27 to 2028-01-02",
+          "activity_type": "recess"
+        }
+      ]
+    }
+  },
+  "notes": {
+    "scrutiny_sessions": "The Conference of Presidents can schedule scrutiny sessions in group and committee weeks on Wednesday afternoon",
+    "article_229_tfeu": "EP session according to Article 229 of the Treaty on the Functioning of the European Union",
+    "calendar_flexibility": "Calendar is subject to changes by decision of the Conference of Presidents",
+    "mixed_weeks": "Weeks are not always homogeneous. Where a week mixes activity types, the 'daily' key carries the per-day breakdown and the 'activity_type' is the dominant Mon-Fri label. Anything that answers a question about a SPECIFIC DAY must read 'daily'."
+  }
+}

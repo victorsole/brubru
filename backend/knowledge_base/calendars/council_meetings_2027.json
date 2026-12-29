@@ -1,0 +1,475 @@
+{
+  "source": "Council document register (data.consilium.europa.eu)",
+  "sources": {
+    "council_first_semester": {
+      "document": "17440/26 POLGEN 262, 21 December 2026: Draft agendas for Council meetings during the first semester of 2027 (Lithuanian Presidency)",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf"
+    },
+    "european_council_first_semester": {
+      "document": "EUCO 28/25, 5 December 2025",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-28-2025-INIT/en/pdf"
+    },
+    "european_council_second_semester": {
+      "document": "EUCO 13/26, 17 June 2026",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-13-2026-INIT/en/pdf"
+    }
+  },
+  "year": 2027,
+  "council_covered_to": "2027-06-30",
+  "notes": "Indicative dates set by the Presidency and the President of the European Council; informal ministerial meetings and the Eurogroup are not listed in these documents. Council configurations are covered to 30 June 2027 only: no Greek Presidency meeting calendar for July to December 2027 had been used when this file was built (29 December 2026). The European Council dates cover the whole year. Fetched 29 December 2026.",
+  "meetings": [
+    {
+      "title": "Economic and Financial Affairs Council",
+      "configuration": "ECOFIN",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-01-19"
+    },
+    {
+      "title": "Agriculture and Fisheries Council",
+      "configuration": "AGRIFISH",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-01-25"
+    },
+    {
+      "title": "Foreign Affairs Council",
+      "configuration": "FAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-01-25"
+    },
+    {
+      "title": "General Affairs Council",
+      "configuration": "GAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-01-26"
+    },
+    {
+      "title": "Foreign Affairs Council (Defence)",
+      "configuration": "FAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-02-10"
+    },
+    {
+      "title": "Economic and Financial Affairs Council",
+      "configuration": "ECOFIN",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-02-16"
+    },
+    {
+      "title": "Agriculture and Fisheries Council",
+      "configuration": "AGRIFISH",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-02-22",
+      "status": "tentative",
+      "description": "Marked as possible in the Presidency's indicative agenda."
+    },
+    {
+      "title": "Foreign Affairs Council",
+      "configuration": "FAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-02-22"
+    },
+    {
+      "title": "General Affairs Council",
+      "configuration": "GAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-02-23"
+    },
+    {
+      "title": "Competitiveness Council",
+      "configuration": "COMPET",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-02-25"
+    },
+    {
+      "title": "Justice and Home Affairs Council",
+      "configuration": "JHA",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date_start": "2027-03-04",
+      "date_end": "2027-03-05"
+    },
+    {
+      "title": "Economic and Financial Affairs Council",
+      "configuration": "ECOFIN",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-03-09"
+    },
+    {
+      "title": "Foreign Affairs Council (Development)",
+      "configuration": "FAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-03-11"
+    },
+    {
+      "title": "Environment Council",
+      "configuration": "ENVI",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-03-12"
+    },
+    {
+      "title": "Employment, Social Policy, Health and Consumer Affairs Council",
+      "configuration": "EPSCO",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-03-15"
+    },
+    {
+      "title": "Foreign Affairs Council",
+      "configuration": "FAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-03-15"
+    },
+    {
+      "title": "General Affairs Council",
+      "configuration": "GAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-03-16"
+    },
+    {
+      "title": "Transport, Telecommunications and Energy Council",
+      "configuration": "TTE",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-03-16"
+    },
+    {
+      "date_start": "2027-03-18",
+      "date_end": "2027-03-19",
+      "title": "European Council",
+      "institution": "EUROPEAN_COUNCIL",
+      "event_type": "european_council_summit",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-28-2025-INIT/en/pdf"
+    },
+    {
+      "title": "Agriculture and Fisheries Council",
+      "configuration": "AGRIFISH",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-03-22"
+    },
+    {
+      "title": "Foreign Affairs Council",
+      "configuration": "FAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date": "2027-04-19"
+    },
+    {
+      "title": "General Affairs Council",
+      "configuration": "GAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date": "2027-04-20",
+      "status": "tentative",
+      "description": "Marked as possible in the Presidency's indicative agenda."
+    },
+    {
+      "title": "Agriculture and Fisheries Council",
+      "configuration": "AGRIFISH",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date_start": "2027-04-26",
+      "date_end": "2027-04-27",
+      "status": "tentative",
+      "description": "Marked as possible in the Presidency's indicative agenda."
+    },
+    {
+      "title": "Education, Youth, Culture and Sport Council",
+      "configuration": "EDUC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date_start": "2027-05-10",
+      "date_end": "2027-05-11"
+    },
+    {
+      "title": "Economic and Financial Affairs Council",
+      "configuration": "ECOFIN",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-05-11"
+    },
+    {
+      "title": "Competitiveness Council",
+      "configuration": "COMPET",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date_start": "2027-05-20",
+      "date_end": "2027-05-21"
+    },
+    {
+      "title": "Foreign Affairs Council",
+      "configuration": "FAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-05-20"
+    },
+    {
+      "title": "Agriculture and Fisheries Council",
+      "configuration": "AGRIFISH",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date_start": "2027-05-24",
+      "date_end": "2027-05-25",
+      "description": "The second day (25 May) is marked as possible in the Presidency's indicative agenda."
+    },
+    {
+      "title": "General Affairs Council",
+      "configuration": "GAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-05-25"
+    },
+    {
+      "title": "Foreign Affairs Council (Trade)",
+      "configuration": "FAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-05-27"
+    },
+    {
+      "title": "General Affairs Council (Cohesion)",
+      "configuration": "GAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Brussels",
+      "date": "2027-05-28"
+    },
+    {
+      "title": "Justice and Home Affairs Council",
+      "configuration": "JHA",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date_start": "2027-06-03",
+      "date_end": "2027-06-04"
+    },
+    {
+      "title": "Transport, Telecommunications and Energy Council",
+      "configuration": "TTE",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date_start": "2027-06-03",
+      "date_end": "2027-06-04"
+    },
+    {
+      "title": "Economic and Financial Affairs Council",
+      "configuration": "ECOFIN",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date": "2027-06-11"
+    },
+    {
+      "title": "Employment, Social Policy, Health and Consumer Affairs Council",
+      "configuration": "EPSCO",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date": "2027-06-11"
+    },
+    {
+      "title": "Foreign Affairs Council",
+      "configuration": "FAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date": "2027-06-14"
+    },
+    {
+      "title": "Transport, Telecommunications and Energy Council",
+      "configuration": "TTE",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date": "2027-06-14"
+    },
+    {
+      "title": "Environment Council",
+      "configuration": "ENVI",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date": "2027-06-15"
+    },
+    {
+      "title": "General Affairs Council",
+      "configuration": "GAC",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date": "2027-06-15"
+    },
+    {
+      "date_start": "2027-06-17",
+      "date_end": "2027-06-18",
+      "title": "European Council",
+      "institution": "EUROPEAN_COUNCIL",
+      "event_type": "european_council_summit",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-28-2025-INIT/en/pdf"
+    },
+    {
+      "title": "Agriculture and Fisheries Council",
+      "configuration": "AGRIFISH",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date_start": "2027-06-21",
+      "date_end": "2027-06-22",
+      "description": "The second day (22 June) is marked as possible in the Presidency's indicative agenda."
+    },
+    {
+      "title": "Employment, Social Policy, Health and Consumer Affairs Council",
+      "configuration": "EPSCO",
+      "institution": "COUNCIL",
+      "event_type": "council_meeting",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-17440-2026-INIT/en/pdf",
+      "venue": "Luxembourg",
+      "date": "2027-06-28"
+    },
+    {
+      "date_start": "2027-10-21",
+      "date_end": "2027-10-22",
+      "title": "European Council",
+      "institution": "EUROPEAN_COUNCIL",
+      "event_type": "european_council_summit",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-13-2026-INIT/en/pdf"
+    },
+    {
+      "date_start": "2027-12-16",
+      "date_end": "2027-12-17",
+      "title": "European Council",
+      "institution": "EUROPEAN_COUNCIL",
+      "event_type": "european_council_summit",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-13-2026-INIT/en/pdf"
+    }
+  ],
+  "ecb_governing_council_2027": {
+    "notes": "ECB Governing Council monetary policy meetings. Decisions announced on second day. Source: https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+    "meetings": [
+      {
+        "date_start": "2027-02-03",
+        "date_end": "2027-02-04",
+        "type": "monetary_policy"
+      },
+      {
+        "date_start": "2027-03-17",
+        "date_end": "2027-03-18",
+        "type": "monetary_policy"
+      },
+      {
+        "date_start": "2027-04-28",
+        "date_end": "2027-04-29",
+        "type": "monetary_policy"
+      },
+      {
+        "date_start": "2027-06-09",
+        "date_end": "2027-06-10",
+        "type": "monetary_policy"
+      },
+      {
+        "date_start": "2027-07-21",
+        "date_end": "2027-07-22",
+        "type": "monetary_policy"
+      },
+      {
+        "date_start": "2027-09-08",
+        "date_end": "2027-09-09",
+        "type": "monetary_policy"
+      },
+      {
+        "date_start": "2027-10-27",
+        "date_end": "2027-10-28",
+        "type": "monetary_policy"
+      },
+      {
+        "date_start": "2027-12-15",
+        "date_end": "2027-12-16",
+        "type": "monetary_policy"
+      }
+    ]
+  }
+}

@@ -152,9 +152,9 @@ def test_the_file_still_speaks_after_the_last_listed_sitting():
 
 
 def test_no_file_for_the_year_still_gives_the_sittings():
-    sittings = [{"date": date(2027, 1, 18), "place": "Strasbourg"}]
-    ev = load_ep_calendar(2027, sittings)
-    assert _plenary_days(ev) == [date(2027, 1, 18)]
+    sittings = [{"date": date(2031, 1, 13), "place": "Strasbourg"}]
+    ev = load_ep_calendar(2031, sittings)
+    assert _plenary_days(ev) == [date(2031, 1, 13)]
 
 
 def test_no_external_id_twice():

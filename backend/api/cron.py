@@ -235,7 +235,7 @@ _WEEKLY_TIER_RECORDED = (
     "eic_fund_portfolio", "cordis_projects", "ft_projects_nonh2020", "project_status_weekly", "org_identities",
     "ft_participants", "fta", "trade_defence", "trade_defence_bodies", "howtheyvote_members", "gi",
     "cohesion", "cohesion_finances", "cohesion_outcomes", "eusf", "cap_payments", "commissioner_agendas",
-    "efsa_journal_bodies", "open_data_hvd",
+    "efsa_journal_bodies", "calendar_files", "open_data_hvd",
 )
 _MONTHLY_TIER_RECORDED = ("officials", "euvoc_releases", "authority_labels_freshness")
 
@@ -1714,6 +1714,11 @@ async def cron_sync_weekly(
     results["efsa_journal_bodies"] = await _run_script_async(
         "efsa_journal_bodies", "scripts/fetch_efsa_journal_bodies.py",
         ["--apply", "--max-seconds", "1500"], timeout=1800)
+
+    # Are next year's calendar files filed? Fails from 1 November if not (B213: none for 2027 on
+    # 29 December 2026, so no sitting after 17 December was in the calendar). Reads files only.
+    results["calendar_files"] = await _run_script_async(
+        "calendar_files", "scripts/check_next_year_calendars.py", [], timeout=60)
 
     # data.europa.eu catalogues and High-Value Datasets, a walk of the listing. Last: it is long.
     results["open_data_hvd"] = await _run_script_async(
