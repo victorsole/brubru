@@ -1030,7 +1030,8 @@
           "revoked": "Revocada",
           "expired": "Caducada"
         },
-        "noExpiry": "Sin caducidad"
+        "noExpiry": "Sin caducidad",
+        "consoleKey": "La usa la consola pública de la API"
       },
       "create": {
         "title": "Crear clave API",

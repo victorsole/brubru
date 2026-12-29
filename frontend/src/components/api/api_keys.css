@@ -228,6 +228,13 @@
 
 .api-keys-panel__toggle { margin-top: 1rem; }
 
+.api-keys-table__note {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #6b6b6b;
+}
+
 .api-keys-table__name {
   overflow-wrap: anywhere;
   font-weight: 500;

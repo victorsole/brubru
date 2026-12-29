@@ -98,7 +98,10 @@ export const ApiKeysList = ({ keys, onRevoke }: Props) => {
             const status = statusFor(k);
             return (
               <tr key={k.id}>
-                <td className="api-keys-table__name">{k.name}</td>
+                <td className="api-keys-table__name">
+                  {k.name}
+                  {k.is_sandbox && <span className="api-keys-table__note">{t('api.keys.list.consoleKey')}</span>}
+                </td>
                 <td>
                   <span className="api-keys-table__prefix">brubru_live_…{k.key_prefix}</span>
                 </td>
@@ -121,7 +124,7 @@ export const ApiKeysList = ({ keys, onRevoke }: Props) => {
                   </span>
                 </td>
                 <td>
-                  {status === 'active' && (
+                  {status === 'active' && !k.is_sandbox && (
                     <button
                       type="button"
                       className="api-keys-btn api-keys-btn--danger"
@@ -144,7 +147,10 @@ export const ApiKeysList = ({ keys, onRevoke }: Props) => {
           return (
             <div key={k.id} className="api-keys-card">
               <div className="api-keys-card__header">
-                <h3 className="api-keys-card__name">{k.name}</h3>
+                <h3 className="api-keys-card__name">
+                  {k.name}
+                  {k.is_sandbox && <span className="api-keys-table__note">{t('api.keys.list.consoleKey')}</span>}
+                </h3>
                 <span className={`api-keys-table__status api-keys-table__status--${status}`}>
                   {t(`api.keys.list.statusLabels.${status}`)}
                 </span>
@@ -172,7 +178,7 @@ export const ApiKeysList = ({ keys, onRevoke }: Props) => {
                 <span className="api-keys-card__value">{formatDate(k.expires_at, noExpiry)}</span>
               </div>
 
-              {status === 'active' && (
+              {status === 'active' && !k.is_sandbox && (
                 <div className="api-keys-card__actions">
                   <button
                     type="button"

@@ -7,34 +7,19 @@ come back. Skipped where no PostgreSQL binaries are installed.
 from __future__ import annotations
 
 import asyncio
-import glob
-import os
-import shutil
-import socket
-import subprocess
-import tempfile
 import uuid
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.orm import sessionmaker
 
 from api.v2 import _removed_column
+from tests import pg_cluster
 
 
-def _binary(name: str):
-    found = shutil.which(name)
-    if found:
-        return found
-    hits = sorted(glob.glob(f"/usr/lib/postgresql/*/bin/{name}"))
-    return hits[-1] if hits else None
-
-
-INITDB, PG_CTL = _binary("initdb"), _binary("pg_ctl")
-pytestmark = pytest.mark.skipif(not (INITDB and PG_CTL), reason="no PostgreSQL binaries")
+pytestmark = pytest.mark.skipif(not pg_cluster.AVAILABLE, reason="no PostgreSQL binaries")
 
 SOON = datetime.now(timezone.utc) + timedelta(days=20)
 MARKS = {"Livemark": (None, None), "Removedmark": (datetime(2026, 12, 29, tzinfo=timezone.utc), None),
@@ -51,23 +36,9 @@ KINDS = [("dpp", "news", "ecodesign", "n"), ("dpp", "event", "ecodesign workshop
 
 @pytest.fixture(scope="module")
 def engine():
-    root = Path(tempfile.mkdtemp(prefix="brubru_pg_"))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    env = {**os.environ, "LC_ALL": "C"}
-    subprocess.run([INITDB, "-D", str(root / "data"), "-U", "t", "--auth=trust", "-E", "UTF8"],
-                   check=True, capture_output=True, env=env)
-    subprocess.run([PG_CTL, "-D", str(root / "data"), "-l", str(root / "log"), "-w", "-o",
-                    f"-p {port} -h 127.0.0.1 -k ''", "start"], check=True, capture_output=True, env=env)
-    eng = create_engine(f"postgresql://t@127.0.0.1:{port}/postgres")
-    try:
+    with pg_cluster.cluster() as eng:
         _schema(eng)
         yield eng
-    finally:
-        eng.dispose()
-        subprocess.run([PG_CTL, "-D", str(root / "data"), "-m", "immediate", "stop"], capture_output=True)
-        shutil.rmtree(root, ignore_errors=True)
 
 
 def _schema(eng):

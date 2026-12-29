@@ -1030,7 +1030,8 @@
           "revoked": "Ingetrokken",
           "expired": "Verlopen"
         },
-        "noExpiry": "Verloopt niet"
+        "noExpiry": "Verloopt niet",
+        "consoleKey": "Gebruikt door de openbare API-console"
       },
       "create": {
         "title": "API-sleutel aanmaken",

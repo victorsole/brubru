@@ -1030,7 +1030,8 @@
           "revoked": "Revoked",
           "expired": "Expired"
         },
-        "noExpiry": "No expiry"
+        "noExpiry": "No expiry",
+        "consoleKey": "Used by the public API console"
       },
       "create": {
         "title": "Create API key",

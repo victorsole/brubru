@@ -60,8 +60,9 @@ export const ApiKeysPanel = () => {
     ApiKeysService.getScopeCatalogue().then(setCatalogue).catch(() => undefined);
   }, [refresh]);
 
+  // The public console's key is Brubru's own and takes none of the account's places.
   const activeCount = (keys ?? []).filter(
-    (k) => !k.revoked_at && !k.is_expired,
+    (k) => !k.revoked_at && !k.is_expired && !k.is_sandbox,
   ).length;
   const maxKeys = catalogue?.max_active_keys ?? 3;
   // The server refuses a new key while active >= max, for every role. Older and admin-made keys can
