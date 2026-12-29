@@ -49,25 +49,39 @@ def test_new_this_week_counts_only_matches_the_tab_holds(db):  # noqa: F811
     assert answer["new_this_week"] == 4          # one TED match, one call, one tender, one agency item
 
 
-def test_a_republished_notice_is_one_match_unless_the_user_saved_the_earlier_one(db):  # noqa: F811
+def test_a_republished_call_is_one_match_shown_under_its_latest_notice(db):  # noqa: F811
     user = uuid.uuid4()
     db.execute(text("INSERT INTO users (id) VALUES (:i)"), {"i": str(user)})
     profile = TenderProfile(user_id=user, keywords=["solar"])
     db.add(profile)
     db.flush()
-    for number, folder, days, saved in (("1", "p", 9, False), ("2", "p", 2, False),
-                                        ("3", "s", 9, True), ("4", "s", 2, False)):
+    # (number, call, published days ago, deadline, the match: None, "plain", "saved" or "applied")
+    for number, folder, days, deadline, match in (
+            ("1", "both", 9, LATER, "plain"), ("2", "both", 2, LATER, "plain"),
+            ("3", "saved", 9, LATER, "saved"), ("4", "saved", 2, LATER, "plain"),
+            ("5", "applied", 9, LATER, "applied"), ("6", "applied", 2, LATER, "plain"),
+            ("7", "moved", 9, PAST, "plain"), ("8", "moved", 2, LATER, None),
+            ("9", "twice", 9, LATER, "plain"), ("10", "twice", 5, LATER, "plain"), ("11", "twice", 2, LATER, None),
+            ("12", "ended", 9, LATER, "plain"), ("13", "ended", 2, PAST, None),
+            ("14", "chain", 9, LATER, "plain"), ("15", "chain", 5, LATER, None), ("16", "chain", 2, LATER, None)):
         notice = Tender(publication_number=f"6{number}-2026", notice_id=number, source="ted_api", title="solar " + folder,
-                        status="open", submission_deadline=LATER, contract_folder_id=folder, notice_subtype="cn-standard",
-                        form_type="competition", publication_date=datetime.utcnow() - timedelta(days=days))
+                        status="open", submission_deadline=deadline, contract_folder_id=folder,
+                        notice_subtype="cn-standard", form_type="competition",
+                        publication_date=datetime.utcnow() - timedelta(days=days))
         db.add(notice)
         db.flush()
-        db.add(TenderMatch(tender_id=notice.id, profile_id=profile.id, user_id=user, match_score=80,
-                           created_at=NEW, is_saved=saved))
+        if match:
+            db.add(TenderMatch(tender_id=notice.id, profile_id=profile.id, user_id=user, match_score=80,
+                               created_at=NEW, is_saved=match == "saved", is_applied=match == "applied"))
     db.commit()
 
     answer = _feed(db, source="matches", match_source="ted",
                    current_user=types.SimpleNamespace(id=user, private_guide_slug=None))
 
-    assert sorted(i["external_id"] for i in answer["items"]) == ["62-2026", "63-2026", "64-2026"]
-    assert answer["totals"]["ted"] == 3 and answer["new_this_week"] == 3
+    items = {i["external_id"]: i for i in answer["items"]}
+    # "both": the later match only. "saved"/"applied": the user's own match stays beside the later one.
+    # "moved", "twice" and "chain": matched on an earlier wording, listed under the latest. "ended": its latest has closed.
+    assert sorted(items) == sorted(f"6{n}-2026" for n in ("2", "3", "4", "5", "6", "8", "11", "16"))
+    assert len(answer["items"]) == len(items)
+    assert items["68-2026"]["deadline"].startswith(LATER.date().isoformat())
+    assert answer["totals"]["ted"] == 8 and answer["new_this_week"] == 8
