@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sqlalchemy.orm import defer  # noqa: E402
 from core.database import SessionLocal  # noqa: E402
 from models.tender import Tender, TenderFetchJob  # noqa: E402
+from services.tenders.search_fields import from_search
 from services.tenders.ted_client import TEDClient, ProcedureType, TEDXmlWall  # noqa: E402
 from services.tenders.eforms_parser import EFormsParser  # noqa: E402
 from services.tenders.sme_scorer import SMEScorer  # noqa: E402
@@ -483,6 +484,12 @@ class TenderFetcher:
             except Exception as e:
                 logger.warning(f"XML parsing failed for {publication_number}: {e}")
 
+        # What the search answer itself says (B168): the XML, when read, wins where it says something.
+        stated = {k: v for k, v in parsed_data.items() if v not in (None, "", [])}
+        if stated.get("estimated_value") is None:
+            stated.pop("estimated_value_currency", None)
+        parsed_data = {**parsed_data, **from_search(notice), **stated}
+
         # Extract data from TED API v3 format
         # TI is a multilingual object - prefer English (could also be list or string)
         ti = notice.get("TI", {})
@@ -522,7 +529,7 @@ class TenderFetcher:
             cpv_main=parsed_data.get("cpv_main") or cpv_main,
             nuts_codes=parsed_data.get("nuts_codes"),
             contract_nature=parsed_data.get("contract_nature"),
-            # Value comes from the XML only. `TW` was used as a fallback here,
+            # Value comes from the XML or the search's estimate. `TW` was used as a fallback here,
             # but in TED v3 TW is the buyer's TOWN, returned as a multilingual
             # dict of place names ({"mul": ["Marburg"]}). It happens to yield
             # None today because the values are lists, so nothing wrong was

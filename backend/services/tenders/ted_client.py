@@ -20,6 +20,7 @@ from enum import Enum
 import httpx
 
 from services.api_clients.base_api_client import BaseAPIClient, AuthType, ResponseFormat
+from services.tenders.search_fields import FIELDS as _NOTICE_FIELDS
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +63,7 @@ class SortField(Enum):
 
 
 # Fields requested on every search. TW is the buyer's TOWN in v3, not a value.
-SEARCH_FIELDS = ["ND", "TI", "CY", "DD", "PD", "PC", "PR", "TD", "OL", "AU", "TW"]
+SEARCH_FIELDS = ["ND", "TI", "CY", "DD", "PD", "PC", "PR", "TD", "OL", "AU", "TW"] + _NOTICE_FIELDS
 
 
 # ISO 3166-1 alpha-2 to alpha-3 country code mapping for TED API v3
