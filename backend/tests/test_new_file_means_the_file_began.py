@@ -141,7 +141,7 @@ def test_a_scheduled_event_is_not_activity():
 
 @pytest.mark.parametrize("ref,counts", [
     ("2026/0138(COD)", True), ("2023/0322(CNS)", True), ("2023/0264(BUD)", True),
-    ("2025/0594(NLE)", True), ("2026/2188(INI)", False), ("2026/2798(RSP)", False),
+    ("2025/0594(NLE)", True), ("2026/2087(DEC)", False), ("2026/2188(INI)", False), ("2026/2798(RSP)", False),
     ("2026/0001(IMM)", False), ("SWD(2026)0381", False), ("2026/0138", False)])
 def test_only_law_making_procedures_are_new_legislative_files(ref, counts):
     pattern = procedure_sql().split("~ '", 1)[1].rstrip("'")

@@ -26,8 +26,8 @@ def started_on_sql(alias: str = "legislative_carriages") -> str:
 
 
 # The procedure types that make law (or the budget). Own-initiative (INI, INL), resolution
-# (RSP), immunity, rules and delegated-act files are not "legislative files".
-LAW_MAKING_TYPES = ("COD", "CNS", "APP", "NLE", "BUD", "DEC", "SYN", "AVC", "ACI", "CNB")
+# (RSP), discharge (DEC), immunity, rules and delegated-act files are not "legislative files".
+LAW_MAKING_TYPES = ("COD", "CNS", "APP", "NLE", "BUD", "SYN", "AVC", "ACI", "CNB")
 
 
 def procedure_sql(alias: str = "legislative_carriages") -> str:
