@@ -5750,27 +5750,39 @@ USER QUESTION: {user_message}
     )
 
     # The masculine article is elided before a vowel or a silent h ("el expedient", 29 December
-    # 2026), but not before a semivowel (el iogurt, el hiat). "El" with a capitalised word is left:
-    # it is a name (El Ejido). "la" has its own exceptions and is not touched.
-    _CA_VOWEL = r"(?=\**(?![iu][aeiouàèéíòóú]|h[iu][aeiouàèéíòóú])h?[aeiouàèéíòóúïü])"
-    _CA_ELISIONS = (
-        (re.compile(r"\b([Dd])el " + _CA_VOWEL, re.IGNORECASE), r"\1e l'"),
-        (re.compile(r"\b([Aa])l " + _CA_VOWEL), r"\1 l'"),
-        (re.compile(r"\b([Pp])el " + _CA_VOWEL), r"\1er l'"),
-        (re.compile(r"\bel " + _CA_VOWEL), "l'"),
-        (re.compile(r"\bEl " + _CA_VOWEL + r"(?!\**[A-ZÀÈÉÍÒÓÚ])"), "L'"),
-    )
+    # 2026), but not before a semivowel (el iogurt, el hiat). "la" has its own exceptions and is
+    # not touched.
+    _CA_ELIDE = re.compile(
+        r"\b(del|al|pel|el) (?=\**(?![iu][aeiouàèéíòóú]|h[iu][aeiouàèéíòóú])h?[aeiouàèéíòóúïü])",
+        re.IGNORECASE)
+    _CA_ELIDED = {"del": "de l'", "al": "a l'", "pel": "per l'", "el": "l'"}
+    # Quoted and code text is someone else's wording (often Spanish) and is left as written.
+    _CA_QUOTED = re.compile(
+        r"(«[^»]*»|“[^”]*”|\"[^\"\n]*\"|```[\s\S]*?```|`[^`\n]*`"
+        r"|(?<!\w)['‘][^\n]*?['’](?!\w))")
+
+    @classmethod
+    def _elide_catalan_article(cls, match: "re.Match[str]") -> str:
+        article = match.group(1)
+        # "El Ejido", "Al Andalus": a capitalised article before a capitalised word is a name
+        following = match.string[match.end():].lstrip("*")[:2]
+        if article in ("El", "Al") and following[:1].isupper() and not following[1:].isupper():
+            return match.group(0)
+        elided = cls._CA_ELIDED[article.lower()]
+        if article.isupper():
+            return elided.upper()
+        return elided[0].upper() + elided[1:] if article[0].isupper() else elided
 
     def _apply_catalan_corrections(self, text: str, query: str) -> str:
         """Fix the recurring Catalan slips, but only on Catalan answers."""
         if not text or _detect_query_language(query) != "CA":
             return text
-        result = text
-        for pattern, replacement in self._CATALAN_CORRECTIONS:
-            result = re.sub(pattern, replacement, result, flags=re.IGNORECASE)
-        for pattern, replacement in self._CA_ELISIONS:
-            result = pattern.sub(replacement, result)
-        return result
+        parts = self._CA_QUOTED.split(text)
+        for i in range(0, len(parts), 2):  # the odd parts are the quoted ones
+            for pattern, replacement in self._CATALAN_CORRECTIONS:
+                parts[i] = re.sub(pattern, replacement, parts[i], flags=re.IGNORECASE)
+            parts[i] = self._CA_ELIDE.sub(self._elide_catalan_article, parts[i])
+        return "".join(parts)
 
     def _strip_contradicting_act_numbers(self, text: str) -> str:
         """

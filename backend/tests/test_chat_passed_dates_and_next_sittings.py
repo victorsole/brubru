@@ -148,3 +148,32 @@ def test_catalan_answers_elide_the_masculine_article():
                    "El iogurt, el hiat i El Ejido es queden.")
     english = "When is the next plenary of the European Parliament?"
     assert service._apply_catalan_corrections("el acto", english) == "el acto"
+
+
+def _catalan(text):
+    from services.ai_service import AIService
+
+    return AIService.__new__(AIService)._apply_catalan_corrections(
+        text, "Quan és el pròxim ple del Parlament Europeu i en quin punt es troba?")
+
+
+@pytest.mark.parametrize("quoted", [
+    "«la Ley de el Estado»", '"el acuerdo"', "“el acuerdo del Estado”", "'el acuerdo'", "‘el acuerdo’",
+    "`el acuerdo`", "```\nel acuerdo\n```", "'de l'Estado, el acuerdo'",
+])
+def test_quoted_text_is_left_as_written(quoted):
+    assert _catalan(f"El text diu {quoted} i el acord segueix.") == f"El text diu {quoted} i l'acord segueix."
+
+
+def test_apostrophes_in_catalan_text_do_not_open_a_quotation():
+    assert _catalan("L'informe d'avui: el acord de l'any.") == "L'informe d'avui: l'acord de l'any."
+
+
+@pytest.mark.parametrize("before,after", [
+    ("DEL ACORD", "DE L'ACORD"), ("Del Ebre baixa.", "De l'Ebre baixa."), ("del Ebre", "de l'Ebre"),
+    ("al Uruguai", "a l'Uruguai"), ("el Iran", "l'Iran"), ("AL ANY", "A L'ANY"), ("PEL ESTAT", "PER L'ESTAT"),
+    ("EL ACORD", "L'ACORD"), ("Pel any vinent", "Per l'any vinent"), ("El acord", "L'acord"),
+    ("El Ejido i Al Andalus", "El Ejido i Al Andalus"), ("el Iemen", "el Iemen"),
+])
+def test_elision_keeps_the_case_and_treats_every_article_alike(before, after):
+    assert _catalan(before) == after
