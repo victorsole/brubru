@@ -1,0 +1,145 @@
+"""ESM pages: the banner and the press contacts go, the article stays; what is not news is not listed.
+
+The markup is ESM's own (29 Dec 2026), with placeholder people and numbers: the repo is public."""
+from datetime import datetime, timezone
+
+import pytest
+
+from scripts import backfill_agency_news_history as walk
+from scripts import reclean_esm_bodies as reclean
+from services.scrapers import economy_esm as esm
+
+BANNER = ('<div class="region region-notification-banner"><div class="block block-esm-notifications-banner">'
+          '<p>Safety measures concerning the Coronavirus COVID-19. Read more about the measures.</p></div></div>')
+PROSE = ("<p>The ESM is the lender of last resort for the euro area and stands ready to support its members. "
+         "Member states may contact the institution when market access is at risk, and the programme "
+         "database records every disbursement made since 2010.</p>") * 3
+CARD = ('<div class="section-footer"><div class="field field--name-field-editor"><h3>Contact</h3>'
+        '<div class="card_profile_group card_profile_group--contact"><div class="card_profile card_profile--contact">'
+        '<div class="card_profile--name"><a href="/profile/x">Alex Example</a></div>'
+        '<div class="card_profile--position">Head of Communications</div>'
+        '<div class="card_profile--phone">+352 000 000 001</div></div></div></div></div>')
+OLD_CONTACTS = ('<div class="nrautowide" id="contacts"><h2>Contacts</h2><div class="nrmodule"><div class="other-details">'
+                '<div class="nr-contact-name">Sam Sample</div><div class="nr-contact-tel">+352 000 000 002</div>'
+                '<div class="nr-contact-email">s.sample@esm.europa.eu</div></div></div></div>')
+TYPED = "<p>Contacts</p><p>Kim Placeholder</p><p>Spokesperson</p><p>+352 000 000 003</p><p>k.p@esm.europa.eu</p>"
+
+
+def _page(tail, body=PROSE, title="Remarks on the euro area at a conference"):
+    return (f'<main id="main-content">{BANNER}<article class="node node--type-news"><h1>{title}</h1>'
+            f'<div class="section-text">{body}</div>{tail}</article></main>')
+
+
+@pytest.mark.parametrize("tail", [CARD, OLD_CONTACTS, TYPED])
+def test_banner_and_contacts_go_and_the_article_stays(tail):
+    txt, html = esm.clean_esm("x", _page(tail))
+    for gone in ("Safety measures", "+352", "@esm.europa.eu", "Alex Example", "Sam Sample", "Kim Placeholder"):
+        assert gone not in txt
+    assert txt.count("lender of last resort") == 3 and "may contact the institution" in txt
+    if tail != TYPED:   # a block typed into the text is cut from the text
+        assert "+352" not in html and "Safety measures" not in html
+
+
+def test_the_word_contacts_inside_an_article_is_not_a_contact_block():
+    body = PROSE + "<p>Contacts</p><p>between the institutions continued all week.</p>"
+    txt, _ = esm.clean_esm("x", _page("", body))
+    assert "continued all week" in txt
+
+
+def test_a_short_page_keeps_what_it_says_and_the_disclaimer_is_no_article():
+    txt, _ = esm.clean_esm("x", _page(CARD, "<p>Start here.</p>", "A short note"))
+    assert "Start here." in txt and "+352" not in txt
+    gate = _page("", "<p>ESM/EFSF DISCLAIMER Any person who offers or sells securities...</p>" + PROSE, "ESM")
+    assert esm.clean_esm("x", gate) == (None, None)
+
+
+def test_the_footer_and_a_loose_contact_card_go_too():
+    footer = '<div class="section-footer"><h3>Further information and related content</h3><a href="/y">Another item</a></div>'
+    loose = ('<div class="nrmodule"><div class="nr-contact-name">Sam Sample</div>'
+             '<div>Spokesperson for markets</div></div>')
+    txt, html = esm.clean_esm("x", _page(footer + loose))
+    assert "Another item" not in txt and "Sam Sample" not in txt and "Spokesperson for markets" not in html
+
+
+def test_a_pdf_body_is_left_alone():
+    assert esm.clean_esm("annual report", "<p>PDF document: x</p>") == ("annual report", "<p>PDF document: x</p>")
+
+
+def test_what_is_not_news_and_translated_copies_are_not_listed():
+    day, other = "2026-05-12", "2026-05-13"
+    rows = {"https://a/1": ("Ann Person interviewed by Capital (Bulgaria)", day),
+            "https://a/2": ("Ann Person interviewed by Capital (Bulgarian version)", day),
+            "https://a/3": ("Ann Person interviewed by Politis (Greek version)", day),     # no English twin
+            "https://a/4": ("ESM quiz", day), "https://a/5": ("Test scheduler2", day),
+            "https://a/videos-and-photos/6": ("Ann Person at the Eurogroup", day),
+            "https://a/7": ("Ann Person interviewed by Capital (Bulgarian version)", other),
+            "https://a/8": ("Quizzing the markets: a speech", day)}
+    assert sorted(esm.news_only(rows)) == ["https://a/1", "https://a/3", "https://a/7", "https://a/8"]
+
+
+def test_the_walk_lists_and_stores_esm_clean(monkeypatch):
+    class _Resp:
+        def __init__(self, text):
+            self.text = text
+
+    card = ('<article class="node--type-news"><h3><a href="/{0}">{1}</a></h3>'
+            '<time datetime="2026-01-02T00:00:00Z"></time></article>')
+    pages = {0: card.format("a", "A speech") + card.format("q", "ESM quiz")}
+    found, _ = walk.listed("esm", get=lambda u: _Resp(pages.get(int(u.split("page=")[1]) if "page=" in u else 0, "")))
+    assert [v[0] for v in found.values()] == ["A speech"]
+    monkeypatch.setattr(walk.ec, "fetch_detail", lambda url: ("Safety measures", _page(CARD), "html"))
+    assert "+352" not in walk.read_item("esm", "u")[0] and "Safety measures" not in walk.read_item("esm", "u")[0]
+    assert walk.read_item("eba", "u")[0] == "Safety measures"
+
+
+def test_the_daily_reader_cleans(monkeypatch):
+    class _Resp:
+        text = ('<article class="node--type-news"><h3><a href="/a">A speech</a></h3></article>'
+                '<article class="node--type-news"><h3><a href="/q">ESM quiz</a></h3></article>')
+
+    monkeypatch.setattr(esm, "http_get", lambda url: _Resp())
+    monkeypatch.setattr(esm, "fetch_detail", lambda url: ("Safety measures", _page(OLD_CONTACTS), "html"))
+    items = esm.ingest_esm_news(max_pages=1)
+    body = items[0].body_txt
+    assert [i.title for i in items] == ["A speech"] and "Safety measures" not in body and "lender of last" in body
+
+
+class _Cursor:
+    def __init__(self, rows):
+        self.rows, self.sql = rows, []
+
+    def execute(self, sql, params=None):
+        self.sql.append((sql, params))
+
+    def fetchall(self):
+        return self.rows
+
+
+class _Conn:
+    def __init__(self, rows):
+        self.cur, self.commits = _Cursor(rows), 0
+
+    def cursor(self):
+        return self.cur
+
+    def commit(self):
+        self.commits += 1
+
+    def rollback(self):
+        pass
+
+
+@pytest.mark.parametrize("args,writes", [([], 0), (["--apply"], 1)])
+def test_the_stored_rows_are_rewritten_only_on_apply(monkeypatch, tmp_path, args, writes):
+    monkeypatch.setattr(reclean, "BACKUPS", tmp_path)
+    dirty = (1, "news", "https://a/1", None, "Safety measures concerning the Coronavirus +352 000 000 001", _page(CARD))
+    clean_txt, clean_html = esm.clean_esm("x", _page(CARD))
+    clean = (2, "news", "https://a/2", None, clean_txt, clean_html)
+    conn = _Conn([dirty, clean])
+    assert reclean.main(args, conn=conn) == 0
+    updates = [p for s, p in conn.cur.sql if s.startswith("UPDATE")]
+    assert len(updates) == writes and len(list(tmp_path.iterdir())) == writes
+    if writes:
+        assert updates[0][3] == 1 and "+352" not in updates[0][0]
+    else:
+        assert conn.cur.sql[0][0] == "SET TRANSACTION READ ONLY"
