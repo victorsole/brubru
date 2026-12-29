@@ -68,6 +68,17 @@ export const EUCANON_BY_CELEX: Record<string, string> = {
   '32026R0002': '/eucanon/2026-2_unsold_disclosure/',
   '32026R0296': '/eucanon/2026-296_unsold_ban/',
   '32011R1007': '/eucanon/2011-1007_textile_labelling/',
+  '32004R0139': '/eucanon/2004-139_eumr/',
+  '32023R1115': '/eucanon/2023-1115_eudr/',
+  '32023R0988': '/eucanon/2023-988_gpsr/',
+  '32023R1230': '/eucanon/2023-1230_machinery/',
+  '32024L2853': '/eucanon/2024-2853_pld/',
+  '32023R2854': '/eucanon/2023-2854_dataact/',
+  '32014R0910': '/eucanon/2014-910_eidas/',
+  '32023L0970': '/eucanon/2023-970_paytransparency/',
+  '32019L0882': '/eucanon/2019-882_eaa/',
+  '32004R0261': '/eucanon/2004-261_airpassengers/',
+  '32017R0745': '/eucanon/2017-745_mdr/',
 };
 
 export const EUCANON_BY_CLUSTER_NAME: Record<string, string> = {
