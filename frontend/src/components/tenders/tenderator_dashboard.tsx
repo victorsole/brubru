@@ -143,6 +143,7 @@ export const TenderatorDashboard = ({
   // What the Matches tab holds, for the tile and the chip. kpis.your_matches counts every stored TED
   // match, closed ones too, and none of the F&T or agency matches the tab scores on the fly.
   const [matchesTotal, setMatchesTotal] = useState<number | null>(null);
+  const [matchesNew, setMatchesNew] = useState<number | null>(null);
   const [source, setSource] = useState<SourceFilter>(validInitialSource || 'all');
   const [error, setError] = useState<string | null>(null);
   const [drawerOpp, setDrawerOpp] = useState<UnifiedOpportunity | null>(null);
@@ -217,7 +218,9 @@ export const TenderatorDashboard = ({
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return;
-      const totals: Record<string, number | null> = (await res.json()).totals || {};
+      const data = await res.json();
+      const totals: Record<string, number | null> = data.totals || {};
+      setMatchesNew(typeof data.new_this_week === 'number' ? data.new_this_week : null);
       setMatchesTotal(Object.values(totals).reduce<number>((sum, n) => sum + (n || 0), 0));
     } catch (e) {
       console.error('matches total fetch failed:', e);
@@ -313,10 +316,10 @@ export const TenderatorDashboard = ({
           <span className="tenderator-dashboard__kpi-value">
             {matchesTotal !== null ? formatNumber(matchesTotal) : '...'}
           </span>
-          {deltas && (
-            <span className={`tenderator-dashboard__delta ${renderDelta(deltas.matches_wow, t).cls}`}>
+          {matchesNew !== null && (
+            <span className={`tenderator-dashboard__delta ${renderDelta(matchesNew, t).cls}`}>
               <span className="mdi mdi-trending-up" aria-hidden="true" />
-              {renderDelta(deltas.matches_wow, t).label}
+              {renderDelta(matchesNew, t).label}
             </span>
           )}
         </div>

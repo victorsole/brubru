@@ -285,6 +285,12 @@
   color: #1e40af;
 }
 
+.tenderator-mgmt__status--forthcoming {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.tenderator-mgmt__status--unknown,
 .tenderator-mgmt__status--cancelled {
   background: #f3f4f6;
   color: #4b5563;

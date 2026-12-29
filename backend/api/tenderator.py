@@ -17,9 +17,9 @@ Endpoints:
 """
 
 import logging
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Query, Depends, BackgroundTasks
 from fastapi import status as http_status  # not `status`: routes take a `status` query parameter
@@ -147,6 +147,72 @@ def _ted_open_count(db: Session, now) -> int:
     found = _ted_listed(db.query(Tender), None, now).count()
     _ted_open_cache[key] = (time.monotonic() + _TED_OPEN_SECONDS, found)
     return found
+
+
+class _TedMatch(NamedTuple):
+    id: int
+    match_score: Optional[float]
+    created_at: datetime
+    notice_id: int
+
+
+def _ted_match_rows(db: Session, user_id, q: Optional[str], now) -> list:
+    """The user's open TED matches, each call once: (match id, score, made, the notice to show).
+
+    TED republishes a corrected call as a new notice. A match on the earlier wording is left out when the
+    user also has a match on a later one, so a call dismissed under its later wording stays dismissed;
+    otherwise it is shown under the call's latest notice, with that notice's title, deadline and link.
+    A match the user saved or applied to is never left out."""
+    later, later_match, reopened = aliased(Tender), aliased(TenderMatch), aliased(Tender)
+
+    def later_than_own(n):                                      # the feed's rule, see _republished()
+        return and_(n.contract_folder_id == Tender.contract_folder_id, n.notice_subtype == Tender.notice_subtype,
+                    n.form_type == Tender.form_type, n.title == Tender.title,
+                    or_(n.publication_date > Tender.publication_date,
+                        and_(n.publication_date == Tender.publication_date, n.id > Tender.id)))
+
+    def still_open(n):
+        return or_(n.submission_deadline >= now, n.submission_deadline.is_(None))
+    # One join, one row per match and later notice of its call, reduced here: a correlated subquery
+    # per match took 2.3 s for 2,300 matches.
+    qry = (db.query(TenderMatch.id, TenderMatch.match_score, TenderMatch.created_at,
+                    TenderMatch.is_saved, TenderMatch.is_applied, Tender.id, Tender.submission_deadline,
+                    later.id, later.publication_date, later.submission_deadline, later_match.id)
+           .join(Tender, Tender.id == TenderMatch.tender_id)
+           .outerjoin(later, later_than_own(later))
+           # dismissed or not: dismissing the later wording dismisses the call
+           .outerjoin(later_match, and_(later_match.tender_id == later.id, later_match.user_id == user_id))
+           .filter(TenderMatch.user_id == user_id, TenderMatch.is_dismissed == False)  # noqa: E712
+           # Only a match that can still be listed: its own notice is open, or a later one is. Most of a
+           # user's matches have closed, and reading them all doubled the time.
+           .filter(or_(still_open(Tender),
+                       exists().where(later_than_own(reopened), still_open(reopened)).correlate(Tender))))
+    if q:
+        qry = qry.filter(Tender.title.ilike(f"%{q}%"))          # a later notice of the call has the same title
+
+    matches: Dict[int, Any] = {}
+    for (match_id, score, made, saved, applied, own_id, own_deadline,
+         later_id, later_published, later_deadline, later_match_id) in qry.all():
+        found = matches.get(match_id)
+        if found is None:
+            found = matches[match_id] = {"score": score, "made": made, "kept": bool(saved or applied),
+                                         "own": (own_id, own_deadline), "latest": None, "later_held": False}
+        if later_id is not None:
+            if found["latest"] is None or (later_published, later_id) > found["latest"][:2]:
+                found["latest"] = (later_published, later_id, later_deadline)
+            found["later_held"] = found["later_held"] or later_match_id is not None
+
+    rows = []
+    for match_id, found in matches.items():
+        if found["later_held"] and not found["kept"]:
+            continue
+        notice_id, deadline = found["own"]
+        # a saved match beside a later one keeps its own notice
+        if found["latest"] and not found["later_held"]:
+            _, notice_id, deadline = found["latest"]
+        if deadline is None or deadline.replace(tzinfo=None) >= now:
+            rows.append(_TedMatch(match_id, found["score"], found["made"], notice_id))
+    return rows
 
 
 def _republished():
@@ -1811,7 +1877,7 @@ def get_intl_coop_summary(
         "**Try it**: `/api/tenders/unified-feed?source=ted&limit=20`\n\n"
         "**You get back**: `items` (id, source, external_id, title, description, status, deadline, budget, "
         "currency, source_url, organisation, country, programme, published_at, detected_lang), soonest "
-        "deadline first, `totals` per source (null unless `include_totals=true`, which counts every match and takes longer) and `totals_capped`, naming any source whose total is a floor "
+        "deadline first; with `source=matches` also `new_this_week`, how many of the matches appeared in the last 7 days; `totals` per source (null unless `include_totals=true`, which counts every match and takes longer) and `totals_capped`, naming any source whose total is a floor "
         "rather than a count (empty otherwise). Blue tier only."
     ),
 )
@@ -2654,6 +2720,13 @@ def get_unified_feed(
                 total_proposal_matches = 0
                 total_tender_matches = 0
                 total_agency_matches = 0
+                # Of the same matches, how many appeared in the last 7 days: a TED match by when it was
+                # made, a call scored on the fly by when Brubru first saw it.
+                week_ago = now - timedelta(days=7)
+                new_this_week = 0
+
+                def _recent(seen) -> bool:
+                    return seen is not None and seen.replace(tzinfo=None) >= week_ago
 
                 bucket_ted: List[Dict[str, Any]] = []
                 bucket_proposals: List[Dict[str, Any]] = []
@@ -2662,38 +2735,29 @@ def get_unified_feed(
 
                 # --- TED via persisted tender_matches ---
                 if match_source in ("all", "ted"):
-                    qry_ted = (
-                        db.query(TenderMatch, Tender)
-                        .options(*_without_source())
-                        .join(Tender, Tender.id == TenderMatch.tender_id)
-                        .filter(TenderMatch.user_id == current_user.id)
-                        .filter(TenderMatch.is_dismissed == False)  # noqa: E712
-                        .filter(or_(Tender.submission_deadline >= now, Tender.submission_deadline.is_(None)))
-                    )
-                    if q:
-                        qry_ted = qry_ted.filter(Tender.title.ilike(f"%{q}%"))
-                    total_ted_matches = qry_ted.count()
+                    held = _ted_match_rows(db, current_user.id, q, now)
+                    total_ted_matches = len(held)
+                    new_this_week += sum(_recent(row.created_at) for row in held)
                     if match_source == "ted":
                         ted_limit = limit
                         ted_offset = offset
                     else:
                         ted_limit = max(1, limit // 3)
                         ted_offset = 0
-                    rows_ted = (
-                        stable(qry_ted.order_by(TenderMatch.match_score.desc()))
-                        .offset(ted_offset)
-                        .limit(ted_limit)
-                        .all()
-                    )
+                    page_ted = sorted(held, key=lambda r: (-(r.match_score or 0), r.id))[ted_offset:ted_offset + ted_limit]
+                    matches = {m.id: m for m in db.query(TenderMatch).filter(
+                        TenderMatch.id.in_([r.id for r in page_ted])).all()} if page_ted else {}
+                    notices = {n.id: n for n in db.query(Tender).options(*_without_source()).filter(
+                        Tender.id.in_([r.notice_id for r in page_ted])).all()} if page_ted else {}
                     bucket_ted = [
                         {
-                            **_serialise_ted(t),
-                            "match_score": float(m.match_score) if m.match_score else None,
-                            "is_saved": bool(m.is_saved),
-                            "is_applied": bool(m.is_applied),
-                            "match_id": m.id,
+                            **_serialise_ted(notices[r.notice_id]),
+                            "match_score": float(r.match_score) if r.match_score else None,
+                            "is_saved": bool(matches[r.id].is_saved),
+                            "is_applied": bool(matches[r.id].is_applied),
+                            "match_id": r.id,
                         }
-                        for m, t in rows_ted
+                        for r in page_ted
                     ]
 
                 # --- F&T proposals: on-the-fly keyword scoring ---
@@ -2708,7 +2772,7 @@ def get_unified_feed(
                     # Score every open call, then read the cards of the page only.
                     rows_prop = qry_prop.with_entities(
                         FtCallForProposals.id, FtCallForProposals.title, FtCallForProposals.status,
-                        FtCallForProposals.description).all() if kw_lower else []
+                        FtCallForProposals.description, FtCallForProposals.first_seen_at).all() if kw_lower else []
                     scored: List[Tuple[float, Any]] = []
                     for p in rows_prop:
                         title_l = (p.title or "").lower()
@@ -2726,6 +2790,7 @@ def get_unified_feed(
                             scored.append((score, p))
                     scored.sort(key=lambda x: x[0], reverse=True)
                     total_proposal_matches = len(scored)
+                    new_this_week += sum(_recent(p.first_seen_at) for _, p in scored)
                     take_offset = offset if match_source == "ft_proposals" else 0
                     take_limit = limit if match_source == "ft_proposals" else max(1, limit // 3)
                     page_prop = scored[take_offset : take_offset + take_limit]
@@ -2751,7 +2816,7 @@ def get_unified_feed(
                     rows_tend = qry_tend.with_entities(
                         FtCallForTenders.id, FtCallForTenders.title, FtCallForTenders.cpv_codes,
                         FtCallForTenders.contracting_authority,
-                        FtCallForTenders.description,
+                        FtCallForTenders.description, FtCallForTenders.first_seen_at,
                     ).all() if (kw_lower or cpv_two or countries) else []
                     scored: List[Tuple[float, Any]] = []
                     for ftt in rows_tend:
@@ -2778,6 +2843,7 @@ def get_unified_feed(
                             scored.append((score, ftt))
                     scored.sort(key=lambda x: x[0], reverse=True)
                     total_tender_matches = len(scored)
+                    new_this_week += sum(_recent(t.first_seen_at) for _, t in scored)
                     take_offset = offset if match_source == "ft_tenders" else 0
                     take_limit = limit if match_source == "ft_tenders" else max(1, limit // 3)
                     page_tend = scored[take_offset : take_offset + take_limit]
@@ -2841,6 +2907,7 @@ def get_unified_feed(
                             scored.append((score, ar))
                     scored.sort(key=lambda x: x[0], reverse=True)
                     total_agency_matches = len(scored)
+                    new_this_week += sum(_recent(ar.creation_date) for _, ar in scored)
                     take_offset = offset if match_source == "agency" else 0
                     take_limit = limit if match_source == "agency" else max(1, limit // 4)
                     bucket_agency = [
@@ -2881,6 +2948,7 @@ def get_unified_feed(
                         "ft_projects": 0,
                         "agency": total_agency_matches,
                     },
+                    "new_this_week": new_this_week,
                     "items": items,
                     "personalised_applied": personalised_applied,
                     "personalised_requested": personalised,

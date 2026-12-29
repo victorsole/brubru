@@ -4010,7 +4010,9 @@
       "status": {
         "open": "Obert",
         "closed": "Tancat",
-        "awarded": "Adjudicat"
+        "awarded": "Adjudicat",
+        "cancelled": "Cancel·lat",
+        "unknown": "Estat no indicat"
       },
       "searchButton": "Cercar",
       "loading": "Carregant licitacions...",

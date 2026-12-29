@@ -14,6 +14,7 @@ import './unified_opportunity_feed.css';
 import type { SourceFilter } from './tenderator_dashboard';
 import { uiDateLocale } from '../../i18n/config';
 import { currentApiLang } from '../../utils/brubru_lang';
+import { tenderStatusLabel } from './tender_status';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -447,6 +448,12 @@ export const UnifiedOpportunityFeed = ({ source, matchSubSource = 'all', initial
                       <span className="tenderator-feed__meta-item">
                         <span className="mdi mdi-calendar-arrow-right" aria-hidden="true" />
                         {t('tenderator.unifiedFeed.statusForthcoming')}
+                      </span>
+                    )}
+                    {item.status === 'unknown' && (
+                      <span className="tenderator-feed__meta-item">
+                        <span className="mdi mdi-help-circle-outline" aria-hidden="true" />
+                        {tenderStatusLabel(t, item.status)}
                       </span>
                     )}
                     {item.deadline && (

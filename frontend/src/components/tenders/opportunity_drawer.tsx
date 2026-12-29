@@ -14,6 +14,7 @@ import type { UnifiedOpportunity } from './unified_opportunity_feed';
 import { ClientScorecardPanel } from './client_scorecard_panel';
 import './opportunity_drawer.css';
 import { uiDateLocale } from '../../i18n/config';
+import { tenderStatusLabel } from './tender_status';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -501,7 +502,7 @@ export const OpportunityDrawer = ({ opportunity, onClose }: OpportunityDrawerPro
             {opportunity.status && (
               <div>
                 <dt>{t('tenderator.opportunityDrawer.metaLabels.status')}</dt>
-                <dd>{opportunity.status}</dd>
+                <dd>{tenderStatusLabel(t, opportunity.status)}</dd>
               </div>
             )}
           </dl>
