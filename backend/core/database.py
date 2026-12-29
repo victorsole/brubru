@@ -93,6 +93,10 @@ def _set_idle_in_transaction_timeout(dbapi_conn, _conn_record):
         # sessions sat idle in transaction for 26 min, each holding one of the pooler's 15 clients).
         dbapi_conn.commit()
     except Exception as exc:  # never block a connection over this
+        try:
+            dbapi_conn.rollback()  # a failed SET must not leave the connection in an aborted transaction
+        except Exception:
+            pass
         _db_log.warning("could not set idle_in_transaction_session_timeout: %s", exc)
 
 
