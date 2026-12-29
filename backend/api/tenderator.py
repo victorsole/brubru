@@ -1749,7 +1749,7 @@ def get_intl_coop_summary(
         "**Input**: `source` = ted, ft_proposals, ft_tenders, ft_projects, agency, intl_coop, matches "
         "or all; `status` = open, forthcoming or closed (without it: open and forthcoming, deadline not "
         "passed); `q` searches titles; `page` and `limit`. With `status=closed` the TED "
-        "total stops at 10,000 and the call can take over a minute: for closed notices use "
+        "total stops at 10,000: for the whole set of closed notices use "
         "/api/v2/funding/tenders. Lenses: `personalised` (default true), "
         "`external_action`, `framework_only`, `client_filter`.\n\n"
         "**Try it**: `/api/tenders/unified-feed?source=ted&limit=20`\n\n"
