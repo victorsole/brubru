@@ -101,6 +101,9 @@ def read_item(body: str, url: str):
     if body == "esm":
         from services.scrapers.economy_esm import clean_esm
         text, html = clean_esm(text, html)
+    from services.news.page_widgets import is_site_furniture
+    if is_site_furniture(text):  # not the item: left unwritten, so a later run reads it again (B243)
+        return None, None, "unreachable"
     return text, html, kind
 
 

@@ -20,6 +20,7 @@ import feedparser
 import requests
 from bs4 import BeautifulSoup
 
+from services.news.page_widgets import is_site_furniture
 from services.retention import FLOOR
 from services.scrapers.economy_common import (
     note_partial_read, raise_if_blocked, brussels_day,
@@ -84,6 +85,8 @@ def ingest_feeds(body_code: str, item_type: str, feed_urls: Iterable[str],
                       guid=(getattr(e, "id", None) or link), source_kind="rss")
             if fetch_bodies:
                 it.body_txt, it.body_html, it.source_kind = fetch_detail(link)
+                if is_site_furniture(it.body_txt):  # no body is better than the menus (B243)
+                    it.body_txt = it.body_html = None
             items.append(it)
     return items
 
