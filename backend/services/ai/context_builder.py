@@ -39,6 +39,9 @@ from .ai_summary_generator import AISummaryGenerator, get_ai_summary_generator  
 from .freshness_detector import FreshnessDetector, get_freshness_detector  # Phase 5: Freshness detection
 from .cohesion_money import asks_for_regional_eu_money, money_block
 from .cluster_query import COUNTRY_ISO, english_view, sharpen_terms  # six-language questions for the English databases
+from .temporal_guard import (
+    PAST_NOTE, asks_for_next_sittings, humanise_statuses, mark_passed_dates, next_sittings_block,
+)
 from .tender_context_provider import TenderContextProvider, get_tender_context_provider, TenderIntent, TenderContextData  # Phase 8: Tender chat
 from services.api_clients.eurlex_client import EURLexClient
 from services.api_clients.oeil_client import OEILClient
@@ -57,6 +60,18 @@ from knowledge_base.ec_consultations import DGS, PolicyArea, get_dg_full_name
 from core.database import SessionLocal
 
 logger = logging.getLogger(__name__)
+
+
+def _brussels_today():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Europe/Brussels")).date()
+
+
+def _latest_events(events, n: int = 3) -> list:
+    """The last recorded OEIL steps, newest first: "2026-11-25: Results of vote in Parliament"."""
+    dated = [e for e in (events or []) if isinstance(e, dict) and e.get("date") and e.get("event_type")]
+    return [f"{e['date']}: {e['event_type']}" for e in sorted(dated, key=lambda e: e["date"], reverse=True)[:n]]
 
 
 def _enum_str(value, default: str) -> str:
@@ -874,6 +889,8 @@ class ContextData:
     # On-demand: TODAY block (current date + EP week type + 3-day calendar window + recent Commission docs)
     # Triggered by "today"/"hoy"/"avui"/"aujourd'hui"/"oggi"/"vandaag"/"heute"/"this week"/"esta semana"...
     today_block: Optional[str] = None
+    # The next EP sittings from the calendar, when the question asks for the next plenary (B217).
+    next_sittings: Optional[str] = None
     daily_brief_block: Optional[str] = None
     # Always-on for tenant-audience users (e.g. EFPIA pilot): their curated
     # daily brief + tracked priority files, so the chat can answer questions
@@ -1655,6 +1672,13 @@ class ContextBuilder:
 
         post_tasks['today_block'] = _fetch_today_safe()
 
+        async def _fetch_next_sittings_safe():
+            if not asks_for_next_sittings(user_message):
+                return None
+            return self._fetch_next_sittings_block()
+
+        post_tasks['next_sittings'] = _fetch_next_sittings_safe()
+
         # 3f2. On-demand: Daily Brief block (daily_briefs DB card for "Daily News DD/MM/YYYY" queries)
         daily_brief_intent = self._detect_daily_brief_intent(user_message)
 
@@ -2134,6 +2158,7 @@ class ContextBuilder:
         position_block = post_map.get('position')
         committee_transcript_block = post_map.get('committee_transcript')
         today_block = post_map.get('today_block')
+        next_sittings = post_map.get('next_sittings')
         daily_brief_block = post_map.get('daily_brief_block')
         audience_brief_block = post_map.get('audience_brief_block')
         legal_text_article_block = post_map.get('legal_text_article_block')
@@ -2235,6 +2260,7 @@ class ContextBuilder:
             position_block=position_block,
             committee_transcript_block=committee_transcript_block,
             today_block=today_block,
+            next_sittings=next_sittings,
             daily_brief_block=daily_brief_block,
             audience_brief_block=audience_brief_block,
             legal_text_article_block=legal_text_article_block,
@@ -4404,6 +4430,7 @@ class ContextBuilder:
                     'is_blocked': carriage.is_blocked,
                     'committees': carriage.committees or [],
                     'oeil_ref': carriage.oeil_procedure_ref,
+                    'latest_events': _latest_events(getattr(carriage, 'oeil_key_events', None)),
                     'celex_numbers': carriage.celex_numbers or [],
                     'source': source_label,
                     'first_seen': carriage.first_seen.isoformat() if carriage.first_seen else None,
@@ -6989,6 +7016,29 @@ class ContextBuilder:
             return "Unknown"
         except Exception:
             return "Unknown"
+
+    def _fetch_next_sittings_block(self) -> Optional[str]:
+        """EP sitting days from today, from eu_calendar_events. None if the read fails: an
+        unreadable calendar must not be reported as an empty one."""
+        from models.eu_calendar import EUCalendarEvent
+
+        today = _brussels_today()
+        try:
+            db = SessionLocal()
+            try:
+                rows = (db.query(EUCalendarEvent.start_date)
+                        .filter(EUCalendarEvent.institution == "EP",
+                                EUCalendarEvent.event_type == "plenary_session",
+                                EUCalendarEvent.status != "cancelled",
+                                EUCalendarEvent.start_date >= today)
+                        .order_by(EUCalendarEvent.start_date)
+                        .limit(40).all())
+            finally:
+                db.close()
+        except Exception as e:  # noqa: BLE001
+            logger.warning("[next-sittings] calendar fetch failed: %s", e)
+            return None
+        return next_sittings_block([r[0] for r in rows], today)
 
     async def _fetch_today_block(self, query: str) -> Optional[str]:
         """Build a TODAY-anchored context block.
@@ -12068,6 +12118,11 @@ class ContextBuilder:
             sections.append(context_data.audience_brief_block)
             sections.append("")
 
+        # NEXT PLENARY SITTINGS: above the guides, which may name a sitting that has passed and
+        # which fill the share of the context the smaller providers read.
+        if getattr(context_data, 'next_sittings', None):
+            sections.append(context_data.next_sittings)
+
         # INTERNAL KNOWLEDGE (guides + templates) — relocated to NEAR THE TOP
         # (29 May 2026) so the highest-value grounding survives the max_length
         # truncation cap. Knowledge guides carry QUICK FACTS, CELEX numbers and
@@ -12519,6 +12574,8 @@ class ContextBuilder:
                     sections.append(f"\n- Source: {file.get('source', 'Unknown')}")
                 sections.append(f"  File: {file['file_title']}")
                 sections.append(f"  Status: {file['current_status']}")
+                if file.get('latest_events'):
+                    sections.append(f"  Latest recorded steps (OEIL, newest first): {'; '.join(file['latest_events'])}")
                 if file.get('is_blocked'):
                     sections.append(f"  [!] BLOCKED - {file['days_in_current_status']} days in current status")
                 elif file.get('days_in_current_status'):
@@ -12802,7 +12859,7 @@ class ContextBuilder:
                     # context, so the verified guides are the first thing lost.
                     # A fabricated MEP voting record earlier the same day cited
                     # a "WEB SUMMARY" entry as its source.
-                    _summary = (result.get('content') or '')[:1500]
+                    _summary = mark_passed_dates(result.get('content') or '', _brussels_today(), whole=True)[:1500]
                     sections.append(f"WEB SUMMARY (unverified web content, lowest source tier):")
                     sections.append(f"  {_summary}")
                     sections.append("")
@@ -12811,7 +12868,7 @@ class ContextBuilder:
                     sections.append(f"- {result['title']}")
                     if result.get('published_date'):
                         sections.append(f"  Published: {result['published_date']}")
-                    sections.append(f"  {result['content'][:500]}...")
+                    sections.append(f"  {mark_passed_dates(result['content'], _brussels_today(), whole=True)[:500]}...")
                     sections.append(f"  Source: {result['url']}")
                     sections.append("")
 
@@ -13135,7 +13192,14 @@ class ContextBuilder:
             sections.append("")
 
         # Build full context
-        full_context = "\n".join(sections)
+        # Last pass over everything that is about to be read (B217): past dates worded as still to
+        # come carry a note, and status values are written in words.
+        today = _brussels_today()
+        full_context = humanise_statuses(mark_passed_dates("\n".join(sections), today))
+        if PAST_NOTE in full_context:
+            full_context = (f"Dates marked{PAST_NOTE} are before today, {today.day} {today:%B %Y}. Never present "
+                            "them as upcoming or expected. Say what was planned for then and, unless a source "
+                            "reports the outcome, that the sources here do not record it.\n\n") + full_context
 
         # Truncate if too long
         if len(full_context) > max_length:
