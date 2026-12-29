@@ -1600,7 +1600,7 @@
       "sourceCaption": "I numeri contano i bandi aperti e in arrivo; i progetti finanziati contano sovvenzioni passate."
     },
     "unifiedFeed": {
-      "searchPlaceholder": "Cerca per titolo, organizzazione, programma...",
+      "searchPlaceholder": "Cerca per titolo...",
       "searchClear": "Cancella ricerca",
       "deadlineNoDeadline": "nessuna scadenza",
       "deadlineClosed": "chiuso",

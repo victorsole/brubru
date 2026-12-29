@@ -492,7 +492,7 @@ export const LegislativeFileDetail = () => {
                 {selectedFile.is_blocked && (
                   <span className="legislative-file-detail__blocked">⚠️ {t('myFilesTab.blocked')}</span>
                 )}
-                {selectedFile.days_in_current_status && (
+                {!!selectedFile.days_in_current_status && (
                   <span className="legislative-file-detail__days">
                     {t('myFilesTab.daysInStatus', { n: selectedFile.days_in_current_status })}
                   </span>

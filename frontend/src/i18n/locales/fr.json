@@ -4281,7 +4281,7 @@
       "sourceCaption": "Les chiffres comptent les appels ouverts et à venir ; les projets financés comptent des subventions passées."
     },
     "unifiedFeed": {
-      "searchPlaceholder": "Rechercher par titre, organisation, programme...",
+      "searchPlaceholder": "Rechercher par titre...",
       "searchClear": "Effacer la recherche",
       "deadlineNoDeadline": "pas d'échéance",
       "deadlineClosed": "fermé",

@@ -4281,7 +4281,7 @@
       "sourceCaption": "Numbers count open and forthcoming calls; funded projects counts past grants."
     },
     "unifiedFeed": {
-      "searchPlaceholder": "Search by title, organisation, programme...",
+      "searchPlaceholder": "Search by title...",
       "searchClear": "Clear search",
       "deadlineNoDeadline": "no deadline",
       "deadlineClosed": "closed",
