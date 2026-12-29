@@ -16,7 +16,7 @@ Created: February 2026
 
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 from sqlalchemy import or_
 from uuid import UUID
 from datetime import datetime
@@ -103,7 +103,9 @@ def get_items(
     procedure. Surface-not-ingest: no eMeeting rows are added to this feed.
     """
     try:
-        query = db.query(CommissionDocument)
+        # A list never shows the body and must not read it (B199, 29 Dec 2026: database egress).
+        query = db.query(CommissionDocument).options(
+            defer(CommissionDocument.text_body), defer(CommissionDocument.body_html))
         filters_applied = {}
 
         if doc_type:
@@ -281,7 +283,8 @@ def get_tracked_documents(
 
         items = []
         for track in tracks:
-            doc = db.query(CommissionDocument).filter(
+            doc = db.query(CommissionDocument).options(
+                defer(CommissionDocument.text_body), defer(CommissionDocument.body_html)).filter(
                 CommissionDocument.id == track.commission_document_id
             ).first()
 

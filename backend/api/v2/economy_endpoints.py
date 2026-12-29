@@ -91,6 +91,7 @@ class ProcurementItem(EconomyItem):
     tender_reference: Optional[str] = Field(None, description="The procedure's reference as published by the body, e.g. CEDEFOP/2026/OP/0012.")
     status: Optional[str] = Field(None, description="open | forthcoming | closed, as on the Funding & Tenders routes. 'open' only while the deadline is ahead.")
     deadline: Optional[datetime] = Field(None, description="Submission deadline; the extended closing date when the body extended it.")
+    contracting_authority: Optional[str] = Field(None, description="Who buys: the body itself, or every buyer of a joint procurement, separated by '; ', the others as TED names them. Null on calls for proposals (grants).")
 
 
 _BODY_NAME_DOC = "The body's name, as Brubru's directory of EU bodies gives it for body_code."
@@ -168,11 +169,22 @@ def _row_to_document(r, *, with_body: bool, self_url: str) -> ProcurementDocumen
     )
 
 
+_EEAS_AS_BUYER = "European External Action Service (EEAS)"     # one name, bought alone or with others
+
+
+def _contracting_authority(r) -> Optional[str]:
+    if getattr(r, "buys_with", None):
+        return f"{_EEAS_AS_BUYER}; {r.buys_with}"
+    buyer = getattr(r, "buyer", None)
+    return _EEAS_AS_BUYER if buyer and r.body_code == "eeas" else buyer
+
+
 def _row_to_item(r, *, with_body: bool, procurement: bool = False) -> EconomyItem:
     if procurement:
         return ProcurementItem(
             **_row_to_item(r, with_body=with_body).model_dump(),
             tender_reference=r.tender_reference, status=r.status, deadline=r.deadline,
+            contracting_authority=_contracting_authority(r),
         )
     return EconomyItem(
         id=r.id, body_code=r.body_code, item_type=r.item_type, title=r.title,
@@ -192,7 +204,36 @@ def _row_to_item(r, *, with_body: bool, procurement: bool = False) -> EconomyIte
 # of their files). Modules that reuse these lists over another table must project it too.
 _LIST_COLS = "id, body_code, item_type, title, summary, public_url, document_date, creation_date, source_kind, updated_at"
 _DETAIL_COLS = "id, body_code, item_type, title, summary, public_url, body_txt, body_html, document_date, creation_date, source_kind, updated_at"
-_PROCUREMENT_COLS = ", tender_reference, status, deadline"
+# contracting_authority means one thing across the funding lists: who buys. On a procurement item that is the body
+# itself; a joint EEAS procurement's other buyers are one line of the item's own text (services/scrapers/eeas_ted.py).
+_PROCUREMENT_COLS = (", tender_reference, status, deadline, "
+                     "CASE WHEN item_type IN ('tender', 'eoi_call', 'framework') THEN "
+                     "(SELECT b.name FROM economy_bodies b WHERE b.code = economy_items.body_code) END AS buyer, "
+                     "CASE WHEN body_code = 'eeas' THEN "
+                     "substring(body_txt, 'Joint procurement: the EEAS buys with ([^\\n]+)') END AS buys_with")
+
+
+# The EEAS's TED copy of a procedure is hidden while another EEAS row names that procedure or notice: the
+# site or the portal may list it after the TED step added it, and nothing removes the copy. By id it still answers.
+_NO_SECOND_EEAS_COPY = (
+    "NOT (coalesce(economy_items.source_kind, '') = 'eeas_ted' AND EXISTS (SELECT 1 FROM economy_items o "
+    "WHERE o.body_code = 'eeas' AND o.item_type = 'tender' AND coalesce(o.source_kind, '') <> 'eeas_ted'{live} AND ("
+    "strpos(concat_ws(' ', o.public_url, o.body_html, o.body_txt), "
+    "NULLIF(economy_items.tender_reference, '')) > 0 "
+    "OR strpos(concat_ws(' ', o.public_url, o.body_html, o.body_txt), economy_items.guid) > 0)))")
+
+
+# The EEAS website has two pages for some procedures, each linking the same Funding & Tenders tender: the item
+# with a deadline stays, then the one with the longest text, then the oldest. Hidden at query time, not marked: nothing is written, and a page
+# whose link changes, or whose twin is removed, is listed again by itself.
+_LINKED_TENDER = ("substring(concat_ws(' ', o.public_url, o.body_html, o.body_txt), "
+                  "'tender-details/([0-9a-fA-F-]{36})')")
+_ONE_EEAS_ITEM_A_PROCEDURE = (
+    "economy_items.id NOT IN (SELECT d.id FROM (SELECT o.id, " + _LINKED_TENDER + " AS linked, "
+    "row_number() OVER (PARTITION BY " + _LINKED_TENDER + " ORDER BY o.deadline IS NULL, "
+    "length(coalesce(o.body_txt, '')) DESC, o.creation_date, o.id) AS n "
+    "FROM economy_items o WHERE o.body_code = 'eeas' AND o.item_type = 'tender' "
+    "AND coalesce(o.source_kind, '') <> 'eeas_ted'__LIVE__) d WHERE d.linked IS NOT NULL AND d.n > 1)")
 
 
 def _list_items(db: Session, body_code: str, item_type: str, q, since, until, order,
@@ -201,6 +242,10 @@ def _list_items(db: Session, body_code: str, item_type: str, q, since, until, or
     where = ["body_code = :bc", "item_type = :it"]
     # migrations 360 and 390: gone from the source, or replaced; both kept by id
     where += live_where(db, include_removed=include_removed)
+    if (body_code, item_type) == ("eeas", "tender"):
+        live = "".join(f" AND {c}" for c in live_where(db, "o"))
+        where.append(_NO_SECOND_EEAS_COPY.format(live=live))
+        where.append(_ONE_EEAS_ITEM_A_PROCEDURE.replace("__LIVE__", live))
     params = {"bc": body_code, "it": item_type, "limit": limit, "offset": (page - 1) * limit}
     date_sort = _PROC_DATE_SORT if procurement else _DATE_SORT
     # The incremental-sync window and orders (23 Oct 2026): every factory list carried

@@ -19,7 +19,7 @@ Created: February 2026
 
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 from sqlalchemy import func, or_
 from uuid import UUID
 from datetime import datetime
@@ -78,7 +78,8 @@ def get_items(
 ) -> TextAdoptedListResponse:
     """Get adopted texts with optional filters."""
     try:
-        query = db.query(TextAdopted)
+        # A list never shows the body and must not read it (B199, 29 Dec 2026: database egress).
+        query = db.query(TextAdopted).options(defer(TextAdopted.full_text))
         filters_applied = {}
 
         if text_type:
@@ -272,7 +273,7 @@ def get_tracked_texts(
 
         items = []
         for track in tracks:
-            text_item = db.query(TextAdopted).filter(
+            text_item = db.query(TextAdopted).options(defer(TextAdopted.full_text)).filter(
                 TextAdopted.id == track.text_adopted_id
             ).first()
 

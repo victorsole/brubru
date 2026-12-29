@@ -35,6 +35,13 @@ def note_partial_read(what: str) -> None:
     _PARTIAL.append(what)
 
 
+def note_refused(what: str) -> None:
+    """A refusal met part-way, with items still to be written: sync_economy takes these at the end of the run
+    and reports them as "blocked by the site", as it does a refused page. Not a partial read. An entry is
+    free text; http_get's own are "<host> HTTP <code>"."""
+    _REFUSALS.append(what[:300])
+
+
 def take_partial_reads() -> list[str]:
     out = list(_PARTIAL)
     _PARTIAL.clear()
@@ -1107,7 +1114,7 @@ def snapshot_topics(body_code: str, base: str, paths, *, fetch_bodies: bool = Tr
         missed = f"{len(unread)} of {len(items) + len(unread)} topic pages not read: {', '.join(unread)}"
         if not items:
             # Every page refused is a wall (D12: degraded, never failed); anything else has failed.
-            refused = {r.split(" HTTP ")[0] for r in _REFUSALS}
+            refused = {r.split(" HTTP ")[0] for r in _REFUSALS if " HTTP " in r}
             if all(urlsplit(u).netloc in refused for u in unread):
                 raise SourceBlocked(missed)
             raise NothingRead(missed)

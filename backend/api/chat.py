@@ -31,6 +31,7 @@ from services.ai.citation_tracker import CitationTracker
 from services.ai.hybrid_legal_assistant import HybridLegalAssistant, get_hybrid_assistant
 from core.database import SessionLocal
 from core.config import settings as _app_settings
+from sqlalchemy.orm import load_only
 from models.chat import Chat, Message
 
 
@@ -372,7 +373,7 @@ def _get_chat_citations(chat_id_str: str) -> Optional[List[Dict]]:
         if not chat:
             return None
 
-        messages = db.query(Message).filter(
+        messages = db.query(Message).options(load_only(Message.citations)).filter(
             Message.chat_id == chat.id,
             Message.role == "assistant",
             Message.citations.isnot(None),

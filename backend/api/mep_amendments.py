@@ -19,7 +19,7 @@ from typing import Optional, List
 from collections import Counter
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 from sqlalchemy import func, cast, String
 
 from core.database import get_db
@@ -456,7 +456,10 @@ async def list_documents(
         if current_user.subscription_tier not in ['yellow', 'blue', 'admin']:
             raise HTTPException(status_code=403, detail="Yellow or Blue subscription required")
 
-        query = db.query(AmendmentDocument).filter(
+        # A list never shows the body and must not read it (B199, 29 Dec 2026: database egress).
+        query = db.query(AmendmentDocument).options(
+            defer(AmendmentDocument.text_body), defer(AmendmentDocument.body_html)
+        ).filter(
             AmendmentDocument.procedure_reference == procedure_ref
         ).order_by(AmendmentDocument.document_date.desc())
 

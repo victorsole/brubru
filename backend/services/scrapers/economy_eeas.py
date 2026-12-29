@@ -32,9 +32,11 @@ import asyncio
 import re
 from datetime import datetime, timezone
 
+from services.scrapers import eeas_ted
 from services.scrapers.challenge_guard import goto_or_stop, refuse_challenges
-from services.funding.agency_status import deadline_in_text, from_source
-from services.scrapers.economy_common import Item, clean, extract_html, is_outage_page
+from services.funding.agency_status import _first_date, from_source
+from services.scrapers.economy_common import (Item, SourceBlocked, clean, extract_html, is_outage_page,
+                                             note_partial_read, note_refused)
 
 _BASE = "https://www.eeas.europa.eu"
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -170,6 +172,103 @@ def tender_page_date(body_txt: str | None, deadline, today) -> datetime | None:
     return day
 
 
+# A delegation words its deadline its own way, in its own language: "Date limite pour la manifestation
+# d'interet : 15/10/2026", "express their interest no later than 27 November 2026", "by 7 August 2026". Only a date
+# after words that ask to send something counts: a page also prints launch, award and building-delivery dates.
+_LABEL = re.compile(r"\b(?:deadline|closing date|time[- ]limit|date limite|d[ée]lai d.envoi|fecha l[ií]mite|data limite|"
+                    r"plazo de presentaci[oó]n|plazo para presentar)\b", re.I)
+_BY = re.compile(r"\b(?:no later than|not later than|on or before|before|by)\b", re.I)
+_ASKS = re.compile(r"\b(?:interest|submi\w+|send|sent|receiv\w+|applications?|e-?mail)\b", re.I)
+_OTHER_DATE = re.compile(r"\b(?:occupation|available for|completion|completed|launch|indicative|indicativa|lancement)\b", re.I)
+_CONDITION = re.compile(r"\b(?:once|after|when|if)\s+(?:the\s+)?$", re.I)
+_CLOSED_WORDS = re.compile(r"\b(?:is|are|has been|now)\s+closed\b|\bhas (?:passed|expired)\b", re.I)
+_ARCHIVED = "THIS CONTENT HAS BEEN ARCHIVED"
+_FOREIGN_MONTHS = {
+    name: english for english, names in zip(_MONTHS, zip(
+        "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(),
+        "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()))
+    for name in names}
+
+
+def _plain_dates(s: str) -> str:
+    """French and Spanish months and two-digit years, rewritten as the date reader knows them."""
+    s = re.sub(r"\b(\d{1,2})(?:er)?(?:\s+de)?\s+(" + "|".join(_FOREIGN_MONTHS) + r")(?:\s+de)?\s+(\d{4})\b",
+               lambda m: f"{m.group(1)} {_FOREIGN_MONTHS[m.group(2).lower()]} {m.group(3)}", s, flags=re.I)
+    return re.sub(r"\b(\d{1,2}/\d{1,2}/)(\d{2})\b", r"\g<1>20\2", s)
+# The page's own date for launching the procedure.
+_LAUNCH = re.compile(r"(?:date (?:indicative|pr[ée]vue) de lancement|fecha (?:indicativa|prevista) de lanzamiento|"
+                     r"(?:indicative|estimated|expected|envisaged|planned) (?:date (?:of|for) (?:the )?launch|"
+                     r"launch(?:ing)? date))", re.I)
+_REFERENCE = re.compile(r"\bEEAS-PN-\d{4}-\d{6}\b")
+
+
+def _reference(title: str | None, body_txt: str | None) -> str | None:
+    """The notice's own reference: the first one in its title, else in its text."""
+    m = _REFERENCE.search(title or "") or _REFERENCE.search(body_txt or "")
+    return m.group(0) if m else None
+
+
+def _delegation(url: str | None) -> str | None:
+    m = re.search(r"/delegations/([^/]+)/", url or "")
+    return m.group(1) if m else None
+
+
+def closed_notices(pages) -> set:
+    """(delegation, reference) of the archived pages, from (title, body, url). The EEAS publishes one notice
+    on more than one page of a delegation, and only one may carry the banner."""
+    return {(place, ref) for title, body, url in pages
+            if (body or "")[:200].upper().find(_ARCHIVED) >= 0
+            and (place := _delegation(url)) and (ref := _reference(title, body))}
+
+
+def closed_by_twin(title, body_txt, url, closed: set, deadline: datetime | None, today) -> bool:
+    """An archived page closes another of the same delegation and reference, unless that page states a
+    deadline still to come. Another delegation's page never does: a reference has been used by two
+    (EEAS-PN-2026-000566, archived by the WTO mission and live at the UN mission, Geneva)."""
+    if deadline is not None and deadline.date() >= today:
+        return False
+    return (_delegation(url), _reference(title, body_txt)) in closed
+
+
+def eeas_deadline(body_txt: str | None, published: datetime | None = None) -> tuple[datetime | None, bool]:
+    """(the deadline a tender page states, whether it says it is closed). None when it states none; a date
+    before the page's own publication, or more than 400 days after it, is a slip on the page, not a deadline."""
+    s = _plain_dates(re.sub(r"\s+", " ", body_txt or ""))
+    closed = s[:200].upper().find(_ARCHIVED) >= 0
+    found = []      # (where, deadline)
+    for m in _LABEL.finditer(s):
+        if _CONDITION.search(s[max(0, m.start() - 30):m.start()]):
+            continue
+        window = s[m.end():m.end() + 150]
+        if _CLOSED_WORDS.search(window[:80]):
+            closed = True
+            continue
+        hit = _first_date(window)
+        if hit and not _OTHER_DATE.search(window[:hit[0]]):
+            found.append((m.start(), hit[1]))
+    for m in _BY.finditer(s):
+        if not _ASKS.search(s[max(0, m.start() - 200):m.start()]) or \
+                _OTHER_DATE.search(s[max(0, m.start() - 100):m.start()]):
+            continue
+        hit = _first_date(s[m.end():m.end() + 60])
+        if hit and hit[0] < 45:
+            found.append((m.start(), hit[1]))
+    launch = None
+    for m in _LAUNCH.finditer(s):
+        hit = _first_date(s[m.end():m.end() + 80])
+        if hit:
+            launch = hit[1].date()
+            break
+    # Interest cannot be asked for after the launch: such a date gives way to an earlier one. Alone, it stands
+    # (it is the date the EEAS shows on the page as the notice's deadline).
+    if launch and any(day.date() <= launch for _, day in found):
+        found = [(at, day) for at, day in found if day.date() <= launch]
+    for _, day in sorted(found):
+        if published is None or 0 <= (day.date() - published.date()).days <= 400:
+            return day, closed
+    return None, closed
+
+
 async def _render(page, url: str, *, scrolls: int = 0, settle_ms: int = 2500) -> str | None:
     try:
         await goto_or_stop(page, url, wait_until="networkidle", timeout=55000)
@@ -221,12 +320,18 @@ async def _scrape_listing(item_type: str, path: str, *, fetch_bodies: bool,
                     if item_type == "tender":
                         # The page's own labelled deadline ("Deadline for submission of tenders:
                         # 27/11/2026"); until 26 Oct 2026 no EEAS tender had a deadline or status.
-                        deadline, says_closed = deadline_in_text(it.body_txt)
+                        published = tender_page_date(it.body_txt, None, now.date())
+                        deadline, says_closed = eeas_deadline(it.body_txt, published)
                         it.document_date = tender_page_date(it.body_txt, deadline, now.date())
                         it.extras = {"tender_reference": None, "deadline": deadline,
                                      "status": from_source("closed" if says_closed else None,
                                                            deadline, now.date())}
         await b.close()
+    closed = closed_notices((it.title, it.body_txt, it.public_url) for it in items)
+    for it in items:
+        if it.item_type == "tender" and it.extras and closed_by_twin(
+                it.title, it.body_txt, it.public_url, closed, it.extras["deadline"], now.date()):
+            it.extras["status"] = "closed"
     return items
 
 
@@ -284,8 +389,31 @@ def ingest_eeas_events(*, fetch_bodies: bool = True) -> list[Item]:
 
 def ingest_eeas_tenders(*, fetch_bodies: bool = True) -> list[Item]:
     from services.scrapers.agency_procurement import with_portal_notices
-    return with_portal_notices("eeas", lambda: _run(_scrape_listing(
+    items = with_portal_notices("eeas", lambda: _run(_scrape_listing(
         "tender", _LISTINGS["tender"], fetch_bodies=fetch_bodies, scrolls=8, body_cap=60)))
+    try:
+        eeas_ted.label_open_notices(items)
+    except SourceBlocked as exc:
+        note_refused(f"EEAS: TED refused, open notices listed without their joint buyers; no portal history "
+                              f"and no TED notices this run ({exc})")
+        return items
+    except Exception as exc:  # noqa: BLE001 -- the notices are still listed
+        note_partial_read(f"EEAS: open notices listed without their joint buyers ({type(exc).__name__}: {exc})"[:300])
+    try:
+        items = items + eeas_ted.portal_history(items)
+    except SourceBlocked as exc:      # TED refused: nothing more is asked of it in this run
+        note_refused(f"EEAS: TED refused, no portal history and no TED notices this run ({exc})")
+        return items
+    except Exception as exc:  # noqa: BLE001 -- the EEAS's own rows are still written
+        note_partial_read(f"EEAS: its closed portal procedures could not be read ({type(exc).__name__}: {exc})"[:300])
+    try:
+        return items + eeas_ted.ted_tenders(items)[0]
+    except SourceBlocked as exc:
+        note_refused(f"EEAS: TED refused, no TED notices this run ({exc})")
+        return items
+    except Exception as exc:  # noqa: BLE001 -- the EEAS's own rows are still written
+        note_partial_read(f"EEAS: its TED notices could not be read ({type(exc).__name__}: {exc})"[:300])
+        return items
 
 
 def ingest_eeas_topics(*, fetch_bodies: bool = True) -> list[Item]:

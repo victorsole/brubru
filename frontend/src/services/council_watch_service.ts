@@ -7,7 +7,7 @@ export interface CouncilItem { kind: 'meeting' | 'outcome' | 'document' | 'regis
 export interface PermRep { code: string; name: string; region?: boolean; home: string; about?: string; who?: string; news?: string; }
 export interface CouncilStats { pi_active: boolean; upcoming_meetings: number; total_meetings: number; recent_outcomes: number; your_configurations: string[]; council_votes: number; council_documents?: number; register_documents?: number; register_upcoming?: number; }
 export const councilWatchService = {
-  list: async (myInterests: boolean, kind = 'all', search?: string): Promise<{ total: number; pi_active: boolean; items: CouncilItem[] }> => {
+  list: async (myInterests: boolean, kind = 'all', search?: string): Promise<{ total: number; listed: number; pi_active: boolean; items: CouncilItem[] }> => {
     const p = new URLSearchParams({ my_interests: String(myInterests), kind }); if (search) p.append('search', search);
     return (await axios.get(`${API_BASE}?${p}`, { headers: authHeaders() })).data;
   },

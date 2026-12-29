@@ -5,7 +5,7 @@ Handles compliance checking, gap analysis, and requirement extraction for EU law
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, BackgroundTasks
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 from sqlalchemy import and_, or_, func, case, text
 from typing import Any, Dict, List, Optional
 from datetime import datetime
@@ -35,6 +35,11 @@ from services.compliance.evidence_manifest import (
 )
 
 logger = logging.getLogger(__name__)
+
+# A law's row carries its whole text (HTML and plain). The lists here name the law and never show the text:
+# selecting it sent 78 MB for one cluster's requirements (29 Dec 2026).
+_LAW_NAME = load_only(EULaw.celex, EULaw.title)
+_LAW_LINE = load_only(EULaw.celex, EULaw.title, EULaw.date, EULaw.doc_type)
 
 router = APIRouter(prefix="/eu-law-comply", tags=["eu-law-comply"])
 
@@ -421,7 +426,7 @@ def get_cluster_details(
             )
 
         # Get laws in cluster with relationship types
-        cluster_laws = db.query(ClusterLaw, EULaw).join(
+        cluster_laws = db.query(ClusterLaw, EULaw).options(_LAW_LINE).join(
             EULaw, ClusterLaw.law_id == EULaw.id
         ).filter(
             ClusterLaw.cluster_id == cluster_id
@@ -510,7 +515,7 @@ def get_cluster_requirements(
             )
 
         # Build query
-        query = db.query(LawRequirement, EULaw).join(
+        query = db.query(LawRequirement, EULaw).options(_LAW_NAME).join(
             EULaw, LawRequirement.law_id == EULaw.id
         ).filter(
             LawRequirement.cluster_id == cluster_id
@@ -1235,7 +1240,7 @@ def get_analysis_results(
         ).first()
 
         # Get gap findings with requirement details
-        gap_findings = db.query(GapFinding, LawRequirement, EULaw).join(
+        gap_findings = db.query(GapFinding, LawRequirement, EULaw).options(_LAW_NAME).join(
             LawRequirement, GapFinding.requirement_id == LawRequirement.id
         ).join(
             EULaw, LawRequirement.law_id == EULaw.id
@@ -1457,7 +1462,7 @@ def get_user_analysis_history(
             ComplianceAnalysis.user_id == current_user.id
         ).order_by(
             ComplianceAnalysis.created_at.desc()
-        ).limit(limit)).offset(offset).all()
+        )).offset(offset).limit(limit).all()
 
         result = []
         for analysis, cluster in analyses:

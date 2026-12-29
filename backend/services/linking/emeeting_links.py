@@ -424,6 +424,34 @@ def emeeting_docs_for(
     return [dict(r) for r in rows]
 
 
+def _council_document_where(committees, keywords, search):
+    committees = [c for c in committees if c]
+    keywords = [k for k in keywords if k]
+    where = ["doc_kind = 'council_document'"]
+    params: dict = {}
+    lens = []
+    if committees:
+        lens.append("committee_code = ANY(:coms)")
+        params["coms"] = committees
+    for i, kw in enumerate(keywords):
+        lens.append(f"(title ILIKE :kw{i} OR item_title ILIKE :kw{i})")
+        params[f"kw{i}"] = f"%{kw}%"
+    if lens:
+        where.append("(" + " OR ".join(lens) + ")")
+    if search:
+        where.append("(title ILIKE :s OR item_title ILIKE :s OR reference ILIKE :s)")
+        params["s"] = f"%{search}%"
+    return where, params
+
+
+def count_council_watch_documents(db: Session, committees: Iterable[str] = (), keywords: Iterable[str] = (),
+                                  search: Optional[str] = None) -> int:
+    """How many distinct Council documents `council_watch_documents` would list without its limit."""
+    where, params = _council_document_where(committees, keywords, search)
+    return int(db.execute(text("SELECT count(DISTINCT coalesce(reference, document_key)) FROM ep_emeeting_documents "
+                               f"WHERE {' AND '.join(where)}"), params).scalar() or 0)
+
+
 def council_watch_documents(db: Session, committees: Iterable[str] = (), keywords: Iterable[str] = (),
                             search: Optional[str] = None, limit: int = 80) -> List[dict]:
     """Council texts transmitted to EP committees, for Council Watch (25 Sep 2026).
@@ -438,22 +466,8 @@ def council_watch_documents(db: Session, committees: Iterable[str] = (), keyword
     tabled in (from the user's interests) OR a keyword in its title / agenda item.
     Empty `committees` and `keywords` means no lens (the "All" view).
     """
-    committees = [c for c in committees if c]
-    keywords = [k for k in keywords if k]
-    where = ["doc_kind = 'council_document'"]
-    params: dict = {"lim": limit}
-    lens = []
-    if committees:
-        lens.append("committee_code = ANY(:coms)")
-        params["coms"] = committees
-    for i, kw in enumerate(keywords):
-        lens.append(f"(title ILIKE :kw{i} OR item_title ILIKE :kw{i})")
-        params[f"kw{i}"] = f"%{kw}%"
-    if lens:
-        where.append("(" + " OR ".join(lens) + ")")
-    if search:
-        where.append("(title ILIKE :s OR item_title ILIKE :s OR reference ILIKE :s)")
-        params["s"] = f"%{search}%"
+    where, params = _council_document_where(committees, keywords, search)
+    params["lim"] = limit
     rows = db.execute(text(f"""
         SELECT DISTINCT ON (coalesce(reference, document_key))
                reference, title, item_title, committee_code, meeting_date, procedure_ref,

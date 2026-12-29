@@ -27,11 +27,15 @@ from datetime import date
 from typing import Optional
 
 from sqlalchemy import and_, or_, func, desc, text
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from models.eu_law import EULaw
 
 logger = logging.getLogger(__name__)
+
+# What a result shows. The row also carries the law's whole text: a page of 20 results read 6 MB.
+_CARD = load_only(EULaw.celex, EULaw.title, EULaw.doc_type, EULaw.doc_type_normalized, EULaw.date,
+                  EULaw.policy_area, EULaw.oj_reference)
 
 
 @dataclass
@@ -115,7 +119,7 @@ class EULawSearchService:
         filters_applied = {}
 
         # Build base query
-        db_query = self.db.query(EULaw)
+        db_query = self.db.query(EULaw).options(_CARD)
         use_relevance_ordering = False
 
         # Text search
@@ -296,7 +300,7 @@ class EULawSearchService:
                 return results
 
         # Fallback: newest primary legislation in this policy area
-        laws = self.db.query(EULaw).filter(
+        laws = self.db.query(EULaw).options(_CARD).filter(
             and_(
                 EULaw.policy_area == policy_area,
                 EULaw.is_primary_legislation == True,
@@ -325,7 +329,7 @@ class EULawSearchService:
         Returns:
             SearchResult or None if not found
         """
-        law = self.db.query(EULaw).filter(EULaw.celex == celex).first()
+        law = self.db.query(EULaw).options(_CARD).filter(EULaw.celex == celex).first()
         if not law:
             return None
 
@@ -354,12 +358,12 @@ class EULawSearchService:
             List of related laws
         """
         # Get the reference law
-        reference = self.db.query(EULaw).filter(EULaw.celex == celex).first()
+        reference = self.db.query(EULaw).options(_CARD).filter(EULaw.celex == celex).first()
         if not reference:
             return []
 
         # Find related by policy area
-        query = self.db.query(EULaw).filter(
+        query = self.db.query(EULaw).options(_CARD).filter(
             and_(
                 EULaw.celex != celex,
                 EULaw.policy_area == reference.policy_area
