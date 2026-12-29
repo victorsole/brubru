@@ -536,7 +536,6 @@
       "register": "Council register",
       "registers": "Council register (working parties, agendas)",
       "kpiRegister": "register documents",
-      "kpiRegisterLatest": "register documents in the newest {{n}} searched",
       "registerMeets": "From the Council register ({{ref}}). The meeting is on {{date}}.",
       "registerDoc": "From the Council register ({{ref}})."
     },

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
+import time
 from datetime import date, timedelta
 from typing import List, Optional
 
@@ -51,13 +53,20 @@ def _pi(user: User):
 
 
 # The lists show the newest rows only, so each tile counts its list's own query, never the rows fetched.
-_REGISTER_CANDIDATES = 2000
-# The interest lens reads a short document whole and only the head of a long one; no other view reads the text.
-# Selecting all of it sent about 61 MB from the database on every load (B199, 29 Dec 2026).
+_REGISTER_LISTED = 2000
+_REGISTER = "source_slug = 'consilium_register' AND category = 'document'"
+# The interest lens reads a short document whole and only the head of a long one: a long report mentions
+# everything (a 72,000-character macro-financial paper reached a copper refiner on "energy" and "nature"),
+# so it must match on its title. _LENS_TSV is the expression of idx_inst_pub_council_lens (migration 401):
+# change them together, or the database reads every document again (about 50 s a load, B212).
 _LENS_WHOLE_BELOW, _LENS_HEAD = 15000, 3000
-_LENS_TEXT = (f"CASE WHEN length(html_content) < {_LENS_WHOLE_BELOW} THEN html_content "
-              f"ELSE left(html_content, {_LENS_HEAD}) END AS html_content, "
-              f"length(html_content) < {_LENS_WHOLE_BELOW} AS short")
+_LENS_TSV = ("to_tsvector('simple'::regconfig, CASE WHEN octet_length(html_content) < "
+             f"{_LENS_WHOLE_BELOW} THEN html_content ELSE left(html_content, {_LENS_HEAD}) END)")
+_SHORT_KEYWORDS = 3                       # distinct interest words that make a short document relevant
+# The list and the tiles are asked for together and need the same matching: done once, kept a few minutes.
+_LENS_SECONDS, _LENS_KEPT = 300, 64
+_LENS_CACHE: dict = {}
+_LENS_LOCKS: dict = {}
 
 
 def _meeting_query(db, user, my_interests, search):
@@ -160,80 +169,112 @@ _CONFIG_NAME = {
 }
 
 
+def _tsquery(keyword: str) -> tuple:
+    """A keyword as (a text-search query, whether its pattern must confirm it). One word is exact in the index,
+    as a stem ("industr" finds "industry") unless padded with spaces (" ai "). Several words are asked for
+    anywhere in the text and the pattern then checks they stand together: asking the index for the phrase made
+    the database rebuild each candidate's index entry, 1.7 s for "data act" alone."""
+    words = re.findall(r"[a-z0-9]+", keyword.lower())
+    if not words:
+        return "", False
+    words[-1] += "" if keyword != keyword.strip() else ":*"
+    return " & ".join(words), len(words) > 1
+
+
+def _lens_sql(configs, kws) -> tuple:
+    """(WITH clause, condition, parameters) of the documents that are relevant to these interests: an interest
+    word in the title, one of the user's Council configurations (its name in the title, or its code in the
+    document header), or a short document whose text holds three distinct interest words."""
+    params: dict = {}
+    ors, ctes = [], []
+    # Word-boundary regex, not ILIKE: "sme" matched inside "assessment" (28 Sep 2026). \y is PostgreSQL's
+    # boundary. Boundary at the start only, so stems match; at both ends for keywords padded with spaces.
+    alts, queries = [], []
+    for kw in sorted(kws):
+        core = re.escape(kw.strip().lower())
+        if not core:
+            continue
+        alts.append(rf"\y{core}\y" if kw != kw.strip() else rf"\y{core}")
+        query, confirm = _tsquery(kw)
+        if query:
+            queries.append((query, alts[-1] if confirm else None))
+    if alts:
+        ors.append("title ~* :kwrx")
+        params["kwrx"] = "(" + "|".join(alts) + ")"
+    codes = []
+    for j, code in enumerate(sorted(configs)):
+        ors.append(f"title ILIKE :cn{j}")
+        params[f"cn{j}"] = f"%{_CONFIG_NAME.get(code, code)}%"
+        codes.append(f"(oj <-> cons <-> {code.lower()})")
+    if codes:
+        ctes.append(f"code_hits AS (SELECT id FROM institutional_publications WHERE {_REGISTER} "
+                    f"AND {_LENS_TSV} @@ to_tsquery('simple', :codes))")
+        ors.append("id IN (SELECT id FROM code_hits)")
+        params["codes"] = " | ".join(codes)
+    if len(queries) >= _SHORT_KEYWORDS:
+        each = " UNION ALL ".join(
+            f"SELECT id FROM institutional_publications WHERE {_REGISTER} "
+            f"AND octet_length(html_content) < {_LENS_WHOLE_BELOW} AND {_LENS_TSV} @@ to_tsquery('simple', :q{i})"
+            + (f" AND html_content ~* :p{i}" if pattern else "")
+            for i, (_, pattern) in enumerate(queries))
+        ctes.append(f"short_hits AS (SELECT id FROM ({each}) h GROUP BY id HAVING count(*) >= {_SHORT_KEYWORDS})")
+        ors.append("id IN (SELECT id FROM short_hits)")
+        params.update({f"q{i}": q for i, (q, _) in enumerate(queries)})
+        params.update({f"p{i}": p for i, (_, p) in enumerate(queries) if p})
+    return ("WITH " + ", ".join(ctes) if ctes else ""), "(" + " OR ".join(ors) + ")" if ors else "", params
+
+
+def _register_query(db, search, today: str, lens=None) -> tuple:
+    """(the newest rows, how many match, how many of those meet from today on)."""
+    from sqlalchemy import text as _text
+    with_, condition, params = lens or ("", "", {})
+    where, params = _REGISTER + (f" AND {condition}" if condition else ""), {**params, "today": today}
+    if search:
+        where += " AND (title ILIKE :s OR external_id ILIKE :s)"
+        params["s"] = f"%{search}%"
+    rows = db.execute(_text(f"""
+        {with_}
+        SELECT external_id, title, url, published_date, extra_metadata->>'meeting_date' AS meeting_date,
+               left(coalesce(summary, ''), 600) AS summary, count(*) OVER () AS matched,
+               count(CASE WHEN extra_metadata->>'meeting_date' >= :today THEN 1 END) OVER () AS upcoming
+          FROM institutional_publications
+         WHERE {where}
+         ORDER BY coalesce((extra_metadata->>'meeting_date')::date, published_date) DESC NULLS LAST, external_id
+         LIMIT {_REGISTER_LISTED}"""), params).mappings().all()
+    return (rows, int(rows[0]["matched"]), int(rows[0]["upcoming"])) if rows else ([], 0, 0)
+
+
+def _lens_register(db, user, search) -> tuple:
+    """_register_query under the user's interests, shared by the list and the tiles for a few minutes."""
+    configs, kws = _pi(user)
+    if not configs and not kws:
+        return [], 0, 0
+    today = date.today().isoformat()
+    key = (frozenset(configs), frozenset(kws), search or "", today)
+    with _LENS_LOCKS.setdefault(key, threading.Lock()):      # the second caller waits for the first's answer
+        held = _LENS_CACHE.get(key)
+        if held and time.monotonic() - held[0] < _LENS_SECONDS:
+            return held[1]
+        lens = _lens_sql(configs, kws)
+        found = _register_query(db, search, today, lens) if lens[1] else ([], 0, 0)
+        if len(_LENS_CACHE) >= _LENS_KEPT:
+            _LENS_CACHE.clear()
+            _LENS_LOCKS.clear()
+        _LENS_CACHE[key] = (time.monotonic(), found)
+        return found
+
+
 def _register_items(db, user, my_interests, search, seen: Optional[dict] = None) -> List[dict]:
     """The Council's OWN register (28 Sep 2026): working-party meeting notices,
     Council and Coreper agendas and standard documents, discovered by reference on
     data.consilium (scripts/discover_council_documents.py). The layer below the
     ministerial meetings: which working party meets on what, and when.
 
-    Lens: a keyword of the user's interests in the title or the document text (an
-    agenda names its files in its items), or one of the user's Council
-    configurations (its heading name, or its code in the document header)."""
-    from sqlalchemy import text as _text
-    where = ["source_slug = 'consilium_register'", "category = 'document'"]
-    params: dict = {}
-    if my_interests:
-        configs, kws = _pi(user)
-        lens = []
-        # Word-boundary regex, not ILIKE: on full document text the keyword "sme"
-        # matched inside "assessment", so every Council document passed every lens
-        # (28 Sep 2026). \y is PostgreSQL's boundary (\b is a backspace there).
-        # Boundary at the start only, so stems ("industr") still match; at both
-        # ends for keywords deliberately padded with spaces (" ai ").
-        alts = []
-        for kw in sorted(kws):
-            core = re.escape(kw.strip().lower())
-            if not core:
-                continue
-            alts.append(rf"\y{core}\y" if kw != kw.strip() else rf"\y{core}")
-        if alts:
-            lens.append("(title ~* :kwrx OR html_content ~* :kwrx)")
-            params["kwrx"] = "(" + "|".join(alts) + ")"
-        for j, code in enumerate(sorted(configs)):
-            lens.append(f"(html_content ILIKE :cc{j} OR title ILIKE :cn{j})")
-            params[f"cc{j}"] = f"%OJ CONS {code}%"
-            params[f"cn{j}"] = f"%{_CONFIG_NAME.get(code, code)}%"
-        if not lens:
-            return []
-        where.append("(" + " OR ".join(lens) + ")")
-    if search:
-        where.append("(title ILIKE :s OR external_id ILIKE :s)")
-        params["s"] = f"%{search}%"
-    rows = db.execute(_text(f"""
-        SELECT external_id, title, url, published_date, extra_metadata->>'meeting_date' AS meeting_date,
-               left(coalesce(summary, ''), 600) AS summary
-               {', ' + _LENS_TEXT if my_interests else ''}
-          FROM institutional_publications
-         WHERE {' AND '.join(where)}
-         ORDER BY coalesce((extra_metadata->>'meeting_date')::date, published_date) DESC NULLS LAST, external_id
-         LIMIT {_REGISTER_CANDIDATES}"""), params).mappings().all()
+    `seen` receives how many match and how many of those are still to meet."""
+    rows, matched, upcoming = (_lens_register(db, user, search) if my_interests
+                               else _register_query(db, search, date.today().isoformat()))
     if seen is not None:
-        seen["capped"] = len(rows) >= _REGISTER_CANDIDATES
-    if my_interests:
-        # SQL finds candidates; relevance is decided here. Council documents are long
-        # and span many topics, so interest words are common in their text ("economic"
-        # in 43% of them, "environment" 34%): a keyword must be in the TITLE, or the
-        # document must be one of the user's Council configurations, or its text must
-        # carry at least three distinct keywords (the rule the PQ digest uses).
-        configs, kws = _pi(user)
-        rxs = [re.compile(r"\b" + re.escape(k.strip().lower()) + (r"\b" if k != k.strip() else ""))
-               for k in kws if k.strip()]
-        cfg = [(f"oj cons {c.lower()}", _CONFIG_NAME.get(c, c).lower()) for c in configs]
-
-        def relevant(r) -> bool:
-            title = (r["title"] or "").lower()
-            body = (r["html_content"] or "").lower()
-            if any(rx.search(title) for rx in rxs):
-                return True
-            if any(code in body[:3000] or name in title for code, name in cfg):
-                return True
-            # Only in SHORT documents (notices, agendas, short notes), where every term
-            # is an agenda item. A long report mentions everything: a 72,000-character
-            # macro-financial assistance paper reached a copper refiner on "energy",
-            # "emission" and "nature". Long documents must match on their title.
-            return bool(r["short"]) and sum(1 for rx in rxs if rx.search(body)) >= 3
-
-        rows = [r for r in rows if relevant(r)]
+        seen.update(matched=matched, upcoming=upcoming)
     out = []
     for r in rows:          # the list endpoint paginates
         when = r["meeting_date"] or (r["published_date"].isoformat() if r["published_date"] else None)
@@ -266,13 +307,12 @@ def _register_count(db, search, today: str):
 
 
 def _register_figures(db, user, my_interests, today: str):
-    """(documents, upcoming, capped). Without the lens both are counted in the database. With it, relevance
-    is decided on the newest candidates only, so `capped` says when older documents were not looked at."""
+    """(documents, upcoming): every document that matches, not the rows the list holds."""
     if not my_interests:
-        return (*_register_count(db, None, today), False)
+        return _register_count(db, None, today)
     seen: dict = {}
-    items = _register_items(db, user, my_interests, None, seen)
-    return len(items), sum(1 for r in items if (r["meeting_date"] or "") >= today), seen.get("capped", False)
+    _register_items(db, user, my_interests, None, seen)
+    return seen["matched"], seen["upcoming"]
 
 
 @router.get("")
@@ -287,8 +327,7 @@ def list_activity(
 ):
     """Unified Council activity feed (meetings, outcomes, Council documents and the Council's own register), PI-filtered, newest first.
 
-    `total` counts everything that matches; `listed` is how many of them paging reaches (the newest of each kind).
-    `register_searched` is set when the interest lens looked at only that many of the newest register documents."""
+    `total` counts everything that matches; `listed` is how many of them paging reaches (the newest of each kind)."""
     _require_yellow(user)
     items: List[dict] = []
     total, seen = 0, {}
@@ -304,11 +343,10 @@ def list_activity(
     if kind in ("all", "register"):
         register = _register_items(db, user, my_interests, search, seen)
         items += register
-        total += len(register) if my_interests else _register_count(db, search, date.today().isoformat())[0]
+        total += seen.get("matched", 0) if my_interests else _register_count(db, search, date.today().isoformat())[0]
     items.sort(key=lambda x: x["date"] or "", reverse=True)
     pi_active = my_interests and bool(any(_pi(user)))
     return {"total": total, "listed": len(items), "pi_active": pi_active,
-            "register_searched": _REGISTER_CANDIDATES if my_interests and seen.get("capped") else None,
             "items": items[offset:offset + limit]}
 
 
@@ -406,7 +444,7 @@ def stats(
     configs, _kws = _pi(user)
     meetings = _meeting_query(db, user, my_interests, None)
     today = date.today()
-    register, register_upcoming, register_capped = _register_figures(db, user, my_interests, today.isoformat())
+    register, register_upcoming = _register_figures(db, user, my_interests, today.isoformat())
     council_votes = db.query(func.count(EpVote.id)).filter(EpVote.level == "council").scalar() or 0
     present_configs = meetings.with_entities(EUCalendarEvent.council_configuration).distinct().all()
     return {
@@ -420,5 +458,4 @@ def stats(
         "council_documents": count_council_watch_documents(db, *_document_lens(user, my_interests)),
         "register_documents": register,
         "register_upcoming": register_upcoming,
-        "register_searched": _REGISTER_CANDIDATES if register_capped else None,
     }

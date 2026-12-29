@@ -536,7 +536,6 @@
       "register": "Raadsregister",
       "registers": "Raadsregister (werkgroepen, agenda's)",
       "kpiRegister": "registerdocumenten",
-      "kpiRegisterLatest": "registerdocumenten in de {{n}} nieuwste doorzochte",
       "registerMeets": "Uit het Raadsregister ({{ref}}). De vergadering is op {{date}}.",
       "registerDoc": "Uit het Raadsregister ({{ref}})."
     },

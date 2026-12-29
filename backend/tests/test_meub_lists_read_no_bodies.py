@@ -100,7 +100,7 @@ def test_the_mep_ranking_reads_no_question_text(monkeypatch):
 
 
 @pytest.mark.parametrize("lens", [False, True])
-def test_the_council_register_reads_text_only_under_the_interest_filter_and_only_what_it_reads(monkeypatch, lens):
+def test_the_council_register_never_selects_the_document_text(monkeypatch, lens):
     sent = []
 
     class _Rows:
@@ -115,28 +115,8 @@ def test_the_council_register_reads_text_only_under_the_interest_filter_and_only
             sent.append(str(sql))
             return _Rows()
 
-    monkeypatch.setattr(council_watch, "_pi", lambda _u: ({"TTE"}, {"digital"}))
+    monkeypatch.setattr(council_watch, "_pi", lambda _u: ({"TTE"}, {"digital", "cyber", "energy"}))
+    council_watch._LENS_CACHE.clear()
     council_watch._register_items(_Capture(), _USER, lens, None)
-    selected = sent[0].split("FROM")[0]
-    if not lens:
-        assert "html_content" not in selected
-    else:
-        assert council_watch._LENS_TEXT in selected
-        assert "CASE WHEN length(html_content) < 15000 THEN html_content ELSE left(html_content, 3000) END" in selected
-
-
-def test_a_long_document_cut_to_its_head_does_not_pass_the_short_document_rule(monkeypatch):
-    head = "digital cyber energy"
-    rows = [{"external_id": i, "title": "Agenda", "url": "u", "published_date": None, "meeting_date": None,
-             "summary": "", "html_content": head, "short": short} for i, short in (("long", False), ("short", True))]
-
-    class _Rows:
-        def mappings(self):
-            return self
-
-        def all(self):
-            return rows
-
-    monkeypatch.setattr(council_watch, "_pi", lambda _u: (set(), {"digital", "cyber", "energy"}))
-    got = council_watch._register_items(types.SimpleNamespace(execute=lambda *a, **k: _Rows()), _USER, True, None)
-    assert [g["reference"] for g in got] == ["short"]
+    selected = sent[0].split("SELECT external_id")[1].split("FROM")[0]
+    assert "html_content" not in selected

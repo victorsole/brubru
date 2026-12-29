@@ -536,7 +536,6 @@
       "register": "Registre del Consell",
       "registers": "Registre del Consell (grups de treball, ordres del dia)",
       "kpiRegister": "documents del registre",
-      "kpiRegisterLatest": "documents del registre entre els {{n}} més recents examinats",
       "registerMeets": "Del registre del Consell ({{ref}}). La reunió és el {{date}}.",
       "registerDoc": "Del registre del Consell ({{ref}})."
     },

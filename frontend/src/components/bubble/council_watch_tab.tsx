@@ -125,9 +125,7 @@ export function CouncilWatchTab() {
             <div className="cwatch-kpi"><Icon path={mdiFileDocumentOutline} size={0.9} /><div><b>{stats.council_documents}</b><span>{t('bubble.cwatch.kpiDocuments', 'Council documents')}</span></div></div>
           )}
           {typeof stats.register_documents === 'number' && (
-            <div className="cwatch-kpi"><Icon path={mdiClipboardTextOutline} size={0.9} /><div><b>{stats.register_documents}</b><span>{stats.register_searched
-              ? t('bubble.cwatch.kpiRegisterLatest', 'register documents in the newest {{n}} searched', { n: stats.register_searched.toLocaleString(i18n.language) })
-              : t('bubble.cwatch.kpiRegister', 'register documents')}</span></div></div>
+            <div className="cwatch-kpi"><Icon path={mdiClipboardTextOutline} size={0.9} /><div><b>{stats.register_documents.toLocaleString(i18n.language)}</b><span>{t('bubble.cwatch.kpiRegister', 'register documents')}</span></div></div>
           )}
           <div className="cwatch-kpi cwatch-kpi--configs">
             <Icon path={mdiDomain} size={0.9} />

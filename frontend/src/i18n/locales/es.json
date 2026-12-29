@@ -536,7 +536,6 @@
       "register": "Registro del Consejo",
       "registers": "Registro del Consejo (grupos de trabajo, órdenes del día)",
       "kpiRegister": "documentos del registro",
-      "kpiRegisterLatest": "documentos del registro entre los {{n}} más recientes examinados",
       "registerMeets": "Del registro del Consejo ({{ref}}). La reunión es el {{date}}.",
       "registerDoc": "Del registro del Consejo ({{ref}})."
     },
