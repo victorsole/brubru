@@ -97,6 +97,8 @@ interface EUComplyPageProps {
 
 export const EUComplyPage = ({ isSidebarOpen }: EUComplyPageProps) => {
   const { t } = useTranslation();
+  const user = useAuth((state) => state.user);
+  const hasProfessional = user?.subscription_tier === 'blue' || user?.role === 'admin';
   const navigate = useNavigate();
   const [viewState, setViewState] = useState<ViewState>('select');
   const [selectedCluster, setSelectedCluster] = useState<LawCluster | null>(null);
@@ -346,10 +348,12 @@ export const EUComplyPage = ({ isSidebarOpen }: EUComplyPageProps) => {
               </div>
             </div>
             <div className="eu-comply-page__header-actions">
-              <div className="eu-comply-page__tier-notice">
-                <span className="mdi mdi-information-outline"></span>
-                {t('comply.tierNotice')}
-              </div>
+              {!hasProfessional && (
+                <div className="eu-comply-page__tier-notice">
+                  <span className="mdi mdi-information-outline"></span>
+                  {t('comply.tierNotice')}
+                </div>
+              )}
               <button
                 className="eu-comply-page__sidebar-toggle"
                 onClick={toggleHistorySidebar}
