@@ -301,7 +301,9 @@ export const UnifiedOpportunityFeed = ({ source, matchSubSource = 'all', initial
           )}
         </div>
       ) : (
-        personalised && (
+        // Only once the feed has answered: personalisedApplied is false while it loads, and the
+        // hint told users with hundreds of interests that they had none (29 Dec 2026 audit).
+        personalised && !loading && !error && (
           <div className="tenderator-feed__lens tenderator-feed__lens--empty">
             <span className="mdi mdi-information-outline" aria-hidden="true" />
             {t('tenderator.unifiedFeed.noInterestsSet')} <a href="/my-eu-bubble?tab=policy-interests">{t('tenderator.unifiedFeed.addInterestsCTA')}</a>.
