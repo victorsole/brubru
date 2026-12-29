@@ -163,7 +163,7 @@ def get_conversation_quality_list(
         ChatAnalytics.conversation_id
     ).order_by(
         func.max(ChatAnalytics.created_at).desc()
-    ).limit(limit)).offset(offset).all()
+    ), ChatAnalytics.conversation_id).offset(offset).limit(limit).all()
 
     return {
         'conversations': [

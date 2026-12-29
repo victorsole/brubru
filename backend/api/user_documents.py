@@ -503,10 +503,10 @@ def get_document_stats(
         by_policy_area = {area: count for area, count in policy_area_query if area}
 
         # Total word count
-        documents = db.query(UserDocument).filter(
+        # Counted in the database: reading every document to count its words sent all of them here.
+        total_words = db.query(func.coalesce(func.sum(func.regexp_count(UserDocument.content, r"\S+")), 0)).filter(
             UserDocument.user_id == current_user.id
-        ).all()
-        total_words = sum(doc.word_count for doc in documents)
+        ).scalar()
 
         # Most viewed
         most_viewed = db.query(UserDocument).filter(

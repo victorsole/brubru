@@ -248,7 +248,7 @@ def stakeholder_directory(
         if term:
             qry = qry.filter(LegislativeCarriage.title.ilike(f"%{term}%"))
         total = qry.count()
-        rows = stable(qry.order_by(LegislativeCarriage.title).limit(page_size)).offset(off).all()
+        rows = stable(qry.order_by(LegislativeCarriage.title)).offset(off).limit(page_size).all()
         items = [{
             "id": f"file:{c.oeil_procedure_ref or c.file_id}", "type": "file", "institution": "file",
             "label": c.title or c.oeil_procedure_ref or "File", "sublabel": c.oeil_procedure_ref,

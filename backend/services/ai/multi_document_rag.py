@@ -15,7 +15,7 @@ from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass
 import asyncio
 from sqlalchemy import or_, and_, func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from services.embeddings.embedding_service import EmbeddingService, get_embedding_service
 from services.ai.huggingface_service import get_huggingface_service
@@ -23,6 +23,9 @@ from core.database import SessionLocal
 from models.eu_law import EULaw, LawCluster, ClusterLaw
 
 logger = logging.getLogger(__name__)
+
+# A law's metadata never needs its text.
+_NO_TEXT = (defer(EULaw.body_html), defer(EULaw.body_txt))
 
 
 @dataclass
@@ -247,7 +250,7 @@ class MultiDocumentRAG:
             # Search in title and policy_area with language filter
             # Language is stored in extra_metadata JSON field
             query_lower = query.lower()
-            results = db.query(EULaw).filter(
+            results = db.query(EULaw).options(*_NO_TEXT).filter(
                 and_(
                     EULaw.is_primary_legislation == True,
                     or_(
@@ -358,7 +361,7 @@ class MultiDocumentRAG:
                     continue
 
                 # Find documents that cite this law
-                citing_laws = db.query(EULaw).filter(
+                citing_laws = db.query(EULaw).options(*_NO_TEXT).filter(
                     EULaw.citations.any(doc.get('celex', ''))
                 ).limit(self.max_related_docs).all()
 
@@ -402,7 +405,7 @@ class MultiDocumentRAG:
                     continue
 
                 # Find documents based on this law
-                based_on_laws = db.query(EULaw).filter(
+                based_on_laws = db.query(EULaw).options(*_NO_TEXT).filter(
                     EULaw.legal_basis.any(celex)
                 ).limit(self.max_related_docs).all()
 
