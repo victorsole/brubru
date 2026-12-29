@@ -153,7 +153,7 @@ class _FileRows:
     def execute(self, statement, params):
         if str(statement).startswith("DELETE"):
             self.deleted = params["pks"]
-            return None
+            return _Row(fetchall=lambda: [(pk,) for pk in params["pks"]])
         rows = [_Row(_mapping={"id": "0001", "external_id": params["ids"][0], "title": "x"})]
         return _Row(fetchall=lambda: rows)
 

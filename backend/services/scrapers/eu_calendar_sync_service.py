@@ -391,13 +391,16 @@ class EUCalendarSyncService:
         ids = sorted(e["external_id"] for e in held if e["start_date"] >= date.today())
         if not ids:
             return 0
-        where = (
-            "e.source = 'council_calendar_json' AND e.external_id = ANY(:ids) "
-            "AND NOT EXISTS (SELECT 1 FROM user_calendar_subscriptions s WHERE s.event_id = e.id) "
+        # Both statements carry the user checks. Deleting an event removes its subscriptions and
+        # archives with it (ON DELETE CASCADE), so the DELETE must not rely on what was read before.
+        untouched = (
+            "NOT EXISTS (SELECT 1 FROM user_calendar_subscriptions s WHERE s.event_id = e.id) "
             "AND NOT EXISTS (SELECT 1 FROM user_calendar_event_archives a WHERE a.event_id = e.id)"
         )
-        rows = [dict(r._mapping) for r in db.execute(
-            text(f"SELECT e.* FROM eu_calendar_events e WHERE {where}"), {"ids": ids}).fetchall()]
+        # FOR UPDATE: nobody can subscribe to one of these rows between this read and the commit.
+        rows = [dict(r._mapping) for r in db.execute(text(
+            "SELECT e.* FROM eu_calendar_events e WHERE e.source = 'council_calendar_json' "
+            f"AND e.external_id = ANY(:ids) AND {untouched} FOR UPDATE"), {"ids": ids}).fetchall()]
         if not rows:
             return 0
         try:
@@ -405,9 +408,9 @@ class EUCalendarSyncService:
         except Exception as e:  # noqa: BLE001
             logger.error(f"[ERROR] Council file rows not removed: their backup was not written ({e})")
             return 0
-        db.execute(text("DELETE FROM eu_calendar_events WHERE id = ANY(CAST(:pks AS uuid[]))"),
-                   {"pks": [str(r["id"]) for r in rows]})
-        return len(rows)
+        return len(db.execute(text(
+            f"DELETE FROM eu_calendar_events e WHERE e.id = ANY(CAST(:pks AS uuid[])) AND {untouched} "
+            "RETURNING e.id"), {"pks": [str(r["id"]) for r in rows]}).fetchall())
 
     def sync_ecb_meetings(self, year: int) -> Dict[str, Any]:
         """Sync ECB Governing Council meetings from static JSON."""
