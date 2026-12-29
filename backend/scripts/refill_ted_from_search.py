@@ -83,8 +83,12 @@ def read_day(session: requests.Session, day, pause: float) -> dict:
         if not batch or not token:
             break
         body["iterationNextToken"] = token
-    if data.get("timedOut") or len(notices) < int(data.get("totalNoticeCount") or 0):
-        raise Stopped(f"TED's answer for {day} is incomplete ({len(notices)} of {data.get('totalNoticeCount')})")
+    if data.get("timedOut"):
+        raise Stopped(f"TED timed out on {day}")
+    if len(notices) < int(data.get("totalNoticeCount") or 0):
+        # TED's count is sometimes one above what its pages hold (18 Dec 2026: 4,727 of 4,728). What
+        # was not sent stays a target; nothing wrong can be written from what was.
+        print(f"[WARN] {day}: TED sent {len(notices)} of the {data.get('totalNoticeCount')} it counts", flush=True)
     return notices
 
 

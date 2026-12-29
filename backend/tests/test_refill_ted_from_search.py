@@ -131,3 +131,21 @@ def test_a_dropped_connection_is_asked_once_more_and_no_more(db, monkeypatch, ca
     Dropping.times = 2
     assert job.main([]) == 1 and len(drops) == 2
     assert "Stopped: closed" in capsys.readouterr().out
+
+
+def test_a_count_one_above_the_pages_warns_and_a_timeout_stops(db, monkeypatch, capsys):
+    class Short(_Session):
+        extra = {"totalNoticeCount": 4}
+
+        def post(self, url, json, timeout):
+            answer = super().post(url, json, timeout)
+            body = {**answer.json(), **self.extra}
+            answer.json = lambda: body
+            return answer
+
+    monkeypatch.setattr(job.requests, "Session", Short)
+    assert job.main([]) == 0
+    assert "TED sent 3 of the 4 it counts" in capsys.readouterr().out
+    Short.extra = {"timedOut": True}
+    assert job.main([]) == 1
+    assert "TED timed out" in capsys.readouterr().out
