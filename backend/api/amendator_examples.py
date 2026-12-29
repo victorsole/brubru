@@ -61,7 +61,7 @@ class MyAmendableFile(BaseModel):
             description=(
                 "**What it does**\nLists the legislative files you track that can be "
                 "opened in Amendator (proposals still open, with a EUR-Lex document; "
-                "adopted, completed and withdrawn files are left out), so you can amend "
+                "adopted, completed, withdrawn and rejected files are left out), so you can amend "
                 "a dossier you already follow.\n\n"
                 "**When to use it**\nThe 'Amend a file you track' row in the Amendator "
                 "input panel.\n\n"
