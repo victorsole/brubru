@@ -32,6 +32,7 @@ import requests  # noqa: E402
 
 from services.retention import FLOOR  # noqa: E402
 from services.scrapers import economy_common as ec  # noqa: E402
+from services.scrapers.agency_consultations import CHECK_ADDRESS  # noqa: E402
 
 PACE_SECONDS = 1.0
 MAX_PAGES = 250
@@ -55,7 +56,7 @@ def paced_get(url: str, *, session=requests, sleep=time.sleep):
     finally:
         _last[host] = time.monotonic()
     if (r.status_code in _WALL_STATUS or r.headers.get("x-amzn-waf-action")
-            or "/challenge" in urlsplit(r.url).path):
+            or CHECK_ADDRESS.search(urlsplit(r.url).path)):
         raise ec.SourceBlocked(f"{url}: HTTP {r.status_code}")
     return r if r.status_code == 200 else None
 

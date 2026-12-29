@@ -22,13 +22,14 @@ import requests
 from bs4 import BeautifulSoup
 
 from services.extract import classifier, handlers
+from services.scrapers.agency_consultations import CHECK_ADDRESS
 
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
 _URL = re.compile(r"https?://[^\s)\"'>\`\]]+")
 _LISTING = re.compile(r"/(news|events?|publications?|press|consultations?|newsroom|media|"
                       r"calendar|meetings?|documents?|reports?|tenders?|funding|calls?)\b", re.I)
-_CHALLENGE = ("/challenge", "/cdn-cgi", "just a moment", "enable javascript", "are you human",
+_CHALLENGE = ("/cdn-cgi", "just a moment", "enable javascript", "are you human",
               "/sorry", "anubis", "making sure you're not a bot")
 _MOJI = re.compile(r"Ã©|Ã¨|â\x80|â€™|�")
 _JUNK = re.compile(r"^(subscribe|register$|registration$|read more|see all|themes in focus|"
@@ -68,7 +69,8 @@ def scan_one(u: str) -> dict:
     if "charset=" not in r.headers.get("content-type", "").lower():
         r.encoding = r.apparent_encoding or "utf-8"
     body = r.text if "html" in ct else ""
-    challenged = any(c in (r.url + " " + body[:3000]).lower() for c in _CHALLENGE)
+    seen = (r.url + " " + body[:3000]).lower()
+    challenged = bool(CHECK_ADDRESS.search(seen)) or any(c in seen for c in _CHALLENGE)
     rec.update(status=r.status_code, ctype=ct, final=r.url, bytes=len(r.content),
                ms=int((time.time() - t0) * 1000), challenged=challenged)
     if r.status_code != 200 or not body or challenged:

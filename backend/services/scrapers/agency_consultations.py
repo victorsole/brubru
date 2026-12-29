@@ -34,6 +34,9 @@ _WALL_STATUSES = (202, 403, 429, 503)
 # Page titles and script paths of checks. NOT the word "captcha": ACER's newsletter form has one.
 _HUMAN_CHECK = re.compile(r"<title>[^<]{0,60}(?:Client Challenge|Just a moment|Attention Required|Verification Required|Making sure you)|/_fs-ch-|"
                           r"AwsWafIntegration|_Incapsula_Resource|Azure WAF|you have been blocked", re.I)
+# A check page's address holds "challenge" as a whole path segment. As a bare substring it also
+# matched ordinary pages ("/challenges-european-recovery-..."), read as a wall (29 Dec 2026).
+CHECK_ADDRESS = re.compile(r"/challenge(?:-platform)?(?=[/?#.\"'\s]|$)", re.I)
 _DATE = re.compile(r'(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Z][a-z]{2,8}\s+\d{4})')
 
 
@@ -102,7 +105,7 @@ _last: dict[str, float] = {}
 
 def walled(r) -> bool:
     """A refusal or a human check: by status, by a redirect to /challenge, or by the page itself."""
-    return (r.status_code in _WALL_STATUSES or "/challenge" in str(getattr(r, "url", ""))
+    return (r.status_code in _WALL_STATUSES or bool(CHECK_ADDRESS.search(str(getattr(r, "url", ""))))
             or bool(_HUMAN_CHECK.search(r.text[:20000])))
 
 
