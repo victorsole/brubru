@@ -124,3 +124,11 @@ def test_the_chat_reads_its_matches_together(db, monkeypatch):
     got = asyncio.run(instance.fetch_tender_context(intent, user_id=_USER.id.hex, limit=10))
     assert len(got.user_matches) == 3
     assert sum("FROM tenders" in s for s in db.sent) == 1 and not _source_read(db.sent)
+
+
+def test_the_card_loads_every_column_a_list_answers_with(db):
+    """A field of TenderSummary left out of tender_card() would be read one query a notice."""
+    card = TenderService(db).get_tender_cards([1])[1]
+    db.expunge(card)                      # a column left out can no longer be fetched
+    for name in TenderSummary.model_fields:
+        getattr(card, name)
