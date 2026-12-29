@@ -121,6 +121,7 @@ def test_a_split_act_number_is_joined(split, whole):
     "Protocol No 37 1/2 on coal",                       # joined it would be no year
     "Regulation amending Annex 20 17/3",                # not after words that introduce a number
     "Directive 2009/43/EC 20 of the Council",
+    "Regulation No 20 1/2013 on transport",             # three digits together, not a year
 ])
 def test_no_real_space_is_taken_out(name):
     assert titles.note_act_title(name) == name
