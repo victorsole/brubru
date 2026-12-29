@@ -7,7 +7,7 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
 
 from batch_catalan_translate import celex_type_conflict, detect_doc_type, import_to_db  # noqa: E402
-from fix_catalan_law_letters import correct_page, read_list  # noqa: E402
+from fix_catalan_law_letters import correct_page, correct_text, read_list  # noqa: E402
 
 PAGE = 'CELEX: {0} | <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{0}" target="_blank">x</a>'
 
@@ -63,3 +63,11 @@ def test_a_list_that_is_not_a_clean_change_of_letter_stops(tmp_path, rows):
     f.write_text("action,old address,new address\n" + "\n".join(rows))
     with pytest.raises(SystemExit):
         read_list(str(f))
+
+
+def test_the_stored_text_carries_the_new_number_and_nothing_else_changes():
+    txt = "Decisió del Consell CELEX: 31968R0359 | Text original a EUR-Lex | vist el Reglament 1612/68"
+    assert correct_text(txt, "31968R0359", "31968D0359") == txt.replace("31968R0359", "31968D0359")
+    assert correct_text("sense número", "31968R0359", "31968D0359") == "sense número"
+    with pytest.raises(ValueError):
+        correct_text(txt + " 31968R0359", "31968R0359", "31968D0359")

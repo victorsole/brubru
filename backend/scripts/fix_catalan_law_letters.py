@@ -10,6 +10,7 @@ Steps, each safe to repeat:
   swap    move the old folders to <work>/old (the backup) and the new ones into the corpus; correct the queue and
           the subject file of the landing page
   db      correct catalan_translations and catalan_law_eurovoc in one transaction (rolled back without --apply)
+  texts   the same for proprietary_report_bodies, the page texts the API serves with ?body=html
 
 Usage: python3.12 backend/scripts/fix_catalan_law_letters.py <step> --list addresses_old_new.csv --corpus <dir> --work <dir> [--apply]
 """
@@ -146,9 +147,59 @@ def db(pairs, work, apply):
             print("[INFO] trial only, nothing saved")
 
 
+def correct_text(txt: str, old: str, new: str) -> str:
+    """The plain text prints the number once, as the label."""
+    if old not in txt:
+        return txt
+    if txt.count(old) != 1 or f"CELEX: {old} |" not in txt:
+        raise ValueError(f"{old}: the number is not printed in the known place of the text")
+    return txt.replace(f"CELEX: {old} |", f"CELEX: {new} |")
+
+
+def texts(pairs, work, apply):
+    from dotenv import dotenv_values
+    from sqlalchemy import create_engine, text
+    engine = create_engine(dotenv_values(ROOT / ".env")["DATABASE_URL"])
+    with engine.connect() as c:
+        c.execute(text("SET LOCAL statement_timeout = '300s'"))
+        find = "FROM public.proprietary_report_bodies WHERE source = 'catalan' AND ref = ANY(:refs)"
+        rows = c.execute(text(f"SELECT * {find} FOR UPDATE"), {"refs": list(pairs)}).mappings().all()
+        if not rows:
+            sys.exit("[INFO] no text under an old number: nothing to do")
+        if c.execute(text(f"SELECT count(*) {find}"), {"refs": list(pairs.values())}).scalar():
+            sys.exit("[ERROR] a text already carries a new number: nothing changed")
+        backup = work / "backup_proprietary_report_bodies.csv"
+        with open(backup, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, rows[0].keys())
+            w.writeheader()
+            w.writerows(dict(r) for r in rows)
+        print(f"[OK] backup of {len(rows)} texts")
+        fixed = [{"old": r["ref"], "new": pairs[r["ref"]], "lang": r["lang"],
+                  "html": correct_page(r["body_html"] or "", r["ref"], pairs[r["ref"]]),
+                  "txt": correct_text(r["body_txt"] or "", r["ref"], pairs[r["ref"]])} for r in rows]
+        done = 0
+        for i in range(0, len(fixed), 200):
+            done += c.execute(text("""
+                UPDATE public.proprietary_report_bodies b SET ref = n.new, body_html = n.html, body_txt = n.txt
+                  FROM unnest(CAST(:old AS text[]), CAST(:new AS text[]), CAST(:lang AS text[]), CAST(:html AS text[]), CAST(:txt AS text[]))
+                       AS n(old, new, lang, html, txt)
+                 WHERE b.source = 'catalan' AND b.ref = n.old AND b.lang = n.lang"""),
+                {k: [x[k] for x in fixed[i:i + 200]] for k in ("old", "new", "lang", "html", "txt")}).rowcount
+        left = c.execute(text(f"SELECT count(*) {find}"), {"refs": list(pairs)}).scalar()
+        print(f"[INFO] texts {len(rows)}, changed {done}, left {left}")
+        if left or done != len(rows):
+            sys.exit("[ERROR] the result is not what was expected: nothing changed")
+        if apply:
+            c.commit()
+            print("[OK] saved")
+        else:
+            c.rollback()
+            print("[INFO] trial only, nothing saved")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("step", choices=["stage", "swap", "db"])
+    p.add_argument("step", choices=["stage", "swap", "db", "texts"])
     p.add_argument("--list", required=True)
     p.add_argument("--corpus", type=pathlib.Path, default=ROOT / "data" / "legislacio-ue-catala")
     p.add_argument("--work", type=pathlib.Path, required=True)
@@ -160,8 +211,10 @@ def main():
         stage(pairs, a.corpus, a.work)
     elif a.step == "swap":
         swap(pairs, a.corpus, a.work)
-    else:
+    elif a.step == "db":
         db(pairs, a.work, a.apply)
+    else:
+        texts(pairs, a.work, a.apply)
 
 
 if __name__ == "__main__":
