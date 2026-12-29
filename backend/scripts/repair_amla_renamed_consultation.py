@@ -45,6 +45,7 @@ def main(argv=None, *, conn=None, head=requests.head) -> int:
     cur = conn.cursor()
     if not args.apply:
         cur.execute("SET TRANSACTION READ ONLY")
+    changed = 0
     for old, new, item_type in PAIRS:
         cur.execute("SELECT id, public_url FROM economy_items WHERE id IN (%s, %s) AND body_code = 'amla' "
                     "AND item_type = %s", (old, new, item_type))
@@ -62,11 +63,13 @@ def main(argv=None, *, conn=None, head=requests.head) -> int:
         if args.apply:
             cur.execute("UPDATE economy_items SET superseded_by = %s, updated_at = NOW() "
                         "WHERE id = %s AND superseded_by IS NULL", (new, old))
+            changed += max(cur.rowcount, 0)
         print(f"[INFO] {old} -> {new} ({item_type}): old address 301 to the new one")
     if args.apply:
         conn.commit()
     conn.rollback()
-    print(f"[DONE] {'APPLIED' if args.apply else 'DRY RUN'}: {len(PAIRS)} old row(s) superseded")
+    print(f"[DONE] APPLIED: {changed} row(s) changed" if args.apply
+          else f"[DONE] DRY RUN: {len(PAIRS)} old row(s) would be superseded")
     return 0
 
 

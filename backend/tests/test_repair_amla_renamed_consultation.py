@@ -16,8 +16,11 @@ class _Conn:
         conn = self
 
         class _Cur:
+            rowcount = 0
+
             def execute(self, sql, params=None):
                 conn.sql.append(sql)
+                self.rowcount = 1 if "UPDATE" in sql else -1
 
             def fetchall(self):
                 return conn.rows
@@ -58,3 +61,8 @@ def test_it_writes_only_on_proven_renames(rows, head, args, code, writes):
         assert all("updated_at = NOW()" in s for s in conn.sql if "UPDATE" in s)
     if not args:
         assert conn.sql[0] == "SET TRANSACTION READ ONLY"
+
+
+def test_it_reports_the_rows_it_changed(capsys):
+    assert job.main(["--apply"], conn=_Conn(ROWS), head=_head()) == 0
+    assert f"{len(job.PAIRS)} row(s) changed" in capsys.readouterr().out

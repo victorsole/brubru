@@ -14,5 +14,5 @@
 
 CREATE INDEX CONCURRENTLY IF NOT EXISTS economy_items_live_slice
     ON economy_items (body_code, item_type)
-    INCLUDE (creation_date, updated_at)
+    INCLUDE (document_date, creation_date, updated_at)
     WHERE removed_at IS NULL AND superseded_by IS NULL;
