@@ -126,3 +126,39 @@ def test_classifier_gaps():
     assert "Justice and Fundamental Rights" not in classify("Standard essential patents", committee="JURI")
     assert classify("Simplification of requirements for chemical products", committee="ENVI") == ["Environment"]
     assert classify("Protection of the environment") == ["Environment"]
+
+
+def _snapshots():
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import Session
+
+    db = Session(create_engine("sqlite://"))
+    db.execute(text("CREATE TABLE procedure_snapshots (carriage_id TEXT, snapshot_date TEXT, note TEXT, "
+                    "UNIQUE (carriage_id, snapshot_date))"))
+    db.execute(text("INSERT INTO procedure_snapshots VALUES ('stub','2026-12-29','stub today'), "
+                    "('stub','2026-12-28','stub yesterday'), ('full','2026-12-29','full today')"))
+    return db
+
+
+@pytest.mark.parametrize("write", [True, False])
+def test_a_colliding_snapshot_is_dropped_and_returned_for_the_backup(write):
+    from sqlalchemy import text
+
+    db = _snapshots()
+    deleted = merge.move_references(
+        db, "stub", "full", [("procedure_snapshots", "carriage_id")],
+        [("procedure_snapshots", ["carriage_id", "snapshot_date"], None)], write=write)
+    assert [d["row"]["note"] for d in deleted] == ["stub today"]
+    rows = sorted(tuple(r) for r in db.execute(text("SELECT carriage_id, note FROM procedure_snapshots")))
+    if write:
+        assert rows == [("full", "full today"), ("full", "stub yesterday")]
+    else:
+        assert len(rows) == 3
+
+
+def test_a_partial_unique_index_only_clashes_inside_its_predicate():
+    db = _snapshots()
+    deleted = merge.move_references(
+        db, "stub", "full", [("procedure_snapshots", "carriage_id")],
+        [("procedure_snapshots", ["carriage_id"], "note LIKE 'full%'")], write=False)
+    assert deleted == []

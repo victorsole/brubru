@@ -8,6 +8,8 @@ called new.
 """
 from __future__ import annotations
 
+from sqlalchemy import text
+
 _EVENT_DATE = r"ev ->> 'date'"
 
 
@@ -23,10 +25,23 @@ def started_on_sql(alias: str = "legislative_carriages") -> str:
         (SELECT MIN(l.date) FROM eu_laws l WHERE l.celex = ANY({alias}.celex_numbers)))"""
 
 
+# The procedure types that make law (or the budget). Own-initiative (INI, INL), resolution
+# (RSP), immunity, rules and delegated-act files are not "legislative files".
+LAW_MAKING_TYPES = ("COD", "CNS", "APP", "NLE", "BUD", "DEC", "SYN", "AVC", "ACI", "CNB")
+
+
 def procedure_sql(alias: str = "legislative_carriages") -> str:
-    """SQL true for a legislative procedure (2026/0138(COD)), not a Commission document
-    (C, SWD, COM) or a row with no reference: what "new legislative files" counts."""
-    return f"{alias}.oeil_procedure_ref ~ '^[0-9]{{4}}/'"
+    """SQL true for a law-making procedure (2026/0138(COD)): what "new legislative files"
+    counts. A Commission document (C, SWD, COM) or a row with no type suffix is not one."""
+    types = "|".join(LAW_MAKING_TYPES)
+    return f"{alias}.oeil_procedure_ref ~ '^[0-9]{{4}}/[0-9]{{4}}[A-Z]?\\(({types})\\)'"
+
+
+def started_on(db, carriage):
+    """The start date of one carriage (a date, or None), by the same rule as the SQL."""
+    return db.execute(text(
+        f"SELECT {started_on_sql()} FROM legislative_carriages WHERE id = :id"
+    ), {"id": carriage.id}).scalar()
 
 
 def active_on_sql(alias: str = "legislative_carriages") -> str:

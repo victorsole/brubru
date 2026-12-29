@@ -1,5 +1,8 @@
 """B210: "new" is the file's own start date, never the day Brubru made the row."""
 import inspect
+import re
+
+import pytest
 from datetime import date
 from types import SimpleNamespace
 
@@ -127,3 +130,19 @@ def test_the_tile_says_so_when_it_shows_older_files():
     tile = dashboard._tile_new_this_week(Db(), USER)
     assert tile.is_fallback is True
     assert "last week" not in tile.chat_handoff_prompt
+
+
+def test_a_scheduled_event_is_not_activity():
+    """The bound is in the SQL itself: drop it and a plenary next month makes a file active."""
+    events = active_on_sql().split("FROM ep_roll_call_votes")[0]
+    assert "CAST(left(ev ->> 'date', 10) AS date) <= CURRENT_DATE" in events
+    assert "vote_date <= CURRENT_DATE" in active_on_sql()
+
+
+@pytest.mark.parametrize("ref,counts", [
+    ("2026/0138(COD)", True), ("2023/0322(CNS)", True), ("2023/0264(BUD)", True),
+    ("2025/0594(NLE)", True), ("2026/2188(INI)", False), ("2026/2798(RSP)", False),
+    ("2026/0001(IMM)", False), ("SWD(2026)0381", False), ("2026/0138", False)])
+def test_only_law_making_procedures_are_new_legislative_files(ref, counts):
+    pattern = procedure_sql().split("~ '", 1)[1].rstrip("'")
+    assert bool(re.search(pattern, ref)) is counts

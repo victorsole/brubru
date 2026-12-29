@@ -19,6 +19,7 @@ from dataclasses import dataclass, field, asdict
 from enum import Enum
 
 from sqlalchemy.orm import Session
+from services.tracking.file_dates import started_on
 from sqlalchemy import func
 
 from core.database import SessionLocal
@@ -205,13 +206,10 @@ class FeatureExtractor:
         # Days calculations
         days_in_status = carriage.days_in_current_status or 0
 
-        first_seen = carriage.first_seen
-        if first_seen:
-            if first_seen.tzinfo is None:
-                first_seen = first_seen.replace(tzinfo=timezone.utc)
-            days_since_first_seen = (now - first_seen).days
-        else:
-            days_since_first_seen = days_in_status
+        # The file's age from its own start date, not from when we made the row (B210).
+        # The feature keeps its name: the model reads it by that key.
+        began = started_on(self.db, carriage)
+        days_since_first_seen = (now.date() - began).days if began else days_in_status
 
         # Current time features
         month = now.month

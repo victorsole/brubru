@@ -4268,7 +4268,7 @@ class ContextBuilder:
             if is_recent_query:
                 # Files that began in the last 7 days, not rows made in them (B210)
                 from sqlalchemy import text as sql_text
-                from services.tracking.file_dates import started_on_sql
+                from services.tracking.file_dates import procedure_sql, started_on_sql
                 started = started_on_sql()
                 seven_days_ago = datetime.utcnow() - timedelta(days=7)
                 recent_query = db.query(LegislativeCarriage, LegislativeTrain).join(
@@ -4276,7 +4276,8 @@ class ContextBuilder:
                     LegislativeCarriage.train_id == LegislativeTrain.id,
                     isouter=True
                 ).filter(
-                    sql_text(f"{started} >= :started_since").bindparams(started_since=seven_days_ago.date())
+                    sql_text(f"{started} >= :started_since").bindparams(started_since=seven_days_ago.date()),
+                    sql_text(procedure_sql())
                 ).order_by(
                     sql_text(f"{started} DESC"), LegislativeCarriage.first_seen.desc()
                 ).limit(10)
@@ -4354,6 +4355,9 @@ class ContextBuilder:
                             match_filters.append(LegislativeCarriage.title.op("~*")(pattern))
                             match_filters.append(LegislativeCarriage.description.op("~*")(pattern))
 
+                from sqlalchemy import text as sql_text
+                from services.tracking.file_dates import active_on_sql
+
                 if match_filters:
                     carriages_query = db.query(LegislativeCarriage, LegislativeTrain).join(
                         LegislativeTrain,
@@ -4362,7 +4366,8 @@ class ContextBuilder:
                     ).filter(
                         or_(*match_filters)
                     ).order_by(
-                        LegislativeCarriage.last_updated.desc()
+                        # the file's own latest activity, not our last write (B210)
+                        sql_text(f"{active_on_sql()} DESC NULLS LAST")
                     ).limit(80)
                     candidates = carriages_query.all()
 

@@ -630,11 +630,8 @@ def get_tracked_carriages(
             ).first()
 
             if carriage:
-                # Use days_in_current_status from model, or calculate from last_updated
+                # Unknown stays null: our last write is not when the status began (B210).
                 days_in_status = carriage.days_in_current_status
-                if days_in_status is None and carriage.last_updated:
-                    delta = datetime.now(timezone.utc) - carriage.last_updated.replace(tzinfo=timezone.utc)
-                    days_in_status = delta.days
 
                 tracked_files.append({
                     "id": str(track.id),

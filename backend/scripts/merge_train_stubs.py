@@ -4,6 +4,8 @@ The Train scraper left rows with no procedure reference (file_id is the Train pa
 beside the OEIL-sourced row of the same file, so a search shows both and the full row has
 no Train page. A merge moves every reference from the stub to the carriage, copies the
 Train fields the carriage does not have, saves the stub to a backup file and deletes it.
+Where both already hold the same unique key (a snapshot of the same day), the stub's row
+is deleted instead, and saved in the same backup.
 
 Nothing on the stub names the procedure, so the only evidence is the title. A Parliament
 resolution or own-initiative report on a subject is not the Commission file the stub
@@ -31,15 +33,35 @@ from sqlalchemy import text  # noqa: E402
 from core.database import SessionLocal, engine  # noqa: E402
 from models.legislative_train import CarriageSourceEnum, LegislativeCarriage  # noqa: E402
 
-# Every foreign key into legislative_carriages (read from the catalogue on 29 Dec 2026).
-REFERENCES = (
-    ("amendments", "carriage_id"), ("carriage_status_history", "carriage_id"),
-    ("commission_documents", "legislative_carriage_id"), ("committee_work_items", "legislative_carriage_id"),
-    ("ep_roll_call_votes", "carriage_id"), ("file_position_snapshots", "carriage_id"),
-    ("oj_entries", "carriage_id"), ("plenary_tabled_texts", "legislative_carriage_id"),
-    ("procedure_snapshots", "carriage_id"), ("resolution_to_legislation", "carriage_id"),
-    ("texts_adopted", "legislative_carriage_id"), ("user_carriage_tracks", "carriage_id"),
-)
+# Every column that points at a carriage, from the catalogue: its foreign keys, and the
+# carriage_id columns that were never given one (file_journey_analyses).
+REFERENCE_SQL = """
+SELECT tc.table_name, kcu.column_name
+  FROM information_schema.referential_constraints rc
+  JOIN information_schema.table_constraints tc ON tc.constraint_name = rc.constraint_name
+  JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = rc.constraint_name
+  JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = rc.unique_constraint_name
+ WHERE ccu.table_name = 'legislative_carriages'
+ UNION
+SELECT c.table_name, c.column_name
+  FROM information_schema.columns c
+  JOIN information_schema.tables t USING (table_schema, table_name)
+ WHERE c.table_schema = 'public' AND t.table_type = 'BASE TABLE'
+   AND c.column_name IN ('carriage_id', 'legislative_carriage_id')
+"""
+# Every unique index of a table: its columns (NULL for an expression) and its predicate.
+UNIQUE_SQL = """
+SELECT t.relname AS table_name,
+       array_agg(a.attname ORDER BY k.ord) AS columns,
+       pg_get_expr(i.indpred, i.indrelid) AS predicate
+  FROM pg_index i
+  JOIN pg_class t ON t.oid = i.indrelid
+  JOIN pg_namespace n ON n.oid = t.relnamespace AND n.nspname = 'public'
+ CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY k(attnum, ord)
+  LEFT JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = k.attnum
+ WHERE i.indisunique
+ GROUP BY i.indexrelid, t.relname, i.indpred, i.indrelid
+"""
 TRAIN_FIELDS = ("legislative_train_url", "legislative_train_summary", "legislative_train_updated_at",
                 "train_id", "package_id", "package_slug", "spotlight_tags", "related_themes",
                 "ec_priority_ids")
@@ -125,16 +147,44 @@ def backup(stub) -> dict:
     return {c.name: getattr(stub, c.name) for c in LegislativeCarriage.__table__.columns}
 
 
-def merge(db, stub, target) -> None:
-    ids = {"old": stub.id, "new": target.id}
-    # One track per user and file: drop the stub's where the user already tracks the carriage.
-    db.execute(text("DELETE FROM user_carriage_tracks s WHERE s.carriage_id = :old AND EXISTS (SELECT 1 FROM "
-                    "user_carriage_tracks t WHERE t.carriage_id = :new AND t.user_id = s.user_id)"), ids)
-    for table_name, column in REFERENCES:
-        db.execute(text(f"UPDATE {table_name} SET {column} = :new WHERE {column} = :old"), ids)
+def catalogue(db) -> tuple[list, list]:
+    """(references, unique keys) as the database declares them now."""
+    references = [(r[0], r[1]) for r in db.execute(text(REFERENCE_SQL)).all()]
+    keys = [(r[0], list(r[1]), r[2]) for r in db.execute(text(UNIQUE_SQL)).all()]
+    return references, keys
+
+
+def move_references(db, old, new, references: list, keys: list, write: bool = True) -> list:
+    """Point every reference at `new`. Returns the rows deleted because the carriage
+    already holds their unique key, as they were, for the backup. write=False only reads them."""
+    ids = {"old": old, "new": new}
+    deleted = []
+    for table_name, column in references:
+        for key_table, columns, predicate in keys:
+            if key_table != table_name or column not in columns:
+                continue
+            if any(c is None for c in columns):
+                raise RuntimeError(f"{table_name}: unique index on an expression, merge it by hand")
+            held = f"(SELECT * FROM {table_name}{f' WHERE {predicate}' if predicate else ''}) AS t"
+            same = "".join(f" AND t.{c} = {table_name}.{c}" for c in columns if c != column)
+            clash = (f"{table_name}.{column} = :old{f' AND ({predicate})' if predicate else ''} "
+                     f"AND EXISTS (SELECT 1 FROM {held} WHERE t.{column} = :new{same})")
+            rows = db.execute(text(f"SELECT * FROM {table_name} WHERE {clash}"), ids).mappings().all()
+            if rows:
+                deleted += [{"table": table_name, "row": dict(r)} for r in rows]
+                if write:
+                    db.execute(text(f"DELETE FROM {table_name} WHERE {clash}"), ids)
+        if write:
+            db.execute(text(f"UPDATE {table_name} SET {column} = :new WHERE {column} = :old"), ids)
+    return deleted
+
+
+def merge(db, stub, target, references: list, keys: list) -> list:
+    deleted = move_references(db, stub.id, target.id, references, keys)
     for field, value in train_changes(stub, target).items():
         setattr(target, field, value)
     db.delete(stub)
+    return deleted
 
 
 def main(argv=None) -> int:
@@ -172,15 +222,23 @@ def main(argv=None) -> int:
                   f"{target.title[:130]}\n    takes: {sorted(train_changes(stub, target))}")
 
         if not args.apply:
+            references, keys = catalogue(db)
+            for stub, target, _ in pairs if args.pair else []:
+                deleted = move_references(db, stub.id, target.id, references, keys, write=False)
+                if deleted:
+                    print(f"    {stub.file_id}: {len(deleted)} colliding row(s) would be deleted: "
+                          f"{sorted({d['table'] for d in deleted})}")
             print(f"\nDRY RUN: {len(pairs)} merge(s) {'given' if args.pair else 'proposed'}; nothing written")
             return 0
+        references, keys = catalogue(db)
+        saved = {"carriages": [backup(stub) for stub, _, _ in pairs], "rows": []}
+        for stub, target, _ in pairs:
+            saved["rows"] += merge(db, stub, target, references, keys)
         folder = Path(args.backup_dir)
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"carriage_stubs_merged_{datetime.now(timezone.utc):%Y%m%d_%H%M%S}.json"
-        path.write_text(json.dumps([backup(stub) for stub, _, _ in pairs], default=str, ensure_ascii=False))
-        for stub, target, _ in pairs:
-            merge(db, stub, target)
-        db.commit()
+        path.write_text(json.dumps(saved, default=str, ensure_ascii=False))
+        db.commit()  # after the backup is on disk
         print(f"\nAPPLY: merged {len(pairs)} stub(s); deleted rows saved in {path}")
         return 0 if len(pairs) == len(args.pair) else 1
     finally:

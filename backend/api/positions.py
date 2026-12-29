@@ -22,6 +22,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import or_, text
+from services.tracking.file_dates import active_on_sql
 from sqlalchemy.orm import Session
 
 from api.auth import get_current_user
@@ -183,7 +184,7 @@ def list_positions(
                 q = db.query(LegislativeCarriage).filter(text(sql).bindparams(**params))
                 if tracked_ids:
                     q = q.filter(~LegislativeCarriage.id.in_(tracked_ids))
-                suggested_carriages = (q.order_by(LegislativeCarriage.last_updated.desc().nullslast())
+                suggested_carriages = (q.order_by(text(f"{active_on_sql()} DESC NULLS LAST"))
                                        .limit(limit).all())
 
     # Which of these already have a cached snapshot (cheap single query)
