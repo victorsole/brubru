@@ -2,7 +2,7 @@
 
 A real PostgreSQL (a throwaway cluster on a free port), three rows per case: one live, one removed,
 one superseded. Each reader is the production function, not a copy of its SQL; only the live row may
-come back. Skipped where no PostgreSQL binaries are installed.
+come back. Without PostgreSQL binaries they skip on a developer's machine and fail in CI (tests/pg_cluster.py).
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from api.v2 import _removed_column
 from tests import pg_cluster
 
 
-pytestmark = pytest.mark.skipif(not pg_cluster.AVAILABLE, reason="no PostgreSQL binaries")
+pytestmark = pg_cluster.needs_postgres
 
 SOON = datetime.now(timezone.utc) + timedelta(days=20)
 MARKS = {"Livemark": (None, None), "Removedmark": (datetime(2026, 12, 29, tzinfo=timezone.utc), None),

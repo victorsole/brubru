@@ -10,7 +10,7 @@ from tests import pg_cluster
 
 SCOPES = all_self_serve_scopes()[:1]
 
-pytestmark = pytest.mark.skipif(not pg_cluster.AVAILABLE, reason="no PostgreSQL binaries")
+pytestmark = pg_cluster.needs_postgres
 
 
 @pytest.fixture(scope="module")
