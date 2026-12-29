@@ -4660,8 +4660,6 @@
     "headerSubtitle": "AI forecasts for the dossiers you track: what became of similar files, timing and the Parliament vote. Forecasts, not facts.",
     "nextUp": "Next up",
     "later": "Later",
-    "modelConfidence": "Model confidence",
-    "modelConfidenceTip": "How sure the models are of these forecasts, on average. Not a probability of adoption.",
     "noForecast": "No forecast",
     "concluded": "Concluded",
     "withdrawn": "Withdrawn",

@@ -280,7 +280,6 @@ export interface PredictionSummary {
   id: string;
   procedure_ref: string;
   title: string;
-  overall_confidence: number | null;  // null when no forecast carries one
   timeline?: TimelinePrediction;
   outcome?: OutcomePrediction;
   ep_vote?: PlenaryVotePrediction;
@@ -600,23 +599,6 @@ export async function getResolutionLeadingIndicators(
   return response.data;
 }
 
-/**
- * The gauge: how sure the models are of their forecasts, on average. NOT a probability of adoption.
- * A timeline with nothing to forecast is left out of the average.
- */
-export function averageConfidence(
-  timeline?: TimelinePrediction,
-  outcome?: OutcomePrediction,
-  epVote?: { confidence: number }
-): number | null {
-  const known = [
-    timeline && timeline.confidence > 0 ? timeline.confidence : undefined,
-    outcome?.confidence,
-    epVote?.confidence,
-  ].filter((c): c is number => typeof c === 'number');
-  return known.length > 0 ? known.reduce((a, b) => a + b, 0) / known.length : null;
-}
-
 // ============================================================================
 // Composite Functions (fetch all predictions for a procedure)
 // ============================================================================
@@ -639,14 +621,10 @@ export async function getFullPrediction(
     ),
   ]);
 
-  // Calculate overall confidence as weighted average
-  const overallConfidence = averageConfidence(timeline, outcome, epVote);
-
   return {
     id: `pred-${procedureRef}-${Date.now()}`,
     procedure_ref: procedureRef,
     title,
-    overall_confidence: overallConfidence,
     timeline,
     outcome,
     ep_vote: epVote,
@@ -660,13 +638,6 @@ export async function getFullPrediction(
 // ============================================================================
 
 /**
- * Format confidence as percentage string
- */
-export function formatConfidence(confidence: number): string {
-  return `${Math.round(confidence * 100)}%`;
-}
-
-/**
  * Get confidence level (for styling)
  */
 export function getConfidenceLevel(
@@ -677,13 +648,6 @@ export function getConfidenceLevel(
   return 'low';
 }
 
-
-/**
- * Calculate stroke offset for circular gauge (283 = full circumference)
- */
-export function calculateGaugeOffset(confidence: number): number {
-  return 283 - 283 * confidence;
-}
 
 /**
  * Get group position bar class

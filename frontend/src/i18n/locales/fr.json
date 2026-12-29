@@ -4660,8 +4660,6 @@
     "headerSubtitle": "Pour les dossiers que vous suivez : le sort de dossiers similaires, le calendrier et le vote du Parlement. Des prévisions, pas des faits.",
     "nextUp": "À venir",
     "later": "Plus tard",
-    "modelConfidence": "Confiance du modèle",
-    "modelConfidenceTip": "Le degré moyen de certitude des modèles sur ces prévisions. Ce n’est pas une probabilité d’adoption.",
     "noForecast": "Pas de prévision",
     "concluded": "Terminé",
     "withdrawn": "Retiré",

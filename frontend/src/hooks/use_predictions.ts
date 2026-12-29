@@ -11,7 +11,6 @@ import { create } from 'zustand';
 import i18n from '../i18n/config';
 import {
   getFullPrediction,
-  averageConfidence,
   getTimelinePrediction,
   getOutcomePrediction,
   getEPVotePrediction,
@@ -196,7 +195,6 @@ export const usePredictions = create<PredictionsState>((set, get) => ({
         getEPVotePrediction(prediction.procedure_ref).catch(() => undefined),
       ]);
 
-      const overallConfidence = averageConfidence(timeline, outcome, epVote);
 
       // Update prediction
       set((state) => ({
@@ -207,7 +205,6 @@ export const usePredictions = create<PredictionsState>((set, get) => ({
                 timeline,
                 outcome,
                 ep_vote: epVote,
-                overall_confidence: overallConfidence,
                 predicted_at: new Date().toISOString(),
               }
             : p

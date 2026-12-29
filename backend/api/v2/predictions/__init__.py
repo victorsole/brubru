@@ -61,7 +61,7 @@ async def predicted_timeline(
     tags=["v2-predictions"],
     summary="What became of legislative files like this one, in counts",
     description="""**What it does**
-Takes the furthest step the European Parliament's Legislative Observatory (OEIL) shows for the file and counts what became of comparable files of the same procedure type that reached that step: adopted, withdrawn, or still open after waiting longer than this one. Counts only, no probability.
+Takes the furthest step the European Parliament's Legislative Observatory (OEIL) shows for the file and counts what became of the files of the same procedure type that reached that step and ran longer than this one has since: adopted, withdrawn, or still at that step. Counts only, no probability.
 
 **When to use it**
 To see whether files that got this far usually became law, and how many are still waiting. It is a count of other files, not a judgement about this one.
@@ -75,7 +75,7 @@ GET /api/v2/predictions/2025/0543(COD)/outcome
 ```
 
 **You get back**
-`adopted`, `withdrawn`, `still_open`, `sample_size` (their total), `stage`, `basis` (the counts in words) and `public_url` (the OEIL file). `most_likely_outcome` is filled only for a file that has ended (`observed` true). `outcomes` is always empty and `confidence` always null, kept for older clients. Files still open that have waited less are not counted, and lapsed files are not marked in our data.
+`adopted`, `withdrawn`, `still_open`, `sample_size` (their total), `stage`, `basis` (the counts in words) and `public_url` (the OEIL file). `most_likely_outcome` is filled only for a file that has ended (`observed` true). `outcomes` is always empty and `confidence` always null, kept for older clients. Files that ran no longer than this one has are not counted, and lapsed files are not marked in our data.
 
 **Data freshness**
 Computed on request from the OEIL events Brubru holds; the counts are recomputed every six hours.""",

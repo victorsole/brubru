@@ -63,27 +63,35 @@ class History:
     stages: Dict[int, date]              # stage -> the date it was last reached
     concluded: Optional[date] = None     # signed or published (own-initiative: Parliament's vote)
     withdrawn: bool = False
+    withdrawn_on: Optional[date] = None
 
 
 def history(ref: Optional[str], events: Optional[Iterable[dict]]) -> History:
     stages: Dict[int, date] = {}
     ends: List[date] = []
-    withdrawn = False
-    for item in events or []:
+    withdrawn, withdrawn_on = False, None
+    events = list(events or [])
+    # A Parliament vote with the matter sent back to committee the same day is not the final vote: it opens
+    # the negotiations, or returns the text for another look.
+    sent_back = {_day(e.get("date")): "negotiations" in (e.get("event_type") or "")
+                 for e in events if (e.get("event_type") or "").startswith("Matter referred back")}
+    for item in events:
         name, when = item.get("event_type") or "", _day(item.get("date"))
         if name.startswith("Proposal withdrawn"):
-            withdrawn = True
+            withdrawn, withdrawn_on = True, when
         if when is None:
             continue
         if name.startswith(("Final act signed", "Final act published")):
             ends.append(when)
         stage = _stage_of(name)
+        if stage == PARLIAMENT and when in sent_back:
+            stage = NEGOTIATION if sent_back[when] else None
         if stage is not None:
             stages[stage] = max(when, stages.get(stage, when))
     concluded = min(ends) if ends else None
     if concluded is None and procedure_type(ref) in _PARLIAMENT_ENDS:
         concluded = stages.get(PARLIAMENT)
-    return History(stages=stages, concluded=concluded, withdrawn=withdrawn)
+    return History(stages=stages, concluded=concluded, withdrawn=withdrawn, withdrawn_on=withdrawn_on)
 
 
 Reference = Dict[Tuple[str, int], List[int]]
@@ -181,40 +189,42 @@ def forecast(ref: str, status: str, events: Optional[Iterable[dict]], forecasts:
                     confidence=round(min(0.7, 0.3 + len(longer) / 400), 2))
 
 
-# What became of files that reached a step: (procedure type, stage) -> the adopted and withdrawn counts, and the
-# dates the still-open files reached it. Counts only: a share of finished files leaves out the open and dormant
-# ones, so it reads as a risk measure it is not.
+# What became of files that reached a step: (procedure type, stage) -> how many days the adopted and the
+# withdrawn ones took from it, and since when the files still at that step have been there. Counts only: a share
+# of finished files leaves out the open and dormant ones, so it reads as a risk measure it is not.
 @dataclass
 class Fate:
-    adopted: int = 0
-    withdrawn: int = 0
+    adopted: List[int] = field(default_factory=list)
+    withdrawn: List[int] = field(default_factory=list)
     open_since: List[date] = field(default_factory=list)
 
 
 Fates = Dict[Tuple[str, int], Fate]
-OUTCOME_VERSION = "counts-1"
-_NOT_COUNTED = ("Files still open that have waited less are not counted, and Brubru holds no marker for lapsed "
-                "files.")
+OUTCOME_VERSION = "counts-2"
+_NOT_COUNTED = "Brubru holds no marker for lapsed files."
 
 
 def build_fates(files: Iterable[Tuple[str, str, Optional[Iterable[dict]]]]) -> Fates:
-    """Counted over (reference, carriage status, events), one entry a procedure."""
+    """Counted over (reference, carriage status, events), one entry a procedure. An ended file whose end
+    date we do not hold is left out: how long it ran cannot be compared."""
     fates: Fates = {}
     for ref, status, events in files:
         found = history(ref, events)
         status = (status or "").lower()
-        withdrawn = found.withdrawn or status == "withdrawn"
-        adopted = not withdrawn and (found.concluded is not None or status == "adopted")
-        if status == "completed" and not (withdrawn or adopted):
-            continue                                        # ended, and we do not hold how
+        if found.withdrawn or status == "withdrawn":
+            ended, how = found.withdrawn_on, "withdrawn"
+        elif found.concluded is not None or status in ("adopted", "completed"):
+            ended, how = found.concluded, "adopted"
+        else:
+            if found.stages:                                 # still open, at its furthest step only
+                stage = max(found.stages)
+                fates.setdefault((procedure_type(ref), stage), Fate()).open_since.append(found.stages[stage])
+            continue
+        if ended is None:
+            continue
         for stage, when in found.stages.items():
-            fate = fates.setdefault((procedure_type(ref), stage), Fate())
-            if withdrawn:
-                fate.withdrawn += 1
-            elif adopted:
-                fate.adopted += 1
-            else:
-                fate.open_since.append(when)
+            if ended >= when:
+                getattr(fates.setdefault((procedure_type(ref), stage), Fate()), how).append((ended - when).days)
     return fates
 
 
@@ -225,7 +235,7 @@ class Outlook:
     basis: str
     adopted: int = 0                    # of the comparable files
     withdrawn: int = 0
-    still_open: int = 0                 # open after waiting longer than this file has
+    still_open: int = 0                 # still at this step after longer than this file has been
     observed: bool = False              # the file has ended
 
     @property
@@ -250,15 +260,18 @@ def outlook(ref: str, status: str, events: Optional[Iterable[dict]], fates: Fate
     since = found.stages[stage]
     kind = procedure_type(ref)
     fate = fates.get((kind, stage), Fate())
-    still_open = sum(1 for reached in fate.open_since if (today - reached).days > (today - since).days)
-    result = Outlook(None, STAGE_KEYS[stage], "", fate.adopted, fate.withdrawn, still_open)
+    waited = (today - since).days
+    adopted = sum(1 for days in fate.adopted if days > waited)        # one comparable set: all of them
+    withdrawn = sum(1 for days in fate.withdrawn if days > waited)    # ran longer than this file has
+    still_open = sum(1 for reached in fate.open_since if (today - reached).days > waited)
+    result = Outlook(None, STAGE_KEYS[stage], "", adopted, withdrawn, still_open)
     said = f"On {since.isoformat()} {_STAGE_WORDS[stage]}"
     if not result.sample_size:
         result.basis = f"{said}. Brubru holds no comparable {kind or 'such'} file."
     else:
-        result.basis = (f"{said}. Of {result.sample_size} comparable {kind} files that reached this step: "
-                        f"{fate.adopted} adopted, {fate.withdrawn} withdrawn, {still_open} still open after "
-                        f"waiting longer than this one. {_NOT_COUNTED}")
+        result.basis = (f"{said}. Of {result.sample_size} comparable {kind} files that reached this step and ran "
+                        f"longer than this one has since: {adopted} adopted, {withdrawn} withdrawn, {still_open} "
+                        f"still at this step. {_NOT_COUNTED}")
     return result
 
 

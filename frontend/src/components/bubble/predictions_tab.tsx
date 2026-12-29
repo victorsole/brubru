@@ -2,7 +2,7 @@
  * Predictions Tab
  *
  * Main component for the Predictions tab in My EU Bubble.
- * Displays legislative predictions with confidence gauges, EP group breakdown,
+ * Displays legislative predictions: timeline, outcome counts, EP group breakdown,
  * timeline projections, and Council risk assessment.
  *
  * Follows the mockup design in docs/mockups/predictions-tab.html
@@ -56,9 +56,7 @@ import {
   EP_GROUPS,
 } from '../../hooks/use_predictions';
 import {
-  formatConfidence,
   getConfidenceLevel,
-  calculateGaugeOffset,
   getResolutionLeadingIndicators,
   getCalibration,
   getInterestFiles,
@@ -86,20 +84,6 @@ interface PredictionsTabProps {
 // ============================================================================
 
 /**
- * SVG Gradient definitions (shared across gauges)
- */
-const GaugeSVGDefs: React.FC = () => (
-  <svg width="0" height="0" style={{ position: 'absolute' }}>
-    <defs>
-      <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" style={{ stopColor: '#0693e3' }} />
-        <stop offset="100%" style={{ stopColor: '#06b6d4' }} />
-      </linearGradient>
-    </defs>
-  </svg>
-);
-
-/**
  * Confidence dots indicator
  */
 const ConfidenceDots: React.FC<{ confidence: number }> = ({ confidence }) => {
@@ -124,33 +108,8 @@ const ConfidenceDots: React.FC<{ confidence: number }> = ({ confidence }) => {
   );
 };
 
-/**
- * Circular confidence gauge
- */
 // The server's stages, in order (services/predictions/stage_timeline.py).
 const STAGE_ORDER = ['proposal', 'referral', 'committee_report', 'negotiations', 'agreement', 'parliament_vote', 'council_adoption'];
-
-const ConfidenceGauge: React.FC<{ confidence: number }> = ({ confidence }) => {
-  const offset = calculateGaugeOffset(confidence);
-
-  return (
-    <div className="prediction-card__gauge">
-      <svg width="80" height="80" viewBox="0 0 100 100">
-        <circle className="prediction-card__gauge-bg" cx="50" cy="50" r="45" />
-        <circle
-          className="prediction-card__gauge-fill"
-          cx="50"
-          cy="50"
-          r="45"
-          style={{ '--target-offset': offset } as React.CSSProperties}
-        />
-      </svg>
-      <div className="prediction-card__gauge-value">
-        {formatConfidence(confidence)}
-      </div>
-    </div>
-  );
-};
 
 /**
  * EP Group breakdown row
@@ -423,27 +382,9 @@ const PredictionCard: React.FC<{
   return (
     <div className="prediction-card">
       <div className="prediction-card__header">
-        {prediction.overall_confidence !== null && (
-          <div className="prediction-card__gauge-block" title={t('predictionsTab.modelConfidenceTip') as string}>
-            <ConfidenceGauge confidence={prediction.overall_confidence} />
-            <span className="prediction-card__gauge-label">{t('predictionsTab.modelConfidence')}</span>
-          </div>
-        )}
         <div className="prediction-card__info">
           <h3 className="prediction-card__title">{prediction.title}</h3>
           <span className="prediction-card__ref">{prediction.procedure_ref}</span>
-          {prediction.overall_confidence !== null && (
-            <div className="prediction-card__progress">
-              <div className="prediction-card__progress-bar">
-                <div
-                  className="prediction-card__progress-fill"
-                  style={{
-                    '--target-width': `${Math.round(prediction.overall_confidence * 100)}%`,
-                  } as React.CSSProperties}
-                />
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
@@ -877,7 +818,6 @@ export const PredictionsTab: React.FC<PredictionsTabProps> = ({ className }) => 
   if (isWhiteTier) {
     return (
       <div className={`predictions-tab ${className || ''}`}>
-        <GaugeSVGDefs />
         <LockedState onUpgrade={handleUpgrade} />
       </div>
     );
@@ -895,7 +835,6 @@ export const PredictionsTab: React.FC<PredictionsTabProps> = ({ className }) => 
 
   return (
     <div className={`predictions-tab ${className || ''}`}>
-      <GaugeSVGDefs />
 
       <MeubHeader
         icon={mdiCrystalBall}

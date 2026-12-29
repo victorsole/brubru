@@ -87,7 +87,7 @@ class OutcomePredictionResponse(BaseModel):
     probabilities: List[OutcomeProbability] = []  # always empty
     adopted: int = 0
     withdrawn: int = 0
-    still_open: int = 0  # open after waiting longer than this file has
+    still_open: int = 0  # still at this step after longer than this file has been
     sample_size: int = 0
     stage: str = "unknown"
     basis: str = ""
@@ -175,8 +175,8 @@ async def predict_outcome(
     db: Session = Depends(get_db),
 ):
     """
-    Of the comparable files of the same procedure type that reached the step this one has reached: how many
-    were adopted, withdrawn, or are still open after waiting longer than this one. No percentage.
+    Of the files of the same procedure type that reached the step this one has reached and ran longer than it
+    has since: how many were adopted, withdrawn, or are still at that step. No percentage.
 
     **Requires:** Yellow or Blue tier subscription.
     """

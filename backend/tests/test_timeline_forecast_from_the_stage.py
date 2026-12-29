@@ -94,25 +94,31 @@ def test_the_route_answers_with_the_quarter_and_never_a_default(monkeypatch):
 
 def _files(adopted, withdrawn, waiting_longer=0):
     from services.predictions.stage_timeline import build_fates
-    done = _events((TRILOGUE, "2024-01-01"), ("Final act signed", "2024-06-01"))
+    done = _events((TRILOGUE, "2024-01-01"), ("Final act signed", "2024-06-01"))       # ran 152 days on
     gone = _events((TRILOGUE, "2024-01-01"), ("Proposal withdrawn by Commission", "2024-06-01"))
+    quick = _events((TRILOGUE, "2024-01-01"), ("Final act signed", "2024-01-11"))      # over in 10 days
     old = _events((TRILOGUE, TODAY - timedelta(days=400)))
     new = _events((TRILOGUE, TODAY - timedelta(days=5)))
+    moved_on = _events((TRILOGUE, TODAY - timedelta(days=400)),
+                       ("Approval in committee of the text agreed at 2nd reading", TODAY - timedelta(days=300)))
     return build_fates([(f"2020/{i:04d}(COD)", "tabled", done) for i in range(adopted)]
                        + [(f"2021/{i:04d}(COD)", "tabled", gone) for i in range(withdrawn)]
                        + [(f"2022/{i:04d}(COD)", "tabled", old) for i in range(waiting_longer)]
-                       + [("2023/0001(COD)", "tabled", new),               # open, waited less: not counted
-                          ("2023/0002(COD)", "completed", new)])           # ended, how unknown: not counted
+                       + [("2023/0001(COD)", "tabled", new),               # there for less long: not counted
+                          ("2023/0002(COD)", "completed", new),            # ended, when unknown: not counted
+                          ("2023/0003(COD)", "tabled", quick),             # ran shorter: not counted
+                          ("2023/0004(COD)", "tabled", moved_on)])         # open, but past this step
 
 
-def test_the_outcome_is_counts_with_the_open_files_that_waited_longer():
+def test_the_outcome_counts_one_comparable_set():
     from services.predictions.stage_timeline import outlook
     now = _events((TRILOGUE, TODAY - timedelta(days=30)))
     got = outlook("2025/0001(COD)", "tabled", now, _files(18, 2, 7), TODAY)
     assert (got.outcome, got.adopted, got.withdrawn, got.still_open, got.sample_size) == (None, 18, 2, 7, 27)
-    assert "18 adopted, 2 withdrawn, 7 still open after waiting longer" in got.basis and "%" not in got.basis
+    assert "18 adopted, 2 withdrawn, 7 still at this step" in got.basis and "%" not in got.basis
     none = outlook("2025/0001(APP)", "tabled", now, _files(18, 2), TODAY)
     assert (none.outcome, none.sample_size) == (None, 0)
+
 
 
 def test_an_ended_file_is_reported_not_estimated():
@@ -138,7 +144,7 @@ def test_the_outcome_routes_give_counts_and_no_percentage(monkeypatch):
     public = asyncio.run(v1.get_outcome("2025/0001(COD)", user=user, db=None))
     for got, rows in ((app_got, app_got.probabilities), (public, public.outcomes)):
         assert (got.adopted, got.withdrawn, got.still_open, got.confidence, rows) == (18, 2, 7, None, [])
-    assert "%" not in public.body_txt and "7 still open" in public.body_txt
+    assert "%" not in public.body_txt and "7 still at this step" in public.body_txt
 
 def test_the_legislative_train_prediction_has_no_default_date(monkeypatch):
     import uuid
@@ -165,3 +171,26 @@ def test_the_legislative_train_prediction_has_no_default_date(monkeypatch):
     monkeypatch.setattr(analyzer, "forecast_for", lambda db, ref: ("adopted", done))
     held.current_status = CarriageStatusEnum.ADOPTED
     assert run().estimated_completion_date == datetime(2026, 3, 1)
+
+
+def test_a_vote_that_sends_the_file_back_is_not_the_final_vote():
+    mandate = "Matter referred back to the committee responsible for interinstitutional negotiations"
+    events = _events(("Vote in committee, 1st reading", "2026-11-10"),
+                     ("Decision by Parliament, 1st reading", "2026-11-25"), (mandate, "2026-11-25"))
+    found = history("2025/0405(COD)", events)
+    assert max(found.stages) == 3 and found.stages[3] == date(2026, 11, 25) and 5 not in found.stages
+    final = history("2025/0405(COD)", events + _events(("Decision by Parliament, 1st reading", "2027-05-01")))
+    assert final.stages[5] == date(2027, 5, 1)
+    own = history("2025/0001(INI)", _events(("Decision by Parliament", "2026-03-01"),
+                                            ("Matter referred back to the committee responsible", "2026-03-01")))
+    assert own.concluded is None and 5 not in own.stages
+
+
+def test_a_forecast_is_never_the_current_quarter_before_an_agreement():
+    from services.predictions.stage_timeline import AGREEMENT, NEGOTIATION, forecast
+    reference = {("COD", NEGOTIATION): [5] * 20, ("COD", AGREEMENT): [5] * 20}   # five days left: still Q1 2027
+    today = date(2027, 2, 1)
+    early = forecast("2025/0001(COD)", "tabled", _events((TRILOGUE, today)), [], reference, today)
+    assert early.expected_quarter == "Q2 2027" and early.days_remaining == 59
+    agreed = _events(("Approval in committee of the text agreed at 2nd reading", today))
+    assert forecast("2025/0001(COD)", "tabled", agreed, [], reference, today).expected_quarter == "Q1 2027"
