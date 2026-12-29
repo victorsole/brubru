@@ -29,7 +29,7 @@ from services.tracking.tracked_files_seeder import _interest_list
 from services.tracking.pi_committee_crosswalk import (
     committees_for_interests, council_configs_for_interests, keywords_for_interests,
 )
-from services.linking.emeeting_links import council_watch_documents
+from services.linking.emeeting_links import count_council_watch_documents, council_watch_documents
 from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
@@ -50,7 +50,11 @@ def _pi(user: User):
             keywords_for_interests(interests) if interests else set())
 
 
-def _meeting_items(db, user, my_interests, search) -> List[dict]:
+# The lists show the newest rows only, so each tile counts its list's own query, never the rows fetched.
+_REGISTER_CANDIDATES = 2000
+
+
+def _meeting_query(db, user, my_interests, search):
     q = db.query(EUCalendarEvent).filter(EUCalendarEvent.institution.in_(_COUNCIL_INST))
     if my_interests:
         configs, kws = _pi(user)
@@ -63,6 +67,11 @@ def _meeting_items(db, user, my_interests, search) -> List[dict]:
             q = q.filter(or_(*clauses))
     if search:
         q = q.filter(EUCalendarEvent.title.ilike(f"%{search}%"))
+    return q
+
+
+def _meeting_items(db, user, my_interests, search) -> List[dict]:
+    q = _meeting_query(db, user, my_interests, search)
     rows = q.order_by(EUCalendarEvent.start_date.desc()).limit(120).all()
     return [{
         "kind": "meeting",
@@ -75,7 +84,7 @@ def _meeting_items(db, user, my_interests, search) -> List[dict]:
     } for r in rows]
 
 
-def _outcome_items(db, user, my_interests, search) -> List[dict]:
+def _outcome_query(db, user, my_interests, search):
     q = db.query(EuNewsItem).filter(EuNewsItem.institution == "COUNCIL")
     if my_interests:
         _configs, kws = _pi(user)
@@ -87,6 +96,11 @@ def _outcome_items(db, user, my_interests, search) -> List[dict]:
             q = q.filter(or_(*clauses))
     if search:
         q = q.filter(EuNewsItem.title.ilike(f"%{search}%"))
+    return q
+
+
+def _outcome_items(db, user, my_interests, search) -> List[dict]:
+    q = _outcome_query(db, user, my_interests, search)
     rows = q.order_by(EuNewsItem.news_date.desc()).limit(80).all()
     return [{
         "kind": "outcome",
@@ -99,16 +113,21 @@ def _outcome_items(db, user, my_interests, search) -> List[dict]:
     } for r in rows]
 
 
-def _document_items(db, user, my_interests, search) -> List[dict]:
-    """Council texts transmitted to EP committees (eMeeting `council_document`):
-    the Council's decisions under consent procedures, its first-reading positions,
-    its budget position. Lens: the committees and keywords of the user's interests."""
+def _document_lens(user, my_interests):
     committees, kws = set(), set()
     if my_interests:
         interests = _interest_list(user)
         if interests:
             committees = committees_for_interests(interests)
             kws = keywords_for_interests(interests)
+    return committees, kws
+
+
+def _document_items(db, user, my_interests, search) -> List[dict]:
+    """Council texts transmitted to EP committees (eMeeting `council_document`):
+    the Council's decisions under consent procedures, its first-reading positions,
+    its budget position. Lens: the committees and keywords of the user's interests."""
+    committees, kws = _document_lens(user, my_interests)
     rows = council_watch_documents(db, committees, kws, search, limit=80)
     return [{
         "kind": "document",
@@ -134,7 +153,7 @@ _CONFIG_NAME = {
 }
 
 
-def _register_items(db, user, my_interests, search) -> List[dict]:
+def _register_items(db, user, my_interests, search, seen: Optional[dict] = None) -> List[dict]:
     """The Council's OWN register (28 Sep 2026): working-party meeting notices,
     Council and Coreper agendas and standard documents, discovered by reference on
     data.consilium (scripts/discover_council_documents.py). The layer below the
@@ -179,7 +198,9 @@ def _register_items(db, user, my_interests, search) -> List[dict]:
           FROM institutional_publications
          WHERE {' AND '.join(where)}
          ORDER BY coalesce((extra_metadata->>'meeting_date')::date, published_date) DESC NULLS LAST, external_id
-         LIMIT 2000"""), params).mappings().all()
+         LIMIT {_REGISTER_CANDIDATES}"""), params).mappings().all()
+    if seen is not None:
+        seen["capped"] = len(rows) >= _REGISTER_CANDIDATES
     if my_interests:
         # SQL finds candidates; relevance is decided here. Council documents are long
         # and span many topics, so interest words are common in their text ("economic"
@@ -206,7 +227,7 @@ def _register_items(db, user, my_interests, search) -> List[dict]:
 
         rows = [r for r in rows if relevant(r)]
     out = []
-    for r in rows:          # the list endpoint paginates; the KPI counts the true total
+    for r in rows:          # the list endpoint paginates
         when = r["meeting_date"] or (r["published_date"].isoformat() if r["published_date"] else None)
         out.append({
             "kind": "register",
@@ -221,6 +242,21 @@ def _register_items(db, user, my_interests, search) -> List[dict]:
             "is_pdf": bool(r["url"] and r["url"].endswith("/pdf")),
         })
     return out
+
+
+def _register_figures(db, user, my_interests, today: str):
+    """(documents, upcoming, capped). Without the lens both are counted in the database. With it, relevance
+    is decided on the newest candidates only, so `capped` says when older documents were not looked at."""
+    from sqlalchemy import text as _text
+    if not my_interests:
+        row = db.execute(_text(
+            "SELECT count(*), count(CASE WHEN extra_metadata->>'meeting_date' >= :today THEN 1 END) "
+            "FROM institutional_publications "
+            "WHERE source_slug = 'consilium_register' AND category = 'document'"), {"today": today}).fetchone()
+        return int(row[0]), int(row[1]), False
+    seen: dict = {}
+    items = _register_items(db, user, my_interests, None, seen)
+    return len(items), sum(1 for r in items if (r["meeting_date"] or "") >= today), seen.get("capped", False)
 
 
 @router.get("")
@@ -342,26 +378,21 @@ def stats(
     """KPIs for the Council Watch dashboard."""
     _require_yellow(user)
     configs, _kws = _pi(user)
-    meetings = _meeting_items(db, user, my_interests, None)
-    outcomes = _outcome_items(db, user, my_interests, None)
-    today = date.today().isoformat()
-    cutoff = (date.today() - timedelta(days=90)).isoformat()
-    upcoming = sum(1 for m in meetings if (m["date"] or "") >= today)
-    recent_outcomes = sum(1 for o in outcomes if (o["date"] or "") >= cutoff)
+    meetings = _meeting_query(db, user, my_interests, None)
+    today = date.today()
+    register, register_upcoming, register_capped = _register_figures(db, user, my_interests, today.isoformat())
     council_votes = db.query(func.count(EpVote.id)).filter(EpVote.level == "council").scalar() or 0
-    council_documents = len(_document_items(db, user, my_interests, None))
-    register_items = _register_items(db, user, my_interests, None)
-    upcoming_register = sum(1 for r in register_items if (r["meeting_date"] or "") >= today)
-    # configurations present in the user's meeting set
-    present_configs = sorted({m["configuration"] for m in meetings if m["configuration"]})
+    present_configs = meetings.with_entities(EUCalendarEvent.council_configuration).distinct().all()
     return {
         "pi_active": my_interests and bool(configs),
-        "upcoming_meetings": upcoming,
-        "total_meetings": len(meetings),
-        "recent_outcomes": recent_outcomes,
-        "your_configurations": present_configs,
+        "upcoming_meetings": meetings.filter(EUCalendarEvent.start_date >= today).count(),
+        "total_meetings": meetings.count(),
+        "recent_outcomes": _outcome_query(db, user, my_interests, None)
+        .filter(EuNewsItem.news_date >= today - timedelta(days=90)).count(),
+        "your_configurations": sorted(c for (c,) in present_configs if c),
         "council_votes": int(council_votes),
-        "council_documents": council_documents,
-        "register_documents": len(register_items),
-        "register_upcoming": upcoming_register,
+        "council_documents": count_council_watch_documents(db, *_document_lens(user, my_interests)),
+        "register_documents": register,
+        "register_upcoming": register_upcoming,
+        "register_searched": _REGISTER_CANDIDATES if register_capped else None,
     }
