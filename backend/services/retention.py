@@ -23,7 +23,7 @@ FLOOR = "2019-01-01"
 EARLIEST = "1950-01-01"
 
 # economy_items types that are events in time, never a standing register entry.
-DATED_ITEM_TYPES = ("news", "event", "press_release", "publication", "supporting_analysis", "tender",
+DATED_ITEM_TYPES = ("news", "event", "eic_event", "press_release", "publication", "supporting_analysis", "tender",
                     "eoi_call", "grant", "consultation", "jrc_study_document", "rasff_notification")
 
 

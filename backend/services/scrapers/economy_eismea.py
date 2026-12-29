@@ -22,8 +22,11 @@ mandatory datapoints. Scope: read:economy. No LLM is used.
 """
 from __future__ import annotations
 
+import time
+from urllib.parse import urlsplit
+
 from services.scrapers.economy_common import (
-    ECL_EVENT_MAX_PAGES, ecl_events_url,
+    ECL_EVENT_MAX_PAGES, ecl_events_url, fetch_detail, note_partial_read,
     Item, scrape_ecl_listing, scrape_ecl_file_listing, snapshot_topics,
 )
 
@@ -33,6 +36,8 @@ NEWS_PAGES = [f"{_BASE}/news_en"]
 EVENT_PAGES = [ecl_events_url(f"{_BASE}/events_en")]
 PUB_PAGES = [f"{_BASE}/documents_en"]
 CALL_PAGES = [f"{_BASE}/funding-opportunities/calls-proposals_en"]
+EIC_EVENT_PAGES = [ecl_events_url(f"{_BASE}/eismea-eic-events_en")]
+_EIC_HOST = "eic.ec.europa.eu"
 
 _TOPIC_PATHS = [
     "/about-eismea_en",
@@ -53,6 +58,22 @@ def ingest_eismea_news(**kw) -> list[Item]:
 def ingest_eismea_events(**kw) -> list[Item]:
     return scrape_ecl_listing("eismea", "event", EVENT_PAGES, _BASE,
                               max_pages=ECL_EVENT_MAX_PAGES, **kw)
+
+
+def ingest_eismea_eic_events(*, fetch_bodies: bool = True, **_) -> list[Item]:
+    """EIC events hosted on the European Innovation Council's site, as EISMEA's "EIC events" list
+    names them. The list also repeats events on EISMEA's own site; those are its events feed."""
+    listed = scrape_ecl_listing("eismea", "eic_event", EIC_EVENT_PAGES, _BASE,
+                                max_pages=ECL_EVENT_MAX_PAGES, fetch_bodies=False)
+    items = [it for it in listed if urlsplit(it.public_url).netloc == _EIC_HOST]
+    if not items:
+        note_partial_read("the EIC events list gave no event on eic.ec.europa.eu")
+    if fetch_bodies:
+        for it in items:
+            it.body_txt, it.body_html, kind = fetch_detail(it.public_url)
+            if kind != "known":
+                time.sleep(1.0)
+    return items
 
 
 def ingest_eismea_publications(**kw) -> list[Item]:

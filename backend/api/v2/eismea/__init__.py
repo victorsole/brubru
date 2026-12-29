@@ -27,6 +27,11 @@ router = make_single_body_folder(
         {"item_type": "event", "slug": "events", "noun": "events",
          "source": "the EISMEA events listing.",
          "extra": "Forums, info days and events organised by EISMEA, with their dates."},
+        {"item_type": "eic_event", "slug": "eic-events", "noun": "EIC events",
+         "source": "EISMEA's `EIC events` list; the events themselves are pages on eic.ec.europa.eu.",
+         "extra": "European Innovation Council events (trade fairs, partner meetings, info days, training), "
+                  "with their first day and place. Events EISMEA hosts on its own site are in "
+                  "`/eismea/events` and are not repeated here."},
         {"item_type": "publication", "slug": "publications", "noun": "publications",
          "source": "the EISMEA documents library; bodies are extracted from the source PDFs.",
          "extra": "EISMEA work programmes, annual activity reports, annual accounts and "
