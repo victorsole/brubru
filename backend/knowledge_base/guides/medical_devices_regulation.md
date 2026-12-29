@@ -14,7 +14,7 @@
 - Responsible DG: DG SANTE (Health and Food Safety)
 - Responsible Commissioner: Oliver Varhelyi (Health and Animal Welfare)
 - Key bodies: Medical Device Coordination Group (MDCG), Notified Bodies
-- EUDAMED: European database on medical devices (partially operational, full deployment delayed)
+- EUDAMED (EU medical devices database): 4 of 6 systems mandatory since 28 May 2026 (actors, UDI/devices, certificates, market surveillance); vigilance planned Q2 2028; clinical investigations NOT yet functional
 - UDI: Unique Device Identification system for traceability
 - Classification: 4 risk classes (I, IIa, IIb, III) per Annex VIII
 - Clinical evidence: mandatory clinical evaluations, post-market clinical follow-up (PMCF)
@@ -51,7 +51,7 @@ The MDR introduced substantially more stringent requirements compared to the pre
 
 The European database on medical devices (EUDAMED) is the central pillar of the MDR transparency architecture. It comprises six interconnected modules: actor registration, UDI/device registration, Notified Bodies and certificates, clinical investigations, vigilance and post-market surveillance, and market surveillance.
 
-EUDAMED has faced repeated deployment delays. As of early 2026, several modules remain in phased rollout. The Commission has extended mandatory use deadlines accordingly. The public-facing interface allows healthcare professionals and patients to search device certificates, Notified Body decisions, and safety notices.
+EUDAMED came late and in steps. Commission Decision (EU) 2025/2371, published on 27 November 2025, declared four systems functional, and they have been mandatory since 28 May 2026: actors, UDI and devices, notified bodies and certificates, and market surveillance. As of December 2026 the vigilance system is planned for Q2 2028 and the clinical investigation system has no mandatory date. The public-facing interface allows healthcare professionals and patients to search device certificates, Notified Body decisions, and safety notices.
 
 ## Device Classification
 
