@@ -148,7 +148,11 @@ async def directory(request: Request, user: User = Depends(api_user_with_rate_li
                 "body, DG, type, period, `budget_eur_bn` with `budget_price_basis`, `budget_source` and "
                 "`budget_note`, the apply portal and Brubru's data endpoint where covered.\n\n**Data "
                 "freshness**\nCurated catalogue. A budget with a `budget_source` is read from the founding "
-                "act as amended; one without is indicative and its note says why."))
+                "act as amended; one without is indicative and its note says why. Figures read from an article "
+                "exclude the additional allocations of Annex II of the MFF Regulation as revised in 2024 (EUR "
+                "million, 2018 prices: Horizon Europe 3 000, InvestEU 1 000, EU4Health 2 055, Erasmus+ 1 700, "
+                "Creative Europe 600, Citizens, Equality, Rights and Values 800, Integrated Border Management "
+                "Fund 1 000)."))
 async def list_programmes(
     request: Request,
     user: User = Depends(api_user_with_rate_limit),

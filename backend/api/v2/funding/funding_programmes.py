@@ -81,7 +81,9 @@ class ProgrammeItem(_DataPoints):
     status: Optional[str] = Field(None, description="Always null.")
     body_code: str = Field("commission", description="commission: the European Commission's classification and pages.")
     body_name: Optional[str] = Field(None, description="The body's name, as Brubru's directory of EU bodies gives it for body_code.")
-    amount_eur: Optional[float] = Field(None, description="Always null: Brubru holds no budget per programme.")
+    amount_eur: Optional[float] = Field(None, description="The programme's amount in euros as its founding act, as amended, states it; see budget_price_basis, since 2018 prices and current prices do not add up. Null where Brubru has not read the figure in an act.")
+    budget_price_basis: Optional[str] = Field(None, description="'current prices', '2018 prices' or 'not stated by the act'; null when amount_eur is null.")
+    budget_source: Optional[str] = Field(None, description="The article of the act, and the amending act, amount_eur is read from.")
     programme: str
     acronym: str
     period: Optional[str] = Field(None, description="The programming period, as the Funding & Tenders Portal groups programmes (e.g. 2021-2027).")
@@ -116,7 +118,11 @@ def _published(p: dict) -> Optional[datetime]:
 def _to_item(p: dict, *, with_body: bool) -> ProgrammeItem:
     bt, bh = _compose_body(p)
     created, updated = _config_dates()
+    read = bool(p.get("budget_source")) and p.get("budget_eur_bn") is not None     # an indicative figure is not served
     return ProgrammeItem(
+        amount_eur=round(p["budget_eur_bn"] * 1e9, 2) if read else None,
+        budget_price_basis=p.get("budget_price_basis") if read else None,
+        budget_source=p.get("budget_source") if read else None,
         id=p["acronym"], title=p["programme"], summary=cut_summary(bt),
         programme=p["programme"], acronym=p["acronym"], heading=p["heading"],
         cluster=p["cluster"], coverage=p["coverage"], via=p.get("via"), period=p.get("period"),
@@ -160,7 +166,7 @@ GET /api/v2/funding/programmes?heading=Natural Resources
 ```
 
 **You get back**
-A `PaginatedResponse[ProgrammeItem]`. Each item carries `id` (the acronym, the key the item route takes), `programme`, `acronym`, `period`, `heading`, `cluster`, `coverage`, `via`, `endpoint` (the Brubru path when covered by a dedicated endpoint), `source`, plus the 5 datapoints (`document_date` is the OJ publication of the act that established the programme; `public_url` is the programme's own page on the Commission's website; `body_txt`/`body_html` on the list unless `include_body=false`).
+A `PaginatedResponse[ProgrammeItem]`. Each item carries `id` (the acronym, the key the item route takes), `programme`, `acronym`, `period`, `heading`, `cluster`, `coverage`, `via`, `endpoint` (the Brubru path when covered by a dedicated endpoint), `source`, `amount_eur` with `budget_price_basis` and `budget_source` (null where the figure was not read in an act), plus the 5 datapoints (`document_date` is the OJ publication of the act that established the programme; `public_url` is the programme's own page on the Commission's website; `body_txt`/`body_html` on the list unless `include_body=false`).
 
 **Data freshness**
 Static reference, updated when the Commission's programme list changes (config: `funding_programmes.json`).""",
