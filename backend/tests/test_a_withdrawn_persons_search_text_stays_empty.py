@@ -1,54 +1,32 @@
 """28 Dec 2026: the writer clears a withdrawn FTS person's search text, but the table's trigger
 rebuilt it whenever any later job wrote the title, summary or text. Run on a real PostgreSQL:
 the condition is in the trigger function (migration 370). Skipped where none is installed."""
-import glob
-import os
-import shutil
-import subprocess
-import tempfile
 from pathlib import Path
 
 import pytest
+from tests import pg_cluster
+
+pytestmark = pg_cluster.needs_postgres
 
 MIGRATION = Path(__file__).resolve().parents[1] / "migrations" / "370_withdrawn_fts_person_keeps_no_search_text.sql"
-
-
-def _bin():
-    found = shutil.which("pg_ctl")
-    places = [os.path.dirname(found)] if found else []
-    places += glob.glob("/opt/homebrew/opt/postgresql*/bin") + glob.glob("/usr/lib/postgresql/*/bin")
-    return next((p for p in places if os.path.exists(os.path.join(p, "initdb"))), None)
 
 
 @pytest.fixture(scope="module")
 def cursor():
     psycopg2 = pytest.importorskip("psycopg2")
-    pg = _bin()
-    if pg is None or os.geteuid() == 0:
-        pytest.skip("no local PostgreSQL to start")
-    where = tempfile.mkdtemp(prefix="pg370_", dir="/tmp")       # a socket path must be short
-    data = os.path.join(where, "data")
-    try:
-        subprocess.run([f"{pg}/initdb", "-D", data, "-U", "t", "-A", "trust"], check=True, capture_output=True)
-        subprocess.run([f"{pg}/pg_ctl", "-D", data, "-o", f"-k {where} -c listen_addresses=''", "-l",
-                        f"{where}/log", "-w", "start"], check=True, capture_output=True)
-        try:
-            conn = psycopg2.connect(host=where, user="t", dbname="postgres")
-            conn.autocommit = True
-            cur = conn.cursor()
-            cur.execute("""
-                CREATE TABLE economy_items (id serial PRIMARY KEY, item_type text, title text, summary text,
-                    body_txt text, search_vector tsvector, removed_at timestamptz);
-                CREATE TABLE fts_commitments (economy_item_id int, beneficiary_type text);""")
-            cur.execute(MIGRATION.read_text())
-            cur.execute("CREATE TRIGGER economy_items_tsv_trg BEFORE INSERT OR UPDATE OF title, summary, body_txt "
-                        "ON economy_items FOR EACH ROW EXECUTE FUNCTION economy_items_tsv_update()")
-            yield cur
-            conn.close()
-        finally:
-            subprocess.run([f"{pg}/pg_ctl", "-D", data, "-m", "immediate", "stop"], capture_output=True)
-    finally:
-        shutil.rmtree(where, ignore_errors=True)
+    with pg_cluster.server() as at:
+        conn = psycopg2.connect(**at)
+        conn.autocommit = True
+        cur = conn.cursor()
+        cur.execute("""
+            CREATE TABLE economy_items (id serial PRIMARY KEY, item_type text, title text, summary text,
+                body_txt text, search_vector tsvector, removed_at timestamptz);
+            CREATE TABLE fts_commitments (economy_item_id int, beneficiary_type text);""")
+        cur.execute(MIGRATION.read_text())
+        cur.execute("CREATE TRIGGER economy_items_tsv_trg BEFORE INSERT OR UPDATE OF title, summary, body_txt "
+                    "ON economy_items FOR EACH ROW EXECUTE FUNCTION economy_items_tsv_update()")
+        yield cur
+        conn.close()
 
 
 @pytest.mark.parametrize("item_type,removed,kind,searchable", [

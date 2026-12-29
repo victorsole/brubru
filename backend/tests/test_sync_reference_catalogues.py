@@ -1,11 +1,6 @@
 """The CN codes, agri-food series and CAP portals mark what their source dropped (28 Dec 2026).
 sync_economy only added and updated, so a moved national portal or a dropped CN code stayed served
 as current. main() is run with the flags the schedule uses, on a real PostgreSQL."""
-import glob
-import os
-import shutil
-import subprocess
-import tempfile
 from datetime import datetime, timezone
 
 import pytest
@@ -14,40 +9,23 @@ import requests
 from scripts import sync_reference_catalogues as job
 from services.scrapers import commission_taric
 from services.scrapers.economy_common import Item
+from tests import pg_cluster
 
 psycopg2 = pytest.importorskip("psycopg2")
 
 
-def _bin():
-    found = shutil.which("pg_ctl")
-    places = [os.path.dirname(found)] if found else []
-    places += glob.glob("/opt/homebrew/opt/postgresql*/bin") + glob.glob("/usr/lib/postgresql/*/bin")
-    return next((p for p in places if os.path.exists(os.path.join(p, "initdb"))), None)
-
+pytestmark = pg_cluster.needs_postgres
 
 @pytest.fixture(scope="module")
 def server():
-    pg = _bin()
-    if pg is None or os.geteuid() == 0:
-        pytest.skip("no local PostgreSQL to start")
-    where = tempfile.mkdtemp(prefix="pgcat_", dir="/tmp")
-    data = os.path.join(where, "data")
-    try:
-        subprocess.run([f"{pg}/initdb", "-D", data, "-U", "t", "-A", "trust"], check=True, capture_output=True)
-        subprocess.run([f"{pg}/pg_ctl", "-D", data, "-o", f"-k {where} -c listen_addresses=''", "-l",
-                        f"{where}/log", "-w", "start"], check=True, capture_output=True)
-        try:
-            yield where
-        finally:
-            subprocess.run([f"{pg}/pg_ctl", "-D", data, "-m", "immediate", "stop"], capture_output=True)
-    finally:
-        shutil.rmtree(where, ignore_errors=True)
+    with pg_cluster.server() as at:
+        yield at
 
 
 @pytest.fixture()
 def table(server, monkeypatch):
     def connect():
-        return psycopg2.connect(host=server, user="t", dbname="postgres")
+        return psycopg2.connect(**server)
     conn = connect()
     conn.autocommit = True
     cur = conn.cursor()

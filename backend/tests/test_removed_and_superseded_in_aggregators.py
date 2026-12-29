@@ -5,13 +5,7 @@ The real routes over a throwaway local PostgreSQL: their SQL uses ANY(), casts a
 stand-in runs. Skipped only where no PostgreSQL binaries exist."""
 from __future__ import annotations
 
-import glob
-import os
 import re
-import shutil
-import socket
-import subprocess
-import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,20 +13,15 @@ from types import SimpleNamespace
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Column, MetaData, Table, create_engine, text
+from sqlalchemy import Column, MetaData, Table, text
 from sqlalchemy.orm import Session
 
 from api.v2 import _removed_column
+from tests import pg_cluster
+
+pytestmark = pg_cluster.needs_postgres
 
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
-
-
-def _bin(name: str):
-    found = shutil.which(name)
-    if found:
-        return found
-    hits = sorted(glob.glob(f"/usr/lib/postgresql/*/bin/{name}"))
-    return hits[-1] if hits else None
 
 
 def _function(migration: str, name: str) -> str:
@@ -74,22 +63,7 @@ OLD = datetime(2026, 1, 10, tzinfo=timezone.utc)
 
 @pytest.fixture(scope="module")
 def engine():
-    initdb, pg_ctl = _bin("initdb"), _bin("pg_ctl")
-    if not (initdb and pg_ctl):
-        pytest.skip("no PostgreSQL binaries here")
-    root = tempfile.mkdtemp(prefix="pg")
-    env = {**os.environ, "LC_ALL": "C"}
-    data = os.path.join(root, "d")
-    subprocess.run([initdb, "-D", data, "-A", "trust", "-U", "t", "--no-locale", "-E", "UTF8"],
-                   check=True, capture_output=True, env=env)
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    subprocess.run([pg_ctl, "-D", data, "-w", "-l", os.path.join(root, "log"),
-                    "-o", f"-p {port} -k {root} -c listen_addresses=''", "start"],
-                   check=True, capture_output=True, env=env)
-    eng = create_engine(f"postgresql+psycopg2://t@/postgres?host={root}&port={port}")
-    try:
+    with pg_cluster.cluster() as eng:
         from models.funding_tenders import FtCallForProposals, FtCallForTenders
         from models.tender import Tender
         with eng.begin() as c:
@@ -110,10 +84,6 @@ def engine():
                            "timestamptz, first_seen timestamptz, last_updated timestamptz, deadline timestamptz, "
                            "status text, indicative_budget numeric, budget_currency text, is_test boolean)"))
         yield eng
-    finally:
-        eng.dispose()
-        subprocess.run([pg_ctl, "-D", data, "-m", "immediate", "stop"], capture_output=True, env=env)
-        shutil.rmtree(root, ignore_errors=True)
 
 
 def _add(db, id, body, item_type, title, *, url=None, removed=None, superseded=None):
