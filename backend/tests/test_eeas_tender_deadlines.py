@@ -44,8 +44,13 @@ def test_an_archived_page_and_a_closed_deadline_say_closed():
     assert eeas_deadline("A call for office furniture") == (None, False)
 
 
-def _row(i, body, title="t", status=None, deadline=None):
-    return SimpleNamespace(id=i, title=title, body_txt=body, document_date=_PUB, status=status, deadline=deadline)
+_GENEVA = "https://www.eeas.europa.eu/delegations/un-geneva/"
+_WTO = "https://www.eeas.europa.eu/delegations/world-trade-organization-wto/"
+
+
+def _row(i, body, title="t", status=None, deadline=None, at=_GENEVA):
+    return SimpleNamespace(id=i, title=title, public_url=f"{at}page-{i}_en", body_txt=body, document_date=_PUB,
+                           status=status, deadline=deadline)
 
 
 def test_the_backfill_gives_only_what_the_text_states():
@@ -56,37 +61,57 @@ def test_the_backfill_gives_only_what_the_text_states():
     assert got == [(0, "open", date(2026, 12, 3)), (1, "closed", date(2026, 8, 3)), (2, "closed", None)]
 
 
-# EEAS-PN-2026-000566 as stored on 29 Dec 2026: the English page archived, the French one reading open.
+# EEAS-PN-2026-000566 as stored on 29 Dec 2026: archived by the WTO mission, live at the UN mission.
 _ARCHIVED_PAGE = ("THIS CONTENT HAS BEEN ARCHIVED The Permanent Mission is launching a call for tenders "
                   "(EEAS-PN-2026-000566) for office furniture.")
 _FRENCH = ("La date limite pour manifester votre intérêt (à l’adresse ci-dessous) : 29/01/27 "
            "Date indicative de lancement de l’appel d’offres : 17-18/12/2026")
 _FRENCH_TITLE = "PUBLICITE EX ANTE DE L’APPEL D’OFFRES EEAS-PN-2026-000566"
+_ENGLISH = "The Mission to the UN is launching a call for tenders (EEAS-PN-2026-000566) for office furniture."
 
 
-def test_an_interest_deadline_after_the_launch_is_not_taken():
-    assert eeas_deadline(_FRENCH) == (None, False)
-    for launch, day in (("05/02/27", date(2027, 1, 29)), ("29/01/2027", date(2027, 1, 29)), ("28/01/2027", None)):
-        got = eeas_deadline(f"La date limite : 29/01/27 Date indicative de lancement : {launch}")[0]
-        assert (got and got.date()) == day
-    english = "express your interest by 3 December 2026. Estimated date of launch: 1 December 2026"
-    assert eeas_deadline(english) == (None, False)
+def test_a_deadline_after_the_launch_gives_way_to_an_earlier_one_and_stands_alone():
+    assert eeas_deadline(_FRENCH)[0].date() == date(2027, 1, 29)
+    two = ("express your interest by 3 December 2026. Deadline: 1 November 2026. "
+           "Estimated date of launch: 15 November 2026")
+    assert eeas_deadline(two)[0].date() == date(2026, 11, 1)
+    for launch, day in (("5 December 2026", date(2026, 12, 3)), ("3 December 2026", date(2026, 12, 3)),
+                        ("15 November 2026", date(2026, 11, 1))):
+        got = eeas_deadline(f"express your interest by 3 December 2026. Deadline: 1 November 2026. "
+                            f"Estimated date of launch: {launch}")[0]
+        # the two dates in page order: the first is taken unless it is after the launch
+        assert got.date() == day
+    on_the_day = ("express your interest by 3 December 2026. Deadline: 15 November 2026. "
+                  "Estimated date of launch: 15 November 2026")
+    assert eeas_deadline(on_the_day)[0].date() == date(2026, 11, 15)
 
 
-def test_one_notice_has_one_status():
-    other = _row(9, "express your interest by 3 December 2026 (EEAS-PN-2026-000999)")
-    fresh = [_row(1, _ARCHIVED_PAGE), _row(2, _FRENCH, _FRENCH_TITLE), other]
-    got = {c["id"]: (c["status"], c["deadline"], c["was"]) for c in plan(fresh, date(2026, 10, 1))}
-    assert got[1] == ("closed", None, None) and got[2] == ("closed", None, None) and got[9][0] == "open"
+def test_another_delegations_archived_page_closes_nothing():
+    rows = [_row(1, _ARCHIVED_PAGE, at=_WTO), _row(2, _FRENCH, _FRENCH_TITLE), _row(3, _ENGLISH)]
+    got = {c["id"]: (c["status"], c["deadline"] and c["deadline"].date()) for c in plan(rows, date(2026, 12, 29))}
+    assert got == {1: ("closed", None), 2: ("open", date(2027, 1, 29))}
+    stored = [_row(1, _ARCHIVED_PAGE, at=_WTO, status="closed"), _row(3, _ENGLISH, status="open")]
+    assert plan(stored, date(2026, 12, 29)) == []
+
+
+def test_the_same_delegations_archived_page_closes_only_a_row_with_no_deadline_to_come():
+    archived = _row(1, _ARCHIVED_PAGE)
+    got = {c["id"]: c["status"] for c in plan([archived, _row(2, _FRENCH, _FRENCH_TITLE), _row(3, _ENGLISH)],
+                                             date(2026, 12, 29))}
+    assert got == {1: "closed", 2: "open", 3: "closed"}
     day = datetime(2026, 12, 30, tzinfo=timezone.utc)
-    stored = [_row(1, _ARCHIVED_PAGE, status="closed"), _row(2, _FRENCH, _FRENCH_TITLE, "open", day),
-              _row(3, "EEAS-PN-2026-000999", status="open")]
-    assert plan(stored, date(2026, 10, 1)) == [
-        {"id": 2, "title": _FRENCH_TITLE, "status": "closed", "deadline": day, "was": "open"}]
+    stored = [_row(1, _ARCHIVED_PAGE, status="closed"), _row(2, _ENGLISH, status="open", deadline=day),
+              _row(3, _ENGLISH, status="open"), _row(4, "EEAS-PN-2026-000999", status="open")]
+    assert plan(stored, date(2026, 12, 29)) == [
+        {"id": 3, "title": "t", "status": "closed", "deadline": None, "was": "open"}]
+    assert [c["id"] for c in plan(stored, date(2027, 1, 1))] == [2, 3]        # once the date has passed
     # A page that only mentions the archived notice, under its own number, is another notice.
-    relaunch = _row(4, "Replaces EEAS-PN-2026-000566. express your interest by 3 December 2026",
-                    "Call EEAS-PN-2026-001000")
-    assert plan([_row(1, _ARCHIVED_PAGE, status="closed"), relaunch], date(2026, 10, 1))[0]["status"] == "open"
+    relaunch = _row(5, "Replaces EEAS-PN-2026-000566.", "Call EEAS-PN-2026-001000", status="open")
+    assert plan([_row(1, _ARCHIVED_PAGE, status="closed"), relaunch], date(2026, 12, 29)) == []
+    # Head-office pages have no delegation to share.
+    hq = "https://www.eeas.europa.eu/eeas/"
+    assert plan([_row(1, _ARCHIVED_PAGE, status="closed", at=hq), _row(2, _ENGLISH, status="open", at=hq)],
+                date(2026, 12, 29)) == []
 
 
 def test_the_backfill_writes_an_open_row_closed_only_while_it_is_open():
@@ -143,14 +168,16 @@ def test_the_reader_gives_a_listed_tender_the_deadline_of_its_page(monkeypatch):
     assert (b.extras["status"], b.extras["deadline"].date()) == ("closed", date(2026, 8, 3))
 
 
-@pytest.mark.parametrize("archived, expected", [(True, "closed"), (False, "open")])
-def test_the_reader_closes_a_notice_archived_on_its_other_page(monkeypatch, archived, expected):
+@pytest.mark.parametrize("archived, twin, day, expected", [
+    (True, "un-geneva", "", "closed"), (False, "un-geneva", "", None), (True, "wto", "", None),
+    (True, "un-geneva", "\nexpress your interest no later than 3 June 2027 by email", "open")])
+def test_the_reader_closes_a_notice_archived_on_its_other_page(monkeypatch, archived, twin, day, expected):
     import playwright.async_api
 
     from services.scrapers import economy_eeas as eeas
 
     pages = {"a": ("THIS CONTENT HAS BEEN ARCHIVED " if archived else "") + "Call EEAS-PN-2026-000566",
-             "b": "Call EEAS-PN-2026-000566\n01.07.2026\nexpress your interest no later than 3 June 2027 by email"}
+             "b": "Call EEAS-PN-2026-000566\n01.07.2026" + day}
 
     class _Any:
         url = ""
@@ -161,7 +188,8 @@ def test_the_reader_closes_a_notice_archived_on_its_other_page(monkeypatch, arch
             return _
 
         async def evaluate(self, _js):
-            return [{"href": "/eeas/a_en", "title": "A", "date": None}, {"href": "/eeas/b_en", "title": "B", "date": None}]
+            return [{"href": f"/delegations/{twin}/a_en", "title": "A", "date": None},
+                    {"href": "/delegations/un-geneva/b_en", "title": "B", "date": None}]
 
         @property
         def chromium(self):

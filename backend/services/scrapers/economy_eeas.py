@@ -195,7 +195,7 @@ def _plain_dates(s: str) -> str:
     s = re.sub(r"\b(\d{1,2})(?:er)?(?:\s+de)?\s+(" + "|".join(_FOREIGN_MONTHS) + r")(?:\s+de)?\s+(\d{4})\b",
                lambda m: f"{m.group(1)} {_FOREIGN_MONTHS[m.group(2).lower()]} {m.group(3)}", s, flags=re.I)
     return re.sub(r"\b(\d{1,2}/\d{1,2}/)(\d{2})\b", r"\g<1>20\2", s)
-# The page's own date for launching the procedure. Interest cannot be asked for after the launch.
+# The page's own date for launching the procedure.
 _LAUNCH = re.compile(r"(?:date (?:indicative|pr[ée]vue) de lancement|fecha (?:indicativa|prevista) de lanzamiento|"
                      r"(?:indicative|estimated|expected|envisaged|planned) (?:date (?:of|for) (?:the )?launch|"
                      r"launch(?:ing)? date))", re.I)
@@ -208,15 +208,26 @@ def _reference(title: str | None, body_txt: str | None) -> str | None:
     return m.group(0) if m else None
 
 
+def _delegation(url: str | None) -> str | None:
+    m = re.search(r"/delegations/([^/]+)/", url or "")
+    return m.group(1) if m else None
+
+
 def closed_notices(pages) -> set:
-    """References whose page is archived, from (title, body) pairs. The EEAS publishes one notice on more
-    than one page, and only one may carry the banner: the notice is closed on all of them."""
-    return {ref for title, body in pages
-            if (body or "")[:200].upper().find(_ARCHIVED) >= 0 and (ref := _reference(title, body))}
+    """(delegation, reference) of the archived pages, from (title, body, url). The EEAS publishes one notice
+    on more than one page of a delegation, and only one may carry the banner."""
+    return {(place, ref) for title, body, url in pages
+            if (body or "")[:200].upper().find(_ARCHIVED) >= 0
+            and (place := _delegation(url)) and (ref := _reference(title, body))}
 
 
-def closed_elsewhere(title: str | None, body_txt: str | None, closed: set) -> bool:
-    return _reference(title, body_txt) in closed
+def closed_by_twin(title, body_txt, url, closed: set, deadline: datetime | None, today) -> bool:
+    """An archived page closes another of the same delegation and reference, unless that page states a
+    deadline still to come. Another delegation's page never does: a reference has been used by two
+    (EEAS-PN-2026-000566, archived by the WTO mission and live at the UN mission, Geneva)."""
+    if deadline is not None and deadline.date() >= today:
+        return False
+    return (_delegation(url), _reference(title, body_txt)) in closed
 
 
 def eeas_deadline(body_txt: str | None, published: datetime | None = None) -> tuple[datetime | None, bool]:
@@ -248,9 +259,11 @@ def eeas_deadline(body_txt: str | None, published: datetime | None = None) -> tu
         if hit:
             launch = hit[1].date()
             break
+    # Interest cannot be asked for after the launch: such a date gives way to an earlier one. Alone, it stands
+    # (it is the date the EEAS shows on the page as the notice's deadline).
+    if launch and any(day.date() <= launch for _, day in found):
+        found = [(at, day) for at, day in found if day.date() <= launch]
     for _, day in sorted(found):
-        if launch and day.date() > launch:
-            continue
         if published is None or 0 <= (day.date() - published.date()).days <= 400:
             return day, closed
     return None, closed
@@ -314,9 +327,10 @@ async def _scrape_listing(item_type: str, path: str, *, fetch_bodies: bool,
                                      "status": from_source("closed" if says_closed else None,
                                                            deadline, now.date())}
         await b.close()
-    closed = closed_notices((it.title, it.body_txt) for it in items)
+    closed = closed_notices((it.title, it.body_txt, it.public_url) for it in items)
     for it in items:
-        if it.item_type == "tender" and it.extras and closed_elsewhere(it.title, it.body_txt, closed):
+        if it.item_type == "tender" and it.extras and closed_by_twin(
+                it.title, it.body_txt, it.public_url, closed, it.extras["deadline"], now.date()):
             it.extras["status"] = "closed"
     return items
 
