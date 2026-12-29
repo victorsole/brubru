@@ -34,6 +34,17 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+def _is_outcome_of(carriage_or_features, procedure_type) -> bool:
+    """False for an ADOPTED INI, INL or RSP unless that type was asked for: a plenary vote on
+    Parliament's own text is not the adoption of a law, which is what the models learn (B224)."""
+    status = getattr(carriage_or_features, "current_status", None)
+    status = str(getattr(status, "value", status) or "").lower()
+    ref = (getattr(carriage_or_features, "oeil_procedure_ref", None)
+           or getattr(carriage_or_features, "procedure_ref", None) or "")
+    own_text = any(f"({kind})" in ref for kind in ("INI", "INL", "RSP"))
+    return not (status == "adopted" and own_text and procedure_type not in ("INI", "INL", "RSP"))
+
+
 def export_timeline_training_data(
     output_path: str,
     procedure_type: str = None,
@@ -73,7 +84,7 @@ def export_timeline_training_data(
         if limit:
             query = query.limit(limit)
 
-        carriages = query.all()
+        carriages = [c for c in query.all() if _is_outcome_of(c, procedure_type)]
         logger.info(f"Found {len(carriages)} completed procedures")
 
         # Prepare CSV
@@ -168,7 +179,7 @@ def export_outcome_training_data(
         if limit:
             query = query.limit(limit)
 
-        carriages = query.all()
+        carriages = [c for c in query.all() if _is_outcome_of(c, procedure_type)]
         logger.info(f"Found {len(carriages)} completed procedures")
 
         # Prepare CSV
@@ -247,6 +258,7 @@ def export_feature_statistics(
             procedure_type_filter=procedure_type,
             limit=limit
         )
+        features_list = [f for f in features_list if _is_outcome_of(f, procedure_type)]
 
         if not features_list:
             logger.warning("No features extracted")

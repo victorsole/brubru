@@ -12,6 +12,7 @@ import './stage_pipeline.css';
 
 interface StagePipelineProps {
   currentStatus: string;
+  procedureRef?: string | null;
   compact?: boolean;
 }
 
@@ -77,9 +78,13 @@ const stages = [
   { id: 4, labelKey: 'stagePipeline.adopted', label: 'Adopted', shortKey: 'stagePipeline.adoptedShort', shortLabel: 'Adpt' },
 ];
 
-export const StagePipeline = ({ currentStatus, compact = false }: StagePipelineProps) => {
+export const StagePipeline = ({ currentStatus, procedureRef, compact = false }: StagePipelineProps) => {
   const { t } = useTranslation();
-  const currentStage = getStageFromStatus(currentStatus);
+  // Parliament's own texts have no trilogue: "close to adoption" means the plenary vote is next.
+  const parliamentText = /\((INI|INL|RSP)\)/.test(procedureRef ?? '');
+  const stage = getStageFromStatus(currentStatus);
+  const currentStage = parliamentText && stage === 3 ? 2 : stage;
+  const shownStages = parliamentText ? stages.filter((s) => s.id !== 3) : stages;
   const isWithdrawn = currentStatus.toLowerCase().includes('withdrawn');
   const isBlocked = currentStatus.toLowerCase().includes('blocked');
 
@@ -96,7 +101,7 @@ export const StagePipeline = ({ currentStatus, compact = false }: StagePipelineP
   return (
     <div className={`stage-pipeline ${compact ? 'stage-pipeline--compact' : ''}`}>
       <div className="stage-pipeline__track">
-        {stages.map((stage, idx) => {
+        {shownStages.map((stage, idx) => {
           const isCompleted = stage.id < currentStage;
           const isCurrent = stage.id === currentStage;
           const isPending = stage.id > currentStage;

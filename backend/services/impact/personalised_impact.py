@@ -27,6 +27,7 @@ sentence using it is dropped.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import List, Optional, Sequence
 
@@ -44,6 +45,22 @@ _STATUS_NEXT_STEP = {
     "blocked": "any sign of movement; the file has not progressed in 9+ months",
     "withdrawn": "no further parliamentary action; the file was withdrawn",
 }
+
+
+# Parliament's own texts (INI, INL, RSP): the plenary vote ends them, the Council has no part and
+# nothing in them is binding, so there is no transposition and nothing to comply with (B224).
+_PARLIAMENT_TEXT = re.compile(r"\((?:INI|INL|RSP)\)")
+_PARLIAMENT_NEXT_STEP = {
+    "tabled": "the committee vote or the plenary vote",
+    "close_to_adoption": "the plenary vote",
+    "completed": "nothing further: the procedure ended without a vote on a text",
+    "adopted": "any follow-up by the Commission",
+}
+_NOT_BINDING = "This is Parliament's position, not binding law: it creates no obligations of its own."
+
+
+def _is_parliament_text(carriage: LegislativeCarriage) -> bool:
+    return bool(_PARLIAMENT_TEXT.search(carriage.oeil_procedure_ref or ""))
 
 
 @dataclass
@@ -124,6 +141,8 @@ def _compose_what_it_is(carriage: LegislativeCarriage) -> str:
         parts.append(
             f"This legislative file is currently {status_text}."
         )
+    if _is_parliament_text(carriage) and status_raw.lower() == "adopted":
+        parts.append(_NOT_BINDING)
     if carriage.lead_committee:
         parts.append(
             f"The lead committee is {carriage.lead_committee} in the European Parliament."
@@ -198,10 +217,10 @@ def _compose_why_it_touches_you(
 
 def _compose_what_to_watch(carriage: LegislativeCarriage) -> str:
     status_raw = _status_str(carriage.current_status)
-    next_step = _STATUS_NEXT_STEP.get(
-        status_raw.lower() if status_raw else "",
-        "the next procedural step",
-    )
+    key = status_raw.lower() if status_raw else ""
+    next_step = _STATUS_NEXT_STEP.get(key, "the next procedural step")
+    if _is_parliament_text(carriage):
+        next_step = _PARLIAMENT_NEXT_STEP.get(key, next_step)
     parts: List[str] = [f"The next thing to watch is {next_step}."]
 
     days = getattr(carriage, "days_in_current_status", None)
@@ -239,7 +258,18 @@ def _suggest_actions(
     )
 
     status_raw = _status_str(carriage.current_status).lower()
-    if status_raw in {"adopted", "completed", "close_to_adoption"}:
+    if _is_parliament_text(carriage):
+        if status_raw == "adopted":
+            actions.append(
+                ActionLink(label="Run a position analysis", path="/my-eu-bubble?tab=position_analysis",
+                           rationale=_NOT_BINDING)
+            )
+        elif status_raw != "completed":
+            actions.append(
+                ActionLink(label="Follow the plenary vote", path="/my-eu-bubble?tab=eu_calendar",
+                           rationale="The plenary vote adopts Parliament's position.")
+            )
+    elif status_raw in {"adopted", "completed", "close_to_adoption"}:
         actions.append(
             ActionLink(
                 label="Run an EU Law Comply check",

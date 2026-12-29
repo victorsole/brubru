@@ -432,7 +432,7 @@ PROCEDURE_STATUSES = [
     {"slug": "legislative_initiative", "name": "Legislative initiative", "description": "EP own-initiative legislative request"},
     {"slug": "tabled", "name": "Tabled", "description": "Proposal formally tabled by Commission"},
     {"slug": "close_to_adoption", "name": "Close to adoption", "description": "Legislative files: an agreed text approved in committee, or a Parliament vote not referred back. Own-initiative and resolution files: voted in committee or awaiting the plenary vote"},
-    {"slug": "completed", "name": "Completed", "description": "Procedure completed (adopted or otherwise terminated)"},
+    {"slug": "completed", "name": "Completed", "description": "No final act recorded as published. Legislative files: adopted by the Council, or closed by OEIL (including some rejected files). Own-initiative and resolution files: ended without a vote on a text"},
     {"slug": "adopted", "name": "Adopted", "description": "Final act adopted and published. Own-initiative and resolution files: adopted by Parliament in plenary"},
     {"slug": "blocked", "name": "Blocked", "description": "9+ months without progress"},
     {"slug": "withdrawn", "name": "Withdrawn", "description": "Proposal withdrawn by the Commission"},

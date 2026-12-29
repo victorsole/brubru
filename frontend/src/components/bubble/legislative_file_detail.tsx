@@ -236,6 +236,7 @@ export const LegislativeFileDetail = () => {
       'tabled': '#ff9800',
       'close_to_adoption': '#4caf50',
       'completed': '#4caf50',
+      'adopted': '#4caf50',
       'blocked': '#f44336',
       'withdrawn': '#757575',
     };
@@ -335,7 +336,10 @@ export const LegislativeFileDetail = () => {
             {/* Stage Pipeline */}
             <div className="legislative-file-detail__section legislative-file-detail__section--pipeline">
               <h3>{t('fileDetail.legislativeProgress')}</h3>
-              <StagePipeline currentStatus={selectedFile.current_status} />
+              <StagePipeline
+                currentStatus={selectedFile.current_status}
+                procedureRef={selectedFile.oeil_procedure_ref}
+              />
             </div>
 
             {/* EP Legislative Train — editorial "state of play" narrative */}
