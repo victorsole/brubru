@@ -14,6 +14,8 @@ the reading (D12) and the report says how far it got.
     python3.12 -m scripts.check_carriage_titles_against_oeil --apply --only "YYYY/NNNN(COD)"
 
 --apply writes only the files named with --only: there is no write-them-all.
+A disagreement can mean the procedure number is the wrong one, not the title (a right name filed
+under another number): read both on OEIL before naming a file.
 """
 import argparse
 import json
