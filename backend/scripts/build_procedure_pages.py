@@ -72,6 +72,8 @@ PLAIN = {
     "Deadline for tabling amendments in committee": "Deadline for members to table amendments in committee",
 }
 STEPS = ["Proposal", "Committee vote", "Parliament's negotiating position", "Agreement with the Council", "Law published"]
+# Consultation (CNS): the Council decides alone, Parliament only gives an opinion.
+STEPS_CNS = ["Proposal", "Committee vote", "Parliament's opinion", "Council decision", "Law published"]
 
 
 def slug(ref: str) -> str:
@@ -265,6 +267,11 @@ def next_text(p: dict, step: int) -> str:
 
 def build(p: dict, note: dict, laws: dict, today: str, others: list) -> str:
     ref, step = p["ref"], step_of(p)
+    cns = ref.endswith("(CNS)")
+    who_decides = ("The Council of the EU decided, after the European Parliament had given its opinion." if cns
+                   else f"The European Parliament and the Council of the EU {'decided' if step == 5 else 'decide'} together.")
+    if cns and step < 5:
+        raise ValueError(f"{ref}: the texts for a consultation that is still open are not written yet")
     name = note.get("name") or p["title"]
     long = note.get("long") or name
     url = f"{SITE}/procedures/{slug(ref)}/"
@@ -296,7 +303,7 @@ def build(p: dict, note: dict, laws: dict, today: str, others: list) -> str:
 
     acts = [act(a) for a in dict.fromkeys(p["acts"])]
     done = lambda i: "done" if i < step else "now" if i == step else "todo"
-    steps = "".join(f'<li class="step step--{done(i)}"><span class="step__dot" aria-hidden="true"></span><span class="step__name">{E(s)}</span><span class="step__state">{ {"done": "Done", "now": "Now", "todo": "Later"}[done(i)] }</span></li>' for i, s in enumerate(STEPS))
+    steps = "".join(f'<li class="step step--{done(i)}"><span class="step__dot" aria-hidden="true"></span><span class="step__name">{E(s)}</span><span class="step__state">{ {"done": "Done", "now": "Now", "todo": "Later"}[done(i)] }</span></li>' for i, s in enumerate(STEPS_CNS if cns else STEPS))
 
     def committee_rows(role):
         rows = ""
@@ -356,7 +363,7 @@ def build(p: dict, note: dict, laws: dict, today: str, others: list) -> str:
     deep = f'<p><a class="button" href="{note["page"]}">Read our full explanation</a></p>' if note.get("page") else ""
     faq = [(f"Is {the(name)} law?", yes),
            (f"Who is the rapporteur for {ref}?", (f'{names(rapps)}, for the European Parliament committee{"s" if len(lead) > 1 else ""} on {codes}.' if rapps else "The European Parliament has not named one yet.")),
-           (f"What is {ref}?", f'It is the number of the EU legislative procedure for {the(long)}. The number stays the same from the proposal to the final law. COD stands for the ordinary legislative procedure, in which the European Parliament and the Council decide together.')]
+           (f"What is {ref}?", f'It is the number of the EU legislative procedure for {the(long)}. The number stays the same from the proposal to the final law. ' + ("CNS stands for the consultation procedure, in which the Council decides after the European Parliament has given its opinion." if cns else "COD stands for the ordinary legislative procedure, in which the European Parliament and the Council decide together."))]
     if step < 5:
         faq.append(("What happens next?", next_text(p, step)))
     if note.get("not_this"):
@@ -380,7 +387,7 @@ def build(p: dict, note: dict, laws: dict, today: str, others: list) -> str:
 <p class="small">Official status: {E(p["status"])}. Read in the European Parliament's Legislative Observatory on {day(today)}.</p></section>
 {f'<section><h2>What it {"changed" if step == 5 else "would change"}</h2><ul class="what">{what}</ul>{deep}</section>' if what else ""}
 <section><h2>What has happened{", and what comes next" if step < 5 else ""}</h2><ol class="timeline">{events}{ahead}</ol>{f"<p>{next_text(p, step)}</p>" if step < 5 else ""}{np}</section>
-<section><h2>{"Who decided" if step == 5 else "Who decides"}</h2><p>The European Parliament and the Council of the EU {"decided" if step == 5 else "decide"} together.{f' The proposal came from the Commission department {E(p["dg"])}; the Observatory names {E(natural(p["commissioner"]))} as the commissioner.' if p.get("commissioner") else ""}</p>
+<section><h2>{"Who decided" if step == 5 else "Who decides"}</h2><p>{who_decides}{f' The proposal came from the Commission department {E(p["dg"])}; the Observatory names {E(natural(p["commissioner"]))} as the commissioner.' if p.get("commissioner") else ""}</p>
 {table("Joint committees in charge" if len(lead) > 1 else "Committee in charge", committee_rows("lead"))}
 {f'<p class="small"><strong>Shadow rapporteurs</strong> (who follow the file for the other groups): {E("; ".join(x["name"] + " (" + x["group"] + ")" for x in p["shadows"]))}.</p>' if p["shadows"] else ""}
 {table("Committees that give an opinion", committee_rows("opinion") + committee_rows("budget"))}</section>
