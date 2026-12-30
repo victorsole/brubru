@@ -12,6 +12,7 @@ import { InlineDocumentInvite } from './inline_document_invite';
 import { PreUserPeek } from './preuser_peek';
 import { BrubruIcon } from '../../icons/brubru_icon';
 import { useAuth } from '../../hooks/use_auth';
+import { useProactive } from '../../hooks/use_proactive';
 import { useLegislativeTrains } from '../../hooks/use_legislative_trains';
 import { trackPreUserEvent, getAbVariant } from '../../services/preuser_tracker';
 import './chat_interface.css';
@@ -165,6 +166,20 @@ export const ChatInterface = ({ initialQuestion, documentIds = [], activeChatId,
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const { isAuthenticated, user, token, updateProfile } = useAuth();
+  // The signed-in empty state also shows the ProactiveOpener above Chat, built from
+  // /api/proactive/pending. The greeting's hooks often carry the same briefings
+  // (pick up where you left off, the morning brief), so drop any hook the opener
+  // already raised, dismissed ones included, rather than show it twice (B244).
+  const proactiveBriefings = useProactive((state) => state.briefings);
+  const shownHooks = useMemo(() => {
+    if (!isAuthenticated || proactiveBriefings.length === 0) return policyHooks;
+    const norm = (v: string | null | undefined) => (v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const raised = new Set<string>();
+    proactiveBriefings.forEach((b) => {
+      [b.suggested_query, b.summary, b.title].forEach((v) => { const n = norm(v); if (n) raised.add(n); });
+    });
+    return policyHooks.filter((h) => !raised.has(norm(h.suggested_query)) && !raised.has(norm(h.spoken)));
+  }, [policyHooks, proactiveBriefings, isAuthenticated]);
   const navigate = useNavigate();
 
   // API base URL - configure this in your environment
@@ -916,13 +931,13 @@ export const ChatInterface = ({ initialQuestion, documentIds = [], activeChatId,
               </>
             )}
 
-            {policyHooks.length > 0 && (
+            {shownHooks.length > 0 && (
               <div className="chat-interface__hooks" role="group" aria-label={t('chat.brubruNoticed')}>
                 <div className="chat-interface__hooks-lede">
                   <span className="mdi mdi-bell-ring-outline" aria-hidden="true" />
                   <span>{t('chat.brubruNoticed')}</span>
                 </div>
-                {policyHooks.map((hook, idx) => (
+                {shownHooks.map((hook, idx) => (
                   <button
                     key={`${hook.source}-${idx}`}
                     type="button"
