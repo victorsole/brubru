@@ -26,6 +26,7 @@ export interface UnifiedOpportunity {
   description: string | null;
   status: string | null;
   deadline: string | null;
+  questions_deadline?: string | null;  // TED BT-13: last day to ask the buyer questions
   budget: number | null;
   currency: string;
   source_url: string;

@@ -2550,6 +2550,8 @@ def get_unified_feed(
             "description": (t.description or "")[:600] if t.description else None,
             "status": t.status,
             "deadline": t.submission_deadline.isoformat() if t.submission_deadline else None,
+            # TED BT-13: last day to ask the buyer questions (O329)
+            "questions_deadline": t.questions_deadline.isoformat() if getattr(t, "questions_deadline", None) else None,
             "budget": float(t.estimated_value) if t.estimated_value else None,
             "currency": getattr(t, "estimated_value_currency", None) or "EUR",
             "source_url": getattr(t, "ted_url", None) or "",

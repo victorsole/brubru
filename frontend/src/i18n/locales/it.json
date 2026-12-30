@@ -983,6 +983,7 @@
       "contractingAuthority": "Stazione Appaltante",
       "estimatedValue": "Valore Stimato",
       "submissionDeadline": "Scadenza di Presentazione",
+      "questionsDeadline": "Domande all'acquirente fino al",
       "procedureType": "Tipo di Procedura",
       "daysLeft": "{{count}} giorni rimasti",
       "dueToday": "Scade oggi!",

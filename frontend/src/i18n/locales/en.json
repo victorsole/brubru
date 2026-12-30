@@ -3666,6 +3666,7 @@
       "contractingAuthority": "Contracting Authority",
       "estimatedValue": "Estimated Value",
       "submissionDeadline": "Submission Deadline",
+      "questionsDeadline": "Questions to the buyer until",
       "procedureType": "Procedure Type",
       "daysLeft": "{{count}} days left",
       "dueToday": "Due today!",

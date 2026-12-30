@@ -5989,6 +5989,7 @@
       "contractingAuthority": "Opdrachtverlenende instantie",
       "estimatedValue": "Geschatte waarde",
       "submissionDeadline": "Indiendatum",
+      "questionsDeadline": "Vragen aan de aanbesteder tot",
       "procedureType": "Proceduretype",
       "daysLeft": "{{count}} dagen resterend",
       "dueToday": "Vervalt vandaag!",

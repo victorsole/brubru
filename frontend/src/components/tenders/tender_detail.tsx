@@ -465,6 +465,15 @@ export const TenderDetail = ({
             </span>
           </div>
         </div>
+        {tender.questions_deadline && (
+          <div className="tender-detail__info-card">
+            <span className="mdi mdi-comment-question-outline"></span>
+            <div>
+              <span className="tender-detail__info-label">{t('tenderator.detail.questionsDeadline')}</span>
+              <span className="tender-detail__info-value">{formatDate(tender.questions_deadline)}</span>
+            </div>
+          </div>
+        )}
         <div className="tender-detail__info-card">
           <span className="mdi mdi-file-document"></span>
           <div>
