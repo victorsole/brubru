@@ -6,7 +6,8 @@ which is another, earlier date: notices showed as closed one to three weeks earl
 
 Reads the stored number, deadline and status of the notices whose deadline is on or after --since
 (default: 30 days ago, what a user can see), asks TED's search API for those numbers, 250 a request,
-and compares. A notice TED states no submission deadline for is counted and left alone. No database
+and compares. Only a stored deadline EARLIER than TED's is moved; a later one, and a notice TED states
+no submission deadline for, are counted and left alone. No database
 session is held while TED is read; any answer other than 200 stops the run.
 
 Dry run by default. --apply needs --backup: each batch's earlier values are written there before the
@@ -104,7 +105,10 @@ def compare(rows: list, notices: dict, now: datetime) -> tuple[list, Counter]:
         if r.form_type not in NOT_OPPORTUNITIES:
             status = "closed" if _minute(new) < now else "open"
         counts["differ"] += 1
-        counts["stored_earlier" if stored < _minute(new) else "stored_later"] += 1
+        if stored > _minute(new):      # not the fault being repaired (a later correction can be): left alone
+            counts["stored_later_left_alone"] += 1
+            continue
+        counts["stored_earlier"] += 1
         counts["another_day"] += stored.date() != _minute(new).date()
         counts["stored_is_dd"] += stored == _dd(notice)
         counts[f"status {r.status} to {status}"] += status != r.status

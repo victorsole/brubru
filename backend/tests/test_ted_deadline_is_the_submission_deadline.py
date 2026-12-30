@@ -55,14 +55,16 @@ def test_the_rederive_compares_and_says_which_status_moves():
             Row("late", _at("2026-12-01T00:00:00+00:00"), "closed", "competition"),
             Row("lot", _at("2027-03-01T23:59:59+00:00"), "open", "competition"),
             Row("none", _at("2027-01-08T14:00:00+00:00"), "open", "competition"),
-            Row("gone", now, "open", "competition")]
+            Row("gone", now, "open", "competition"),
+            Row("extended", _at("2027-03-01T00:00:00+00:00"), "open", "competition")]
     notices = {"617628-2026": CALL, "885012-2026": RESTRICTED,
                "late": {"deadline-receipt-tender-date-lot": ["2027-01-15+00:00"]}, "lot": lots,
+               "extended": {"deadline-receipt-tender-date-lot": ["2027-02-01+00:00"]},
                "none": {"DD": ["2027-01-08T14:00:00Z"]}}
     changes, counts = job.compare(rows, notices, now)
     assert [c["pub"] for c in changes] == ["617628-2026", "885012-2026", "late"]
     assert [c["will"] for c in changes] == ["closed", "open", "open"]
-    assert counts["same"] == 1 and counts["differ"] == 3 and counts["stored_is_dd"] == 2
+    assert counts["same"] == 1 and counts["differ"] == 4 and counts["stored_later_left_alone"] == 1 and counts["stored_is_dd"] == 2
     assert counts["status closed to open"] == 1 and counts["not_answered"] == 1
     assert counts["ted_states_none"] == counts["ted_states_none_and_stored_is_dd"] == 1
 
