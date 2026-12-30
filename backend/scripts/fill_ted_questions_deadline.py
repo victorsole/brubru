@@ -1,7 +1,8 @@
 """Fill tenders.questions_deadline (TED BT-13, O329) for notices stored before the column existed.
 
 Scope: TED notices a bidder can still act on: status open, forthcoming or unknown, or a submission deadline
-in the last --days days or later. Only NULL is filled; a notice that states no BT-13 stays NULL.
+in the last --days days or later. --matched narrows it to open notices with a deadline ahead that a user is
+matched to, the ones "Your matches" shows (Victor, 30 Dec 2026: at most 10,000 notices; 6,684 that day). Only NULL is filled; a notice that states no BT-13 stays NULL.
 TED's search API is asked 100 numbers at a time with a pause; any answer other than 200 stops the run (D12).
 
 Dry run by default. --apply writes in chunks of 100 and commits each.
@@ -33,6 +34,11 @@ SELECT id, publication_number AS pub FROM tenders
 WHERE source = 'ted_api' AND questions_deadline IS NULL AND publication_number IS NOT NULL
   AND (status IN ('open', 'forthcoming', 'unknown') OR submission_deadline >= now() - make_interval(days => :days))
 ORDER BY publication_number""")
+_MATCHED = text("""
+SELECT DISTINCT t.id, t.publication_number AS pub FROM tenders t JOIN tender_matches m ON m.tender_id = t.id
+WHERE t.source = 'ted_api' AND t.questions_deadline IS NULL AND t.publication_number IS NOT NULL
+  AND t.status = 'open' AND t.submission_deadline >= now()
+ORDER BY t.publication_number""")
 _SET = text("UPDATE tenders SET questions_deadline = :q WHERE id = :id AND questions_deadline IS NULL")
 
 
@@ -58,11 +64,12 @@ def main(argv=None) -> int:
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--pause", type=float, default=1.5)
     ap.add_argument("--limit", type=int, default=0, help="only the first N targets (a sample)")
+    ap.add_argument("--matched", action="store_true", help="only open notices a user is matched to")
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args(argv)
     db = SessionLocal()
     try:
-        targets = db.execute(_TARGETS, {"days": a.days}).fetchall()
+        targets = (db.execute(_MATCHED) if a.matched else db.execute(_TARGETS, {"days": a.days})).fetchall()
         db.commit()
     finally:
         db.close()

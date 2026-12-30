@@ -102,3 +102,23 @@ def test_the_fill_writes_only_stated_bt13_and_stops_on_a_wall(monkeypatch):
         raise fill.Stopped("TED search answered HTTP 429")
     monkeypatch.setattr(fill, "ask", wall)
     assert fill.main(["--apply"]) == 1 and sets == []
+
+
+def test_matched_scope_reads_only_open_matched_notices(monkeypatch):
+    import importlib
+    fill = importlib.import_module("scripts.fill_ted_questions_deadline")
+    seen = []
+
+    class Db:
+        def execute(self, stmt, params=None):
+            seen.append(str(stmt))
+            return SimpleNamespace(fetchall=lambda: [])
+
+        def commit(self):
+            pass
+
+        def close(self):
+            pass
+    monkeypatch.setattr(fill, "SessionLocal", Db)
+    assert fill.main(["--matched"]) == 0
+    assert "JOIN tender_matches" in seen[0] and "status = 'open'" in seen[0] and "questions_deadline IS NULL" in seen[0]
