@@ -120,14 +120,16 @@ def test_a_deadline_is_emptied_only_when_it_is_exactly_dd_and_only_when_asked(st
     assert job.compare([row], {"x": notice}, now)[0] == []
 
 
-@pytest.mark.parametrize("form_type, was, will", [("planning", "open", "forthcoming"),
-                                                  ("competition", "closed", "unknown"),
-                                                  (None, "open", "open"), ("result", "open", "closed")])
-def test_an_emptied_notice_takes_the_status_of_one_with_no_deadline(form_type, was, will):
+@pytest.mark.parametrize("form_type, emptied", [
+    ("competition", True), ("legacy", True),
+    ("planning", False), ("consultation", False),       # a PIN; a prior market consultation (pmc)
+    (None, False), ("result", False)])
+def test_only_a_call_for_competition_is_emptied(form_type, emptied):
     at = "2027-01-08T14:00:00+00:00"
-    row = Row("x", _at(at), was, form_type)
-    changes, _ = job.compare([row], {"x": {"DD": [at]}}, _at("2026-12-30T00:00:00+00:00"), empty_dd=True)
-    assert changes[0]["will"] == will
+    row = Row("x", _at(at), "open", form_type)
+    changes, counts = job.compare([row], {"x": {"DD": [at]}}, _at("2026-12-30T00:00:00+00:00"), empty_dd=True)
+    assert [c["will"] for c in changes] == (["unknown"] if emptied else [])
+    assert counts["to_empty"] == emptied and counts["ted_states_none_and_stored_is_dd"] == 1
 
 
 def test_the_write_empties_and_the_backup_says_why(monkeypatch, tmp_path):
@@ -155,3 +157,17 @@ def test_the_stored_rows_are_read_a_month_at_a_time_with_nothing_left_between():
     assert parts[0][0].isoformat() == "2026-09-01" and parts[-1][1].year == 9999
     assert all(a[1] == b[0] for a, b in zip(parts, parts[1:]))
     assert all((u - s).days <= 30 for s, u in parts[:-1])
+
+
+def test_a_deadline_on_a_slice_boundary_is_read_once(monkeypatch, tmp_path):
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import sessionmaker
+
+    engine = create_engine(f"sqlite:///{tmp_path}/s.db")
+    with engine.begin() as c:
+        c.execute(text("CREATE TABLE tenders (publication_number text, source text, submission_deadline "
+                       "timestamp, status text, form_type text)"))
+        # a bare day, so that sqlite's text comparison sees it equal to the bound of the slice
+        c.execute(text("INSERT INTO tenders VALUES ('a', 'ted_api', '2026-10-01', 'open', 'competition')"))
+    monkeypatch.setattr(job, "SessionLocal", sessionmaker(bind=engine))
+    assert [r.pub for r in job.read_stored(_at("2026-09-01T00:00:00+00:00").date())] == ["a"]

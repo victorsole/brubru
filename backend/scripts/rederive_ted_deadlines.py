@@ -7,8 +7,8 @@ which is another, earlier date: notices showed as closed one to three weeks earl
 Reads the stored number, deadline and status of the notices whose deadline is on or after --since
 (default: 30 days ago, what a user can see), asks TED's search API for those numbers, 250 a request,
 and compares. Only a stored deadline EARLIER than TED's is moved; a later one is counted and left alone. A notice TED states
-no submission deadline for is left alone too, unless --empty-dd is given and its stored deadline is exactly
-TED's `DD`: that deadline is emptied, and the status follows the rule for a notice with none. No database
+no submission deadline for is left alone too, unless --empty-dd is given, it is a call for competition and its
+stored deadline is exactly TED's `DD`: that deadline is emptied and the status becomes unknown. No database
 session is held while TED is read; any answer other than 200 stops the run.
 
 Dry run by default. --apply needs --backup: each batch's earlier values are written there before the
@@ -115,10 +115,10 @@ def compare(rows: list, notices: dict, now: datetime, empty_dd: bool = False) ->
             if dd is None or held != (dd if dd.tzinfo else dd.replace(tzinfo=timezone.utc)):
                 continue
             counts["ted_states_none_and_stored_is_dd"] += 1
-            if empty_dd:
-                status = ("closed" if r.form_type in NOT_OPPORTUNITIES else
-                          {"planning": "forthcoming", "competition": "unknown", "legacy": "unknown"}
-                          .get(r.form_type, r.status))
+            # only a call for competition: DD is its questions deadline; a PIN or a consultation would
+            # read forthcoming for ever once emptied
+            if empty_dd and r.form_type in ("competition", "legacy"):
+                status = "unknown"
                 counts["to_empty"] += 1
                 counts[f"emptied: status {r.status} to {status}"] += status != r.status
                 changes.append({"pub": r.pub, "old": r.deadline, "new": None, "was": r.status,
