@@ -446,6 +446,7 @@ class TenderItem(BaseModel):
     estimated_value: Optional[float] = None
     estimated_value_currency: str = "EUR"
     deadline: Optional[datetime] = Field(None, description="The submission deadline (the funding standard's name, as on every other tender and call list).")
+    questions_deadline: Optional[datetime] = Field(None, description="The last day to ask the buyer questions about the call (TED BT-13, first lot), where the notice states one. It is NOT the submission deadline, which is `deadline` and usually falls later.")
     documents_url: Optional[str] = Field(None, description="The procurement documents' page, where the notice gives one (held for the notices Brubru reads from the Funding & Tenders Portal).")
     publication_date: Optional[datetime] = Field(None, **legacy("document_date"))
     submission_deadline: Optional[datetime] = Field(None, **legacy("deadline"))
@@ -515,6 +516,7 @@ def _tender_body(r) -> tuple:
         ("Contract nature", r.contract_nature),
         ("Estimated value", value),
         ("Submission deadline", str(r.submission_deadline) if r.submission_deadline else None),
+        ("Questions deadline", str(r.questions_deadline) if getattr(r, "questions_deadline", None) else None),
     ], threshold=1)
     if txt and r.title:
         txt = f"{r.title}\n\n{txt}"
@@ -565,6 +567,7 @@ def tender_item(r, converted: dict, same_as: Optional[dict] = None) -> TenderIte
         cpv_main=r.cpv_main, contract_nature=r.contract_nature,
         estimated_value=r.estimated_value, estimated_value_currency=r.estimated_value_currency or "EUR",
         publication_date=r.publication_date, submission_deadline=r.submission_deadline,
+        questions_deadline=getattr(r, "questions_deadline", None),
         has_lots=bool(r.has_lots), lot_count=r.lot_count, ted_url=r.ted_url, documents_url=r.documents_url,
         summary=r.summary or cut_summary(r.description), sme_suitability_score=r.sme_suitability_score,
         amount_eur=item_amount_eur(r.estimated_value, r.estimated_value_currency, converted, r.id),
@@ -741,7 +744,7 @@ GET /api/v1/tenders?buyer_country=BE&contract_nature=services
 ```
 
 **You get back**
-A `PaginatedResponse[TenderItem]` envelope. Each item carries `publication_number`, `notice_id`, `form_type`, `notice_subtype`, `title`, `description`, `contracting_authority`, `buyer_country`, `buyer_legal_type`, `buyer_level`, `procedure_type`, `cpv_codes`, `cpv_main`, `contract_nature`, `estimated_value` + `estimated_value_currency`, `deadline`, `documents_url`, `has_lots`, `lot_count`, `summary`, `sme_suitability_score`, `status`, plus `public_url`, `document_date` and `updated_date`. `source` is `ted` for a TED notice and `ft_portal` for an EU institution's Funding & Tenders Portal notice copied into this list for the Tenderator (306 on 29 Oct 2026; they leave this list on the legacy date); `same_as` links the same notice on `/api/v2/funding/ft-calls-for-tenders`, so a client reading both lists can keep one. The older names stay beside them, marked legacy in the schema: `official_name` (= `contracting_authority`), `submission_deadline` (= `deadline`), `publication_date` (= `document_date`), `ted_url` (= `public_url`), `updated_at` (= `updated_date`) and `last_synced_at` (when Brubru last re-read the notice).
+A `PaginatedResponse[TenderItem]` envelope. Each item carries `publication_number`, `notice_id`, `form_type`, `notice_subtype`, `title`, `description`, `contracting_authority`, `buyer_country`, `buyer_legal_type`, `buyer_level`, `procedure_type`, `cpv_codes`, `cpv_main`, `contract_nature`, `estimated_value` + `estimated_value_currency`, `deadline`, `questions_deadline` (the last day to ask the buyer questions, TED BT-13; not the submission deadline), `documents_url`, `has_lots`, `lot_count`, `summary`, `sme_suitability_score`, `status`, plus `public_url`, `document_date` and `updated_date`. `source` is `ted` for a TED notice and `ft_portal` for an EU institution's Funding & Tenders Portal notice copied into this list for the Tenderator (306 on 29 Oct 2026; they leave this list on the legacy date); `same_as` links the same notice on `/api/v2/funding/ft-calls-for-tenders`, so a client reading both lists can keep one. The older names stay beside them, marked legacy in the schema: `official_name` (= `contracting_authority`), `submission_deadline` (= `deadline`), `publication_date` (= `document_date`), `ted_url` (= `public_url`), `updated_at` (= `updated_date`) and `last_synced_at` (when Brubru last re-read the notice).
 
 **Data freshness**
 Synced once per day at 04:00 UTC (daily tier) from ted.europa.eu — TED publishes daily by definition (the "Daily" in the name). Backed by `backend/scripts/backfill_tenders_description.py`.""",

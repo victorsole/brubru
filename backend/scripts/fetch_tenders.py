@@ -550,6 +550,7 @@ class TenderFetcher:
             # Only what the XML or from_search read as the submission deadline. `DD` was the fallback
             # here and is another date: notices showed closed one to three weeks early (B246).
             submission_deadline=parsed_data.get("submission_deadline"),
+            questions_deadline=parsed_data.get("questions_deadline"),
             contract_duration_months=parsed_data.get("duration_months"),
             award_criteria=parsed_data.get("award_criteria"),
             has_lots=parsed_data.get("has_lots", False),

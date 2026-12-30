@@ -519,6 +519,13 @@ class EFormsParser:
                 if eoi_time is not None and eoi_time.text:
                     result["submission_deadline_time"] = eoi_time.text
 
+        # BT-13, the last day to ask the buyer questions (O329): its own field, never the deadline.
+        q_date = root.find(".//cac:TenderingProcess/cac:AdditionalInformationRequestPeriod/cbc:EndDate", EFORMS_NS)
+        if q_date is not None and q_date.text:
+            q_time = root.find(".//cac:TenderingProcess/cac:AdditionalInformationRequestPeriod/cbc:EndTime", EFORMS_NS)
+            result["questions_deadline"] = _combine_eforms_datetime(
+                q_date.text, q_time.text if q_time is not None and q_time.text else None)
+
         # Combine date and time
         if "submission_deadline_date" in result:
             result["submission_deadline"] = _combine_eforms_datetime(
@@ -855,6 +862,7 @@ class EFormsParser:
             "buyer_legal_type": parsed.get("buyer_legal_type"),
             "buyer_level": buyer_level(parsed.get("buyer_legal_type")),
             "submission_deadline": parsed.get("submission_deadline"),
+            "questions_deadline": parsed.get("questions_deadline"),
             "contract_duration_months": parsed.get("contract_duration_months"),
             "award_criteria_type": parsed.get("award_criteria_type"),
             "award_criteria": parsed.get("award_criteria"),

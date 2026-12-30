@@ -71,6 +71,8 @@ class Tender(Base):
     # Dates
     publication_date = Column(DateTime(timezone=True), index=True)
     submission_deadline = Column(DateTime(timezone=True), index=True)
+    # TED BT-13: the last day to ask the buyer questions; never the submission deadline (O329, B246).
+    questions_deadline = Column(DateTime(timezone=True))
     contract_start_date = Column(DateTime(timezone=True))
     contract_duration_months = Column(Integer)
 
@@ -144,6 +146,7 @@ class Tender(Base):
             "estimated_value_currency": self.estimated_value_currency,
             "publication_date": self.publication_date.isoformat() if self.publication_date else None,
             "submission_deadline": self.submission_deadline.isoformat() if self.submission_deadline else None,
+            "questions_deadline": self.questions_deadline.isoformat() if self.questions_deadline else None,
             "contract_duration_months": self.contract_duration_months,
             "award_criteria": self.award_criteria,
             "has_lots": self.has_lots,
@@ -166,6 +169,7 @@ class Tender(Base):
             "cpv_main": self.cpv_main,
             "estimated_value": self.estimated_value,
             "submission_deadline": self.submission_deadline.isoformat() if self.submission_deadline else None,
+            "questions_deadline": self.questions_deadline.isoformat() if self.questions_deadline else None,
             "status": self.status,
             "sme_suitability_score": self.sme_suitability_score
         }

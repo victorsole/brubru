@@ -20,6 +20,7 @@ FIELDS = [
     "deadline-receipt-tender-date-lot", "deadline-receipt-tender-time-lot",
     "deadline-receipt-expressions-date-lot", "deadline-receipt-expressions-time-lot",
     "deadline-receipt-request-date-lot", "deadline-receipt-request-time-lot", "DT",
+    "BT-13(d)-Lot", "BT-13(t)-Lot",
 ]
 FORM_TYPES = frozenset({"competition", "result", "cont-modif", "planning", "dir-awa-pre",
                         "consultation", "completion", "bri"})
@@ -86,6 +87,15 @@ def deadlines(notice: Dict[str, Any]) -> list:
     return found
 
 
+def questions_deadline(notice: Dict[str, Any]):
+    """BT-13, the last day to ask the buyer questions, first lot (O329). TED also gives it combined as
+    `DD`; the eForms fields are read because their meaning is fixed by the standard."""
+    days, times = _list(notice.get("BT-13(d)-Lot")), _list(notice.get("BT-13(t)-Lot"))
+    if not days or not days[0]:
+        return None
+    return _combine_eforms_datetime(str(days[0]), str(times[0]) if times and times[0] else None)
+
+
 def _deadline(notice: Dict[str, Any]):
     found = deadlines(notice)
     return found[0] if found else None
@@ -113,6 +123,7 @@ def from_search(notice: Dict[str, Any]) -> Dict[str, Any]:
         "estimated_value_currency": (currency or "")[:3] or None,
         "contract_nature": nature if nature in NATURES else None,
         "submission_deadline": _deadline(notice),
+        "questions_deadline": questions_deadline(notice),
         "buyer_legal_type": legal,
         "buyer_level": buyer_level(legal),
     }

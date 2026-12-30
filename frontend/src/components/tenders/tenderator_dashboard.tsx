@@ -95,6 +95,7 @@ const unifiedToTender = (opp: UnifiedOpportunity): Tender => ({
   cpv_codes: [],
   procedure_type: '',
   submission_deadline: opp.deadline,
+  questions_deadline: opp.questions_deadline ?? null,
   publication_date: opp.published_at || '',
   status: opp.status || 'open',
   sme_suitability_score: null,

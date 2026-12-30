@@ -37,6 +37,7 @@ export interface Tender {
   procedure_type: string;
   notice_subtype?: string | null;
   submission_deadline: string | null;
+  questions_deadline?: string | null;  // TED BT-13: last day to ask the buyer questions
   publication_date: string;
   status: string;
   sme_suitability_score: number | null;

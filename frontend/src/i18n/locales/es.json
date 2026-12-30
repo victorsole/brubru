@@ -3666,6 +3666,7 @@
       "contractingAuthority": "Organismo comprador",
       "estimatedValue": "Valor estimado",
       "submissionDeadline": "Plazo de presentación",
+      "questionsDeadline": "Preguntas al comprador hasta el",
       "procedureType": "Tipo de procedimiento",
       "daysLeft": "{{count}} días restantes",
       "dueToday": "¡Vence hoy!",

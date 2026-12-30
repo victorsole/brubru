@@ -3666,6 +3666,7 @@
       "contractingAuthority": "Autoritat Contractant",
       "estimatedValue": "Valor Estimat",
       "submissionDeadline": "Termini de Presentació",
+      "questionsDeadline": "Preguntes al comprador fins al",
       "procedureType": "Tipus de Procediment",
       "daysLeft": "{{count}} dies restants",
       "dueToday": "Venciment avui!",

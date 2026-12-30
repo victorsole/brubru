@@ -3666,6 +3666,7 @@
       "contractingAuthority": "Acheteur",
       "estimatedValue": "Valeur estimée",
       "submissionDeadline": "Échéance de soumission",
+      "questionsDeadline": "Questions à l'acheteur jusqu'au",
       "procedureType": "Type de procédure",
       "daysLeft": "{{count}} jours restants",
       "dueToday": "Échéance aujourd'hui!",
