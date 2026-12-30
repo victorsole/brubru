@@ -21,6 +21,7 @@ import requests
 from sqlalchemy import text
 
 from core.database import SessionLocal
+from services.funding.agency_status import from_source
 from services.scrapers import economy_common
 from services.scrapers.economy_common import (Item, SourceBlocked, clean, note_partial_read, note_refused,
                                               raise_if_blocked)
@@ -33,6 +34,9 @@ _FIELDS = ["publication-number", "notice-type", "publication-date", "buyer-name"
 _NAME = "external action"
 # Name-only notices are accepted up to the end of 2023; a later form carries an identifier.
 NAME_ONLY_UNTIL = 2024
+# A notice with the same title as an item published this close is that item's other copy; further apart it
+# is another procedure (the next round of a recurring contract, or a relaunch).
+SAME_TITLE_DAYS = 14
 _BY_NAME = ("Matched by: the buyer's name on the TED notice only; the notice carries no buyer identifier")
 _BY_PORTAL = ("Matched by: the contracting authority the Funding & Tenders portal names; TED has no notice under "
               "this procedure identifier, so a joint purchase cannot be ruled out")
@@ -139,8 +143,8 @@ def select(rows: list[dict], notices: dict, held: str, listed: list[Item] = ()) 
             left["held"].append(number)
             continue
         # A name-only notice has no identifier a portal procedure could be matched by: the same title
-        # within a year of an item already listed is the same purchase.
-        if by_name and any(d and abs((published - d).days) <= 365
+        # within SAME_TITLE_DAYS of an item already listed is the same purchase.
+        if by_name and any(d and abs((published - d).days) <= SAME_TITLE_DAYS
                            for d in titles.get(_same_title(row["title"]), [])):
             left["same_title"].append(number)
             continue
@@ -346,8 +350,9 @@ def _text(value) -> str:
 def named_items(numbers: list[str], stored: list[tuple], *, fetch=None) -> tuple[list[Item], dict]:
     """The name-only notices TED holds and the list does not, asked of TED by number. `stored` is
     (title, document date, address and text) of every EEAS tender row. Only what TED gives is written:
-    what it does not give stays empty, and no status is worked out. Left out: a notice a row already
-    names, and one with the same title as a row, or as a later notice here, within a year."""
+    what it does not give stays empty. The status follows TED's deadline, by the rule of the EEAS's own
+    pages. Left out: a notice a row already names, and one with the same title as a row, or as a later
+    notice here, published within SAME_TITLE_DAYS."""
     notices = (fetch or fetch_notices)(numbers, fields=_NAMED_FIELDS)
     held = " ".join(r[2] for r in stored)
     titles = [(_subjects(t), _day(d), t) for t, d, _ in stored]
@@ -369,7 +374,7 @@ def named_items(numbers: list[str], stored: list[tuple], *, fetch=None) -> tuple
             left["held"].append(number)
             continue
         subjects = _subjects(title)
-        twin = next((t for s, d, t in titles if d and s & subjects and abs((published - d).days) <= 365), None)
+        twin = next((t for s, d, t in titles if d and s & subjects and abs((published - d).days) <= SAME_TITLE_DAYS), None)
         if twin is not None:
             left["same_title"].append((number, title, twin))
             continue
@@ -401,7 +406,8 @@ def _named_item(number: str, n: dict, title: str, published: datetime, now: date
                           + (f"<p>{html.escape(description)}</p>" if description else "")
                           + "<ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in lines) + "</ul>",
                 document_date=published, creation_date=now, source_kind="eeas_ted", guid=number,
-                extras={"tender_reference": procedure or None, "status": None, "deadline": deadline})
+                extras={"tender_reference": procedure or None,
+                        "status": from_source(None, deadline, now.date()), "deadline": deadline})
 
 
 def ted_tenders(own: list[Item]) -> tuple[list[Item], dict]:
