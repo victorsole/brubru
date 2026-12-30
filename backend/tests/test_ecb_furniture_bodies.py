@@ -36,6 +36,9 @@ def test_the_guard_knows_menus_from_prose():
     assert not is_site_furniture(PROSE + "\nOur website uses cookies")          # EDA articles end so
     assert is_site_furniture("\n".join(["Latest news", "Events", "Contacts"] * 10))
     assert not is_site_furniture(PROSE)
+    # a text about cookies, the banner quoted in it: short in one paragraph, and long, every line about cookies
+    assert not is_site_furniture('The EDPS finds that a banner reading "Our website uses cookies" is not consent.')
+    assert not is_site_furniture("\n".join(["Our website uses cookies is the usual wording of a cookie banner."] * 40))
     assert not is_site_furniture("Monetary policy decisions\n11 June 2026\n" + PROSE)
     assert not is_site_furniture(None)
 

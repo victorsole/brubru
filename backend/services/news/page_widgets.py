@@ -81,14 +81,15 @@ def _drop_related_blocks(soup) -> int:
 
 def is_site_furniture(text: str | None) -> bool:
     """True when a "body" is the site around a page: it opens with the skip links, or is a long run of
-    menu entries with no line of prose (B243). A cookie banner alone proves nothing (real EDA articles
-    end with one), so its lines are set aside and what remains is judged."""
+    menu entries with no line of prose (B243). A text about cookies proves nothing, and real EDA articles
+    end with the banner: only a SHORT text where the banner stands as its own line is looked at, with
+    the lines about cookies set aside."""
     if not text:
         return False
     if text.lstrip().startswith("Skip to"):
         return True
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    if "Our website uses cookies" in text:
+    if len(text) < 2000 and any(ln.startswith("Our website uses cookies") for ln in lines):
         lines = [ln for ln in lines if "cookie" not in ln.lower()]
         if sum(map(len, lines)) < 200:
             return True
