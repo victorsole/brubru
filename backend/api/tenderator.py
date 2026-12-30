@@ -2523,6 +2523,24 @@ def get_unified_feed(
         # The awards are read newest first and filtered as they come, so a page stops at its last row.
         # Filtering first read all 190,000 awards and then sorted: 9 s to show three (B245). The
         # OFFSET 0 keeps the planner from folding the ordered read back into the filter.
+        # A search word or a country is the opposite case: few awards match, so the ordered read walked
+        # all 192,000 bodies before giving up (73 s for a word that matched none, B258). Then the trigram
+        # indexes on title and on the awards' body_txt (migration 407) find the matches first.
+        if q or beneficiary_country:
+            try:
+                return db.execute(
+                    _sql_text(
+                        f"SELECT id, title, body_txt, public_url, document_date, creation_date "
+                        f"FROM economy_items WHERE {clause} "
+                        f"ORDER BY document_date DESC NULLS LAST, id DESC "
+                        f"LIMIT :limit OFFSET :offset"
+                    ),
+                    params,
+                ).fetchall()
+            except Exception as exc:
+                logger.warning("intl_coop rows failed: %s", exc)
+                db.rollback()
+                return []
         try:
             return db.execute(
                 _sql_text(
