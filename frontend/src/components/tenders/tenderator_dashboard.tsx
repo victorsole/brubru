@@ -751,7 +751,12 @@ export const TenderatorDashboard = ({
               <span className="mdi mdi-bell-ring-outline" aria-hidden="true" />
               {t('tenderator.dashboard.brubruNoticed')}
             </div>
-            {kpis && kpis.closing_7d > 0 ? (
+            {!stats ? (
+              // Until dashboard-stats answers (about 5 s), "nothing urgent" would be a claim we cannot make.
+              <p className="tenderator-dashboard__brief-quiet">
+                {error ? t('tenderator.dashboard.errorLoadingMetrics') : t('common.loading')}
+              </p>
+            ) : kpis && kpis.closing_7d > 0 ? (
               <button
                 type="button"
                 className="tenderator-dashboard__brief-card"
@@ -784,7 +789,11 @@ export const TenderatorDashboard = ({
               <span className="mdi mdi-clock-alert-outline" aria-hidden="true" />
               {t('tenderator.dashboard.closingSoon')}
             </div>
-            {closingSoon.length === 0 ? (
+            {!stats ? (
+              <p className="tenderator-dashboard__urgency-empty">
+                {error ? t('tenderator.dashboard.errorLoadingMetrics') : t('common.loading')}
+              </p>
+            ) : closingSoon.length === 0 ? (
               <p className="tenderator-dashboard__urgency-empty">
                 {t('tenderator.dashboard.noUrgentItems')}
               </p>
