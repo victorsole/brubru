@@ -49,7 +49,12 @@ def test_every_matrix_question_is_read_in_its_own_language():
     ("CA", "Està tancat el procediment de l'article 7 contra Hongria?"),
     ("IT", "La banca mi rimborsa se un truffatore si finge la mia banca?"),
     ("NL", "Is de artikel 7-procedure tegen Hongarije afgesloten?"),
+    ("CA", "El meu vol va arribar tres hores tard, em toca alguna cosa?"),
+    ("CA", "La companyia m'ha de pagar si arribo quatre hores tard?"),
     # must NOT be taken by the new rules
+    ("ES", "Mi vuelo llegó tres horas tarde, ¿me corresponde algo?"),
+    ("FR", "Mon vol est arrivé trois heures plus tard que prévu, que faire ?"),
+    ("IT", "Il mio volo è arrivato con tre ore di ritardo, che diritti ho?"),
     ("ES", "La comisión ya ha publicado la decisión sobre ayudas"),
     ("ES", "La idea nació en el Parlamento y la Comisión la propició"),
     ("FR", "La commission a-t-elle rendu sa décision ?"),

@@ -35,6 +35,9 @@ logger = logging.getLogger(__name__)
 # a word. The cost is only that the trigger must sit on word boundaries, which
 # is what a user typing it would produce anyway.
 _WORD_BOUNDED_TRIGGERS = frozenset({
+    # Added 30 Dec 2026: "mon vol" is inside "mon volontariat", "mijn vlucht" inside "mijn vluchteling...".
+    "my flight", "mon vol", "mijn vlucht", "mi vuelo", "mio volo", "meu vol",
+    "hours late",  # not "hours later"
     # Added 4 Dec 2026: 'omnibus i' is also the start of Omnibus II, III and IV.
     "omnibus i directive", "directive omnibus i", "omnibus i-richtlijn", "directiva ómnibus i", "directiva òmnibus i", "direttiva omnibus i",
     "omnibus i package", "paquet omnibus i", "paquete ómnibus i", "paquet òmnibus i", "pacchetto omnibus i",
@@ -27527,6 +27530,40 @@ GUIDE_KEYWORD_TRIGGERS: Dict[str, List[str]] = {
     'volo è stato cancellato': ['air_passenger_rights_regulation'],
     'volo e stato cancellato': ['air_passenger_rights_regulation'],
     'ritardo aereo': ['air_passenger_rights_regulation'],
+    'my flight': ['air_passenger_rights_regulation'],
+    'mon vol': ['air_passenger_rights_regulation'],
+    'mijn vlucht': ['air_passenger_rights_regulation'],
+    'mi vuelo': ['air_passenger_rights_regulation'],
+    'mio volo': ['air_passenger_rights_regulation'],
+    'meu vol': ['air_passenger_rights_regulation'],
+    'flight was late': ['air_passenger_rights_regulation'],
+    'flight late': ['air_passenger_rights_regulation'],
+    'hours late': ['air_passenger_rights_regulation'],
+    'flight arrived late': ['air_passenger_rights_regulation'],
+    'flight landed late': ['air_passenger_rights_regulation'],
+    'heures de retard': ['air_passenger_rights_regulation'],
+    "retard à l'arrivée": ['air_passenger_rights_regulation'],
+    "retard a l'arrivee": ['air_passenger_rights_regulation'],
+    'retard de mon avion': ['air_passenger_rights_regulation'],
+    'avion en retard': ['air_passenger_rights_regulation'],
+    'avion a eu du retard': ['air_passenger_rights_regulation'],
+    'vlucht vertraagd': ['air_passenger_rights_regulation'],
+    'vlucht te laat': ['air_passenger_rights_regulation'],
+    'uur vertraging': ['air_passenger_rights_regulation'],
+    'vertraging moet mijn vlucht': ['air_passenger_rights_regulation'],
+    'horas de retraso': ['air_passenger_rights_regulation'],
+    'retraso de mi vuelo': ['air_passenger_rights_regulation'],
+    'vuelo llegó con': ['air_passenger_rights_regulation'],
+    'vuelo llego con': ['air_passenger_rights_regulation'],
+    'vuelo retrasado': ['air_passenger_rights_regulation'],
+    'avión con retraso': ['air_passenger_rights_regulation'],
+    'ore di ritardo': ['air_passenger_rights_regulation'],
+    'aereo in ritardo': ['air_passenger_rights_regulation'],
+    'rimborso del volo': ['air_passenger_rights_regulation'],
+    'hores de retard': ['air_passenger_rights_regulation'],
+    'avió amb retard': ['air_passenger_rights_regulation'],
+    'vol retardat': ['air_passenger_rights_regulation'],
+    'vol ha arribat tard': ['air_passenger_rights_regulation'],
 }
 
 

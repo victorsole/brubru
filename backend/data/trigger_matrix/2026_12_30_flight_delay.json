@@ -1,0 +1,36 @@
+{
+ "languages": [
+  "en",
+  "fr",
+  "nl",
+  "es",
+  "ca",
+  "it"
+ ],
+ "topics": {
+  "air_passenger_rights_regulation#delay": [
+   "My flight was two hours late, do I get compensation?",
+   "À partir de combien d'heures de retard ai-je droit à une indemnisation ?",
+   "Hoeveel vertraging moet mijn vlucht hebben voor een vergoeding?",
+   "Mi vuelo llegó con dos horas y media de retraso, ¿me corresponde compensación?",
+   "El meu vol va arribar tres hores tard, em toca alguna cosa?",
+   "Il mio volo è arrivato con tre ore di ritardo, ho diritto a un risarcimento?"
+  ],
+  "air_passenger_rights_regulation#airline": [
+   "The airline landed me four hours late, what can I claim?",
+   "La compagnie aérienne doit-elle me payer si l'avion a eu du retard ?",
+   "Moet de luchtvaartmaatschappij betalen bij vier uur vertraging?",
+   "¿Cuánto paga la aerolínea por cuatro horas de retraso?",
+   "Quant paga l'aerolínia per quatre hores de retard?",
+   "Quanto paga la compagnia aerea per quattro ore di ritardo?"
+  ]
+ },
+ "negatives": [
+  "Le débat sur mon volontariat européen",
+  "Mijn vluchtelingenstatus is geweigerd",
+  "The Commission was two years late with its report",
+  "El retraso en la transposición de la directiva",
+  "Pagamento in ritardo di una fattura tra imprese",
+  "The vote took place three hours later than planned"
+ ]
+}
