@@ -1,0 +1,31 @@
+"""B245 (30 Dec 2026): the external-action awards page is read newest first and filtered as it comes.
+It must list what filtering first and sorting afterwards listed."""
+from datetime import datetime, timezone
+
+from sqlalchemy import text
+
+from tests.test_tenderator_feed_open_only import _feed, db, server  # noqa: F401
+
+NDICI = "Programme: Neighbourhood, Development and International Cooperation Instrument\n"
+
+
+def _award(db, name, day, body=NDICI, **extra):
+    db.execute(text(
+        "INSERT INTO economy_items (body_code, item_type, title, body_txt, document_date, removed_at, superseded_by) "
+        "VALUES ('commission', 'funding_recipient', :t, :b, :d, :r, :s)"),
+        {"t": name, "b": body + "Subject: " + name, "d": day, "r": extra.get("removed"), "s": extra.get("superseded")})
+
+
+def test_awards_newest_first_with_ties_nulls_and_marked_rows(db):  # noqa: F811
+    day = lambda n: datetime(2026, n, 1, tzinfo=timezone.utc)
+    _award(db, "old", day(1))
+    _award(db, "tie-a", day(5))
+    _award(db, "other-programme", day(9), body="Programme: LIFE\n")
+    _award(db, "removed", day(8), removed=day(9))
+    _award(db, "superseded", day(8), superseded=1)
+    _award(db, "tie-b", day(5))
+    _award(db, "undated", None)
+    _award(db, "newest", day(7))
+    db.commit()
+    seen = [[i["title"] for i in _feed(db, source="intl_coop", limit=2, page=p)["items"]] for p in (1, 2, 3, 4)]
+    assert seen == [["newest", "tie-b"], ["tie-a", "old"], ["undated"], []]

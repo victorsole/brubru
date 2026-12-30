@@ -2476,11 +2476,17 @@ def get_unified_feed(
         clause, params = _intl_coop_where_params()
         params["limit"] = page_limit
         params["offset"] = page_offset
+        # The awards are read newest first and filtered as they come, so a page stops at its last row.
+        # Filtering first read all 190,000 awards and then sorted: 9 s to show three (B245). The
+        # OFFSET 0 keeps the planner from folding the ordered read back into the filter.
         try:
             return db.execute(
                 _sql_text(
-                    f"SELECT id, title, body_txt, public_url, document_date, creation_date "
-                    f"FROM economy_items WHERE {clause} "
+                    f"SELECT id, title, body_txt, public_url, document_date, creation_date FROM ("
+                    f"  SELECT * FROM economy_items"
+                    f"  WHERE body_code = 'commission' AND item_type = 'funding_recipient'"
+                    f"  ORDER BY document_date DESC NULLS LAST, id DESC OFFSET 0"
+                    f") AS economy_items WHERE {clause} "
                     f"ORDER BY document_date DESC NULLS LAST, id DESC "
                     f"LIMIT :limit OFFSET :offset"
                 ),
