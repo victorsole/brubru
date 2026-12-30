@@ -97,10 +97,61 @@ def test_the_write_backs_up_first_and_leaves_a_row_that_moved(monkeypatch, tmp_p
     monkeypatch.setattr(job, "SessionLocal", sessionmaker(bind=engine))
     monkeypatch.setattr(job, "refresh_for", lambda db, pubs: None)
     old, new = datetime(2026, 9, 1, 7), datetime(2026, 9, 7, 7, 30)
-    changes = [{"pub": p, "old": old, "new": new, "was": "closed", "will": "closed"} for p in ("a", "moved")]
+    changes = [{"pub": p, "old": old, "new": new, "was": "closed", "will": "closed", "why": job._EARLIER}
+               for p in ("a", "moved")]
     backup = tmp_path / "b.tsv"
     assert job.write(changes, backup) == 1
     with engine.connect() as c:
         got = dict(c.execute(text("SELECT publication_number, submission_deadline FROM tenders")).fetchall())
     assert got["a"].startswith("2026-09-07 07:30") and got["moved"].startswith("2026-10-01")
     assert backup.read_text().count("\n") == 2
+
+
+@pytest.mark.parametrize("stored, emptied", [
+    ("2027-01-08T14:00:00+00:00", True), ("2027-01-08T15:00:00+01:00", True),       # the same instant
+    ("2027-01-08T14:00:30+00:00", False), ("2027-01-08T00:00:00+00:00", False), ("2027-01-09T14:00:00+00:00", False)])
+def test_a_deadline_is_emptied_only_when_it_is_exactly_dd_and_only_when_asked(stored, emptied):
+    now = _at("2026-12-30T00:00:00+00:00")
+    notice = {"DD": ["2027-01-08T14:00:00Z"]}
+    row = Row("x", _at(stored), "open", "competition")
+    changes, counts = job.compare([row], {"x": notice}, now, empty_dd=True)
+    assert [(c["new"], c["will"]) for c in changes] == ([(None, "unknown")] if emptied else [])
+    assert counts["to_empty"] == emptied
+    assert job.compare([row], {"x": notice}, now)[0] == []
+
+
+@pytest.mark.parametrize("form_type, was, will", [("planning", "open", "forthcoming"),
+                                                  ("competition", "closed", "unknown"),
+                                                  (None, "open", "open"), ("result", "open", "closed")])
+def test_an_emptied_notice_takes_the_status_of_one_with_no_deadline(form_type, was, will):
+    at = "2027-01-08T14:00:00+00:00"
+    row = Row("x", _at(at), was, form_type)
+    changes, _ = job.compare([row], {"x": {"DD": [at]}}, _at("2026-12-30T00:00:00+00:00"), empty_dd=True)
+    assert changes[0]["will"] == will
+
+
+def test_the_write_empties_and_the_backup_says_why(monkeypatch, tmp_path):
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import sessionmaker
+
+    engine = create_engine(f"sqlite:///{tmp_path}/t.db")
+    with engine.begin() as c:
+        c.execute(text("CREATE TABLE tenders (publication_number text, source text, submission_deadline "
+                       "timestamp, updated_at timestamp, status text)"))
+        c.execute(text("INSERT INTO tenders VALUES ('a', 'ted_api', '2027-01-08 14:00:00', NULL, 'open')"))
+    monkeypatch.setattr(job, "SessionLocal", sessionmaker(bind=engine))
+    monkeypatch.setattr(job, "refresh_for", lambda db, pubs: None)
+    change = {"pub": "a", "old": datetime(2027, 1, 8, 14), "new": None, "was": "open", "will": "unknown",
+              "why": job._DD_ONLY}
+    assert job.write([change], tmp_path / "b.tsv") == 1
+    with engine.connect() as c:
+        assert c.execute(text("SELECT submission_deadline FROM tenders")).scalar() is None
+    assert (tmp_path / "b.tsv").read_text() == (
+        "a\t2027-01-08T14:00:00\topen\t\tunknown\tTED states none, stored is DD\n")
+
+
+def test_the_stored_rows_are_read_a_month_at_a_time_with_nothing_left_between():
+    parts = job.slices(_at("2026-09-01T00:00:00+00:00").date(), _at("2026-12-30T00:00:00+00:00").date())
+    assert parts[0][0].isoformat() == "2026-09-01" and parts[-1][1].year == 9999
+    assert all(a[1] == b[0] for a, b in zip(parts, parts[1:]))
+    assert all((u - s).days <= 30 for s, u in parts[:-1])

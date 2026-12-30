@@ -6,14 +6,15 @@ which is another, earlier date: notices showed as closed one to three weeks earl
 
 Reads the stored number, deadline and status of the notices whose deadline is on or after --since
 (default: 30 days ago, what a user can see), asks TED's search API for those numbers, 250 a request,
-and compares. Only a stored deadline EARLIER than TED's is moved; a later one, and a notice TED states
-no submission deadline for, are counted and left alone. No database
+and compares. Only a stored deadline EARLIER than TED's is moved; a later one is counted and left alone. A notice TED states
+no submission deadline for is left alone too, unless --empty-dd is given and its stored deadline is exactly
+TED's `DD`: that deadline is emptied, and the status follows the rule for a notice with none. No database
 session is held while TED is read; any answer other than 200 stops the run.
 
 Dry run by default. --apply needs --backup: each batch's earlier values are written there before the
 batch is updated, then its status is derived again.
 
-Run: python3.12 scripts/rederive_ted_deadlines.py [--since YYYY-MM-DD] [--apply --backup DIR]
+Run: python3.12 scripts/rederive_ted_deadlines.py [--since YYYY-MM-DD] [--empty-dd] [--apply --backup DIR]
 """
 from __future__ import annotations
 
@@ -38,19 +39,33 @@ from services.tenders.status import NOT_OPPORTUNITIES, refresh_for, sync_ft_copi
 SEARCH_URL = "https://api.ted.europa.eu/v3/notices/search"
 BATCH = 250
 _STORED = text("SELECT publication_number AS pub, submission_deadline AS deadline, status, form_type "
-               "FROM tenders WHERE source = 'ted_api' AND submission_deadline >= :since")
+               "FROM tenders WHERE source = 'ted_api' AND submission_deadline >= :since "
+               "AND submission_deadline < :until")
+_EARLIER, _DD_ONLY = "earlier than TED's", "TED states none, stored is DD"
 
 
 class Stopped(Exception):
     """TED did not answer 200: nothing more is asked of it in this run."""
 
 
+def slices(since: date, today: date) -> list:
+    """[from, until) a month at a time up to a year ahead, then the rest: no statement reads much."""
+    bounds = [since]
+    while bounds[-1] < today + timedelta(days=365):
+        bounds.append(bounds[-1] + timedelta(days=30))
+    return list(zip(bounds, bounds[1:] + [date(9999, 12, 31)]))
+
+
 def read_stored(since: date) -> list:
     db = SessionLocal()
+    rows: list = []
     try:
-        if db.get_bind().dialect.name == "postgresql":
-            db.execute(text("SET LOCAL statement_timeout = '30s'"))
-        rows = db.execute(_STORED, {"since": since}).fetchall()
+        postgres = db.get_bind().dialect.name == "postgresql"
+        for start, until in slices(since, date.today()):
+            if postgres:
+                db.execute(text("SET LOCAL statement_timeout = '30s'"))
+            rows += db.execute(_STORED, {"since": start, "until": until}).fetchall()
+            db.commit()
     finally:
         db.close()
     return sorted(rows, key=lambda r: r.pub)
@@ -79,12 +94,12 @@ def _dd(notice: dict):
     value = notice.get("DD")
     value = value[0] if isinstance(value, list) and value else value
     try:
-        return _minute(datetime.fromisoformat(str(value).replace("Z", "+00:00"))) if value else None
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00")) if value else None
     except ValueError:
         return None
 
 
-def compare(rows: list, notices: dict, now: datetime) -> tuple[list, Counter]:
+def compare(rows: list, notices: dict, now: datetime, empty_dd: bool = False) -> tuple[list, Counter]:
     """(the changes, the counts). A stored deadline that is one of the notice's lots' is right."""
     changes, counts = [], Counter()
     for r in rows:
@@ -92,10 +107,22 @@ def compare(rows: list, notices: dict, now: datetime) -> tuple[list, Counter]:
         if notice is None:
             counts["not_answered"] += 1
             continue
-        stated, stored = deadlines(notice), _minute(r.deadline)
+        stated, stored, dd = deadlines(notice), _minute(r.deadline), _dd(notice)
         if not stated:
             counts["ted_states_none"] += 1
-            counts["ted_states_none_and_stored_is_dd"] += stored == _dd(notice)
+            # exactly: the same instant, not the same day or minute
+            held = r.deadline if r.deadline.tzinfo else r.deadline.replace(tzinfo=timezone.utc)
+            if dd is None or held != (dd if dd.tzinfo else dd.replace(tzinfo=timezone.utc)):
+                continue
+            counts["ted_states_none_and_stored_is_dd"] += 1
+            if empty_dd:
+                status = ("closed" if r.form_type in NOT_OPPORTUNITIES else
+                          {"planning": "forthcoming", "competition": "unknown", "legacy": "unknown"}
+                          .get(r.form_type, r.status))
+                counts["to_empty"] += 1
+                counts[f"emptied: status {r.status} to {status}"] += status != r.status
+                changes.append({"pub": r.pub, "old": r.deadline, "new": None, "was": r.status,
+                                "will": status, "why": _DD_ONLY})
             continue
         if stored in {_minute(d) for d in stated}:
             counts["same"] += 1
@@ -110,16 +137,22 @@ def compare(rows: list, notices: dict, now: datetime) -> tuple[list, Counter]:
             continue
         counts["stored_earlier"] += 1
         counts["another_day"] += stored.date() != _minute(new).date()
-        counts["stored_is_dd"] += stored == _dd(notice)
+        counts["stored_is_dd"] += dd is not None and stored == _minute(dd)
         counts[f"status {r.status} to {status}"] += status != r.status
-        changes.append({"pub": r.pub, "old": r.deadline, "new": new, "was": r.status, "will": status})
+        changes.append({"pub": r.pub, "old": r.deadline, "new": new, "was": r.status, "will": status,
+                        "why": _EARLIER})
     return changes, +counts
+
+
+def _line(c: dict) -> str:
+    return (f"{c['pub']}\t{c['old'].isoformat()}\t{c['was']}\t{c['new'].isoformat() if c['new'] else ''}"
+            f"\t{c['will']}\t{c['why']}\n")
 
 
 def write(changes: list, backup: Path) -> int:
     """Back the batch up, then update the rows that still hold the value read."""
     with backup.open("a") as out:
-        out.writelines(f"{c['pub']}\t{c['old'].isoformat()}\t{c['was']}\t{c['new'].isoformat()}\n" for c in changes)
+        out.writelines(_line(c) for c in changes)
     db = SessionLocal()
     try:
         changed = 0
@@ -141,15 +174,19 @@ def main(argv=None) -> int:
     ap.add_argument("--backup", type=Path, help="Folder for the earlier values; needed to write.")
     ap.add_argument("--since", type=date.fromisoformat, default=date.today() - timedelta(days=30),
                     help="Only stored deadlines on or after this day (default: 30 days ago).")
+    ap.add_argument("--empty-dd", action="store_true",
+                    help="Also empty a deadline TED states none for and that is exactly its DD.")
+    ap.add_argument("--batch", type=int, default=BATCH, help="Notices a TED request and a write (250 at most).")
     ap.add_argument("--pause", type=float, default=1.0, help="Seconds between TED requests.")
     ap.add_argument("--differences", type=Path, help="Also write every difference to this file.")
     args = ap.parse_args(argv)
     if args.apply and not args.backup:
         ap.error("--apply needs --backup DIR")
 
+    size = max(1, min(args.batch, BATCH))
     rows = read_stored(args.since)
     print(f"[INFO] {len(rows)} notices with a stored deadline from {args.since}; "
-          f"{(len(rows) + BATCH - 1) // BATCH} TED requests", flush=True)
+          f"{(len(rows) + size - 1) // size} TED requests", flush=True)
     backup = None
     if args.apply:
         args.backup.mkdir(parents=True, exist_ok=True)
@@ -157,31 +194,33 @@ def main(argv=None) -> int:
     session = requests.Session()
     session.headers["User-Agent"] = BOT_UA
     every, counts, changed, stopped, now = [], Counter(), 0, None, datetime.now(timezone.utc)
-    for start in range(0, len(rows), BATCH):
-        batch = rows[start:start + BATCH]
+    for start in range(0, len(rows), size):
+        batch = rows[start:start + size]
         try:
             notices = ask(session, [r.pub for r in batch])
         except (Stopped, requests.RequestException, ValueError) as exc:
             stopped = str(exc)
             break
-        changes, found = compare(batch, notices, now)
+        changes, found = compare(batch, notices, now, args.empty_dd)
         every += changes
         counts.update(found)
         if args.apply and changes:
             changed += write(changes, backup)
-        if start % (BATCH * 40) == 0:
+        if start % (size * 100) == 0:
             print(f"[INFO] {start + len(batch)} of {len(rows)} read, {counts['differ']} differ", flush=True)
         time.sleep(args.pause)
 
     for key, n in sorted(counts.items()):
         print(f"[COUNT] {key}: {n}")
-    step = max(1, len(every) // 10)
-    for c in every[::step][:10]:
-        print(f"[SAMPLE] {c['pub']} stored {c['old'].isoformat()} TED {c['new'].isoformat()} "
-              f"{c['was']} -> {c['will']}")
+    for label, group in (("to move later", [c for c in every if c["new"]]),
+                         ("closed to open", [c for c in every if c["was"] == "closed" and c["will"] == "open"]),
+                         ("to empty", [c for c in every if not c["new"]])):
+        print(f"[INFO] {label}: {len(group)}")
+        for c in group[::max(1, len(group) // 5)][:5]:
+            print(f"[SAMPLE] {label}: {c['pub']} stored {c['old'].isoformat()} TED "
+                  f"{c['new'].isoformat() if c['new'] else 'none'} {c['was']} -> {c['will']}")
     if args.differences:
-        args.differences.write_text("".join(
-            f"{c['pub']}\t{c['old'].isoformat()}\t{c['new'].isoformat()}\t{c['was']}\t{c['will']}\n" for c in every))
+        args.differences.write_text("".join(_line(c) for c in every))
     if args.apply:
         db = SessionLocal()
         try:
