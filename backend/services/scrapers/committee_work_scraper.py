@@ -19,6 +19,7 @@ from typing import List, Optional, Dict, Any, Callable
 from bs4 import BeautifulSoup
 
 from services.scrapers.base_scraper import BaseScraper, ScraperError
+from services.scrapers.user_agent import BROWSER_UA
 from schemas.scrapers.committee_work_schemas import (
     ScrapedCommitteeWorkItem,
     ScrapedCommitteeWorkDetail,
@@ -85,7 +86,10 @@ class CommitteeWorkInProgressScraper(BaseScraper):
             cache_ttl=86400,       # 24 hours
             timeout=30,
             max_retries=3,
-            user_agent="Brubru/1.0 (EU Policy Assistant; https://brubru.beresol.eu)",
+            # D12 as extended on 30 Dec 2026 (Victor): Parliament's CloudFront answers 403 to our own
+            # name on these pages and serves them to a browser name with no check. Plain requests,
+            # paced; a check or a 403 still stops the run (committee_work_sync_service).
+            user_agent=BROWSER_UA,
             **kwargs
         )
 
@@ -380,6 +384,14 @@ class CommitteeWorkInProgressScraper(BaseScraper):
         soup = BeautifulSoup(html, 'lxml')
         items = []
 
+        # EP's markup since at least December 2026: one `.es_document` block a procedure, with its
+        # title, reference, rapporteurs and the committee's role. Read it directly; the older
+        # selectors below found nothing on it and the text fallback took the filter menu for an item.
+        documents = soup.select('.es_document')
+        if documents:
+            items = [item for item in (self._parse_es_document(d, committee_code, source_url) for d in documents) if item]
+            return items
+
         # Find all procedure entries
         # The EP website typically uses specific class patterns for list items
         entries = soup.select('.erpl_document, .ep-result, .ep_content-list-item, [data-procedure]')
@@ -402,6 +414,42 @@ class CommitteeWorkInProgressScraper(BaseScraper):
                 continue
 
         return items
+
+    _ROLES = (("committee responsible", CommitteeRole.LEAD), ("associated committee", CommitteeRole.ASSOCIATED),
+              ("asked for an opinion", CommitteeRole.OPINION))
+
+    def _parse_es_document(self, element, committee_code: str, source_url: str) -> Optional[ScrapedCommitteeWorkItem]:
+        """One `.es_document` block of the work-in-progress list (EP markup, December 2026)."""
+        info = element.select_one('.es_document-subtitle-procedure-info')
+        ref_match = self.PROCEDURE_REF_PATTERN.search(info.get_text(" ", strip=True) if info else "")
+        if not ref_match:
+            return None
+        procedure_ref = ref_match.group(0)
+        heading = element.select_one('.es_document-title .t-item') or element.select_one('.es_document-title')
+        title = " ".join(heading.get_text(" ", strip=True).split()) if heading else ""
+        if self._is_junk_title(title):
+            title = f"Procedure File: {procedure_ref}"
+        body = element.select_one('.es_document-body')
+        text = " ".join(body.get_text(" ", strip=True).split()) if body else ""
+        # "Rapporteur : A [PPE], B [S&D] Shadow rapporteur(s) : ... i Committee responsible"
+        found = re.search(r"Rapporteur\s*:\s*(.+?)(?=\s+Shadow rapporteur|\s+i\s+(?:Committee|Associated|Asked)|$)", text)
+        rapporteur = found.group(1).strip() if found else None
+        lowered = text.lower()
+        role = next((r for label, r in self._ROLES if label in lowered), CommitteeRole.LEAD)
+        return ScrapedCommitteeWorkItem(
+            procedure_ref=procedure_ref,
+            committee_code=committee_code,
+            title=title,
+            procedure_type=self._extract_procedure_type(procedure_ref),
+            committee_role=role,
+            rapporteur_name=rapporteur,
+            rapporteur_mep_id=None,
+            status=None,
+            oeil_url=f"https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference={procedure_ref}",
+            ep_page_url=None,
+            source_url=source_url,
+            scraped_at=datetime.now(),
+        )
 
     def _find_procedure_elements(self, soup: BeautifulSoup) -> List:
         """Find elements containing procedure references as fallback."""
@@ -641,6 +689,8 @@ class CommitteeWorkInProgressScraper(BaseScraper):
             'a[rel="next"]',
             '.pagination .next:not(.disabled)',
             'a[aria-label="Next"]',
+            # EP markup since December 2026: a "Load more" button while more pages follow
+            '.europarl-expandable-async-loadmore',
         ]
 
         for selector in next_selectors:
