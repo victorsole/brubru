@@ -39,3 +39,24 @@ def test_the_inner_and_outer_sorts_of_the_awards_query_are_the_same(db):  # noqa
     (query,) = [sql for sql in sent if "OFFSET 0" in sql and "funding_recipient" in sql]
     inner, outer = re.findall(r"ORDER BY (.+?) (?:OFFSET 0|LIMIT)", query)
     assert inner == outer
+
+
+def test_a_searched_awards_page_filters_first_and_lists_the_same(db):  # noqa: F811
+    """B258: a search word or a country reads the matches first (trigram indexes, migration 407),
+    not the whole ordered list; the page must still be newest first and drop marked rows."""
+    day = lambda n: datetime(2026, n, 1, tzinfo=timezone.utc)
+    _award(db, "water old", day(1))
+    _award(db, "water new", day(6))
+    _award(db, "water elsewhere", day(9), body="Programme: LIFE\n")
+    _award(db, "water removed", day(8), removed=day(9))
+    _award(db, "roads", day(7))
+    _award(db, "Beneficiary country: Morocco", day(3), body=NDICI + "Beneficiary country: Morocco\n")
+    db.commit()
+    sent = []
+    event.listen(db.get_bind(), "before_cursor_execute", lambda c, cur, sql, *a: sent.append(sql))
+    titles = [i["title"] for i in _feed(db, source="intl_coop", q="water")["items"]]
+    assert titles == ["water new", "water old"]
+    searched = [sql for sql in sent if "funding_recipient" in sql and "LIMIT" in sql and "count(" not in sql]
+    assert searched and all("OFFSET 0" not in sql for sql in searched)
+    by_country = [i["title"] for i in _feed(db, source="intl_coop", beneficiary_country="Morocco")["items"]]
+    assert by_country == ["Beneficiary country: Morocco"]
