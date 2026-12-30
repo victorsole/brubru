@@ -2,6 +2,7 @@
 
 ## QUICK FACTS
 
+- **Extended by two 2026 laws:** Regulation (EU) 2026/1388 on new genomic techniques (applies from 17 July 2028, https://eur-lex.europa.eu/eli/reg/2026/1388/oj) and Regulation (EU) 2026/1392 on forest reproductive material (applies from 17 July 2031, https://eur-lex.europa.eu/eli/reg/2026/1392/oj).
 - **Short name:** Official Controls Regulation / OCR / 2017/625
 - **Full title:** Regulation (EU) 2017/625 of the European Parliament and of the Council of 15 March 2017 on official controls and other official activities performed to ensure the application of food and feed law, rules on animal health and welfare, plant health and plant protection products
 - **CELEX:** 32017R0625

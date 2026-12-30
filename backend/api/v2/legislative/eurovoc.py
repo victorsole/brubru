@@ -25,6 +25,7 @@ from sqlalchemy import text as _sql
 from sqlalchemy.orm import Session
 
 from core.database import get_db
+from services.catalan_renumbered import current_number
 from models.user import User
 
 from api.v1._act_ids import not_found, require_celex
@@ -499,7 +500,7 @@ def catalan_law_concepts(
     celex: str = Path(..., description="Act CELEX, e.g. 32016R0679"),
     user: User = Depends(api_user_with_rate_limit), db: Session = Depends(get_db),
 ) -> PaginatedResponse[CatalanActConcept]:
-    celex = require_celex(celex)
+    celex = current_number(require_celex(celex))  # numbers retired on 29 Dec 2026 still answer
     rows = db.execute(_sql(
         "SELECT c.notation, c.concept_uri, c.concept_type, c.labels->>'ca' AS ca, "
         "c.labels->>'en' AS en, l.relation "

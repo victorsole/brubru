@@ -1,0 +1,1185 @@
+{
+ "_about": "What a procedure page says beyond the Legislative Observatory record. Every line comes from a page or guide of ours that was checked at the source; 'checked' is the day of that check. Without an entry a page shows only the record.",
+ "2026/0068(COD)": {
+  "name": "Industrial Accelerator Act",
+  "also": [
+   "IAA"
+  ],
+  "page": "/industrial-accelerator-act/",
+  "checked": "2026-12-18",
+  "what": [
+   "Sets the objective of raising manufacturing to 20% of EU GDP by 2035, from 14.3% in 2024.",
+   "Gives industrial projects a single access point and a single permit procedure, and asks each Member State for at least one industrial acceleration area.",
+   "Brings EU-origin and low-carbon requirements into public procurement and public support, for example for steel, cement, aluminium and electric vehicles.",
+   "Puts conditions on large foreign investments in batteries, electric vehicles, solar panels and critical raw materials."
+  ],
+  "latest": "The three committees adopted their position on 14 December 2026 by 106 votes to 54, with 15 abstentions. Plenary confirmed the mandate to negotiate on 17 December by 318 votes to 185, with 20 abstentions. The Council had not agreed its own position on 18 December 2026, so negotiations had not started."
+ },
+ "2026/0074(COD)": {
+  "name": "EU Inc.",
+  "long": "EU Inc., the 28th regime for companies",
+  "also": [
+   "28th regime",
+   "28th company law regime"
+  ],
+  "page": "/eu-inc/",
+  "checked": "2026-10-08",
+  "what": [
+   "Creates one optional company form, valid in every Member State, next to the national forms.",
+   "Registration online within 48 hours, for EUR 100 or less, with no minimum capital.",
+   "The proposal has 109 articles in 12 chapters and aims to apply from 2028."
+  ],
+  "latest": "Members tabled 1,418 amendments to the draft report. Two committees have given their opinion: Economic Affairs on 15 July 2026 (34 votes to 13, 9 abstentions) and Employment on 10 September 2026 (26 votes to 19, 7 abstentions)."
+ },
+ "2025/0360(COD)": {
+  "name": "Digital Omnibus",
+  "long": "Digital Omnibus on data, privacy and cybersecurity rules",
+  "also": [
+   "Omnibus VII"
+  ],
+  "checked": "2026-11-20",
+  "what": [
+   "Amends the General Data Protection Regulation (GDPR) and modernises the cookie rules of the ePrivacy Directive.",
+   "Merges the rules on data sharing: the Data Governance Act, the Open Data Directive and the regulation on the free flow of non-personal data are repealed.",
+   "Repeals the Platform-to-Business Regulation.",
+   "Creates a single point for reporting cybersecurity and data incidents."
+  ],
+  "latest": "The Council agreed its negotiating position on 21 October 2026. Parliament's Internal Market committee adopted its opinion on 10 November 2026 by 28 votes to 11, with 7 abstentions; an opinion advises, it does not decide the file.",
+  "not_this": "The part of the Digital Omnibus on artificial intelligence is a different file, 2025/0359(COD). It is already law: Regulation (EU) 2026/1744, in force since 27 July 2026.",
+  "not_this_page": "/eucanon/2026-1744_aiomnibus/"
+ },
+ "2026/0264(COD)": {
+  "name": "European Innovation Act",
+  "also": [],
+  "page": "/european-innovation-act/",
+  "checked": "2026-11-25",
+  "what": [
+   "Sets a common EU framework to value intellectual property.",
+   "Creates an EU marketplace to buy, sell and license intellectual property, run by the EU Intellectual Property Office (EUIPO).",
+   "Gives public bodies that buy research a legal regime of their own, including joint procurement across borders."
+  ],
+  "latest": "The proposal has 41 articles in four chapters.",
+  "not_this": "Regulatory sandboxes are not in this act. They are in a separate proposal of the same day for a Council Recommendation, 2026/0267(NLE)."
+ },
+ "2026/0265(COD)": {
+  "name": "Public Procurement Act",
+  "also": [],
+  "page": "/public-procurement-act/",
+  "checked": "2026-11-25",
+  "what": [
+   "Replaces the three procurement directives of 2014 with one regulation of 149 articles that applies directly in every Member State.",
+   "Quality counts for at least 30% of every award, and for at least 50% in labour-intensive contracts.",
+   "Sets out how public buyers may give preference to European offers (Articles 70 to 77).",
+   "Makes negotiation an ordinary feature of any procedure, and adds an innovation procedure for needs without a known solution."
+  ],
+  "latest": "The Commission estimates a net saving in paperwork of EUR 649 million a year."
+ },
+ "2026/0138(COD)": {
+  "name": "Cloud and AI Development Act",
+  "also": [
+   "CADA"
+  ],
+  "page": "/cloud-ai-act/",
+  "checked": "2026-12-18",
+  "what": [
+   "Aims to triple the EU's data-centre capacity by 2030.",
+   "Sets one EU framework for cloud sovereignty, with four assurance levels checked by audit.",
+   "Asks public bodies to buy cloud services of at least level 1, and of levels 2 to 4 for tasks such as security, justice and border management.",
+   "Launches cloud and AI initiatives around eight grand challenges."
+  ],
+  "latest": "The joint draft report of 17 November 2026 holds 366 amendments. No date for the committee vote was published when we last checked."
+ },
+ "2026/0139(COD)": {
+  "name": "Chips Act 2.0",
+  "also": [
+   "second European Chips Act"
+  ],
+  "page": "/chips-act-2/",
+  "checked": "2026-12-04",
+  "what": [
+   "Replaces the Chips Act of 2023, Regulation (EU) 2023/1781.",
+   "Rests on three pillars: research and capacity, security of supply and demand, and monitoring with crisis response.",
+   "Supports strategic projects, among them an open foundry for advanced manufacturing, with faster permits."
+  ],
+  "latest": "The draft report of 9 November 2026 holds 226 amendments."
+ },
+ "2026/0268(COD)": {
+  "name": "Affordable Housing Act",
+  "also": [],
+  "page": "/affordable-housing-act/",
+  "checked": "2026-12-04",
+  "what": [
+   "Sets a housing stress test: the evidence an authority needs before it restricts short-term rentals, second homes or long vacancies.",
+   "Leaves the decision itself to national, regional and local authorities.",
+   "Comes with a separate Commission Recommendation on building more homes."
+  ],
+  "latest": ""
+ },
+ "2026/0286(COD)": {
+  "name": "EU KIDS Act",
+  "also": [
+   "Keeping Internet Digital Spaces Accountable and Trustworthy"
+  ],
+  "page": "/kids-act/",
+  "checked": "2026-12-04",
+  "what": [
+   "Sets 15 as the minimum age for a social media account of one's own, with a supervised account possible from 13.",
+   "Bans design features that keep minors hooked, such as infinite scroll without breaks.",
+   "Covers social networks, video platforms, app stores, online games, operating systems, AI companions and chatbots.",
+   "Allows fines of up to 6% of worldwide annual turnover."
+  ],
+  "latest": ""
+ },
+ "2025/0045(COD)": {
+  "name": "Omnibus I",
+  "long": "Omnibus I on sustainability reporting and due diligence",
+  "also": [
+   "sustainability omnibus",
+   "CSRD and CSDDD omnibus"
+  ],
+  "page": "/eucanon/2024-1760_csddd/",
+  "checked": "2026-12-04",
+  "law": {
+   "celex": "32026L0470",
+   "name": "Directive (EU) 2026/470",
+   "in_force": "2026-03-18",
+   "published": "2026-02-26"
+  },
+  "what": [
+   "Sustainability reporting (CSRD): only companies above both EUR 450 million of turnover and 1,000 employees report, from financial year 2027.",
+   "Due diligence (CSDDD): only companies above both 5,000 employees and EUR 1.5 billion of turnover are covered, from 26 July 2029.",
+   "Deletes the climate transition plan and the EU-wide rules on civil liability from the due diligence directive.",
+   "Member States transpose the reporting rules by 19 March 2027 and the due diligence rules by 26 July 2028."
+  ],
+  "latest": "",
+  "not_this": "The \"stop-the-clock\" directive, which only moved the dates, was a different file: 2025/0044(COD)."
+ },
+ "2012/0011(COD)": {
+  "name": "General Data Protection Regulation",
+  "also": [
+   "GDPR",
+   "RGPD",
+   "AVG"
+  ],
+  "page": "/eucanon/2016-679_gdpr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32016R0679",
+   "name": "Regulation (EU) 2016/679",
+   "in_force": "2016-05-24",
+   "published": "2016-05-04"
+  },
+  "what": [
+   "Gives people in the EU rights over their personal data, and applies worldwide when people in the EU are targeted.",
+   "A personal data breach must be notified to the authority within 72 hours.",
+   "Fines go up to EUR 20 million or 4% of worldwide annual turnover, whichever is higher.",
+   "Replaced the 1995 Data Protection Directive."
+  ]
+ },
+ "2021/0106(COD)": {
+  "name": "Artificial Intelligence Act",
+  "also": [
+   "AI Act",
+   "EU AI Act"
+  ],
+  "page": "/eucanon/2024-1689_aiact/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32024R1689",
+   "name": "Regulation (EU) 2024/1689",
+   "in_force": "2024-08-01",
+   "published": "2024-07-12"
+  },
+  "what": [
+   "Bans a small set of AI practices and puts requirements on high-risk systems.",
+   "Creates separate rules for general-purpose AI models.",
+   "The 2026 Digital Omnibus on AI moved the high-risk dates to 2 December 2027 and 2 August 2028."
+  ]
+ },
+ "2020/0361(COD)": {
+  "name": "Digital Services Act",
+  "also": [
+   "DSA"
+  ],
+  "page": "/eucanon/2022-2065_dsa/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32022R2065",
+   "name": "Regulation (EU) 2022/2065",
+   "in_force": "2022-11-16",
+   "published": "2022-10-27"
+  },
+  "what": [
+   "Sets duties for online intermediaries in tiers: the larger the service, the more it has to do.",
+   "Platforms and search engines with 45 million or more monthly users in the EU assess their risks every year and are audited.",
+   "Fines go up to 6% of worldwide annual turnover."
+  ]
+ },
+ "2020/0374(COD)": {
+  "name": "Digital Markets Act",
+  "also": [
+   "DMA"
+  ],
+  "page": "/eucanon/2022-1925_dma/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32022R1925",
+   "name": "Regulation (EU) 2022/1925",
+   "in_force": "2022-11-01",
+   "published": "2022-10-12"
+  },
+  "what": [
+   "Names large platforms as gatekeepers, from 45 million monthly end users in the EU, and tells them what they must and must not do.",
+   "Covers ten kinds of service, among them search, social networks, app stores, browsers and cloud.",
+   "The European Commission enforces it."
+  ]
+ },
+ "2020/0359(COD)": {
+  "name": "NIS2 Directive",
+  "also": [
+   "NIS2",
+   "NIS 2",
+   "Network and Information Security"
+  ],
+  "page": "/eucanon/2022-2555_nis2/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32022L2555",
+   "name": "Directive (EU) 2022/2555",
+   "in_force": "2023-01-16",
+   "published": "2022-12-27"
+  },
+  "what": [
+   "Covers 18 sectors and asks for ten minimum security measures.",
+   "Serious incidents are reported in steps: 24 hours, 72 hours and one month.",
+   "Makes the management of a company answerable for cybersecurity.",
+   "Replaced the first NIS Directive from 18 October 2024."
+  ]
+ },
+ "2020/0266(COD)": {
+  "name": "Digital Operational Resilience Act",
+  "also": [
+   "DORA"
+  ],
+  "page": "/eucanon/2022-2554_dora/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32022R2554",
+   "name": "Regulation (EU) 2022/2554",
+   "in_force": "2023-01-16",
+   "published": "2022-12-27"
+  },
+  "what": [
+   "One set of rules on digital risk for banks, insurers, investment firms and other financial companies.",
+   "Brings critical technology providers under EU oversight.",
+   "Important firms test their defences with simulated attacks at least every three years."
+  ]
+ },
+ "2020/0265(COD)": {
+  "name": "Markets in Crypto-Assets Regulation",
+  "also": [
+   "MiCA",
+   "MiCAR",
+   "crypto regulation"
+  ],
+  "page": "/eucanon/2023-1114_mica/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32023R1114",
+   "name": "Regulation (EU) 2023/1114",
+   "in_force": "2023-06-29",
+   "published": "2023-06-09"
+  },
+  "what": [
+   "The EU's first full set of rules for crypto-assets outside existing financial services law.",
+   "Covers issuers of tokens, crypto service providers, white papers and market abuse.",
+   "Has separate rules for e-money tokens and asset-referenced tokens."
+  ]
+ },
+ "2021/0104(COD)": {
+  "name": "Corporate Sustainability Reporting Directive",
+  "also": [
+   "CSRD"
+  ],
+  "page": "/eucanon/2022-2464_csrd/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32022L2464",
+   "name": "Directive (EU) 2022/2464",
+   "in_force": "2023-01-05",
+   "published": "2022-12-16"
+  },
+  "what": [
+   "Asks large companies to publish sustainability information under common European standards.",
+   "The 2026 Omnibus cut the scope: from financial year 2027 only companies above both 1,000 employees and EUR 450 million of turnover report."
+  ]
+ },
+ "2022/0051(COD)": {
+  "name": "Corporate Sustainability Due Diligence Directive",
+  "also": [
+   "CSDDD",
+   "CS3D"
+  ],
+  "page": "/eucanon/2024-1760_csddd/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32024L1760",
+   "name": "Directive (EU) 2024/1760",
+   "in_force": "2024-07-25",
+   "published": "2024-07-05"
+  },
+  "what": [
+   "Large companies must find, prevent and remedy harm to people and the environment in their own operations and those of their business partners.",
+   "After the 2026 Omnibus it covers EU companies above both 5,000 employees and EUR 1.5 billion of turnover.",
+   "Companies apply it from 26 July 2029."
+  ]
+ },
+ "2021/0214(COD)": {
+  "name": "Carbon Border Adjustment Mechanism",
+  "also": [
+   "CBAM",
+   "MAFC",
+   "MACF"
+  ],
+  "page": "/eucanon/2023-956_cbam/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32023R0956",
+   "name": "Regulation (EU) 2023/956",
+   "in_force": "2023-05-17",
+   "published": "2023-05-16"
+  },
+  "what": [
+   "Importers of cement, electricity, fertilisers, iron and steel, aluminium and hydrogen buy certificates for the carbon in their goods.",
+   "The price of a certificate follows the EU carbon market.",
+   "The full system started on 1 January 2026; the first yearly declaration is due by 30 September 2027.",
+   "Importers of up to 50 tonnes a year are exempt."
+  ]
+ },
+ "2022/0272(COD)": {
+  "name": "Cyber Resilience Act",
+  "also": [
+   "CRA"
+  ],
+  "page": "/eucanon/2024-2847_cra/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32024R2847",
+   "name": "Regulation (EU) 2024/2847",
+   "in_force": "2024-12-10",
+   "published": "2024-11-20"
+  },
+  "what": [
+   "Cybersecurity requirements for every product with digital elements sold in the EU.",
+   "Manufacturers have reported exploited vulnerabilities and serious incidents since 11 September 2026.",
+   "All other rules apply from 11 December 2027."
+  ]
+ },
+ "2022/0095(COD)": {
+  "name": "Ecodesign for Sustainable Products Regulation",
+  "also": [
+   "ESPR",
+   "Ecodesign Regulation"
+  ],
+  "page": "/eucanon/2024-1781_espr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32024R1781",
+   "name": "Regulation (EU) 2024/1781",
+   "in_force": "2024-07-18",
+   "published": "2024-06-28"
+  },
+  "what": [
+   "Lets the Commission set ecodesign requirements product by product.",
+   "Creates the digital product passport.",
+   "Bans the destruction of unsold clothing, clothing accessories and footwear from 19 July 2026."
+  ]
+ },
+ "2022/0396(COD)": {
+  "name": "Packaging and Packaging Waste Regulation",
+  "also": [
+   "PPWR",
+   "Packaging Regulation"
+  ],
+  "page": "/eucanon/2025-40_ppwr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32025R0040",
+   "name": "Regulation (EU) 2025/40",
+   "in_force": "2025-02-11",
+   "published": "2025-01-22"
+  },
+  "what": [
+   "Covers the whole life of packaging: design, recycled content, reuse and waste.",
+   "Sets recyclability grades, limits on PFAS, deposit systems and reuse targets.",
+   "Has applied since 12 August 2026."
+  ]
+ },
+ "2022/0094(COD)": {
+  "name": "Construction Products Regulation",
+  "also": [
+   "CPR",
+   "new CPR"
+  ],
+  "page": "/eucanon/2024-3110_cpr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32024R3110",
+   "name": "Regulation (EU) 2024/3110",
+   "in_force": "2025-01-07",
+   "published": "2024-12-18"
+  },
+  "what": [
+   "New rules for selling construction products in the EU, with CE marking and a declaration of performance and conformity.",
+   "Adds environmental requirements and a digital product passport.",
+   "Most rules have applied since 8 January 2026."
+  ]
+ },
+ "2023/0079(COD)": {
+  "name": "Critical Raw Materials Act",
+  "also": [
+   "CRMA"
+  ],
+  "page": "/eucanon/2024-1252_crma/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32024R1252",
+   "name": "Regulation (EU) 2024/1252",
+   "in_force": "2024-05-23",
+   "published": "2024-05-03"
+  },
+  "what": [
+   "Sets four benchmarks for 2030 on extraction, processing, recycling and dependence on a single country.",
+   "Lists the strategic and the critical raw materials.",
+   "Strategic projects get faster permits: at most 27 months when they involve extraction."
+  ]
+ },
+ "2020/0353(COD)": {
+  "name": "Batteries Regulation",
+  "also": [
+   "EU Battery Regulation"
+  ],
+  "page": "/eucanon/2023-1542_batteries/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32023R1542",
+   "name": "Regulation (EU) 2023/1542",
+   "in_force": "2023-08-17",
+   "published": "2023-07-28"
+  },
+  "what": [
+   "Covers the whole life of a battery, from the sourcing of materials to recycling.",
+   "Sets minimum recycled content, collection targets and a digital battery passport.",
+   "The rules on supply chain checks apply from 18 August 2027, two years later than planned."
+  ]
+ },
+ "2022/0140(COD)": {
+  "name": "European Health Data Space",
+  "also": [
+   "EHDS",
+   "EEDS"
+  ],
+  "page": "/eucanon/2025-327_ehds/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32025R0327",
+   "name": "Regulation (EU) 2025/327",
+   "in_force": "2025-03-25",
+   "published": "2025-03-05"
+  },
+  "what": [
+   "Gives everyone rights over their electronic health data, across borders.",
+   "Allows reuse of health data for research, policy and statistics under conditions.",
+   "Most rules apply from 26 March 2027."
+  ]
+ },
+ "2023/0109(COD)": {
+  "name": "Cyber Solidarity Act",
+  "page": "/eucanon/2025-38_cybersolidarity/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32025R0038",
+   "name": "Regulation (EU) 2025/38",
+   "in_force": "2025-02-04",
+   "published": "2025-01-15"
+  },
+  "what": [
+   "Builds a voluntary network of cyber hubs that detects threats across the EU.",
+   "Creates a reserve of trusted private companies that help during large incidents.",
+   "Puts no new obligations on companies."
+  ]
+ },
+ "2017/0225(COD)": {
+  "name": "Cybersecurity Act",
+  "also": [
+   "CSA",
+   "EU Cybersecurity Act"
+  ],
+  "page": "/eucanon/2019-881_csa/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32019R0881",
+   "name": "Regulation (EU) 2019/881",
+   "in_force": "2019-06-27",
+   "published": "2019-06-07"
+  },
+  "what": [
+   "Makes ENISA, the EU Agency for Cybersecurity, permanent.",
+   "Creates one European framework for certifying digital products and services, with three levels: basic, substantial and high.",
+   "Certification is voluntary unless another law requires it."
+  ]
+ },
+ "2025/0359(COD)": {
+  "name": "Digital Omnibus on AI",
+  "also": [
+   "AI Omnibus"
+  ],
+  "page": "/eucanon/2026-1744_aiomnibus/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32026R1744",
+   "name": "Regulation (EU) 2026/1744",
+   "in_force": "2026-07-27",
+   "published": "2026-07-24"
+  },
+  "what": [
+   "Moves the dates for high-risk AI systems to 2 December 2027 and 2 August 2028.",
+   "Adds two bans: intimate images made without consent and child sexual abuse material.",
+   "Extends the relief for small companies to somewhat larger ones."
+  ]
+ },
+ "2023/0131(COD)": {
+  "name": "EU medicines regulation",
+  "also": [
+   "pharma regulation",
+   "EU pharma package"
+  ],
+  "page": "/pharma-laws/",
+  "checked": "2026-12-04",
+  "law": {
+   "celex": "32026R2648",
+   "name": "Regulation (EU) 2026/2648",
+   "in_force": "2026-12-23",
+   "published": "2026-12-03"
+  },
+  "what": [
+   "Replaces the regulations on the European Medicines Agency, on orphan medicines and on medicines for children.",
+   "Changes how long a new orphan medicine is protected from competition: 9 years instead of 10, 11 years in some cases.",
+   "Most rules apply from 24 December 2028."
+  ],
+  "not_this": "The directive of the same reform is a separate file: 2023/0132(COD)."
+ },
+ "2023/0132(COD)": {
+  "name": "EU medicines directive",
+  "also": [
+   "pharma directive",
+   "EU pharma package"
+  ],
+  "page": "/pharma-laws/",
+  "checked": "2026-12-04",
+  "law": {
+   "celex": "32026L2649",
+   "name": "Directive (EU) 2026/2649",
+   "in_force": "2026-12-23",
+   "published": "2026-12-03"
+  },
+  "what": [
+   "Replaces the 2001 directive that is the general rulebook for medicines in the EU.",
+   "Member States write it into national law by 24 December 2028, the day the old directive ends."
+  ],
+  "not_this": "The regulation of the same reform is a separate file: 2023/0131(COD)."
+ },
+ "2023/0124(COD)": {
+  "name": "Detergents Regulation",
+  "also": [
+   "Detergents and surfactants Regulation"
+  ],
+  "page": "/eucanon/2026-405_detergents/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32026R0405",
+   "name": "Regulation (EU) 2026/405",
+   "in_force": "2026-03-22",
+   "published": "2026-03-02"
+  },
+  "what": [
+   "New safety and information rules for detergents, with a digital product passport and digital labels.",
+   "First common EU safety rules for detergents that contain micro-organisms.",
+   "Applies from 23 September 2029, when the 2004 regulation ends."
+  ]
+ },
+ "2023/0234(COD)": {
+  "name": "Textile and Food Waste Directive",
+  "also": [
+   "revised Waste Framework Directive",
+   "textile EPR"
+  ],
+  "page": "/eucanon/2025-1892_wfd_textiles/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32025L1892",
+   "name": "Directive (EU) 2025/1892",
+   "in_force": "2025-10-16",
+   "published": "2025-09-26"
+  },
+  "what": [
+   "Producers pay for the collection and treatment of textile and footwear waste.",
+   "Sets the EU's first binding targets to cut food waste.",
+   "Changes the Waste Framework Directive."
+  ]
+ },
+ "2023/0284(COD)": {
+  "name": "End-of-Life Vehicles Regulation",
+  "also": [
+   "ELV Regulation",
+   "ELVR"
+  ],
+  "page": "/eucanon/2026-1738_elv/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32026R1738",
+   "name": "Regulation (EU) 2026/1738",
+   "in_force": "2026-08-13",
+   "published": "2026-07-24"
+  },
+  "what": [
+   "Rules for the whole life of a vehicle: design for reuse, recycled content and treatment at the end.",
+   "Creates a digital vehicle passport.",
+   "Replaces two directives and applies from 1 September 2028."
+  ]
+ },
+ "2023/0290(COD)": {
+  "name": "Toy Safety Regulation",
+  "also": [
+   "EU toy safety"
+  ],
+  "page": "/eucanon/2025-2509_toys/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32025R2509",
+   "name": "Regulation (EU) 2025/2509",
+   "in_force": "2026-01-01",
+   "published": "2025-12-12"
+  },
+  "what": [
+   "Safety rules for products made for play by children under 14.",
+   "Bans more harmful chemicals and creates a digital product passport for toys.",
+   "Applies from 1 August 2030, when the 2009 directive ends."
+  ]
+ },
+ "2011/0298(COD)": {
+  "name": "MiFID II",
+  "also": [
+   "Markets in Financial Instruments Directive",
+   "MiFID 2"
+  ],
+  "page": "/eucanon/2014-65_mifid2/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32014L0065",
+   "name": "Directive 2014/65/EU",
+   "in_force": "2014-07-02",
+   "published": "2014-06-12"
+  },
+  "what": [
+   "Says who may provide investment services in the EU and how trading venues work.",
+   "Puts controls on algorithmic trading and strengthens the protection of investors.",
+   "Created a new kind of venue, the organised trading facility."
+  ]
+ },
+ "2011/0202(COD)": {
+  "name": "Capital Requirements Regulation",
+  "also": [
+   "CRR"
+  ],
+  "page": "/eucanon/2013-575_crr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32013R0575",
+   "name": "Regulation (EU) No 575/2013",
+   "in_force": "2013-06-28",
+   "published": "2013-06-27"
+  },
+  "what": [
+   "Turns the international Basel III standards into EU law for banks.",
+   "Total capital of at least 8% of risk-weighted assets, 4.5% of it in the best form.",
+   "Limits what a bank may lend to one client or group to 25% of its capital."
+  ]
+ },
+ "2007/0143(COD)": {
+  "name": "Solvency II",
+  "also": [
+   "Solvency II Directive",
+   "Solvency 2"
+  ],
+  "page": "/eucanon/2009-138_solvency2/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32009L0138",
+   "name": "Directive 2009/138/EC",
+   "in_force": "2010-01-06",
+   "published": "2009-12-17"
+  },
+  "what": [
+   "Capital requirements for insurers based on the risks they take.",
+   "Rests on three pillars: capital, governance and public reporting.",
+   "Replaced 14 earlier directives."
+  ]
+ },
+ "2016/0288(COD)": {
+  "name": "European Electronic Communications Code",
+  "also": [
+   "EECC",
+   "telecoms code"
+  ],
+  "page": "/eucanon/2018-1972_eecc/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32018L1972",
+   "name": "Directive (EU) 2018/1972",
+   "in_force": "2018-12-20",
+   "published": "2018-12-17"
+  },
+  "what": [
+   "One code for telecoms in the EU, in place of four directives from 2002.",
+   "Covers messaging and calls over the internet too.",
+   "Gives holders of mobile spectrum at least 20 years of predictability."
+  ]
+ },
+ "2017/0230(COD)": {
+  "name": "ESAs Review",
+  "also": [
+   "EBA EIOPA ESMA review"
+  ],
+  "page": "/eucanon/2019-2175_esas_review/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32019R2175",
+   "name": "Regulation (EU) 2019/2175",
+   "in_force": "2019-12-30",
+   "published": "2019-12-27"
+  },
+  "what": [
+   "Changed the tasks of the three European supervisors for banks, insurance and markets (EBA, EIOPA and ESMA).",
+   "Made the EBA the centre of the fight against money laundering in finance.",
+   "Gave ESMA direct powers over trading data providers and critical benchmarks."
+  ]
+ },
+ "2013/0136(COD)": {
+  "name": "Animal Health Law",
+  "also": [
+   "AHL"
+  ],
+  "page": "/eucanon/2016-429_animal_health_law/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32016R0429",
+   "name": "Regulation (EU) 2016/429",
+   "in_force": "2016-04-20",
+   "published": "2016-03-31"
+  },
+  "what": [
+   "One framework for animal diseases that spread, in place of about 40 older acts.",
+   "Sorts diseases into five categories, each with its own rules.",
+   "Has applied since 21 April 2021."
+  ]
+ },
+ "2013/0140(COD)": {
+  "name": "Official Controls Regulation",
+  "also": [
+   "OCR"
+  ],
+  "page": "/eucanon/2017-625_official_controls/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32017R0625",
+   "name": "Regulation (EU) 2017/625",
+   "in_force": "2017-04-27",
+   "published": "2017-04-07"
+  },
+  "what": [
+   "One set of rules for official checks along the whole food chain.",
+   "Covers food safety, animal and plant health, organic production and protected names.",
+   "Has applied since 14 December 2019."
+  ]
+ },
+ "2012/0192(COD)": {
+  "name": "Clinical Trials Regulation",
+  "also": [
+   "CTR"
+  ],
+  "page": "/eucanon/2014-536_ctr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32014R0536",
+   "name": "Regulation (EU) No 536/2014",
+   "in_force": "2014-06-16",
+   "published": "2014-05-27"
+  },
+  "what": [
+   "One application, through one EU portal, for a clinical trial in several countries.",
+   "Each Member State gives a single decision.",
+   "Has applied since 31 January 2022."
+  ]
+ },
+ "1998/0240(COD)": {
+  "name": "Orphan Medicines Regulation",
+  "also": [
+   "Orphan Drug Regulation",
+   "Orphan Medicinal Products Regulation"
+  ],
+  "page": "/eucanon/2000-141_orphan/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32000R0141",
+   "name": "Regulation (EC) No 141/2000",
+   "in_force": "2000-01-22",
+   "published": "2000-01-22"
+  },
+  "what": [
+   "Gives companies that develop medicines for rare diseases ten years without a similar competitor.",
+   "A disease is rare when it affects at most 5 in 10,000 people.",
+   "The new medicines regulation, (EU) 2026/2648, replaces it from 24 December 2028."
+  ]
+ },
+ "1999/0134(COD)": {
+  "name": "Community Code on Medicines",
+  "also": [
+   "Human Medicines Directive"
+  ],
+  "page": "/eucanon/2001-83_community_code/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32001L0083",
+   "name": "Directive 2001/83/EC",
+   "in_force": "2001-12-18",
+   "published": "2001-11-28"
+  },
+  "what": [
+   "The general rulebook for medicines for human use: authorisation, manufacture, labelling, advertising and safety.",
+   "Put 11 earlier directives into one.",
+   "The new directive, (EU) 2026/2649, replaces it from 24 December 2028."
+  ]
+ },
+ "2001/0252(COD)": {
+  "name": "EMA Regulation",
+  "also": [
+   "European Medicines Agency Regulation"
+  ],
+  "page": "/eucanon/2004-726_ema/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32004R0726",
+   "name": "Regulation (EC) No 726/2004",
+   "in_force": "2004-05-20",
+   "published": "2004-04-30"
+  },
+  "what": [
+   "Set up the central procedure: one application and one authorisation valid in the whole EU.",
+   "Governs the European Medicines Agency.",
+   "The new medicines regulation, (EU) 2026/2648, replaces it from 24 December 2028."
+  ]
+ },
+ "2002/0008(COD)": {
+  "name": "Herbal Medicines Directive",
+  "also": [
+   "Traditional Herbal Medicinal Products Directive",
+   "THMPD"
+  ],
+  "page": "/eucanon/2004-24_herbal/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32004L0024",
+   "name": "Directive 2004/24/EC",
+   "in_force": "2004-04-30",
+   "published": "2004-04-30"
+  },
+  "what": [
+   "Created a simpler registration for herbal medicines with a long history of use.",
+   "Asks for 30 years of traditional use, 15 of them in the EU."
+  ]
+ },
+ "2004/0217(COD)": {
+  "name": "Paediatric Medicines Regulation",
+  "also": [
+   "Paediatric Regulation"
+  ],
+  "page": "/eucanon/2006-1901_paediatric/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32006R1901",
+   "name": "Regulation (EC) No 1901/2006",
+   "in_force": "2007-01-26",
+   "published": "2006-12-27"
+  },
+  "what": [
+   "New medicines must also be studied in children, under an agreed plan.",
+   "In return the company gets six more months of patent protection.",
+   "The new medicines regulation, (EU) 2026/2648, replaces it from 24 December 2028."
+  ]
+ },
+ "2005/0227(COD)": {
+  "name": "Advanced Therapies Regulation",
+  "also": [
+   "ATMP Regulation",
+   "ATMP"
+  ],
+  "page": "/eucanon/2007-1394_atmp/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32007R1394",
+   "name": "Regulation (EC) No 1394/2007",
+   "in_force": "2007-12-30",
+   "published": "2007-12-10"
+  },
+  "what": [
+   "Rules for gene therapy, cell therapy and engineered tissue, authorised centrally for the whole EU.",
+   "Products must be traceable to the patient for at least 30 years.",
+   "The 2026 reform keeps it but ends its separate expert committee."
+  ]
+ },
+ "2008/0260(COD)": {
+  "name": "Pharmacovigilance Directive",
+  "page": "/eucanon/2010-84_pharmacovigilance/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32010L0084",
+   "name": "Directive 2010/84/EU",
+   "in_force": "2011-01-20",
+   "published": "2010-12-31"
+  },
+  "what": [
+   "Rewrote the rules for watching the safety of medicines after they are sold.",
+   "Created the safety committee of the European Medicines Agency, the PRAC."
+  ]
+ },
+ "2008/0261(COD)": {
+  "name": "Falsified Medicines Directive",
+  "also": [
+   "FMD"
+  ],
+  "page": "/eucanon/2011-62_falsified_medicines/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32011L0062",
+   "name": "Directive 2011/62/EU",
+   "in_force": "2011-07-21",
+   "published": "2011-07-01"
+  },
+  "what": [
+   "Medicine packs carry a unique code and a seal that shows tampering, checked at the pharmacy.",
+   "Puts controls on active substances and gives legal online pharmacies a common logo."
+  ]
+ },
+ "2012/0025(COD)": {
+  "name": "Pharmacovigilance Amendments",
+  "also": [
+   "Pharmacovigilance Directive 2012"
+  ],
+  "page": "/eucanon/2012-26_pv_amend/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32012L0026",
+   "name": "Directive 2012/26/EU",
+   "in_force": "2012-11-16",
+   "published": "2012-10-27"
+  },
+  "what": [
+   "Followed the Mediator case with a short, targeted change to the safety rules for medicines.",
+   "Makes the EU safety review start automatically in certain cases.",
+   "Companies must say when they withdraw a medicine for safety reasons."
+  ]
+ },
+ "2009/0006(COD)": {
+  "name": "Textile Labelling Regulation",
+  "also": [
+   "Textile Regulation",
+   "textile fibre names"
+  ],
+  "page": "/eucanon/2011-1007_textile_labelling/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32011R1007",
+   "name": "Regulation (EU) No 1007/2011",
+   "in_force": "2011-11-07",
+   "published": "2011-10-18"
+  },
+  "what": [
+   "Says which fibre names a clothing label may use and how to state the composition.",
+   "Replaced three directives and has applied since 8 May 2012."
+  ]
+ },
+ "2025/0044(COD)": {
+  "name": "Stop-the-clock directive",
+  "also": [
+   "Omnibus I postponement"
+  ],
+  "page": "/eucanon/2022-2464_csrd/",
+  "checked": "2026-12-29",
+  "what": [
+   "Moved back the dates of the sustainability reporting and due diligence directives.",
+   "Did not change who is covered: that came later, with Omnibus I."
+  ],
+  "not_this": "Omnibus I itself, which cut the number of companies covered, was a different file: 2025/0045(COD).",
+  "law": {
+   "celex": "32025L0794",
+   "name": "Directive (EU) 2025/794",
+   "in_force": "2025-04-17",
+   "published": "2025-04-16"
+  }
+ },
+ "2025/0406(COD)": {
+  "name": "European Biotech Act",
+  "also": [
+   "Biotech Act"
+  ],
+  "page": "/biotech-act/",
+  "checked": "2026-12-04",
+  "what": [
+   "Faster approval of clinical trials: the target for a new authorisation is 75 days.",
+   "Strategic biotechnology projects get faster permits and priority support.",
+   "Includes controlled test settings for new products, biosecurity rules and an investment pilot with the EIB Group."
+  ]
+ },
+ "2025/0102(COD)": {
+  "name": "Critical Medicines Act",
+  "also": [
+   "CMA"
+  ],
+  "page": "/critical-medicines-act/",
+  "checked": "2026-12-18",
+  "what": [
+   "Supports strategic projects that make critical medicines, or their ingredients, in the EU.",
+   "Changes public buying so that security of supply counts, not only the price.",
+   "Lets Member States buy medicines together."
+  ]
+ },
+ "2022/0155(COD)": {
+  "name": "CSAM Regulation",
+  "also": [
+   "CSAM",
+   "Chat Control"
+  ],
+  "page": "/csam-regulation/",
+  "checked": "2026-09-22",
+  "what": [
+   "The Commission proposed that online services assess and reduce the risk that they are used for child sexual abuse.",
+   "In its proposal a court or an independent authority could order a service to look for such material. This is the most disputed part.",
+   "Would set up an EU centre against child sexual abuse."
+  ],
+  "not_this": "The temporary rules that let services search for such material voluntarily are a separate file: 2025/0429(COD)."
+ },
+ "2026/0013(COD)": {
+  "name": "Digital Networks Act",
+  "also": [
+   "DNA"
+  ],
+  "page": "/digital-networks-act/",
+  "checked": "2026-12-18",
+  "what": [
+   "Would replace the 2018 telecoms code with one regulation that applies directly.",
+   "Plans the switch-off of copper networks, by 2035 for most of them.",
+   "Changes the rules for spectrum, satellites, network resilience and operators that work in several countries."
+  ]
+ },
+ "2023/0323(COD)": {
+  "name": "Late Payments Regulation",
+  "also": [
+   "Late Payment Regulation"
+  ],
+  "page": "/late-payments/",
+  "checked": "2026-11-06",
+  "what": [
+   "The Commission proposed a payment limit of 30 days for all commercial transactions.",
+   "Interest for late payment would be due automatically.",
+   "Would replace the 2011 directive."
+  ]
+ },
+ "2026/0011(COD)": {
+  "name": "Cybersecurity Act 2",
+  "also": [
+   "CSA2"
+  ],
+  "page": "/eucanon/2019-881_csa/",
+  "checked": "2026-12-29",
+  "what": [
+   "Revises the tasks of ENISA, the EU Agency for Cybersecurity, and the European certification framework.",
+   "Would replace the 2019 Cybersecurity Act."
+  ]
+ },
+ "2026/0113(COD)": {
+  "name": "Multimodal Booking Regulation",
+  "also": [
+   "Passenger Mobility Package"
+  ],
+  "page": "/passenger-mobility-package-2026/",
+  "checked": "2026-12-29",
+  "what": [
+   "Travel platforms would have to show offers in a neutral order and tell travellers about greenhouse gas emissions.",
+   "Large platforms would have to deal with transport companies on fair terms.",
+   "Would replace the 2009 code of conduct for computer reservation systems."
+  ],
+  "not_this": "Two other proposals of the same day complete the package: 2026/0114(COD) on passengers with single tickets and 2026/0115(COD) on rail ticketing."
+ },
+ "2026/0114(COD)": {
+  "name": "Rail passengers with single tickets",
+  "also": [
+   "Passenger Mobility Package"
+  ],
+  "page": "/passenger-mobility-package-2026/",
+  "checked": "2026-12-29",
+  "what": [
+   "One ticket for a trip with several railway companies would give rights for the whole trip, also after a missed connection.",
+   "Covers reimbursement, rerouting, compensation and assistance.",
+   "Sellers of such tickets would have to respect minimum connection times."
+  ],
+  "not_this": "Two other proposals of the same day complete the package: 2026/0113(COD) on multimodal booking and 2026/0115(COD) on rail ticketing."
+ },
+ "2026/0115(COD)": {
+  "name": "Rail Ticketing Regulation",
+  "also": [
+   "Passenger Mobility Package"
+  ],
+  "page": "/passenger-mobility-package-2026/",
+  "checked": "2026-12-29",
+  "what": [
+   "Railway companies would have to share their offers with online ticket sellers on fair and non-discriminatory terms.",
+   "The most important rail ticket platforms would also have to carry the offers of other railway companies."
+  ],
+  "not_this": "Two other proposals of the same day complete the package: 2026/0113(COD) on multimodal booking and 2026/0114(COD) on passengers with single tickets."
+ },
+ "2025/0429(COD)": {
+  "name": "Temporary rules against child sexual abuse online",
+  "also": [
+   "ePrivacy derogation",
+   "Chat Control 1.0"
+  ],
+  "page": "/csam-regulation/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32026R1881",
+   "name": "Regulation (EU) 2026/1881",
+   "in_force": "2026-07-31",
+   "published": "2026-07-28"
+  },
+  "what": [
+   "Lets messaging services look for child sexual abuse material voluntarily, report it and remove it.",
+   "Does not cover messages with end-to-end encryption or the scanning of audio.",
+   "Runs until 3 April 2028."
+  ],
+  "not_this": "The permanent rules are a separate file, still under negotiation: 2022/0155(COD)."
+ },
+ "2025/0419(COD)": {
+  "name": "CBAM extension",
+  "also": [
+   "CBAM downstream goods"
+  ],
+  "page": "/eucanon/2023-956_cbam/",
+  "checked": "2026-12-29",
+  "what": [
+   "Would extend the EU carbon border charge to more goods, further down the production chain.",
+   "Would change Regulation (EU) 2023/956, which set up the charge."
+  ],
+  "not_this": "The original law is a separate file: 2021/0214(COD)."
+ }
+}

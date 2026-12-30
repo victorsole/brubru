@@ -45,7 +45,7 @@ class CatalanTranslation(Base):
     title_en = Column(Text, nullable=False)          # Original English title
     title_ca = Column(Text, nullable=False)           # Translated Catalan title
     short_name = Column(String(100))                  # e.g. "GDPR", "AI Act", "MiFID II"
-    doc_type = Column(String(50), index=True)         # "regulation", "directive", "decision", "delegated", "implementing"
+    doc_type = Column(String(50), index=True)         # "regulation", "directive", "decision", "delegated", "implementing", "recommendation"
 
     # Classification (landing page categories)
     category = Column(String(100), index=True)        # e.g. "Transformacio digital"

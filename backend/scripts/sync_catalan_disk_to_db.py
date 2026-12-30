@@ -32,6 +32,7 @@ from core.database import SessionLocal
 from models.catalan_translation import CatalanTranslation
 from scripts.batch_catalan_translate import (
     classify_act,
+    celex_type_conflict,
     detect_doc_type,
     detect_subcategory,
 )
@@ -245,6 +246,12 @@ def main():
                 meta = extract_html_meta(html_path)
             except Exception as e:
                 print(f'  [SKIP] {celex}: parse error {e}')
+                parse_failed += 1
+                continue
+
+            conflict = celex_type_conflict(celex, meta['title_ca'])
+            if conflict:
+                print(f'  [SKIP] {conflict}')
                 parse_failed += 1
                 continue
 

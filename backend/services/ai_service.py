@@ -904,6 +904,11 @@ _IT_DECISIVE = frozenset({
     "cittadina", "russi", "regolamento", "regolamenti", "detto", "truffa", "truffe",
     # 18 Dec 2026: "La banca mi rimborsa se un truffatore..." read as French.
     "truffatore", "truffatori", "rimborsa", "rimborso", "rimborsi",
+    # 29 Dec 2026, full suite over the canon matrix: "Cosa devo fare se ho venduto un
+    # prodotto pericoloso?" held no Italian token and scored EN. ES debo / vendido /
+    # producto / peligroso; CA dec / venut / producte / perillos; FR dois / vendu / produit.
+    "devo", "dobbiamo", "venduto", "venduta", "venduti", "prodotto", "prodotti",
+    "pericoloso", "pericolosa", "pericolosi", "macchina", "macchine", "difettoso",
 })
 
 # Italian "-zione"/"-zioni" nouns: Spanish writes "-cion(es)", Catalan "-cio(ns)",
@@ -1006,6 +1011,9 @@ _FR_DECISIVE = frozenset({
     # ES writes cuantos / dominios / cual / empresa; IT quanti / ambiti / quali / impresa; CA quants /
     # dominis / empresa. Excluded: "compte" (also Catalan "compte").
     "combien", "domaines", "lesquels", "lesquelles", "argent", "dispose", "entreprise", "commune",
+    # 29 Dec 2026: "Qui paie si un produit defectueux me blesse ?" scored EN. Excluded:
+    # "produit" and "produits" (Catalan "produït" folds to them), "qui" (Catalan and Italian).
+    "paie", "paient", "defectueux", "defectueuse", "blesse", "blessure",
 })
 
 

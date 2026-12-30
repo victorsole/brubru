@@ -19,6 +19,11 @@ Sources
 2. `backend/knowledge_base/institutions/legislation_acronyms_manual.json`
    (Brubru-curated well-known acronyms and nicknames; authoritative overrides)
 
+3. `backend/knowledge_base/institutions/law_common_names.json`
+   (the names people use, "Birds Directive", "Ontbossingsverordening", in Brubru's six languages: 29 Dec 2026, Victor:
+   laws are asked for by name more than by number). Used to find a law in a text; `_load_acronyms`, which other
+   modules read to print an acronym, does not include them, and an acronym file wins on a clash.
+
 The manual file wins on conflicts. The combined map is cached for the life of
 the process.
 
@@ -48,6 +53,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass, asdict
 from functools import lru_cache
 from pathlib import Path
@@ -56,6 +62,7 @@ from typing import Any, Optional
 _INSTITUTIONS_DIR = Path(__file__).resolve().parents[2] / "knowledge_base" / "institutions"
 _AUTO_PATH = _INSTITUTIONS_DIR / "legislation_acronyms.json"
 _MANUAL_PATH = _INSTITUTIONS_DIR / "legislation_acronyms_manual.json"
+_NAMES_PATH = _INSTITUTIONS_DIR / "law_common_names.json"
 
 
 @dataclass
@@ -104,16 +111,46 @@ def resolve_alias(alias: str) -> Optional[dict[str, Any]]:
     """Exact lookup (case-sensitive for short acronyms, else case-insensitive)."""
     m = _load_acronyms()
     # Try exact match first
-    hit = m.get(alias)
+    hit = m.get(alias) or _load_names().get(_plain(alias))
     if hit:
         return hit
     # Case-insensitive fallback for multiword names (nicknames)
     if " " in alias or len(alias) > 6:
         low = alias.lower()
-        for k, v in m.items():
+        for k, v in (*m.items(), *_load_names().items()):
             if k.lower() == low:
                 return v
     return None
+
+
+def _plain(s: str) -> str:
+    """Curly apostrophes and hard spaces as plain ones; the length never changes, so offsets stay true."""
+    return s.replace("\u2019", "'").replace("\u00a0", " ").replace("\u202f", " ")
+
+
+def _unaccented(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+
+@lru_cache(maxsize=1)
+def _load_names() -> dict[str, dict[str, Any]]:
+    """{name: payload} of law_common_names.json, each name also without its accents, minus what the acronym files hold."""
+    try:
+        names = json.loads(_NAMES_PATH.read_text(encoding="utf-8")).get("names") or {}
+    except FileNotFoundError:
+        return {}
+    taken = {k.lower() for k in _load_acronyms()}
+    out: dict[str, dict[str, Any]] = {}
+    for celex, ns in names.items():
+        for name in ns:
+            for form in dict.fromkeys((_plain(name), _unaccented(_plain(name)))):
+                if form.lower() not in taken:
+                    out[form] = {"celex": celex, "full_title": ns[0], "full_name": ns[0]}
+    return out
+
+
+def _all_aliases() -> dict[str, dict[str, Any]]:
+    return {**_load_names(), **_load_acronyms()}
 
 
 @lru_cache(maxsize=1)
@@ -126,7 +163,7 @@ def _compiled_patterns() -> list[tuple[re.Pattern[str], str]]:
     to avoid matching "dsa" inside "usage". Long/multiword: case-insensitive.
     """
     entries = []
-    for alias in _load_acronyms().keys():
+    for alias in _all_aliases():
         # Skip single-letter or overly short aliases that would match noise
         if len(alias) < 3:
             continue
@@ -160,17 +197,21 @@ def find_alias_matches(text: str) -> list[AliasHit]:
     """
     if not text:
         return []
-    map_ = _load_acronyms()
+    map_ = _all_aliases()
     patterns = _compiled_patterns()
+    plain = _plain(text)
+    low = plain.lower()
 
     # Pass 1: collect candidate spans
     candidates: list[AliasHit] = []
     for pat, alias in patterns:
+        if alias.lower() not in low:  # one plain search instead of a regex: a law's full text is 600,000 characters
+            continue
         payload = map_[alias]
-        for m in pat.finditer(text):
+        for m in pat.finditer(plain):
             candidates.append(
                 AliasHit(
-                    raw=m.group(0),
+                    raw=text[m.start():m.end()],
                     start=m.start(),
                     end=m.end(),
                     alias=alias,

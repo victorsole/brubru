@@ -46,6 +46,7 @@ const ROUTE_META = {
   '/terms/':                        { priority: 0.4, changefreq: 'yearly'  },
   '/cookies/':                      { priority: 0.3, changefreq: 'yearly'  },
   '/subprocessors/':                { priority: 0.4, changefreq: 'yearly'  },
+  '/procedures/':                   { priority: 0.9, changefreq: 'weekly'  },
   '/guides/':                       { priority: 0.9, changefreq: 'daily'   },
   '/data-architecture/':            { priority: 0.8, changefreq: 'monthly' },
   '/eu-inc/':                       { priority: 0.9, changefreq: 'weekly'  },

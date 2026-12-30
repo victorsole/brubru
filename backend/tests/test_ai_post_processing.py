@@ -496,15 +496,17 @@ class TestLinkifySafeByDefault:
         assert _is_linkify_safe_act(None) is True  # absence of marker = treat as base
 
     def test_poison_acronyms_do_not_linkify(self, service):
-        # WEEE/UCITS/FLEGT/ELTIF entries point at implementing/delegated acts.
-        for acr in ("WEEE", "UCITS", "FLEGT", "ELTIF"):
+        # UCITS/FLEGT/ELTIF entries point at implementing/delegated acts. WEEE did too
+        # until 29 Dec 2026; it now names Directive 2012/19/EU, the base act.
+        for acr in ("UCITS", "FLEGT", "ELTIF"):
             out = service._linkify_legislation(f"The {acr} framework applies.")
             assert f"[{acr}](" not in out, f"{acr} should not auto-link (non-base act)"
 
     def test_base_marquee_laws_still_linkify(self, service):
-        for acr in ("DSA", "GDPR", "CBAM", "DMA"):
+        for acr in ("DSA", "GDPR", "CBAM", "DMA", "WEEE"):
             out = service._linkify_legislation(f"The {acr} framework applies.")
             assert f"[{acr}](" in out and "eur-lex" in out, f"{acr} must still link (base act)"
+        assert "CELEX:32012L0019" in service._linkify_legislation("The WEEE framework applies.")
 
     def test_removed_non_eu_keys_are_gone(self):
         import json

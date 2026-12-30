@@ -154,11 +154,15 @@ def _register(celex: str, html_path: Path, articles: int, recitals: int):
     which hangs indefinitely when the Supabase pooler drops the connection
     during the long CPU translation phase (incident 23 Jul 2026: driver froze
     25 min on a completed act)."""
-    from batch_catalan_translate import classify_act, detect_doc_type, detect_subcategory
+    from batch_catalan_translate import celex_type_conflict, classify_act, detect_doc_type, detect_subcategory
     html = html_path.read_text(encoding="utf-8")
     m = _TITLE.search(html)
     title_ca = (m.group(1).strip() if m else celex)[:2000]
     cat_ca, cat_en = classify_act(title_ca)
+    # The number comes from the Official Journal here, so a conflict means the TITLE is badly translated.
+    conflict = celex_type_conflict(celex, title_ca)
+    if conflict:
+        print(f"  [WARNING] check the title: {conflict}", flush=True)
     doc_type = detect_doc_type(title_ca)
     subcategory = detect_subcategory(title_ca)
     size = len(html.encode("utf-8"))

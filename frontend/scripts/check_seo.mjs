@@ -5,7 +5,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'fs';
 import { resolve } from 'path';
-import { DIST, FRONTEND, SITE, htmlFiles, pathOf, isUnlisted, read, headOf, meta, title, canonicals, isNoindex } from './seo_lib.mjs';
+import { DIST, FRONTEND, SITE, htmlFiles, pathOf, isUnlisted, read, headOf, meta, title, canonicals, isNoindex, lang } from './seo_lib.mjs';
+import { WITHOUT_BOX, lawOf } from './law_facts.mjs';
 
 const faults = [], warnings = [];
 const htaccess = readFileSync(resolve(DIST, '.htaccess'), 'utf8');
@@ -17,6 +18,7 @@ const redirects = [...htaccess.matchAll(/RewriteRule (\S+) \S+ \[R=/g)].map((m) 
 const sitemap = new Set([...(read(resolve(DIST, 'sitemap-pages.xml'))).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].replace(SITE, '')));
 const laws = read(resolve(DIST, 'sitemap-legislacio.xml'));
 if ((laws.match(/<loc>/g) || []).length > 49000) faults.push('sitemap-legislacio.xml is at the 50,000-address limit: split it');
+const NOT_ONE_LAW = new Set(['/eucanon/digital-product-passport/', '/rare-diseases/']);
 const linked = new Set(), titles = new Map(), dead = new Map(), heavy = new Map();
 // Client logos and a photo are only on the server and on Victor's computer (.gitignore: the repository is public).
 const keptOutOfGit = (f) => { try { execFileSync('git', ['check-ignore', '-q', f.replace(DIST, 'public')], { cwd: FRONTEND }); return true; } catch { return false; } };
@@ -47,12 +49,20 @@ for (const file of htmlFiles()) {
   if (canon.length !== 1) faults.push(`${path} has ${canon.length} canonicals`);
   else if (canon[0] !== SITE + path) { if (sitemap.has(path)) faults.push(`${path} is in the sitemap but names ${canon[0]} as the original`); continue; }
   if (!sitemap.has(path) && !laws.includes(`${SITE}${path}<`)) faults.push(`${path} is public but not in the sitemap`);
+  // Every law page says its name, its number and whether it is in force (29 Dec 2026).
+  const lawPage = /^\/eucanon\/[^/]+\/$/.test(path) || (/^\/[a-z0-9-]+\/$/.test(path) && /class="hero|deep dive/i.test(html) && existsSync(resolve(file, '../ca.html')) && !/^\/(eucanon|explainers|mcp|api|about|terms|privacy|cookies|contact|subprocessors)\/$/.test(path));
+  if (lawPage && !NOT_ONE_LAW.has(path) && !WITHOUT_BOX.has(path) && !html.includes('data-law-facts')) faults.push(lawOf(path) ? `${path} lost its essentials box` : `${path} has no line in scripts/law_names.txt: add one and run backend/scripts/build_law_facts.py`);
+  // A procedure moves: a page read at the Observatory long ago may state an old status.
+  const readOn = path.startsWith('/procedures/2') && meta(html, 'brubru:last-reviewed');
+  if (readOn && Date.now() - Date.parse(readOn) > 14 * 864e5) warnings.push(`${path} was read at the Observatory on ${readOn}: rebuild with backend/scripts/build_procedure_pages.py`);
   const t = title(html);
   if (!t) faults.push(`${path} has no title`);
-  titles.set(t, [...(titles.get(t) || []), path]);
+  const said = `${lang(html)} ${t}`;   // "MiFID II: Directiva 2014/65/UE" is right in Spanish and in Catalan
+  titles.set(said, [...(titles.get(said) || []), path]);
   if (!/application\/ld\+json/i.test(html)) faults.push(`${path} has no structured data`);
   for (const k of ['og:image', 'og:title']) if (!meta(html, k)) faults.push(`${path} has no ${k}`);
   if (!meta(html, 'description')) warnings.push(`${path} has no description`);
+  if (meta(html, 'description').length > 160) warnings.push(`${path} has a description of ${meta(html, 'description').length} characters (160 at most)`);
   if (!/<h1[\s>]/i.test(html)) warnings.push(`${path} has no h1`);
 }
 for (const [t, ps] of titles) if (ps.length > 1) faults.push(`same title on ${ps.length} pages: "${t}" ${ps.slice(0, 3).join(' ')}`);

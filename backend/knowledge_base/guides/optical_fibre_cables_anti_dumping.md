@@ -2,6 +2,7 @@
 
 ## QUICK FACTS
 
+- **CURRENT DUTY RATES (since August 2023): FTT group 88.0%, ZTT group 39.4%, other cooperating companies 62.4%, all others 88.0%** (Implementing Regulation (EU) 2023/1617, https://eur-lex.europa.eu/eli/reg_impl/2023/1617/oj). The 2021 rates are history. An expiry review opened on 17 November 2026; no result yet.
 - **Short name:** Optical fibre cables China anti-dumping / Reg 2021/2011
 - **Full title:** Commission Implementing Regulation (EU) 2021/2011 of 17 November 2021 imposing a definitive anti-dumping duty on imports of optical fibre cables originating in the People's Republic of China
 - **CELEX:** 32021R2011
@@ -19,7 +20,7 @@
 
 **What did the EU decide?** It imposed definitive anti-dumping duties on single-mode optical fibre cables imported from China, after finding that Chinese exporting producers were dumping the product (selling below the constructed normal value) and causing material injury to the Union industry.
 
-**What are the duty rates?** FTT group (FiberHome Telecommunication Technologies and related companies): 44.0% (TARIC additional code C696); ZTT group (Jiangsu Zhongtian Technology and related companies): 19.7% (TARIC additional code C697); other cooperating companies listed in Annex I: 31.2%; all other companies: 44.0% (TARIC additional code C999).
+**What were the original 2021 duty rates (replaced in August 2023, see QUICK FACTS)?** FTT group (FiberHome Telecommunication Technologies and related companies): 44.0% (TARIC additional code C696); ZTT group (Jiangsu Zhongtian Technology and related companies): 19.7% (TARIC additional code C697); other cooperating companies listed in Annex I: 31.2%; all other companies: 44.0% (TARIC additional code C999).
 
 **What is dumped? What product?** Single-mode optical fibre cables, made up of one or more individually sheathed fibres with protective casing, whether or not containing electric conductors (CN ex 8544 70 00). Excluded: cables in which all fibres are fitted with connectors at the extremities, and submarine cables.
 

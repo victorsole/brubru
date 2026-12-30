@@ -11,9 +11,10 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { DIST, SITE, LANGS, htmlFiles, pathOf, isUnlisted, read, headOf, decode, escapeAttr, meta, title, canonicals, lang, isNoindex } from './seo_lib.mjs';
+import { WITHOUT_BOX, addBox, betterTitle, legislationOf, lawOf, listOf, questionsOf } from './law_facts.mjs';
 
 const OG_IMAGE = `${SITE}/assets/brubru_og_image.png`;
-const NOT_EXPLAINERS = new Set(['api', 'eucanon', 'guides', 'legislacio-ue-catala', 'explainers']);
+const NOT_EXPLAINERS = new Set(['api', 'eucanon', 'guides', 'legislacio-ue-catala', 'explainers', 'procedures']);
 
 /** The language versions of a page: {en: '/x/', ca: '/x/ca.html'} or {en: '/x/en/', ca: '/x/ca/'}. */
 function versions(path) {
@@ -44,7 +45,11 @@ function shorten(d, max = 160) {
   let end = Math.max(cut.lastIndexOf(', '), cut.lastIndexOf('; '));
   // Not inside brackets, nor inside a number such as "1, 2".
   while (end > 80 && cut.slice(0, end).split('(').length > cut.slice(0, end).split(')').length) end = Math.max(cut.lastIndexOf(', ', end - 1), cut.lastIndexOf('; ', end - 1));
-  return end > 80 ? `${cut.slice(0, end)}.` : d;
+  if (end > 80) return `${cut.slice(0, end)}.`;
+  // No early comma: stop at a colon when enough is said before it, else at a whole word, so the topic stays.
+  const colon = cut.lastIndexOf(': ');
+  if (colon >= 95) return `${cut.slice(0, colon).trimEnd()}.`;
+  return `${cut.slice(0, cut.lastIndexOf(' ', max - 1)).replace(/[\s,;:(]+$/, '')}…`;
 }
 
 /** Questions and answers a page shows under its FAQ heading, in either of the two forms our pages use. */
@@ -73,12 +78,36 @@ function improve(html, path) {
   const d = meta(html, 'description');
   const short = shorten(d);
   if (short !== d) html = html.replace(/<meta[^>]*name=["']description["'][^>]*>/i, () => `<meta name="description" content="${escapeAttr(short)}">`);
-  const faq = /"FAQPage"/.test(html) ? [] : faqOf(html);
-  if (faq.length > 1) {
-    const data = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang(html), mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-    html = html.replace(/<\/head>/i, () => `  <script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n</head>`);
-  }
+  // A law page opens with what people ask first: its name, its number, whether it is in force (law_facts.mjs).
+  const law = lawOf(path) && !html.includes('data-law-facts');
   const l = lang(html);
+  const boxed = law && ![...WITHOUT_BOX].some((x) => path.startsWith(x));
+  if (boxed) html = addBox(html, path, l);
+  const asked = boxed ? questionsOf(path, l) : [];
+  const asData = (list) => list.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
+  const put = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+  let own = false;
+  // One list of questions per page: ours join the page's own.
+  html = html.replace(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi, (tag, json) => {
+    if (own || !/"FAQPage"/.test(json)) return tag;
+    const data = JSON.parse(json);
+    const faqPage = [data, ...(data['@graph'] || []), ...(Array.isArray(data) ? data : [])].find((x) => x['@type'] === 'FAQPage');
+    if (!faqPage) throw new Error(`${path}: a FAQPage in a form this script does not know`);
+    own = true;
+    if (!asked.length) return tag;
+    faqPage.mainEntity = [...asData(asked), ...[].concat(faqPage.mainEntity)];
+    return put(data);
+  });
+  const faq = own ? [] : [...asked, ...faqOf(html)];
+  if (!own && faq.length > (asked.length ? 0 : 1)) html = html.replace(/<\/head>/i, () => `  ${put({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: l, mainEntity: asData(faq) })}\n</head>`);
+  if (law) {
+    if (!/"@type"\s*:\s*"Legislation"/.test(html)) html = html.replace(/<\/head>/i, () => `  ${legislationOf(path, l, SITE + path).map(put).join('\n  ')}\n</head>`);
+    const better = betterTitle(html, path, l);
+    if (better) {
+      html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeAttr(better)}</title>`)
+        .replace(/(<meta[^>]*(?:property|name)=["'](?:og|twitter):title["'][^>]*content=)(?:"[^"]*"|'[^']*')/gi, (_, a) => `${a}"${escapeAttr(better)}"`);
+    }
+  }
   const reads = isExplainer(path) || /^\/eucanon\/[^/]+\//.test(path);
   if (reads && MORE[l] && !html.includes('data-more-law')) {
     const [name, a, b, c] = MORE[l];
@@ -120,17 +149,19 @@ function complete(file) {
   const og = { 'og:title': t, 'og:description': d, 'og:url': url, 'og:type': 'article', 'og:site_name': 'Brubru', 'og:image': OG_IMAGE };
   for (const [k, v] of Object.entries(og)) if (v && !meta(html, k)) add.push(`<meta property="${k}" content="${escapeAttr(v)}">`);
   if (!meta(html, 'twitter:card')) add.push('<meta name="twitter:card" content="summary_large_image">');
-  if (!/application\/ld\+json/i.test(html)) {
+  // A law page describes the law (its publisher is the EU), so it also needs to say who wrote the page itself.
+  const data = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
+  if (!data || (path.startsWith('/eucanon/') && !/beresol\.eu\/#organization|"(Article|WebPage)"/.test(data))) {
     const org = { '@type': 'Organization', '@id': 'https://beresol.eu/#organization', name: 'Beresol BV', url: 'https://beresol.eu' };
-    const reviewed = meta(html, 'brubru:last-reviewed');
-    const parent = path.startsWith('/api/') ? ['Brubru API', '/api/'] : isExplainer(path) ? ['Explainers', '/explainers/'] : null;
+    const reviewed = meta(html, 'brubru:last-reviewed') || (data.match(/"dateModified"\s*:\s*"(\d{4}-\d\d-\d\d)/) || [])[1];
+    const parent = path.startsWith('/api/') ? ['Brubru API', '/api/'] : /^\/eucanon\/./.test(path) ? ['EU Canon', '/eucanon/'] : isExplainer(path) ? ['Explainers', '/explainers/'] : null;
     const crumbs = [['Brubru', '/'], parent, [t.replace(/ [|·] Brubru.*$/, ''), path]].filter(Boolean);
-    const data = { '@context': 'https://schema.org', '@graph': [
+    const graph = { '@context': 'https://schema.org', '@graph': [
       { '@type': 'Article', headline: t.replace(/ [|·] Brubru.*$/, ''), ...(d && { description: d }), inLanguage: lang(html), url, mainEntityOfPage: url,
         image: meta(html, 'og:image') || OG_IMAGE, ...(reviewed && { dateModified: reviewed }), isAccessibleForFree: true, author: org, publisher: org },
       { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
     ] };
-    add.push(`<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
+    add.push(`<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>`);
   }
   if (add.length) html = html.replace(/<\/head>/i, () => `  ${add.join('\n  ')}\n</head>`);
   if (html !== before) writeFileSync(file, html);
@@ -152,6 +183,7 @@ const HUB = {
   it: ["Nuove leggi e proposte dell'UE, spiegate", "Spiegazioni gratuite delle leggi nuove e proposte dell'UE: che cosa dice ogni testo, chi decide e che cosa cambia per voi. In sei lingue.", 'Altro su Brubru', 'EU Canon: le leggi in vigore, spiegate', 'Biblioteca di guide', "Legislazione dell'UE in catalano"],
   nl: ['Nieuwe EU-wetten en voorstellen, uitgelegd', 'Gratis uitleg bij nieuwe en voorgestelde EU-wetten: wat elke tekst zegt, wie beslist en wat er voor u verandert. In zes talen.', 'Meer van Brubru', 'EU Canon: geldende wetten, uitgelegd', 'Bibliotheek met gidsen', 'EU-wetgeving in het Catalaans'],
 };
+const PROCEDURES = {"en": "EU legislative procedures: status and timeline", "es": "Procedimientos legislativos de la UE: estado y calendario (en inglés)", "ca": "Procediments legislatius de la UE: estat i calendari (en anglès)", "fr": "Procédures législatives de l'UE : état et calendrier (en anglais)", "it": "Procedure legislative dell'UE: stato e calendario (in inglese)", "nl": "EU-wetgevingsprocedures: stand van zaken en tijdlijn (in het Engels)"};
 const NAMES = { en: 'English', es: 'Español', ca: 'Català', fr: 'Français', it: 'Italiano', nl: 'Nederlands' };
 
 function writeHub() {
@@ -190,10 +222,14 @@ function writeHub() {
     .list li { border: 1px solid #d1d5db; border-radius: 8px; padding: 1.25rem; }
     .list p { margin: 0; color: #4b5563; }
     a { color: #0563a8; }
+    .canon-title { font-size: 1.6rem; margin: 2.5rem 0 1rem; }
+    .laws { columns: 2; column-gap: 2rem; padding: 0; margin: 0; list-style: none; }
+    .laws li { break-inside: avoid; padding: .3rem 0; }
+    .laws span { color: #4b5563; font-size: .9rem; display: block; }
     footer { border-top: 1px solid #e5e7eb; margin-top: 2.5rem; }
     footer img { height: 32px; }
     @media (max-width: 1024px) { .list { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 767px) { .list { grid-template-columns: 1fr; } h1 { font-size: 1.9rem; } header, main, footer { padding: 1.25rem; } }
+    @media (max-width: 767px) { .laws { columns: 1; } .list { grid-template-columns: 1fr; } h1 { font-size: 1.9rem; } header, main, footer { padding: 1.25rem; } }
   </style>
 </head>
 <body>
@@ -207,10 +243,14 @@ function writeHub() {
     <ul class="list">
 ${items.map((i) => `      <li><h2><a href="${i.href}">${text(i.t)}</a></h2><p>${text(i.d)}</p></li>`).join('\n')}
     </ul>
+    <h2 class="canon-title"><a href="${canonHref}">${text(canon)}</a></h2>
+    <ul class="laws">
+${listOf(l, true).map((x) => `      <li><a href="${x.path}${l === 'en' ? '' : `${l}.html`}">${text(x.name)}</a> <span>${text(x.number)}</span></li>`).join('\n')}
+    </ul>
   </main>
   <footer>
     <h2>${text(more)}</h2>
-    <p><a href="${canonHref}">${text(canon)}</a> · <a href="/guides/">${text(guides)}</a> · <a href="/legislacio-ue-catala/">${text(catalan)}</a></p>
+    <p><a href="${canonHref}">${text(canon)}</a> · <a href="/procedures/">${text(PROCEDURES[l])}</a> · <a href="/guides/">${text(guides)}</a> · <a href="/legislacio-ue-catala/">${text(catalan)}</a></p>
     <a href="https://beresol.eu"><img src="/assets/beresol-logo.webp" width="32" height="32" alt="Beresol"></a>
   </footer>
 </body>
