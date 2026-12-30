@@ -43,6 +43,8 @@ def test_the_context_settles_the_mixed_years_and_euratom(svc):
         == f"[Regulation (EC) No 1223/2009]({B}32009R1223)"
     assert f(f"[Regulation (EU) 1996/2185]({B}31996R2185)", "Council Regulation (Euratom, EC) No 2185/96") \
         == f"[Regulation (Euratom, EC) No 2185/96]({B}31996R2185)"
+    assert f(f"[Regulation (EU) 1997/2190]({B}31997R2190)", "Council Regulation (ECSC, EC, Euratom) No 2190/97") \
+        == f"[Regulation (ECSC, EC, Euratom) No 2190/97]({B}31997R2190)"
     assert f(f"[Directive (EU) 2013/59]({B}32013L0059)", "Council Directive 2013/59/Euratom") \
         == f"[Directive 2013/59/Euratom]({B}32013L0059)"
 

@@ -4671,7 +4671,7 @@ USER QUESTION: {user_message}
             # What the documents in front of the model call this act.
             said = None
             if letter == "R":
-                hit = re.search(rf"\(([A-Za-z, ]{{2,16}})\)\s*(?:No|Nr|n|núm)\.?\s?[º°]?\s*{num}/(?:{year}|{short})(?!\d)",
+                hit = re.search(rf"\(([A-Za-z, ]{{2,30}})\)\s*(?:No|Nr|n|núm)\.?\s?[º°]?\s*{num}/(?:{year}|{short})(?!\d)",
                                 context_str or "")
                 said = hit.group(1) if hit else None
             elif letter == "L":
@@ -4682,7 +4682,8 @@ USER QUESTION: {user_message}
                 group = {"EEC": eec, "CEE": eec, "EEG": eec, "EC": ec, "CE": ec, "EG": ec,
                          "EU": eu, "UE": eu}.get(said.upper(), said)
             elif year < 1993:
-                group = eec
+                # "Regulation No 17", "No 423/67/EEC": no bracket before 1968.
+                group = None if letter == "R" and year < 1968 else eec
             elif 1993 < year < 2009:
                 group = ec
             elif year > 2009:
