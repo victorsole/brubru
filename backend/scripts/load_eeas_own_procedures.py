@@ -1,5 +1,7 @@
 """Add to /api/v2/eeas/tenders the EEAS procedures its rule lists and `economy_items` does not yet hold:
-the closed Funding & Tenders portal procedures and the EEAS's own TED notices (services/scrapers/eeas_ted.py).
+the closed Funding & Tenders portal procedures, the EEAS's own TED notices (services/scrapers/eeas_ted.py),
+and the name-only notices of 2019 to 2023 listed by number in data/eeas_name_only_ted_notices.json, which
+the `tenders` table does not hold and TED is asked for by number.
 
 Only new rows are written, through the economy sync's own writer; no stored row is changed. The EEAS
 website is not read. TED's search API is asked, one request a second. Dry by default; a second dry run
@@ -30,6 +32,8 @@ from core.database import SessionLocal  # noqa: E402
 from services.scrapers import eeas_ted  # noqa: E402
 from services.scrapers.economy_common import take_partial_reads, take_refusals  # noqa: E402
 
+_NAMED = pathlib.Path(__file__).resolve().parents[1] / "data" / "eeas_name_only_ted_notices.json"
+
 _STORED = text("""SELECT public_url, tender_reference, row_to_json(economy_items)::text FROM economy_items
                    WHERE body_code = 'eeas' AND item_type = 'tender' ORDER BY id""")
 
@@ -40,6 +44,14 @@ def stored_rows() -> list[tuple]:
         return [tuple(r) for r in db.execute(_STORED)]
     finally:
         db.close()
+
+
+def as_held(stored, items) -> list[tuple]:
+    """(title, date, address and text) of the stored rows and of the items about to be written."""
+    rows = [json.loads(r[2]) for r in stored]
+    return ([(r.get("title"), (r.get("document_date") or "")[:10] or None,
+              f"{r.get('public_url')} {r.get('body_html') or ''} {r.get('body_txt') or ''}") for r in rows]
+            + [(i.title, i.document_date, f"{i.public_url} {i.body_txt or ''}") for i in items])
 
 
 def new_items(items, stored) -> list:
@@ -70,6 +82,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true", help="write; without it nothing is written")
     parser.add_argument("--backup", type=pathlib.Path, help="folder for the stored EEAS tender rows; needed to write")
+    parser.add_argument("--show", type=int, default=0, help="print this many new name-only rows in full")
     args = parser.parse_args(argv)
     if args.apply and not args.backup:
         parser.error("--apply needs --backup DIR")
@@ -80,7 +93,21 @@ def main(argv=None) -> int:
         print(f"[ERROR] TED was not read in full, nothing written: {'; '.join(faults)}")
         return 1
     stored = stored_rows()
-    new = new_items(items, stored)
+    other = new_items(items, stored)
+    numbers = json.loads(_NAMED.read_text())
+    named, left = eeas_ted.named_items(numbers, as_held(stored, other))
+    if left["not_answered"]:
+        print(f"[ERROR] TED did not answer for {len(left['not_answered'])} notices, nothing written: "
+              f"{' '.join(left['not_answered'])}")
+        return 1
+    print(f"[INFO] name-only notices: {len(numbers)} listed, {len(named)} to add; left out: "
+          + ", ".join(f"{k} {len(v)}" for k, v in left.items()))
+    for number, title, twin in left["same_title"]:
+        print(f"[INFO] same title, not added: {number} {title!r} = {twin!r}")
+    for item in named[:args.show]:
+        print(json.dumps({**vars(item)}, default=str, ensure_ascii=False, indent=1))
+    items = items + named
+    new = other + new_items(named, stored)
     print(f"[INFO] {len(items)} items by the rule {dict(Counter(i.source_kind for i in items))}; "
           f"{len(stored)} EEAS tender rows stored; {len(new)} new {dict(Counter(i.source_kind for i in new))}, "
           f"status {dict(Counter((i.extras or {}).get('status') for i in new))}")

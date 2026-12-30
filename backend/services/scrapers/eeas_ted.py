@@ -21,6 +21,7 @@ import requests
 from sqlalchemy import text
 
 from core.database import SessionLocal
+from services.funding.agency_status import from_source
 from services.scrapers import economy_common
 from services.scrapers.economy_common import (Item, SourceBlocked, clean, note_partial_read, note_refused,
                                               raise_if_blocked)
@@ -33,6 +34,9 @@ _FIELDS = ["publication-number", "notice-type", "publication-date", "buyer-name"
 _NAME = "external action"
 # Name-only notices are accepted up to the end of 2023; a later form carries an identifier.
 NAME_ONLY_UNTIL = 2024
+# A notice with the same title as an item published this close is that item's other copy; further apart it
+# is another procedure (the next round of a recurring contract, or a relaunch).
+SAME_TITLE_DAYS = 14
 _BY_NAME = ("Matched by: the buyer's name on the TED notice only; the notice carries no buyer identifier")
 _BY_PORTAL = ("Matched by: the contracting authority the Funding & Tenders portal names; TED has no notice under "
               "this procedure identifier, so a joint purchase cannot be ruled out")
@@ -62,14 +66,14 @@ def read_tables() -> tuple[list[dict], str, list]:
     return rows, held, [SimpleNamespace(title=r[3], document_date=r[4]) for r in stored]
 
 
-def fetch_notices(numbers: list[str], *, post=requests.post, sleep=time.sleep) -> dict:
+def fetch_notices(numbers: list[str], *, post=requests.post, sleep=time.sleep, fields=_FIELDS) -> dict:
     """{publication number: notice} from TED's search API, 200 a request, one request a second."""
     found: dict = {}
     for start in range(0, len(numbers), 200):
         sleep(1.1)
         r = post(_API, headers={"User-Agent": _UA}, timeout=60, json={
             "query": f"publication-number IN ({' '.join(numbers[start:start + 200])})",
-            "fields": _FIELDS, "limit": 250, "scope": "ALL"})
+            "fields": fields, "limit": 250, "scope": "ALL"})
         raise_if_blocked("eeas/tender (TED search)", r.status_code)
         r.raise_for_status()
         found.update({n["publication-number"]: n for n in r.json().get("notices", [])})
@@ -139,8 +143,8 @@ def select(rows: list[dict], notices: dict, held: str, listed: list[Item] = ()) 
             left["held"].append(number)
             continue
         # A name-only notice has no identifier a portal procedure could be matched by: the same title
-        # within a year of an item already listed is the same purchase.
-        if by_name and any(d and abs((published - d).days) <= 365
+        # within SAME_TITLE_DAYS of an item already listed is the same purchase.
+        if by_name and any(d and abs((published - d).days) <= SAME_TITLE_DAYS
                            for d in titles.get(_same_title(row["title"]), [])):
             left["same_title"].append(number)
             continue
@@ -329,6 +333,81 @@ def _portal_item(row: dict, reference: str, published, deadline, now: datetime, 
                 summary=clean(f"{reference} · closed" + (" · joint procurement" if others else "")), document_date=published, creation_date=now,
                 source_kind="eeas_ft_notice", guid=row["tender_reference"],
                 extras={"tender_reference": reference, "status": "closed", "deadline": deadline})
+
+
+_NAMED_FIELDS = [*_FIELDS, "notice-title", "description-proc", "contract-nature"]
+
+
+def _subjects(title: str | None) -> set:
+    """A title as it is and without TED's "Country-City: " prefix, for matching only."""
+    return {_same_title(title), _same_title(re.sub(r"^[^:]{2,80}-[^:]{2,80}:\s+", "", title or ""))} - {""}
+
+
+def _text(value) -> str:
+    return clean(" ".join(str(v) for v in _values(value))) or ""
+
+
+def named_items(numbers: list[str], stored: list[tuple], *, fetch=None) -> tuple[list[Item], dict]:
+    """The name-only notices TED holds and the list does not, asked of TED by number. `stored` is
+    (title, document date, address and text) of every EEAS tender row. Only what TED gives is written:
+    what it does not give stays empty. The status follows TED's deadline, by the rule of the EEAS's own
+    pages. Left out: a notice a row already names, and one with the same title as a row, or as a later
+    notice here, published within SAME_TITLE_DAYS."""
+    notices = (fetch or fetch_notices)(numbers, fields=_NAMED_FIELDS)
+    held = " ".join(r[2] for r in stored)
+    titles = [(_subjects(t), _day(d), t) for t, d, _ in stored]
+    left: dict = {"not_answered": [n for n in numbers if n not in notices], "not_name_only": [],
+                  "no_title": [], "held": [], "same_title": []}
+    now, out = datetime.now(timezone.utc), []
+    for number, n in sorted(notices.items(), key=lambda kv: (str(kv[1].get("publication-date", "")), kv[0]),
+                            reverse=True):
+        published = _day(n.get("publication-date"))
+        if (buyer(n) != "name_only" or not str(n.get("notice-type", "")).startswith(("cn-", "pin"))
+                or published is None or published.year >= NAME_ONLY_UNTIL):
+            left["not_name_only"].append(number)
+            continue
+        title = _text(next(iter(_values(n.get("notice-title"))), None))
+        if not title:
+            left["no_title"].append(number)
+            continue
+        if re.search(rf"(?<![0-9]){re.escape(number)}(?![0-9])", held):
+            left["held"].append(number)
+            continue
+        subjects = _subjects(title)
+        twin = next((t for s, d, t in titles if d and s & subjects and abs((published - d).days) <= SAME_TITLE_DAYS), None)
+        if twin is not None:
+            left["same_title"].append((number, title, twin))
+            continue
+        titles.append((subjects, published, title))
+        out.append(_named_item(number, n, title, published, now))
+    return out, left
+
+
+def _named_item(number: str, n: dict, title: str, published: datetime, now: datetime) -> Item:
+    url = _NOTICE_URL.format(number)
+    said = next(iter(_values(n.get("deadline-receipt-tender-date-lot")
+                             or n.get("deadline-receipt-request"))), None)
+    try:
+        deadline = datetime.fromisoformat(str(said)) if said else None
+    except ValueError:
+        deadline = None
+    if deadline is not None and deadline.tzinfo is None:
+        deadline = deadline.replace(tzinfo=timezone.utc)
+    procedure = str(next(iter(_values(n.get("procedure-identifier"))), "") or "")
+    nature = ", ".join(dict.fromkeys(str(v) for v in _values(n.get("contract-nature"))))
+    facts = [("Buyer", _text(next(iter(_values(n.get("buyer-name"))), None))), ("TED notice", number),
+             ("Procedure identifier", procedure), ("Contract type", nature),
+             ("Published", published.date().isoformat()), ("Deadline", str(said) if deadline else "")]
+    description = _text(n.get("description-proc"))
+    lines = [f"{k}: {v}" for k, v in facts if v] + [_BY_NAME, url]
+    return Item(body_code="eeas", item_type="tender", title=title[:300], public_url=url,
+                body_txt="\n".join(x for x in [title, description, *lines] if x),
+                body_html=f"<h1>{html.escape(title)}</h1>"
+                          + (f"<p>{html.escape(description)}</p>" if description else "")
+                          + "<ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in lines) + "</ul>",
+                document_date=published, creation_date=now, source_kind="eeas_ted", guid=number,
+                extras={"tender_reference": procedure or None,
+                        "status": from_source(None, deadline, now.date()), "deadline": deadline})
 
 
 def ted_tenders(own: list[Item]) -> tuple[list[Item], dict]:

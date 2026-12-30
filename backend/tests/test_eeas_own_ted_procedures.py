@@ -189,12 +189,12 @@ def test_a_name_only_notice_is_listed_up_to_2023_and_says_so(monkeypatch, capsys
             _row("4-2022", title="Guards, Lima!", publication_date=datetime(2022, 5, 1)),
             _row("5-2019", title="Guards, Lima!", publication_date=datetime(2019, 5, 1))]
     monkeypatch.setattr(eeas_ted, "read_tables", lambda: (
-        rows, "", [SimpleNamespace(title="guards Lima", document_date=datetime(2022, 3, 1, tzinfo=UTC))]))
+        rows, "", [SimpleNamespace(title="guards Lima", document_date=datetime(2022, 4, 25, tzinfo=UTC))]))
     monkeypatch.setattr(eeas_ted, "fetch_notices",
                         lambda numbers: {n: _notice(n, ids=()) for n in numbers})
     monkeypatch.setattr(eeas_ted, "fetch_procedures", lambda ids: {})
     items, left = eeas_ted.ted_tenders([])
-    assert [i.guid for i in items] == ["1-2023", "5-2019"]          # 5 is three years from the listed one
+    assert [i.guid for i in items] == ["1-2023", "5-2019"]          # 5 is three years from the listed one, 4 six days
     assert left["name_only"] == ["2-2026", "3-2024"] and left["same_title"] == ["4-2022"]
     assert "same title as a listed item, not added: 4-2022" in capsys.readouterr().out
     assert all(eeas_ted._BY_NAME in i.body_txt and "carries no buyer identifier" in i.body_html for i in items)
@@ -691,3 +691,73 @@ def test_the_loader_refuses_to_write_without_a_backup_folder(monkeypatch):
     with pytest.raises(SystemExit) as refused:
         loader.main(["--apply"])
     assert refused.value.code == 2
+
+
+def _old(number, title, published="2022-03-07", **extra):
+    return _notice(number, ids=(), **{"publication-date": f"{published}+02:00", "notice-title": {"eng": title},
+                                      "procedure-identifier": None, **extra})
+
+
+def test_name_only_notices_are_taken_by_number_once_per_title_and_only_with_what_ted_gives():
+    answer = {n["publication-number"]: n for n in [
+        _old("1-2022", "Kenya-Nairobi: Guards", **{"deadline-receipt-request": ["2022-04-01T12:00:00+02:00"]}),
+        _old("2-2022", "Kenya-Nairobi: Guards", published="2022-03-01"),      # six days earlier, same title
+        _old("3-2019", "Kenya-Nairobi: Guards", published="2019-02-01"),      # three years before: its own
+        _old("4-2022", "Peru-Lima: Cleaning"),                                # a portal row has the title
+        _old("5-2022", "Chile-Santiago: Cars"),                               # a row already names it
+        _old("6-2026", "Own", published="2026-03-01"),
+        {**_old("7-2022", "x"), "notice-title": None}]}
+    stored = [("Cleaning", "2022-03-07", "u"), ("other", None, "see TED 5-2022")]
+    numbers = [*answer, "8-2022"]
+    asked = []
+    items, left = eeas_ted.named_items(numbers, stored, fetch=lambda ns, fields: asked.append(fields) or answer)
+    assert "notice-title" in asked[0] and [i.guid for i in items] == ["1-2022", "3-2019"]
+    assert left["same_title"] == [("4-2022", "Peru-Lima: Cleaning", "Cleaning"),
+                                  ("2-2022", "Kenya-Nairobi: Guards", "Kenya-Nairobi: Guards")]
+    assert left["held"] == ["5-2022"] and left["not_name_only"] == ["6-2026"]
+    assert left["not_answered"] == ["8-2022"] and left["no_title"] == ["7-2022"]
+    first, old = items
+    assert first.public_url == "https://ted.europa.eu/en/notice/-/detail/1-2022" and first.source_kind == "eeas_ted"
+    assert first.extras == {"tender_reference": None, "status": "closed",
+                            "deadline": datetime.fromisoformat("2022-04-01T12:00:00+02:00")}
+    assert old.extras["deadline"] is None and old.extras["status"] is None and "Deadline" not in old.body_txt
+    assert eeas_ted._BY_NAME in first.body_txt and "Buyer: European External Action Service (EEAS)" in first.body_txt
+    assert first.title == "Kenya-Nairobi: Guards" and first.document_date == datetime(2022, 3, 7, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("answered", [True, False])
+def test_the_loader_adds_the_listed_notices_and_stops_when_ted_answers_short(monkeypatch, capsys, answered):
+    from scripts import load_eeas_own_procedures as loader
+
+    written = []
+    monkeypatch.setattr(eeas_ted, "portal_history", lambda own: [])
+    monkeypatch.setattr(eeas_ted, "ted_tenders", lambda own: ([], {}))
+    monkeypatch.setattr(loader, "stored_rows", lambda: [("u", None, '{"title": "t", "public_url": "u"}')])
+    monkeypatch.setattr(loader, "write", lambda items: written.extend(items) or len(items))
+    monkeypatch.setattr(loader, "take_refusals", lambda: [])
+    monkeypatch.setattr(loader, "take_partial_reads", lambda: [])
+    numbers = __import__("json").loads(loader._NAMED.read_text())
+    assert len(numbers) == len(set(numbers)) == 148
+    monkeypatch.setattr(eeas_ted, "fetch_notices", lambda ns, fields: {
+        n: _old(n, f"Title {i}") for i, n in enumerate(ns) if answered or i})
+    out = loader.main(["--apply", "--backup", "/nonexistent"] if not answered else ["--show", "1"])
+    text = capsys.readouterr().out
+    assert written == [] and out == (0 if answered else 1)
+    assert ('148 listed, 148 to add' in text and '"guid"' in text) if answered else "nothing written" in text
+
+
+def test_a_same_title_notice_300_days_apart_is_another_procedure():
+    answer = {"1-2022": _old("1-2022", "Qatar-Doha: Security", published="2022-06-21")}
+    stored = [("Security", "2023-04-17", "u")]                              # 300 days later
+    fetch = lambda ns, fields: answer
+    items, left = eeas_ted.named_items(["1-2022"], stored, fetch=fetch)
+    assert [i.guid for i in items] == ["1-2022"] and left["same_title"] == []
+    near = [("Security", "2022-07-05", "u")]                                # 14 days: the same
+    assert eeas_ted.named_items(["1-2022"], near, fetch=fetch)[0] == []
+
+
+def test_a_past_deadline_gives_closed_and_one_to_come_open():
+    answer = {n: _old(n, n, **{"deadline-receipt-request": [d]}) for n, d in
+              (("1-2022", "2022-04-01T12:00:00+02:00"), ("2-2022", "2099-01-01T00:00:00+01:00"))}
+    items, _ = eeas_ted.named_items(list(answer), [], fetch=lambda ns, fields: answer)
+    assert {i.guid: i.extras["status"] for i in items} == {"1-2022": "closed", "2-2022": "open"}
