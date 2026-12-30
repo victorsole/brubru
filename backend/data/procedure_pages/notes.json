@@ -1181,5 +1181,223 @@
    "Would change Regulation (EU) 2023/956, which set up the charge."
   ],
   "not_this": "The original law is a separate file: 2021/0214(COD)."
+ },
+ "2002/0296(CNS)": {
+  "name": "EU Merger Regulation",
+  "also": [
+   "EUMR",
+   "merger control",
+   "Regulation 139/2004"
+  ],
+  "page": "/eucanon/2004-139_eumr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32004R0139",
+   "name": "Regulation (EC) No 139/2004",
+   "in_force": "2004-02-18",
+   "published": "2004-01-29"
+  },
+  "what": [
+   "Mergers, acquisitions and joint ventures above its turnover thresholds must be notified to the Commission and may not be completed until it has cleared them.",
+   "The first review takes 25 working days, or 35 when the companies offer commitments. An in-depth investigation takes 90.",
+   "Applies since 1 May 2004 and recast the 1989 Merger Regulation."
+  ]
+ },
+ "2001/0305(COD)": {
+  "name": "Air Passenger Rights Regulation",
+  "also": [
+   "EU261",
+   "EC 261",
+   "flight compensation"
+  ],
+  "page": "/eucanon/2004-261_airpassengers/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32004R0261",
+   "name": "Regulation (EC) No 261/2004",
+   "in_force": "2005-02-17",
+   "published": "2004-02-17"
+  },
+  "what": [
+   "Protects passengers when a flight is cancelled, arrives three hours or more late, or boarding is refused.",
+   "Compensation is EUR 250 to 600, by distance.",
+   "Covers flights leaving EU airports, and flights into the EU on EU airlines.",
+   "Two Regulations of 2026 change the rules from 23 October 2027. Until then the rules of 2004 apply."
+  ]
+ },
+ "2012/0146(COD)": {
+  "name": "eIDAS Regulation",
+  "also": [
+   "eIDAS",
+   "EU Digital Identity Wallet",
+   "EUDI Wallet"
+  ],
+  "page": "/eucanon/2014-910_eidas/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32014R0910",
+   "name": "Regulation (EU) No 910/2014",
+   "in_force": "2014-09-17",
+   "published": "2014-08-28"
+  },
+  "what": [
+   "Governs electronic identification and trust services, such as electronic signatures.",
+   "Regulation (EU) 2024/1183 changed it in 2024 to create the EU Digital Identity Wallet.",
+   "Each Member State must offer a wallet. It is voluntary, and free for people."
+  ]
+ },
+ "2012/0266(COD)": {
+  "name": "Medical Devices Regulation",
+  "also": [
+   "MDR",
+   "EU MDR"
+  ],
+  "page": "/eucanon/2017-745_mdr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32017R0745",
+   "name": "Regulation (EU) 2017/745",
+   "in_force": "2017-05-25",
+   "published": "2017-05-05"
+  },
+  "what": [
+   "Sets the rules for placing medical devices for human use on the EU market, in four risk classes: I, IIa, IIb and III.",
+   "Applies since 26 May 2021.",
+   "Certain older devices may still be sold until 31 December 2027 or 31 December 2028, on conditions."
+  ]
+ },
+ "2015/0278(COD)": {
+  "name": "European Accessibility Act",
+  "also": [
+   "EAA"
+  ],
+  "page": "/eucanon/2019-882_eaa/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32019L0882",
+   "name": "Directive (EU) 2019/882",
+   "in_force": "2019-06-27",
+   "published": "2019-06-07"
+  },
+  "what": [
+   "Listed products and services, such as smartphones, e-books, banking and online shops, must be accessible to persons with disabilities.",
+   "National measures apply since 28 June 2025.",
+   "Microenterprises that provide services are exempt."
+  ]
+ },
+ "2021/0366(COD)": {
+  "name": "EU Deforestation Regulation",
+  "also": [
+   "EUDR"
+  ],
+  "page": "/eucanon/2023-1115_eudr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32023R1115",
+   "name": "Regulation (EU) 2023/1115",
+   "in_force": "2023-06-29",
+   "published": "2023-06-09"
+  },
+  "what": [
+   "Listed cattle, cocoa, coffee, oil palm, rubber, soya and wood products may be sold in the EU or exported only if they are deforestation-free, legal and covered by a statement.",
+   "Products from land deforested after 31 December 2020 do not qualify.",
+   "Most duties apply from 30 December 2026. For many micro and small operators they apply from 30 June 2027."
+  ]
+ },
+ "2021/0105(COD)": {
+  "name": "Machinery Regulation",
+  "also": [
+   "EU Machinery Regulation"
+  ],
+  "page": "/eucanon/2023-1230_machinery/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32023R1230",
+   "name": "Regulation (EU) 2023/1230",
+   "in_force": "2023-07-19",
+   "published": "2023-06-29"
+  },
+  "what": [
+   "Sets health and safety requirements for machinery and related products.",
+   "Applies from 20 January 2027, when it replaces Directive 2006/42/EC.",
+   "Buyers can ask for paper instructions, free of charge, at the time of purchase."
+  ]
+ },
+ "2022/0047(COD)": {
+  "name": "Data Act",
+  "also": [
+   "EU Data Act"
+  ],
+  "page": "/eucanon/2023-2854_dataact/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32023R2854",
+   "name": "Regulation (EU) 2023/2854",
+   "in_force": "2024-01-11",
+   "published": "2023-12-22"
+  },
+  "what": [
+   "Gives users of connected products the right to access and share the data those products generate.",
+   "Makes cloud providers help customers switch. Switching charges end on 12 January 2027.",
+   "Applies since 12 September 2025."
+  ]
+ },
+ "2021/0050(COD)": {
+  "name": "Pay Transparency Directive",
+  "also": [
+   "EU Pay Transparency Directive"
+  ],
+  "page": "/eucanon/2023-970_paytransparency/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32023L0970",
+   "name": "Directive (EU) 2023/970",
+   "in_force": "2023-06-06",
+   "published": "2023-05-17"
+  },
+  "what": [
+   "Employers must tell job applicants the pay or pay range, and answer workers who ask about pay levels.",
+   "Employers with 100 workers or more report their gender pay gap. The first reports are due on 7 June 2027, from 150 workers.",
+   "Member States had to put it into national law by 7 June 2026."
+  ]
+ },
+ "2021/0170(COD)": {
+  "name": "General Product Safety Regulation",
+  "also": [
+   "GPSR"
+  ],
+  "page": "/eucanon/2023-988_gpsr/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32023R0988",
+   "name": "Regulation (EU) 2023/988",
+   "in_force": "2023-06-12",
+   "published": "2023-05-23"
+  },
+  "what": [
+   "Consumer products sold in the EU, including online, must be safe.",
+   "Every covered product needs a responsible economic operator established in the EU.",
+   "Online marketplaces have two working days to act on an order about a dangerous offer.",
+   "Applies since 13 December 2024."
+  ]
+ },
+ "2022/0302(COD)": {
+  "name": "Product Liability Directive",
+  "also": [
+   "PLD"
+  ],
+  "page": "/eucanon/2024-2853_pld/",
+  "checked": "2026-12-29",
+  "law": {
+   "celex": "32024L2853",
+   "name": "Directive (EU) 2024/2853",
+   "in_force": "2024-12-08",
+   "published": "2024-11-18"
+  },
+  "what": [
+   "People can claim compensation for harm caused by defective products, including software and AI, without proving fault.",
+   "Covers products placed on the market or put into service from 9 December 2026.",
+   "A claim must be brought within three years of knowing the damage, the defect and who is liable."
+  ]
  }
 }
