@@ -188,7 +188,8 @@ def parse_procedure(html: str) -> dict:
     out: dict = {"ref": None, "title": None, "type_code": None, "type_label": None, "instrument": None,
                  "extras": [], "subject": None, "status": None, "key_events": [], "motion_refs": [], "text_refs": []}
     ttl = soup.title.get_text(strip=True) if soup.title else ""
-    m = re.search(r"Procedure File:\s*(\d{4}/\d{4}\([A-Z]+\))", ttl)
+    # an interim report has its own file with an R: 2026/0182R(NLE) is not 2026/0182(NLE) (OEIL, 30 Dec 2026)
+    m = re.search(r"Procedure File:\s*(\d{4}/\d{4}R?\([A-Z]+\))", ttl)
     out["ref"] = m.group(1) if m else None
     h2s = [_txt(h) for h in soup.find_all("h2")]
     if out["ref"] in h2s:
@@ -273,7 +274,8 @@ def cod_instrument(instrument: Optional[str]) -> str:
 
 
 def normalise_label(label: str) -> str:
-    """The EP Open Data list spells some labels with an R (0182R(NLE)); OEIL serves them without."""
+    """The R dropped (0182R(NLE) -> 0182(NLE)). Since at least December 2026 OEIL serves the R label as its
+    own file (an interim report), so this only matches labels for the reconcile report."""
     return R_SUFFIX_RE.sub(r"\1(", label)
 
 

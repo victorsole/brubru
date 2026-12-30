@@ -529,3 +529,13 @@ def test_the_script_never_imports_a_database_writer():
     assert "SET TRANSACTION READ ONLY" in src
     for banned in (".commit()", "INSERT INTO", "UPDATE ", "DELETE FROM", "session.add"):
         assert banned not in src
+
+
+def test_an_interim_report_file_keeps_its_r():
+    """OEIL serves 2026/0182R(NLE) (interim report) as a file of its own, not 2026/0182(NLE) (30 Dec 2026)."""
+    from services.scrapers.oeil_probe import parse_procedure
+
+    page = ("<html><head><title>Procedure File: 2026/0182R(NLE) | Legislative Observatory | European Parliament"
+            "</title></head><body><h2>2026/0182R(NLE)</h2><h2>EU-Indonesia Comprehensive Economic Partnership "
+            "Agreement (Interim report)</h2></body></html>")
+    assert parse_procedure(page)["ref"] == "2026/0182R(NLE)"
