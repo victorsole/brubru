@@ -547,7 +547,9 @@ class TenderFetcher:
             buyer_legal_type=parsed_data.get("buyer_legal_type"),
             buyer_level=parsed_data.get("buyer_level"),
             publication_date=self._parse_date(notice.get("PD") or notice.get("publicationDate")),
-            submission_deadline=parsed_data.get("submission_deadline") or self._parse_date(notice.get("DD") or notice.get("deadline")),
+            # Only what the XML or from_search read as the submission deadline. `DD` was the fallback
+            # here and is another date: notices showed closed one to three weeks early (B246).
+            submission_deadline=parsed_data.get("submission_deadline"),
             contract_duration_months=parsed_data.get("duration_months"),
             award_criteria=parsed_data.get("award_criteria"),
             has_lots=parsed_data.get("has_lots", False),

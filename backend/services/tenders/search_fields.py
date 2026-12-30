@@ -8,6 +8,7 @@ opportunities (services/tenders/status.py).
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 from services.tenders.eforms_parser import BUYER_LEVELS, _combine_eforms_datetime, buyer_level
@@ -18,6 +19,7 @@ FIELDS = [
     "estimated-value-proc", "estimated-value-cur-proc", "estimated-value-lot", "estimated-value-cur-lot",
     "deadline-receipt-tender-date-lot", "deadline-receipt-tender-time-lot",
     "deadline-receipt-expressions-date-lot", "deadline-receipt-expressions-time-lot",
+    "deadline-receipt-request-date-lot", "deadline-receipt-request-time-lot", "DT",
 ]
 FORM_TYPES = frozenset({"competition", "result", "cont-modif", "planning", "dir-awa-pre",
                         "consultation", "completion", "bri"})
@@ -64,12 +66,29 @@ def _value(notice: Dict[str, Any], lots: int) -> tuple[Optional[float], Optional
     return None, None
 
 
+def deadlines(notice: Dict[str, Any]) -> list:
+    """The submission deadlines a notice states, one a lot, the first lot's first: for tenders, else for
+    requests to participate (a restricted procedure's first stage), else for expressions of interest; a
+    legacy form's is `DT`. Never `DD`, which is another date of the notice (B246)."""
+    for kind in ("tender", "request", "expressions"):
+        days = _list(notice.get(f"deadline-receipt-{kind}-date-lot"))
+        if days and days[0]:
+            times = _list(notice.get(f"deadline-receipt-{kind}-time-lot"))
+            found = [_combine_eforms_datetime(str(day), str(times[i]) if i < len(times) and times[i] else None)
+                     for i, day in enumerate(days) if day]
+            return [d for d in found if d]
+    found = []
+    for value in _list(notice.get("DT")):
+        try:
+            found.append(datetime.fromisoformat(str(value).replace("Z", "+00:00")))
+        except ValueError:
+            pass
+    return found
+
+
 def _deadline(notice: Dict[str, Any]):
-    for kind in ("tender", "expressions"):
-        day = _first(notice.get(f"deadline-receipt-{kind}-date-lot"))
-        if day:
-            return _combine_eforms_datetime(day, _first(notice.get(f"deadline-receipt-{kind}-time-lot")))
-    return None
+    found = deadlines(notice)
+    return found[0] if found else None
 
 
 def from_search(notice: Dict[str, Any]) -> Dict[str, Any]:
