@@ -135,6 +135,13 @@ WRONG_MEANING = {
     "es": [(r"call for tender", r"propuestas"), (EP_COMMITTEE, r"\bcomit[eé]s?\b")],
     "ca": [(r"call for tender", r"propostes"), (EP_COMMITTEE, r"\bcomit[eè]s?\b")],
 }
+# One committee's name in the other's place: on 30 Dec 2026 French gave /cor/opinions the EESC's name and /eesc/opinions the
+# CoR's, the two lines crossed in one batch, and every other test passed. A text naming one committee and not the other must
+# not come back naming the other.
+COMMITTEES = {
+    r"Committee\s+of\s+the\s+Regions": {"fr": r"des\s+r[ée]gions", "es": r"de\s+las\s+regiones", "it": r"delle\s+regioni", "nl": r"van\s+de\s+regio", "ca": r"de\s+les\s+regions"},
+    r"Economic\s+and\s+Social\s+Committee": {"fr": r"[ée]conomique\s+et\s+social", "es": r"econ[óo]mico\s+y\s+social", "it": r"economico\s+e\s+sociale", "nl": r"economisch\s+en\s+sociaal", "ca": r"econ[òo]mic\s+i\s+social"},
+}
 # A field name or route in plain text (body_txt, public_url, /api/v2/...) is what the reader types: it stays.
 IDENTIFIER = re.compile(r"(?<![\w/])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![\w])|/api/v\d/[\w/{}.\-]+")
 
@@ -178,6 +185,11 @@ def gate(source: str, target: str, lang: dict) -> str:
             continue  # a sentence naming both kinds of call may rightly say both
         if re.search(src_pat, unmask(source), re.I) and re.search(forbidden, unmask(target), re.I):
             return f"wrong meaning: {src_pat}"
+    named = [n for n in COMMITTEES if re.search(n, unmask(source), re.I)]
+    for name, pats in COMMITTEES.items():
+        pat = pats.get(lang.get("code", ""))
+        if named and name not in named and pat and re.search(pat, unmask(target), re.I):
+            return f"wrong body: {name}"
     return ""
 
 
