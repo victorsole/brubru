@@ -4706,7 +4706,7 @@ USER QUESTION: {user_message}
                       r"[\2]\1", text)
         # An address that is itself the pattern opens nothing: keep the words, not the letters.
         return re.sub(
-            r"\[([^\]\[]*)\]\(https://(?:eur-lex|oeil)\.[^)\s]*YYYY[^)\s]*(?:\([A-Z]{3}\))?\)",
+            r"\[([^\]\[]*)\]\(https://(?:eur-lex|oeil)\.[^()\s]*YYYY(?:[^()\s]|\([A-Z]{3}\))*\)",
             lambda m: re.sub(r"\s*(?:\((?:EU|UE)\)\s*)?(?:\(?YYYY\)?)[ /]*N+(?:\([A-Z]{3}\))?", "", m.group(1)).strip(),
             text)
 
