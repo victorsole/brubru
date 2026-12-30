@@ -1624,6 +1624,9 @@
         "submission_deadline": {
           "label": "Deadline"
         },
+        "questions_deadline": {
+          "label": "Deadline voor vragen"
+        },
         "amount_eur": {
           "label": "Bedrag (EUR)"
         },

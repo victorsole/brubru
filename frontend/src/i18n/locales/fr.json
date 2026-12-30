@@ -1624,6 +1624,9 @@
         "submission_deadline": {
           "label": "Date limite"
         },
+        "questions_deadline": {
+          "label": "Date limite des questions"
+        },
         "amount_eur": {
           "label": "Montant (EUR)"
         },

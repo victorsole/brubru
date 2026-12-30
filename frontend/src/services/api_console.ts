@@ -758,7 +758,7 @@ export function rowTitle(row: Record<string, any>): string {
 
 // What a person looks at first on a row, in this order. Anything else with a short value follows, up to the limit.
 const FACT_FIELDS = [
-  'status', 'current_status', 'stage', 'deadline', 'submission_deadline', 'amount_eur', 'estimated_value', 'body_name',
+  'status', 'current_status', 'stage', 'deadline', 'submission_deadline', 'questions_deadline', 'amount_eur', 'estimated_value', 'body_name',
   'institution', 'contracting_authority', 'member_state_name', 'buyer_country', 'country', 'group', 'role', 'item_type',
   'consultation_type', 'event_type', 'venue', 'publication_type', 'case_type', 'infringement_number',
   'latest_decision_type', 'oeil_procedure_ref', 'procedure_ref', 'celex', 'lead_committee', 'committee_code', 'doc_type',
