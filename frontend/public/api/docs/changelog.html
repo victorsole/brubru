@@ -262,6 +262,14 @@ Every change to <code>/api/v2/*</code>: endpoint additions, response shape tweak
 
 <h2>2026</h2>
 
+<h3>30 December 2026: old Catalan law numbers, EEAS tenders, TED deadlines, ECB texts</h3>
+<ul>
+<li><strong>New field:</strong> <code>renumbered_from</code> on <code>/api/v2/proprietary/catalan/{celex}</code> and <code>/api/v1/catalan-translations/{celex}</code>. Until 29 December 2026, 9,656 decisions, directives and recommendations were listed with the letter <code>R</code>, as if they were regulations. The old number still returns the act: <code>celex</code> then holds the right number and <code>renumbered_from</code> the one you asked for. Please save the new number. When the old number belongs to a different law (3,629 numbers, checked at the Publications Office), you get a 404 that names the right number, never the other law. <code>/api/v2/legislative/eurovoc/catalan/law/{celex}/concepts</code> and the <code>celex</code> filter of the list accept the old numbers too.</li>
+<li><strong>Added:</strong> <code>/api/v2/eeas/tenders</code> also reads the European External Action Service's notices on TED: 86 notices added. The route lists 496 tenders, 20 of them open; 4 tenders that have a second EEAS page are shown once.</li>
+<li><strong>Behaviour fix:</strong> the deadline of a TED notice on <code>/api/v2/funding/tenders</code> is the deadline for submitting a tender or a request to participate. It was sometimes the earlier deadline for asking the buyer questions, which closed notices too early. New notices are read the right way from today; notices stored since 1 September 2026 are being re-read.</li>
+<li><strong>Fixed:</strong> 94 European Central Bank items whose <code>body_txt</code> held the site's cookie notice or menu now hold the item's own text.</li>
+</ul>
+
 <h3>29 December 2026: procedure status <code>rejected</code>, and statuses of Parliament's own texts corrected</h3>
 <ul>
 <li><strong>New enum value:</strong> <code>current_status</code> on <code>/api/v2/legislative/oeil/procedures</code> and <code>/api/v1/procedures</code> can now be <code>rejected</code>: OEIL records the procedure as rejected. It is also a value of the <code>status</code> filter and of <code>/api/v1/procedure-statuses</code>.</li>
