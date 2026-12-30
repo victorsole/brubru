@@ -727,6 +727,8 @@ _LANG_MARKERS = {
 #   "esta"   CA "esta" with a grave accent folds onto ES "esta"
 #   "un", "sobre", "normativa"  shared with ES, FR or IT
 _CA_DECISIVE = frozenset({
+    # 30 Dec 2026: "El meu vol va arribar tres hores tard" was read as Spanish.
+    "meu", "meus", "meves", "hores", "companyia", "aerolinia",
     # determiners, pronouns and connectors with no cross-language collision
     "amb", "aquest", "aquests", "aquesta", "aquestes", "aixo", "perque",
     "quin", "quina", "quins", "quines", "seva", "seves", "meva", "nostra",
