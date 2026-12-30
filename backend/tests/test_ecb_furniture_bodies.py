@@ -2,6 +2,7 @@
 from scripts import backfill_agency_news_history as backfill
 from scripts import refetch_ecb_furniture_bodies as refetch
 from services.news.page_widgets import is_site_furniture
+from services.scrapers import economy_ecb
 from services.scrapers.economy_common import extract_html
 
 PROSE = ("The Governing Council today decided to raise the three key ECB interest rates by 25 basis points, "
@@ -31,7 +32,8 @@ def test_the_article_is_read_when_the_other_items_come_before_main():
 
 def test_the_guard_knows_menus_from_prose():
     assert is_site_furniture(FURNITURE)
-    assert is_site_furniture(PROSE + " Our website uses cookies")
+    assert is_site_furniture("Our website uses cookies\nWe use cookies to store preferences.\nAccept\nRefuse")
+    assert not is_site_furniture(PROSE + "\nOur website uses cookies")          # EDA articles end so
     assert is_site_furniture("\n".join(["Latest news", "Events", "Contacts"] * 10))
     assert not is_site_furniture(PROSE)
     assert not is_site_furniture("Monetary policy decisions\n11 June 2026\n" + PROSE)
@@ -49,3 +51,17 @@ def test_the_refetch_keeps_only_real_bodies():
     good, bad = refetch.fetch(rows, detail=answers.__getitem__, pause=lambda s: None)
     assert [g[0][0] for g in good] == [1]
     assert [b[0] for b in bad] == ["menus", "none"]
+
+
+def test_the_daily_writer_stores_no_body_for_a_furniture_page(monkeypatch):
+    class Entry:
+        link, title, summary = "https://www.ecb.europa.eu/x.en.html", "A page", "s"
+
+    monkeypatch.setattr(economy_ecb, "_feed_entries", lambda url: [Entry()])
+    monkeypatch.setattr(economy_ecb, "fetch_detail", lambda url: (FURNITURE, "<p>menus</p>", "html"))
+    (item,) = economy_ecb.ingest_feeds("ecb", "news", ["feed"])
+    assert (item.body_txt, item.body_html) == (None, None)
+
+    monkeypatch.setattr(economy_ecb, "fetch_detail", lambda url: (PROSE, "<p>a</p>", "html"))
+    (item,) = economy_ecb.ingest_feeds("ecb", "news", ["feed"])
+    assert item.body_txt == PROSE
