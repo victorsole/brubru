@@ -1,8 +1,9 @@
 """B245 (30 Dec 2026): the external-action awards page is read newest first and filtered as it comes.
 It must list what filtering first and sorting afterwards listed."""
+import re
 from datetime import datetime, timezone
 
-from sqlalchemy import text
+from sqlalchemy import event, text
 
 from tests.test_tenderator_feed_open_only import _feed, db, server  # noqa: F401
 
@@ -29,3 +30,12 @@ def test_awards_newest_first_with_ties_nulls_and_marked_rows(db):  # noqa: F811
     db.commit()
     seen = [[i["title"] for i in _feed(db, source="intl_coop", limit=2, page=p)["items"]] for p in (1, 2, 3, 4)]
     assert seen == [["newest", "tie-b"], ["tie-a", "old"], ["undated"], []]
+
+
+def test_the_inner_and_outer_sorts_of_the_awards_query_are_the_same(db):  # noqa: F811
+    sent = []
+    event.listen(db.get_bind(), "before_cursor_execute", lambda c, cur, sql, *a: sent.append(sql))
+    _feed(db, source="intl_coop")
+    (query,) = [sql for sql in sent if "OFFSET 0" in sql and "funding_recipient" in sql]
+    inner, outer = re.findall(r"ORDER BY (.+?) (?:OFFSET 0|LIMIT)", query)
+    assert inner == outer

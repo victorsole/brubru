@@ -123,3 +123,23 @@ def test_other_interests_are_read_again(db, user, monkeypatch):  # noqa: F811
     for interests in ((), ("Energy",), ("Energy",), ("Energy", "Trade")):
         t._ted_match_rows_cached(db, user, None, now, interests)
     assert len(calls) == 3
+
+
+def test_the_cache_keeps_the_32_entries_used_last(db, user):  # noqa: F811
+    now = datetime.utcnow()
+    for n in range(t._TED_MATCH_ENTRIES):
+        t._ted_match_rows_cached(db, user, None, now, (str(n),))
+    t._ted_match_rows_cached(db, user, None, now, ("0",))          # the oldest is used again
+    t._ted_match_rows_cached(db, user, None, now, ("new",))        # entry 33
+    kept = {key[2][0] for key in t._ted_match_cache}
+    assert len(kept) == 32 and {"0", "new"} <= kept and "1" not in kept
+
+
+def test_expired_entries_are_dropped_when_one_is_added(db, user, monkeypatch):  # noqa: F811
+    now = datetime.utcnow()
+    for name in ("a", "b"):
+        t._ted_match_rows_cached(db, user, None, now, (name,))
+    clock = t.time.monotonic()
+    monkeypatch.setattr(t.time, "monotonic", lambda: clock + t._TED_MATCH_SECONDS + 1)
+    t._ted_match_rows_cached(db, user, None, now, ("c",))
+    assert [key[2] for key in t._ted_match_cache] == [("c",)]

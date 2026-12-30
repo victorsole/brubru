@@ -17,6 +17,8 @@ Endpoints:
 """
 
 import logging
+import threading
+from collections import OrderedDict
 from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 import time
 from datetime import datetime, timedelta
@@ -221,7 +223,10 @@ def _ted_match_rows(db: Session, user_id, q: Optional[str], now) -> list:
 # by any process (web worker, matcher, script) is seen at once. A correction TED publishes meanwhile is
 # seen when the entry expires, like the card's count; a deadline that passes is applied on every read.
 _TED_MATCH_SECONDS = 600
-_ted_match_cache: Dict[Tuple[str, str, Tuple[str, ...]], Tuple[float, str, list]] = {}
+# Bounded: one heavy user's rows are about 5 MB, so only the 32 last used entries are kept.
+_TED_MATCH_ENTRIES = 32
+_ted_match_cache: "OrderedDict[Tuple[str, str, Tuple[str, ...]], Tuple[float, str, list]]" = OrderedDict()
+_ted_match_lock = threading.Lock()                  # the feed runs on several threads
 
 _TED_MATCH_STATE = text(
     "SELECT count(*), md5(string_agg(ROW(id, tender_id, match_score, is_saved, is_applied, is_dismissed, "
@@ -235,11 +240,22 @@ def _ted_match_rows_cached(db: Session, user_id, q: Optional[str], now, interest
     key = (str(db.get_bind().url), str(user_id), tuple(sorted(interests)))
     count, digest = db.execute(_TED_MATCH_STATE, {"user_id": str(user_id) if user_id else None}).one()
     state = f"{count}:{digest}"
-    held = _ted_match_cache.get(key)
-    if held and held[0] > time.monotonic() and held[1] == state:
+    with _ted_match_lock:
+        held = _ted_match_cache.get(key)
+        if held and held[0] > time.monotonic() and held[1] == state:
+            _ted_match_cache.move_to_end(key)
+        else:
+            held = None
+    if held:
         return [r for r in held[2] if r.deadline is None or r.deadline.replace(tzinfo=None) >= now]
     rows = _ted_match_rows(db, user_id, q, now)
-    _ted_match_cache[key] = (time.monotonic() + _TED_MATCH_SECONDS, state, rows)
+    with _ted_match_lock:
+        for old in [k for k, v in _ted_match_cache.items() if v[0] <= time.monotonic()]:
+            del _ted_match_cache[old]
+        _ted_match_cache[key] = (time.monotonic() + _TED_MATCH_SECONDS, state, rows)
+        _ted_match_cache.move_to_end(key)
+        while len(_ted_match_cache) > _TED_MATCH_ENTRIES:
+            _ted_match_cache.popitem(last=False)
     return rows
 
 
