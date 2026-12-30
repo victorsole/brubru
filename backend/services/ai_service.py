@@ -2203,6 +2203,7 @@ class AIService:
         # Last, so it sees every EUR-Lex link whoever built it: the model, the acronym
         # pass or the reference pass.
         message = self._match_act_links_to_context(message, context_str or "")
+        message = self._write_act_labels_from_celex(message, context_str or "")
         return message
 
     async def chat_stream(
@@ -2793,6 +2794,39 @@ class AIService:
                 return True
         return False
 
+    # An English closing sentence, as the prompt words it. Read only at the very end of an
+    # answer written in another language.
+    _ENGLISH_CLOSING_RE = re.compile(
+        r"^[*_>\s]*(?:Would you like|Do you want me|Shall I|Should I|Let me know|I can (?:also |help|draft|prepare)"
+        r"|If you(?:'d| would) like|You can (?:also )?(?:track|follow|monitor|review|use|find|check)"
+        r"|Next step:)\b", re.IGNORECASE)
+
+    def _drop_english_closing(self, message: str, lang: str) -> str:
+        """Remove an English last sentence from an answer in another language (30 Dec 2026).
+
+        A Catalan and a French answer about a late flight ended with "Would you like me to...":
+        the prompt gives that sentence in English and the model copied it. What is then
+        missing is added by `_ensure_next_step`, in the language of the question. Nothing
+        is touched when the answer itself is in English.
+        """
+        if lang == "EN" or not message:
+            return message
+        head, sep, last = message.rstrip().rpartition("\n\n")
+        if not sep or last.lstrip().startswith(("|", "```", "#")):
+            return message
+        # The language of the body, read without its links and headings.
+        body = re.sub(r"\[([^\]]*)\]\([^)]*\)|https?://\S+", r"\1", head)
+        if _detect_query_language(body) == "EN":
+            return message
+        sentences = re.split(r"(?<=[.?!])\s+(?=[*_]*[A-ZÀ-Ý¿¡])", last)
+        kept = list(sentences)
+        while kept and self._ENGLISH_CLOSING_RE.match(kept[-1]):
+            kept.pop()
+        if len(kept) == len(sentences):
+            return message
+        logger.info("[language] dropped an English closing from a %s answer", lang)
+        return f"{head}\n\n{' '.join(kept)}" if kept else head
+
     def _ensure_next_step(self, message: str, query: str = "") -> str:
         """Close every substantive answer with a Brubru feature and a follow-up.
 
@@ -2816,6 +2850,7 @@ class AIService:
         lang = _detect_query_language(query) if query else "EN"
         if lang not in _NEXT_STEP_QUESTION:
             lang = "EN"
+        message = self._drop_english_closing(message, lang)
         has_feature = self._names_a_feature(message)
         # The last two paragraphs: a question to the user, an offer, or a pointer
         # to a feature there is already a next step, and adding a second one is noise.
@@ -3026,6 +3061,7 @@ Hyperlink every legislative reference you name, using these patterns:
 - Adopted Directive: [Directive (EU) YYYY/NNN](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:3YYYYLNNNN)
 - Proposal, not adopted yet (it has NO Regulation or Directive number): [COM(YYYY) NNN](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=COM:YYYY:NNN:FIN)
 - Procedure: [YYYY/NNNN(COD)](https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=YYYY/NNNN(COD))
+The Regulation and Directive patterns are for acts from 2015 on. An older act keeps its own form, number before year for a Regulation: write its name exactly as the context writes it.
 These are format patterns, not examples: YYYY, NNN and NNNN stand for the year and number of the act you are actually naming, and every identifier you write must come from the EU CONTEXT for this question. If the context does not carry the identifier, name the act without a link.
 A bare reference with no link is of little use to a professional.
 
@@ -3118,7 +3154,7 @@ Explain features only as far as you actually know them. Describe what a feature 
 
 You cannot write to the user's workspace. You cannot track a file, save or pin a document, subscribe them to alerts, generate a document, run a prediction, or change a setting. Those happen only when the user clicks, or uses an action button shown under your answer. Never say you have done one ("I've added this to your tracker" is false and leaves them expecting alerts they do not have), and never offer to do one in the first person. Tell them where they do it: "You can track this file in My Tracked Files (My EU Bubble)." If they ask you directly to track something, say plainly that you cannot write to their workspace, then give the exact path and mention the Track button if one is shown.
 
-Close every substantive answer with one specific follow-up that names a canonical feature. "You can track this file in My Tracked Files (My EU Bubble)" or "The Predictions tab (My EU Bubble) will forecast the outcome for this procedure". Use the verbs the product supports: track, surface, draft, generate, run, compare, pin, save, export, schedule. Anything you produce yourself (identify, explain, compare, draft text) may be phrased as an offer, "Would you like me to..."; anything that writes to the workspace is phrased as their action. Forbidden: "let me know if you have questions", "explore the platform", "check the tabs", and any offer with no feature in it. When you name My EU Bubble, always name one sub-tab with it. No follow-up is needed after greetings or identity questions.
+Close every substantive answer with one specific follow-up that names a canonical feature. Write it in the language of the answer: the English sentences here are models to translate, never to copy into an answer in another language. "You can track this file in My Tracked Files (My EU Bubble)" or "The Predictions tab (My EU Bubble) will forecast the outcome for this procedure". Use the verbs the product supports: track, surface, draft, generate, run, compare, pin, save, export, schedule. Anything you produce yourself (identify, explain, compare, draft text) may be phrased as an offer, "Would you like me to..."; anything that writes to the workspace is phrased as their action. Forbidden: "let me know if you have questions", "explore the platform", "check the tabs", and any offer with no feature in it. When you name My EU Bubble, always name one sub-tab with it. No follow-up is needed after greetings or identity questions.
 
 Base the follow-up on data that exists. When the context has an AVAILABLE DATA FOR THIS FILE section, only offer what it confirms: offer the draft report only if one is listed, the committee vote only if one was held, the amendments only if they are tabled. Offering a dead end is worse than a generic close.
 
@@ -4579,6 +4615,100 @@ USER QUESTION: {user_message}
             rf"\[(?:{self._ACT_WORD})\s+\((?:EU|UE)\)\s+5(\d{{4}})PC(\d{{4}})\]",
             lambda m: f"[COM({m.group(1)}) {int(m.group(2))}]", text, flags=re.IGNORECASE)
         return self._ADOPTED_ACT_LINK_RE.sub(_fix, text)
+
+    # "(EC) No 261/2004" in the language of the act word: marker for EEC, EC and EU, then
+    # the word for "number". Order as in _ACT_WORDS_BY_LANGUAGE.
+    _ACT_MARKERS_BY_LANGUAGE = (
+        ("EEC", "EC", "EU", "No"), ("CEE", "CE", "UE", "n.º"), ("CEE", "CE", "UE", "núm."),
+        ("CEE", "CE", "UE", "n°"), ("CEE", "CE", "UE", "n."), ("EEG", "EG", "EU", "nr."),
+    )
+    _ACT_LABEL_RE = re.compile(
+        rf"\b({_ACT_WORD})\s+\((EU|UE)\)\s+(?:(?:No|Nr|n|núm)\.?\s?[º°]?\s*)?"
+        r"(YYYY|\d{1,4})/(N{2,5}|\d{1,4})(?![\d/])", re.IGNORECASE)
+
+    def _write_act_labels_from_celex(self, text: str, context_str: str = "") -> str:
+        """Give the label of a link to an act the number and form its CELEX says.
+
+        The prompt shows one format, "Regulation (EU) YYYY/NNN". The model copies it for
+        acts from before 2015 ("Regulation (EU) 2004/139" for Regulation (EC) No 139/2004)
+        and on 30 December 2026 a French answer kept the letters themselves:
+        "[Regulation (EU) YYYY/NNN](...32004R0261)". The address was right both times.
+
+        The form follows the year, checked against 7,900 titles in `eu_laws`: a Regulation
+        is "(EEC) No" up to 1992, "(EC) No" from 1994 to 2008, "(EU) No" from 2010 to 2014
+        and "(EU) YYYY/N" from 2015; a Directive ends in /EEC, /EC or /EU in the same years.
+        1993 and 2009 hold both forms, so there the marker comes from the context or is left
+        out. Euratom and ECSC acts follow no year: the context is read first.
+        Only a label that names this very act, or that still holds the letters, is touched.
+        """
+        if not text or ("CELEX" not in text and "YYYY" not in text):
+            return text
+
+        def _fix(m: re.Match) -> str:
+            label, base, year, letter, num = m.group(1), m.group(2), int(m.group(3)), m.group(4), int(m.group(5))
+            named = self._ACT_LABEL_RE.search(label)
+            if not named:
+                return m.group(0)
+            word, marker, first, second = named.groups()
+            placeholder = first.upper() == "YYYY" or second.upper().startswith("N")
+            if not placeholder:
+                if year >= 2015 or sorted((int(first), int(second))) != sorted((year, num)):
+                    return m.group(0)
+                if letter == "D" or (letter == "R" and int(second) == year and 2009 <= year):
+                    return m.group(0)
+            row, right_word = 0, word
+            for i, words in enumerate(self._ACT_WORDS_BY_LANGUAGE):
+                if word.lower() in (w.lower() for w in words):
+                    # "Directive (UE)" is French, "Directive (EU)" English.
+                    if i == 0 and marker.upper() == "UE":
+                        continue
+                    row, right_word = i, words["RLD".index(letter)]
+                    break
+            if self._ACT_LETTER.get(word.lower()) == letter:
+                right_word = word
+            eec, ec, eu, no = self._ACT_MARKERS_BY_LANGUAGE[row]
+            short = f"{year % 100:02d}" if year < 1999 else str(year)
+            # What the documents in front of the model call this act.
+            said = None
+            if letter == "R":
+                hit = re.search(rf"\(([A-Za-z, ]{{2,16}})\)\s*(?:No|Nr|n|núm)\.?\s?[º°]?\s*{num}/(?:{year}|{short})(?!\d)",
+                                context_str or "")
+                said = hit.group(1) if hit else None
+            elif letter == "L":
+                hit = re.search(rf"(?<!\d)(?:{year}|{short})/{num}/([A-Za-z]{{2,8}})\b", context_str or "")
+                said = hit.group(1) if hit else None
+            group = None
+            if said:
+                group = {"EEC": eec, "CEE": eec, "EEG": eec, "EC": ec, "CE": ec, "EG": ec,
+                         "EU": eu, "UE": eu}.get(said.upper(), said)
+            elif year < 1993:
+                group = eec
+            elif 1993 < year < 2009:
+                group = ec
+            elif year > 2009:
+                group = eu
+            if year >= 2015:
+                fixed = f"{right_word} ({eu}) {year}/{num}"
+            elif letter == "R":
+                fixed = f"{right_word} ({group}) {no} {num}/{short}" if group else f"{right_word} {no} {num}/{short}"
+            else:
+                fixed = f"{right_word} {short}/{num}" + (f"/{group}" if group and letter == "L" else "")
+            logger.info("[celex] label %r -> %r from 3%s%s%04d", named.group(0), fixed, year, letter, num)
+            return f"[{label[:named.start()]}{fixed}{label[named.end():]}]({base}3{year}{letter}{num:04d})"
+
+        text = self._ADOPTED_ACT_LINK_RE.sub(_fix, text)
+        if "YYYY" not in text:
+            return text
+        # The same letters in the two other patterns of the prompt, with a real address behind.
+        text = re.sub(r"\[COM\(YYYY\)\s*N+\](\(https://eur-lex\.europa\.eu/[^)\s]*?(?:COM:|CELEX:5)(\d{4})(?::|PC|DC)0*(\d{1,4}))",
+                      r"[COM(\2) \3]\1", text)
+        text = re.sub(r"\[YYYY/N+\([A-Z]{3}\)\](\(https://oeil\.[^)\s]*?reference=(\d{4}/\d{4}[A-Z]?\([A-Z]{3}\)))",
+                      r"[\2]\1", text)
+        # An address that is itself the pattern opens nothing: keep the words, not the letters.
+        return re.sub(
+            r"\[([^\]\[]*)\]\(https://(?:eur-lex|oeil)\.[^)\s]*YYYY[^)\s]*(?:\([A-Z]{3}\))?\)",
+            lambda m: re.sub(r"\s*(?:\((?:EU|UE)\)\s*)?(?:\(?YYYY\)?)[ /]*N+(?:\([A-Z]{3}\))?", "", m.group(1)).strip(),
+            text)
 
     @staticmethod
     def _markdown_link_spans(text: str) -> List[tuple]:
