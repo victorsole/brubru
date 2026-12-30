@@ -23,7 +23,7 @@ from datetime import datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Query, Depends, BackgroundTasks
 from fastapi import status as http_status  # not `status`: routes take a `status` query parameter
-from sqlalchemy import and_, exists, func, or_
+from sqlalchemy import and_, exists, func, or_, text
 from sqlalchemy.orm import Session, aliased, defer, load_only
 from uuid import UUID
 
@@ -154,6 +154,7 @@ class _TedMatch(NamedTuple):
     match_score: Optional[float]
     created_at: datetime
     notice_id: int
+    deadline: Optional[datetime]      # of the notice shown, so a cached row still closes on time
 
 
 def _ted_match_rows(db: Session, user_id, q: Optional[str], now) -> list:
@@ -211,7 +212,34 @@ def _ted_match_rows(db: Session, user_id, q: Optional[str], now) -> list:
         if found["latest"] and not found["later_held"]:
             _, notice_id, deadline = found["latest"]
         if deadline is None or deadline.replace(tzinfo=None) >= now:
-            rows.append(_TedMatch(match_id, found["score"], found["made"], notice_id))
+            rows.append(_TedMatch(match_id, found["score"], found["made"], notice_id, deadline))
+    return rows
+
+
+# Reading 19,600 matched notices took 10 s from disk (B245), so one reading serves ten minutes. Each
+# request first reads the state of the user's matches, so a save, apply, dismiss, rescore or new match
+# by any process (web worker, matcher, script) is seen at once. A correction TED publishes meanwhile is
+# seen when the entry expires, like the card's count; a deadline that passes is applied on every read.
+_TED_MATCH_SECONDS = 600
+_ted_match_cache: Dict[Tuple[str, str, Tuple[str, ...]], Tuple[float, str, list]] = {}
+
+_TED_MATCH_STATE = text(
+    "SELECT count(*), md5(string_agg(ROW(id, tender_id, match_score, is_saved, is_applied, is_dismissed, "
+    "created_at)::text, ',' ORDER BY id)) FROM tender_matches WHERE user_id = CAST(:user_id AS uuid)")
+
+
+def _ted_match_rows_cached(db: Session, user_id, q: Optional[str], now, interests=()) -> list:
+    """_ted_match_rows, kept per user. A search is not kept: each text is read on its own."""
+    if q:
+        return _ted_match_rows(db, user_id, q, now)
+    key = (str(db.get_bind().url), str(user_id), tuple(sorted(interests)))
+    count, digest = db.execute(_TED_MATCH_STATE, {"user_id": str(user_id) if user_id else None}).one()
+    state = f"{count}:{digest}"
+    held = _ted_match_cache.get(key)
+    if held and held[0] > time.monotonic() and held[1] == state:
+        return [r for r in held[2] if r.deadline is None or r.deadline.replace(tzinfo=None) >= now]
+    rows = _ted_match_rows(db, user_id, q, now)
+    _ted_match_cache[key] = (time.monotonic() + _TED_MATCH_SECONDS, state, rows)
     return rows
 
 
@@ -2745,7 +2773,7 @@ def get_unified_feed(
 
                 # --- TED via persisted tender_matches ---
                 if match_source in ("all", "ted"):
-                    held = _ted_match_rows(db, current_user.id, q, now)
+                    held = _ted_match_rows_cached(db, current_user.id, q, now, interests)
                     total_ted_matches = len(held)
                     new_this_week += sum(_recent(row.created_at) for row in held)
                     if match_source == "ted":
