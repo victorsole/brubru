@@ -138,13 +138,57 @@ def _ted_listed(qry, status_filter: Optional[str], now):
 # The card's TED count walks every open notice (6 s with the republication check) and is the same for
 # every user, so one count serves ten minutes of page loads.
 _TED_OPEN_SECONDS = 600
+# Past its ten minutes a count is still served while a thread counts again, so no page load waits the
+# 5.5 s of a cold count (B245). A count more than an hour past its ten minutes is not served: the page
+# waits for a fresh one, so a failing recount cannot leave the card stale for long.
+_TED_OPEN_STALE_SECONDS = 3600
 _ted_open_cache: Dict[str, Tuple[float, int]] = {}
+_ted_open_recounting: set = set()
+_ted_open_lock = threading.Lock()
+
+
+def _count_ted_open(bind, key: str) -> int:
+    session = Session(bind=bind)
+    try:
+        found = _ted_listed(session.query(Tender), None, datetime.utcnow()).count()
+    finally:
+        session.close()
+    _ted_open_cache[key] = (time.monotonic() + _TED_OPEN_SECONDS, found)
+    return found
+
+
+def _recount_ted_open(bind, key: str) -> None:
+    try:
+        _count_ted_open(bind, key)
+    except Exception as exc:
+        logger.warning("open TED recount failed: %s", exc)
+    finally:
+        with _ted_open_lock:
+            _ted_open_recounting.discard(key)
+
+
+def warm_ted_open_count(bind) -> None:
+    """Count once at startup, so the first dashboard after a deploy does not wait for it."""
+    key = str(bind.url)
+    with _ted_open_lock:
+        if key in _ted_open_recounting:
+            return
+        _ted_open_recounting.add(key)
+    _recount_ted_open(bind, key)
 
 
 def _ted_open_count(db: Session, now) -> int:
     key = str(db.get_bind().url)
     held = _ted_open_cache.get(key)
-    if held and held[0] > time.monotonic():
+    left = held[0] - time.monotonic() if held else None
+    if left is not None and left > 0:
+        return held[1]
+    if left is not None and left > -_TED_OPEN_STALE_SECONDS:
+        with _ted_open_lock:
+            start = key not in _ted_open_recounting
+            _ted_open_recounting.add(key)
+        if start:
+            threading.Thread(target=_recount_ted_open, args=(db.get_bind(), key), daemon=True).start()
         return held[1]
     found = _ted_listed(db.query(Tender), None, now).count()
     _ted_open_cache[key] = (time.monotonic() + _TED_OPEN_SECONDS, found)

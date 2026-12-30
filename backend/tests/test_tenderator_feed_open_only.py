@@ -193,3 +193,32 @@ def test_a_later_notice_of_another_kind_does_not_hide_the_call(db, form_type, su
                       form_type=form, publication_date=datetime.utcnow() - timedelta(days=days)))
     db.commit()
     assert "911-2026" in {i["external_id"] for i in _feed(db, q="z ")["items"]}
+
+
+def test_a_stale_open_count_is_served_while_a_thread_counts_again(db):
+    """B245: past its ten minutes the card's TED count is served at once and counted again off the page
+    load; more than an hour past them, the page waits for a fresh count."""
+    import time as _time
+    key = str(db.get_bind().url)
+    fresh = t._ted_open_count(db, datetime.utcnow())
+    assert fresh == 3                                       # open-soon, open-later, planned
+
+    t._ted_open_cache[key] = (_time.monotonic() - 1, 999)   # stale, within the hour
+    assert t._ted_open_count(db, datetime.utcnow()) == 999
+    for _ in range(100):
+        if t._ted_open_cache[key][1] != 999 and key not in t._ted_open_recounting:
+            break
+        _time.sleep(0.05)
+    assert t._ted_open_cache[key][1] == fresh
+    assert t._ted_open_cache[key][0] > _time.monotonic()
+
+    t._ted_open_cache[key] = (_time.monotonic() - t._TED_OPEN_STALE_SECONDS - 1, 999)
+    assert t._ted_open_count(db, datetime.utcnow()) == fresh
+
+
+def test_the_startup_warm_up_fills_the_open_count(db):
+    t._ted_open_cache.clear()
+    t._ted_open_recounting.clear()
+    t.warm_ted_open_count(db.get_bind())
+    assert t._ted_open_cache[str(db.get_bind().url)][1] == 3
+    assert not t._ted_open_recounting

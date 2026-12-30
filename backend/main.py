@@ -136,6 +136,17 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             print(f"[WARN] Tender match scheduler failed to start (non-fatal): {str(e)}")
 
+    # The Tenderator card's open-TED count takes 5.5 s cold (B245): count it once now, off the event
+    # loop, so the first dashboard after a deploy does not wait for it.
+    if _schedulers_on:
+        try:
+            import threading as _threading
+            from core.database import engine as _engine
+            from api.tenderator import warm_ted_open_count
+            _threading.Thread(target=warm_ted_open_count, args=(_engine,), daemon=True).start()
+        except Exception as e:
+            print(f"[WARN] Tenderator count warm-up failed to start (non-fatal): {str(e)}")
+
     # Connect to MCP Toolbox for Databases (non-fatal if unavailable)
     try:
         from services.toolbox_service import get_toolbox_service
