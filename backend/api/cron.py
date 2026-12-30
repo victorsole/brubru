@@ -351,6 +351,17 @@ def _run_script(name: str, script_relpath: str, args: list[str] | None = None, t
     if not os.path.exists(script_path):
         logger.warning(f"[CRON] Tier sync: {name} script not found at {script_path}, skipping")
         return {"status": "skipped", "reason": "script_not_found"}
+    # EP's planned holiday closure (30 Dec 2026): a job that only reads a closed EP host is not
+    # started; its run says why. Any other answer from the host lets the job run as before.
+    try:
+        from services.sync.ep_closure import closed
+        why = closed(name)
+    except Exception as e:  # noqa: BLE001 -- the check must never stop a job
+        logger.warning(f"[CRON] Tier sync: {name}: EP closure check failed: {e}")
+        why = None
+    if why:
+        logger.warning(f"[CRON] Tier sync: {name} skipped: {why}")
+        return {"status": "skipped", "reason": why}
     proc = None
     try:
         logger.info(f"[CRON] Tier sync: {name} started ({script_relpath})")

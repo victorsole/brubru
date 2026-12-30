@@ -115,6 +115,11 @@ async def _run_amendment_sync_in_a_child():
     res = await _run_script_async("ep_amendments", "scripts/sync_ep_amendments.py", [], timeout=3600)
     if res.get("status") in ("success", "degraded"):
         return
+    if res.get("status") == "skipped":
+        # not started: EP's planned holiday closure (services/sync/ep_closure.py). The child wrote
+        # nothing, so its run row is written here, as skipped and with the reason.
+        await asyncio.to_thread(_record_child_skip, str(res.get("reason") or "")[:1000], started)
+        return
     error = str(res.get("stderr_tail") or res.get("error") or res.get("reason") or "")[:1000]
     await asyncio.to_thread(_record_child_failure, error, started)
 
@@ -126,6 +131,17 @@ def _record_child_failure(error: str, started) -> None:
     try:
         record_run(db, source_key="ep_amendments", tier="warm", status="failed",
                    error=error, started_at=started)
+    finally:
+        db.close()
+
+
+def _record_child_skip(reason: str, started) -> None:
+    from services.sync.freshness import record_run
+
+    db = SessionLocal()
+    try:
+        record_run(db, source_key="ep_amendments", tier="warm", status="skipped",
+                   error=reason, started_at=started)
     finally:
         db.close()
 

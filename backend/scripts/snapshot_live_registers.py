@@ -66,16 +66,25 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
     started = datetime.now(timezone.utc)
-    error, written = None, 0
+    error, written, closure = None, 0, None
     db = SessionLocal()
     try:
         from api.v1 import meps as m
         from api.v1.metadata import COMMISSIONERS_DATASET
 
-        meps, meps_complete = asyncio.run(mep_records())
-        college = commissioner_records()
-        for dataset, records, complete in ((m.SNAPSHOT_DATASET, meps, meps_complete),
-                                           (COMMISSIONERS_DATASET, college, True)):
+        from services.sync.ep_closure import OPEN_DATA, closed_url
+
+        # EP's planned holiday closure (30 Dec 2026): the College is still recorded; the MEPs
+        # wait for EP Open Data to reopen, and the run says so instead of failing.
+        closure = closed_url(OPEN_DATA)
+        datasets = []
+        if closure:
+            print(f"[INFO] MEPs not read: {closure}")
+        else:
+            meps, meps_complete = asyncio.run(mep_records())
+            datasets.append((m.SNAPSHOT_DATASET, meps, meps_complete))
+        datasets.append((COMMISSIONERS_DATASET, commissioner_records(), True))
+        for dataset, records, complete in datasets:
             counts = api_snapshots.record(db, dataset, records, complete=complete)
             written += len(records)
             print(f"[OK] {dataset}: {counts}")
@@ -93,11 +102,13 @@ def main() -> int:
             try:
                 from services.sync.freshness import record_run
                 record_run(db, source_key="live_register_snapshots", tier="daily",
-                           status="failed" if error else "success", items_added=written,
-                           error=error, started_at=started, finished_at=datetime.now(timezone.utc))
+                           status="failed" if error else ("degraded" if closure else "success"),
+                           items_added=written, error=error or closure, started_at=started, finished_at=datetime.now(timezone.utc))
             except Exception as e:  # noqa: BLE001
                 print(f"[WARN] could not record the run: {type(e).__name__}: {e}")
         db.close()
+    if closure and not error:
+        print(f"[SYNC_STATUS] degraded: MEPs not read: {closure}")
     return 1 if error else 0
 
 
