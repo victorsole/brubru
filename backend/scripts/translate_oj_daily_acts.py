@@ -67,6 +67,14 @@ def _load_failures() -> dict:
 # rarely, and let a local /oj-cat run (no --budget) clear it.
 TIMEOUT_COOLDOWN_H = 72
 
+# A page on disk is reused by every later run ("HTML already present"), so a
+# rejected page used to be rejected again every 3 hours, for ever (B264, 31 Dec
+# 2026: the same 28 acts on every run since 29 Dec). EUR-Lex chrome is moved
+# aside so the next try fetches the act afresh; a thin page stays on disk for
+# inspection and is retried weekly, not every run.
+REJECT_COOLDOWN_H = 168
+REJECTED_NAME = "index.rejected.html"
+
 # Set by --budget (the Railway fast tier passes one). None = no limit, the
 # behaviour of a local run before 23 Sep 2026.
 _BUDGET: ActBudget | None = None
@@ -448,8 +456,11 @@ def run(limit: int, date: str | None) -> int:
                 print(f"[INFO] run budget spent mid-act; {len(rows) - i + 1} act(s) left "
                       f"for the next run, no cooldown", flush=True)
                 break
-            print(f"  [SKIP] out of time; retry in {TIMEOUT_COOLDOWN_H}h, "
-                  f"or clear it with a local run (no --budget)", flush=True)
+            # A run without --budget still caps each step at an hour, so "a local
+            # run" alone cannot clear it: name the command that can (B264).
+            print(f"  [SKIP] out of time; retry in {TIMEOUT_COOLDOWN_H}h, or clear it with "
+                  f"'python3.12 scripts/catalan_translate.py --cellar {celex}' (no time limit), "
+                  f"then the next run registers the page", flush=True)
             _record_failure(celex, TIMEOUT_COOLDOWN_H)
             failed += 1
             continue
@@ -463,8 +474,16 @@ def run(limit: int, date: str | None) -> int:
         good, why = _page_has_act_text(html_path)
         if not good:
             # Never register a page that does not contain the act.
-            print(f"  [REJECT] {why}; not registered, card keeps its EUR-Lex link", flush=True)
-            _record_failure(celex)
+            if why.startswith("EUR-Lex site chrome"):
+                # Never reuse a chrome page: move it aside so the next try fetches.
+                html_path.replace(html_path.with_name(REJECTED_NAME))
+                print(f"  [REJECT] {why}; moved aside to {REJECTED_NAME}, fetched again "
+                      f"after {FAIL_COOLDOWN_H}h; card keeps its EUR-Lex link", flush=True)
+                _record_failure(celex)
+            else:
+                print(f"  [REJECT] {why}; not registered, retried after {REJECT_COOLDOWN_H}h; "
+                      f"card keeps its EUR-Lex link", flush=True)
+                _record_failure(celex, REJECT_COOLDOWN_H)
             failed += 1
             continue
         try:
