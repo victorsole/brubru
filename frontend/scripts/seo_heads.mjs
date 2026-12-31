@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { DIST, SITE, LANGS, htmlFiles, pathOf, isUnlisted, read, headOf, decode, escapeAttr, meta, title, canonicals, lang, isNoindex } from './seo_lib.mjs';
 import { WITHOUT_BOX, addBox, betterTitle, legislationOf, lawOf, listOf, questionsOf } from './law_facts.mjs';
+import { hasLinks, linksOf } from './law_links.mjs';
 
 const OG_IMAGE = `${SITE}/assets/brubru_og_image.png`;
 const NOT_EXPLAINERS = new Set(['api', 'eucanon', 'guides', 'legislacio-ue-catala', 'explainers', 'procedures']);
@@ -69,7 +70,8 @@ function improve(html, path) {
     .replace(/(\ssrc=["'][^"']*\/assets\/)brubru-logo\.png/g, '$1brubru_mainlogo.webp')
     .replace(/<link[^>]*rel=["'][^"']*icon["'][^>]*>/g, (tag) => tag.replace(/(brubru_icon|brubru_mainlogo)\.png/, 'brubru_icon_96.png'));
   // One address per page: Google counted /x/ and /x/index.html as two.
-  html = html.replace(/(<a\b[^>]*\shref=["'])((?:https:\/\/brubru\.beresol\.eu)?[^"':]*?)index\.html(?=[#"'])/g, (_, a, base) => a + (base || './'));
+  html = html.replace(/(<a\b[^>]*\shref=["'])((?:https:\/\/brubru\.beresol\.eu)?[^"':]*?)index\.html(?=[#"'])/g, (_, a, base) => a + (base || './'))
+    .replace(/(<option\b[^>]*\svalue=["'])((?:https:\/\/brubru\.beresol\.eu)?[^"':]*?)index\.html(?=["'])/g, (_, a, base) => a + (base || './'));
   if (isUnlisted(path)) return html;
   // The homepage's first picture is the still of its video: ask for it first.
   if (path === '/' && !html.includes('rel="preload"')) html = html.replace(/<\/title>/i, '</title>\n    <link rel="preload" as="image" href="/assets/jubelpark_poster.webp" fetchpriority="high">');
@@ -107,6 +109,12 @@ function improve(html, path) {
       html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeAttr(better)}</title>`)
         .replace(/(<meta[^>]*(?:property|name)=["'](?:og|twitter):title["'][^>]*content=)(?:"[^"]*"|'[^']*')/gi, (_, a) => `${a}"${escapeAttr(better)}"`);
     }
+  }
+  const page = path.replace(/(?<=\/)(?:en|es|ca|fr|it|nl)(?:\.html|\/)$/, '');
+  if (hasLinks(page) && !html.includes('data-law-links')) {
+    const home = (p) => { const v = versions(p); return Object.keys(v).length ? v : versions(`${p}en/`); };
+    const at = html.lastIndexOf('<footer');
+    if (at > 0) html = html.slice(0, at) + linksOf(page, l, versions(path), home) + html.slice(at);
   }
   const reads = isExplainer(path) || /^\/eucanon\/[^/]+\//.test(path);
   if (reads && MORE[l] && !html.includes('data-more-law')) {

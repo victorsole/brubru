@@ -46,7 +46,13 @@
   RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
   RewriteRule ^$ llms.txt [L,E=BRUBRU_MD:1]
 
+  # One address per page: Google kept /cloud-ai-act/index.html and left /cloud-ai-act/ out (31 Dec 2026).
+  # Only what the visitor asked for: the server's own look-up of index.html must not loop.
+  RewriteCond %{THE_REQUEST} \s/+(?:[^?\s]*/)?index\.html[?\s]
+  RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+
   # Addresses we once linked to under another name.
+  RewriteRule ^eucanon/2026-/?$ /eucanon/ [R=301,L]
   RewriteRule ^sitemap_index\.xml$ /sitemap.xml [R=301,L]
   RewriteRule ^eu-law-comply/?$ /eulawcomply [R=301,L]
   RewriteRule ^api-platform/?$ /api/ [R=301,L]

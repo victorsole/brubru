@@ -7,8 +7,10 @@ import { existsSync, readFileSync, statSync } from 'fs';
 import { resolve } from 'path';
 import { DIST, FRONTEND, SITE, htmlFiles, pathOf, isUnlisted, read, headOf, meta, title, canonicals, isNoindex, lang } from './seo_lib.mjs';
 import { WITHOUT_BOX, lawOf } from './law_facts.mjs';
+import { hasLinks, withoutTheme } from './law_links.mjs';
 
 const faults = [], warnings = [];
+faults.push(...withoutTheme());
 const htaccess = readFileSync(resolve(DIST, '.htaccess'), 'utf8');
 const list = (htaccess.match(/RewriteRule \^\((about\|[^)]*)\)/) || [])[1]?.split('|') || [];
 const routes = [...readFileSync(resolve(FRONTEND, 'src/App.tsx'), 'utf8').matchAll(/path="\/([^"]+)"/g)].map((m) => m[1]);
@@ -40,6 +42,8 @@ for (const file of htmlFiles()) {
   }
   if (isUnlisted(path) || isNoindex(html)) { if (sitemap.has(path)) faults.push(`${path} is noindex but in the sitemap`); continue; }
   if (/<a\b[^>]*\shref=["'](?:https:\/\/brubru\.beresol\.eu)?[^"':]*index\.html[#"']/i.test(body)) faults.push(`${path} links to an index.html address: Google counts it as a second page`);
+  if (/<option\b[^>]*\svalue=["'][^"':]*index\.html["']/i.test(body)) faults.push(`${path} has a language menu that opens an index.html address`);
+  if (hasLinks(path.replace(/(?<=\/)(?:en|es|ca|fr|it|nl)(?:\.html|\/)$/, '')) && !html.includes('data-law-links')) faults.push(`${path} has no links to related laws and other languages (law_links.mjs)`);
   for (const [, src] of body.matchAll(/<img\b[^>]*\ssrc=["']([^"':?#]+)(?=["'?#])/gi)) {
     const f = src.startsWith('/') ? resolve(DIST, '.' + src) : resolve(file, '..', src);
     if (!isFile(f)) (keptOutOfGit(f) ? warnings : faults).push(`${path} shows an image that is not in this build: ${src}`);
